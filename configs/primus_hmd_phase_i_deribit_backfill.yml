@@ -1,10 +1,10 @@
-# Phase I is prepared but deliberately not started by this configuration.  The
-# fresh clean-VPS Phase 5 pilot passed; each subsequent Phase 6 batch still
+# Phase I remains a deliberately one-shot configuration. The clean-VPS pilot,
+# first 2022 slice, and first strict full slice passed; each later batch still
 # needs an explicit operator invocation of its reviewed runner.
 schema_version: 1
 
 phase_i_preparation:
-  status: first_2022_batch_passed_full_pending_owner_start
+  status: first_2022_and_full_1000_batches_passed_next_owner_review
   prepared_by: Codex
   prepared_at: "2026-08-19T00:00:00+00:00"
   scope: "Checkpointed Deribit BTC options Phase 6. Each one-shot is limited to 1,000 sequence tasks and runs retry-first backfill, compact, contracts repair, validate, cleanup, and final validate. A partial backfill stops before compaction/cleanup and retains staging evidence. Every cycle writes an atomic state evidence manifest with checkpoint status and cleanup-manifest checksum. No snapshots, consumer release-manifest promotion, old-VPS import, or unbounded background service."
@@ -34,5 +34,21 @@ phase_i_preparation:
     retained_rows: 50185
     canonical_rows_after_cycle: 131877
     final_validation: "status=ok, duplicate_keys=0, unresolved_ranges=0"
+  first_full_1000_batch_evidence:
+    status: pass
+    run_id: "phase-i-full-20260819T065231Z"
+    tasks_succeeded: 1000
+    response_rows: 137835
+    retained_rows: 137515
+    discarded_rows: 320
+    peak_rss_mib: 393.77
+    staging_files_deleted: 738
+    cleanup_bytes: 9920560
+    canonical_rows_after_cycle: 269392
+    canonical_files_after_cycle: 561
+    represented_instruments_after_cycle: 1112
+    final_validation: "status=ok, duplicate_keys=0, acquisition_errors=0, canonical_errors=0, unresolved_ranges=0"
+    cycle_manifest: "state/deribit_options/version=v1/phase_i_cycles/phase-i-full-20260819T065231Z.json"
+    consumer_release_manifest_promoted: false
 
 prohibited: ["DERIBIT_BACKFILL_MAX_TASKS override", "sync-once", "snapshot_5m", "snapshot_1m", "consumer manifest promotion", "old-VPS import"]

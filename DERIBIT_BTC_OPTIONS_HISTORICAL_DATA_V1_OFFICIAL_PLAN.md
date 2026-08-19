@@ -5200,6 +5200,28 @@ Decision:
 - The first Phase 6 slice is accepted. The next bounded `full` 500-task checkpointed batch is technically ready, but remains unstarted pending explicit operator approval.
 - This does not mean all historical data is complete: `119698` instruments remain `NEW` in the fresh SQLite checkpoint after this first bounded slice.
 
+### 2026-08-19 UTC — Phase 6 Strict Full 1,000-Task Checkpoint Cycle
+
+Status: completed
+
+Control changes before the run:
+- Replaced alphabetical-only planning with deterministic priority: `RETRYABLE_ERROR`, then `IN_PROGRESS`, then `NEW`, then `CAUGHT_UP_ACTIVE`; terminal states are still excluded.
+- Replaced the permissive subprocess cycle with a fail-closed runner. A downloader result other than `status=ok`, compaction conflict, failed validation, or unresolved repair task stops the cycle before cleanup and retains staging evidence for the next SQLite-resumed run.
+- Each run now writes an atomic Phase 6 cycle evidence manifest, including preflight gate, checkpoint status, task preview, result summaries, final validation/repair, and the SHA-256 of the cleanup manifest. This is not a consumer release-manifest promotion.
+- The immutable exact service remained `phase-i-deribit-options-cycle-full`; the only raised bound is the image-owned sequential cap from `500` to `1000` tasks. Container limits remain `1.0` CPU, `1536 MiB`, and `256` PIDs.
+
+Run and result:
+- Built the reviewed image `primus-historical-market-data:phase-i-57adb6448405` and launched `tools/run_phase_i_deribit_cycle.sh full`.
+- Preflight passed: 518 existing download ranges; `379` `COMPLETE_EXPIRED`, `139` `EMPTY_CONFIRMED`, `119698` `NEW`; zero retryable/dead-letter states, missing outputs, acquisition errors, canonical errors, and duplicate keys.
+- Backfill completed `1000/1000` tasks successfully: `137835` response rows, `137515` retained rows, `320` intentionally discarded rows, `738` immutable staging files, `0` task failures, and peak RSS `393.77 MiB`.
+- Compaction processed `152` days to `152` output files / `143370` compacted rows with `0` conflict groups. Contracts repair, pre-cleanup validation, validated cleanup, and final validation all returned `status=ok`.
+- Cleanup deleted all `738` staging files (`9,920,560` bytes). The cycle manifest recorded cleanup-manifest SHA-256 `21e694871fa8dce4309899faf92cce0a779494efb7cbcca265523f20fdb750e8`.
+- Independent read-only audit after the container exited confirmed: `1518` durable ranges; `561` canonical files / `269392` canonical rows / `1112` represented instruments; zero duplicate keys, acquisition errors, canonical errors, retryable repairs, missing output ranges, and remaining staging Parquet files.
+
+Decision:
+- This 1,000-task batch is trustworthy as a validated partial canonical increment. It is not full-history completion and the consumer release manifest remains deliberately unpromoted.
+- The next owner-run invocation may remain `tools/run_phase_i_deribit_cycle.sh full`; it resumes from SQLite and will prioritize any future retryable or in-progress cursor before new instruments. Run no other heavy historical service concurrently and inspect the latest cycle manifest before each subsequent batch.
+
 ## 5. Test Plan Theo Phase
 
 ### Phase 0 Tests
