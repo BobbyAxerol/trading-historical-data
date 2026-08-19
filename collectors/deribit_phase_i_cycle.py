@@ -32,7 +32,7 @@ from collectors.deribit.tasks import DownloadTask, plan_sequence_tasks
 from collectors.deribit.validate import DeribitValidator
 
 
-MAX_TASKS: Final = 1000
+MAX_TASKS: Final = 10000
 PROGRESS_EVERY: Final = 25
 SCOPES: Final = ("2022", "full")
 

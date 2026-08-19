@@ -4,10 +4,10 @@
 schema_version: 1
 
 phase_i_preparation:
-  status: first_2022_and_full_1000_batches_passed_next_owner_review
+  status: first_2022_and_two_full_1000_batches_passed_next_full_10000_owner_run_pending
   prepared_by: Codex
   prepared_at: "2026-08-19T00:00:00+00:00"
-  scope: "Checkpointed Deribit BTC options Phase 6. Each one-shot is limited to 1,000 sequence tasks and runs retry-first backfill, compact, contracts repair, validate, cleanup, and final validate. A partial backfill stops before compaction/cleanup and retains staging evidence. Every cycle writes an atomic state evidence manifest with checkpoint status and cleanup-manifest checksum. No snapshots, consumer release-manifest promotion, old-VPS import, or unbounded background service."
+  scope: "Checkpointed Deribit BTC options Phase 6. Each one-shot is limited to 10,000 sequence tasks and runs retry-first backfill, compact, contracts repair, validate, cleanup, and final validate. A partial backfill stops before compaction/cleanup and retains staging evidence. Every cycle writes an atomic state evidence manifest with checkpoint status and cleanup-manifest checksum. No snapshots, consumer release-manifest promotion, old-VPS import, or unbounded background service."
   prerequisites:
     api_probe_report: "status=ok and production_backfill_allowed=true"
     pilot_summary: "status=ok"
@@ -21,11 +21,11 @@ phase_i_preparation:
   services:
     phase-i-deribit-options-cycle-2022:
       command: ["python", "-m", "collectors.deribit_phase_i_cycle", "--scope", "2022"]
-      bounded_scope: "Only instruments expiring on or before 2022-12-31; 1,000 tasks maximum. The already-completed first controlled slice used the previous 500-task contract; future invocation uses the strict current contract."
+      bounded_scope: "Only instruments expiring on or before 2022-12-31; 10,000 tasks maximum. The already-completed first controlled slice used the previous 500-task contract; future invocation uses the strict current contract."
       validation: "The cycle must exit 0 with final validator and unresolved-repair status=ok before validated cleanup."
     phase-i-deribit-options-cycle-full:
       command: ["python", "-m", "collectors.deribit_phase_i_cycle", "--scope", "full"]
-      bounded_scope: "Next checkpointed 1,000-task batch across the remaining universe; task priority is RETRYABLE_ERROR, IN_PROGRESS, NEW, then CAUGHT_UP_ACTIVE. Repeat only after observing the prior batch's audit and resource results."
+      bounded_scope: "Next checkpointed 10,000-task batch across the remaining universe; task priority is RETRYABLE_ERROR, IN_PROGRESS, NEW, then CAUGHT_UP_ACTIVE. Run one batch, investigate its audit/resource results, then require a fresh owner decision before another 10,000-task batch."
       validation: "Every successful batch must compact, repair contracts, validate, verify no unresolved repair task, cleanup only after validation, and validate again."
   first_2022_batch_evidence:
     status: pass
@@ -50,5 +50,27 @@ phase_i_preparation:
     final_validation: "status=ok, duplicate_keys=0, acquisition_errors=0, canonical_errors=0, unresolved_ranges=0"
     cycle_manifest: "state/deribit_options/version=v1/phase_i_cycles/phase-i-full-20260819T065231Z.json"
     consumer_release_manifest_promoted: false
+  second_full_1000_batch_evidence:
+    status: pass
+    run_id: "phase-i-full-20260819T071443Z"
+    tasks_succeeded: 1000
+    response_rows: 149891
+    retained_rows: 149277
+    discarded_rows: 614
+    peak_rss_mib: 398.83
+    staging_files_deleted: 742
+    cleanup_bytes: 10327605
+    canonical_rows_after_cycle: 418669
+    canonical_files_after_cycle: 695
+    represented_instruments_after_cycle: 1854
+    final_validation: "status=ok, duplicate_keys=0, acquisition_errors=0, canonical_errors=0, unresolved_ranges=0"
+    cycle_manifest: "state/deribit_options/version=v1/phase_i_cycles/phase-i-full-20260819T071443Z.json"
+    consumer_release_manifest_promoted: false
+  next_full_10000_policy:
+    status: approved_for_one_owner_run_then_investigate
+    max_tasks: 10000
+    repeat_automatically: false
+    unchanged_runtime_limits: "1.0 CPU, 1536 MiB, 256 PIDs; sequential downloader and existing safe RPS"
+    required_post_run_review: "cycle manifest, independent validation, repair state, peak RSS, staging cleanup, disk growth"
 
 prohibited: ["DERIBIT_BACKFILL_MAX_TASKS override", "sync-once", "snapshot_5m", "snapshot_1m", "consumer manifest promotion", "old-VPS import"]

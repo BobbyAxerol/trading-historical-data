@@ -41,9 +41,9 @@ class EnvCase(unittest.TestCase):
 
 
 class TestDeribitPhaseICycle(EnvCase):
-    def test_scopes_are_fixed_at_one_thousand_tasks(self) -> None:
-        self.assertEqual(MAX_TASKS, 1000)
-        self.assertEqual(_downloader_options("full", run_id="unit").max_tasks, 1000)
+    def test_scopes_are_fixed_at_ten_thousand_tasks(self) -> None:
+        self.assertEqual(MAX_TASKS, 10000)
+        self.assertEqual(_downloader_options("full", run_id="unit").max_tasks, 10000)
         self.assertIsNone(_downloader_options("full", run_id="unit").expiry_end_ms)
         self.assertIsNotNone(_downloader_options("2022", run_id="unit").expiry_end_ms)
 

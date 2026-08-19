@@ -5222,6 +5222,19 @@ Decision:
 - This 1,000-task batch is trustworthy as a validated partial canonical increment. It is not full-history completion and the consumer release manifest remains deliberately unpromoted.
 - The next owner-run invocation may remain `tools/run_phase_i_deribit_cycle.sh full`; it resumes from SQLite and will prioritize any future retryable or in-progress cursor before new instruments. Run no other heavy historical service concurrently and inspect the latest cycle manifest before each subsequent batch.
 
+### 2026-08-19 UTC — Owner-Run Second Full 1,000-Task Cycle
+
+Status: completed and independently verified
+
+- Owner ran the same exact `full` service after the first strict batch. It completed `1000/1000` tasks with `149891` response rows, `149277` retained rows, `614` intentionally discarded rows, `742` staging files, zero task failures, and peak RSS `398.83 MiB`.
+- Compaction processed `179` days with zero conflict groups. Contract repair, validation, cleanup, and final validation returned `status=ok`; cleanup removed all staging files (`10,327,605` bytes).
+- Independent read-only validation confirmed `2518` durable ranges, `695` canonical files / `418669` rows / `1854` represented instruments, zero duplicate/acquisition/canonical errors, zero retryable or missing-output repair tasks, zero remaining staging files, and a matching cleanup-manifest checksum.
+- The user then approved one larger, still sequential, **10,000-task** `full` cycle. CPU, memory, PID, probe page size, safe RPS, checkpoint ordering, fail-closed partial handling, and consumer-release state are unchanged.
+
+Decision:
+- The 10,000-task cap is authorized for one owner-run only. Do not auto-repeat it: investigate its cycle manifest, independent validation, repair state, peak RSS, staging cleanup, and disk growth before a further owner decision.
+- The consumer release manifest remains unpromoted until the broader Phase 6 historical universe is complete and separately accepted.
+
 ## 5. Test Plan Theo Phase
 
 ### Phase 0 Tests

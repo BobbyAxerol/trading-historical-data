@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Launch one reviewed, bounded Deribit Phase 6 cycle.  It never accepts a task
-# count: the image-owned runner fixes each batch at 1,000 checkpointed tasks.
+# count: the image-owned runner fixes each batch at 10,000 checkpointed tasks.
 set -euo pipefail
 
 if [[ "$#" -ne 1 ]]; then
