@@ -5424,6 +5424,22 @@ Never mix:
 - Generated full data artifacts with code commits.
 - Unrelated dirty docs such as existing orderbook markdown changes.
 
+### 9.1. Phase 6 OOM Recovery — 2026-08-19
+
+The fixed full cycle `phase-i-full-20260819T090944Z` completed its 10,000
+checkpointed downloads successfully, then Docker OOM-killed the all-days
+compactor under its former 1 CPU / 1536 MiB container limit.  Cleanup had not
+started, so the staged Parquet evidence remains authoritative for recovery.
+
+Recovery must use only `python -m collectors.deribit_phase_i_recovery` through
+the named recovery service.  It is not a new backfill: the runner verifies the
+exact source run and single-run staging, starts strictly after the logged,
+atomically published 2026-02-08 compact boundary (progress 1000/1061), writes
+an atomic checkpoint after every remaining compacted day, then executes the
+normal repair → validate → cleanup → final validate gates.  It uses 2 CPU / 4
+GiB container headroom with a 2 GiB DuckDB cap.  A normal `full` cycle command
+must not be used for recovery because it would select a new task batch.
+
 ## 10. Done Definition For The Whole Job
 
 The Deribit V1 job is complete only when:

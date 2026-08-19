@@ -5,7 +5,7 @@ import logging
 from dataclasses import dataclass
 from datetime import date, datetime, time, timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 import duckdb
 
@@ -65,7 +65,23 @@ class DeribitCompactor:
     def __init__(self, config: DeribitConfig):
         self.config = config
 
-    def run(self, *, max_days: int | None = None, progress_every: int = 25) -> dict[str, Any]:
+    def run(
+        self,
+        *,
+        max_days: int | None = None,
+        progress_every: int = 25,
+        after_day: date | None = None,
+        on_day_compacted: Callable[[dict[str, Any]], None] | None = None,
+    ) -> dict[str, Any]:
+        """Compact staged trades into canonical day partitions.
+
+        ``after_day`` is a recovery boundary, not a date filter supplied by an
+        end user.  It is intentionally inclusive on the already-published
+        side: a caller that has durably recorded a completed day can resume
+        strictly after it without rewriting the earlier atomic partitions.
+        ``on_day_compacted`` runs only after a day's Parquet file has been
+        atomically published, allowing a recovery runner to checkpoint safely.
+        """
         staging_files = self._staging_files()
         if not staging_files:
             return CompactResult("ok", "Phase 4", 0, 0, 0, 0, 0, [], []).as_payload()
@@ -74,14 +90,26 @@ class DeribitCompactor:
         try:
             self._configure_duckdb(con)
             con.execute(f"CREATE OR REPLACE TEMP VIEW staging_input AS SELECT * FROM read_parquet({_sql_path_list(staging_files)}, union_by_name=true)")
-            days = [row[0] for row in con.execute("SELECT DISTINCT CAST(to_timestamp(timestamp_ms / 1000.0) AS DATE) AS d FROM staging_input ORDER BY d").fetchall()]
+            discovered_days = [
+                row[0]
+                for row in con.execute(
+                    "SELECT DISTINCT CAST(to_timestamp(timestamp_ms / 1000.0) AS DATE) AS d FROM staging_input ORDER BY d"
+                ).fetchall()
+            ]
+            days = discovered_days
+            if after_day is not None:
+                if after_day not in discovered_days:
+                    raise ValueError(f"recovery boundary {after_day.isoformat()} is absent from staging days")
+                days = [day for day in discovered_days if day > after_day]
             if max_days is not None:
                 days = days[: max(0, int(max_days))]
             LOGGER.info(
-                "deribit_compact_start staging_files=%s days_planned=%s max_days=%s",
+                "deribit_compact_start staging_files=%s days_discovered=%s days_planned=%s max_days=%s after_day=%s",
                 len(staging_files),
+                len(discovered_days),
                 len(days),
                 max_days,
+                after_day.isoformat() if after_day else None,
             )
             outputs: list[dict[str, Any]] = []
             conflict_reports: list[str] = []
@@ -97,6 +125,17 @@ class DeribitCompactor:
                 if item["conflict_report"]:
                     conflict_reports.append(str(item["conflict_report"]))
                 conflict_groups += int(item["conflict_groups"])
+                if on_day_compacted is not None:
+                    on_day_compacted(
+                        {
+                            "day": day.isoformat(),
+                            "progress": idx,
+                            "days_planned": len(days),
+                            "output": item["output"],
+                            "conflict_groups": int(item["conflict_groups"]),
+                            "conflict_report": item["conflict_report"],
+                        }
+                    )
                 if idx == 1 or idx % every == 0 or idx == len(days):
                     LOGGER.info(
                         "deribit_compact_day_done day=%s progress=%s/%s rows=%s conflict_groups=%s",
@@ -117,7 +156,25 @@ class DeribitCompactor:
                 output_rows,
                 conflict_groups,
             )
-            return CompactResult(status, "Phase 4", len(staging_files), len(days), len(outputs), output_rows, conflict_groups, outputs, conflict_reports).as_payload()
+            payload = CompactResult(
+                status,
+                "Phase 4",
+                len(staging_files),
+                len(days),
+                len(outputs),
+                output_rows,
+                conflict_groups,
+                outputs,
+                conflict_reports,
+            ).as_payload()
+            payload.update(
+                {
+                    "days_discovered": len(discovered_days),
+                    "days_skipped": len(discovered_days) - len(days),
+                    "resume_after_day": after_day.isoformat() if after_day else None,
+                }
+            )
+            return payload
         finally:
             con.close()
             release_unused_memory()
@@ -193,6 +250,11 @@ class DeribitCompactor:
         temp_path.mkdir(parents=True, exist_ok=True)
         con.execute(f"SET memory_limit='{memory_mb}MB'")
         con.execute(f"SET temp_directory={_sql_quote(str(temp_path))}")
+        threads = self.config.raw["compaction"].get("threads")
+        if threads is not None:
+            con.execute(f"SET threads={max(1, int(threads))}")
+        if self.config.raw["compaction"].get("preserve_insertion_order") is False:
+            con.execute("SET preserve_insertion_order=false")
 
     def _canonical_path(self, day: date) -> Path:
         return self.config.canonical_trades_root / f"currency={self.config.currency}" / f"year={day.year:04d}" / f"month={day.month:02d}" / f"day={day.day:02d}" / "part-00000.parquet"

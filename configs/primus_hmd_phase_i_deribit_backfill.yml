@@ -4,7 +4,7 @@
 schema_version: 1
 
 phase_i_preparation:
-  status: first_2022_and_two_full_1000_batches_passed_next_full_10000_owner_run_pending
+  status: full_10000_backfill_passed_compact_recovery_in_progress
   prepared_by: Codex
   prepared_at: "2026-08-19T00:00:00+00:00"
   scope: "Checkpointed Deribit BTC options Phase 6. Each one-shot is limited to 10,000 sequence tasks and runs retry-first backfill, compact, contracts repair, validate, cleanup, and final validate. A partial backfill stops before compaction/cleanup and retains staging evidence. Every cycle writes an atomic state evidence manifest with checkpoint status and cleanup-manifest checksum. No snapshots, consumer release-manifest promotion, old-VPS import, or unbounded background service."
@@ -72,5 +72,22 @@ phase_i_preparation:
     repeat_automatically: false
     unchanged_runtime_limits: "1.0 CPU, 1536 MiB, 256 PIDs; sequential downloader and existing safe RPS"
     required_post_run_review: "cycle manifest, independent validation, repair state, peak RSS, staging cleanup, disk growth"
+  interrupted_full_10000_recovery:
+    source_run_id: "phase-i-full-20260819T090944Z"
+    source_backfill: "10,000/10,000 successful tasks; no retry/download is permitted during recovery"
+    interruption: "Docker OOM kill during all-days compaction under 1.0 CPU / 1536 MiB; no cleanup, repair, or validation ran"
+    safe_resume_boundary: "2026-02-08, logged as atomic deribit_compact_day_done progress=1000/1061 with conflict_groups=0"
+    recovery_service: "phase-i-deribit-options-cycle-recovery"
+    command: ["python", "-m", "collectors.deribit_phase_i_recovery"]
+    runtime_profile:
+      cpus: 2.0
+      memory_mib: 4096
+      pids: 256
+      duckdb_memory_mib: 2048
+    guarantees:
+      - "No downloader import, task planning, source API call, or new 10,000-task batch"
+      - "Retained staging must be exactly the interrupted run; mixed-run staging blocks"
+      - "Every resumed day is atomically published and checkpointed before the next day"
+      - "Repair, validation, cleanup, and final validation retain their original gates"
 
 prohibited: ["DERIBIT_BACKFILL_MAX_TASKS override", "sync-once", "snapshot_5m", "snapshot_1m", "consumer manifest promotion", "old-VPS import"]

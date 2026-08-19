@@ -3,7 +3,7 @@ import sqlite3
 import tempfile
 import unittest
 from contextlib import redirect_stdout
-from datetime import datetime
+from datetime import datetime, timezone
 from io import StringIO
 from pathlib import Path
 from unittest.mock import patch
@@ -203,6 +203,29 @@ class TestDeribitPhase4(EnvCase):
         self.assertEqual(second["status"], "ok")
         table = pq.ParquetFile(second["outputs"][0]["path"]).read()
         self.assertEqual(table.column("trade_seq").to_pylist(), [1, 2])
+
+    def test_compactor_resumes_strictly_after_atomic_day_boundary(self):
+        first = staging_row(1)
+        second = staging_row(2)
+        second["timestamp_ms"] = int(first["timestamp_ms"]) + 86_400_000
+        config, _, _ = self._prepare([first, second])
+        initial = DeribitCompactor(config).run(max_days=1)
+        self.assertEqual(initial["days_compacted"], 1)
+        boundary = datetime.fromtimestamp(int(first["timestamp_ms"]) / 1000, tz=timezone.utc).date()
+        seen: list[dict] = []
+
+        resumed = DeribitCompactor(config).run(after_day=boundary, on_day_compacted=seen.append)
+
+        self.assertEqual(resumed["status"], "ok")
+        self.assertEqual(resumed["days_discovered"], 2)
+        self.assertEqual(resumed["days_skipped"], 1)
+        self.assertEqual(resumed["days_compacted"], 1)
+        self.assertEqual(resumed["resume_after_day"], boundary.isoformat())
+        self.assertEqual(len(seen), 1)
+        self.assertEqual(
+            seen[0]["day"],
+            datetime.fromtimestamp(int(second["timestamp_ms"]) / 1000, tz=timezone.utc).date().isoformat(),
+        )
 
     def test_repair_planner_reports_retryable_state(self):
         config, store, _ = self._prepare([staging_row(1)])

@@ -338,6 +338,14 @@ if [ "${PRIMUS_HMD_PHASE_I_DERIBIT_OPTIONS_FULL_APPROVED:-}" = "approved" ] \
   exec "$@"
 fi
 
+# This is a single evidence-bound recovery for the 2026-08-19 full cycle.
+# It has no downloader entrypoint and therefore cannot select another 10,000
+# task batch.  The recovery module itself verifies its source run/checkpoint.
+if [ "${PRIMUS_HMD_PHASE_I_DERIBIT_RECOVERY_APPROVED:-}" = "approved" ] \
+  && [ "$*" = "python -m collectors.deribit_phase_i_recovery" ]; then
+  exec "$@"
+fi
+
 # The only pre-B0 writer exception is the owner-approved, one-shot bounded
 # seed.  `tools/run_b0_seed.sh` supplies both values transiently and invokes
 # one fixed runner with no operator-provided collector arguments.  The runner

@@ -726,6 +726,25 @@ services:
       STATE_ROOT: /app/state
       LOG_ROOT: /app/logs
 
+  phase-i-deribit-options-cycle-recovery:
+    <<: *get-data-service
+    profiles: ["phase-i-recovery"]
+    restart: "no"
+    pids_limit: 256
+    # Compaction—not API downloading—was OOM-killed after the completed
+    # 10,000-task batch.  This strict recovery has no downloader and gets
+    # headroom only for its bounded compact/validate work.
+    cpus: 2.0
+    mem_limit: 4096m
+    command: ["python", "-m", "collectors.deribit_phase_i_recovery"]
+    environment:
+      <<: *collector-gate-environment
+      PRIMUS_HMD_PHASE_I_DERIBIT_RECOVERY_APPROVED: ${PRIMUS_HMD_PHASE_I_DERIBIT_RECOVERY_APPROVED:-}
+      TZ: UTC
+      DATA_ROOT: /app/storage
+      STATE_ROOT: /app/state
+      LOG_ROOT: /app/logs
+
   deribit-option-backfill-2022:
     <<: *get-data-service
     profiles: ["bootstrap", "deribit"]

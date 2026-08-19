@@ -277,6 +277,8 @@ PHASE_I_COMMANDS = {
         "python", "-m", "collectors.deribit_phase_i_cycle", "--scope", "full",
     ],
 }
+PHASE_I_RECOVERY_APPROVAL = "PRIMUS_HMD_PHASE_I_DERIBIT_RECOVERY_APPROVED"
+PHASE_I_RECOVERY_COMMAND = ["python", "-m", "collectors.deribit_phase_i_recovery"]
 
 
 class TestCollectorEntrypoint(unittest.TestCase):
@@ -302,6 +304,7 @@ class TestCollectorEntrypoint(unittest.TestCase):
                 *PHASE_F_COMMANDS,
                 PHASE_H_APPROVAL,
                 *PHASE_I_COMMANDS,
+                PHASE_I_RECOVERY_APPROVAL,
             ]:
                 env.pop(name, None)
             env.update(environment or {})
@@ -520,6 +523,28 @@ class TestCollectorEntrypoint(unittest.TestCase):
 
                 wrong_approval = self.run_entrypoint(*command, environment={PHASE_H_APPROVAL: "approved"})
                 self.assertEqual(wrong_approval.returncode, 64)
+
+    def test_phase_i_recovery_accepts_only_its_fixed_no_download_command(self) -> None:
+        permitted = self.run_entrypoint(
+            *PHASE_I_RECOVERY_COMMAND,
+            environment={PHASE_I_RECOVERY_APPROVAL: "approved"},
+        )
+        self.assertEqual(permitted.returncode, 0)
+        self.assertEqual(permitted.stdout, "fake-python:-m collectors.deribit_phase_i_recovery\n")
+
+        rejected_extra = self.run_entrypoint(
+            *PHASE_I_RECOVERY_COMMAND,
+            "--scope",
+            "full",
+            environment={PHASE_I_RECOVERY_APPROVAL: "approved"},
+        )
+        self.assertEqual(rejected_extra.returncode, 64)
+
+        wrong_approval = self.run_entrypoint(
+            *PHASE_I_RECOVERY_COMMAND,
+            environment={"PRIMUS_HMD_PHASE_I_DERIBIT_OPTIONS_FULL_APPROVED": "approved"},
+        )
+        self.assertEqual(wrong_approval.returncode, 64)
 
 
 if __name__ == "__main__":
