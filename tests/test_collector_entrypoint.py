@@ -267,6 +267,8 @@ PHASE_F_COMMANDS = {
         "--start", "2018-01-02", "--end", "2026-08-18", "--json",
     ],
 }
+PHASE_H_APPROVAL = "PRIMUS_HMD_PHASE_H_DERIBIT_OPTIONS_PILOT_APPROVED"
+PHASE_H_COMMAND = ["python", "-m", "collectors.deribit_phase_h_pilot"]
 
 
 class TestCollectorEntrypoint(unittest.TestCase):
@@ -290,6 +292,7 @@ class TestCollectorEntrypoint(unittest.TestCase):
                 *PHASE_E_COMMANDS,
                 *PHASE_E_TAIL_COMMANDS,
                 *PHASE_F_COMMANDS,
+                PHASE_H_APPROVAL,
             ]:
                 env.pop(name, None)
             env.update(environment or {})
@@ -484,6 +487,17 @@ class TestCollectorEntrypoint(unittest.TestCase):
 
                 wrong_approval = self.run_entrypoint(*command, environment={PHASE_D_APPROVAL: "approved"})
                 self.assertEqual(wrong_approval.returncode, 64)
+
+    def test_phase_h_approval_accepts_only_the_fixed_deribit_pilot_runner(self) -> None:
+        permitted = self.run_entrypoint(*PHASE_H_COMMAND, environment={PHASE_H_APPROVAL: "approved"})
+        self.assertEqual(permitted.returncode, 0)
+        self.assertEqual(permitted.stdout, "fake-python:-m collectors.deribit_phase_h_pilot\n")
+
+        rejected_extra = self.run_entrypoint(*PHASE_H_COMMAND, "--unreviewed", environment={PHASE_H_APPROVAL: "approved"})
+        self.assertEqual(rejected_extra.returncode, 64)
+
+        wrong_approval = self.run_entrypoint(*PHASE_H_COMMAND, environment={PHASE_D_APPROVAL: "approved"})
+        self.assertEqual(wrong_approval.returncode, 64)
 
 
 if __name__ == "__main__":

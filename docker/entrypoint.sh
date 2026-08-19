@@ -317,6 +317,14 @@ if [ "${PRIMUS_HMD_STAGED_VN30F1M_VNDIRECT_1M_APPROVED:-}" = "approved" ] \
   exec "$@"
 fi
 
+# Phase H is a new-VPS rerun of Deribit Phase 0--5 only.  The fixed module
+# owns the 18-instrument pilot and cannot accept an operator-provided Phase 6
+# command or changed bounds.
+if [ "${PRIMUS_HMD_PHASE_H_DERIBIT_OPTIONS_PILOT_APPROVED:-}" = "approved" ] \
+  && [ "$*" = "python -m collectors.deribit_phase_h_pilot" ]; then
+  exec "$@"
+fi
+
 # The only pre-B0 writer exception is the owner-approved, one-shot bounded
 # seed.  `tools/run_b0_seed.sh` supplies both values transiently and invokes
 # one fixed runner with no operator-provided collector arguments.  The runner

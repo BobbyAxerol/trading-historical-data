@@ -678,6 +678,22 @@ services:
       STATE_ROOT: /app/state
       LOG_ROOT: /app/logs
 
+  phase-h-deribit-options-pilot:
+    <<: *get-data-service
+    profiles: ["phase-h"]
+    restart: "no"
+    pids_limit: 256
+    cpus: 1.0
+    mem_limit: 1536m
+    command: ["python", "-m", "collectors.deribit_phase_h_pilot"]
+    environment:
+      <<: *collector-gate-environment
+      PRIMUS_HMD_PHASE_H_DERIBIT_OPTIONS_PILOT_APPROVED: ${PRIMUS_HMD_PHASE_H_DERIBIT_OPTIONS_PILOT_APPROVED:-}
+      TZ: UTC
+      DATA_ROOT: /app/storage
+      STATE_ROOT: /app/state
+      LOG_ROOT: /app/logs
+
   deribit-option-backfill-2022:
     <<: *get-data-service
     profiles: ["bootstrap", "deribit"]
