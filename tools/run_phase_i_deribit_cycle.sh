@@ -26,6 +26,7 @@ esac
 hmd_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 hmd_env="/srv/primus/historical-market-data/deploy/compose.env"
 hmd_image="primus-historical-market-data:phase-i-$(git -C "$hmd_root" rev-parse --short=12 HEAD)"
+hmd_min_free_kib=$((32 * 1024 * 1024))
 
 if [[ ! -r "$hmd_env" ]]; then
   echo "protected Phase I Compose environment is unavailable" >&2
@@ -34,6 +35,12 @@ fi
 if ! sudo -n docker image inspect "$hmd_image" >/dev/null; then
   echo "required reviewed Phase I image is unavailable: $hmd_image" >&2
   exit 69
+fi
+
+hmd_free_kib="$(df -Pk "$hmd_root/storage" | awk 'NR == 2 { print $4 }')"
+if [[ ! "$hmd_free_kib" =~ ^[0-9]+$ ]] || (( hmd_free_kib < hmd_min_free_kib )); then
+  echo "Phase I requires at least 32 GiB free on the data filesystem before it starts" >&2
+  exit 70
 fi
 
 hmd_running="$(sudo -n docker ps --format '{{.Names}}')"

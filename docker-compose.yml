@@ -699,8 +699,11 @@ services:
     profiles: ["phase-i"]
     restart: "no"
     pids_limit: 256
-    cpus: 1.0
-    mem_limit: 1536m
+    # Bounded chunks + the same resource headroom that completed the OOM
+    # recovery.  This service remains single-job only; it does not raise API
+    # concurrency or the fixed 10,000-task cap.
+    cpus: 2.0
+    mem_limit: 4096m
     command: ["python", "-m", "collectors.deribit_phase_i_cycle", "--scope", "2022"]
     environment:
       <<: *collector-gate-environment
@@ -715,8 +718,10 @@ services:
     profiles: ["phase-i"]
     restart: "no"
     pids_limit: 256
-    cpus: 1.0
-    mem_limit: 1536m
+    # The previous all-days compaction was OOM-killed at 1536 MiB.  The runner
+    # also caps DuckDB at 2 GiB and restarts it every 200 compacted days.
+    cpus: 2.0
+    mem_limit: 4096m
     command: ["python", "-m", "collectors.deribit_phase_i_cycle", "--scope", "full"]
     environment:
       <<: *collector-gate-environment

@@ -14,10 +14,14 @@ phase_i_preparation:
     canonical_validation: "status=ok after fresh pilot cleanup"
   runtime_profile:
     max_concurrent_historical_jobs: 1
-    cpus: 1.0
-    memory_mib: 1536
+    cpus: 2.0
+    memory_mib: 4096
     pids: 256
     restart: "no"
+    duckdb_memory_mib: 2048
+    duckdb_threads: 2
+    compaction_chunk_days: 200
+    data_filesystem_min_free_gib: 32
   services:
     phase-i-deribit-options-cycle-2022:
       command: ["python", "-m", "collectors.deribit_phase_i_cycle", "--scope", "2022"]
@@ -70,7 +74,8 @@ phase_i_preparation:
     status: approved_for_one_owner_run_then_investigate
     max_tasks: 10000
     repeat_automatically: false
-    unchanged_runtime_limits: "1.0 CPU, 1536 MiB, 256 PIDs; sequential downloader and existing safe RPS"
+    hardened_runtime_limits: "2.0 CPU, 4096 MiB, 256 PIDs; DuckDB is capped at 2048 MiB with 2 threads and restarted every 200 compacted days. The downloader remains sequential at the existing safe RPS."
+    disk_guard: "The launch script and in-container preflight both refuse to start below 32 GiB free on the data filesystem."
     required_post_run_review: "cycle manifest, independent validation, repair state, peak RSS, staging cleanup, disk growth"
   interrupted_full_10000_recovery:
     source_run_id: "phase-i-full-20260819T090944Z"

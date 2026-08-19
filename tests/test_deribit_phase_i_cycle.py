@@ -5,13 +5,27 @@ import os
 import sqlite3
 import tempfile
 import unittest
+from datetime import date
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from collectors.deribit.checkpoints import DeribitCheckpointStore
 from collectors.deribit.config import load_deribit_config
 from collectors.deribit.tasks import DownloadTask
-from collectors.deribit_phase_i_cycle import MAX_TASKS, _downloader_options, main, run_cycle
+from collectors.deribit_phase_i_cycle import (
+    MAX_TASKS,
+    PHASE_I_COMPACTION_CHUNK_DAYS,
+    PHASE_I_DUCKDB_MEMORY_MB,
+    PHASE_I_DUCKDB_THREADS,
+    PHASE_I_MIN_FREE_GIB,
+    _compact_in_bounded_chunks,
+    _downloader_options,
+    _filesystem_preflight,
+    _phase_i_config,
+    main,
+    run_cycle,
+)
 
 
 class EnvCase(unittest.TestCase):
@@ -86,6 +100,59 @@ class TestDeribitPhaseICycle(EnvCase):
     def test_runner_rejects_unreviewed_arguments(self) -> None:
         with self.assertRaises(SystemExit):
             main(["--max-tasks", "5000"])
+
+    def test_phase_i_runtime_override_is_bounded_and_does_not_mutate_base_config(self) -> None:
+        config = load_deribit_config()
+        original_limit = config.raw["compaction"]["memory_limit_mb"]
+        bounded = _phase_i_config(config)
+        self.assertEqual(bounded.raw["compaction"]["memory_limit_mb"], PHASE_I_DUCKDB_MEMORY_MB)
+        self.assertEqual(bounded.raw["compaction"]["threads"], PHASE_I_DUCKDB_THREADS)
+        self.assertFalse(bounded.raw["compaction"]["preserve_insertion_order"])
+        self.assertEqual(config.raw["compaction"]["memory_limit_mb"], original_limit)
+        self.assertEqual(bounded.config_hash, config.config_hash)
+
+    def test_bounded_compaction_restarts_after_durable_chunk_boundary(self) -> None:
+        config = load_deribit_config()
+        first = {
+            "status": "ok",
+            "staging_files": 11,
+            "days_discovered": PHASE_I_COMPACTION_CHUNK_DAYS + 1,
+            "days_compacted": PHASE_I_COMPACTION_CHUNK_DAYS,
+            "output_files": PHASE_I_COMPACTION_CHUNK_DAYS,
+            "output_rows": 2000,
+            "conflict_groups": 0,
+            "outputs": [{"day": "2025-07-19"}],
+        }
+        second = {
+            "status": "ok",
+            "staging_files": 11,
+            "days_discovered": PHASE_I_COMPACTION_CHUNK_DAYS + 1,
+            "days_compacted": 1,
+            "output_files": 1,
+            "output_rows": 10,
+            "conflict_groups": 0,
+            "outputs": [{"day": "2025-07-20"}],
+        }
+        checkpoints: list[dict] = []
+        with patch("collectors.deribit_phase_i_cycle.DeribitCompactor") as compactor:
+            compactor.return_value.run.side_effect = [first, second]
+            result = _compact_in_bounded_chunks(config, on_chunk_compacted=checkpoints.append)
+        self.assertEqual(result["status"], "ok")
+        self.assertEqual(result["days_compacted"], PHASE_I_COMPACTION_CHUNK_DAYS + 1)
+        self.assertEqual(len(result["chunks"]), 2)
+        self.assertEqual(len(checkpoints), 2)
+        calls = compactor.return_value.run.call_args_list
+        self.assertEqual(calls[0].kwargs["after_day"], None)
+        self.assertEqual(calls[1].kwargs["after_day"], date(2025, 7, 19))
+        self.assertEqual(calls[0].kwargs["max_days"], PHASE_I_COMPACTION_CHUNK_DAYS)
+
+    def test_filesystem_preflight_blocks_low_free_space(self) -> None:
+        free = (PHASE_I_MIN_FREE_GIB - 1) * 1024**3
+        usage = SimpleNamespace(total=64 * 1024**3, used=64 * 1024**3 - free, free=free)
+        with patch("collectors.deribit_phase_i_cycle.shutil.disk_usage", return_value=usage):
+            report, blockers = _filesystem_preflight()
+        self.assertEqual(report["minimum_free_gib"], PHASE_I_MIN_FREE_GIB)
+        self.assertTrue(blockers)
 
 
 if __name__ == "__main__":

@@ -5449,6 +5449,23 @@ errors, retryable instruments, or missing-output ranges.  The consumer release
 manifest remains deliberately closed; this operational recovery does not make
 a consumer release decision or authorize another 10,000-task batch.
 
+### 9.2. Standard 10,000-task Cycle Hardening After OOM — 2026-08-19
+
+Before any later `tools/run_phase_i_deribit_cycle.sh full` invocation, the
+ordinary Phase I services were raised to **2 CPU / 4 GiB**.  Their cycle-owned
+DuckDB configuration is capped at **2 GiB**, uses two threads, and compacts no
+more than **200 days per DuckDB process**; each completed chunk writes the
+cycle evidence before the next fresh process begins.  The successful download
+summary is also persisted before compaction, avoiding the former ambiguity if
+the process is interrupted.
+
+Both the host launcher and the in-container preflight fail closed when the
+data filesystem has less than **32 GiB** free.  This is headroom for staging,
+atomic day-partition replacement, DuckDB spill, and normal cleanup; it is
+separate from the 10 GiB post-cleanup data-budget contract.  The task cap,
+checkpoint ordering, safe API rate, validation/repair/cleanup gates, and
+closed consumer manifest are unchanged.
+
 ## 10. Done Definition For The Whole Job
 
 The Deribit V1 job is complete only when:
