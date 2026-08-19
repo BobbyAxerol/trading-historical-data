@@ -5459,8 +5459,9 @@ cycle evidence before the next fresh process begins.  The successful download
 summary is also persisted before compaction, avoiding the former ambiguity if
 the process is interrupted.
 
-Both the host launcher and the in-container preflight fail closed when the
-data filesystem has less than **32 GiB** free.  This is headroom for staging,
+Both the host launcher (the configured `PRIMUS_HMD_RUNTIME_ROOT/storage`) and
+the in-container preflight (`/app/storage`) fail closed when the data
+filesystem has less than **32 GiB** free.  This is headroom for staging,
 atomic day-partition replacement, DuckDB spill, and normal cleanup; it is
 separate from the 10 GiB post-cleanup data-budget contract.  The task cap,
 checkpoint ordering, safe API rate, validation/repair/cleanup gates, and

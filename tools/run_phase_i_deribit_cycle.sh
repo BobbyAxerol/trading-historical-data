@@ -32,12 +32,17 @@ if [[ ! -r "$hmd_env" ]]; then
   echo "protected Phase I Compose environment is unavailable" >&2
   exit 66
 fi
+hmd_runtime_root="$(awk -F= '$1 == "PRIMUS_HMD_RUNTIME_ROOT" { print substr($0, index($0, "=") + 1); exit }' "$hmd_env")"
+if [[ ! "$hmd_runtime_root" = /* ]] || [[ ! -d "$hmd_runtime_root/storage" ]]; then
+  echo "protected Phase I runtime storage is unavailable" >&2
+  exit 67
+fi
 if ! sudo -n docker image inspect "$hmd_image" >/dev/null; then
   echo "required reviewed Phase I image is unavailable: $hmd_image" >&2
   exit 69
 fi
 
-hmd_free_kib="$(df -Pk "$hmd_root/storage" | awk 'NR == 2 { print $4 }')"
+hmd_free_kib="$(df -Pk "$hmd_runtime_root/storage" | awk 'NR == 2 { print $4 }')"
 if [[ ! "$hmd_free_kib" =~ ^[0-9]+$ ]] || (( hmd_free_kib < hmd_min_free_kib )); then
   echo "Phase I requires at least 32 GiB free on the data filesystem before it starts" >&2
   exit 70

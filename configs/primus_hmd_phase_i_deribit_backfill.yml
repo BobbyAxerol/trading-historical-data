@@ -75,7 +75,7 @@ phase_i_preparation:
     max_tasks: 10000
     repeat_automatically: false
     hardened_runtime_limits: "2.0 CPU, 4096 MiB, 256 PIDs; DuckDB is capped at 2048 MiB with 2 threads and restarted every 200 compacted days. The downloader remains sequential at the existing safe RPS."
-    disk_guard: "The launch script and in-container preflight both refuse to start below 32 GiB free on the data filesystem."
+    disk_guard: "The launch script measures PRIMUS_HMD_RUNTIME_ROOT/storage and the in-container preflight measures /app/storage; both refuse to start below 32 GiB free."
     required_post_run_review: "cycle manifest, independent validation, repair state, peak RSS, staging cleanup, disk growth"
   interrupted_full_10000_recovery:
     source_run_id: "phase-i-full-20260819T090944Z"
