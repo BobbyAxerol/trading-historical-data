@@ -5440,6 +5440,15 @@ normal repair → validate → cleanup → final validate gates.  It uses 2 CPU 
 GiB container headroom with a 2 GiB DuckDB cap.  A normal `full` cycle command
 must not be used for recovery because it would select a new task batch.
 
+Recovery completed successfully on 2026-08-19: all 1,061 staged days were
+compacted, repair and both validation gates passed, the staging cleanup
+manifest checksum was verified, and staging was reduced to zero files.  The
+post-cycle canonical store contained 1,851,445 rows in 1,479 Parquet files for
+9,310 instrument IDs, with zero duplicate keys, acquisition errors, canonical
+errors, retryable instruments, or missing-output ranges.  The consumer release
+manifest remains deliberately closed; this operational recovery does not make
+a consumer release decision or authorize another 10,000-task batch.
+
 ## 10. Done Definition For The Whole Job
 
 The Deribit V1 job is complete only when:

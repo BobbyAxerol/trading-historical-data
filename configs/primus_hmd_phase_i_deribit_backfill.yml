@@ -4,7 +4,7 @@
 schema_version: 1
 
 phase_i_preparation:
-  status: full_10000_backfill_passed_compact_recovery_in_progress
+  status: full_10000_backfill_and_recovery_passed_next_batch_requires_owner_review
   prepared_by: Codex
   prepared_at: "2026-08-19T00:00:00+00:00"
   scope: "Checkpointed Deribit BTC options Phase 6. Each one-shot is limited to 10,000 sequence tasks and runs retry-first backfill, compact, contracts repair, validate, cleanup, and final validate. A partial backfill stops before compaction/cleanup and retains staging evidence. Every cycle writes an atomic state evidence manifest with checkpoint status and cleanup-manifest checksum. No snapshots, consumer release-manifest promotion, old-VPS import, or unbounded background service."
@@ -89,5 +89,18 @@ phase_i_preparation:
       - "Retained staging must be exactly the interrupted run; mixed-run staging blocks"
       - "Every resumed day is atomically published and checkpointed before the next day"
       - "Repair, validation, cleanup, and final validation retain their original gates"
+    outcome:
+      status: pass
+      recovery_container_exit: 0
+      recovery_oom_killed: false
+      completed_days: 1061
+      canonical_rows_after_cycle: 1851445
+      canonical_files_after_cycle: 1479
+      canonical_instruments_after_cycle: 9310
+      staging_files_after_cleanup: 0
+      final_validation: "status=ok, duplicate_keys=0, acquisition_errors=0, canonical_errors=0"
+      final_repair: "status=ok, retryable_instruments=0, missing_output_ranges=0"
+      cleanup_manifest_checksum_verified: true
+      consumer_release_manifest_promoted: false
 
 prohibited: ["DERIBIT_BACKFILL_MAX_TASKS override", "sync-once", "snapshot_5m", "snapshot_1m", "consumer manifest promotion", "old-VPS import"]
