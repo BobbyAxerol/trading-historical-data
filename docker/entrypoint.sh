@@ -326,7 +326,7 @@ if [ "${PRIMUS_HMD_PHASE_H_DERIBIT_OPTIONS_PILOT_APPROVED:-}" = "approved" ] \
 fi
 
 # Phase I is separately gated from the pilot.  Each exact command owns a
-# fixed 500-task checkpointed cycle; neither permits an operator-supplied
+# fixed 1,000-task checkpointed cycle; neither permits an operator-supplied
 # task count, broad argument, or snapshot command.
 if [ "${PRIMUS_HMD_PHASE_I_DERIBIT_OPTIONS_2022_APPROVED:-}" = "approved" ] \
   && [ "$*" = "python -m collectors.deribit_phase_i_cycle --scope 2022" ]; then

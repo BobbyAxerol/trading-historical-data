@@ -14,6 +14,7 @@ from collectors.deribit.client import DeribitApiResult
 from collectors.deribit.config import load_deribit_config
 from collectors.deribit.engine import DeribitTradeDownloader, DownloaderOptions, date_boundary_ms
 from collectors.deribit.instruments import write_instrument_dimension
+from collectors.deribit.tasks import plan_sequence_tasks
 from collectors.deribit_option_trades import main as deribit_cli_main
 
 
@@ -246,6 +247,35 @@ class TestDeribitDownloaderPhase3(EnvCase):
         ).run()
         self.assertEqual(summary["tasks_planned"], 1)
         self.assertEqual(client.calls[0][0], "BTC-30DEC22-20000-C")
+
+    def test_task_planner_repairs_before_new_historical_work(self):
+        config = load_deribit_config()
+        store = DeribitCheckpointStore(config)
+        store.initialize()
+        rows = [
+            instrument("BTC-25JUN27-100000-C", is_expired=True),
+            instrument("BTC-25JUN27-110000-C", is_expired=True),
+            instrument("BTC-25JUN27-120000-C", is_expired=True),
+            instrument("BTC-25JUN27-130000-C", is_expired=False),
+            instrument("BTC-25JUN27-140000-C", is_expired=True),
+        ]
+        for index, row in enumerate(rows, start=1):
+            row["instrument_id"] = 1000 + index
+        store.upsert_instruments(rows)
+        with sqlite3.connect(config.checkpoint_path) as con:
+            con.execute("UPDATE instrument_state SET status='RETRYABLE_ERROR', last_processed_seq=50, failure_count=2 WHERE instrument_name=?", [rows[0]["instrument_name"]])
+            con.execute("UPDATE instrument_state SET status='IN_PROGRESS', last_processed_seq=25 WHERE instrument_name=?", [rows[1]["instrument_name"]])
+            con.execute("UPDATE instrument_state SET status='CAUGHT_UP_ACTIVE' WHERE instrument_name=?", [rows[3]["instrument_name"]])
+            con.execute("UPDATE instrument_state SET status='COMPLETE_EXPIRED' WHERE instrument_name=?", [rows[4]["instrument_name"]])
+            con.commit()
+
+        tasks = plan_sequence_tasks(config, store, limit=10, chunk_size=100)
+        self.assertEqual(
+            [task.instrument_name for task in tasks],
+            [rows[0]["instrument_name"], rows[1]["instrument_name"], rows[2]["instrument_name"], rows[3]["instrument_name"]],
+        )
+        self.assertEqual(tasks[0].start_seq, 51)
+        self.assertEqual(tasks[1].start_seq, 26)
 
 
 if __name__ == "__main__":

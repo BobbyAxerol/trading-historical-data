@@ -1,40 +1,87 @@
 from __future__ import annotations
 
-import subprocess
+import json
+import os
+import sqlite3
+import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
-from collectors.deribit_phase_i_cycle import MAX_TASKS, _steps, main
+from collectors.deribit.checkpoints import DeribitCheckpointStore
+from collectors.deribit.config import load_deribit_config
+from collectors.deribit.tasks import DownloadTask
+from collectors.deribit_phase_i_cycle import MAX_TASKS, _downloader_options, main, run_cycle
 
 
-class TestDeribitPhaseICycle(unittest.TestCase):
-    def test_2022_scope_is_bounded_and_expiry_limited(self) -> None:
-        steps = _steps("2022")
-        self.assertEqual(MAX_TASKS, 500)
-        self.assertEqual(steps[0][0], "phase_6_backfill")
-        self.assertIn("--expiry-end", steps[0][1])
-        self.assertIn("2022-12-31", steps[0][1])
-        self.assertIn("500", steps[0][1])
-        self.assertEqual(
-            steps[0][1],
-            (
-                "backfill", "--version", "v1", "--expiry-end", "2022-12-31",
-                "--max-tasks", "500", "--progress-every", "25", "--json",
-            ),
-        )
-        self.assertEqual(steps[-1][0], "phase_6_final_validate")
-        self.assertFalse(any("snapshot" in argument for _, args in steps for argument in args))
+class EnvCase(unittest.TestCase):
+    def setUp(self) -> None:
+        self.tmp = tempfile.TemporaryDirectory()
+        self.old_data_root = os.environ.get("DATA_ROOT")
+        self.old_state_root = os.environ.get("STATE_ROOT")
+        os.environ["DATA_ROOT"] = str(Path(self.tmp.name) / "storage")
+        os.environ["STATE_ROOT"] = str(Path(self.tmp.name) / "state")
 
-    def test_full_scope_remains_bounded(self) -> None:
-        steps = _steps("full")
-        self.assertIn("500", steps[0][1])
-        self.assertNotIn("--expiry-end", steps[0][1])
+    def tearDown(self) -> None:
+        if self.old_data_root is None:
+            os.environ.pop("DATA_ROOT", None)
+        else:
+            os.environ["DATA_ROOT"] = self.old_data_root
+        if self.old_state_root is None:
+            os.environ.pop("STATE_ROOT", None)
+        else:
+            os.environ["STATE_ROOT"] = self.old_state_root
+        self.tmp.cleanup()
 
-    def test_runner_stops_on_first_failed_step(self) -> None:
-        results = [subprocess.CompletedProcess([], 0), subprocess.CompletedProcess([], 2)]
-        with patch("collectors.deribit_phase_i_cycle.subprocess.run", side_effect=results) as run:
-            self.assertEqual(main(["--scope", "2022"]), 2)
-        self.assertEqual(run.call_count, 2)
+    def write_phase_gates(self, config) -> None:
+        root = Path(os.environ["STATE_ROOT"]) / "deribit_options" / f"version={config.version}"
+        root.mkdir(parents=True, exist_ok=True)
+        (root / "api_probe_report.json").write_text(json.dumps({"status": "ok", "production_backfill_allowed": True, "selected_page_size": 10000, "safe_trade_rps": 2.0}))
+        (root / "pilot_summary.json").write_text(json.dumps({"status": "ok"}))
+
+
+class TestDeribitPhaseICycle(EnvCase):
+    def test_scopes_are_fixed_at_one_thousand_tasks(self) -> None:
+        self.assertEqual(MAX_TASKS, 1000)
+        self.assertEqual(_downloader_options("full", run_id="unit").max_tasks, 1000)
+        self.assertIsNone(_downloader_options("full", run_id="unit").expiry_end_ms)
+        self.assertIsNotNone(_downloader_options("2022", run_id="unit").expiry_end_ms)
+
+    def test_partial_backfill_stops_before_compaction_and_keeps_evidence(self) -> None:
+        config = load_deribit_config()
+        DeribitCheckpointStore(config).initialize()
+        self.write_phase_gates(config)
+        task = DownloadTask("BTC-25JUN27-100000-C", 1001, 1, 10000, True, "NEW")
+        with patch("collectors.deribit_phase_i_cycle.DeribitValidator") as validator, patch(
+            "collectors.deribit_phase_i_cycle.plan_sequence_tasks", return_value=[task]
+        ), patch("collectors.deribit_phase_i_cycle.DeribitTradeDownloader") as downloader, patch(
+            "collectors.deribit_phase_i_cycle.DeribitCompactor"
+        ) as compactor:
+            validator.return_value.run.return_value = {"status": "ok"}
+            downloader.return_value.run.return_value = {"status": "partial", "tasks_failed": 1}
+            self.assertEqual(run_cycle("full", config=config, run_id="unit-partial"), 2)
+        compactor.assert_not_called()
+        evidence = Path(os.environ["STATE_ROOT"]) / "deribit_options" / "version=v1" / "phase_i_cycles" / "unit-partial.json"
+        payload = json.loads(evidence.read_text())
+        self.assertEqual(payload["status"], "blocked_backfill")
+        self.assertEqual(payload["backfill"]["status"], "partial")
+        self.assertFalse(payload["consumer_release_manifest_promoted"])
+
+    def test_dead_letter_blocks_before_downloader(self) -> None:
+        config = load_deribit_config()
+        store = DeribitCheckpointStore(config)
+        store.initialize()
+        store.upsert_instruments([{"instrument_name": "BTC-25JUN27-100000-C", "instrument_id": 1001, "is_expired": True}])
+        with sqlite3.connect(config.checkpoint_path) as con:
+            con.execute("UPDATE instrument_state SET status='DEAD_LETTER' WHERE instrument_name='BTC-25JUN27-100000-C'")
+            con.commit()
+        self.write_phase_gates(config)
+        with patch("collectors.deribit_phase_i_cycle.DeribitValidator") as validator, patch(
+            "collectors.deribit_phase_i_cycle.DeribitTradeDownloader"
+        ) as downloader:
+            validator.return_value.run.return_value = {"status": "ok"}
+            self.assertEqual(run_cycle("full", config=config, run_id="unit-dead-letter"), 2)
+        downloader.assert_not_called()
 
     def test_runner_rejects_unreviewed_arguments(self) -> None:
         with self.assertRaises(SystemExit):
