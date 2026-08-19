@@ -4,7 +4,7 @@
 schema_version: 1
 
 phase_i_preparation:
-  status: ready_pending_owner_start
+  status: first_2022_batch_passed_full_pending_owner_start
   prepared_by: Codex
   prepared_at: "2026-08-19T00:00:00+00:00"
   scope: "Checkpointed Deribit BTC options Phase 6. Each one-shot is limited to 500 sequence tasks and runs backfill, compact, contracts repair, validate, cleanup, and final validate. No snapshots, consumer manifest promotion, old-VPS import, or unbounded background service."
@@ -27,5 +27,12 @@ phase_i_preparation:
       command: ["python", "-m", "collectors.deribit_phase_i_cycle", "--scope", "full"]
       bounded_scope: "Next checkpointed 500-task batch across the remaining universe; repeat only after observing the prior batch's audit and resource results."
       validation: "Every batch must compact, repair contracts, validate, cleanup only after validation, and validate again."
+  first_2022_batch_evidence:
+    status: pass
+    run_id: "20260819T061034Z"
+    tasks_succeeded: 500
+    retained_rows: 50185
+    canonical_rows_after_cycle: 131877
+    final_validation: "status=ok, duplicate_keys=0, unresolved_ranges=0"
 
 prohibited: ["DERIBIT_BACKFILL_MAX_TASKS override", "sync-once", "snapshot_5m", "snapshot_1m", "consumer manifest promotion", "old-VPS import"]

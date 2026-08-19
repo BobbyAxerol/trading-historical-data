@@ -5180,6 +5180,26 @@ Decision:
 - The fresh Phase 6 prerequisite gate is open, but Phase 6 remains unstarted pending an explicit operator start.
 - Prepared commands are separately gated and fixed at `500` checkpointed tasks per cycle. The first permitted future slice is expiry through `2022-12-31`; the full scope remains a later, separately reviewed 500-task cycle.
 
+### 2026-08-19 UTC — Fresh New-VPS Phase 6 First Controlled Slice
+
+Status: completed (`2022` slice only)
+
+Command and scope:
+- Ran the reviewed `phase-i-deribit-options-cycle-2022` Docker service through the fixed Phase I runner.
+- Scope was expiry through `2022-12-31`, capped at `500` checkpointed tasks. The `full` service was not started.
+- The cycle executed `backfill -> compact -> repair-contracts -> validate -> cleanup -> validate` and exited `0`.
+
+Results:
+- Backfill: `500/500` tasks succeeded, `51132` response rows, `50185` retained rows, `947` intentionally discarded rows, `356` staging files, peak RSS `382.25 MiB`, and no task errors.
+- Compaction merged the new staging data into the existing canonical partitions. Contracts repair found no rows requiring a derived-contract fill.
+- Final canonical validation: `429` files, `131877` rows, `duplicate_keys=0`, no acquisition errors, no canonical errors, and no warnings.
+- Validated cleanup removed all `356` staging files (`4,244,065` bytes). The final validation after cleanup remained `status=ok`.
+- Read-only follow-up confirmed `518` durable download ranges, `374` represented contracts, zero duplicate key groups, and zero staging Parquet files.
+
+Decision:
+- The first Phase 6 slice is accepted. The next bounded `full` 500-task checkpointed batch is technically ready, but remains unstarted pending explicit operator approval.
+- This does not mean all historical data is complete: `119698` instruments remain `NEW` in the fresh SQLite checkpoint after this first bounded slice.
+
 ## 5. Test Plan Theo Phase
 
 ### Phase 0 Tests
