@@ -325,6 +325,19 @@ if [ "${PRIMUS_HMD_PHASE_H_DERIBIT_OPTIONS_PILOT_APPROVED:-}" = "approved" ] \
   exec "$@"
 fi
 
+# Phase I is separately gated from the pilot.  Each exact command owns a
+# fixed 500-task checkpointed cycle; neither permits an operator-supplied
+# task count, broad argument, or snapshot command.
+if [ "${PRIMUS_HMD_PHASE_I_DERIBIT_OPTIONS_2022_APPROVED:-}" = "approved" ] \
+  && [ "$*" = "python -m collectors.deribit_phase_i_cycle --scope 2022" ]; then
+  exec "$@"
+fi
+
+if [ "${PRIMUS_HMD_PHASE_I_DERIBIT_OPTIONS_FULL_APPROVED:-}" = "approved" ] \
+  && [ "$*" = "python -m collectors.deribit_phase_i_cycle --scope full" ]; then
+  exec "$@"
+fi
+
 # The only pre-B0 writer exception is the owner-approved, one-shot bounded
 # seed.  `tools/run_b0_seed.sh` supplies both values transiently and invokes
 # one fixed runner with no operator-provided collector arguments.  The runner

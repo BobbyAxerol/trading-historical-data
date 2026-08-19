@@ -1,0 +1,31 @@
+# Phase I is prepared but deliberately not started by this configuration.  The
+# fresh clean-VPS Phase 5 pilot passed; each subsequent Phase 6 batch still
+# needs an explicit operator invocation of its reviewed runner.
+schema_version: 1
+
+phase_i_preparation:
+  status: ready_pending_owner_start
+  prepared_by: Codex
+  prepared_at: "2026-08-19T00:00:00+00:00"
+  scope: "Checkpointed Deribit BTC options Phase 6. Each one-shot is limited to 500 sequence tasks and runs backfill, compact, contracts repair, validate, cleanup, and final validate. No snapshots, consumer manifest promotion, old-VPS import, or unbounded background service."
+  prerequisites:
+    api_probe_report: "status=ok and production_backfill_allowed=true"
+    pilot_summary: "status=ok"
+    canonical_validation: "status=ok after fresh pilot cleanup"
+  runtime_profile:
+    max_concurrent_historical_jobs: 1
+    cpus: 1.0
+    memory_mib: 1536
+    pids: 256
+    restart: "no"
+  services:
+    phase-i-deribit-options-cycle-2022:
+      command: ["python", "-m", "collectors.deribit_phase_i_cycle", "--scope", "2022"]
+      bounded_scope: "Only instruments expiring on or before 2022-12-31; 500 tasks maximum. This is the first controlled Phase 6 slice."
+      validation: "The cycle must exit 0 with final validator status=ok before the full scope is considered."
+    phase-i-deribit-options-cycle-full:
+      command: ["python", "-m", "collectors.deribit_phase_i_cycle", "--scope", "full"]
+      bounded_scope: "Next checkpointed 500-task batch across the remaining universe; repeat only after observing the prior batch's audit and resource results."
+      validation: "Every batch must compact, repair contracts, validate, cleanup only after validation, and validate again."
+
+prohibited: ["DERIBIT_BACKFILL_MAX_TASKS override", "sync-once", "snapshot_5m", "snapshot_1m", "consumer manifest promotion", "old-VPS import"]

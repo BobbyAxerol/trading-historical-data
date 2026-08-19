@@ -5158,6 +5158,28 @@ Repair result on existing canonical data:
   - `duplicate_key_rows=0`;
   - Deribit validator `status=ok`.
 
+### 2026-08-19 UTC — Fresh New-VPS Phase 0--5 Verification
+
+Status: completed
+
+Scope and isolation:
+- Ran on the clean VPS runtime root only; no old-VPS `storage/`, `state/`, or `logs/` were imported.
+- The fixed Docker runner performed only the Phase 0 prerequisite plus Phase 1--5: `init`, a fresh capped API probe, instrument discovery, the deterministic 18-instrument pilot, compact, contracts repair, validation, pilot, validated cleanup, and final validation.
+- No Phase 6 broad backfill, snapshot build, release-manifest promotion, or consumer cutover was invoked.
+
+Fresh evidence:
+- Phase 0 initialized SQLite schema version `2` at the clean runtime root.
+- Phase 1 probe returned `status=ok`, `production_backfill_allowed=true`, `selected_page_size=10000`, and `safe_trade_rps=2.0`.
+- Phase 2 discovered `120216` BTC instruments (`136` active, `120080` expired), with `0` invalid rows.
+- Phase 3 processed the fixed `18/18` pilot tasks successfully: `88234` source rows, `81692` retained rows, `6542` intentionally discarded rows, `18` staging files, and peak RSS `375.33 MiB`.
+- Phase 4 compacted to `341` canonical daily files / `81692` rows; validation reported zero acquisition or canonical errors, zero duplicate keys, and no unresolved repair tasks. Contracts repair found no null contracts needing repair.
+- Phase 5 `pilot_summary.json` returned `status=ok`: all three windows had samples, minimum strategy-package coverage was `100%`, duplicate conflicts were `0`, and unresolved coverage ranges were `0`.
+- Validated cleanup removed all `18` staging Parquet files (`3,018,913` bytes); final validation remained `status=ok`.
+
+Decision:
+- The fresh Phase 6 prerequisite gate is open, but Phase 6 remains unstarted pending an explicit operator start.
+- Prepared commands are separately gated and fixed at `500` checkpointed tasks per cycle. The first permitted future slice is expiry through `2022-12-31`; the full scope remains a later, separately reviewed 500-task cycle.
+
 ## 5. Test Plan Theo Phase
 
 ### Phase 0 Tests

@@ -31,7 +31,7 @@ phase_h_approval:
     validation: "Phase 4 canonical/ledger validation and Phase 5 pilot_summary.json must both return status=ok. Any blocked/partial/error result stops before Phase 6 and preserves evidence for review."
 
 phase_6:
-  status: disabled_pending_fresh_pilot
+  status: ready_pending_owner_start
   required_evidence:
     - "state/deribit_options/version=v1/api_probe_report.json"
     - "state/deribit_options/version=v1/pilot_summary.json with status=ok"
