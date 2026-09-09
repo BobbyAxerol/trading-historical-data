@@ -16,13 +16,24 @@ def retry_sync(
     base_sleep: float = 2.0,
     max_sleep: float = 300.0,
     retryable: tuple[type[BaseException], ...] = (Exception,),
+    non_retryable: tuple[type[BaseException], ...] = (),
 ) -> T:
     last_error: BaseException | None = None
     for attempt in range(attempts):
         try:
             return fn()
         except retryable as exc:
+            if isinstance(exc, non_retryable):
+                raise
             last_error = exc
+            try:
+                from .operational_events import record_retry_exception
+
+                record_retry_exception(exc, attempt=attempt + 1, attempts=attempts)
+            except Exception:
+                # Observability must never hide or replace the original source
+                # failure/retry behavior.
+                pass
             if attempt == attempts - 1:
                 break
             sleep_for = min(base_sleep**attempt + random.uniform(0.2, 1.5), max_sleep)
@@ -49,4 +60,3 @@ class SlidingWindowRateLimiter:
                 time.sleep(sleep_for)
 
         self.calls.append(time.time())
-

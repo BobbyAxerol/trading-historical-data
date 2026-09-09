@@ -17,10 +17,10 @@ import requests
 from collectors.common.config import load_yaml
 from collectors.common.env import load_environment
 from collectors.common.logging import setup_logging
-from collectors.common.manifest import Heartbeat, JsonState, Manifest, utc_now_iso
+from collectors.common.manifest import Heartbeat, JsonState, Manifest, sleep_with_heartbeat, utc_now_iso
 from collectors.common.retry import retry_sync
 from collectors.common.storage import PartitionedParquetStore as PartitionedCsvGzStore
-from collectors.common.storage import read_partition_file, write_partition_file
+from collectors.common.storage import read_partition_file, release_unused_memory, write_partition_file
 
 DATASET = "crypto_binance_spot_1m"
 STORE_PARTS = ["crypto", "binance_spot", "1m"]
@@ -367,6 +367,8 @@ def sync_vision_parallel(
             if df.empty:
                 manifest.update_symbol(symbol, last_empty_vision_key=key, last_error="empty_or_missing_vision_file")
                 logger.warning("%s empty/missing Vision file: %s", symbol, key)
+                del df
+                release_unused_memory()
                 continue
             result = _append(store, df, symbol)
             total_rows += int(result.get("rows_written") or 0)
@@ -381,6 +383,8 @@ def sync_vision_parallel(
                 last_error=None,
             )
             logger.info("%s Vision wrote rows=%s latest=%s key=%s", symbol, result["rows_written"], result["latest_time"], Path(key).name)
+            del df
+            release_unused_memory()
     return {"rows_written": total_rows, "latest_time": latest_time}
 
 
@@ -425,59 +429,102 @@ def sync_rest_tail(
 
 
 def audit_symbol(store: PartitionedCsvGzStore, symbol: str, *, expected_start: str | None = None) -> dict[str, Any]:
-    frames = []
     audit_cols = ["time", "symbol", "open", "high", "low", "close", "volume", "quote_volume"]
-    for path in store.files({"symbol": symbol}):
-        try:
-            frames.append(read_partition_file(path, usecols=audit_cols))
-        except Exception:
-            continue
-    if not frames:
+    paths = sorted(store.files({"symbol": symbol}))
+    if not paths:
         return {"rows": 0, "gaps": [], "duplicate_rows": 0, "ohlc_bad_rows": 0, "negative_rows": 0}
 
-    df = pd.concat(frames, ignore_index=True)
-    df["time"] = pd.to_datetime(df["time"], errors="coerce")
-    df = df.dropna(subset=["time"])
-    df = df.sort_values("time").reset_index(drop=True)
-    dup_rows = int(df.duplicated(subset=["symbol", "time"]).sum())
-    ohlc_bad = int(((df["high"] < df[["open", "low", "close"]].max(axis=1)) | (df["low"] > df[["open", "high", "close"]].min(axis=1))).sum())
-    numeric_cols = ["open", "high", "low", "close", "volume", "quote_volume"]
-    negative_rows = int((df[numeric_cols].apply(pd.to_numeric, errors="coerce") < 0).any(axis=1).sum())
-
-    times = df["time"].drop_duplicates().sort_values().reset_index(drop=True)
+    rows = 0
+    duplicate_rows = 0
+    ohlc_bad_rows = 0
+    negative_rows = 0
     gaps: list[dict[str, str]] = []
-    if len(times) > 1:
+    first_time: pd.Timestamp | None = None
+    latest_time: pd.Timestamp | None = None
+    previous_time: pd.Timestamp | None = None
+    one_minute = pd.Timedelta(1, unit="min")
+
+    for path in paths:
+        try:
+            df = read_partition_file(path, usecols=audit_cols)
+        except Exception:
+            continue
+        if df.empty:
+            del df
+            release_unused_memory()
+            continue
+
+        df["time"] = pd.to_datetime(df["time"], errors="coerce")
+        df = df.dropna(subset=["time"]).sort_values("time").reset_index(drop=True)
+        if df.empty:
+            del df
+            release_unused_memory()
+            continue
+        rows += len(df)
+        duplicate_rows += int(df.duplicated(subset=["symbol", "time"]).sum())
+        prices = df[["open", "high", "low", "close"]].apply(pd.to_numeric, errors="coerce")
+        ohlc_bad_rows += int(
+            ((prices["high"] < prices[["open", "low", "close"]].max(axis=1)) | (prices["low"] > prices[["open", "high", "close"]].min(axis=1))).sum()
+        )
+        numeric = df[["open", "high", "low", "close", "volume", "quote_volume"]].apply(pd.to_numeric, errors="coerce")
+        negative_rows += int((numeric < 0).any(axis=1).sum())
+
+        times = df["time"].drop_duplicates().sort_values().reset_index(drop=True)
+        if times.empty:
+            del df, times
+            release_unused_memory()
+            continue
+        if first_time is None:
+            first_time = times.iloc[0]
+        if previous_time is not None:
+            gap = times.iloc[0] - previous_time
+            if gap > one_minute:
+                gaps.append(
+                    {
+                        "start": str(previous_time + one_minute),
+                        "end": str(times.iloc[0] - one_minute),
+                        "minutes": str(int(gap.total_seconds() // 60) - 1),
+                    }
+                )
+            elif gap <= pd.Timedelta(0):
+                duplicate_rows += 1
+
         diffs = times.diff()
-        one_minute = pd.Timedelta(1, unit="min")
-        gap_mask = diffs > one_minute
-        for idx in gap_mask[gap_mask].index:
+        for index in diffs[diffs > one_minute].index:
+            gap = diffs.loc[index]
             gaps.append(
                 {
-                    "start": str(times.iloc[idx - 1] + one_minute),
-                    "end": str(times.iloc[idx] - one_minute),
-                    "minutes": str(int((times.iloc[idx] - times.iloc[idx - 1]).total_seconds() // 60) - 1),
+                    "start": str(times.iloc[index - 1] + one_minute),
+                    "end": str(times.iloc[index] - one_minute),
+                    "minutes": str(int(gap.total_seconds() // 60) - 1),
                 }
             )
+        previous_time = times.iloc[-1]
+        latest_time = previous_time
+        del df, times
+        release_unused_memory()
 
-    if expected_start and not times.empty:
+    if first_time is None or latest_time is None:
+        return {"rows": 0, "gaps": [], "duplicate_rows": 0, "ohlc_bad_rows": 0, "negative_rows": 0}
+    if expected_start:
         start_ts = pd.Timestamp(expected_start)
-        if times.iloc[0] > start_ts:
+        if first_time > start_ts:
             gaps.insert(
                 0,
                 {
                     "start": str(start_ts),
-                    "end": str(times.iloc[0] - pd.Timedelta(1, unit="min")),
-                    "minutes": str(int((times.iloc[0] - start_ts).total_seconds() // 60)),
+                    "end": str(first_time - one_minute),
+                    "minutes": str(int((first_time - start_ts).total_seconds() // 60)),
                 },
             )
 
     return {
-        "rows": int(len(df)),
-        "min_time": str(times.min()) if not times.empty else None,
-        "max_time": str(times.max()) if not times.empty else None,
+        "rows": rows,
+        "min_time": str(first_time),
+        "max_time": str(latest_time),
         "gaps": gaps,
-        "duplicate_rows": dup_rows,
-        "ohlc_bad_rows": ohlc_bad,
+        "duplicate_rows": duplicate_rows,
+        "ohlc_bad_rows": ohlc_bad_rows,
         "negative_rows": negative_rows,
     }
 
@@ -554,6 +601,77 @@ def load_symbol_frame(store: PartitionedCsvGzStore, symbol: str, *, usecols: lis
     return df
 
 
+def _range_partition_paths(
+    store: PartitionedCsvGzStore,
+    symbol: str,
+    *,
+    start: pd.Timestamp,
+    end: pd.Timestamp,
+) -> list[Path]:
+    """Return only month partitions that can overlap a requested UTC range."""
+
+    start = pd.Timestamp(start)
+    end = pd.Timestamp(end)
+    if start.tzinfo is not None:
+        start = start.tz_convert(None)
+    if end.tzinfo is not None:
+        end = end.tz_convert(None)
+    if end < start:
+        return []
+
+    paths: list[Path] = []
+    for month in pd.period_range(start.to_period("M"), end.to_period("M"), freq="M"):
+        directory = store.root / f"symbol={symbol}" / f"year={month.year:04d}" / f"month={month.month:02d}"
+        parquet = directory / "part.parquet"
+        csv = directory / "part.csv.gz"
+        if parquet.exists():
+            paths.append(parquet)
+        elif csv.exists():
+            paths.append(csv)
+    return paths
+
+
+def load_symbol_range(
+    store: PartitionedCsvGzStore,
+    symbol: str,
+    *,
+    start: pd.Timestamp,
+    end: pd.Timestamp,
+    usecols: list[str] | None = None,
+) -> pd.DataFrame:
+    """Load only a short interval, never an entire symbol history for a gap."""
+
+    start = pd.Timestamp(start)
+    end = pd.Timestamp(end)
+    if start.tzinfo is not None:
+        start = start.tz_convert(None)
+    if end.tzinfo is not None:
+        end = end.tz_convert(None)
+    frames: list[pd.DataFrame] = []
+    for path in _range_partition_paths(store, symbol, start=start, end=end):
+        try:
+            frame = read_partition_file(path, usecols=usecols)
+        except ValueError:
+            frame = read_partition_file(path)
+        except Exception:
+            continue
+        if "time" not in frame.columns:
+            del frame
+            release_unused_memory()
+            continue
+        frame["time"] = pd.to_datetime(frame["time"], errors="coerce")
+        frame = frame.dropna(subset=["time"])
+        frame = frame[(frame["time"] >= start) & (frame["time"] <= end)].copy()
+        if frame.empty:
+            del frame
+            release_unused_memory()
+            continue
+        frames.append(frame)
+    if not frames:
+        return pd.DataFrame()
+    return pd.concat(frames, ignore_index=True)
+
+
 def _median_scale(
     spot: pd.DataFrame,
     futures: pd.DataFrame,
@@ -617,16 +735,6 @@ def proxy_fill_gaps_from_futures(
     logger,
 ) -> int:
     rows_written = 0
-    spot_context_all = load_symbol_frame(
-        spot_store,
-        symbol,
-        usecols=["time", "volume", "quote_volume", "number_of_trades", "taker_buy_base_volume", "taker_buy_quote_volume"],
-    )
-    futures_all = load_symbol_frame(futures_store, symbol, usecols=OUTPUT_COLUMNS)
-    if futures_all.empty:
-        logger.warning("%s skip futures proxy fill: no local futures data", symbol)
-        return 0
-
     for gap in gaps:
         minutes = int(gap.get("minutes") or 0)
         if minutes <= 0 or minutes > max_gap_minutes:
@@ -635,15 +743,26 @@ def proxy_fill_gaps_from_futures(
         end = pd.Timestamp(gap["end"]).tz_localize(None)
         expected_times = pd.date_range(start, end, freq="min")
 
-        futures_df = futures_all[(futures_all["time"] >= start) & (futures_all["time"] <= end)].copy()
-        if len(futures_df) != len(expected_times) or set(futures_df["time"]) != set(expected_times):
+        # A historical spot gap must not load multi-million-row spot/futures
+        # tables merely to decide whether a short futures proxy is available.
+        # Read only the gap month(s) and its small scaling context instead.
+        futures_df = load_symbol_range(futures_store, symbol, start=start, end=end, usecols=OUTPUT_COLUMNS)
+        if "time" not in futures_df.columns or len(futures_df) != len(expected_times) or set(futures_df["time"]) != set(expected_times):
             logger.info("%s skip futures proxy gap %s -> %s: futures coverage %s/%s", symbol, start, end, len(futures_df), len(expected_times))
+            del futures_df
+            release_unused_memory()
             continue
 
         context_start = start - pd.Timedelta(int(context_hours), unit="h")
         context_end = end + pd.Timedelta(int(context_hours), unit="h")
-        spot_context = spot_context_all[(spot_context_all["time"] >= context_start) & (spot_context_all["time"] <= context_end)].copy()
-        futures_context = futures_all[(futures_all["time"] >= context_start) & (futures_all["time"] <= context_end)].copy()
+        spot_context = load_symbol_range(
+            spot_store,
+            symbol,
+            start=context_start,
+            end=context_end,
+            usecols=["time", "volume", "quote_volume", "number_of_trades", "taker_buy_base_volume", "taker_buy_quote_volume"],
+        )
+        futures_context = load_symbol_range(futures_store, symbol, start=context_start, end=context_end, usecols=OUTPUT_COLUMNS)
         proxy = _build_futures_proxy_rows(
             symbol=symbol,
             futures_df=futures_df,
@@ -651,6 +770,8 @@ def proxy_fill_gaps_from_futures(
             futures_context=futures_context,
         )
         if proxy.empty:
+            del futures_df, spot_context, futures_context, proxy
+            release_unused_memory()
             continue
         result = _append(spot_store, proxy, symbol)
         written = int(result.get("rows_written") or 0)
@@ -665,6 +786,8 @@ def proxy_fill_gaps_from_futures(
             last_error=None,
         )
         logger.info("%s futures proxy filled rows=%s gap=%s -> %s", symbol, written, start, end)
+        del futures_df, spot_context, futures_context, proxy
+        release_unused_memory()
     return rows_written
 
 
@@ -964,6 +1087,7 @@ def main() -> None:
     sleep_seconds = args.sleep or int(config.get("sleep_seconds", 70))
     audit_interval = int(args.audit_interval_seconds or config.get("audit_interval_seconds", 21600))
     logger = setup_logging(DATASET)
+    heartbeat = Heartbeat(DATASET)
     symbols = _selected_symbols(args)
     audit_fresh = args.mode == "live" and not args.no_validate and _audits_are_fresh(symbols, audit_interval)
     last_audit_at = time.time() if audit_fresh else 0.0
@@ -979,7 +1103,7 @@ def main() -> None:
         first_loop = False
         if args.mode != "live":
             break
-        time.sleep(sleep_seconds)
+        sleep_with_heartbeat(heartbeat, sleep_seconds)
 
 
 if __name__ == "__main__":

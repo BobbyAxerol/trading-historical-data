@@ -2,24 +2,486 @@
 
 This file is the consolidated implementation tracker for `_get_data` jobs. Detailed job guides may live in separate markdown files, but the executable phase plan and implementation logs should be summarized here to avoid fragmented state.
 
+## Active Cross-Cutting Operation: Primus New VPS Clean Rebuild
+
+Detailed runbook: `PRIMUS_NEW_VPS_CLEAN_REBUILD_AND_PACKAGE_RUNBOOK.md`
+
+Decision: migrate Git-tracked code/config/docs only; rebuild `storage/`,
+`state/`, and `logs/` from upstream sources on the new VPS. The old VPS remains
+an audit/reference archive. Package the reader as
+`primus-historical-market-data` before broad new-VPS historical backfills, then
+resume the remaining Deribit option roadmap from fresh new-VPS gates/state.
+
+Execution boundary: old VPS performs only source freeze/push/tag and remains
+live. New VPS performs Phase B0 production preflight, package implementation,
+and all clean historical rebuild work. Phase B0 is a mandatory gate covering
+capacity/concurrency, reproducible artifacts, production Compose mounts/ACLs,
+source inventory, storage compatibility manifest, backup/restore, monitoring,
+and time/environment isolation.
+
+### 2026-08-13 UTC — Phase B0: Runtime Isolation And Reproducible-Build Start
+
+Status: in progress; collector and backfill remain blocked.
+
+#### Staged BTCUSDT writer scope correction (in verification)
+
+- The first staged `crypto-1m-live` invocation used the collector's configured
+  default symbol list. It was stopped immediately after the BTCUSDT tail
+  completed one successful cycle (126 rows through 2026-08-13T12:30:00Z).
+  ETHUSDT, SOLUSDT, BNBUSDT, and DOGEUSDT were rejected before writing because
+  their new-VPS runtimes were empty.
+- The replacement deployment must require the literal `--symbols BTCUSDT`
+  argument in both Compose and the image entrypoint. It is not permitted to
+  restart until rebuilt-image, isolated test, Compose inspection, heartbeat,
+  and reader-parity evidence are refreshed.
+
+#### 2026-08-13 UTC — owner-approved non-Deribit tail expansion
+
+- Owner approved the seven B0-seeded live tails only: BTCUSDT futures/spot,
+  BTCUSDT_260925 quarterly, BTCUSDT metrics/orderbook, FPT daily, and
+  VN30F1M VNDIRECT daily. The runtime command contracts disable archive
+  discovery/sync, default universe expansion, repair, broad historical work,
+  and derived matrix work; Deribit remains off.
+- Each service has its own protected approval variable and immutable
+  entrypoint command. First cycles must be started and observed sequentially;
+  a service with an error heartbeat is stopped and isolated rather than being
+  retried by enabling another service.
+- The resident-tail profile is bounded to seven services at 0.5 CPU, 512 MiB,
+  and 128 PIDs each. `b0_seed_evidence --activate-staged-tails` records that
+  profile only after the fixed B0 seed evidence passes; it does not start a
+  writer and retains the prohibition on every heavy historical job.
+- Every approved live tail emits a `sleeping` heartbeat every five minutes
+  while it waits for the next cycle. An existing `error` heartbeat is never
+  overwritten by the normal-wait status; only a later successful cycle can
+  clear it.
+- Runtime observation found the USD-M futures metrics ratio endpoints were
+  incorrectly sent a COIN-M-style `pair` parameter, which returned HTTP 400
+  / `-1121`. The collector now sends the required concrete `symbol` for all
+  five USD-M metrics endpoints; the degraded service is stopped pending its
+  one-image fix deployment and a bounded REST-tail recheck.
+
+Completed evidence:
+
+- Verified the immutable bootstrap reference
+  `primus-historical-market-data-bootstrap-v0.1.0rc1` at
+  `bdda4b28b302424a6c682893a9cc966cad59a17a`; active work remains on local
+  `feat/option-ingestion` tracking `origin/feat/option-ingestion`.
+- Created the dedicated, empty new-VPS runtime root
+  `/srv/primus/historical-market-data/{storage,state,logs,releases}` as
+  `bobby:bobby`, plus mode-0700 `secrets/`. No old-VPS runtime data was copied.
+  Runtime inspection found only B0 JSON metadata; no Parquet or SQLite data.
+- Host baseline: Ubuntu 22.04.5, kernel `5.15.0-185-generic`, Docker Engine
+  `29.7.2`, Compose `v5.4.0`; ext4 runtime filesystem has 609 GiB available
+  and 82,371,062 free inodes. NTP is synchronized and host timezone is UTC.
+- Added hashed Python 3.12 reader and collector locks. At generation time:
+  `requirements-collector.lock` SHA-256
+  `66bfc0ff41ce012029385e6da66a845cc2e7334fdbbb804779a3995fb0a6f2f9`;
+  `requirements-reader.lock` SHA-256
+  `dbfac6a45518d1a439d5ce8e26cc8cd9e8e730e2d1c0911b018d2ecfd5ee0130`.
+- Pinned the Linux/amd64 Python base manifest to
+  `sha256:d657ab0ade19f404a6ccc883ab399540de667aff751748ce23c07330c5a89e64`.
+  At commit `7c9d17bac30772bab0a2872414bd8969d407fdb7`, the shared image
+  `sha256:deab1bf20c1d7ee6c01761f907dee72d7c11ab0cf6df3c7d13e4a69eeb4e6a79`
+  and a `--no-cache` image
+  `sha256:0a0e51ab12c9fadf8a89ec76fbd680b12001cf70197f1cc0ad4e8d261b7f20b8`
+  both passed the same 29 focused B0/Deribit/preflight/parquet-loader tests.
+  The differing image IDs are expected build timestamp/provenance metadata, not
+  dependency resolution drift.
+- Resolved Compose using the protected mode-0600 host deployment file. An
+  inspection-only container was observed in `created` state, never started,
+  with entrypoint gate, user `1000:1000`, and exactly the storage/state/logs
+  runtime binds; it and its temporary network were removed afterward.
+- Added `primus-market-data-readers` ACLs for storage read/traverse and default
+  future-file access only. `thanhvuong` is the designated reader member;
+  acceptance checks confirm canonical-manifest read succeeds while storage
+  write and reads of `state`, `logs`, and `secrets` are denied. Bobby remains
+  the runtime owner and root retains normal host-administrator authority.
+- B0.5 bounded source probes are complete in the new environment. Binance made
+  exactly eight sequential public checks and passed REST plus archive-listing
+  coverage (spot archive from `2017-08`, USD-M archive from `2020-01`, and
+  metrics/book-depth listings). VNStock returned eight FPT daily rows; the
+  VNDIRECT hard gate passed with daily coverage from `2017-08-10` and recent
+  1m coverage, while the sampled 2018 1m window was explicitly `no_data`.
+- The Deribit API probe initially selected a thin two-sequence contract. The
+  probe was corrected and regression-tested to skip candidates with fewer than
+  three unique sequences. Its final bounded run selected
+  `BTC-16AUG26-69000-C`, verified asc/desc ordering and inclusive sequence
+  boundaries with zero out-of-range rows, and observed a clean 1--2 rps ramp.
+  This is source evidence only: no canonical data was written and no backfill
+  was started.
+- Compose contract and clock evidence now pass. The created-but-never-started
+  inspection container had only the three runtime binds and user `1000:1000`;
+  host NTP reports synchronized with `Etc/UTC` and `LocalRTC=no`.
+- B0.6 metadata writer/reader contract is implemented and tested. It atomically
+  writes only a complete storage release manifest and fail-closes reader
+  compatibility for an absent, draft, undeclared, malformed, or incompatible
+  dataset contract. Public loader enforcement remains a Phase C package
+  acceptance change per the runbook; the runtime manifest stays draft until a
+  package tag/wheel and final dataset layout declarations are accepted.
+- B0.2 capacity evidence was refreshed after image builds: ext4 mount options
+  are `rw,relatime,discard,errors=remount-ro`, with 600.76 GiB free and
+  82,193,707 free inodes. After the 35 GiB OS/state-log/Docker reserve, 565.76
+  GiB remains for collectors; the known Deribit 9 GiB canonical plus 20 GiB
+  staging/repair requirement fits. Capacity report SHA-256:
+  `36e3beb9916c6e90c378c86f183d372a3dd8fe44dc5ccf1c19fa8f424af5142b`.
+  It remains draft because the other three enabled dataset families have no
+  bounded-seed measurements and no owner approval exists.
+- B0.7 now has a read-only, strict operator status command for disk/inodes,
+  planned heartbeat freshness, and exit/retry/validation/RSS/backup alert
+  evidence. Its new-VPS baseline passes disk and inode thresholds but correctly
+  blocks absent heartbeat and alert evidence; no scheduled writer was started
+  merely to make the check green.
+- B0.3 reproducible reader packaging is implemented and evidenced. The
+  code-only `primus-historical-market-data` wheel exposes stable
+  `primus.historical_market_data` objects that are the same implementations as
+  legacy `data_loader`, including `check_val=True`. The wheel contains only the
+  loader/namespace code, never collector runtime, storage, state, logs, tests,
+  or secrets. `requirements-build.lock` is hash-pinned at
+  `fba8185537cb6167f08dea0293d6716e4f1e4c8dd16caf430d93aa1b0944210c`;
+  `SOURCE_DATE_EPOCH` is derived from the commit and two independent clean
+  builds are byte-identical. The release wheel clean-installs with the reader
+  lock in a Python 3.12 environment with no source checkout on `PYTHONPATH`.
+  The runtime manifest is intentionally `draft`: B0 validates complete build
+  evidence, while Phase C alone promotes it after bounded sample-data parity.
+
+Current B0 blockers (not bypassed): capacity/concurrency requires bounded-seed
+measurements plus approval; off-host backup and restore drill are deferred by
+the owner but remain required by the current runbook exit criteria;
+monitoring/alert activation is pending; and no approved release/data root
+exists yet from which to designate a single-root consumer rollback path. The
+strict preflight currently passes 7 of 11 checks; Phase C package tag and
+sample-data parity begin only after these B0 blocks are resolved.
+
+Safety result: no collector, source ingestion, `discover`, `sync-once`, pilot,
+or historical backfill was started during this work.
+
+### 2026-08-13 UTC — B0 Closure And Phase C Reader Package Acceptance
+
+- B0 final operational state is `pass_with_accepted_waivers`. The explicitly
+  deferred controls remain waived and do not permit consumer cutover or
+  destructive action. The seven non-Deribit B0 live tails and read-only
+  Discord monitor have fresh successful cycles.
+- Phase C package acceptance passed for the bounded new-VPS sample. The
+  namespaced wheel and legacy loader returned identical schema, dtypes, order,
+  and values; `check_val=True` remained the default. A reader-group container
+  could read canonical data but could not create, overwrite, or delete a
+  Parquet file. The runtime release manifest records that bounded-sample
+  acceptance; no consumer cutover is implied.
+
+### 2026-08-13 UTC — Phase D Initial Controlled Rebuild Authorized
+
+- Owner approved the initial Phase D source-rebuild scope: BTCUSDT Binance
+  USD-M perpetual 1m only, clean new-VPS upstream data only, no Deribit.
+- The reviewed one-shot service
+  `phase-d-binance-usdm-perpetual-1m` is exact-command gated and runs detached
+  with one CPU, 1536 MiB, and 256 PIDs. It uses completed monthly Vision
+  archives, a bounded daily bridge, and REST windows capped at 10,080 minutes;
+  each chunk is appended/deduplicated atomically before memory is released.
+- The job writes an isolated host-visible log plus durable Phase D state and a
+  streaming per-partition quality report. It must report zero duplicate/OHLC/
+  negative errors, no unexplained continuity gaps, and a current tail before
+  this dataset moves to Phase E acceptance. Other historical source families,
+  matrix work, and Deribit remain out of scope until separately gated.
+
+#### Phase D execution — BTCUSDT USD-M perpetual 1m
+
+- Commit `4e5946e` introduced the exact-command service; follow-up commit
+  `bae778e` added the durable standalone audit record. Both focused test runs
+  passed (20 then 21 tests).
+- The initial detached run exited `0` at `2026-08-13T16:15:04Z`: 79 monthly
+  Vision archives wrote 3,461,760 input rows, 12 daily bridge files wrote
+  17,280, and six bounded REST windows processed 50,401. The follow-up
+  idempotent run skipped all 79 archives and all 35 complete bridge days,
+  then refreshed only the bounded REST overlap.
+- Final durable audit at
+  `state/audits/crypto_binance_futures_1m_BTCUSDT_phase_d.json`: 3,480,016
+  canonical rows, 80 partitions, `2020-01-01T00:00:00Z` through
+  `2026-08-13T16:15:00Z`, zero duplicate/OHLC/negative rows, zero continuity
+  gaps, and one-minute closed-candle tail lag. Status: `pass`.
+
+#### Phase D execution — BTCUSDT spot 1m
+
+- Commits `c9adf3a` and `3cf9e18` add the exact-command, one-worker service
+  and ensure that both audit and futures-proxy repair operate one partition or
+  one gap range at a time. The first run was stopped before the former
+  whole-history proxy branch could write its repair result; partition writes
+  are atomic. The resumed run reused completed archives and remained below
+  229 MiB of its 1536 MiB limit. The focused 24-test collector/entrypoint/
+  manifest suite passed before resumption.
+- The detached job exited `0` at `2026-08-13T16:35:44Z`. Its durable audit at
+  `state/audits/crypto_binance_spot_1m_BTCUSDT.json` reports 4,525,494
+  canonical rows from `2018-01-01T00:00:00Z` through
+  `2026-08-13T16:33:00Z`, with zero duplicate, OHLC-invalid, and negative
+  rows.
+- Repair rechecked each continuity gap through the configured daily Vision
+  and REST sources. It filled 2,325 later gaps only where local USD-M Futures
+  covered every minute, using the approved provenance
+  `binance_usdm_futures_proxy_gap_fill`. The 16 remaining gaps are known
+  Binance spot-provider absences in 2018--2019, before that local futures
+  coverage begins; they are listed in `BINANCE_SPOT_1M.md` and the audit.
+  No synthetic or forward-filled candles were written. Result status:
+  `pass_with_documented_source_gaps`, not a strict all-minute continuity pass.
+- No matrix, default-universe expansion, metrics/quarterly historical batch,
+  VN historical batch, or Deribit work starts from this result automatically.
+  The next Phase D source must receive its own exact-command gate and focused
+  validation first.
+
+#### Phase D execution — VNDIRECT `VN30F1M` daily continuous alias
+
+- Commit `05ebef5` introduced the exact one-shot service. It fetches the raw
+  VNDIRECT DChart daily continuous alias in one-year provider windows from
+  `2017-08-10`, keeps matrix and contract-derived outputs disabled, and
+  streams the audit across persisted partitions. A current-day daily bar is
+  rejected until after the VN market-close buffer.
+- The first source run wrote the complete provider result but correctly failed
+  its strict 2024+ calendar assertion. The only four apparent holes were
+  verified HNX exchange closures: `2024-04-29`, `2024-09-03`, `2025-05-02`,
+  and `2026-01-02`. Commit `879fe81` records those exchange holidays and
+  `3336bf2` ensures a retry selects the current reviewed image rather than an
+  exited prior one-shot image. The focused 27-test VNDIRECT/gate/Compose/
+  manifest suite passed.
+- The corrected detached job exited `0` at `2026-08-13T16:56:16Z`. Durable
+  audit `state/audits/vn30f1m_vndirect_dchart_1d_phase_d.json` reports 2,250
+  canonical rows in 10 partitions from `2017-08-10T00:00:00` through
+  `2026-08-13T00:00:00`, with zero duplicate, invalid-time/numeric, OHLC,
+  negative, weekend, source-provenance, or symbol-provenance errors, and zero
+  missing trading days from the supported 2024 calendar onward. Status:
+  `pass`.
+
+#### Phase D execution — BTCUSDT USD-M futures metrics 5m
+
+- Commit `4f5a9b1` fixes a real source-normalization bug: multiple raw Vision
+  observations that floor into one 5-minute bucket now coalesce each metric
+  from the last non-null direct observation rather than losing a valid field
+  through blind last-row dedupe. Coverage discovery/audit scan one partition
+  at a time, and a partial REST response cannot overwrite a complete Vision
+  row. The focused suite passed 32 tests in the reviewed image.
+- The first full run downloaded the source history and correctly failed
+  closed because its original strict audit interpreted all nullable metric
+  fields as malformed data. Direct read-only checks of Binance Vision archives
+  proved that the sparse fields are upstream availability: for example,
+  `2022-01-01` has all four long/short ratio fields absent in the original
+  archive. No source value was filled or invented.
+- The targeted detached recheck exited `0` at `2026-08-13T17:42:04Z` after
+  re-fetching days with short coverage or nullable fields. Durable audit
+  `state/audits/crypto_binance_futures_metrics_5m_BTCUSDT_phase_d.json`:
+  625,109 rows, `2020-09-01T00:00:00` through
+  `2026-08-13T17:30:00`, zero duplicate/time/bucket/malformed-numeric/
+  negative/market/contract/symbol/source-provenance errors. It records 160
+  direct-source gaps, 75 short days, and 92,275 nullable metric rows
+  (92,272 Vision; 3 bounded REST) rather than concealing them. Status:
+  `pass_with_documented_source_gaps`.
+- A network-off, read-only packaged-loader smoke with `check_val=True` read
+  the canonical BTCUSDT sample with the complete schema and zero duplicate
+  keys. The next source remains a separately gated concrete quarterly rebuild;
+  no matrix, broad universe, or Deribit work follows automatically.
+
+#### Phase D execution — BTCUSDT USD-M concrete quarterly 1m
+
+- The reviewed exact-command collector was introduced in `42e64d8`; follow-up
+  commits `d61ce68`, `cea612e`, and `842b118` narrowed archive discovery to the
+  configured history and hardened active-tail coverage. The focused image
+  suite passed 36 tests and the protected compose contract validated before
+  the final rerun.
+- The first archive rebuild correctly failed closed. It exposed two real
+  validator assumptions rather than corrupt data: some direct Binance Vision
+  contract archives contain timestamps after the date encoded in the symbol,
+  and an existing partial active-day tail must not count as a complete daily
+  archive. Direct provider rows are preserved and recorded as
+  `after_symbol_date_rows`; they are not discarded or re-labelled.
+- The final detached rerun exited `0` at `2026-08-13T18:04:16Z`. It used
+  monthly/direct daily Vision data plus a bounded seven-day REST bridge only
+  for active contracts, accepting a daily date only after 1,440 unique UTC
+  minutes. No synthetic candles or cross-contract continuity were created.
+- Durable audits under
+  `state/audits/crypto_binance_usdm_quarterly_1m_*_phase_d.json` report 24/24
+  contracts `pass`, 4,711,125 rows from `2021-02-03T08:20:00Z` to
+  `2026-08-13T18:03:00Z`, and zero duplicate, invalid-time/numeric, OHLC,
+  negative, source/symbol mismatch, ordering, or continuity-gap rows. Both
+  active contracts have zero tail lag. A network-off, read-only runtime-loader
+  smoke with `check_val=True` read the repaired `BTCUSDT_260925` range with
+  the full schema, zero duplicate keys, and no null OHLCV values.
+- This completes all five sources in the currently approved Phase D scope.
+  No matrix, universe expansion, consumer cutover, destructive action, or
+  Deribit work follows automatically.
+
+### 2026-08-14 UTC — Phase E Controlled Non-Deribit Expansion
+
+Status: complete for the owner-approved non-Deribit scope at
+`2026-08-14T06:19Z`. Deribit was not called.
+
+- Owner authorization is recorded in `configs/primus_hmd_phase_e.yml` and
+  enforced by `docker/entrypoint.sh`, exact Compose services, and the two
+  allow-listed runners under `tools/`. At most one historical/probe job may
+  run at a time; existing B0 tails remain separate.
+- The first change is a compatibility patch for shared Binance USD-M 1m
+  storage: default discovery for `CryptoBinance1m` now returns perpetuals
+  only, while `CryptoBinanceQuarterly1m` returns `PAIR_YYMMDD` contracts only.
+  Explicit `symbols=` remains intentionally pass-through; schema, router
+  names, and physical storage layout do not change.
+- Exact Phase E one-shots completed: ETH/SOL/BNB/DOGE USD-M perpetual archive
+  rebuild; BTC perpetual/current/next-quarter retained order-book horizon;
+  configured VN equity daily universe plus matrix; VNDIRECT `VN30F1M`
+  continuous-alias 1m source-proof/backfill; and a non-publishing KBS/DNSE
+  concrete-contract source probe. A sixth exact, derived-only matrix rebuild
+  was added after finding that a caller-supplied equity list accidentally
+  excluded the configured `VN30F1M` auxiliary column.
+- The VNDIRECT 1m collector uses 31-day reverse windows, splits the first
+  unavailable boundary down to seven days, persists source-floor evidence,
+  and never fabricates session/source gaps. It is a provider alias, not a
+  reconstructed contract series.
+- Execution evidence:
+  - Core USD-M perpetual 1m audits passed for `ETHUSDT` (3,480,755 rows),
+    `SOLUSDT` (3,110,256 after five exact Vision-day repairs), `BNBUSDT`
+    (3,422,675), and `DOGEUSDT` (3,205,177), all with zero duplicate,
+    invalid numeric/OHLC, negative, or unexplained-gap rows.
+  - The retained Binance order-book horizon recovery wrote 33,817 rows. The
+    resulting retained audit totals are `BTCUSDT` 31,442,
+    `BTCUSDT_260925` 3,325, and `BTCUSDT_261225` 1,141 (35,908 stored rows).
+    The shared live tail is explicitly pinned to `--lookback-days 2500`, so it
+    cannot prune that archive again.
+  - VNDIRECT `VN30F1M` continuous 1m passed with 29,283 rows from
+    `2026-02-23T09:00:00` through `2026-08-14T11:01:00`; source/session gaps
+    remain recorded rather than synthesized. Its live tail and the
+    `BTCUSDT_261225` next-quarter tail are active.
+  - VN Daily raw audit passed: 398 configured unique equities, 395 canonical
+    data-bearing symbols, 961,144 rows from `2016-01-04` through
+    `2026-08-13`, and zero duplicate/time/numeric/OHLC/negative/source errors.
+    `CBB`, `KDF`, and `DXR` have explicit VCI no-data evidence; 40 source
+    series end before the current date and remain documented source/staleness
+    facts. The final daily matrix is `2651 x 396` and includes `VN30F1M` as
+    an auxiliary column from `storage/vn/futures/continuous/1d`.
+  - The non-publishing KBS/DNSE proof completed 32 bounded requests. It found
+    current `VN30F2608` KBS coverage (4,236 1m and 18 1d rows) but no usable
+    historical sample coverage; this is evidence only, not a published
+    concrete-contract history.
+- Consumer compatibility remains unchanged apart from safe default discovery:
+  default perpetual and quarterly loaders are now disjoint, while explicit
+  `symbols=` is pass-through. Schema, router names, loader endpoints, and
+  physical storage layout are unchanged.
+- A full VN concrete-contract backfill and any contract-derived continuous or
+  matrix replacement remain blocked until positive usable source coverage and
+  a new exact gate are recorded.
+
+### 2026-08-14 UTC — Scoped Non-Deribit Consumer Cutover
+
+Status: complete. The owner explicitly approved consumer use of the current
+non-Deribit data root after Phase E acceptance. This is a reader release only:
+it does not start a collector, historical backfill, source probe, or Deribit
+request.
+
+- Commit `8009cd2` assigns distinct release identities to VN raw 1m, daily,
+  concrete-contract, and continuous loaders. This prevents an accepted
+  continuous series from accidentally authorizing a raw or concrete-contract
+  endpoint that has not passed its own gate. The focused reader suite passed
+  23 tests.
+- The locally tagged reader release
+  `primus-historical-market-data-non-deribit-consumer-v0.1.0rc3` was built as
+  a code-only wheel. Its SHA-256 is
+  `3b2a41b87ff834912556bb3039bf3e3c148bd859a1ced9ee4f52a3c658ca5663`.
+- The canonical runtime manifest was atomically promoted to `status=pass`.
+  Its SHA-256 is
+  `fa0fb54e4006247eb9576907f12decf1a50c44619e143163a03d2dd86561b738`.
+  It declares exactly `binance_perpetual_spot_quarterly`,
+  `binance_metrics_orderbook`, `vn_stock_daily`,
+  `vn_derivatives_continuous`, and `vn_daily_matrix`.
+- End-to-end Bobby smoke reads passed for Binance perpetual/spot/quarterly,
+  metrics, order book, VN daily, `VN30F1M` continuous 1m, and the VN daily
+  matrix. The reader-group smoke under `thanhvuong` read `DOGEUSDT` and was
+  correctly rejected for unapproved `VnStock1m`.
+- Deribit, Binance options/daily matrix, VN raw equity 1m, raw VN futures
+  1m, and concrete VN contract 1m/1d remain outside this release and fail
+  closed. The reader group cannot write canonical storage; Bobby's Alpha
+  environment is private.
+
+### 2026-08-14 UTC — Supplemental Binance Daily Matrix Rebuild And Release
+
+Status: complete. Owner approved the clean-VPS Binance USD-M daily matrix as a
+separate non-Deribit scope after raw/source inputs had passed their prior
+controls. The one-shot is exact-command gated by
+`PRIMUS_HMD_PHASE_E_BINANCE_DAILY_MATRIX_APPROVED`; it cannot broaden into an
+arbitrary collector or a Deribit request.
+
+- Commit `d9327fb` adds the service-scoped `phase-e-binance-daily-matrix`
+  command and a durable audit before it can exit successfully. Focused gate,
+  collector, Parquet, audit, loader, and Compose tests passed: 42 tests in
+  2.249 seconds. The one new cached collector image is
+  `primus-historical-market-data:phase-e-binance-daily-matrix-d9327fb`.
+- The first direct-source pass selected 380 eligible USD-M crypto perpetuals
+  (not a hard-coded 400) and wrote all five atomic matrices, but Binance
+  returned HTTP 429 for `SYRUPUSDT`. Its strict audit failed closed and the
+  consumer manifest was not changed. A second idempotent exact run fetched
+  overlap only for complete symbols plus the missing symbol history; it exited
+  `0` at `2026-08-14T09:41:18Z`.
+- Durable audit `state/audits/binance_daily_matrix_phase_e.json` is `pass`:
+  2,417 daily UTC rows x 380 columns in each of open/high/low/close/volume,
+  `2020-01-01` through closed day `2026-08-13`; zero observed incomplete
+  OHLC, invalid bounds, negative values, continuity gaps, or missing tails.
+  The 505,863 zero volume cells are all pre-listing/missing-OHLC matrix cells;
+  zero observed-candle volumes: zero.
+- Local data release tag
+  `primus-historical-market-data-binance-daily-matrix-20260814` identifies the
+  audited code. The canonical manifest was atomically promoted with SHA-256
+  `f6220732763258a08f97d066433945fea0b0680653098ddae110af3e3a54686b`
+  and now declares `binance_daily_matrix` in addition to the prior scoped
+  non-Deribit datasets.
+- `CryptoDailyMatrix().load("close", symbols=["BTCUSDT", "ETHUSDT"],
+  check_val=True)` passed for Bobby over the complete history. The shared
+  reader for `thanhvuong` read the same accepted matrix successfully. Deribit,
+  Binance options, and the remaining unaccepted VN loader families remain
+  fail-closed.
+
+## Active Job: VN30F1M DNSE Raw-Alias Rebuild And Historical Bridge (Phase F)
+
+Status: owner-approved implementation gate added on 2026-08-18; source call
+is blocked until the protected compose secret file contains both DNSE
+credentials. This does not replace the accepted VNDIRECT continuous-alias
+dataset.
+
+### Phase F direction
+
+The project now has two explicitly separate VN30F1M meanings:
+
+- `VnDerivativesContinuous1m`: existing VNDIRECT continuous alias, retained
+  unchanged under `storage/vn/futures/continuous/1m`.
+- `VnFutures1m`: DNSE provider alias raw OHLCV under
+  `storage/vn/futures/1m`, to be published only after Phase F proof,
+  backfill, CSV bridge, reconciliation, and a later reader-release promotion.
+
+Phase F uses three literal services declared in
+`configs/primus_hmd_phase_f.yml`:
+
+1. `phase-f-vn30f1m-dnse-probe`: one 2025 historical window, no Parquet write.
+2. `phase-f-vn30f1m-dnse-backfill`: sequential five-day DNSE windows from
+   2025-01-01 through 2026-08-18, then strict storage audit.
+3. `phase-f-vn30f1m-csv-bridge`: only after the DNSE audit passes, stage the
+   owner-provided inputs under the runtime root and import raw 2018-01-02 to
+   2024-12-31; adjusted values remain noncanonical evidence.
+
+The Phase F runner refuses concurrent Phase E/F historical jobs. A probe
+error, empty proof, source failure, invalid OHLCV, or a missing expected
+trading date blocks the next step. No source data is invented or filled.
+
 ## Active Job: VN30F1M VNDIRECT DChart Single-Source Upgrade
 
 Source guide: `VN30_FUTURES_FREE_DATA_UPGRADE_PLAN_V2.md`
 
-Status: Phase 1 complete; Phase 2 daily subphase complete; Phase 2 1m pending
+Status: Phase 1 complete; Phase 2 daily and 1m subphases complete through the
+Phase E VNDIRECT continuous-alias acceptance.
 
 Branch: `dev`
 
 ### Current Direction
 
-The source guide was updated to a single-source design. The active implementation now uses only:
+The source guide was updated to a single-source design for the continuous
+alias API. The active implementation for `VnDerivativesContinuous1m` uses only:
 
 - provider: `vndirect_dchart`;
 - symbol: `VN30F1M`;
 - endpoint: `https://dchart-api.vndirect.com.vn/dchart/history`;
 - continuous alias only, not individual contracts.
 
-The following providers are out of scope for this task:
+The following providers are out of scope for this continuous-alias task:
 
 - KBS;
 - DNSE;
@@ -27,7 +489,7 @@ The following providers are out of scope for this task:
 - TradingView;
 - XNO / `xnoapi`.
 
-Existing KBS/DNSE/Vietstock/TradingView code may remain as historical scaffolding, but it must not be used by the active DChart service or promoted by this task.
+Existing KBS/DNSE/Vietstock/TradingView code may remain as historical scaffolding, but it must not be used by the active DChart service or promoted by this task. Phase F is a separate raw-alias scope and does not alter that rule.
 
 ### Phase 1 — Provider And Hard-Gated Live Probe
 

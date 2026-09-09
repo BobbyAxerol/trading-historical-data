@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import gc
 import logging
+import os
 import re
 from datetime import timedelta
 from pathlib import Path
@@ -10,6 +11,8 @@ from typing import Any
 import pandas as pd
 import pyarrow as pa
 import pyarrow.parquet as pq
+from loaders.deribit_options import DeribitOptionOverlayLoader, DeribitOptionSnapshots5mLoader, DeribitOptionTradesLoader
+from storage_manifest import assert_loader_compatible
 
 # Setup Logger
 logger = logging.getLogger("data_loader")
@@ -22,9 +25,53 @@ if not logger.handlers:
 
 # Base directories resolved relative to this module file location
 BASE_DIR = Path(__file__).parent.resolve()
-STORAGE_DIR = BASE_DIR / "storage"
+STORAGE_DIR = Path(
+    os.getenv(
+        "HISTORICAL_MARKET_DATA_ROOT",
+        os.getenv("DATA_ROOT", str(BASE_DIR / "storage")),
+    )
+).resolve()
 OHLCV_COLUMNS = ("time", "symbol", "open", "high", "low", "close", "volume")
+LOADER_CONTRACT_VERSION = "hmd-loader-v1"
 _TIMEFRAME_RE = re.compile(r"^(?P<count>\d+)\s*(?P<unit>s|sec|secs|second|seconds|min|minute|minutes|h|hour|hours|d|day|days)$")
+_BINANCE_USDM_QUARTERLY_SYMBOL_RE = re.compile(r"^[A-Z0-9]+_\d{6}$")
+
+
+def _is_binance_usdm_quarterly_symbol(symbol: str) -> bool:
+    """Return whether *symbol* is a concrete USD-M quarterly contract.
+
+    Binance names these contracts as ``PAIR_YYMMDD`` (for example
+    ``BTCUSDT_260925``).  Perpetual and quarterly candles deliberately share
+    one physical storage tree, so readers use this only for their default
+    discovery behavior.  Explicit ``symbols=`` queries retain their existing
+    pass-through semantics for compatibility.
+    """
+
+    return bool(_BINANCE_USDM_QUARTERLY_SYMBOL_RE.fullmatch(str(symbol).strip().upper()))
+
+
+def _release_manifest_enforced() -> bool:
+    """Enable fail-closed compatibility checks for installed/runtime readers.
+
+    Source-tree development and writer-side utilities remain convenient when
+    only ``DATA_ROOT`` is declared.  A wheel consumer must set the dedicated
+    ``HISTORICAL_MARKET_DATA_ROOT`` for its read-only mount, which makes this
+    guard mandatory. Tests can also opt in explicitly with the boolean
+    environment variable.
+    """
+
+    explicit = os.getenv("HISTORICAL_MARKET_DATA_ROOT")
+    forced = os.getenv("HISTORICAL_MARKET_DATA_REQUIRE_RELEASE_MANIFEST", "").strip().lower()
+    return bool(explicit) or forced in {"1", "true", "yes", "on"}
+
+
+def _assert_reader_compatible(dataset_id: str | None) -> None:
+    if dataset_id and _release_manifest_enforced():
+        assert_loader_compatible(
+            STORAGE_DIR,
+            dataset_id=dataset_id,
+            loader_contract_version=LOADER_CONTRACT_VERSION,
+        )
 
 
 def _release_unused_memory() -> None:
@@ -265,6 +312,10 @@ class MarketDataLoaderBase:
     RESAMPLE_SUPPORTED: bool = False
     TIME_COLUMN: str = "time"
     RESAMPLE_VOLUME_DTYPE: str = "int64"
+    RELEASE_DATASET_ID: str | None = None
+
+    def _assert_reader_compatible(self) -> None:
+        _assert_reader_compatible(self.RELEASE_DATASET_ID)
 
     def _get_new_path(self) -> Path:
         return STORAGE_DIR.joinpath(*self.NEW_PATH_PARTS)
@@ -302,7 +353,11 @@ class MarketDataLoaderBase:
                 if col in df.columns:
                     df[col] = pd.to_numeric(df[col], errors="coerce").astype("float64")
             if "volume" in df.columns:
-                df["volume"] = pd.to_numeric(df["volume"], errors="coerce").fillna(0).astype("int64")
+                df["volume"] = (
+                    pd.to_numeric(df["volume"], errors="coerce")
+                    .fillna(0)
+                    .astype(self.RESAMPLE_VOLUME_DTYPE)
+                )
 
             # Sort values
             sort_cols = ["symbol", "time"] if "symbol" in df.columns else ["time"]
@@ -351,6 +406,7 @@ class MarketDataLoaderBase:
         pd.DataFrame
             Normalized DataFrame.
         """
+        self._assert_reader_compatible()
         start_ts = pd.to_datetime(start_date) if start_date else None
         end_ts = pd.to_datetime(end_date) if end_date else None
 
@@ -598,6 +654,7 @@ class MarketDataLoaderBase:
         engine: str = "duckdb",
     ) -> pd.DataFrame:
         """Load OHLCV resampled from canonical 1m Parquet without materializing full 1m history first."""
+        self._assert_reader_compatible()
         if not self.RESAMPLE_SUPPORTED or self.DEFAULT_COLUMNS != OHLCV_COLUMNS:
             raise NotImplementedError(f"load_resampled is only supported for OHLCV loaders, got {self.DATASET_NAME}")
 
@@ -659,6 +716,7 @@ class VnStock1m(MarketDataLoaderBase):
     TZ_INFO = "Asia/Ho_Chi_Minh"
     DEFAULT_COLUMNS = OHLCV_COLUMNS
     RESAMPLE_SUPPORTED = True
+    RELEASE_DATASET_ID = "vn_stock_1m"
 
 
 class VnStockDaily(MarketDataLoaderBase):
@@ -668,6 +726,7 @@ class VnStockDaily(MarketDataLoaderBase):
     NEW_PATH_PARTS = ("vn", "equity", "1d")
     TZ_INFO = "Asia/Ho_Chi_Minh"
     DEFAULT_COLUMNS = OHLCV_COLUMNS
+    RELEASE_DATASET_ID = "vn_stock_daily"
 
 
 class VnFutures1m(MarketDataLoaderBase):
@@ -678,6 +737,7 @@ class VnFutures1m(MarketDataLoaderBase):
     TZ_INFO = "Asia/Ho_Chi_Minh"
     DEFAULT_COLUMNS = OHLCV_COLUMNS
     RESAMPLE_SUPPORTED = True
+    RELEASE_DATASET_ID = "vn_futures_1m"
 
 
 class VnDerivativesContracts1m(MarketDataLoaderBase):
@@ -688,6 +748,7 @@ class VnDerivativesContracts1m(MarketDataLoaderBase):
     TZ_INFO = "Asia/Ho_Chi_Minh"
     DEFAULT_COLUMNS = OHLCV_COLUMNS
     RESAMPLE_SUPPORTED = True
+    RELEASE_DATASET_ID = "vn_derivatives_contracts_1m"
 
 
 class VnDerivativesContractsDaily(MarketDataLoaderBase):
@@ -697,6 +758,7 @@ class VnDerivativesContractsDaily(MarketDataLoaderBase):
     NEW_PATH_PARTS = ("vn", "futures", "contracts", "1d")
     TZ_INFO = "Asia/Ho_Chi_Minh"
     DEFAULT_COLUMNS = OHLCV_COLUMNS
+    RELEASE_DATASET_ID = "vn_derivatives_contracts_1d"
 
 
 class VnDerivativesContinuousBase(MarketDataLoaderBase):
@@ -705,6 +767,7 @@ class VnDerivativesContinuousBase(MarketDataLoaderBase):
     VERSION = "v1"
     TZ_INFO = "Asia/Ho_Chi_Minh"
     DEFAULT_COLUMNS = OHLCV_COLUMNS
+    RELEASE_DATASET_ID = "vn_derivatives_continuous"
 
     def _discover_symbols(self) -> list[str]:
         root = self._get_new_path()
@@ -728,6 +791,7 @@ class VnDerivativesContinuousBase(MarketDataLoaderBase):
         check_val: bool = True,
         columns: str | list[str] | tuple[str, ...] | None = None,
     ) -> pd.DataFrame:
+        self._assert_reader_compatible()
         start_ts = pd.to_datetime(start_date) if start_date else None
         end_ts = pd.to_datetime(end_date) if end_date else None
         read_columns = _resolve_columns_arg(columns, self.DEFAULT_COLUMNS)
@@ -802,12 +866,39 @@ class CryptoBinance1m(MarketDataLoaderBase):
     TZ_INFO = "UTC"
     DEFAULT_COLUMNS = OHLCV_COLUMNS
     RESAMPLE_SUPPORTED = True
+    # USD-M futures volume is denominated in the base asset and is fractional.
+    # Keep it lossless for both direct reads and resampled queries.
+    RESAMPLE_VOLUME_DTYPE = "float64"
+    RELEASE_DATASET_ID = "binance_perpetual_spot_quarterly"
+
+    def _discover_futures_symbols(self) -> list[str]:
+        """Discover all symbols in the shared USD-M futures storage tree."""
+
+        return super()._discover_symbols()
+
+    def _discover_symbols(self) -> list[str]:
+        """Discover perpetual symbols only when the consumer omits symbols."""
+
+        return [
+            symbol
+            for symbol in self._discover_futures_symbols()
+            if not _is_binance_usdm_quarterly_symbol(symbol)
+        ]
 
 
 class CryptoBinanceQuarterly1m(CryptoBinance1m):
     """Loads concrete Binance USD-M quarterly contracts from the shared futures 1m storage."""
 
     DATASET_NAME = "crypto_binance_quarterly_1m"
+
+    def _discover_symbols(self) -> list[str]:
+        """Discover concrete quarterly contracts only in the shared tree."""
+
+        return [
+            symbol
+            for symbol in self._discover_futures_symbols()
+            if _is_binance_usdm_quarterly_symbol(symbol)
+        ]
 
 
 class CryptoBinanceSpot1m(MarketDataLoaderBase):
@@ -819,6 +910,7 @@ class CryptoBinanceSpot1m(MarketDataLoaderBase):
     DEFAULT_COLUMNS = OHLCV_COLUMNS
     RESAMPLE_SUPPORTED = True
     RESAMPLE_VOLUME_DTYPE = "float64"
+    RELEASE_DATASET_ID = "binance_perpetual_spot_quarterly"
 
     def _normalize(self, df: pd.DataFrame) -> pd.DataFrame:
         result = df.copy()
@@ -851,6 +943,7 @@ class BinanceOptions5m(MarketDataLoaderBase):
     IS_OPTION = True
     TZ_INFO = "UTC"
     TIME_COLUMN = "snapshot_time"
+    RELEASE_DATASET_ID = "binance_options_5m"
 
     def _normalize(self, df: pd.DataFrame) -> pd.DataFrame:
         result = df.copy()
@@ -881,6 +974,7 @@ class BinanceOrderBookSnapshot1h(MarketDataLoaderBase):
     DATASET_NAME = "crypto_binance_orderbook_snapshot_1h"
     NEW_PATH_PARTS = ("crypto", "binance_orderbook_snapshot", "1h")
     TZ_INFO = "UTC"
+    RELEASE_DATASET_ID = "binance_metrics_orderbook"
 
     def _normalize(self, df: pd.DataFrame) -> pd.DataFrame:
         result = df.copy()
@@ -915,6 +1009,7 @@ class BinanceFuturesMetrics5m(MarketDataLoaderBase):
     DATASET_NAME = "crypto_binance_futures_metrics_5m"
     NEW_PATH_PARTS = ("crypto", "binance_futures_metrics", "5m")
     TZ_INFO = "UTC"
+    RELEASE_DATASET_ID = "binance_metrics_orderbook"
 
     def _normalize(self, df: pd.DataFrame) -> pd.DataFrame:
         result = df.copy()
@@ -965,6 +1060,104 @@ class BinanceFuturesMetrics5m(MarketDataLoaderBase):
         return df[[col for col in cols if col in df.columns]] if not df.empty else df
 
 
+class DeribitOptionTrades:
+    """Loads Deribit BTC option canonical trade events (V1, compact-liquid trades-only)."""
+
+    DATASET_NAME = "deribit_option_trades"
+    TZ_INFO = "UTC"
+
+    def __init__(self):
+        self._loader = DeribitOptionTradesLoader()
+
+    def load(
+        self,
+        start_date: str | None = None,
+        end_date: str | None = None,
+        currency: str = "BTC",
+        instruments: list[int] | int | None = None,
+        option_type: str | None = None,
+        dte_min: int | None = None,
+        dte_max: int | None = None,
+        columns: str | list[str] | tuple[str, ...] | None = None,
+        version: str = "v1",
+        limit: int | None = None,
+        check_val: bool = True,
+    ) -> pd.DataFrame:
+        return self._loader.load(
+            start_date=start_date,
+            end_date=end_date,
+            currency=currency,
+            instruments=instruments,
+            option_type=option_type,
+            dte_min=dte_min,
+            dte_max=dte_max,
+            columns=columns,
+            version=version,
+            limit=limit,
+            check_val=check_val,
+        )
+
+
+class DeribitOptionSnapshots5m:
+    """Loads Deribit BTC option compact-liquid 5m candidate snapshots (V1)."""
+
+    DATASET_NAME = "deribit_option_snapshots_5m"
+    TZ_INFO = "UTC"
+
+    def __init__(self):
+        self._loader = DeribitOptionSnapshots5mLoader()
+
+    def load(
+        self,
+        start_date: str | None = None,
+        end_date: str | None = None,
+        currency: str = "BTC",
+        entry_eligible_only: bool = False,
+        columns: str | list[str] | tuple[str, ...] | None = None,
+        version: str = "v1",
+        limit: int | None = None,
+        check_val: bool = True,
+    ) -> pd.DataFrame:
+        return self._loader.load(
+            start_date=start_date,
+            end_date=end_date,
+            currency=currency,
+            entry_eligible_only=entry_eligible_only,
+            columns=columns,
+            version=version,
+            limit=limit,
+            check_val=check_val,
+        )
+
+
+class DeribitOptionOverlay:
+    """Builds held-position overlay rows on demand. Phase 0 returns an empty schema-compatible frame."""
+
+    DATASET_NAME = "deribit_option_overlay"
+    TZ_INFO = "UTC"
+
+    def __init__(self):
+        self._loader = DeribitOptionOverlayLoader()
+
+    def load(
+        self,
+        instrument_ids: list[int],
+        start_date: str | None = None,
+        end_date: str | None = None,
+        currency: str = "BTC",
+        resolution: str = "5m",
+        version: str = "v1",
+    ) -> pd.DataFrame:
+        return self._loader.load(
+            instrument_ids=instrument_ids,
+            start_date=start_date,
+            end_date=end_date,
+            currency=currency,
+            resolution=resolution,
+            version=version,
+        )
+
+
 class CryptoDailyMatrix:
     """Loads pivoted daily matrices (open, high, low, close, volume) for top 400 Binance futures."""
 
@@ -972,6 +1165,10 @@ class CryptoDailyMatrix:
     OHLCV_DATASET_NAME = "crypto_daily_ohlcv"
     TZ_INFO = "UTC"
     FEATURES = ("open", "high", "low", "close", "volume")
+    RELEASE_DATASET_ID = "binance_daily_matrix"
+
+    def _assert_reader_compatible(self) -> None:
+        _assert_reader_compatible(self.RELEASE_DATASET_ID)
 
     def _get_path(self, feature: str) -> Path:
         matrix_dir = STORAGE_DIR / "crypto" / "binance_daily_matrix"
@@ -1019,6 +1216,7 @@ class CryptoDailyMatrix:
         check_val : bool, default True
             If True, perform matrix checks.
         """
+        self._assert_reader_compatible()
         feature = feature.lower()
         valid_features = set(self.FEATURES)
         if feature not in valid_features:
@@ -1207,6 +1405,7 @@ class VNDailyMatrix(CryptoDailyMatrix):
     DATASET_NAME = "vn_daily_matrix"
     OHLCV_DATASET_NAME = "vn_daily_ohlcv"
     TZ_INFO = "Asia/Ho_Chi_Minh"
+    RELEASE_DATASET_ID = "vn_daily_matrix"
 
     def _get_path(self, feature: str) -> Path:
         matrix_dir = STORAGE_DIR / "vn" / "equity" / "daily_matrix"
@@ -1518,6 +1717,13 @@ def load_data(
     columns: str | list[str] | tuple[str, ...] | None = None,
     timeframe: str | None = None,
     engine: str = "duckdb",
+    currency: str = "BTC",
+    instruments: list[int] | int | None = None,
+    option_type: str | None = None,
+    dte_min: int | None = None,
+    dte_max: int | None = None,
+    version: str = "v1",
+    entry_eligible_only: bool = False,
 ) -> pd.DataFrame:
     """Master routing wrapper to invoke the correct reader subclass."""
     dataset_lower = dataset.lower()
@@ -1564,6 +1770,31 @@ def load_data(
         return BinanceFuturesMetrics5m().load(symbols, start_date, end_date, limit, check_val, columns=columns)
     elif dataset_lower in ("options_5m",):
         return BinanceOptions5m().load(symbols, start_date, end_date, limit, check_val, columns=columns)
+    elif dataset_lower in ("deribit_option_trades", "deribit_btc_option_trades", "deribit_options_trades_v1"):
+        return DeribitOptionTrades().load(
+            start_date=start_date,
+            end_date=end_date,
+            currency=currency,
+            instruments=instruments,
+            option_type=option_type,
+            dte_min=dte_min,
+            dte_max=dte_max,
+            columns=columns,
+            version=version,
+            limit=limit,
+            check_val=check_val,
+        )
+    elif dataset_lower in ("deribit_option_snapshots_5m", "deribit_btc_option_snapshots_5m", "deribit_options_5m"):
+        return DeribitOptionSnapshots5m().load(
+            start_date=start_date,
+            end_date=end_date,
+            currency=currency,
+            entry_eligible_only=entry_eligible_only,
+            columns=columns,
+            version=version,
+            limit=limit,
+            check_val=check_val,
+        )
     elif dataset_lower in ("binance_daily_matrix",):
         if not feature:
             raise ValueError("Parameter 'feature' is required for binance_daily_matrix.")

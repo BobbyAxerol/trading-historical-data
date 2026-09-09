@@ -2,16 +2,30 @@ import json
 import os
 import tempfile
 import unittest
+from datetime import datetime
 from pathlib import Path
 from unittest.mock import Mock, patch
+from zoneinfo import ZoneInfo
 
 import pandas as pd
 
 import data_loader
+from collectors.common.calendar_vn import is_trading_day
 from collectors.providers.vndirect_dchart_derivatives import DChartFetchResult, VndirectDChartProvider
 from collectors.vn_daily_matrix import build_matrix
-from collectors.vn_derivatives.vndirect import VndirectDailyOptions, VndirectProbeOptions, run_vndirect_probe, sync_vndirect_daily
-from data_loader import VnDerivativesContinuousDaily
+from collectors.vn_derivatives.vndirect import (
+    VndirectDailyOptions,
+    VndirectMinuteOptions,
+    VndirectProbeOptions,
+    audit_vndirect_daily,
+    audit_vndirect_minute,
+    last_closed_vn_daily,
+    last_closed_vn_minute,
+    run_vndirect_probe,
+    sync_vndirect_daily,
+    sync_vndirect_minute,
+)
+from data_loader import VnDerivativesContinuous1m, VnDerivativesContinuousDaily
 
 
 class FakeResponse:
@@ -34,10 +48,12 @@ class EnvCase(unittest.TestCase):
         self.old_state_root = os.environ.get("STATE_ROOT")
         self.old_data_root = os.environ.get("DATA_ROOT")
         self.old_config_root = os.environ.get("CONFIG_ROOT")
+        self.old_log_root = os.environ.get("LOG_ROOT")
         self.old_loader_storage = data_loader.STORAGE_DIR
         os.environ["STATE_ROOT"] = str(root / "state")
         os.environ["DATA_ROOT"] = str(root / "storage")
         os.environ["CONFIG_ROOT"] = str(root / "configs")
+        os.environ["LOG_ROOT"] = str(root / "logs")
         data_loader.STORAGE_DIR = Path(os.environ["DATA_ROOT"])
         Path(os.environ["CONFIG_ROOT"]).mkdir(parents=True, exist_ok=True)
         (Path(os.environ["CONFIG_ROOT"]) / "symbols.vn_daily.yml").write_text("symbols: []\ncandidate_symbols: []\nexternal_symbols: [VN30F1M]\n")
@@ -46,6 +62,7 @@ class EnvCase(unittest.TestCase):
         _restore_env("STATE_ROOT", self.old_state_root)
         _restore_env("DATA_ROOT", self.old_data_root)
         _restore_env("CONFIG_ROOT", self.old_config_root)
+        _restore_env("LOG_ROOT", self.old_log_root)
         data_loader.STORAGE_DIR = self.old_loader_storage
         self.tmp.cleanup()
 
@@ -169,6 +186,10 @@ class TestVndirectProbeGate(EnvCase):
             payload = run_vndirect_probe(VndirectProbeOptions(fail_on_gate=True))
 
         self.assertEqual(payload["production_gate"], "PASS")
+        self.assertIsInstance(payload["recent_1m"]["first_bar"], str)
+        # The proof is embedded in the VNDIRECT 1m sync JsonState manifest.
+        # It must therefore work with the strict standard encoder as well.
+        json.dumps(payload, sort_keys=True)
         self.assertTrue((Path(os.environ["STATE_ROOT"]) / "vn_derivatives" / "vndirect_dchart_probe.json").exists())
 
     def test_probe_fails_and_writes_report_without_positive_daily(self):
@@ -252,6 +273,168 @@ class TestVndirectDailySync(EnvCase):
         self.assertEqual(result["auxiliary_symbols"], ["VN30F1M"])
         close = pd.read_parquet(Path(os.environ["DATA_ROOT"]) / "vn" / "equity" / "daily_matrix" / "close.parquet")
         self.assertIn("VN30F1M", close.columns)
+
+    def test_phase_d_audit_streams_daily_partition_and_enforces_calendar_tail(self):
+        provider = Mock()
+        provider.fetch.return_value = self._daily_result()
+        with patch("collectors.vn_derivatives.vndirect.VndirectDChartProvider", return_value=provider):
+            payload = sync_vndirect_daily(
+                VndirectDailyOptions(
+                    start="2024-01-01",
+                    end="2024-01-03",
+                    update_matrix=False,
+                    audit_phase_d=True,
+                )
+            )
+
+        audit = payload["audit"]
+        self.assertEqual(audit["status"], "pass")
+        self.assertEqual(audit["rows"], 2)
+        self.assertEqual(audit["duplicate_rows"], 0)
+        self.assertEqual(audit["ohlc_bad_rows"], 0)
+        self.assertEqual(audit["calendar_missing_trading_day_count"], 0)
+        path = Path(os.environ["STATE_ROOT"]) / "audits" / "vn30f1m_vndirect_dchart_1d_phase_d.json"
+        self.assertTrue(path.exists())
+
+    def test_phase_d_audit_rejects_a_missing_supported_calendar_day(self):
+        provider = Mock()
+        result = self._daily_result()
+        result = DChartFetchResult(
+            status=result.status,
+            data=result.data.iloc[:1].copy(),
+            requested_start=result.requested_start,
+            requested_end=result.requested_end,
+            first_bar=result.first_bar,
+            last_bar=result.first_bar,
+            http_status=result.http_status,
+            error=result.error,
+        )
+        provider.fetch.return_value = result
+        with patch("collectors.vn_derivatives.vndirect.VndirectDChartProvider", return_value=provider):
+            sync_vndirect_daily(VndirectDailyOptions(start="2024-01-01", end="2024-01-02", update_matrix=False))
+
+        audit = audit_vndirect_daily(expected_latest=pd.Timestamp("2024-01-03"))
+        self.assertEqual(audit["status"], "fail")
+        self.assertEqual(audit["calendar_missing_trading_days"], ["2024-01-03"])
+
+
+class TestVndirectMinuteSync(EnvCase):
+    def _minute_result(self) -> DChartFetchResult:
+        frame = pd.DataFrame(
+            {
+                "time": pd.to_datetime(["2024-01-02 09:00", "2024-01-02 09:01"]).tz_localize("Asia/Ho_Chi_Minh"),
+                "open": [1000.0, 1001.0],
+                "high": [1002.0, 1003.0],
+                "low": [999.0, 1000.0],
+                "close": [1001.0, 1002.0],
+                "volume": [10.0, 11.0],
+                "source": ["vndirect_dchart", "vndirect_dchart"],
+                "source_symbol": ["VN30F1M", "VN30F1M"],
+                "quality_flags": ["CONTINUOUS_ALIAS", "CONTINUOUS_ALIAS"],
+                "ingested_at": ["2026-07-30T00:00:00+00:00", "2026-07-30T00:00:00+00:00"],
+            }
+        )
+        return DChartFetchResult(
+            status="success",
+            data=frame,
+            requested_start=pd.Timestamp("2024-01-02"),
+            requested_end=pd.Timestamp("2024-01-02 09:02"),
+            first_bar=frame["time"].min(),
+            last_bar=frame["time"].max(),
+            http_status=200,
+            error=None,
+        )
+
+    def test_minute_sync_writes_source_partition_and_default_loader_reads_alias_only(self):
+        provider = Mock()
+        provider.fetch.return_value = self._minute_result()
+        with patch("collectors.vn_derivatives.vndirect.VndirectDChartProvider", return_value=provider):
+            payload = sync_vndirect_minute(
+                VndirectMinuteOptions(
+                    start="2024-01-02",
+                    end="2024-01-02 09:02",
+                    window_days=7,
+                    min_window_days=7,
+                    audit_phase_e=True,
+                )
+            )
+
+        self.assertEqual(payload["status"], "ok")
+        self.assertEqual(payload["rows_written"], 2)
+        self.assertEqual(payload["audit"]["status"], "pass")
+        part = (
+            Path(os.environ["DATA_ROOT"])
+            / "vn"
+            / "futures"
+            / "continuous"
+            / "1m"
+            / "symbol=VN30F1M"
+            / "source=vndirect_dchart"
+            / "version=v1"
+            / "year=2024"
+            / "month=01"
+            / "part.parquet"
+        )
+        self.assertTrue(part.exists())
+        loaded = VnDerivativesContinuous1m().load(symbols="VN30F1M", columns="full", check_val=True)
+        self.assertEqual(len(loaded), 2)
+        self.assertEqual(set(loaded["source"]), {"vndirect_dchart"})
+        audit = audit_vndirect_minute(expected_latest=pd.Timestamp("2024-01-02 09:02"))
+        self.assertEqual(audit["status"], "pass")
+        self.assertEqual(audit["duplicate_rows"], 0)
+
+    def test_live_sync_skips_provider_when_closed_session_tail_is_current(self):
+        provider = Mock()
+        provider.fetch.return_value = self._minute_result()
+        with patch("collectors.vn_derivatives.vndirect.VndirectDChartProvider", return_value=provider):
+            sync_vndirect_minute(
+                VndirectMinuteOptions(
+                    start="2024-01-02 09:00",
+                    end="2024-01-02 09:01",
+                    window_days=7,
+                    min_window_days=7,
+                )
+            )
+            provider.fetch.reset_mock()
+            payload = sync_vndirect_minute(
+                VndirectMinuteOptions(end="2024-01-02 09:01"),
+                historical=False,
+            )
+
+        self.assertEqual(payload["status"], "ok")
+        self.assertEqual(payload["reason"], "already_current")
+        self.assertEqual(payload["rows_written"], 0)
+        provider.fetch.assert_not_called()
+
+
+class TestVndirectClosedDailyBoundary(unittest.TestCase):
+    def test_current_trading_day_is_not_canonical_until_after_close_buffer(self):
+        zone = ZoneInfo("Asia/Ho_Chi_Minh")
+        before_close = datetime(2026, 8, 13, 14, 59, tzinfo=zone)
+        after_close = datetime(2026, 8, 13, 15, 0, tzinfo=zone)
+
+        self.assertEqual(last_closed_vn_daily(before_close), pd.Timestamp("2026-08-12"))
+        self.assertEqual(last_closed_vn_daily(after_close), pd.Timestamp("2026-08-13"))
+
+    def test_verified_exchange_bridge_holidays_are_not_expected_trading_days(self):
+        for date in ("2024-04-29", "2024-09-03", "2025-05-02", "2026-01-02"):
+            with self.subTest(date=date):
+                self.assertFalse(is_trading_day(datetime.fromisoformat(date)))
+
+    def test_minute_tail_respects_derivative_session_boundaries(self):
+        zone = ZoneInfo("Asia/Ho_Chi_Minh")
+        self.assertEqual(
+            last_closed_vn_minute(datetime(2026, 8, 13, 18, 0, tzinfo=zone)),
+            pd.Timestamp("2026-08-13 14:45"),
+        )
+        self.assertEqual(
+            last_closed_vn_minute(datetime(2026, 8, 13, 12, 0, tzinfo=zone)),
+            pd.Timestamp("2026-08-13 11:30"),
+        )
+        self.assertEqual(
+            last_closed_vn_minute(datetime(2026, 8, 13, 8, 30, tzinfo=zone)),
+            pd.Timestamp("2026-08-12 14:45"),
+        )
 
 
 def _restore_env(name: str, value: str | None) -> None:

@@ -8,6 +8,7 @@ import pandas as pd
 
 import data_loader
 from data_loader import BinanceOptions5m, CryptoDailyMatrix, MarketDataLoaderBase, VNDailyMatrix
+from storage_manifest import StorageCompatibilityError, StorageManifestError, write_release_manifest
 
 
 class TempParquetLoader(MarketDataLoaderBase):
@@ -22,6 +23,18 @@ class TempOhlcvLoader(MarketDataLoaderBase):
     TZ_INFO = "UTC"
     DEFAULT_COLUMNS = data_loader.OHLCV_COLUMNS
     RESAMPLE_SUPPORTED = True
+
+
+class TempCryptoBinance1m(data_loader.CryptoBinance1m):
+    """Use the real Binance futures reader rules against the temporary fixture."""
+
+    NEW_PATH_PARTS = ("crypto", "test", "1m")
+
+
+class TempCryptoBinanceQuarterly1m(data_loader.CryptoBinanceQuarterly1m):
+    """Use the real quarterly reader rules against the temporary fixture."""
+
+    NEW_PATH_PARTS = ("crypto", "test", "1m")
 
 
 class TestDataLoaderParquetFirst(unittest.TestCase):
@@ -156,6 +169,12 @@ class TestOhlcvProjectionAndResample(unittest.TestCase):
         close_only = TempOhlcvLoader().load(symbols="BTCUSDT", check_val=False, columns=["time", "symbol", "close"])
         self.assertEqual(list(close_only.columns), ["time", "symbol", "close"])
 
+    def test_binance_futures_reader_preserves_fractional_volume(self):
+        df = TempCryptoBinance1m().load(symbols="BTCUSDT", check_val=False)
+
+        self.assertEqual(str(df["volume"].dtype), "float64")
+        self.assertAlmostEqual(float(df.loc[0, "volume"]), 1.9)
+
     def test_duckdb_resample_matches_pandas_chunk_fallback(self):
         duck = TempOhlcvLoader().load_resampled(symbols="BTCUSDT", timeframe="5min", check_val=True, engine="duckdb")
         pandas_df = TempOhlcvLoader().load_resampled(symbols="BTCUSDT", timeframe="5min", check_val=True, engine="pandas")
@@ -169,6 +188,64 @@ class TestOhlcvProjectionAndResample(unittest.TestCase):
         self.assertEqual(float(duck.loc[0, "close"]), 14.25)
         self.assertEqual(float(duck.loc[0, "volume"]), 5.0)
         self.assertEqual(str(duck["volume"].dtype), "int64")
+
+
+class TestCryptoBinanceFuturesDefaultDiscovery(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.old_storage_dir = data_loader.STORAGE_DIR
+        data_loader.STORAGE_DIR = Path(self.tmp.name) / "storage"
+        for symbol in ("BTCUSDT", "BTCUSDT_260925", "BTCUSDT_261225"):
+            part_dir = (
+                data_loader.STORAGE_DIR
+                / "crypto"
+                / "test"
+                / "1m"
+                / f"symbol={symbol}"
+                / "year=2026"
+                / "month=08"
+            )
+            part_dir.mkdir(parents=True, exist_ok=True)
+            pd.DataFrame(
+                {
+                    "time": [pd.Timestamp("2026-08-01 00:00:00")],
+                    "symbol": [symbol],
+                    "open": [1.0],
+                    "high": [1.0],
+                    "low": [1.0],
+                    "close": [1.0],
+                    "volume": [1.0],
+                }
+            ).to_parquet(part_dir / "part.parquet", index=False, engine="pyarrow", compression="zstd")
+
+    def tearDown(self):
+        data_loader.STORAGE_DIR = self.old_storage_dir
+        self.tmp.cleanup()
+
+    def test_default_discovery_keeps_perpetual_and_quarterly_readers_disjoint(self):
+        perpetual = TempCryptoBinance1m()
+        quarterly = TempCryptoBinanceQuarterly1m()
+
+        self.assertEqual(perpetual._discover_symbols(), ["BTCUSDT"])
+        self.assertEqual(quarterly._discover_symbols(), ["BTCUSDT_260925", "BTCUSDT_261225"])
+        self.assertEqual(set(perpetual.load(check_val=False)["symbol"]), {"BTCUSDT"})
+        self.assertEqual(
+            set(quarterly.load(check_val=False)["symbol"]),
+            {"BTCUSDT_260925", "BTCUSDT_261225"},
+        )
+
+    def test_explicit_symbol_queries_remain_compatible(self):
+        quarterly_symbol_via_perpetual = TempCryptoBinance1m().load(
+            symbols="BTCUSDT_260925",
+            check_val=False,
+        )
+        perpetual_symbol_via_quarterly = TempCryptoBinanceQuarterly1m().load(
+            symbols="BTCUSDT",
+            check_val=False,
+        )
+
+        self.assertEqual(set(quarterly_symbol_via_perpetual["symbol"]), {"BTCUSDT_260925"})
+        self.assertEqual(set(perpetual_symbol_via_quarterly["symbol"]), {"BTCUSDT"})
 
 
 class TestDailyPartitionDiscovery(unittest.TestCase):
@@ -274,6 +351,89 @@ class TestVNDailyMatrixParquetFirst(unittest.TestCase):
 
         df = VNDailyMatrix().load("close", check_val=False)
         self.assertEqual(df.loc[pd.Timestamp("2026-01-01"), "FPT"], 3.0)
+
+
+class TestReaderManifestEnforcement(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.old_storage_dir = data_loader.STORAGE_DIR
+        self.old_root = os.environ.get("HISTORICAL_MARKET_DATA_ROOT")
+        data_loader.STORAGE_DIR = Path(self.tmp.name) / "storage"
+        os.environ["HISTORICAL_MARKET_DATA_ROOT"] = str(data_loader.STORAGE_DIR)
+        self.part_dir = (
+            data_loader.STORAGE_DIR
+            / "crypto"
+            / "binance_futures"
+            / "1m"
+            / "symbol=BTCUSDT"
+            / "year=2026"
+            / "month=08"
+        )
+        self.part_dir.mkdir(parents=True, exist_ok=True)
+        pd.DataFrame(
+            {
+                "time": [pd.Timestamp("2026-08-13 00:00:00")],
+                "symbol": ["BTCUSDT"],
+                "open": [1.0],
+                "high": [1.0],
+                "low": [1.0],
+                "close": [1.0],
+                "volume": [1],
+            }
+        ).to_parquet(self.part_dir / "part.parquet", index=False, engine="pyarrow", compression="zstd")
+
+    def tearDown(self):
+        data_loader.STORAGE_DIR = self.old_storage_dir
+        if self.old_root is None:
+            os.environ.pop("HISTORICAL_MARKET_DATA_ROOT", None)
+        else:
+            os.environ["HISTORICAL_MARKET_DATA_ROOT"] = self.old_root
+        self.tmp.cleanup()
+
+    @staticmethod
+    def _manifest(status: str) -> dict:
+        return {
+            "schema_version": 1,
+            "status": status,
+            "environment_id": "unit",
+            "created_at": "2026-08-13T00:00:00+00:00",
+            "source_inventory_reference": "state/bootstrap/source_inventory.json",
+            "git": {"commit": "unit", "tag": "unit"},
+            "build": {
+                "collector_image": "unit@sha256:abc",
+                "python_base_image": "python@sha256:def",
+                "python": "3.12.13",
+                "duckdb": "1.5.5",
+                "pyarrow": "20.0.0",
+            },
+            "storage": {
+                "supported_loader_contract_versions": ["hmd-loader-v1"],
+                "schema_migration_policy": "additive",
+                "incompatible_reader_policy": "raise",
+            },
+            "datasets": [
+                {
+                    "dataset_id": "binance_perpetual_spot_quarterly",
+                    "canonical_schema_version": "unit-v1",
+                    "partition_layout_version": "hive-v1",
+                    "supported_loader_contract_versions": ["hmd-loader-v1"],
+                    "source_report_reference": "state/bootstrap/source_inventory.json#unit",
+                }
+            ],
+        }
+
+    def test_explicit_reader_root_refuses_missing_or_draft_manifest(self):
+        with self.assertRaises(StorageManifestError):
+            data_loader.CryptoBinance1m().load(symbols="BTCUSDT", check_val=False)
+        write_release_manifest(data_loader.STORAGE_DIR, self._manifest("draft"))
+        with self.assertRaises(StorageCompatibilityError):
+            data_loader.CryptoBinance1m().load(symbols="BTCUSDT", check_val=False)
+
+    def test_explicit_reader_root_accepts_matching_manifest(self):
+        write_release_manifest(data_loader.STORAGE_DIR, self._manifest("pass"))
+        df = data_loader.CryptoBinance1m().load(symbols="BTCUSDT", check_val=False)
+        self.assertEqual(len(df), 1)
+        self.assertEqual(df.loc[0, "symbol"], "BTCUSDT")
 
 
 if __name__ == "__main__":

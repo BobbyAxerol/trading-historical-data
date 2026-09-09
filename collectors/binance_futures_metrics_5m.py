@@ -17,10 +17,10 @@ import requests
 from collectors.common.config import load_yaml
 from collectors.common.env import load_environment
 from collectors.common.logging import setup_logging
-from collectors.common.manifest import Heartbeat, JsonState, Manifest, utc_now_iso
+from collectors.common.manifest import Heartbeat, JsonState, Manifest, sleep_with_heartbeat, utc_now_iso
 from collectors.common.retry import retry_sync
 from collectors.common.storage import PartitionedParquetStore as PartitionedCsvGzStore
-from collectors.common.storage import read_partition_file, write_partition_file
+from collectors.common.storage import read_partition_file, release_unused_memory, write_partition_file
 
 DATASET = "crypto_binance_futures_metrics_5m"
 STORE_PARTS = ["crypto", "binance_futures_metrics", "5m"]
@@ -43,6 +43,18 @@ METRIC_COLUMNS = [
     "source",
     "ingested_at",
 ]
+NUMERIC_METRIC_COLUMNS = [
+    "sum_open_interest",
+    "sum_open_interest_value",
+    "count_toptrader_long_short_ratio",
+    "sum_toptrader_long_short_ratio",
+    "count_long_short_ratio",
+    "sum_taker_long_short_vol_ratio",
+]
+PHASE_D_METRICS_SOURCES = {
+    "binance_vision_usdm_metrics",
+    "binance_futures_data_rest",
+}
 
 
 def _request_json(url: str, *, params: dict[str, Any] | None = None) -> Any:
@@ -166,15 +178,26 @@ def normalize_metrics_frame(raw: pd.DataFrame, *, symbol: str, contract_type: st
         if col not in df.columns:
             df[col] = pd.NA
         df[col] = pd.to_numeric(df[col], errors="coerce")
-    df["source"] = source
-    df["ingested_at"] = utc_now_iso()
-    return (
-        df[METRIC_COLUMNS]
-        .dropna(subset=["time", "symbol"])
-        .drop_duplicates(subset=["symbol", "time"], keep="last")
-        .sort_values(["symbol", "time"])
-        .reset_index(drop=True)
+    # Vision may emit more than one raw observation in a five-minute bucket.
+    # Selecting the final row can discard a valid value when only that raw row
+    # is null.  Coalesce each metric independently from direct source rows;
+    # this never invents a value and preserves a genuine upstream null when
+    # every observation in the bucket is absent.
+    def last_non_null(values: pd.Series):
+        present = values.dropna()
+        return present.iloc[-1] if not present.empty else pd.NA
+
+    grouped = (
+        df.dropna(subset=["time"])
+        .groupby("time", as_index=False, sort=True)[NUMERIC_METRIC_COLUMNS]
+        .agg(last_non_null)
     )
+    grouped["symbol"] = symbol.upper()
+    grouped["market"] = "usdm_futures"
+    grouped["contract_type"] = contract_type
+    grouped["source"] = source
+    grouped["ingested_at"] = utc_now_iso()
+    return grouped[METRIC_COLUMNS].sort_values(["symbol", "time"]).reset_index(drop=True)
 
 
 def read_vision_metrics_zip(content: bytes, *, symbol: str, contract_type: str, source: str) -> pd.DataFrame:
@@ -237,20 +260,30 @@ def effective_start_day(keys: list[str], start_date: str | None) -> pd.Timestamp
     return max(earliest, configured)
 
 
-def _symbol_day_counts(store: PartitionedCsvGzStore, symbol: str) -> dict[str, int]:
-    frames = []
+def _symbol_day_quality(store: PartitionedCsvGzStore, symbol: str) -> tuple[dict[str, int], dict[str, int]]:
+    """Return per-day row and nullable-metric counts without whole-history RAM."""
+
+    day_counts: dict[str, int] = {}
+    nullable_metric_rows: dict[str, int] = {}
     for path in store.files({"symbol": symbol}):
         try:
-            frames.append(read_partition_file(path, usecols=["time"]))
+            frame = read_partition_file(path, usecols=["time", *NUMERIC_METRIC_COLUMNS])
         except Exception:
             continue
-    if not frames:
-        return {}
-    times = pd.concat(frames, ignore_index=True)["time"]
-    times = pd.to_datetime(times, errors="coerce").dropna().dt.floor("5min").drop_duplicates()
-    if times.empty:
-        return {}
-    return times.groupby(times.dt.strftime("%Y-%m-%d")).size().astype(int).to_dict()
+        times = pd.to_datetime(frame["time"], errors="coerce").dt.floor("5min")
+        valid = times.notna()
+        if valid.any():
+            per_day = times.loc[valid].dt.strftime("%Y-%m-%d")
+            for day, count in per_day.value_counts().items():
+                day_counts[str(day)] = day_counts.get(str(day), 0) + int(count)
+            numeric = frame.loc[valid, NUMERIC_METRIC_COLUMNS].apply(pd.to_numeric, errors="coerce")
+            missing = numeric.isna().any(axis=1)
+            for day, count in per_day.loc[missing].value_counts().items():
+                nullable_metric_rows[str(day)] = nullable_metric_rows.get(str(day), 0) + int(count)
+            del numeric, missing, per_day
+        del frame, times, valid
+        release_unused_memory()
+    return day_counts, nullable_metric_rows
 
 
 def expected_rows_for_day(day: pd.Timestamp, first_available_day: pd.Timestamp, min_rows_per_full_day: int) -> int:
@@ -265,6 +298,7 @@ def missing_coverage_key_days(
     local_day_counts: dict[str, int],
     effective_start: pd.Timestamp,
     min_rows_per_full_day: int,
+    nullable_metric_rows: dict[str, int] | None = None,
 ) -> tuple[list[pd.Timestamp], list[dict[str, Any]]]:
     if not available_days:
         return [], []
@@ -274,13 +308,18 @@ def missing_coverage_key_days(
     latest_full_day = max(available_set)
     missing_days: list[dict[str, Any]] = []
     key_days: set[pd.Timestamp] = set()
+    nullable_metric_rows = nullable_metric_rows or {}
 
     for day in _date_range(effective_start, latest_full_day):
         expected = expected_rows_for_day(day, first_available, min_rows_per_full_day)
         actual = int(local_day_counts.get(day.strftime("%Y-%m-%d"), 0))
-        if actual >= expected:
+        nullable_rows = int(nullable_metric_rows.get(day.strftime("%Y-%m-%d"), 0))
+        if actual >= expected and nullable_rows == 0:
             continue
-        missing_days.append({"date": day.strftime("%Y-%m-%d"), "rows": actual, "expected_rows": expected})
+        item: dict[str, Any] = {"date": day.strftime("%Y-%m-%d"), "rows": actual, "expected_rows": expected}
+        if nullable_rows:
+            item["nullable_metric_rows"] = nullable_rows
+        missing_days.append(item)
         for candidate in (day - pd.Timedelta(1, unit="D"), day):
             candidate = candidate.normalize()
             if candidate in available_set:
@@ -456,12 +495,13 @@ def sync_vision_metrics(
     if configured_start is None:
         return 0
 
-    local_counts = _symbol_day_counts(store, symbol)
+    local_counts, nullable_metric_rows = _symbol_day_quality(store, symbol)
     key_days, missing_days = missing_coverage_key_days(
         available_days=available_days,
         local_day_counts=local_counts,
         effective_start=configured_start,
         min_rows_per_full_day=min_rows_per_full_day,
+        nullable_metric_rows=nullable_metric_rows,
     )
 
     latest_available = available_days[-1]
@@ -559,10 +599,11 @@ def _fetch_rest_metric(endpoint: str, *, symbol: str, start: pd.Timestamp, end: 
             "endTime": end_ms,
             "limit": 500,
         }
-        if endpoint == "openInterestHist":
-            params["symbol"] = symbol
-        else:
-            params["pair"] = symbol
+        # These are USD-M endpoints.  Unlike their COIN-M counterparts, every
+        # endpoint here expects the concrete USD-M ``symbol`` parameter.
+        # Sending ``pair`` yields HTTP 400 / -1121 and silently drops the four
+        # long/short ratio series while open interest still succeeds.
+        params["symbol"] = symbol
         batch = _request_futures_data(endpoint, params=params)
         if not batch:
             break
@@ -641,7 +682,12 @@ def fetch_rest_metrics_tail(
     for col in METRIC_COLUMNS:
         if col not in merged.columns:
             merged[col] = pd.NA
-    return merged[METRIC_COLUMNS].dropna(subset=["time"]).drop_duplicates(subset=["symbol", "time"], keep="last").sort_values(["symbol", "time"]).reset_index(drop=True)
+    return normalize_metrics_frame(
+        merged,
+        symbol=symbol,
+        contract_type=contract_type,
+        source="binance_futures_data_rest",
+    )
 
 
 def sync_rest_tail(
@@ -670,6 +716,16 @@ def sync_rest_tail(
         manifest.update_symbol(symbol, last_rest_error="empty_rest_metrics_tail", last_rest_start=str(start), last_rest_end=str(end))
         logger.warning("%s REST metrics tail returned no rows %s -> %s", symbol, start, end)
         return 0
+    # A partial REST response must not replace a complete Vision row through
+    # the generic append's last-row dedupe.  Keep it as observable source
+    # evidence and let the next bounded overlap retry it instead.
+    incomplete_rows = int(df[NUMERIC_METRIC_COLUMNS].isna().any(axis=1).sum())
+    if incomplete_rows:
+        manifest.update_symbol(symbol, last_rest_partial_rows=incomplete_rows)
+        logger.warning("%s REST metrics skipped partial rows=%s", symbol, incomplete_rows)
+        df = df.dropna(subset=NUMERIC_METRIC_COLUMNS).reset_index(drop=True)
+    if df.empty:
+        return 0
     result = append_metrics(store, df, symbol)
     manifest.update_symbol(
         symbol,
@@ -693,38 +749,151 @@ def audit_symbol(
     expected_end: pd.Timestamp | None = None,
     min_rows_per_full_day: int = 288,
 ) -> dict[str, Any]:
-    frames = []
-    for path in store.files({"symbol": symbol}):
+    """Audit one metrics symbol without concatenating its full history.
+
+    Phase D must keep the historical data path bounded even after six or more
+    years of 5-minute rows.  Monthly files are chronological canonical
+    partitions, so continuity can be checked with only the previous timestamp
+    and daily counters in memory.
+    """
+
+    files = store.files({"symbol": symbol})
+    rows = 0
+    duplicate_rows = 0
+    invalid_time_rows = 0
+    off_bucket_rows = 0
+    invalid_numeric_rows = 0
+    nullable_metric_rows = 0
+    nullable_metric_values = {column: 0 for column in NUMERIC_METRIC_COLUMNS}
+    nullable_metric_rows_by_source: dict[str, int] = {}
+    negative_metric_rows = 0
+    source_mismatch_rows = 0
+    market_mismatch_rows = 0
+    contract_type_mismatch_rows = 0
+    symbol_mismatch_rows = 0
+    file_errors: list[str] = []
+    day_counts: dict[str, int] = {}
+    previous_time: pd.Timestamp | None = None
+    first: pd.Timestamp | None = None
+    latest: pd.Timestamp | None = None
+    gap_count = 0
+    max_gap: pd.Timedelta | None = None
+
+    for path in files:
         try:
-            frames.append(read_partition_file(path, usecols=["time", "symbol"]))
-        except Exception:
+            frame = read_partition_file(path, usecols=METRIC_COLUMNS)
+        except Exception as exc:
+            file_errors.append(f"{path.name}: {type(exc).__name__}: {exc}")
             continue
-    if not frames:
-        return {"rows": 0, "duplicate_rows": 0, "gap_count": 0}
-    df = pd.concat(frames, ignore_index=True)
-    df["time"] = pd.to_datetime(df["time"], errors="coerce").dt.floor("5min")
-    df = df.dropna(subset=["time"]).sort_values("time")
-    times = df["time"].drop_duplicates().sort_values().reset_index(drop=True)
-    diffs = times.diff().dropna()
-    gaps = diffs[diffs > pd.Timedelta(5, unit="min")]
-    partial_days = []
-    if effective_start is not None and expected_end is not None and not times.empty:
-        counts = times.groupby(times.dt.strftime("%Y-%m-%d")).size().astype(int).to_dict()
-        first_day = min(effective_start.normalize(), times.min().normalize())
+
+        rows += int(len(frame))
+        parsed_time = pd.to_datetime(frame["time"], errors="coerce")
+        bucketed_time = parsed_time.dt.floor("5min")
+        invalid_time_rows += int(bucketed_time.isna().sum())
+        valid_time = bucketed_time.notna()
+        off_bucket_rows += int((parsed_time.loc[valid_time] != bucketed_time.loc[valid_time]).sum())
+
+        numeric = frame[NUMERIC_METRIC_COLUMNS].apply(pd.to_numeric, errors="coerce")
+        source_values = frame["source"].astype(str)
+        null_values = numeric.isna()
+        non_null_raw = frame[NUMERIC_METRIC_COLUMNS].notna()
+        invalid_numeric_rows += int((null_values & non_null_raw).any(axis=1).sum())
+        nullable_rows = null_values.any(axis=1)
+        nullable_metric_rows += int(nullable_rows.sum())
+        for column in NUMERIC_METRIC_COLUMNS:
+            nullable_metric_values[column] += int(null_values[column].sum())
+        for source, count in source_values.loc[nullable_rows].value_counts().items():
+            nullable_metric_rows_by_source[str(source)] = nullable_metric_rows_by_source.get(str(source), 0) + int(count)
+        negative_metric_rows += int((numeric < 0).any(axis=1).sum())
+        symbol_mismatch_rows += int((frame["symbol"].astype(str) != symbol.upper()).sum())
+        market_mismatch_rows += int((frame["market"].astype(str) != "usdm_futures").sum())
+        contract_type_mismatch_rows += int((frame["contract_type"].astype(str) != "PERPETUAL").sum())
+        source_mismatch_rows += int((~frame["source"].astype(str).isin(PHASE_D_METRICS_SOURCES)).sum())
+
+        times = bucketed_time.loc[valid_time].sort_values().reset_index(drop=True)
+        if not times.empty:
+            duplicate_rows += int(times.duplicated().sum())
+            unique_times = times.drop_duplicates().reset_index(drop=True)
+            if previous_time is not None:
+                boundary_gap = unique_times.iloc[0] - previous_time
+                if boundary_gap == pd.Timedelta(0):
+                    duplicate_rows += 1
+                elif boundary_gap > pd.Timedelta(5, unit="min"):
+                    gap_count += 1
+                    max_gap = boundary_gap if max_gap is None or boundary_gap > max_gap else max_gap
+            diffs = unique_times.diff().dropna()
+            gaps = diffs[diffs > pd.Timedelta(5, unit="min")]
+            gap_count += int(len(gaps))
+            if not gaps.empty:
+                local_max_gap = gaps.max()
+                max_gap = local_max_gap if max_gap is None or local_max_gap > max_gap else max_gap
+            for date, count in unique_times.dt.strftime("%Y-%m-%d").value_counts().items():
+                day_counts[str(date)] = day_counts.get(str(date), 0) + int(count)
+            partition_first = pd.Timestamp(unique_times.iloc[0])
+            partition_latest = pd.Timestamp(unique_times.iloc[-1])
+            first = partition_first if first is None or partition_first < first else first
+            latest = partition_latest if latest is None or partition_latest > latest else latest
+            previous_time = partition_latest
+
+        del frame, numeric, source_values, null_values, non_null_raw, nullable_rows, parsed_time, bucketed_time
+        release_unused_memory()
+
+    partial_days: list[dict[str, Any]] = []
+    if effective_start is not None and expected_end is not None and first is not None:
+        first_day = min(effective_start.normalize(), first.normalize())
         for day in _date_range(effective_start, expected_end):
             expected = expected_rows_for_day(day, first_day, min_rows_per_full_day)
-            actual = int(counts.get(day.strftime("%Y-%m-%d"), 0))
+            actual = int(day_counts.get(day.strftime("%Y-%m-%d"), 0))
             if actual < expected:
                 partial_days.append({"date": day.strftime("%Y-%m-%d"), "rows": actual, "expected_rows": expected})
+
+    integrity_errors = (
+        len(file_errors)
+        + duplicate_rows
+        + invalid_time_rows
+        + off_bucket_rows
+        + invalid_numeric_rows
+        + negative_metric_rows
+        + source_mismatch_rows
+        + market_mismatch_rows
+        + contract_type_mismatch_rows
+        + symbol_mismatch_rows
+    )
+    structurally_valid = bool(
+        files
+        and effective_start is not None
+        and expected_end is not None
+        and latest is not None
+        and latest.normalize() >= expected_end.normalize()
+        and integrity_errors == 0
+    )
+    source_gap_present = bool(nullable_metric_rows or gap_count or partial_days)
+    status = "pass" if structurally_valid and not source_gap_present else "pass_with_documented_source_gaps" if structurally_valid else "fail"
     return {
-        "rows": int(len(df)),
-        "min_time": str(times.min()) if not times.empty else None,
-        "max_time": str(times.max()) if not times.empty else None,
-        "duplicate_rows": int(df.duplicated(subset=["symbol", "time"]).sum()),
-        "gap_count": int(len(gaps)),
-        "max_gap": str(gaps.max()) if not gaps.empty else None,
+        "status": status,
+        "files": len(files),
+        "rows": rows,
+        "min_time": first.isoformat() if first is not None else None,
+        "max_time": latest.isoformat() if latest is not None else None,
+        "effective_start": effective_start.isoformat() if effective_start is not None else None,
+        "expected_end": expected_end.isoformat() if expected_end is not None else None,
+        "duplicate_rows": duplicate_rows,
+        "invalid_time_rows": invalid_time_rows,
+        "off_bucket_rows": off_bucket_rows,
+        "invalid_numeric_rows": invalid_numeric_rows,
+        "nullable_metric_rows": nullable_metric_rows,
+        "nullable_metric_values": nullable_metric_values,
+        "nullable_metric_rows_by_source": nullable_metric_rows_by_source,
+        "negative_metric_rows": negative_metric_rows,
+        "source_mismatch_rows": source_mismatch_rows,
+        "market_mismatch_rows": market_mismatch_rows,
+        "contract_type_mismatch_rows": contract_type_mismatch_rows,
+        "symbol_mismatch_rows": symbol_mismatch_rows,
+        "gap_count": gap_count,
+        "max_gap": str(max_gap) if max_gap is not None else None,
         "partial_day_count": len(partial_days),
         "partial_days_sample": partial_days[:50],
+        "file_errors": file_errors,
     }
 
 
@@ -764,6 +933,7 @@ def sync_all(args: argparse.Namespace, logger, *, run_audit: bool = True) -> dic
     heartbeat = Heartbeat(DATASET)
     total_rows = 0
     audits = {}
+    phase_d_failures: list[str] = []
 
     for symbol, meta in sorted(symbol_meta.items()):
         try:
@@ -823,11 +993,32 @@ def sync_all(args: argparse.Namespace, logger, *, run_audit: bool = True) -> dic
             if audit:
                 audits[symbol] = audit
                 JsonState(f"audits/{DATASET}_{symbol}.json").write({"dataset": DATASET, "symbol": symbol, "updated_at": utc_now_iso(), **audit})
+                audit_phase = "phase_d" if args.audit_phase_d else "phase_g" if args.audit_phase_g else None
+                if audit_phase:
+                    JsonState(f"audits/{DATASET}_{symbol}_{audit_phase}.json").write(
+                        {
+                            "dataset": DATASET,
+                            "symbol": symbol,
+                            "service": f"{audit_phase}_binance_futures_metrics_5m",
+                            "validated_at": utc_now_iso(),
+                            **audit,
+                        }
+                    )
+                    if audit.get("status") not in {"pass", "pass_with_documented_source_gaps"}:
+                        phase_d_failures.append(f"{symbol}: audit status={audit.get('status')}")
             heartbeat.beat(symbol=symbol, latest_time=manifest.symbol_state(symbol).get("latest_time"))
         except Exception as exc:
             manifest.update_symbol(symbol, last_error=str(exc), last_failed_at=utc_now_iso())
             logger.exception("%s futures metrics sync failed", symbol)
             heartbeat.beat(status="error", symbol=symbol, error=str(exc))
+            if args.audit_phase_d or args.audit_phase_g:
+                phase_d_failures.append(f"{symbol}: {type(exc).__name__}: {exc}")
+
+    if (args.audit_phase_d or args.audit_phase_g) and phase_d_failures:
+        phase_name = "Phase D" if args.audit_phase_d else "Phase G"
+        message = f"{phase_name} Binance futures metrics validation failed: " + "; ".join(phase_d_failures)
+        heartbeat.beat(status="error", error=message)
+        raise RuntimeError(message)
 
     return {"symbols": sorted(symbol_meta), "rows_written": total_rows, "audits": audits}
 
@@ -847,17 +1038,20 @@ def main() -> None:
     parser.add_argument("--rest-tail-days", type=int, default=None)
     parser.add_argument("--rest-overlap-hours", type=int, default=None)
     parser.add_argument("--no-validate", action="store_true")
+    parser.add_argument("--audit-phase-d", action="store_true", help="Write a durable, fail-closed Phase D audit for the reviewed source scope.")
+    parser.add_argument("--audit-phase-g", action="store_true", help="Write a durable, fail-closed Phase G audit for the ETHUSDT expansion scope.")
     args = parser.parse_args()
 
     config = load_yaml("symbols.binance_futures_metrics.yml")
     sleep_seconds = int(args.sleep or config.get("sleep_seconds", 21600))
     logger = setup_logging(DATASET)
+    heartbeat = Heartbeat(DATASET)
     while True:
         result = sync_all(args, logger, run_audit=not args.no_validate)
         logger.info("Binance futures metrics 5m sync finished: %s", result)
         if args.mode != "live":
             break
-        time.sleep(sleep_seconds)
+        sleep_with_heartbeat(heartbeat, sleep_seconds)
 
 
 if __name__ == "__main__":

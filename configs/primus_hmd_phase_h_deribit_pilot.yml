@@ -1,0 +1,39 @@
+# Owner-approved clean-VPS Deribit Phase 0--5 rerun.  This is intentionally
+# limited to the already-proven deterministic pilot universe; it never starts
+# the Phase 6 full-history downloader or a consumer cutover.
+schema_version: 1
+
+phase_h_approval:
+  status: approved
+  approved_by: BobbyAxerol
+  approved_at: "2026-08-19T00:00:00+00:00"
+  scope: "Fresh clean-VPS Deribit BTC options Phase 0 prerequisite and Phase 1--5 verification: initialize local checkpoint, rerun source API probe at no more than 2 RPS, discover instruments, download only 18 explicit pilot instruments across the 2021/2022/2024 deterministic windows, compact, repair contracts, validate, pilot, and validated cleanup. No Phase 6 broad backfill, snapshot build, consumer release, old-VPS import, or destructive canonical operation."
+  runtime_profile:
+    max_concurrent_historical_jobs: 1
+    cpus: 1.0
+    memory_mib: 1536
+    pids: 256
+    restart: "no"
+  service:
+    name: phase-h-deribit-options-pilot
+    dataset_id: deribit_btc_options_v1_pilot_only
+    command: ["python", "-m", "collectors.deribit_phase_h_pilot"]
+    sources:
+      - history.deribit.com/api/v2/public
+    bounded_inputs:
+      selected_page_size: "from fresh probe report; capped by config at 10000"
+      safe_trade_rps: "fresh probe report; probe cap is 2 RPS"
+      explicit_instruments: 18
+      pilot_windows:
+        - "2021-05-01 to 2021-05-31"
+        - "2022-09-01 to 2022-10-01"
+        - "2024-04-01 to 2024-05-01"
+    validation: "Phase 4 canonical/ledger validation and Phase 5 pilot_summary.json must both return status=ok. Any blocked/partial/error result stops before Phase 6 and preserves evidence for review."
+
+phase_6:
+  status: ready_pending_owner_start
+  required_evidence:
+    - "state/deribit_options/version=v1/api_probe_report.json"
+    - "state/deribit_options/version=v1/pilot_summary.json with status=ok"
+    - "canonical validator status=ok after cleanup"
+  prohibited: ["broad backfill", "sync-once", "snapshot_5m", "consumer manifest promotion"]
