@@ -1,9 +1,12 @@
+import os
 import sys
+import tempfile
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent.parent.resolve()))
 
 import unittest
 import pandas as pd
+import data_loader
 from data_loader import (
     load_data,
     validate_data,
@@ -20,6 +23,108 @@ from data_loader import (
 
 
 class TestDataLoaderClasses(unittest.TestCase):
+    """Exercise reader routing with self-contained Parquet fixtures.
+
+    These are source-tree tests. They must not silently depend on the
+    production runtime lake, which is deliberately outside the Git checkout
+    on a clean VPS.
+    """
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.storage = Path(self.tmp.name) / "storage"
+        self.old_storage_dir = data_loader.STORAGE_DIR
+        self.old_reader_root = os.environ.get("HISTORICAL_MARKET_DATA_ROOT")
+        self.old_manifest_flag = os.environ.get("HISTORICAL_MARKET_DATA_REQUIRE_RELEASE_MANIFEST")
+        os.environ.pop("HISTORICAL_MARKET_DATA_ROOT", None)
+        os.environ.pop("HISTORICAL_MARKET_DATA_REQUIRE_RELEASE_MANIFEST", None)
+        data_loader.STORAGE_DIR = self.storage
+        self._write_fixtures()
+
+    def tearDown(self):
+        data_loader.STORAGE_DIR = self.old_storage_dir
+        self._restore_env("HISTORICAL_MARKET_DATA_ROOT", self.old_reader_root)
+        self._restore_env("HISTORICAL_MARKET_DATA_REQUIRE_RELEASE_MANIFEST", self.old_manifest_flag)
+        self.tmp.cleanup()
+
+    @staticmethod
+    def _restore_env(name: str, value: str | None) -> None:
+        if value is None:
+            os.environ.pop(name, None)
+        else:
+            os.environ[name] = value
+
+    def _write_parquet(self, relative: str, frame: pd.DataFrame) -> None:
+        path = self.storage / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        frame.to_parquet(path, index=False)
+
+    @staticmethod
+    def _ohlcv(symbol: str, times: pd.DatetimeIndex) -> pd.DataFrame:
+        base = pd.Series(range(len(times)), dtype="float64") + 100.0
+        return pd.DataFrame(
+            {
+                "time": times,
+                "symbol": symbol,
+                "open": base,
+                "high": base + 2.0,
+                "low": base - 1.0,
+                "close": base + 1.0,
+                "volume": 10.0,
+            }
+        )
+
+    def _write_matrix(self, relative: str, symbols: list[str]) -> None:
+        index = pd.date_range("2026-06-01", periods=5, freq="D", name="time")
+        frame = pd.DataFrame({symbol: range(100, 105) for symbol in symbols}, index=index)
+        path = self.storage / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        frame.to_parquet(path)
+
+    def _write_fixtures(self) -> None:
+        minute_times = pd.date_range("2026-06-01 09:00", periods=5, freq="min")
+        daily_times = pd.date_range("2026-06-01", periods=5, freq="D")
+        self._write_parquet("vn/equity/1d/symbol=AAA/year=2026/part.parquet", self._ohlcv("AAA", daily_times))
+        self._write_parquet("vn/equity/1m/symbol=ACB/year=2026/month=06/part.parquet", self._ohlcv("ACB", minute_times))
+        self._write_parquet("vn/futures/1m/symbol=VN30F1M/year=2026/month=06/part.parquet", self._ohlcv("VN30F1M", minute_times))
+        self._write_parquet("crypto/binance_futures/1m/symbol=BTCUSDT/year=2026/month=06/part.parquet", self._ohlcv("BTCUSDT", minute_times))
+        self._write_parquet("crypto/binance_futures/1m/symbol=BTCUSDT_240329/year=2026/month=06/part.parquet", self._ohlcv("BTCUSDT_240329", minute_times))
+
+        metrics = self._ohlcv("BTCUSDT", minute_times).drop(columns=["open", "high", "low", "close", "volume"])
+        metrics = metrics.assign(
+            market="um",
+            contract_type="PERPETUAL",
+            sum_open_interest=1.0,
+            sum_open_interest_value=100.0,
+            count_toptrader_long_short_ratio=1.1,
+            sum_toptrader_long_short_ratio=1.2,
+            count_long_short_ratio=1.3,
+            sum_taker_long_short_vol_ratio=1.4,
+            source="fixture",
+            ingested_at="2026-06-01T00:00:00+00:00",
+        )
+        self._write_parquet("crypto/binance_futures_metrics/5m/symbol=BTCUSDT/year=2026/month=06/part.parquet", metrics)
+
+        orderbook = metrics[["time", "market", "symbol", "contract_type", "source", "ingested_at"]].assign(
+            sample_time=minute_times,
+            mid_price=100.0,
+            best_bid=99.0,
+            best_ask=101.0,
+            spread=2.0,
+            spread_bps=200.0,
+            bid_depth_1pct=10.0,
+            ask_depth_1pct=11.0,
+            q_bid_depth_1pct=1000.0,
+            q_ask_depth_1pct=1100.0,
+            imbalance_1pct=0.0,
+            depth_limit=1000.0,
+        )
+        self._write_parquet("crypto/binance_orderbook_snapshot/1h/symbol=BTCUSDT/year=2026/month=06/part.parquet", orderbook)
+
+        for feature in ("open", "high", "low", "close", "volume"):
+            self._write_matrix(f"crypto/binance_daily_matrix/{feature}.parquet", ["BTCUSDT", "ETHUSDT"])
+            self._write_matrix(f"vn/equity/daily_matrix/{feature}.parquet", ["FPT", "VCB"])
+
     def test_vn_stock_daily_class(self):
         # AAA exists in partitioned storage
         df = VnStockDaily().load(symbols="AAA")
