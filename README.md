@@ -22,7 +22,13 @@ Hiện storage chính dùng **Parquet**. Sau phase cleanup, `storage/` không c�
 - Sau mỗi lượt test/compile/live smoke có đọc/ghi Parquet hoặc gọi loader lớn, agent phải cleanup RAM rác bằng `gc.collect()` và `pyarrow.default_memory_pool().release_unused()` best-effort trước khi kết luận hoặc chuyển phase.
 - Báo cáo ngắn kết quả cleanup nếu task vừa chạy có nguy cơ giữ RAM, ví dụ: `gc.collect()` thu được bao nhiêu object và PyArrow memory pool còn bao nhiêu bytes allocated.
 
-## Supported Data Sources
+## Historical Source Inventory
+
+> The canonical reader contract, current availability, schemas, and examples
+> for other projects are maintained in
+> [CONSUMER_ENDPOINTS.md](CONSUMER_ENDPOINTS.md). The retained inventory below
+> records the project build history; it must not be used to infer that a class
+> or a Docker service is currently consumer-published.
 
 | Dataset | Độ phân giải | Universe hiện tại | Historical/warmup | Update | Loader endpoint |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -113,8 +119,8 @@ storage/
 │       ├── 1m/symbol=VN30F1M/year=YYYY/month=MM/part.parquet
 │       ├── contracts/1m/symbol=VN30FYYMM/year=YYYY/month=MM/part.parquet
 │       ├── contracts/1d/symbol=VN30FYYMM/year=YYYY/part.parquet
-│       ├── continuous/1m/symbol=VN30F1M/version=v1/year=YYYY/month=MM/part.parquet
-│       ├── continuous/1d/symbol=VN30F1M/version=v1/year=YYYY/part.parquet
+│       ├── continuous/1m/symbol=VN30F1M/source=vndirect_dchart/version=v1/year=YYYY/month=MM/part.parquet
+│       ├── continuous/1d/symbol=VN30F1M/source=vndirect_dchart/version=v1/year=YYYY/part.parquet
 │       └── rolls/version=v1/rolls.parquet
 └── options/
     ├── binance/snapshot_5m/underlying=BTC/year=YYYY/month=MM/day=DD/part.parquet
@@ -170,7 +176,7 @@ Loader vẫn đọc được monthly legacy `year=YYYY/month=MM/part.parquet` n�
 `VNDailyMatrix` có thể chứa auxiliary column `VN30F1M` để làm benchmark/regime/hedge. Từ Phase 3, matrix ưu tiên nguồn rebuilt continuous:
 
 ```text
-storage/vn/futures/continuous/1d/symbol=VN30F1M/version=v1
+storage/vn/futures/continuous/1d/symbol=VN30F1M/source=vndirect_dchart/version=v1
 ```
 
 Nếu continuous chưa có, builder mới fallback về legacy `storage/vn/futures/1d` hoặc aggregate từ `1m`. Metadata `state/vn_daily_matrix_symbols.json` ghi `auxiliary_sources` để service khác biết `VN30F1M` đang lấy từ đâu. `state/vn_daily_universe_report.csv.gz` và `state/vn_daily_matrix_symbols.json` tách `equity_symbols` khỏi `auxiliary_symbols`; không dùng `VN30F1M` trong cross-sectional equity ranking.
@@ -254,12 +260,10 @@ Các service chạy bằng `docker compose` và có `restart: unless-stopped`.
 | `vn-derivatives-validate` | `collectors.vn_derivatives` | Validate contract-level VN30 futures storage |
 | `vn-derivatives` | `collectors.vn_derivatives` | Daily sync contracts, validate, rebuild continuous, compare provider alias, update VN matrix |
 
-```bash
-docker compose up -d --build
-docker compose ps
-docker compose logs -f binance-daily-matrix
-python -m collectors.healthcheck
-```
+Do not use generic `docker compose up -d --build` in this project. It can
+build unreviewed images and start writers outside their named gate. Operators
+may inspect the compose status/logs read-only, but start a writer only through
+its reviewed, named runner and after the corresponding gate is approved.
 
 ## One-Shot Commands
 
@@ -413,6 +417,10 @@ Deribit historical trades có thể thiếu source field `contracts`; loader chu
 
 ## Loader Endpoints
 
+> **Availability matters:** this section maps implementation names. Before a
+> service consumes any endpoint, check its release state and semantic contract
+> in [CONSUMER_ENDPOINTS.md](CONSUMER_ENDPOINTS.md).
+
 Import trực tiếp:
 
 ```python
@@ -438,16 +446,16 @@ from data_loader import (
 )
 ```
 
-### Endpoint Table
+### Endpoint implementation map (not an availability grant)
 
 | Class | Router dataset names | Return |
 | :--- | :--- | :--- |
-| `VnStock1m` | `vn_stock_1m`, `vn_equity_1m` | Long OHLCV |
+| `VnStock1m` | `vn_stock_1m`, `vn_equity_1m` | Long OHLCV; no accepted reader release |
 | `VnStockDaily` | `vn_stock_daily`, `vn_equity_1d`, `vn_stock_1d` | Long OHLCV |
 | `VNDailyMatrix` | `vn_daily_matrix` | Matrix feature hoặc OHLCV dict/frame |
-| `VnFutures1m` | `vn_futures_1m` | DNSE legacy-alias raw OHLCV; intentionally fail-closed until Phase F audit and release promotion |
-| `VnDerivativesContracts1m` | `vn_derivatives_contracts_1m`, `vn30_contracts_1m` | Long OHLCV concrete VN30 futures contracts |
-| `VnDerivativesContractsDaily` | `vn_derivatives_contracts_1d`, `vn30_contracts_1d` | Long OHLCV concrete VN30 futures contracts |
+| `VnFutures1m` | `vn_futures_1m` | Verified raw historical VN30F1M archive; no live tail |
+| `VnDerivativesContracts1m` | `vn_derivatives_contracts_1m`, `vn30_contracts_1m` | Long OHLCV concrete VN30 futures contracts; no accepted reader release |
+| `VnDerivativesContractsDaily` | `vn_derivatives_contracts_1d`, `vn30_contracts_1d` | Long OHLCV concrete VN30 futures contracts; no accepted reader release |
 | `VnDerivativesContinuous1m` | `vn_derivatives_continuous_1m`, `vn30_continuous_1m`, `vn30f1m_continuous_1m` | Long OHLCV rebuilt continuous VN30 futures |
 | `VnDerivativesContinuousDaily` | `vn_derivatives_continuous_1d`, `vn30_continuous_1d`, `vn30f1m_continuous_1d` | Long OHLCV rebuilt continuous VN30 futures |
 | `CryptoBinance1m` | `crypto_1m` | Long OHLCV futures perpetual |
@@ -456,9 +464,9 @@ from data_loader import (
 | `CryptoDailyMatrix` | `binance_daily_matrix` | Matrix feature hoặc OHLCV dict/frame |
 | `BinanceOrderBookSnapshot1h` | `crypto_binance_orderbook_snapshot_1h`, `binance_orderbook_snapshot_1h`, `orderbook_snapshot_1h` | Long feature table |
 | `BinanceFuturesMetrics5m` | `crypto_binance_futures_metrics_5m`, `binance_futures_metrics_5m`, `futures_metrics_5m` | Long metrics table |
-| `BinanceOptions5m` | `options_5m` | Long options snapshot |
-| `DeribitOptionTrades` | `deribit_option_trades`, `deribit_btc_option_trades`, `deribit_options_trades_v1` | Long canonical option trade events |
-| `DeribitOptionSnapshots5m` | `deribit_option_snapshots_5m`, `deribit_btc_option_snapshots_5m`, `deribit_options_5m` | Long compact-liquid option snapshot tape |
+| `BinanceOptions5m` | `options_5m` | Implementation exists; family is withheld from the accepted reader release |
+| `DeribitOptionTrades` | `deribit_option_trades`, `deribit_btc_option_trades`, `deribit_options_trades_v1` | Phase 6 canonical trades; shared-consumer cutover is withheld |
+| `DeribitOptionSnapshots5m` | `deribit_option_snapshots_5m`, `deribit_btc_option_snapshots_5m`, `deribit_options_5m` | Planned Phase 7 tape; not published |
 
 Tham số chung:
 
@@ -486,7 +494,14 @@ Perpetual và concrete quarterly cùng dùng physical root
 Không có schema, router name, storage path, hay user/service endpoint nào đổi
 trong patch này; chỉ default discovery được tách đúng theo semantic loader.
 
-### Deribit BTC Options V1 Notes
+### Deribit BTC Options V1 phase notes
+
+> **Current state (2026-09-09):** Phase 6 historical trade backfill,
+> compaction, repair, and validation completed.  It is not yet a shared
+> consumer release and it has no live tail/cutover.  Phase 7 (5m candidate
+> tape), Phase 8 (QuantBT adapter), Phase 9 (optional 1m cache), and Phase 10
+> (sustained operations) remain.  The text below describes the retained Phase
+> 1--5 mechanics, not the current release state.
 
 Deribit V1 hiện đi theo phase riêng vì dữ liệu option trades rất lớn. Phase 1 chỉ probe API behavior và ghi report:
 
