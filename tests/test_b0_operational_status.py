@@ -79,6 +79,25 @@ class TestB0OperationalStatus(unittest.TestCase):
         self.assertEqual(payload["status"], "blocked")
         self.assertEqual(heartbeat_check["heartbeats"][0]["status"], "blocked")
 
+    def test_ignores_error_heartbeat_for_inactive_one_shot_probe(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            now = datetime(2026, 8, 13, 12, 0, tzinfo=timezone.utc)
+            heartbeat_root = root / "state" / "heartbeats"
+            heartbeat_root.mkdir(parents=True)
+            (heartbeat_root / "dataset_a.json").write_text(
+                json.dumps({"status": "ok", "updated_at": (now - timedelta(minutes=5)).isoformat()})
+            )
+            (heartbeat_root / "old_probe.json").write_text(
+                json.dumps({"status": "error", "updated_at": (now - timedelta(days=2)).isoformat()})
+            )
+            self._write_evidence(root, now=now)
+            payload = operational_status(self._policy(root), now=now)
+        collector_check = next(check for check in payload["checks"] if check["name"] == "collector_exit_alert")
+        self.assertEqual(payload["status"], "pass")
+        self.assertFalse(collector_check["condition_active"])
+        self.assertEqual(collector_check["error_heartbeats"], [])
+
 
 if __name__ == "__main__":
     unittest.main()

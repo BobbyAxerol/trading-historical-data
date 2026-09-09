@@ -20,6 +20,7 @@ from collectors.vn_derivatives.vndirect import (
     audit_vndirect_daily,
     audit_vndirect_minute,
     last_closed_vn_daily,
+    last_closed_vn_minute,
     run_vndirect_probe,
     sync_vndirect_daily,
     sync_vndirect_minute,
@@ -47,10 +48,12 @@ class EnvCase(unittest.TestCase):
         self.old_state_root = os.environ.get("STATE_ROOT")
         self.old_data_root = os.environ.get("DATA_ROOT")
         self.old_config_root = os.environ.get("CONFIG_ROOT")
+        self.old_log_root = os.environ.get("LOG_ROOT")
         self.old_loader_storage = data_loader.STORAGE_DIR
         os.environ["STATE_ROOT"] = str(root / "state")
         os.environ["DATA_ROOT"] = str(root / "storage")
         os.environ["CONFIG_ROOT"] = str(root / "configs")
+        os.environ["LOG_ROOT"] = str(root / "logs")
         data_loader.STORAGE_DIR = Path(os.environ["DATA_ROOT"])
         Path(os.environ["CONFIG_ROOT"]).mkdir(parents=True, exist_ok=True)
         (Path(os.environ["CONFIG_ROOT"]) / "symbols.vn_daily.yml").write_text("symbols: []\ncandidate_symbols: []\nexternal_symbols: [VN30F1M]\n")
@@ -59,6 +62,7 @@ class EnvCase(unittest.TestCase):
         _restore_env("STATE_ROOT", self.old_state_root)
         _restore_env("DATA_ROOT", self.old_data_root)
         _restore_env("CONFIG_ROOT", self.old_config_root)
+        _restore_env("LOG_ROOT", self.old_log_root)
         data_loader.STORAGE_DIR = self.old_loader_storage
         self.tmp.cleanup()
 
@@ -379,6 +383,29 @@ class TestVndirectMinuteSync(EnvCase):
         self.assertEqual(audit["status"], "pass")
         self.assertEqual(audit["duplicate_rows"], 0)
 
+    def test_live_sync_skips_provider_when_closed_session_tail_is_current(self):
+        provider = Mock()
+        provider.fetch.return_value = self._minute_result()
+        with patch("collectors.vn_derivatives.vndirect.VndirectDChartProvider", return_value=provider):
+            sync_vndirect_minute(
+                VndirectMinuteOptions(
+                    start="2024-01-02 09:00",
+                    end="2024-01-02 09:01",
+                    window_days=7,
+                    min_window_days=7,
+                )
+            )
+            provider.fetch.reset_mock()
+            payload = sync_vndirect_minute(
+                VndirectMinuteOptions(end="2024-01-02 09:01"),
+                historical=False,
+            )
+
+        self.assertEqual(payload["status"], "ok")
+        self.assertEqual(payload["reason"], "already_current")
+        self.assertEqual(payload["rows_written"], 0)
+        provider.fetch.assert_not_called()
+
 
 class TestVndirectClosedDailyBoundary(unittest.TestCase):
     def test_current_trading_day_is_not_canonical_until_after_close_buffer(self):
@@ -393,6 +420,21 @@ class TestVndirectClosedDailyBoundary(unittest.TestCase):
         for date in ("2024-04-29", "2024-09-03", "2025-05-02", "2026-01-02"):
             with self.subTest(date=date):
                 self.assertFalse(is_trading_day(datetime.fromisoformat(date)))
+
+    def test_minute_tail_respects_derivative_session_boundaries(self):
+        zone = ZoneInfo("Asia/Ho_Chi_Minh")
+        self.assertEqual(
+            last_closed_vn_minute(datetime(2026, 8, 13, 18, 0, tzinfo=zone)),
+            pd.Timestamp("2026-08-13 14:45"),
+        )
+        self.assertEqual(
+            last_closed_vn_minute(datetime(2026, 8, 13, 12, 0, tzinfo=zone)),
+            pd.Timestamp("2026-08-13 11:30"),
+        )
+        self.assertEqual(
+            last_closed_vn_minute(datetime(2026, 8, 13, 8, 30, tzinfo=zone)),
+            pd.Timestamp("2026-08-12 14:45"),
+        )
 
 
 def _restore_env(name: str, value: str | None) -> None:

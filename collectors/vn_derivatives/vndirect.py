@@ -514,8 +514,22 @@ def _minute_state() -> JsonState:
     return JsonState("vn_derivatives/vndirect_dchart_1m.json")
 
 
+def _previous_vn_derivative_session_close(day: pd.Timestamp) -> pd.Timestamp:
+    """Return 14:45 of the prior VN derivatives trading day."""
+
+    candidate = pd.Timestamp(day).normalize() - pd.Timedelta(days=1)
+    while not is_trading_day(candidate.to_pydatetime()):
+        candidate -= pd.Timedelta(days=1)
+    return candidate + pd.Timedelta(hours=14, minutes=45)
+
+
 def last_closed_vn_minute(now=None) -> pd.Timestamp:
-    """Return the latest minute that is closed before a VNDIRECT fetch."""
+    """Return the last completed VN derivatives session minute safe to fetch.
+
+    The provider does not publish candles during the lunch/overnight breaks.
+    Returning wall-clock ``now - 1 minute`` outside those windows repeatedly
+    requests an unavailable tail and emits false collector failures.
+    """
 
     local_now = now or vn_now()
     timestamp = pd.Timestamp(local_now)
@@ -524,7 +538,21 @@ def last_closed_vn_minute(now=None) -> pd.Timestamp:
             timestamp = timestamp.tz_convert("Asia/Ho_Chi_Minh").tz_localize(None)
     except (AttributeError, TypeError):
         pass
-    return timestamp.floor("min") - ONE_MINUTE
+    timestamp = timestamp.floor("min")
+    day = timestamp.normalize()
+    if not is_trading_day(timestamp.to_pydatetime()):
+        return _previous_vn_derivative_session_close(day)
+
+    hhmm = timestamp.hour * 100 + timestamp.minute
+    if hhmm <= 845:
+        return _previous_vn_derivative_session_close(day)
+    if hhmm <= 1130:
+        return timestamp - ONE_MINUTE
+    if hhmm <= 1300:
+        return day + pd.Timedelta(hours=11, minutes=30)
+    if hhmm <= 1445:
+        return timestamp - ONE_MINUTE
+    return day + pd.Timedelta(hours=14, minutes=45)
 
 
 def _prepare_minute_frame(df: pd.DataFrame) -> pd.DataFrame:
@@ -732,10 +760,24 @@ def sync_vndirect_minute(options: VndirectMinuteOptions | None = None, *, histor
     manifest.setdefault("version", opts.version)
     manifest.setdefault("windows", {})
 
-    start = _default_minute_start(opts, historical=historical)
     safe_end = last_closed_vn_minute()
     requested_end = pd.Timestamp(opts.end).floor("min") if opts.end else safe_end
     end = min(requested_end, safe_end)
+    latest = store.latest_time(attrs=_minute_attrs(opts.version), time_col="time")
+    if not historical and opts.start is None and latest is not None and pd.Timestamp(latest).floor("min") >= end:
+        payload = {
+            "status": "ok",
+            "reason": "already_current",
+            "start": pd.Timestamp(latest).floor("min").isoformat(),
+            "end": end.isoformat(),
+            "rows_written": 0,
+            "updated_at": utc_now_iso(),
+        }
+        manifest.update(payload)
+        state.write(manifest)
+        return payload
+
+    start = _default_minute_start(opts, historical=historical)
     if start > end:
         payload = {"status": "ok", "reason": "already_current", "start": start.isoformat(), "end": end.isoformat(), "rows_written": 0, "updated_at": utc_now_iso()}
         manifest.update(payload)

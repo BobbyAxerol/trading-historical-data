@@ -102,7 +102,13 @@ def _heartbeat_details(state: Path, active: list[str], now: datetime, max_age_mi
             }
         )
 
+    # A heartbeat is a failure signal only for a service declared active in
+    # the runtime registry. One-shot probes intentionally leave historical
+    # evidence behind; an old failed probe must not block the live gate.
+    active_names = set(active)
     for name, payload in all_payloads.items():
+        if name not in active_names:
+            continue
         status = str(payload.get("status", ""))
         if status and status not in HEALTHY_HEARTBEAT_STATUSES:
             updated_at = _parse_utc(payload.get("updated_at"))
