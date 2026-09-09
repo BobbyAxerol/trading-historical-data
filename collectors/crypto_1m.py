@@ -12,9 +12,9 @@ from collectors.common.config import load_yaml
 from collectors.common.discovery import latest_time_from_files, max_timestamp
 from collectors.common.env import GET_DATA_ROOT, load_environment
 from collectors.common.logging import setup_logging
-from collectors.common.manifest import Heartbeat, Manifest, utc_now_iso
+from collectors.common.manifest import Heartbeat, Manifest, sleep_with_heartbeat, utc_now_iso
 from collectors.common.retry import retry_sync
-from collectors.common.storage import PartitionedCsvGzStore
+from collectors.common.storage import PartitionedParquetStore
 
 DATASET = "crypto_binance_futures_1m"
 BINANCE_FAPI = "https://fapi.binance.com"
@@ -128,7 +128,7 @@ def fetch_1m(symbol: str, start: pd.Timestamp, end: pd.Timestamp) -> pd.DataFram
 def run_symbol(symbol: str, mode: str, backfill_start: str, logger) -> None:
     manifest = Manifest(DATASET)
     state = manifest.symbol_state(symbol)
-    store = PartitionedCsvGzStore(["crypto", "binance_futures", "1m"], partition="month")
+    store = PartitionedParquetStore(["crypto", "binance_futures", "1m"], partition="month")
     storage_latest = store.latest_time(attrs={"symbol": symbol}, time_col="time")
     legacy_latest = latest_time_from_files(
         [
@@ -152,6 +152,10 @@ def run_symbol(symbol: str, mode: str, backfill_start: str, logger) -> None:
                 legacy_latest=legacy_latest.isoformat() if legacy_latest is not None else None,
                 storage_latest=storage_latest.isoformat() if storage_latest is not None else None,
             )
+    elif mode == "live":
+        raise RuntimeError(
+            "live mode refuses an empty runtime; run the explicitly bounded B0 seed or an approved backfill first"
+        )
     else:
         start = pd.Timestamp(backfill_start, tz="UTC")
 
@@ -190,12 +194,17 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--mode", choices=["live", "once", "backfill"], default="once")
     parser.add_argument("--symbols", default=None, help="Comma-separated symbols override")
+    parser.add_argument(
+        "--backfill-start",
+        default=None,
+        help="UTC start used only by explicit --mode backfill/once when no existing canonical tail is present.",
+    )
     parser.add_argument("--sleep", type=int, default=70)
     args = parser.parse_args()
 
     config = load_yaml("symbols.crypto.yml")
     symbols = args.symbols.split(",") if args.symbols else config.get("symbols", ["BTCUSDT", "ETHUSDT"])
-    backfill_start = config.get("backfill_start", "2020-01-01")
+    backfill_start = args.backfill_start or config.get("backfill_start", "2020-01-01")
 
     logger = setup_logging(DATASET)
     heartbeat = Heartbeat(DATASET)
@@ -211,7 +220,7 @@ def main() -> None:
                 heartbeat.beat(status="error", symbol=symbol, error=str(exc))
         if args.mode != "live":
             break
-        time.sleep(args.sleep)
+        sleep_with_heartbeat(heartbeat, args.sleep)
 
 
 if __name__ == "__main__":

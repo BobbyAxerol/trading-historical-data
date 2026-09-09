@@ -1,0 +1,111 @@
+# Phase I remains a deliberately one-shot configuration. The clean-VPS pilot,
+# first 2022 slice, and first strict full slice passed; each later batch still
+# needs an explicit operator invocation of its reviewed runner.
+schema_version: 1
+
+phase_i_preparation:
+  status: full_10000_backfill_and_recovery_passed_next_batch_requires_owner_review
+  prepared_by: Codex
+  prepared_at: "2026-08-19T00:00:00+00:00"
+  scope: "Checkpointed Deribit BTC options Phase 6. Each one-shot is limited to 10,000 sequence tasks and runs retry-first backfill, compact, contracts repair, validate, cleanup, and final validate. A partial backfill stops before compaction/cleanup and retains staging evidence. Every cycle writes an atomic state evidence manifest with checkpoint status and cleanup-manifest checksum. No snapshots, consumer release-manifest promotion, old-VPS import, or unbounded background service."
+  prerequisites:
+    api_probe_report: "status=ok and production_backfill_allowed=true"
+    pilot_summary: "status=ok"
+    canonical_validation: "status=ok after fresh pilot cleanup"
+  runtime_profile:
+    max_concurrent_historical_jobs: 1
+    cpus: 2.0
+    memory_mib: 4096
+    pids: 256
+    restart: "no"
+    duckdb_memory_mib: 2048
+    duckdb_threads: 2
+    compaction_chunk_days: 200
+    data_filesystem_min_free_gib: 32
+  services:
+    phase-i-deribit-options-cycle-2022:
+      command: ["python", "-m", "collectors.deribit_phase_i_cycle", "--scope", "2022"]
+      bounded_scope: "Only instruments expiring on or before 2022-12-31; 10,000 tasks maximum. The already-completed first controlled slice used the previous 500-task contract; future invocation uses the strict current contract."
+      validation: "The cycle must exit 0 with final validator and unresolved-repair status=ok before validated cleanup."
+    phase-i-deribit-options-cycle-full:
+      command: ["python", "-m", "collectors.deribit_phase_i_cycle", "--scope", "full"]
+      bounded_scope: "Next checkpointed 10,000-task batch across the remaining universe; task priority is RETRYABLE_ERROR, IN_PROGRESS, NEW, then CAUGHT_UP_ACTIVE. Run one batch, investigate its audit/resource results, then require a fresh owner decision before another 10,000-task batch."
+      validation: "Every successful batch must compact, repair contracts, validate, verify no unresolved repair task, cleanup only after validation, and validate again."
+  first_2022_batch_evidence:
+    status: pass
+    run_id: "20260819T061034Z"
+    tasks_succeeded: 500
+    retained_rows: 50185
+    canonical_rows_after_cycle: 131877
+    final_validation: "status=ok, duplicate_keys=0, unresolved_ranges=0"
+  first_full_1000_batch_evidence:
+    status: pass
+    run_id: "phase-i-full-20260819T065231Z"
+    tasks_succeeded: 1000
+    response_rows: 137835
+    retained_rows: 137515
+    discarded_rows: 320
+    peak_rss_mib: 393.77
+    staging_files_deleted: 738
+    cleanup_bytes: 9920560
+    canonical_rows_after_cycle: 269392
+    canonical_files_after_cycle: 561
+    represented_instruments_after_cycle: 1112
+    final_validation: "status=ok, duplicate_keys=0, acquisition_errors=0, canonical_errors=0, unresolved_ranges=0"
+    cycle_manifest: "state/deribit_options/version=v1/phase_i_cycles/phase-i-full-20260819T065231Z.json"
+    consumer_release_manifest_promoted: false
+  second_full_1000_batch_evidence:
+    status: pass
+    run_id: "phase-i-full-20260819T071443Z"
+    tasks_succeeded: 1000
+    response_rows: 149891
+    retained_rows: 149277
+    discarded_rows: 614
+    peak_rss_mib: 398.83
+    staging_files_deleted: 742
+    cleanup_bytes: 10327605
+    canonical_rows_after_cycle: 418669
+    canonical_files_after_cycle: 695
+    represented_instruments_after_cycle: 1854
+    final_validation: "status=ok, duplicate_keys=0, acquisition_errors=0, canonical_errors=0, unresolved_ranges=0"
+    cycle_manifest: "state/deribit_options/version=v1/phase_i_cycles/phase-i-full-20260819T071443Z.json"
+    consumer_release_manifest_promoted: false
+  next_full_10000_policy:
+    status: approved_for_one_owner_run_then_investigate
+    max_tasks: 10000
+    repeat_automatically: false
+    hardened_runtime_limits: "2.0 CPU, 4096 MiB, 256 PIDs; DuckDB is capped at 2048 MiB with 2 threads and restarted every 200 compacted days. The downloader remains sequential at the existing safe RPS."
+    disk_guard: "The launch script measures PRIMUS_HMD_RUNTIME_ROOT/storage and the in-container preflight measures /app/storage; both refuse to start below 32 GiB free."
+    required_post_run_review: "cycle manifest, independent validation, repair state, peak RSS, staging cleanup, disk growth"
+  interrupted_full_10000_recovery:
+    source_run_id: "phase-i-full-20260819T090944Z"
+    source_backfill: "10,000/10,000 successful tasks; no retry/download is permitted during recovery"
+    interruption: "Docker OOM kill during all-days compaction under 1.0 CPU / 1536 MiB; no cleanup, repair, or validation ran"
+    safe_resume_boundary: "2026-02-08, logged as atomic deribit_compact_day_done progress=1000/1061 with conflict_groups=0"
+    recovery_service: "phase-i-deribit-options-cycle-recovery"
+    command: ["python", "-m", "collectors.deribit_phase_i_recovery"]
+    runtime_profile:
+      cpus: 2.0
+      memory_mib: 4096
+      pids: 256
+      duckdb_memory_mib: 2048
+    guarantees:
+      - "No downloader import, task planning, source API call, or new 10,000-task batch"
+      - "Retained staging must be exactly the interrupted run; mixed-run staging blocks"
+      - "Every resumed day is atomically published and checkpointed before the next day"
+      - "Repair, validation, cleanup, and final validation retain their original gates"
+    outcome:
+      status: pass
+      recovery_container_exit: 0
+      recovery_oom_killed: false
+      completed_days: 1061
+      canonical_rows_after_cycle: 1851445
+      canonical_files_after_cycle: 1479
+      canonical_instruments_after_cycle: 9310
+      staging_files_after_cleanup: 0
+      final_validation: "status=ok, duplicate_keys=0, acquisition_errors=0, canonical_errors=0"
+      final_repair: "status=ok, retryable_instruments=0, missing_output_ranges=0"
+      cleanup_manifest_checksum_verified: true
+      consumer_release_manifest_promoted: false
+
+prohibited: ["DERIBIT_BACKFILL_MAX_TASKS override", "sync-once", "snapshot_5m", "snapshot_1m", "consumer manifest promotion", "old-VPS import"]

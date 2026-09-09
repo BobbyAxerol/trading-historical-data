@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 from pathlib import Path
 from typing import Iterable
 
@@ -11,6 +12,8 @@ from collectors.common.env import data_root, load_environment
 from collectors.common.locks import FileLock
 from collectors.common.logging import setup_logging
 from collectors.common.manifest import JsonState, utc_now_iso
+from collectors.common.storage import PartitionedParquetStore, read_partition_file
+from collectors.vn_daily_universe import configured_equity_symbols, configured_external_symbols
 
 DATASET = "vn_daily_matrix"
 FEATURES = ["open", "high", "low", "close", "volume"]
@@ -18,8 +21,12 @@ FEATURES = ["open", "high", "low", "close", "volume"]
 
 def _configured_symbols() -> list[str]:
     config = load_yaml("symbols.vn_daily.yml")
-    symbols = config.get("symbols") or []
-    return [str(symbol).strip().upper() for symbol in symbols if str(symbol).strip()]
+    return configured_equity_symbols(config)
+
+
+def _configured_external_symbols() -> list[str]:
+    config = load_yaml("symbols.vn_daily.yml")
+    return configured_external_symbols(config)
 
 
 def _discover_symbols(raw_root: Path) -> list[str]:
@@ -46,23 +53,29 @@ def _ordered_symbols(raw_root: Path, symbols: Iterable[str] | None = None) -> li
     return ordered
 
 
-def _read_symbol(raw_root: Path, symbol: str, start_ts: pd.Timestamp | None, end_ts: pd.Timestamp | None) -> pd.DataFrame:
+def _partition_files(symbol_root: Path) -> list[Path]:
+    by_dir: dict[Path, Path] = {}
+    for partition_dir in list(symbol_root.glob("year=*")) + list(symbol_root.glob("year=*/month=*")) + list(symbol_root.glob("year=*/month=*/day=*")):
+        if not partition_dir.is_dir():
+            continue
+        parquet = partition_dir / "part.parquet"
+        csv = partition_dir / "part.csv.gz"
+        candidates = [path for path in (parquet, csv) if path.exists()]
+        if not candidates:
+            continue
+        by_dir[partition_dir] = max(candidates, key=lambda path: path.stat().st_mtime)
+    return sorted(by_dir.values())
+
+
+def _read_symbol(raw_root: Path, symbol: str, start_ts: pd.Timestamp | None, end_ts: pd.Timestamp | None, *, daily: bool = True) -> pd.DataFrame:
     symbol_root = raw_root / f"symbol={symbol}"
     if not symbol_root.exists():
         return pd.DataFrame()
 
     frames = []
-    for path in sorted(symbol_root.glob("year=*/part.csv.gz")):
+    for path in _partition_files(symbol_root):
         try:
-            year = int(path.parent.name.split("=", 1)[1])
-        except (IndexError, ValueError):
-            continue
-        if start_ts is not None and year < start_ts.year:
-            continue
-        if end_ts is not None and year > end_ts.year:
-            continue
-        try:
-            frames.append(pd.read_csv(path, compression="gzip"))
+            frames.append(read_partition_file(path))
         except Exception:
             continue
 
@@ -73,6 +86,78 @@ def _read_symbol(raw_root: Path, symbol: str, start_ts: pd.Timestamp | None, end
     if "time" not in df.columns:
         return pd.DataFrame()
 
+    df["time"] = pd.to_datetime(df["time"], errors="coerce")
+    df = df.dropna(subset=["time"])
+    if start_ts is not None:
+        df = df[df["time"] >= start_ts]
+    if end_ts is not None:
+        df = df[df["time"] <= end_ts + pd.Timedelta(days=1) - pd.Timedelta(microseconds=1)]
+    if df.empty:
+        return pd.DataFrame()
+
+    df["symbol"] = symbol
+    for feature in FEATURES:
+        if feature in df.columns:
+            df[feature] = pd.to_numeric(df[feature], errors="coerce")
+    if daily:
+        df["time"] = df["time"].dt.normalize()
+        prices = df[["open", "high", "low", "close"]]
+        df["high"] = prices.max(axis=1, skipna=False)
+        df["low"] = prices.min(axis=1, skipna=False)
+        return (
+            df[["time", "symbol", *FEATURES]]
+            .drop_duplicates(subset=["time", "symbol"], keep="last")
+            .sort_values(["time", "symbol"])
+            .reset_index(drop=True)
+        )
+    return df[["time", "symbol", *FEATURES]].sort_values(["time", "symbol"]).reset_index(drop=True)
+
+
+def _aggregate_intraday_to_daily(df: pd.DataFrame, symbol: str) -> pd.DataFrame:
+    if df.empty:
+        return pd.DataFrame()
+    work = df.copy()
+    work["time"] = pd.to_datetime(work["time"], errors="coerce")
+    work = work.dropna(subset=["time"]).sort_values("time")
+    if work.empty:
+        return pd.DataFrame()
+    work["_date"] = work["time"].dt.normalize()
+    daily = (
+        work.groupby("_date", sort=True)
+        .agg(open=("open", "first"), high=("high", "max"), low=("low", "min"), close=("close", "last"), volume=("volume", "sum"))
+        .reset_index()
+        .rename(columns={"_date": "time"})
+    )
+    daily["symbol"] = symbol
+    return daily[["time", "symbol", *FEATURES]]
+
+
+def _write_futures_daily(df: pd.DataFrame, symbol: str) -> None:
+    if df.empty:
+        return
+    store = PartitionedParquetStore(["vn", "futures", "1d"], partition="year")
+    store.append(df, time_col="time", dedupe_cols=["symbol", "time"], attrs={"symbol": symbol}, lock_name=f"vn_futures_1d/{symbol}")
+
+
+def _read_continuous_external_symbol(symbol: str, start_ts: pd.Timestamp | None, end_ts: pd.Timestamp | None, *, version: str = "v1") -> pd.DataFrame:
+    symbol_root = data_root() / "vn" / "futures" / "continuous" / "1d" / f"symbol={symbol}"
+    source_roots = sorted(path for path in symbol_root.glob(f"source=*/version={version}") if path.is_dir())
+    roots = source_roots or [symbol_root / f"version={version}"]
+    roots = [path for path in roots if path.exists()]
+    if not roots:
+        return pd.DataFrame()
+    frames = []
+    for continuous_root in roots:
+        for path in _partition_files(continuous_root):
+            try:
+                frames.append(read_partition_file(path))
+            except Exception:
+                continue
+    if not frames:
+        return pd.DataFrame()
+    df = pd.concat(frames, ignore_index=True)
+    if "time" not in df.columns:
+        return pd.DataFrame()
     df["time"] = pd.to_datetime(df["time"], errors="coerce").dt.normalize()
     df = df.dropna(subset=["time"])
     if start_ts is not None:
@@ -81,20 +166,32 @@ def _read_symbol(raw_root: Path, symbol: str, start_ts: pd.Timestamp | None, end
         df = df[df["time"] <= end_ts]
     if df.empty:
         return pd.DataFrame()
-
     df["symbol"] = symbol
     for feature in FEATURES:
-        if feature in df.columns:
-            df[feature] = pd.to_numeric(df[feature], errors="coerce")
-    prices = df[["open", "high", "low", "close"]]
-    df["high"] = prices.max(axis=1, skipna=False)
-    df["low"] = prices.min(axis=1, skipna=False)
+        df[feature] = pd.to_numeric(df[feature], errors="coerce")
     return (
         df[["time", "symbol", *FEATURES]]
         .drop_duplicates(subset=["time", "symbol"], keep="last")
         .sort_values(["time", "symbol"])
         .reset_index(drop=True)
     )
+
+
+def _read_external_symbol(symbol: str, start_ts: pd.Timestamp | None, end_ts: pd.Timestamp | None) -> tuple[pd.DataFrame, str]:
+    continuous = _read_continuous_external_symbol(symbol, start_ts, end_ts)
+    if not continuous.empty:
+        return continuous, "storage/vn/futures/continuous/1d"
+    futures_daily_root = data_root() / "vn" / "futures" / "1d"
+    df = _read_symbol(futures_daily_root, symbol, start_ts, end_ts)
+    if not df.empty:
+        return df, "storage/vn/futures/1d"
+    futures_1m_root = data_root() / "vn" / "futures" / "1m"
+    intraday = _read_symbol(futures_1m_root, symbol, start_ts, end_ts, daily=False)
+    daily = _aggregate_intraday_to_daily(intraday, symbol)
+    if not daily.empty:
+        _write_futures_daily(daily, symbol)
+        return _read_symbol(futures_daily_root, symbol, start_ts, end_ts), "storage/vn/futures/1m_aggregated"
+    return daily, "missing"
 
 
 def build_matrix(
@@ -112,6 +209,7 @@ def build_matrix(
     start_ts = pd.to_datetime(start_date).normalize() if start_date else None
     end_ts = pd.to_datetime(end_date).normalize() if end_date else None
     symbol_list = _ordered_symbols(raw_root, symbols)
+    external_symbols = [] if symbols is not None else _configured_external_symbols()
 
     frames = []
     missing_symbols: list[str] = []
@@ -122,40 +220,64 @@ def build_matrix(
             continue
         frames.append(df)
 
+    auxiliary_symbols: list[str] = []
+    missing_auxiliary_symbols: list[str] = []
+    auxiliary_sources: dict[str, str] = {}
+    for symbol in external_symbols:
+        df, source = _read_external_symbol(symbol, start_ts, end_ts)
+        if df.empty:
+            missing_auxiliary_symbols.append(symbol)
+            auxiliary_sources[symbol] = source
+            continue
+        auxiliary_symbols.append(symbol)
+        auxiliary_sources[symbol] = source
+        frames.append(df)
+
     if not frames:
         raise RuntimeError(f"No VN daily data found under {raw_root}")
 
     all_df = pd.concat(frames, ignore_index=True)
     all_df = all_df.drop_duplicates(subset=["time", "symbol"], keep="last")
     active_symbols = [symbol for symbol in symbol_list if symbol not in set(missing_symbols)]
+    matrix_symbols = active_symbols + auxiliary_symbols
 
     with FileLock(DATASET):
         for feature in FEATURES:
             matrix = all_df.pivot(index="time", columns="symbol", values=feature)
-            matrix = matrix.reindex(columns=active_symbols)
+            matrix = matrix.reindex(columns=matrix_symbols)
+            matrix = matrix.dropna(axis=1, how="all")
             matrix.index = pd.to_datetime(matrix.index, errors="coerce")
             matrix = matrix[~matrix.index.isna()].sort_index()
-            matrix.index = matrix.index.strftime("%Y-%m-%d")
-            tmp = matrix_root / f"{feature}.csv.tmp"
-            out = matrix_root / f"{feature}.csv.gz"
-            matrix.to_csv(tmp, compression="gzip")
-            tmp.replace(out)
+            matrix.index = pd.to_datetime(matrix.index).normalize()
+            matrix.index.name = "time"
+            out = matrix_root / f"{feature}.parquet"
+            tmp = matrix_root / f"{feature}.parquet.tmp"
+            matrix.to_parquet(tmp, engine="pyarrow", compression="zstd")
+            os.replace(tmp, out)
             if logger:
-                logger.info("Wrote VN daily matrix %s.csv.gz: shape=%s", feature, matrix.shape)
+                logger.info("Wrote VN daily matrix %s.parquet: shape=%s", feature, matrix.shape)
 
     state = JsonState("vn_daily_matrix_symbols.json")
     state.write({
-        "symbols": active_symbols,
+        "symbols": matrix_symbols,
+        "equity_symbols": active_symbols,
+        "auxiliary_symbols": auxiliary_symbols,
         "missing_symbols": missing_symbols,
+        "missing_auxiliary_symbols": missing_auxiliary_symbols,
+        "auxiliary_sources": auxiliary_sources,
         "features": FEATURES,
         "storage": str(matrix_root),
         "updated_at": utc_now_iso(),
-        "source": "storage/vn/equity/1d",
+        "source": "storage/vn/equity/1d + auxiliary continuous-first futures",
     })
 
     return {
-        "symbols": active_symbols,
+        "symbols": matrix_symbols,
+        "equity_symbols": active_symbols,
+        "auxiliary_symbols": auxiliary_symbols,
         "missing_symbols": missing_symbols,
+        "missing_auxiliary_symbols": missing_auxiliary_symbols,
+        "auxiliary_sources": auxiliary_sources,
         "rows": int(all_df["time"].nunique()),
         "features": FEATURES,
         "path": str(matrix_root),

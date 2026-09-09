@@ -16,9 +16,10 @@ import requests
 from collectors.common.config import load_yaml
 from collectors.common.env import load_environment
 from collectors.common.logging import setup_logging
-from collectors.common.manifest import Heartbeat, JsonState, Manifest, utc_now_iso
+from collectors.common.manifest import Heartbeat, JsonState, Manifest, sleep_with_heartbeat, utc_now_iso
 from collectors.common.retry import retry_sync
-from collectors.common.storage import PartitionedCsvGzStore
+from collectors.common.storage import PartitionedParquetStore as PartitionedCsvGzStore
+from collectors.common.storage import read_partition_file, write_partition_file
 
 DATASET = "crypto_binance_orderbook_snapshot_1h"
 STORE_PARTS = ["crypto", "binance_orderbook_snapshot", "1h"]
@@ -194,11 +195,14 @@ def vision_daily_keys(symbol: str, *, start_day: str, end_day: str, s3_base_url:
 
 def _date_has_rows(store: PartitionedCsvGzStore, symbol: str, date_text: str) -> bool:
     date = pd.Timestamp(date_text)
-    path = store.root / f"symbol={symbol}" / f"year={date.year:04d}" / f"month={date.month:02d}" / "part.csv.gz"
+    partition_dir = store.root / f"symbol={symbol}" / f"year={date.year:04d}" / f"month={date.month:02d}"
+    path = partition_dir / "part.parquet"
+    if not path.exists():
+        path = partition_dir / "part.csv.gz"
     if not path.exists():
         return False
     try:
-        df = pd.read_csv(path, compression="gzip", usecols=["time"])
+        df = read_partition_file(path, usecols=["time"])
     except Exception:
         return False
     times = pd.to_datetime(df["time"], errors="coerce")
@@ -396,7 +400,7 @@ def prune_lookback(store: PartitionedCsvGzStore, symbol: str, *, lookback_days: 
     removed = 0
     for path in store.files({"symbol": symbol}):
         try:
-            df = pd.read_csv(path, compression="gzip")
+            df = read_partition_file(path)
         except Exception as exc:
             logger.warning("%s failed to read partition for prune %s: %s", symbol, path, exc)
             continue
@@ -416,9 +420,7 @@ def prune_lookback(store: PartitionedCsvGzStore, symbol: str, *, lookback_days: 
         df["time"] = df["time"].dt.strftime("%Y-%m-%d %H:%M:%S")
         if "sample_time" in df.columns:
             df["sample_time"] = pd.to_datetime(df["sample_time"], errors="coerce").dt.strftime("%Y-%m-%d %H:%M:%S")
-        tmp = path.with_name(path.name + ".tmp")
-        df.to_csv(tmp, index=False, compression="gzip")
-        os.replace(tmp, path)
+        write_partition_file(df, path)
     if removed:
         logger.info("%s pruned orderbook rows=%s cutoff=%s", symbol, removed, cutoff)
     return {"touched": touched, "removed": removed}
@@ -516,7 +518,7 @@ def audit_symbol(store: PartitionedCsvGzStore, symbol: str, *, lookback_days: in
     frames = []
     for path in store.files({"symbol": symbol}):
         try:
-            frames.append(pd.read_csv(path, compression="gzip"))
+            frames.append(read_partition_file(path))
         except Exception:
             continue
     if not frames:
@@ -570,6 +572,7 @@ def sync_all(args: argparse.Namespace, logger, *, run_audit: bool = True) -> dic
     heartbeat = Heartbeat(DATASET)
     total_rows = 0
     audits = {}
+    failures: list[str] = []
 
     for symbol, meta in sorted(symbol_meta.items()):
         try:
@@ -607,8 +610,37 @@ def sync_all(args: argparse.Namespace, logger, *, run_audit: bool = True) -> dic
             manifest.update_symbol(symbol, last_error=str(exc), last_failed_at=utc_now_iso())
             logger.exception("%s orderbook snapshot sync failed", symbol)
             heartbeat.beat(status="error", symbol=symbol, error=str(exc))
+            failures.append(f"{symbol}: {type(exc).__name__}: {exc}")
 
-    return {"symbols": sorted(symbol_meta), "rows_written": total_rows, "audits": audits}
+    phase_e_status = None
+    if getattr(args, "phase_e_audit", False):
+        audit_failures = [
+            symbol
+            for symbol, audit in audits.items()
+            if int(audit.get("rows", 0)) == 0 or int(audit.get("duplicate_rows", 0)) != 0
+        ]
+        phase_e_status = "pass" if not failures and not audit_failures else "requires_repair"
+        JsonState(f"audits/{DATASET}_phase_e.json").write(
+            {
+                "dataset": DATASET,
+                "service": "phase_e_binance_orderbook_history_1h",
+                "status": phase_e_status,
+                "symbols": sorted(symbol_meta),
+                "rows_written": total_rows,
+                "audit_failures": audit_failures,
+                "collector_failures": failures,
+                "audits": audits,
+                "continuity_note": "hourly gaps are preserved direct-source availability evidence; they are never filled with synthetic order-book snapshots",
+                "updated_at": utc_now_iso(),
+            }
+        )
+    return {
+        "symbols": sorted(symbol_meta),
+        "rows_written": total_rows,
+        "audits": audits,
+        "failures": failures,
+        "phase_e_status": phase_e_status,
+    }
 
 
 def main() -> None:
@@ -622,17 +654,22 @@ def main() -> None:
     parser.add_argument("--no-vision", action="store_true")
     parser.add_argument("--no-rest", action="store_true")
     parser.add_argument("--no-validate", action="store_true")
+    parser.add_argument("--phase-e-audit", action="store_true", help="Write combined durable Phase E order-book evidence.")
+    parser.add_argument("--fail-on-symbol-error", action="store_true", help="Return non-zero when an exact historical gate has any symbol error.")
     args = parser.parse_args()
 
     config = load_yaml("symbols.binance_orderbook_snapshot.yml")
     sleep_seconds = int(args.sleep or config.get("sleep_seconds", 3600))
     logger = setup_logging(DATASET)
+    heartbeat = Heartbeat(DATASET)
     while True:
         result = sync_all(args, logger, run_audit=not args.no_validate)
         logger.info("Binance orderbook snapshot 1h sync finished: %s", result)
+        if args.fail_on_symbol_error and (result.get("failures") or result.get("phase_e_status") not in {None, "pass"}):
+            raise RuntimeError("; ".join(result["failures"]) or f"phase_e_audit={result.get('phase_e_status')}")
         if args.mode != "live":
             break
-        time.sleep(sleep_seconds)
+        sleep_with_heartbeat(heartbeat, sleep_seconds)
 
 
 if __name__ == "__main__":

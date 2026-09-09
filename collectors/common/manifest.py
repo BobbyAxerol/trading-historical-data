@@ -2,11 +2,14 @@ from __future__ import annotations
 
 import json
 import os
+import resource
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
 from .env import state_root
+from .locks import FileLock
 
 
 def utc_now_iso() -> str:
@@ -50,13 +53,18 @@ class Manifest:
         return self.read().setdefault("symbols", {}).get(symbol, {})
 
     def update_symbol(self, symbol: str, **values: Any) -> None:
-        payload = self.read()
-        payload.setdefault("symbols", {})
-        current = dict(payload["symbols"].get(symbol, {}))
-        current.update(values)
-        current["updated_at"] = utc_now_iso()
-        payload["symbols"][symbol] = current
-        self.state.write(payload)
+        # Live tails and an approved one-shot rebuild can share a dataset.
+        # Serialize read-modify-write so either writer cannot discard the
+        # other's evidence while partition writes are already independently
+        # protected by their dataset/symbol lock.
+        with FileLock(f"manifest/{self.dataset}"):
+            payload = self.read()
+            payload.setdefault("symbols", {})
+            current = dict(payload["symbols"].get(symbol, {}))
+            current.update(values)
+            current["updated_at"] = utc_now_iso()
+            payload["symbols"][symbol] = current
+            self.state.write(payload)
 
 
 class Heartbeat:
@@ -65,11 +73,49 @@ class Heartbeat:
         self.service = service
 
     def beat(self, status: str = "ok", **values: Any) -> None:
+        peak_rss_mb = values.pop("peak_rss_mb", None)
+        if peak_rss_mb is None:
+            # Linux ru_maxrss is KiB.  This is process-local peak RSS, which is
+            # the safe measurement available without granting the monitor a
+            # Docker socket or host-administrator privilege.
+            peak_rss_mb = round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024.0, 2)
         payload = {
             "service": self.service,
             "status": status,
             "updated_at": utc_now_iso(),
+            "peak_rss_mb": peak_rss_mb,
             **values,
         }
         self.state.write(payload)
 
+
+def sleep_with_heartbeat(
+    heartbeat: Heartbeat,
+    seconds: float,
+    *,
+    heartbeat_interval_seconds: float = 300,
+    **values: Any,
+) -> None:
+    """Sleep a live collector while keeping its healthy heartbeat fresh.
+
+    Long tail intervals must not look like stopped services to the B0 monitor.
+    Conversely, a collector error remains visible until a later successful
+    cycle writes a healthy heartbeat; this helper never overwrites ``error``
+    with ``sleeping``.
+    """
+
+    remaining = float(seconds)
+    interval = float(heartbeat_interval_seconds)
+    if remaining <= 0:
+        return
+    if interval <= 0:
+        raise ValueError("heartbeat_interval_seconds must be positive")
+
+    while remaining > 0:
+        chunk = min(interval, remaining)
+        time.sleep(chunk)
+        remaining -= chunk
+        current = heartbeat.state.read()
+        if str(current.get("status", "")).lower() == "error":
+            continue
+        heartbeat.beat(status="sleeping", **values)
