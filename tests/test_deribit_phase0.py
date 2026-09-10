@@ -101,14 +101,22 @@ class TestDeribitCliPhase0(EnvCase):
         checkpoint = Path(os.environ["STATE_ROOT"]) / "deribit_options" / "version=v1" / "BTC.sqlite"
         self.assertTrue(checkpoint.exists())
 
-    def test_reserved_command_blocks_in_phase0(self):
+    def test_phase7_parser_is_explicit_and_later_command_remains_reserved(self):
+        parser = build_parser()
+        snapshot = parser.parse_args(["build-snapshot-5m", "--start", "2024-01-01", "--end", "2024-01-02"])
+        self.assertEqual(snapshot.command, "build-snapshot-5m")
+        self.assertEqual(snapshot.start, "2024-01-01")
         with redirect_stdout(StringIO()):
-            self.assertEqual(deribit_cli_main(["build-snapshot-5m", "--json"]), 2)
+            self.assertEqual(deribit_cli_main(["build-snapshot-1m", "--json"]), 2)
 
 
 class TestDeribitLoaderPhase0(EnvCase):
     def test_loader_empty_schema_without_storage(self):
-        trades = DeribitOptionTrades().load(start_date="2026-01-01", check_val=False)
+        trades = DeribitOptionTrades().load(
+            start_date="2026-01-01",
+            end_date="2026-01-01 23:59:59",
+            check_val=False,
+        )
         snapshots = DeribitOptionSnapshots5m().load(start_date="2026-01-01", check_val=False)
         self.assertTrue(trades.empty)
         self.assertEqual(list(trades.columns), CANONICAL_TRADE_COLUMNS)
@@ -116,7 +124,13 @@ class TestDeribitLoaderPhase0(EnvCase):
         self.assertEqual(list(snapshots.columns), SNAPSHOT_5M_COLUMNS)
 
     def test_router_deribit_endpoints_do_not_break_existing_signature(self):
-        trades = load_data("deribit_option_trades", start_date="2026-01-01", currency="BTC", check_val=False)
+        trades = load_data(
+            "deribit_option_trades",
+            start_date="2026-01-01",
+            end_date="2026-01-01 23:59:59",
+            currency="BTC",
+            check_val=False,
+        )
         snapshots = load_data("deribit_option_snapshots_5m", start_date="2026-01-01", currency="BTC", check_val=False)
         self.assertIsInstance(trades, pd.DataFrame)
         self.assertIsInstance(snapshots, pd.DataFrame)

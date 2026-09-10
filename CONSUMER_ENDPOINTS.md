@@ -52,6 +52,7 @@ different contract must be upgraded rather than bypassing compatibility checks.
 | VN30F1M continuous alias 1m | `VnDerivativesContinuous1m` | `vn_derivatives_continuous_1m`, `vn30_continuous_1m`, `vn30f1m_continuous_1m` | Direct VNDIRECT DChart provider alias, not a roll-built contract series. Live 1m tail starts at the provider-backed 2026 coverage boundary. |
 | VN30F1M continuous alias daily | `VnDerivativesContinuousDaily` | `vn_derivatives_continuous_1d`, `vn30_continuous_1d`, `vn30f1m_continuous_1d` | Direct VNDIRECT alias; long daily history starts in 2017. |
 | VN30F1M raw historical archive 1m | `VnFutures1m` | `vn_futures_1m` | Owner-provided, verified **raw** CSV bridge, 2018 through 2026-08-18. It is a historical archive with no live tail; it is not interchangeable with the VNDIRECT continuous alias. |
+| Deribit BTC option raw trades V1 | `DeribitOptionTrades` | `deribit_option_trades`, `deribit_btc_option_trades`, `deribit_options_trades_v1` | Released frozen canonical compact-liquid trade events only. Explicit bounded date range, `currency="BTC"`, and `version="v1"` are required; no live tail. |
 
 ### Perpetual versus quarterly discovery
 
@@ -147,22 +148,137 @@ Matrices are wide DataFrames: index is `time`, columns are symbols, and the
 value is one requested feature. `load_ohlcv()` returns
 `dict[symbol, DataFrame]`; `load_ohlcv_frame()` returns a long OHLCV frame.
 
+### Deribit BTC canonical raw trade events V1
+
+This is a sparse, immutable **event tape**, not candles or a dense option
+surface. The Phase 6.5 physical audit verified 22,720,096 rows in 3,539
+canonical Parquet files, exact `trade_schema_v1` column types, zero duplicate
+`(instrument_id, trade_seq)` keys, and zero timestamp/day-partition mismatches.
+Observed event timestamps are `2016-12-01T19:32:25.684Z` through
+`2026-09-01T04:35:00.689Z`. The coverage end is frozen; it does not advance
+until a separately approved future release.
+
+Always use an explicit, small window. The reader requires both bounds, defaults
+to a 31-day maximum window (hard ceiling 366 days), lists only matching
+Hive-style `year/month/day` files before DuckDB opens them, projects only the
+requested Parquet columns, and orders rows by
+`timestamp_ms, instrument_id, trade_seq`. On this eight-vCPU host the reader
+uses at most eight DuckDB threads and a 2 GiB in-memory DuckDB limit; callers
+should still batch long research ranges by month rather than materialising the
+full tape into Pandas.
+
+```python
+from data_loader import DeribitOptionTrades, load_data
+
+trades = DeribitOptionTrades().load(
+    start_date="2024-01-01",
+    end_date="2024-01-07 23:59:59",
+    currency="BTC",
+    version="v1",
+    columns=["timestamp_ms", "instrument_id", "trade_seq", "price_btc", "amount_base", "direction"],
+    check_val=True,
+)
+
+# Numeric Deribit instrument IDs are the only published filter at this phase.
+one_instrument = load_data(
+    "deribit_option_trades",
+    start_date="2024-01-01",
+    end_date="2024-01-01 23:59:59",
+    instruments=123456,
+    check_val=True,
+)
+```
+
+Default columns are:
+`timestamp_ms, instrument_id, trade_seq, trade_id_hash, price_btc,
+mark_price_btc, iv_pct, index_price_usd, amount_base, contracts, direction,
+tick_direction, flags, dataset_version_id`. `columns="full"` returns this
+same canonical schema; a list performs a strict projection. `check_val=True`
+validates selected mandatory numeric values, optional values when present,
+direction/tick enums, and duplicate keys when both key columns are projected.
+
+Do not pass generic `symbols=` to this router: it is rejected so a symbol name
+cannot be silently ignored. `option_type`, `dte_min`, and `dte_max` raise
+`NotImplementedError` because their required versioned instrument dimension is
+not part of this release. There is no source-supported resample endpoint for
+raw events.
+
 ## Availability boundaries
 
-The following are intentionally **not** shared-consumer endpoints yet, even
-when a Python class exists:
+### Deribit BTC options V1 — released Phase 8 surface
+
+The accepted manifest publishes the frozen raw event tape plus three bounded
+Phase 8 reader contracts: the 5m candidate tape, an on-demand held-position
+overlay, and an on-load execution proxy. All accept only `currency="BTC"` and
+`version="v1"`; snapshot/proxy/overlay reads require explicit inclusive
+`start_date` and `end_date` (31 days by default, 366 days hard cap).
+
+```python
+from data_loader import (
+    DeribitOptionExecutionProxy,
+    DeribitOptionOverlay,
+    DeribitOptionSnapshots5m,
+)
+
+# Candidate/entry discovery: long/ragged 5m rows, date-pruned before DuckDB.
+candidate = DeribitOptionSnapshots5m().load(
+    start_date="2026-08-31 00:00:00",
+    end_date="2026-08-31 23:55:00",
+    option_type="call",
+    dte_min=7,
+    dte_max=30,
+    entry_eligible_only=True,
+    columns="full",
+)
+held_id = int(candidate.iloc[0]["instrument_id"])  # only after strategy entry
+
+# Valuation only for legs that the strategy has already opened; numeric IDs,
+# maximum 32. It does not create a broader entry universe.
+held = DeribitOptionOverlay().load(
+    instrument_ids=[held_id],
+    start_date="2026-08-31 00:00:00",
+    end_date="2026-08-31 23:55:00",
+    columns="full",
+)
+
+# Synthetic bids/asks from regular observations strictly earlier than the
+# simulated timestamp. They are explicitly non-observed quotes.
+executable = DeribitOptionExecutionProxy().load(
+    start_date="2026-08-31 00:00:00",
+    end_date="2026-08-31 23:55:00",
+    instruments=[held_id],
+    entry_eligible_only=True,
+    columns="full",
+)
+```
+
+For QuantBT, `DeribitOptionSnapshots5m().load_quantbt(...)` adds the proxy and
+optional `held_instrument_ids` overlay, then returns a long/ragged chain.
+`DeribitOptionSnapshots5m.prepare_quantbt_tape(chain)` compiles it only when
+`quantbt-engine` is installed by the consuming environment. `bid_price`,
+`ask_price`, `bid_size`, and `ask_size` are proxy values, never historical
+exchange quotes; raw trades remain a separate sparse-event endpoint and never
+silently serve as an execution-price fallback.
+
+The following remain intentionally **not** shared-consumer endpoints:
 
 | Family | State | Consumer action |
 | --- | --- | --- |
-| Deribit BTC option trades | Phase 6 historical canonical data is complete and validated, but shared consumer promotion and live tail/cutover are not approved. | Do not depend on it from a shared strategy/service yet. |
-| Deribit 5m option snapshots and overlay | Phase 7/8 work remains; no candidate snapshot tape is published. | Do not call `DeribitOptionSnapshots5m` or `DeribitOptionOverlay` as production data. |
+| Deribit experimental 1m cache | Phase 9 implementation/acceptance is complete, but is operator-only under `storage/_cache` and omitted from the manifest. | Do not import it through `data_loader` or infer 1m coverage/freshness from it. |
+| Deribit live tail | Phase 10 supplies a read-only storage/evidence report only; no Deribit writer or live tail is released. | Do not infer live freshness from the frozen Phase 8 surface. |
 | Binance options 5m | Class exists, but this family is excluded from the accepted release manifest. | Treat as fail-closed. |
 | VN stock 1m and concrete VN futures contracts | No accepted canonical reader release. | Treat as fail-closed. |
 
-Deribit Phase 6 is not the end of the option plan. Phase 7 builds the 5m
-candidate tape, Phase 8 adds the QuantBT adapter, Phase 9 is optional 1m cache
-work, and Phase 10 is sustained operations. The completed Phase 6 data must
-not be mistaken for a released snapshot/strategy endpoint.
+Deribit Phase 8 release evidence is
+`state/deribit_options/version=v1/phase_8_quantbt_adapter_release.json`. Its
+reader wheel is `primus-historical-market-data==0.1.0rc5`; the exact manifest
+and wheel checksums are recorded in that evidence. Phase 9 has a separately
+approved internal cache implementation, but it did not change this reader
+manifest or wheel and is not a consumer contract. Phase 10 adds an
+operator-only footer/inventory report at
+`state/deribit_options/version=v1/phase_10_operations.json`; it changes no
+reader schema, endpoint, manifest dataset, frozen coverage boundary, or live
+tail availability.
 
 ## Coverage snapshot — 2026-09-09
 
@@ -180,6 +296,7 @@ This is an audit snapshot, not a promise of future freshness:
 | VN30F1M raw archive 1m | `2018-01-02` through `2026-08-18`, raw owner-provided bridge. |
 | VN30F1M VNDIRECT continuous 1m | `2026-02-23` onward; session-aware live tail. |
 | VN30F1M VNDIRECT continuous daily | `2017-08-10` onward; daily tail active. |
+| Deribit BTC options V1 | Frozen raw events `2016-12-01T19:32:25.684Z` through `2026-09-01T04:35:00.689Z`; released 5m candidate/proxy/overlay surface covers `2016-12-02T00:00:00Z` through `2026-09-01T04:40:00Z`; no live tail. |
 
 ## Health versus reader compatibility
 

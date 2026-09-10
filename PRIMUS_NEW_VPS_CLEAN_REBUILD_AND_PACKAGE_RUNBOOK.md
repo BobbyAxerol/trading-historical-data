@@ -60,6 +60,44 @@ At the time this runbook was written:
 - The Binance daily matrix volume repair commit `48ffd74` and the initial
   migration runbook are already pushed on `feat/option-ingestion`.
 
+### 2026-09-10 Current-State Override For Deribit
+
+The bullets above preserve the historical bootstrap context. The current
+new-VPS state is instead:
+
+- Phase 6 full historical canonical BTC option trades is complete and has a
+  final `status=ok` evidence packet; it is not an old-VPS import.
+- The current canonical result is `22,720,096` rows in `3,539` files with zero
+  duplicate keys and zero final acquisition/canonical errors.
+- Phase 6.5 has atomically published the frozen BTC/V1 raw-trades contract to
+  the shared reader manifest. The release evidence is
+  `state/deribit_options/version=v1/phase_6_5_raw_trades_release.json`; it
+  records `f3bb586`, the rc4 wheel checksum, and the prior/current manifest
+  identities. It does not start a live tail or publish snapshots/overlay.
+- Phase 7 candidate tape completed as an internal derived-data gate on
+  `2026-09-10`: `46,007,419` rows in `3,562` daily parts, with a passing full
+  validator and no raw-trade rewrite. Its evidence is
+  `state/deribit_options/version=v1/phase_7_candidate_tape.json`.
+- Phase 8 atomically published the snapshot, held-overlay, and strictly-past
+  execution-proxy reader contracts on `2026-09-10`. Its evidence is
+  `state/deribit_options/version=v1/phase_8_quantbt_adapter_release.json`; it
+  records the Phase 7 inventory recheck, manifest identity, rc5 reader wheel,
+  and no-writer boundary. The frozen 5m surface is a consumer release, not a
+  live tail or collection authority.
+- Phase 9 completed one bounded, offline cache acceptance on `2026-09-10`.
+  It writes only disposable near-ATM 1m experiment parts below
+  `storage/_cache/deribit_options/snapshot_1m`; the accepted `2026-08-20`
+  request has 716 rows and evidence at
+  `state/deribit_options/version=v1/phase_9_snapshot_1m/request-f6b01ff9aa55002b1b1c.json`.
+  It is not a shared reader release, persistent 1m history, or live tail.
+- Phase 10 completed one exact, read-only operations report on 2026-09-10.
+  `tools/run_phase_10_deribit_operations.sh` verified accepted evidence and
+  Parquet footers, wrote only a report/log/heartbeat in the dedicated runtime
+  root, and exited cleanly. Its evidence is
+  `state/deribit_options/version=v1/phase_10_operations.json`; no generic
+  Compose command, Deribit API collector, cache purge, backfill, or live
+  writer is authorized by this completion.
+
 ### Freeze Rule
 
 Pause all new feature work after the migration checkpoint is created. This is a
@@ -565,7 +603,8 @@ Phase 4 compact -> validate -> cleanup transaction verification
 Phase 5 targeted pilot sampling and pilot_summary=status=ok
 Phase 6 Docker checkpointed full backfill batches
 Phase 6 compact -> validate -> repair -> compact -> validate -> cleanup
-Phase 7 only after Phase 6 final acceptance
+Phase 6.5 optional raw-trades reader release after Phase 6 final acceptance
+Phase 7 only after its own derived-data approval
 ```
 
 Phase 6 runs only through the Docker cycle service. The required operational
@@ -575,7 +614,7 @@ staging, then exits. Re-running the same cycle resumes from the **new VPS**
 checkpoint, not from the old VPS.
 
 The official Deribit plan remains authoritative for schemas, disk limits,
-invariants, pilot gate, and Phase 7 deliverables:
+invariants, pilot gate, Phase 6.5 raw-reader release, and Phase 7 deliverables:
 `DERIBIT_BTC_OPTIONS_HISTORICAL_DATA_V1_OFFICIAL_PLAN.md`.
 
 ### D4. Runtime Service Policy
@@ -683,5 +722,6 @@ Decision/next gate:
   broad historical work.
 - Implement package changes as compatibility-preserving changes with clean-venv
   tests before starting expensive historical jobs.
-- Resume the option roadmap at fresh new-VPS Phase 0/1 verification, then
-  Phase 2 through Phase 6; do not jump directly to Phase 7.
+- Confirm the recorded Phase 6 final evidence before work. Review Phase 6.5
+  separately if a raw-trades endpoint is desired; do not jump directly to
+  Phase 7 or start a writer from a reader-release decision.

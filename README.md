@@ -39,7 +39,7 @@ Hiện storage chính dùng **Parquet**. Sau phase cleanup, `storage/` không c�
 | Binance Futures Metrics | `5m` | `BTCUSDT`, `ETHUSDT`, relation symbols, active BTC/ETH quarterlies | Binance Vision `daily/metrics`, scan full coverage | Định kỳ cuối ngày/REST tail perpetual | `BinanceFuturesMetrics5m`, `load_data("binance_futures_metrics_5m")` |
 | Binance Order Book Snapshot | `1h` | `BTCUSDT` perpetual + active BTCUSDT quarterlies | Rolling 30 ngày từ Vision `bookDepth` + REST current snapshot | Mỗi giờ | `BinanceOrderBookSnapshot1h`, `load_data("binance_orderbook_snapshot_1h")` |
 | Binance Options Snapshot | `5m` | Options Binance theo cấu hình hiện tại | Snapshot incremental, append theo ngày | Mỗi 5 phút | `BinanceOptions5m`, `load_data("options_5m")` |
-| Deribit BTC Options V1 | trades + `5m` snapshots | BTC inverse options compact-liquid universe | Deribit History API trades-only, gated by probe/pilot | Planned phased build | `DeribitOptionTrades`, `DeribitOptionSnapshots5m`, `load_data("deribit_option_trades")` |
+| Deribit BTC Options V1 | raw trade events | Frozen BTC inverse options compact-liquid universe | Validated canonical Phase 6 Parquet; Phase 6.5 read-only release | No live tail | `DeribitOptionTrades`, `load_data("deribit_option_trades")` |
 | VN Equity Daily raw | `1d` | Universe VN curated khoảng 300 symbols | Provider VN daily, lưu partition theo symbol/year | Hằng ngày `16:30 Asia/Ho_Chi_Minh` | `VnStockDaily`, `load_data("vn_stock_daily")` |
 | VN Daily Matrix | `1d` | VN equity universe + auxiliary `VN30F1M` benchmark column | Build từ canonical raw Parquet | Chạy builder khi cần sau raw daily update | `VNDailyMatrix`, `load_data("vn_daily_matrix", feature=...)` |
 | VN Equity Intraday | `1m` | VN stock symbols trong config | Provider VN intraday | Hằng ngày `16:30 Asia/Ho_Chi_Minh` | `VnStock1m`, `load_data("vn_stock_1m")` |
@@ -378,40 +378,71 @@ Hard gate V2: HTTP 400/403/429/5xx không bao giờ được coi là `empty_conf
 
 Vietstock Phase 1 có 2 lớp proof: public search `/search/{query}/3` để xác nhận symbol phái sinh tồn tại, rồi public page/table check để tìm OHLC. Search hit không phải OHLC data, nên không được promote provider nếu `row_count=0`.
 
-Deribit Phase 6 backfill vận hành bằng Docker one-shot jobs, không chạy raw shell dài trong chat. Job backfill có progress log dạng `deribit_task_start`, `deribit_task_done`, `deribit_backfill_done`, đọc được bằng `docker compose logs -f deribit-option-backfill-2022`.
+### Deribit Phase 10 operations
+
+The historical Phase 6 checkpointed backfill commands in older logs are now
+archival records, not current Compose services. The accepted V1 raw and 5m
+surfaces are frozen; the only Phase 10 service is a low-memory, **read-only**
+operations report. It reads Parquet footers and existing evidence only. It
+cannot call Deribit, use a generic Compose profile, modify the manifest or
+Parquet, purge the Phase 9 cache, or start a live writer.
+
+Run the exact one-shot after the reviewed `phase-10-<git-sha>` image has been
+built:
 
 ```bash
-# Chạy nền một batch đến expiry 2022, xong tự compact/validate/cleanup rồi exit.
-DERIBIT_BACKFILL_MAX_TASKS=500 DERIBIT_PROGRESS_EVERY=25 \
-docker compose --profile deribit up -d deribit-option-cycle-2022
-
-# Xem tiến trình nền.
-docker compose --profile deribit logs -f deribit-option-cycle-2022
-
-# Backfill thử đoạn history có expiry đến hết 2022, rồi dừng theo batch checkpoint.
-DERIBIT_BACKFILL_MAX_TASKS=500 DERIBIT_PROGRESS_EVERY=25 \
-docker compose --profile deribit run --rm deribit-option-backfill-2022
-
-# Sau mỗi backfill batch: compact -> validate -> repair -> cleanup staging đã validate.
-docker compose --profile deribit run --rm deribit-option-compact
-docker compose --profile deribit run --rm deribit-option-validate
-docker compose --profile deribit run --rm deribit-option-repair
-docker compose --profile deribit run --rm deribit-option-cleanup
-
-# Chỉ dùng sau khi đoạn 2022 ổn định.
-DERIBIT_BACKFILL_MAX_TASKS=500 DERIBIT_PROGRESS_EVERY=25 \
-docker compose --profile deribit-full run --rm deribit-option-backfill-full
-
-# Chạy nền full-history một batch, xong tự compact/validate/cleanup rồi exit.
-DERIBIT_BACKFILL_MAX_TASKS=500 DERIBIT_PROGRESS_EVERY=25 \
-docker compose --profile deribit-full up -d deribit-option-cycle-full
-
-docker compose --profile deribit-full logs -f deribit-option-cycle-full
+cd /srv/primus/src/historical-market-data
+PRIMUS_HMD_PHASE_10_DERIBIT_OPERATIONS_APPROVED=approved \
+  tools/run_phase_10_deribit_operations.sh
 ```
 
-`deribit-option-backfill-2022` filter theo `--expiry-end 2022-12-31`; nó không đoán bằng số task. Nếu container bị dừng, SQLite checkpoint resume từ `last_processed_seq`; nếu API treo ở một request, Docker logs vẫn cho biết đang ở `instrument/start_seq/end_seq` nào.
+It starts `phase-10-deribit-options-report` with `restart: "no"`, one CPU,
+1024 MiB, 128 PIDs, no secret env file, and a read-only canonical storage
+mount. Poll only this named service:
 
-Checkpoint Deribit lưu staging path dạng portable `storage/...`, không phụ thuộc host path `/root/...` hay container path `/app/...`. Sau mỗi batch backfill phải chạy đủ `compact -> validate -> cleanup`; cleanup chỉ xóa staging khi validate `status=ok` và ghi `staging_cleanup_manifest.json`, vì vậy validate sau cleanup vẫn audit được checkpoint. Các service `deribit-option-cycle-*` đã tự chạy đủ chain này rồi exit; dùng lại cùng command sau này sẽ tiếp tục từ SQLite checkpoint, không backfill lại từ đầu.
+```bash
+sudo -n docker compose \
+  --project-directory /srv/primus/src/historical-market-data \
+  --env-file /srv/primus/historical-market-data/deploy/compose.env \
+  ps phase-10-deribit-options-report
+```
+
+The completed evidence and rotating log are:
+
+```text
+state/deribit_options/version=v1/phase_10_operations.json
+logs/deribit_options/phase_10_operations.log
+```
+
+The reference run completed at `2026-09-10T12:33:50Z` from
+`d01b05389fc2`, with exit code 0 and no OOM. It matched the frozen Phase 8
+manifest SHA, raw `22,720,096` rows / `3,539` parts, candidate tape
+`46,007,419` rows / `3,562` parts, and the `120,216`-row instrument dimension.
+
+The report compares raw/snapshot/dimension rows, part counts, byte totals and
+schemas against accepted Phase 6.5/7/8 evidence. It also checks manifest
+compatibility, B0 alert/heartbeat health, disk/inode headroom, and the Phase 9
+cache lifecycle in dry-run mode. Footer-only PyArrow reads are intentional:
+DuckDB is reserved for data projections/builds, while metadata verification is
+faster and has no data-column RAM pressure.
+
+The intended daily sequence remains an operational plan, not implicit writer
+authority:
+
+| UTC | Intended action | Current authority |
+| --- | --- | --- |
+| 01:00 | discover + `sync-once` | Not authorized; requires a source-specific writer gate. |
+| 02:00 | compact | Not authorized; requires a source-specific writer gate. |
+| 02:30 | validate/repair | Not authorized; requires a source-specific writer gate. |
+| 03:00 | latest 5m build | Frozen Phase 7 output; requires a separate derived-data gate. |
+| 03:30 | execution-stat update | V1 proxy fits strictly past data on load; no scheduled writer exists. |
+| 04:00 | Phase 10 storage report | Authorized only through the exact one-shot above. |
+
+An external scheduler may invoke the exact 04:00 report command after the
+operator has chosen and reviewed that scheduler. This repository does not edit
+host cron/systemd. A future Deribit live tail must be separately accepted from
+source through fresh data and manifest evidence; Phase 10 does not relax that
+boundary.
 
 Deribit historical trades có thể thiếu source field `contracts`; loader chuẩn hóa `amount` thành `amount_base`, và ingestion/repair sẽ derive `contracts = amount_base / contract_size` khi source thiếu. Flag `MISSING_CONTRACTS` vẫn được giữ để audit rằng giá trị này là derived, không phải source-native.
 
@@ -465,8 +496,10 @@ from data_loader import (
 | `BinanceOrderBookSnapshot1h` | `crypto_binance_orderbook_snapshot_1h`, `binance_orderbook_snapshot_1h`, `orderbook_snapshot_1h` | Long feature table |
 | `BinanceFuturesMetrics5m` | `crypto_binance_futures_metrics_5m`, `binance_futures_metrics_5m`, `futures_metrics_5m` | Long metrics table |
 | `BinanceOptions5m` | `options_5m` | Implementation exists; family is withheld from the accepted reader release |
-| `DeribitOptionTrades` | `deribit_option_trades`, `deribit_btc_option_trades`, `deribit_options_trades_v1` | Phase 6 canonical trades; shared-consumer cutover is withheld |
-| `DeribitOptionSnapshots5m` | `deribit_option_snapshots_5m`, `deribit_btc_option_snapshots_5m`, `deribit_options_5m` | Planned Phase 7 tape; not published |
+| `DeribitOptionTrades` | `deribit_option_trades`, `deribit_btc_option_trades`, `deribit_options_trades_v1` | Released frozen BTC/V1 canonical raw trade events; explicit bounded dates required |
+| `DeribitOptionSnapshots5m` | `deribit_option_snapshots_5m`, `deribit_btc_option_snapshots_5m`, `deribit_options_5m` | Released BTC/V1 5m long/ragged candidate tape; supports numeric instrument, option-type, DTE, eligibility, and projection filters |
+| `DeribitOptionOverlay` | `deribit_option_overlay`, `deribit_btc_option_overlay`, `deribit_options_overlay_5m` | Released on-demand valuation for explicitly held numeric instruments; not an entry-discovery universe |
+| `DeribitOptionExecutionProxy` | `deribit_option_execution_proxy`, `deribit_btc_option_execution_proxy`, `deribit_options_execution_proxy_5m` | Released synthetic, strictly-past execution proxy; its bid/ask fields are never observed quotes |
 
 Tham số chung:
 
@@ -496,12 +529,75 @@ trong patch này; chỉ default discovery được tách đúng theo semantic lo
 
 ### Deribit BTC Options V1 phase notes
 
-> **Current state (2026-09-09):** Phase 6 historical trade backfill,
-> compaction, repair, and validation completed.  It is not yet a shared
-> consumer release and it has no live tail/cutover.  Phase 7 (5m candidate
-> tape), Phase 8 (QuantBT adapter), Phase 9 (optional 1m cache), and Phase 10
-> (sustained operations) remain.  The text below describes the retained Phase
-> 1--5 mechanics, not the current release state.
+> **Current state (2026-09-10):** Phase 6.5 publishes the frozen,
+> validated BTC/V1 canonical raw trade-event tape through
+> `DeribitOptionTrades`. Its observed event timestamps run from
+> `2016-12-01T19:32:25.684Z` through `2026-09-01T04:35:00.689Z`; this is a
+> sparse event tape, not a promise of one row per minute or a live tail.
+> Phase 8 additionally publishes the validated 5m candidate tape under
+> `storage/options/deribit/snapshot_5m/version=v1/currency=BTC`: 46,007,419
+> rows in 3,562 daily parts, with a validated 5-minute range from
+> `2016-12-02T00:00:00Z` through `2026-09-01T04:40:00Z`. The published reader
+> surface includes the held-position overlay and strictly-past synthetic
+> execution proxy. Phase 9 has completed only an internal, disposable 1m
+> cache acceptance; it is not a reader release or live tail. Phase 10
+> (operations) remains separate.
+
+The raw reader requires `currency="BTC"`, `version="v1"`, an explicit
+`start_date` and `end_date`, and a date window no larger than 31 days by
+default (hard cap 366 days). It prunes `year/month/day` Parquet partitions
+before DuckDB reads them, projects only requested columns, uses up to eight
+DuckDB threads with a 2 GiB reader memory ceiling, and returns a stable
+`timestamp_ms, instrument_id, trade_seq` order. The raw event reader does not
+gain strategy semantics from Phase 8. Snapshot/proxy/overlay queries require
+both dates and use the same 31-day default / 366-day hard maximum.
+
+Use the Phase 8 strategy surface through the snapshot class, never by pivoting
+the raw event tape:
+
+```python
+from data_loader import DeribitOptionSnapshots5m
+
+chain = DeribitOptionSnapshots5m().load_quantbt(
+    start_date="2026-08-31 00:00:00",
+    end_date="2026-08-31 23:55:00",
+    option_type="call",
+    dte_min=7,
+    dte_max=30,
+)
+tape = DeribitOptionSnapshots5m.prepare_quantbt_tape(chain)
+```
+
+`chain` is deliberately long/ragged, never a dense option-chain pivot. Its
+synthetic `bid_price`/`ask_price` use only past regular trades; both
+`proxy_*_is_observed` fields are always `False`, and the earliest permitted
+fill is the next snapshot. Pass `held_instrument_ids=[numeric_id]` to
+`load_quantbt` only for contracts already opened by the strategy. For
+inspection without QuantBT, use `DeribitOptionSnapshots5m().load(...)`,
+`DeribitOptionOverlay().load([numeric_id], ...)`, or
+`DeribitOptionExecutionProxy().load(...)`; use `columns="full"` for static
+instrument/provenance fields.
+
+### Deribit Phase 9 experimental 1m cache
+
+This is an operator-only experiment cache, never a `data_loader` endpoint.
+It reads the frozen raw tape offline and has no Deribit API or live-tail path.
+The exact runner requires a literal approval variable, two explicit UTC days,
+and accepts at most seven inclusive days:
+
+```bash
+PRIMUS_HMD_PHASE_9_DERIBIT_CACHE_APPROVED=approved \
+  tools/run_phase_9_deribit_snapshot_1m.sh 2026-08-20 2026-08-20
+```
+
+Each request is constrained to 0--2 DTE, |delta| 0.30--0.70, ±2 ATM strike
+levels, two expiries, 20 rows per minute, and a 30-minute anchor. It uses a
+3 GiB / six-thread DuckDB ceiling, uses an automatically cleaned temporary
+DuckDB spill directory, and writes persistent atomic Zstd parts only below
+`storage/_cache/deribit_options/snapshot_1m`; 512 MiB / 30-day TTL/LRU applies
+to that subtree. Request evidence is under
+`state/deribit_options/version=v1/phase_9_snapshot_1m/`. Cache artifacts must
+not be inferred as full 1m coverage or imported by user/service code.
 
 Deribit V1 hiện đi theo phase riêng vì dữ liệu option trades rất lớn. Phase 1 chỉ probe API behavior và ghi report:
 
@@ -645,20 +741,17 @@ metrics = BinanceFuturesMetrics5m().load(symbols=["BTCUSDT", "ETHUSDT"], check_v
 open_interest = BinanceFuturesMetrics5m().load_open_interest(symbols="BTCUSDT")
 long_short = BinanceFuturesMetrics5m().load_long_short_ratios(symbols="BTCUSDT")
 
-# Deribit BTC options V1. Phase 0 freezes endpoint/schema; data appears after probe/pilot/backfill phases.
-from data_loader import DeribitOptionSnapshots5m, DeribitOptionTrades
+# Deribit BTC options V1 raw canonical event tape. It is frozen, bounded, and
+# not a live tail or a 5m surface.
+from data_loader import DeribitOptionTrades
 
 deribit_trades = DeribitOptionTrades().load(
     start_date="2024-01-01",
+    end_date="2024-01-31 23:59:59",
     currency="BTC",
     version="v1",
-)
-
-deribit_5m = DeribitOptionSnapshots5m().load(
-    start_date="2024-01-01",
-    currency="BTC",
-    entry_eligible_only=False,
-    version="v1",
+    columns=["timestamp_ms", "instrument_id", "trade_seq", "price_btc", "amount_base"],
+    check_val=True,
 )
 
 # Binance options snapshot 5m. symbols là underlying, timestamp chính là snapshot_time.

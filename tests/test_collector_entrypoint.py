@@ -279,6 +279,8 @@ PHASE_I_COMMANDS = {
 }
 PHASE_I_RECOVERY_APPROVAL = "PRIMUS_HMD_PHASE_I_DERIBIT_RECOVERY_APPROVED"
 PHASE_I_RECOVERY_COMMAND = ["python", "-m", "collectors.deribit_phase_i_recovery"]
+PHASE_7_APPROVAL = "PRIMUS_HMD_PHASE_7_DERIBIT_SNAPSHOT_APPROVED"
+PHASE_7_COMMAND = ["python", "-m", "collectors.deribit_phase_7_snapshot"]
 
 
 class TestCollectorEntrypoint(unittest.TestCase):
@@ -305,6 +307,7 @@ class TestCollectorEntrypoint(unittest.TestCase):
                 PHASE_H_APPROVAL,
                 *PHASE_I_COMMANDS,
                 PHASE_I_RECOVERY_APPROVAL,
+                PHASE_7_APPROVAL,
             ]:
                 env.pop(name, None)
             env.update(environment or {})
@@ -544,6 +547,22 @@ class TestCollectorEntrypoint(unittest.TestCase):
             *PHASE_I_RECOVERY_COMMAND,
             environment={"PRIMUS_HMD_PHASE_I_DERIBIT_OPTIONS_FULL_APPROVED": "approved"},
         )
+        self.assertEqual(wrong_approval.returncode, 64)
+
+    def test_phase7_accepts_only_the_fixed_offline_snapshot_runner(self) -> None:
+        permitted = self.run_entrypoint(*PHASE_7_COMMAND, environment={PHASE_7_APPROVAL: "approved"})
+        self.assertEqual(permitted.returncode, 0)
+        self.assertEqual(permitted.stdout, "fake-python:-m collectors.deribit_phase_7_snapshot\n")
+
+        rejected_extra = self.run_entrypoint(
+            *PHASE_7_COMMAND,
+            "--start",
+            "2024-01-01",
+            environment={PHASE_7_APPROVAL: "approved"},
+        )
+        self.assertEqual(rejected_extra.returncode, 64)
+
+        wrong_approval = self.run_entrypoint(*PHASE_7_COMMAND, environment={PHASE_I_RECOVERY_APPROVAL: "approved"})
         self.assertEqual(wrong_approval.returncode, 64)
 
 

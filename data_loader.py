@@ -11,7 +11,13 @@ from typing import Any
 import pandas as pd
 import pyarrow as pa
 import pyarrow.parquet as pq
-from loaders.deribit_options import DeribitOptionOverlayLoader, DeribitOptionSnapshots5mLoader, DeribitOptionTradesLoader
+from loaders.deribit_options import (
+    DeribitOptionExecutionProxyLoader,
+    DeribitOptionOverlayLoader,
+    DeribitOptionSnapshots5mLoader,
+    DeribitOptionTradesLoader,
+    DeribitQuantBTAdapter,
+)
 from storage_manifest import assert_loader_compatible
 
 # Setup Logger
@@ -1064,6 +1070,7 @@ class DeribitOptionTrades:
     """Loads Deribit BTC option canonical trade events (V1, compact-liquid trades-only)."""
 
     DATASET_NAME = "deribit_option_trades"
+    RELEASE_DATASET_ID = "deribit_btc_options_v1_compact_liquid"
     TZ_INFO = "UTC"
 
     def __init__(self):
@@ -1099,9 +1106,10 @@ class DeribitOptionTrades:
 
 
 class DeribitOptionSnapshots5m:
-    """Loads Deribit BTC option compact-liquid 5m candidate snapshots (V1)."""
+    """Loads released Deribit BTC/V1 5m candidate rows as a long/ragged tape."""
 
     DATASET_NAME = "deribit_option_snapshots_5m"
+    RELEASE_DATASET_ID = "deribit_btc_options_v1_snapshot_5m"
     TZ_INFO = "UTC"
 
     def __init__(self):
@@ -1112,6 +1120,10 @@ class DeribitOptionSnapshots5m:
         start_date: str | None = None,
         end_date: str | None = None,
         currency: str = "BTC",
+        instruments: list[int] | int | None = None,
+        option_type: str | int | None = None,
+        dte_min: float | int | None = None,
+        dte_max: float | int | None = None,
         entry_eligible_only: bool = False,
         columns: str | list[str] | tuple[str, ...] | None = None,
         version: str = "v1",
@@ -1122,6 +1134,10 @@ class DeribitOptionSnapshots5m:
             start_date=start_date,
             end_date=end_date,
             currency=currency,
+            instruments=instruments,
+            option_type=option_type,
+            dte_min=dte_min,
+            dte_max=dte_max,
             entry_eligible_only=entry_eligible_only,
             columns=columns,
             version=version,
@@ -1129,11 +1145,81 @@ class DeribitOptionSnapshots5m:
             check_val=check_val,
         )
 
+    def load_quantbt(
+        self,
+        start_date: str,
+        end_date: str,
+        *,
+        instruments: list[int] | int | None = None,
+        held_instrument_ids: list[int] | int | None = None,
+        option_type: str | int | None = None,
+        dte_min: float | int | None = None,
+        dte_max: float | int | None = None,
+        entry_eligible_only: bool = True,
+        currency: str = "BTC",
+        version: str = "v1",
+        limit: int | None = None,
+        quantile: float = 0.75,
+    ) -> pd.DataFrame:
+        """Return executable, long-form QuantBT chain rows; never a dense pivot.
+
+        Candidate rows remain the entry-discovery surface.  Supplying pinned
+        ``held_instrument_ids`` adds only missing valuation rows from the
+        on-demand overlay, so an already-opened leg does not disappear merely
+        because it later leaves the 64-row candidate cap.
+        """
+
+        proxy = DeribitOptionExecutionProxyLoader()
+        candidates = proxy.load(
+            start_date=start_date,
+            end_date=end_date,
+            currency=currency,
+            instruments=instruments,
+            option_type=option_type,
+            dte_min=dte_min,
+            dte_max=dte_max,
+            entry_eligible_only=entry_eligible_only,
+            columns="full",
+            version=version,
+            limit=limit,
+            quantile=quantile,
+            check_val=True,
+        )
+        if held_instrument_ids is not None:
+            overlay = DeribitOptionOverlayLoader().load(
+                instrument_ids=held_instrument_ids,
+                start_date=start_date,
+                end_date=end_date,
+                currency=currency,
+                resolution="5m",
+                columns="full",
+                version=version,
+                check_val=True,
+            )
+            overlay = proxy.enrich(overlay, currency=currency, version=version, quantile=quantile)
+            # Candidate rows win for duplicate timestamp/instrument keys: they
+            # retain their exact Phase 7 selection state, while overlay fills
+            # only the gaps after a held leg drops out of that candidate tape.
+            candidates = pd.concat([candidates.assign(_candidate_rank=0), overlay.assign(_candidate_rank=1)], ignore_index=True)
+            candidates = (
+                candidates.sort_values(["timestamp_ms", "instrument_id", "_candidate_rank"], kind="stable")
+                .drop_duplicates(["timestamp_ms", "instrument_id"], keep="first")
+                .drop(columns=["_candidate_rank"])
+            )
+        return DeribitQuantBTAdapter().to_chain(candidates, executable_only=True)
+
+    @staticmethod
+    def prepare_quantbt_tape(chain: pd.DataFrame):
+        """Compile ``load_quantbt`` output to QuantBT's CSR representation."""
+
+        return DeribitQuantBTAdapter().prepare_tape(chain)
+
 
 class DeribitOptionOverlay:
-    """Builds held-position overlay rows on demand. Phase 0 returns an empty schema-compatible frame."""
+    """Loads on-demand valuation state for explicitly held Deribit instruments."""
 
     DATASET_NAME = "deribit_option_overlay"
+    RELEASE_DATASET_ID = "deribit_btc_options_v1_overlay_5m"
     TZ_INFO = "UTC"
 
     def __init__(self):
@@ -1141,12 +1227,14 @@ class DeribitOptionOverlay:
 
     def load(
         self,
-        instrument_ids: list[int],
+        instrument_ids: list[int] | int,
         start_date: str | None = None,
         end_date: str | None = None,
         currency: str = "BTC",
         resolution: str = "5m",
+        columns: str | list[str] | tuple[str, ...] | None = None,
         version: str = "v1",
+        check_val: bool = True,
     ) -> pd.DataFrame:
         return self._loader.load(
             instrument_ids=instrument_ids,
@@ -1154,7 +1242,52 @@ class DeribitOptionOverlay:
             end_date=end_date,
             currency=currency,
             resolution=resolution,
+            columns=columns,
             version=version,
+            check_val=check_val,
+        )
+
+
+class DeribitOptionExecutionProxy:
+    """Loads 5m rows with a clearly labelled strictly-past execution proxy."""
+
+    DATASET_NAME = "deribit_option_execution_proxy"
+    RELEASE_DATASET_ID = "deribit_btc_options_v1_execution_proxy_5m"
+    TZ_INFO = "UTC"
+
+    def __init__(self):
+        self._loader = DeribitOptionExecutionProxyLoader()
+
+    def load(
+        self,
+        start_date: str | None = None,
+        end_date: str | None = None,
+        currency: str = "BTC",
+        instruments: list[int] | int | None = None,
+        option_type: str | int | None = None,
+        dte_min: float | int | None = None,
+        dte_max: float | int | None = None,
+        entry_eligible_only: bool = False,
+        columns: str | list[str] | tuple[str, ...] | None = None,
+        version: str = "v1",
+        limit: int | None = None,
+        quantile: float = 0.75,
+        check_val: bool = True,
+    ) -> pd.DataFrame:
+        return self._loader.load(
+            start_date=start_date,
+            end_date=end_date,
+            currency=currency,
+            instruments=instruments,
+            option_type=option_type,
+            dte_min=dte_min,
+            dte_max=dte_max,
+            entry_eligible_only=entry_eligible_only,
+            columns=columns,
+            version=version,
+            limit=limit,
+            quantile=quantile,
+            check_val=check_val,
         )
 
 
@@ -1719,11 +1852,12 @@ def load_data(
     engine: str = "duckdb",
     currency: str = "BTC",
     instruments: list[int] | int | None = None,
-    option_type: str | None = None,
+    option_type: str | int | None = None,
     dte_min: int | None = None,
     dte_max: int | None = None,
     version: str = "v1",
     entry_eligible_only: bool = False,
+    quantile: float = 0.75,
 ) -> pd.DataFrame:
     """Master routing wrapper to invoke the correct reader subclass."""
     dataset_lower = dataset.lower()
@@ -1771,6 +1905,8 @@ def load_data(
     elif dataset_lower in ("options_5m",):
         return BinanceOptions5m().load(symbols, start_date, end_date, limit, check_val, columns=columns)
     elif dataset_lower in ("deribit_option_trades", "deribit_btc_option_trades", "deribit_options_trades_v1"):
+        if symbols is not None:
+            raise ValueError("Deribit raw trades use instruments= (numeric IDs), not symbols=")
         return DeribitOptionTrades().load(
             start_date=start_date,
             end_date=end_date,
@@ -1785,14 +1921,57 @@ def load_data(
             check_val=check_val,
         )
     elif dataset_lower in ("deribit_option_snapshots_5m", "deribit_btc_option_snapshots_5m", "deribit_options_5m"):
+        if symbols is not None:
+            raise ValueError("Deribit snapshots use instruments= (numeric IDs), not symbols=")
         return DeribitOptionSnapshots5m().load(
             start_date=start_date,
             end_date=end_date,
             currency=currency,
+            instruments=instruments,
+            option_type=option_type,
+            dte_min=dte_min,
+            dte_max=dte_max,
             entry_eligible_only=entry_eligible_only,
             columns=columns,
             version=version,
             limit=limit,
+            check_val=check_val,
+        )
+    elif dataset_lower in ("deribit_option_overlay", "deribit_btc_option_overlay", "deribit_options_overlay_5m"):
+        if symbols is not None:
+            raise ValueError("Deribit overlay uses instruments= (numeric held IDs), not symbols=")
+        if instruments is None:
+            raise ValueError("Deribit overlay requires instruments= with one or more numeric held IDs")
+        return DeribitOptionOverlay().load(
+            instrument_ids=instruments,
+            start_date=start_date,
+            end_date=end_date,
+            currency=currency,
+            resolution="5m",
+            columns=columns,
+            version=version,
+            check_val=check_val,
+        )
+    elif dataset_lower in (
+        "deribit_option_execution_proxy",
+        "deribit_btc_option_execution_proxy",
+        "deribit_options_execution_proxy_5m",
+    ):
+        if symbols is not None:
+            raise ValueError("Deribit execution proxy uses instruments= (numeric IDs), not symbols=")
+        return DeribitOptionExecutionProxy().load(
+            start_date=start_date,
+            end_date=end_date,
+            currency=currency,
+            instruments=instruments,
+            option_type=option_type,
+            dte_min=dte_min,
+            dte_max=dte_max,
+            entry_eligible_only=entry_eligible_only,
+            columns=columns,
+            version=version,
+            limit=limit,
+            quantile=quantile,
             check_val=check_val,
         )
     elif dataset_lower in ("binance_daily_matrix",):
