@@ -184,6 +184,7 @@ class TestPhase9CacheBuild(Phase9Case):
         self.assertEqual(result["validation"]["max_rows_per_timestamp"], 10)
         self.assertEqual(result["validation"]["max_expiries_per_timestamp"], 1)
         self.assertTrue(builder.evidence_path.is_file())
+        self.assertFalse((self.storage / "_tmp" / "duckdb" / "phase_9_snapshot_1m").exists())
         self.assertEqual(before, hashlib.sha256(manifest_path.read_bytes()).hexdigest())
         self.assertFalse((self.storage / "options" / "deribit" / "snapshot_1m").exists())
 

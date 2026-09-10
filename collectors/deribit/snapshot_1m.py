@@ -892,17 +892,26 @@ class DeribitSnapshot1mCacheBuilder:
     def _duckdb_connection(self) -> Iterator[duckdb.DuckDBPyConnection]:
         root = data_root() / "_tmp" / "duckdb" / "phase_9_snapshot_1m"
         root.mkdir(parents=True, exist_ok=True)
-        with tempfile.TemporaryDirectory(prefix=f"{self.request_id}-", dir=root) as spill:
-            con = duckdb.connect(database=":memory:")
+        try:
+            with tempfile.TemporaryDirectory(prefix=f"{self.request_id}-", dir=root) as spill:
+                con = duckdb.connect(database=":memory:")
+                try:
+                    con.execute(f"SET threads = {max(1, min(int(self.options.duckdb_threads), os.cpu_count() or 1))}")
+                    con.execute(f"SET memory_limit = '{max(256, int(self.options.duckdb_memory_limit_mb))}MB'")
+                    con.execute("SET preserve_insertion_order = false")
+                    con.execute("SET TimeZone = 'UTC'")
+                    con.execute("SET temp_directory = ?", [spill])
+                    yield con
+                finally:
+                    con.close()
+        finally:
             try:
-                con.execute(f"SET threads = {max(1, min(int(self.options.duckdb_threads), os.cpu_count() or 1))}")
-                con.execute(f"SET memory_limit = '{max(256, int(self.options.duckdb_memory_limit_mb))}MB'")
-                con.execute("SET preserve_insertion_order = false")
-                con.execute("SET TimeZone = 'UTC'")
-                con.execute("SET temp_directory = ?", [spill])
-                yield con
-            finally:
-                con.close()
+                root.rmdir()
+            except OSError:
+                # Another bounded request may own a child, or an interrupted
+                # DuckDB process may still be cleaning up. Never remove a
+                # non-empty shared temp root.
+                pass
 
     def _write_evidence(self, payload: dict[str, Any]) -> None:
         _atomic_json(self.evidence_path, payload)

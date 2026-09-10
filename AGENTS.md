@@ -144,9 +144,11 @@ user.email = vugioan11022002@gmail.com
   `deribit_btc_options_v1_compact_liquid` raw tape and dimension, then writes
   only a bounded near-ATM 1m experiment below
   `storage/_cache/deribit_options/snapshot_1m` and one request evidence JSON
-  below `state/deribit_options/version=v1/phase_9_snapshot_1m`. It enforces
-  the configured 0--2 DTE, |delta| 0.30--0.70, ±2 strike, 2 expiry, 20-row,
-  30-minute anchor, 512 MiB, 30-day TTL/LRU limits.
+  below `state/deribit_options/version=v1/phase_9_snapshot_1m`. It may use a
+  per-request DuckDB spill directory below
+  `storage/_tmp/duckdb/phase_9_snapshot_1m`, which is removed when empty. It
+  enforces the configured 0--2 DTE, |delta| 0.30--0.70, ±2 strike, 2 expiry,
+  20-row, 30-minute anchor, 512 MiB, 30-day TTL/LRU limits.
 - It may not call Deribit, start Docker/Compose, alter raw or Phase 7 data,
   change the release manifest, publish a reader endpoint, build a full-history
   1m store, run a live tail, or perform Phase 10 work. Direct cache purge and
