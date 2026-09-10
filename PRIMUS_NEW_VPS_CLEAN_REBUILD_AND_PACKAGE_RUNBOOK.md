@@ -78,11 +78,14 @@ new-VPS state is instead:
   `2026-09-10`: `46,007,419` rows in `3,562` daily parts, with a passing full
   validator and no raw-trade rewrite. Its evidence is
   `state/deribit_options/version=v1/phase_7_candidate_tape.json`.
-- The Phase 7 root is not a consumer release: the accepted manifest does not
-  declare its snapshot dataset ID, and production reader calls remain
-  fail-closed. Phase 8 QuantBT adapter, optional Phase 9 cache, and Phase 10
-  operations remain separate gates. No generic Compose command or new
-  collector is authorized by this status.
+- Phase 8 atomically published the snapshot, held-overlay, and strictly-past
+  execution-proxy reader contracts on `2026-09-10`. Its evidence is
+  `state/deribit_options/version=v1/phase_8_quantbt_adapter_release.json`; it
+  records the Phase 7 inventory recheck, manifest identity, rc5 reader wheel,
+  and no-writer boundary. The frozen 5m surface is a consumer release, not a
+  live tail or collection authority.
+- Optional Phase 9 cache and Phase 10 operations remain separate gates. No
+  generic Compose command or new collector is authorized by this status.
 
 ### Freeze Rule
 

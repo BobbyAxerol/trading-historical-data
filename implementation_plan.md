@@ -27,8 +27,8 @@ snapshot/strategy endpoint.
 | --- | --- | --- | --- |
 | Phase 6 | Complete | Historical canonical trade data already stored and validated | It grants no reader publication or new writer authority. |
 | Phase 6.5 | Complete — `2026-09-10` | Published only canonical raw/compact-liquid BTC trades to the reader manifest | No Deribit API request, Parquet write, snapshot, overlay, or live tail. |
-| Phase 7 | Complete — `2026-09-10` | Built and validated the internal BTC/V1 derived 5m candidate tape from the frozen raw release | No consumer-manifest promotion, public snapshot endpoint, live tail, or scheduler. Phase 8 still requires separate owner acceptance. |
-| Phase 8 | Planned; separate approval required | QuantBT adapter, held overlay, and execution proxy over an accepted tape | No future leakage or silent fallbacks to raw trades. |
+| Phase 7 | Complete — `2026-09-10` | Built and validated the BTC/V1 derived 5m candidate tape from the frozen raw release | Its raw/snapshot evidence remains immutable; it grants no writer or live-tail authority. |
+| Phase 8 | Complete — `2026-09-10` | Atomically published the accepted 5m candidate, on-demand held-overlay, and strictly-past execution-proxy reader contracts | No Deribit API request, Parquet rewrite, cache prebuild, live tail, or Phase 9/10 authority. |
 | Phase 9 | Optional; separate approval required | Bounded experimental near-ATM 1m cache | No permanent all-history 1m store or default shared release. |
 | Phase 10 | Planned; separate approval required | Named scheduled services, observability, disk controls, operations docs | No generic Compose start or broad backfill. |
 
@@ -42,14 +42,13 @@ and (B) a separately approved runtime or consumer-release action.
 | --- | --- | --- |
 | 6.5 raw reader release | `loaders/deribit_options.py`, `data_loader.py`, `storage_manifest.py`, `collectors/deribit_phase_6_5_release.py` | Complete: split identities; strict raw validation/filter semantics; guarded atomic promotion; rc4 wheel; `tests/test_deribit_phase6_consumer_release.py`; Bobby/Thanhvuong wheel smoke; evidence at `state/deribit_options/version=v1/phase_6_5_raw_trades_release.json`. |
 | 7 candidate tape | `collectors/deribit_option_trades.py`, `configs/deribit_historical_v1.yml`, `loaders/deribit_columns.py` | Complete: `collectors/deribit/snapshot_5m.py`, `pricing.py`, `metrics.py`, exact named runner, external-memory validator, and `tests/test_deribit_phase7_snapshot.py`; evidence at `state/deribit_options/version=v1/phase_7_candidate_tape.json`. |
-| 8 QuantBT adapter | `loaders/deribit_options.py`, `data_loader.py`, `primus/historical_market_data/__init__.py` | Implement overlay and execution-proxy modules, publish only accepted snapshot endpoints, and add `tests/test_deribit_phase8_adapter.py`. |
+| 8 QuantBT adapter | `loaders/deribit_options.py`, `loaders/deribit_execution_proxy.py`, `loaders/deribit_overlay.py`, `data_loader.py`, `collectors/deribit_phase_8_release.py` | Complete: long/ragged snapshot reader, held overlay, past-only proxy, QuantBT CSR adapter, guarded atomic promotion, rc5 wheel, and `tests/test_deribit_phase8_adapter.py`; evidence at `state/deribit_options/version=v1/phase_8_quantbt_adapter_release.json`. |
 | 9 optional 1m cache | `collectors/deribit/cleanup.py`, `configs/deribit_historical_v1.yml` | Add `snapshot_1m.py`, cache lifecycle/quotas, an exact on-demand runner, and `tests/test_deribit_phase9_cache.py`. |
 | 10 operations | `docker-compose.yml`, `collectors/deribit_option_trades.py`, `CONSUMER_ENDPOINTS.md` | Add named scheduler/one-shot contracts, operational status hooks, reports/alerts, and `tests/test_deribit_phase10_operations.py`. |
 
-Approval order: Phase 6.5 and the internal Phase 7 tape are complete. Phase 8
-follows an owner-accepted Phase 7 evidence packet; Phase 9 is optional; Phase
-10 follows the particular services that have passed their source and reader
-gates.
+Approval order: Phase 6.5, Phase 7, and Phase 8 are complete. Phase 9 remains
+optional and separately approved; Phase 10 follows only the particular
+services that have passed their source and reader gates.
 
 ### Phase 7 execution record — 2026-09-10
 
@@ -67,9 +66,45 @@ gates.
   `1,636,445` are explicitly unavailable, `11,717,052` have stale anchors,
   and `3,677,733` fail the activity threshold. No IV/default-price fallback
   was introduced.
-- Raw source remained `3,539` parts / `610,543,039` bytes. The accepted
-  manifest still omits `deribit_btc_options_v1_snapshot_5m`; a production
-  explicit-manifest reader smoke fails closed as required.
+- Raw source remained `3,539` parts / `610,543,039` bytes. At the Phase 7
+  acceptance point the manifest still omitted `deribit_btc_options_v1_snapshot_5m`;
+  that intentionally fail-closed state was superseded only by the separately
+  approved Phase 8 release below.
+
+### Phase 8 execution record — 2026-09-10
+
+- Reader source/tag: `18d6ec6502b34ab7c6f1d36f428578486726292b`,
+  `primus-historical-market-data-deribit-quantbt-v1.0.0rc1`.
+- Code-only reader artifact:
+  `primus_historical_market_data-0.1.0rc5-py3-none-any.whl`, SHA-256
+  `d3885de98fcf08184ae87131287852cf8ef72a453b271be5f886a7c510391c01`.
+- Offline preflight re-read all `3,562` snapshot Parquet footers and the
+  `120,216`-row instrument dimension. It matched Phase 7 exactly:
+  `46,007,419` rows, `923,781,930` bytes, range
+  `2016-12-02T00:00:00Z` through `2026-09-01T04:40:00Z`, and every Phase 7
+  invariant/cap remained clean.
+- The exact runner atomically changed the manifest SHA-256 from
+  `15835bb3c9914d59ca0b83a9d62ff11266b87766cee947e599d91966885e534b` to
+  `f657851c3717835c460a8dbed28865cfaf5cc854f62a0e2570860c2e451a9d47` and
+  recorded `state/deribit_options/version=v1/phase_8_quantbt_adapter_release.json`.
+  It declares `deribit_btc_options_v1_snapshot_5m`,
+  `deribit_btc_options_v1_overlay_5m`, and
+  `deribit_btc_options_v1_execution_proxy_5m` alongside the frozen raw tape.
+- Snapshot reads are date-pruned DuckDB projections with an explicit bounded
+  window (31 days default, 366 hard cap), numeric instrument, option type, and
+  DTE filters. They stay long/ragged. The overlay accepts only explicitly held
+  numeric IDs (at most 32), reconstructs only missing valuation state, and its
+  TTL/LRU cache is optional rather than canonical.
+- The execution proxy fits only regular historical observations in the prior
+  90 days, with `timestamp < simulated order timestamp`, daily refits,
+  minimum 100 samples, q75 default and documented fallback buckets. Synthetic
+  bid/ask fields are always marked non-observed; no raw-price fallback occurs.
+- Focused regression passed `30` tests; the complete suite passed `278/278`.
+  An isolated rc5-wheel smoke against the accepted runtime loaded snapshot,
+  proxy, in-memory overlay, and produced a two-row QuantBT `PreparedOptionTape`.
+- No Deribit API call, collector/Compose service, raw/snapshot Parquet rewrite,
+  held-cache prebuild, persistent 1m cache, or live tail ran. Phase 9 and
+  Phase 10 remain separate gates.
 
 Execution boundary: old VPS performs only source freeze/push/tag and remains
 live. New VPS performs Phase B0 production preflight, package implementation,

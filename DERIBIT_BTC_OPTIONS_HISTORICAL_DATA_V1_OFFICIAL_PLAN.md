@@ -5637,10 +5637,10 @@ Decision and plan adjustment:
 - New Phase 6.5 is the separately reviewable raw-trades consumer-release
   gate. It has no writer or collection authority and must first correct the
   reader's currently silent unsupported filter arguments.
-- Phase 7, Phase 8, Phase 9, and Phase 10 remain unimplemented execution
-  phases. Each requires a separate code/test review and a separate explicit
-  runtime/release approval; no later phase inherits authority from Phase 6 or
-  Phase 6.5.
+- At the time of this Phase 6 boundary record, Phase 7, Phase 8, Phase 9, and
+  Phase 10 were unimplemented execution phases. Each required a separate
+  code/test review and explicit runtime/release approval; no later phase
+  inherited authority from Phase 6 or Phase 6.5.
 - Phase 6.5 completed on `2026-09-10`: the accepted manifest now declares only
   `deribit_btc_options_v1_compact_liquid`; raw events are frozen and all
   snapshot/overlay paths remain closed.
@@ -5707,11 +5707,61 @@ snapshot release.
 - Tests: seven focused Phase 7 tests and the full isolated suite (`272` tests)
   passed. Post-test/live cleanup recorded PyArrow allocation `0` bytes; final
   runner cleanup collected `31` objects and left PyArrow at `0` bytes.
-- Raw input remained `3,539` parts / `610,543,039` bytes. The accepted release
-  manifest deliberately does not declare
+- Raw input remained `3,539` parts / `610,543,039` bytes. At the Phase 7
+  acceptance point the manifest deliberately did not declare
   `deribit_btc_options_v1_snapshot_5m`; a production explicit-manifest reader
-  smoke returns `StorageCompatibilityError`. Phase 8 remains the next separate
-  owner-acceptance gate.
+  smoke returned `StorageCompatibilityError`. The later Phase 8 record below
+  documents the separate approved release that superseded this boundary.
+
+### 9.6. Phase 8 QuantBT Adapter + Loader — 2026-09-10
+
+Status: complete as an offline reader release over the accepted frozen Phase 7
+tape. This is not a collector, cache-prebuild, live-tail, or data-rewrite run.
+
+- Source/tag: `18d6ec6502b34ab7c6f1d36f428578486726292b`,
+  `primus-historical-market-data-deribit-quantbt-v1.0.0rc1`. Reader wheel:
+  `primus_historical_market_data-0.1.0rc5-py3-none-any.whl`, SHA-256
+  `d3885de98fcf08184ae87131287852cf8ef72a453b271be5f886a7c510391c01`.
+- Exact preflight re-read every Phase 7 snapshot Parquet footer and dimension
+  schema: `46,007,419` rows, `3,562` daily Zstd parts, `923,781,930` bytes,
+  `120,216` instruments, range `2016-12-02T00:00:00Z` through
+  `2026-09-01T04:40:00Z`. It matched the Phase 7 evidence hash
+  `4dbca77e97231f0081daac40fb693a9d3612f81ba14771e6f68d0f5914bc8622`
+  and all validator failure counters stayed zero.
+- `tools/promote_deribit_phase_8_reader_release.sh` changed the accepted
+  manifest atomically from SHA-256
+  `15835bb3c9914d59ca0b83a9d62ff11266b87766cee947e599d91966885e534b` to
+  `f657851c3717835c460a8dbed28865cfaf5cc854f62a0e2570860c2e451a9d47`.
+  Evidence is
+  `state/deribit_options/version=v1/phase_8_quantbt_adapter_release.json`.
+- The manifest now declares three explicit reader identities:
+  `deribit_btc_options_v1_snapshot_5m` (long/ragged candidate tape),
+  `deribit_btc_options_v1_overlay_5m` (on-demand explicit held IDs), and
+  `deribit_btc_options_v1_execution_proxy_5m` (synthetic proxy on load).
+  Raw trades retain their separate immutable event contract.
+- `DeribitOptionSnapshots5m` date-prunes `year/month/day` parts before a
+  bounded DuckDB projection. It supports numeric instrument IDs,
+  C/P option-type, DTE, eligibility, and `columns="full"` dimension/provenance
+  projection without creating a dense chain.
+- `DeribitOptionOverlay` is bounded to 32 numeric held IDs. It reconstructs
+  only missing held valuation state from frozen events, never makes it entry
+  eligible, and has an optional 30-day / 512 MiB TTL/LRU cache outside
+  canonical storage.
+- `DeribitOptionExecutionProxy` uses regular, non-block/non-combo/non-
+  liquidation observations only. It fits daily on `[as_of - 90 days, as_of)`,
+  requires 100 samples, uses q75 by default, falls back exact → wider delta →
+  DTE+side → global side, applies relative/absolute caps, and always labels
+  synthetic bid/ask fields as non-observed. No same-timestamp/future fit or
+  raw-price fallback is permitted.
+- `DeribitQuantBTAdapter` returns a long/ragged CSR-ready chain and computes
+  greeks at load time. `prepare_quantbt_tape` imports `quantbt` only in the
+  consuming environment, leaving the reader wheel independent of QuantBT.
+  The isolated installed-wheel smoke loaded candidate/proxy/overlay and
+  produced a `PreparedOptionTape`; it did not write an overlay cache.
+- Tests: Phase 8 focus/regression (`30`) and complete suite (`278`) passed.
+  No Deribit API call, Compose service, Parquet rewrite, cache prebuild,
+  persistent 1m data, or live tail occurred. Phase 9 and Phase 10 remain
+  separately gated.
 
 ## 10. Done Definition For The Whole Job
 

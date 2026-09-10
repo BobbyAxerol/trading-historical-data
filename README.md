@@ -466,7 +466,9 @@ from data_loader import (
 | `BinanceFuturesMetrics5m` | `crypto_binance_futures_metrics_5m`, `binance_futures_metrics_5m`, `futures_metrics_5m` | Long metrics table |
 | `BinanceOptions5m` | `options_5m` | Implementation exists; family is withheld from the accepted reader release |
 | `DeribitOptionTrades` | `deribit_option_trades`, `deribit_btc_option_trades`, `deribit_options_trades_v1` | Released frozen BTC/V1 canonical raw trade events; explicit bounded dates required |
-| `DeribitOptionSnapshots5m` | `deribit_option_snapshots_5m`, `deribit_btc_option_snapshots_5m`, `deribit_options_5m` | Phase 7 internal tape is built and validated, but is not published to consumers |
+| `DeribitOptionSnapshots5m` | `deribit_option_snapshots_5m`, `deribit_btc_option_snapshots_5m`, `deribit_options_5m` | Released BTC/V1 5m long/ragged candidate tape; supports numeric instrument, option-type, DTE, eligibility, and projection filters |
+| `DeribitOptionOverlay` | `deribit_option_overlay`, `deribit_btc_option_overlay`, `deribit_options_overlay_5m` | Released on-demand valuation for explicitly held numeric instruments; not an entry-discovery universe |
+| `DeribitOptionExecutionProxy` | `deribit_option_execution_proxy`, `deribit_btc_option_execution_proxy`, `deribit_options_execution_proxy_5m` | Released synthetic, strictly-past execution proxy; its bid/ask fields are never observed quotes |
 
 Tham số chung:
 
@@ -496,30 +498,53 @@ trong patch này; chỉ default discovery được tách đúng theo semantic lo
 
 ### Deribit BTC Options V1 phase notes
 
-> **Current state (2026-09-10):** Phase 6.5 publishes only the frozen,
+> **Current state (2026-09-10):** Phase 6.5 publishes the frozen,
 > validated BTC/V1 canonical raw trade-event tape through
 > `DeribitOptionTrades`. Its observed event timestamps run from
 > `2016-12-01T19:32:25.684Z` through `2026-09-01T04:35:00.689Z`; this is a
 > sparse event tape, not a promise of one row per minute or a live tail.
-> Phase 7 has built and validated the internal 5m candidate tape under
+> Phase 8 additionally publishes the validated 5m candidate tape under
 > `storage/options/deribit/snapshot_5m/version=v1/currency=BTC`: 46,007,419
 > rows in 3,562 daily parts, with a validated 5-minute range from
-> `2016-12-02T00:00:00Z` through `2026-09-01T04:40:00Z`. It remains an
-> unreleased gate: Phase 8 (QuantBT adapter), Phase 9 (optional 1m cache), and
-> Phase 10 (sustained operations) are separate approvals. The text below
-> describes retained Phase 1--5 mechanics, not a snapshot consumer release.
+> `2016-12-02T00:00:00Z` through `2026-09-01T04:40:00Z`. The published reader
+> surface includes the held-position overlay and strictly-past synthetic
+> execution proxy. Phase 9 (optional 1m cache) and Phase 10 (operations) are
+> still separate approvals; no live tail is implied.
 
 The raw reader requires `currency="BTC"`, `version="v1"`, an explicit
 `start_date` and `end_date`, and a date window no larger than 31 days by
 default (hard cap 366 days). It prunes `year/month/day` Parquet partitions
 before DuckDB reads them, projects only requested columns, uses up to eight
 DuckDB threads with a 2 GiB reader memory ceiling, and returns a stable
-`timestamp_ms, instrument_id, trade_seq` order. `option_type`, `dte_min`, and
-`dte_max` deliberately raise until a separately versioned instrument dimension
-is released. `DeribitOptionSnapshots5m` and `DeribitOptionOverlay` remain
-fail-closed under the production explicit release-manifest root. The accepted
-manifest publishes only the raw-trades dataset; Phase 7 did not promote a
-snapshot endpoint.
+`timestamp_ms, instrument_id, trade_seq` order. The raw event reader does not
+gain strategy semantics from Phase 8. Snapshot/proxy/overlay queries require
+both dates and use the same 31-day default / 366-day hard maximum.
+
+Use the Phase 8 strategy surface through the snapshot class, never by pivoting
+the raw event tape:
+
+```python
+from data_loader import DeribitOptionSnapshots5m
+
+chain = DeribitOptionSnapshots5m().load_quantbt(
+    start_date="2026-08-31 00:00:00",
+    end_date="2026-08-31 23:55:00",
+    option_type="call",
+    dte_min=7,
+    dte_max=30,
+)
+tape = DeribitOptionSnapshots5m.prepare_quantbt_tape(chain)
+```
+
+`chain` is deliberately long/ragged, never a dense option-chain pivot. Its
+synthetic `bid_price`/`ask_price` use only past regular trades; both
+`proxy_*_is_observed` fields are always `False`, and the earliest permitted
+fill is the next snapshot. Pass `held_instrument_ids=[numeric_id]` to
+`load_quantbt` only for contracts already opened by the strategy. For
+inspection without QuantBT, use `DeribitOptionSnapshots5m().load(...)`,
+`DeribitOptionOverlay().load([numeric_id], ...)`, or
+`DeribitOptionExecutionProxy().load(...)`; use `columns="full"` for static
+instrument/provenance fields.
 
 Deribit V1 hiện đi theo phase riêng vì dữ liệu option trades rất lớn. Phase 1 chỉ probe API behavior và ghi report:
 
