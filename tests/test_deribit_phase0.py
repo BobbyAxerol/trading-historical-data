@@ -101,9 +101,13 @@ class TestDeribitCliPhase0(EnvCase):
         checkpoint = Path(os.environ["STATE_ROOT"]) / "deribit_options" / "version=v1" / "BTC.sqlite"
         self.assertTrue(checkpoint.exists())
 
-    def test_reserved_command_blocks_in_phase0(self):
+    def test_phase7_parser_is_explicit_and_later_command_remains_reserved(self):
+        parser = build_parser()
+        snapshot = parser.parse_args(["build-snapshot-5m", "--start", "2024-01-01", "--end", "2024-01-02"])
+        self.assertEqual(snapshot.command, "build-snapshot-5m")
+        self.assertEqual(snapshot.start, "2024-01-01")
         with redirect_stdout(StringIO()):
-            self.assertEqual(deribit_cli_main(["build-snapshot-5m", "--json"]), 2)
+            self.assertEqual(deribit_cli_main(["build-snapshot-1m", "--json"]), 2)
 
 
 class TestDeribitLoaderPhase0(EnvCase):

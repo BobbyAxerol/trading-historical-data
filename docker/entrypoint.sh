@@ -346,6 +346,15 @@ if [ "${PRIMUS_HMD_PHASE_I_DERIBIT_RECOVERY_APPROVED:-}" = "approved" ] \
   exec "$@"
 fi
 
+# Phase 7 is a separate, offline derived-data gate.  It receives only the
+# exact no-argument runner below: no API collector, raw-trade rewrite,
+# snapshot reader release, or caller-supplied date/resource override can pass
+# through this image entrypoint.
+if [ "${PRIMUS_HMD_PHASE_7_DERIBIT_SNAPSHOT_APPROVED:-}" = "approved" ] \
+  && [ "$*" = "python -m collectors.deribit_phase_7_snapshot" ]; then
+  exec "$@"
+fi
+
 # The only pre-B0 writer exception is the owner-approved, one-shot bounded
 # seed.  `tools/run_b0_seed.sh` supplies both values transiently and invokes
 # one fixed runner with no operator-provided collector arguments.  The runner
@@ -359,5 +368,5 @@ if [ "${PRIMUS_HMD_B0_SEED_APPROVED:-}" = "approved" ] \
   exec "$@"
 fi
 
-echo "refusing to start a collector: no service-scoped staged authorization, phase-D/Phase-E authorization, or bounded-seed authorization matched" >&2
+echo "refusing to start a collector: no service-scoped staged authorization, reviewed phase authorization, or bounded-seed authorization matched" >&2
 exit 64

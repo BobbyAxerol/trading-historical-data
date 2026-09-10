@@ -750,6 +750,25 @@ services:
       STATE_ROOT: /app/state
       LOG_ROOT: /app/logs
 
+  phase-7-deribit-options-snapshot-5m:
+    <<: *get-data-service
+    # Offline derived-data build from the already accepted Phase 6.5 raw tape.
+    # Four DuckDB threads speed the partition-local aggregation while the
+    # 2-GiB engine cap and daily atomic parts keep memory/disk bounded.
+    profiles: ["phase-7"]
+    restart: "no"
+    pids_limit: 256
+    cpus: 4.0
+    mem_limit: 4096m
+    command: ["python", "-m", "collectors.deribit_phase_7_snapshot"]
+    environment:
+      <<: *collector-gate-environment
+      PRIMUS_HMD_PHASE_7_DERIBIT_SNAPSHOT_APPROVED: ${PRIMUS_HMD_PHASE_7_DERIBIT_SNAPSHOT_APPROVED:-}
+      TZ: UTC
+      DATA_ROOT: /app/storage
+      STATE_ROOT: /app/state
+      LOG_ROOT: /app/logs
+
   deribit-option-backfill-2022:
     <<: *get-data-service
     profiles: ["bootstrap", "deribit"]

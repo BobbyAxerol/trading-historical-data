@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+from datetime import date
 from typing import Any
 
 from collectors.common.env import load_environment
@@ -16,11 +17,11 @@ from collectors.deribit.instruments import DeribitInstrumentDiscovery
 from collectors.deribit.pilot import DeribitPilotRunner
 from collectors.deribit.probe import DeribitApiProbeRunner, ProbeOptions
 from collectors.deribit.repair import DeribitRepairPlanner
+from collectors.deribit.snapshot_5m import DeribitSnapshot5mBuilder, SnapshotBuildOptions
 from collectors.deribit.tasks import plan_sequence_tasks
 from collectors.deribit.validate import DeribitValidator
 
 RESERVED_COMMANDS = {
-    "build-snapshot-5m": "Phase 7",
     "build-snapshot-1m": "Phase 9",
     "fit-execution": "Phase 8",
     "storage-report": "Phase 10",
@@ -90,6 +91,12 @@ def build_parser() -> argparse.ArgumentParser:
     _add_common_args(pilot_parser)
     pilot_parser.add_argument("--window-days", type=int, default=30)
     pilot_parser.add_argument("--min-rows-per-window", type=int, default=1)
+
+    snapshot_parser = subparsers.add_parser("build-snapshot-5m", help="Build the Phase 7 compact-liquid 5m candidate tape.")
+    _add_common_args(snapshot_parser)
+    snapshot_parser.add_argument("--start", default=None, help="Optional inclusive UTC day for an offline bounded build (YYYY-MM-DD).")
+    snapshot_parser.add_argument("--end", default=None, help="Optional inclusive UTC day for an offline bounded build (YYYY-MM-DD).")
+    snapshot_parser.add_argument("--progress-every", type=int, default=25)
 
     for command, phase in RESERVED_COMMANDS.items():
         sub = subparsers.add_parser(command, help=f"Reserved command for {phase}.")
@@ -201,6 +208,30 @@ def _run_pilot(args: argparse.Namespace) -> dict[str, Any]:
     ).run()
 
 
+def _parse_snapshot_day(value: str | None, *, parameter: str) -> date | None:
+    if value is None:
+        return None
+    try:
+        return date.fromisoformat(str(value))
+    except ValueError as exc:
+        raise ValueError(f"{parameter} must be YYYY-MM-DD, got {value!r}") from exc
+
+
+def _run_snapshot_5m(args: argparse.Namespace) -> dict[str, Any]:
+    options = SnapshotBuildOptions(
+        start_day=_parse_snapshot_day(args.start, parameter="--start"),
+        end_day=_parse_snapshot_day(args.end, parameter="--end"),
+        progress_every=max(1, int(args.progress_every)),
+    )
+    if options.start_day is not None and options.end_day is not None and options.end_day < options.start_day:
+        raise ValueError("--end must not precede --start")
+    builder = DeribitSnapshot5mBuilder(_config_from_args(args), options=options)
+    payload = builder.run()
+    payload["validation"] = builder.validate()
+    payload["status"] = "ok" if payload["validation"].get("status") == "ok" else "blocked"
+    return payload
+
+
 def _parse_symbols(value: str | None) -> list[str] | None:
     if value is None:
         return None
@@ -296,6 +327,17 @@ def main(argv: list[str] | None = None) -> int:
         else:
             print(f"Deribit pilot status: {payload['status']}")
             print(f"summary: {payload.get('pilot_summary_path')}")
+        return 0 if payload.get("status") == "ok" else 2
+
+    if args.command == "build-snapshot-5m":
+        payload = _run_snapshot_5m(args)
+        if args.json:
+            print(json.dumps(payload, indent=2, sort_keys=True))
+        else:
+            metrics = payload.get("metrics") or {}
+            print(f"Deribit Phase 7 snapshot status: {payload['status']}")
+            print(f"snapshot_rows: {metrics.get('output_rows')}")
+            print(f"validation: {(payload.get('validation') or {}).get('status')}")
         return 0 if payload.get("status") == "ok" else 2
 
     payload = _not_implemented(args.command)
