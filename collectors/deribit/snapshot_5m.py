@@ -331,7 +331,7 @@ class DeribitSnapshot5mBuilder:
                 f"Phase 7 requires at least {self.options.minimum_free_gib} GiB free; "
                 f"found {usage.free / (1024**3):.2f} GiB"
             )
-        permanent = bytes_under(self.config.canonical_trades_root) + bytes_under(self.config.snapshot_5m_root)
+        permanent = self._permanent_deribit_bytes()
         hard_limit = int(float(self.config.raw["disk_budget"]["post_cleanup_filesystem_limit_gib"]) * 1024**3)
         if permanent > hard_limit:
             raise SnapshotBuildError(
@@ -352,6 +352,16 @@ class DeribitSnapshot5mBuilder:
             "pricing_version": PRICING_VERSION,
             "universe_version": UNIVERSE_VERSION,
         }
+
+    def _permanent_deribit_bytes(self) -> int:
+        """Measure only immutable raw input plus this phase's derived tape.
+
+        The value is intentionally recomputed after an atomic day-part write;
+        retaining the preflight value would make the evidence packet report a
+        false post-build disk total.
+        """
+
+        return bytes_under(self.config.canonical_trades_root) + bytes_under(self.config.snapshot_5m_root)
 
     def run(self) -> dict[str, Any]:
         preflight = self.preflight()
@@ -377,6 +387,7 @@ class DeribitSnapshot5mBuilder:
                 "days_processed": 0,
                 "days_skipped": len(requested_days),
                 "checkpoint": str(self.checkpoint_path),
+                "permanent_deribit_bytes_after_snapshot": self._permanent_bytes,
             }
             _atomic_json(self.checkpoint_path, report)
             return report
@@ -453,6 +464,12 @@ class DeribitSnapshot5mBuilder:
             except Exception:  # pragma: no cover
                 pass
 
+        permanent_after = self._permanent_deribit_bytes()
+        permanent_limit = int(float(self.config.raw["disk_budget"]["post_cleanup_filesystem_limit_gib"]) * 1024**3)
+        if permanent_after > permanent_limit:
+            raise SnapshotBuildError(
+                f"Phase 7 permanent Deribit storage {permanent_after} exceeds the V1 {permanent_limit} byte budget"
+            )
         result = {
             "status": "ok",
             "phase": "Phase 7",
@@ -464,7 +481,7 @@ class DeribitSnapshot5mBuilder:
             "snapshot_root": str(self.config.snapshot_5m_root),
             "checkpoint": str(self.checkpoint_path),
             "metrics": metrics.as_payload(),
-            "permanent_deribit_bytes_after_snapshot": self._permanent_bytes,
+            "permanent_deribit_bytes_after_snapshot": permanent_after,
             "disk_after": disk_usage_payload(data_root()),
         }
         self._write_checkpoint(

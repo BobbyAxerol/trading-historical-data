@@ -216,10 +216,18 @@ class TestPhase7SnapshotBuild(Phase7Case):
         builder = self.builder()
         first = builder.run()
         self.assertEqual(first["result"], "built")
+        self.assertGreater(
+            first["permanent_deribit_bytes_after_snapshot"],
+            first["preflight"]["permanent_deribit_bytes_before_snapshot"],
+        )
         output = builder._snapshot_path(self.day.date())
         before = output.stat().st_mtime_ns
         second = self.builder().run()
         self.assertEqual(second["result"], "already_complete")
+        self.assertEqual(
+            second["permanent_deribit_bytes_after_snapshot"],
+            second["preflight"]["permanent_deribit_bytes_before_snapshot"],
+        )
         self.assertEqual(output.stat().st_mtime_ns, before)
 
 
