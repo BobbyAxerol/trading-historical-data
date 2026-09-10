@@ -5801,6 +5801,39 @@ release, a persistent all-history 1m dataset, or Phase 10 operations.
   `14`; the full suite passed `283/283`; post-check PyArrow allocation was
   `0` bytes. Phase 10 remains separately gated.
 
+### 9.8. Phase 10 Operations — 2026-09-10
+
+Status: source and regression implementation complete; exact one-shot runtime
+evidence remains required before the phase is recorded complete.
+
+- `collectors/deribit/operations.py` implements a no-network Phase 10 report
+  behind `deribit_option_trades storage-report`. It verifies accepted manifest
+  contracts; Phase 6.5 raw, Phase 7 snapshot, and Phase 8 dimension evidence;
+  Parquet schema/footer inventories; disk/inode headroom; B0 runtime health;
+  and the Phase 9 TTL/LRU lifecycle in dry-run mode.
+- It deliberately uses bounded four-worker PyArrow footer reads rather than a
+  DuckDB data scan: row counts, file counts, byte totals, and schema identity
+  are metadata properties, so no data columns are materialized and resident
+  collectors retain headroom. Its result is atomic evidence under
+  `state/deribit_options/version=v1/phase_10_operations.json`, a rotating log
+  under `logs/deribit_options/phase_10_operations.log`, and a non-B0-active
+  heartbeat.
+- `phase-10-deribit-options-report` is the only new Compose service. It has a
+  literal `storage-report --version v1 --json` argv, `restart: "no"`, one
+  CPU/1024 MiB/128 PIDs, dropped capabilities, a read-only root filesystem,
+  no secret env file, and read-only storage/releases mounts. The old generic
+  `deribit-option-*` backfill/cycle services were removed because their
+  historical purpose is complete and their retained names could be mistaken
+  for current writer authority.
+- `tools/run_phase_10_deribit_operations.sh` accepts no arguments, requires a
+  literal approval variable and a reviewed image, confirms 32 GiB free space,
+  refuses concurrent Deribit phase jobs, and starts only that one-shot report.
+  The entrypoint independently denies every other Phase 10 command.
+- The historical daily workflow is documented with its authority boundaries:
+  only the 04:00 UTC report is available now. Discover/sync, compaction,
+  validation/repair, 5m rebuild, cache purge, and every live writer still need
+  individual source-specific acceptance evidence and an exact runtime gate.
+
 ## 10. Done Definition For The Whole Job
 
 The Deribit V1 job is complete only when:

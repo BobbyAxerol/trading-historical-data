@@ -769,119 +769,39 @@ services:
       STATE_ROOT: /app/state
       LOG_ROOT: /app/logs
 
-  deribit-option-backfill-2022:
+  # Phase 10 is operational evidence only.  It cannot write canonical data:
+  # storage is mounted read-only, no secret env file is inherited, and the
+  # entrypoint admits only the literal footer/report command below.
+  phase-10-deribit-options-report:
     <<: *get-data-service
-    profiles: ["bootstrap", "deribit"]
+    profiles: ["phase-10"]
     restart: "no"
-    command: ["python", "-m", "collectors.deribit_option_trades", "backfill", "--version", "v1", "--expiry-end", "2022-12-31", "--max-tasks", "${DERIBIT_BACKFILL_MAX_TASKS:-500}", "--progress-every", "${DERIBIT_PROGRESS_EVERY:-25}"]
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 128
+    cpus: 1.0
+    mem_limit: 1024m
+    env_file: []
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,noexec,size=64m
+    command: ["python", "-m", "collectors.deribit_option_trades", "storage-report", "--version", "v1", "--json"]
     environment:
       <<: *collector-gate-environment
+      PRIMUS_HMD_PHASE_10_DERIBIT_OPERATIONS_APPROVED: ${PRIMUS_HMD_PHASE_10_DERIBIT_OPERATIONS_APPROVED:-}
+      PRIMUS_HMD_SKIP_DOTENV: "1"
+      HISTORICAL_MARKET_DATA_RUNTIME_ROOT: /app
       TZ: UTC
       DATA_ROOT: /app/storage
       STATE_ROOT: /app/state
       LOG_ROOT: /app/logs
-
-  deribit-option-backfill-full:
-    <<: *get-data-service
-    profiles: ["bootstrap", "deribit-full"]
-    restart: "no"
-    command: ["python", "-m", "collectors.deribit_option_trades", "backfill", "--version", "v1", "--max-tasks", "${DERIBIT_BACKFILL_MAX_TASKS:-500}", "--progress-every", "${DERIBIT_PROGRESS_EVERY:-25}"]
-    environment:
-      <<: *collector-gate-environment
-      TZ: UTC
-      DATA_ROOT: /app/storage
-      STATE_ROOT: /app/state
-      LOG_ROOT: /app/logs
-
-  deribit-option-cycle-2022:
-    <<: *get-data-service
-    profiles: ["bootstrap", "deribit"]
-    restart: "no"
-    command:
-      - "sh"
-      - "-c"
-      - >
-        python -m collectors.deribit_option_trades backfill --version v1 --expiry-end 2022-12-31 --max-tasks ${DERIBIT_BACKFILL_MAX_TASKS:-500} --progress-every ${DERIBIT_PROGRESS_EVERY:-25}
-        && python -m collectors.deribit_option_trades compact --version v1 --progress-every ${DERIBIT_PROGRESS_EVERY:-25}
-        && python -m collectors.deribit_option_trades repair-contracts --version v1 --confirm --json
-        && python -m collectors.deribit_option_trades validate --version v1 --json
-        && python -m collectors.deribit_option_trades cleanup --version v1 --confirm --json
-        && python -m collectors.deribit_option_trades validate --version v1 --json
-    environment:
-      <<: *collector-gate-environment
-      TZ: UTC
-      DATA_ROOT: /app/storage
-      STATE_ROOT: /app/state
-      LOG_ROOT: /app/logs
-
-  deribit-option-cycle-full:
-    <<: *get-data-service
-    profiles: ["bootstrap", "deribit-full"]
-    restart: "no"
-    command:
-      - "sh"
-      - "-c"
-      - >
-        python -m collectors.deribit_option_trades backfill --version v1 --max-tasks ${DERIBIT_BACKFILL_MAX_TASKS:-500} --progress-every ${DERIBIT_PROGRESS_EVERY:-25}
-        && python -m collectors.deribit_option_trades compact --version v1 --progress-every ${DERIBIT_PROGRESS_EVERY:-25}
-        && python -m collectors.deribit_option_trades repair-contracts --version v1 --confirm --json
-        && python -m collectors.deribit_option_trades validate --version v1 --json
-        && python -m collectors.deribit_option_trades cleanup --version v1 --confirm --json
-        && python -m collectors.deribit_option_trades validate --version v1 --json
-    environment:
-      <<: *collector-gate-environment
-      TZ: UTC
-      DATA_ROOT: /app/storage
-      STATE_ROOT: /app/state
-      LOG_ROOT: /app/logs
-
-  deribit-option-compact:
-    <<: *get-data-service
-    profiles: ["bootstrap", "deribit"]
-    restart: "no"
-    command: ["python", "-m", "collectors.deribit_option_trades", "compact", "--version", "v1", "--progress-every", "${DERIBIT_PROGRESS_EVERY:-25}"]
-    environment:
-      <<: *collector-gate-environment
-      TZ: UTC
-      DATA_ROOT: /app/storage
-      STATE_ROOT: /app/state
-      LOG_ROOT: /app/logs
-
-  deribit-option-validate:
-    <<: *get-data-service
-    profiles: ["bootstrap", "deribit"]
-    restart: "no"
-    command: ["python", "-m", "collectors.deribit_option_trades", "validate", "--version", "v1", "--json"]
-    environment:
-      <<: *collector-gate-environment
-      TZ: UTC
-      DATA_ROOT: /app/storage
-      STATE_ROOT: /app/state
-      LOG_ROOT: /app/logs
-
-  deribit-option-repair:
-    <<: *get-data-service
-    profiles: ["bootstrap", "deribit"]
-    restart: "no"
-    command: ["python", "-m", "collectors.deribit_option_trades", "repair", "--version", "v1", "--only-unresolved", "--json"]
-    environment:
-      <<: *collector-gate-environment
-      TZ: UTC
-      DATA_ROOT: /app/storage
-      STATE_ROOT: /app/state
-      LOG_ROOT: /app/logs
-
-  deribit-option-cleanup:
-    <<: *get-data-service
-    profiles: ["bootstrap", "deribit"]
-    restart: "no"
-    command: ["python", "-m", "collectors.deribit_option_trades", "cleanup", "--version", "v1", "--confirm", "--json"]
-    environment:
-      <<: *collector-gate-environment
-      TZ: UTC
-      DATA_ROOT: /app/storage
-      STATE_ROOT: /app/state
-      LOG_ROOT: /app/logs
+    volumes:
+      - ${PRIMUS_HMD_RUNTIME_ROOT:?PRIMUS_HMD_RUNTIME_ROOT is required}/storage:/app/storage:ro
+      - ${PRIMUS_HMD_RUNTIME_ROOT:?PRIMUS_HMD_RUNTIME_ROOT is required}/state:/app/state
+      - ${PRIMUS_HMD_RUNTIME_ROOT:?PRIMUS_HMD_RUNTIME_ROOT is required}/logs:/app/logs
+      - ${PRIMUS_HMD_RUNTIME_ROOT:?PRIMUS_HMD_RUNTIME_ROOT is required}/releases:/app/releases:ro
 
 secrets:
   primus_hmd_discord_webhook:

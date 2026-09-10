@@ -15,6 +15,7 @@ from collectors.deribit.config import SUPPORTED_VERSION, load_deribit_config
 from collectors.deribit.contracts_repair import DeribitContractsRepair
 from collectors.deribit.engine import DeribitTradeDownloader, DownloaderOptions, date_boundary_ms
 from collectors.deribit.instruments import DeribitInstrumentDiscovery
+from collectors.deribit.operations import DeribitOperationsError, storage_report
 from collectors.deribit.pilot import DeribitPilotRunner
 from collectors.deribit.probe import DeribitApiProbeRunner, ProbeOptions
 from collectors.deribit.repair import DeribitRepairPlanner
@@ -25,7 +26,6 @@ from collectors.deribit.validate import DeribitValidator
 
 RESERVED_COMMANDS = {
     "fit-execution": "Phase 8",
-    "storage-report": "Phase 10",
 }
 
 
@@ -114,6 +114,12 @@ def build_parser() -> argparse.ArgumentParser:
     _add_common_args(snapshot_1m_cleanup_parser)
     snapshot_1m_cleanup_parser.add_argument("--confirm", action="store_true", help="Actually delete eligible cache files.")
     snapshot_1m_cleanup_parser.add_argument("--purge", action="store_true", help="With --confirm, delete all Phase 9 cache Parquet files.")
+
+    report_parser = subparsers.add_parser(
+        "storage-report",
+        help="Run the read-only Phase 10 frozen-release inventory and operations report.",
+    )
+    _add_common_args(report_parser)
 
     for command, phase in RESERVED_COMMANDS.items():
         sub = subparsers.add_parser(command, help=f"Reserved command for {phase}.")
@@ -279,6 +285,10 @@ def _run_snapshot_1m_cleanup(args: argparse.Namespace) -> dict[str, Any]:
     )
 
 
+def _run_storage_report(args: argparse.Namespace) -> dict[str, Any]:
+    return storage_report(_config_from_args(args))
+
+
 def _parse_symbols(value: str | None) -> list[str] | None:
     if value is None:
         return None
@@ -408,6 +418,25 @@ def main(argv: list[str] | None = None) -> int:
             print(f"Deribit Phase 9 cache cleanup status: {payload['status']}")
             print(f"files_deleted: {payload.get('files_deleted')}")
         return 0 if payload.get("status") == "ok" else 2
+
+    if args.command == "storage-report":
+        try:
+            payload = _run_storage_report(args)
+        except (DeribitOperationsError, OSError, ValueError) as exc:
+            payload = {
+                "phase": "Phase 10",
+                "status": "blocked",
+                "error_type": type(exc).__name__,
+                "error": str(exc),
+            }
+        if args.json:
+            print(json.dumps(payload, indent=2, sort_keys=True))
+        else:
+            inventory = payload.get("physical_inventory") or {}
+            print(f"Deribit Phase 10 operations status: {payload['status']}")
+            print(f"raw_rows: {(inventory.get('raw_trades') or {}).get('rows')}")
+            print(f"snapshot_rows: {(inventory.get('snapshot_5m') or {}).get('rows')}")
+        return 0 if payload.get("status") in {"ok", "pass_with_accepted_waivers"} else 2
 
     payload = _not_implemented(args.command)
     if args.json:

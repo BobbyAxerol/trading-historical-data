@@ -378,40 +378,66 @@ Hard gate V2: HTTP 400/403/429/5xx không bao giờ được coi là `empty_conf
 
 Vietstock Phase 1 có 2 lớp proof: public search `/search/{query}/3` để xác nhận symbol phái sinh tồn tại, rồi public page/table check để tìm OHLC. Search hit không phải OHLC data, nên không được promote provider nếu `row_count=0`.
 
-Deribit Phase 6 backfill vận hành bằng Docker one-shot jobs, không chạy raw shell dài trong chat. Job backfill có progress log dạng `deribit_task_start`, `deribit_task_done`, `deribit_backfill_done`, đọc được bằng `docker compose logs -f deribit-option-backfill-2022`.
+### Deribit Phase 10 operations
+
+The historical Phase 6 checkpointed backfill commands in older logs are now
+archival records, not current Compose services. The accepted V1 raw and 5m
+surfaces are frozen; the only Phase 10 service is a low-memory, **read-only**
+operations report. It reads Parquet footers and existing evidence only. It
+cannot call Deribit, use a generic Compose profile, modify the manifest or
+Parquet, purge the Phase 9 cache, or start a live writer.
+
+Run the exact one-shot after the reviewed `phase-10-<git-sha>` image has been
+built:
 
 ```bash
-# Chạy nền một batch đến expiry 2022, xong tự compact/validate/cleanup rồi exit.
-DERIBIT_BACKFILL_MAX_TASKS=500 DERIBIT_PROGRESS_EVERY=25 \
-docker compose --profile deribit up -d deribit-option-cycle-2022
-
-# Xem tiến trình nền.
-docker compose --profile deribit logs -f deribit-option-cycle-2022
-
-# Backfill thử đoạn history có expiry đến hết 2022, rồi dừng theo batch checkpoint.
-DERIBIT_BACKFILL_MAX_TASKS=500 DERIBIT_PROGRESS_EVERY=25 \
-docker compose --profile deribit run --rm deribit-option-backfill-2022
-
-# Sau mỗi backfill batch: compact -> validate -> repair -> cleanup staging đã validate.
-docker compose --profile deribit run --rm deribit-option-compact
-docker compose --profile deribit run --rm deribit-option-validate
-docker compose --profile deribit run --rm deribit-option-repair
-docker compose --profile deribit run --rm deribit-option-cleanup
-
-# Chỉ dùng sau khi đoạn 2022 ổn định.
-DERIBIT_BACKFILL_MAX_TASKS=500 DERIBIT_PROGRESS_EVERY=25 \
-docker compose --profile deribit-full run --rm deribit-option-backfill-full
-
-# Chạy nền full-history một batch, xong tự compact/validate/cleanup rồi exit.
-DERIBIT_BACKFILL_MAX_TASKS=500 DERIBIT_PROGRESS_EVERY=25 \
-docker compose --profile deribit-full up -d deribit-option-cycle-full
-
-docker compose --profile deribit-full logs -f deribit-option-cycle-full
+cd /srv/primus/src/historical-market-data
+PRIMUS_HMD_PHASE_10_DERIBIT_OPERATIONS_APPROVED=approved \
+  tools/run_phase_10_deribit_operations.sh
 ```
 
-`deribit-option-backfill-2022` filter theo `--expiry-end 2022-12-31`; nó không đoán bằng số task. Nếu container bị dừng, SQLite checkpoint resume từ `last_processed_seq`; nếu API treo ở một request, Docker logs vẫn cho biết đang ở `instrument/start_seq/end_seq` nào.
+It starts `phase-10-deribit-options-report` with `restart: "no"`, one CPU,
+1024 MiB, 128 PIDs, no secret env file, and a read-only canonical storage
+mount. Poll only this named service:
 
-Checkpoint Deribit lưu staging path dạng portable `storage/...`, không phụ thuộc host path `/root/...` hay container path `/app/...`. Sau mỗi batch backfill phải chạy đủ `compact -> validate -> cleanup`; cleanup chỉ xóa staging khi validate `status=ok` và ghi `staging_cleanup_manifest.json`, vì vậy validate sau cleanup vẫn audit được checkpoint. Các service `deribit-option-cycle-*` đã tự chạy đủ chain này rồi exit; dùng lại cùng command sau này sẽ tiếp tục từ SQLite checkpoint, không backfill lại từ đầu.
+```bash
+sudo -n docker compose \
+  --project-directory /srv/primus/src/historical-market-data \
+  --env-file /srv/primus/historical-market-data/deploy/compose.env \
+  ps phase-10-deribit-options-report
+```
+
+The completed evidence and rotating log are:
+
+```text
+state/deribit_options/version=v1/phase_10_operations.json
+logs/deribit_options/phase_10_operations.log
+```
+
+The report compares raw/snapshot/dimension rows, part counts, byte totals and
+schemas against accepted Phase 6.5/7/8 evidence. It also checks manifest
+compatibility, B0 alert/heartbeat health, disk/inode headroom, and the Phase 9
+cache lifecycle in dry-run mode. Footer-only PyArrow reads are intentional:
+DuckDB is reserved for data projections/builds, while metadata verification is
+faster and has no data-column RAM pressure.
+
+The intended daily sequence remains an operational plan, not implicit writer
+authority:
+
+| UTC | Intended action | Current authority |
+| --- | --- | --- |
+| 01:00 | discover + `sync-once` | Not authorized; requires a source-specific writer gate. |
+| 02:00 | compact | Not authorized; requires a source-specific writer gate. |
+| 02:30 | validate/repair | Not authorized; requires a source-specific writer gate. |
+| 03:00 | latest 5m build | Frozen Phase 7 output; requires a separate derived-data gate. |
+| 03:30 | execution-stat update | V1 proxy fits strictly past data on load; no scheduled writer exists. |
+| 04:00 | Phase 10 storage report | Authorized only through the exact one-shot above. |
+
+An external scheduler may invoke the exact 04:00 report command after the
+operator has chosen and reviewed that scheduler. This repository does not edit
+host cron/systemd. A future Deribit live tail must be separately accepted from
+source through fresh data and manifest evidence; Phase 10 does not relax that
+boundary.
 
 Deribit historical trades có thể thiếu source field `contracts`; loader chuẩn hóa `amount` thành `amount_base`, và ingestion/repair sẽ derive `contracts = amount_base / contract_size` khi source thiếu. Flag `MISSING_CONTRACTS` vẫn được giữ để audit rằng giá trị này là derived, không phải source-native.
 

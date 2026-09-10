@@ -265,7 +265,7 @@ The following remain intentionally **not** shared-consumer endpoints:
 | Family | State | Consumer action |
 | --- | --- | --- |
 | Deribit experimental 1m cache | Phase 9 implementation/acceptance is complete, but is operator-only under `storage/_cache` and omitted from the manifest. | Do not import it through `data_loader` or infer 1m coverage/freshness from it. |
-| Deribit live tail | Phase 10 is not released. | Do not infer live freshness from the frozen Phase 8 surface. |
+| Deribit live tail | Phase 10 supplies a read-only storage/evidence report only; no Deribit writer or live tail is released. | Do not infer live freshness from the frozen Phase 8 surface. |
 | Binance options 5m | Class exists, but this family is excluded from the accepted release manifest. | Treat as fail-closed. |
 | VN stock 1m and concrete VN futures contracts | No accepted canonical reader release. | Treat as fail-closed. |
 
@@ -274,8 +274,11 @@ Deribit Phase 8 release evidence is
 reader wheel is `primus-historical-market-data==0.1.0rc5`; the exact manifest
 and wheel checksums are recorded in that evidence. Phase 9 has a separately
 approved internal cache implementation, but it did not change this reader
-manifest or wheel and is not a consumer contract. Phase 10 is sustained
-operations and remains separately gated.
+manifest or wheel and is not a consumer contract. Phase 10 adds an
+operator-only footer/inventory report at
+`state/deribit_options/version=v1/phase_10_operations.json`; it changes no
+reader schema, endpoint, manifest dataset, frozen coverage boundary, or live
+tail availability.
 
 ## Coverage snapshot — 2026-09-09
 

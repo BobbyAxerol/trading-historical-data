@@ -40,6 +40,19 @@ user.email = vugioan11022002@gmail.com
 - Before any future push, inspect the branch/upstream, working-tree diff, staged diff, and commit range. Push only `HEAD` to `origin/feat/option-ingestion`, never force-push, and never push generated runtime artifacts or secrets.
 - Keep scope-guard, B0, and later implementation commits focused and independently reviewable. Do not mix unrelated host/project changes into this branch.
 
+### Owner-approved Phase 10 release-integration exception
+
+- For the owner-requested completion of the reviewed **Phase 10** change only,
+  BobbyAxerol authorizes: push the verified `feat/option-ingestion` HEAD,
+  then merge that exact commit into `dev`, then merge the resulting `dev` into
+  `main`, and non-force-push each branch.
+- Fetch/prune first and inspect each target's upstream. Perform target merges
+  in isolated temporary worktrees so user-owned changes in the primary
+  checkout are never staged, reset, or discarded. Stop rather than overwrite
+  if a target has unexpected remote advancement or a merge conflict.
+- This narrow exception does not authorize force-pushes, tag changes, broad
+  branch rewrites, generated runtime artifacts, or future release merges.
+
 ## New-VPS data isolation
 
 - Transfer and use Git-tracked source, configuration templates, tests, and documentation only.
@@ -153,6 +166,27 @@ user.email = vugioan11022002@gmail.com
   change the release manifest, publish a reader endpoint, build a full-history
   1m store, run a live tail, or perform Phase 10 work. Direct cache purge and
   all later runtime actions remain separately gated.
+
+### Owner-approved Phase 10 read-only operations exception
+
+- BobbyAxerol approved the narrow **Phase 10 — Operations** report gate on
+  2026-09-10. The only admitted runtime action is the no-argument
+  `tools/run_phase_10_deribit_operations.sh` runner with the literal
+  `PRIMUS_HMD_PHASE_10_DERIBIT_OPERATIONS_APPROVED=approved` variable.
+- It may start only `phase-10-deribit-options-report`, whose literal command
+  is `python -m collectors.deribit_option_trades storage-report --version v1
+  --json`. The container mounts canonical storage and releases read-only,
+  receives no secret env file, uses at most one CPU/1024 MiB/128 PIDs, and may
+  write only one rotating log, heartbeat, and atomic report below the dedicated
+  runtime `logs/` and `state/` roots.
+- The report verifies manifest contracts, Phase 6.5/7/8 evidence, Parquet
+  footers/schemas, disk/inode headroom, B0 health, and a **dry-run** Phase 9
+  TTL/LRU lifecycle. It uses no network or DuckDB data scan and may not alter
+  raw/snapshot/cache Parquet, checkpoints, the release manifest, or readers.
+- It does not authorize `discover`, `sync-once`, backfill, compact, validate,
+  repair, cleanup, cache purge, a scheduled/live Deribit writer, or any
+  default Compose profile. Each future writer remains subject to a separate
+  source-specific acceptance evidence and exact gate.
 
 ### Owner-approved B0 exception for this session
 

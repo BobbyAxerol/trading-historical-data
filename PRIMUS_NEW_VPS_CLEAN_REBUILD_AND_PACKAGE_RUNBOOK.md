@@ -90,8 +90,14 @@ new-VPS state is instead:
   request has 716 rows and evidence at
   `state/deribit_options/version=v1/phase_9_snapshot_1m/request-f6b01ff9aa55002b1b1c.json`.
   It is not a shared reader release, persistent 1m history, or live tail.
-- Phase 10 operations remain a separate gate. No generic Compose command or
-  new collector is authorized by this status.
+- Phase 10 source now defines one exact, read-only operations report but its
+  runtime evidence must still be recorded before this phase is complete. The
+  only admitted command is
+  `tools/run_phase_10_deribit_operations.sh` with its literal approval
+  variable; it verifies existing evidence/Parquet footers and writes only a
+  report, log, and heartbeat under the dedicated runtime root. No generic
+  Compose command, Deribit API collector, cache purge, backfill, or live
+  writer is authorized by this status.
 
 ### Freeze Rule
 

@@ -30,7 +30,7 @@ snapshot/strategy endpoint.
 | Phase 7 | Complete — `2026-09-10` | Built and validated the BTC/V1 derived 5m candidate tape from the frozen raw release | Its raw/snapshot evidence remains immutable; it grants no writer or live-tail authority. |
 | Phase 8 | Complete — `2026-09-10` | Atomically published the accepted 5m candidate, on-demand held-overlay, and strictly-past execution-proxy reader contracts | No Deribit API request, Parquet rewrite, cache prebuild, live tail, or Phase 9/10 authority. |
 | Phase 9 | Complete — bounded experiment, `2026-09-10` | On-demand near-ATM 1m cache below `storage/_cache`, with one validated acceptance request | No permanent all-history 1m store, manifest entry, or shared reader endpoint. |
-| Phase 10 | Planned; separate approval required | Named scheduled services, observability, disk controls, operations docs | No generic Compose start or broad backfill. |
+| Phase 10 | Source/test implementation complete; exact runtime report pending | Named read-only one-shot, footer/schema evidence, disk/cache/heartbeat observability, operations docs | No generic Compose start, Deribit API call, broad backfill, cache purge, or live writer. |
 
 ### Deribit Remaining-Phase Source Review Map
 
@@ -44,7 +44,7 @@ and (B) a separately approved runtime or consumer-release action.
 | 7 candidate tape | `collectors/deribit_option_trades.py`, `configs/deribit_historical_v1.yml`, `loaders/deribit_columns.py` | Complete: `collectors/deribit/snapshot_5m.py`, `pricing.py`, `metrics.py`, exact named runner, external-memory validator, and `tests/test_deribit_phase7_snapshot.py`; evidence at `state/deribit_options/version=v1/phase_7_candidate_tape.json`. |
 | 8 QuantBT adapter | `loaders/deribit_options.py`, `loaders/deribit_execution_proxy.py`, `loaders/deribit_overlay.py`, `data_loader.py`, `collectors/deribit_phase_8_release.py` | Complete: long/ragged snapshot reader, held overlay, past-only proxy, QuantBT CSR adapter, guarded atomic promotion, rc5 wheel, and `tests/test_deribit_phase8_adapter.py`; evidence at `state/deribit_options/version=v1/phase_8_quantbt_adapter_release.json`. |
 | 9 optional 1m cache | `collectors/deribit/snapshot_1m.py`, `cleanup.py`, `deribit_option_trades.py`, `configs/deribit_historical_v1.yml` | Complete: profile-bounded DuckDB build, atomic Zstd cache parts, TTL/LRU lifecycle, exact offline runner, and `tests/test_deribit_phase9_cache.py`; evidence per request below `state/deribit_options/version=v1/phase_9_snapshot_1m/`. |
-| 10 operations | `docker-compose.yml`, `collectors/deribit_option_trades.py`, `CONSUMER_ENDPOINTS.md` | Add named scheduler/one-shot contracts, operational status hooks, reports/alerts, and `tests/test_deribit_phase10_operations.py`. |
+| 10 operations | `collectors/deribit/operations.py`, `collectors/deribit_option_trades.py`, `docker-compose.yml`, `tools/run_phase_10_deribit_operations.sh`, `CONSUMER_ENDPOINTS.md` | Source/test complete: exact read-only one-shot report, literal Docker gate, footer-only schema/inventory audit, B0 health + cache dry-run, rotating evidence/log/heartbeat, and `tests/test_deribit_phase10_operations.py`. Runtime evidence is the remaining step. |
 
 Approval order: Phase 6.5 through Phase 9 are complete in their stated,
 separate scopes. Phase 9 remains an internal disposable cache, not a reader

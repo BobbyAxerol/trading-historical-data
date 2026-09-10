@@ -34,6 +34,7 @@ REQUIRED_TOP_LEVEL = (
     "cleanup",
     "validation",
     "monitoring",
+    "operations",
 )
 
 REQUIRED_VERSION_KEYS = (
@@ -220,6 +221,18 @@ def validate_deribit_config(payload: dict[str, Any], *, expected_version: str = 
     disk_budget = payload.get("disk_budget") or {}
     if float(disk_budget.get("post_cleanup_filesystem_limit_gib", 0)) > 10.0:
         raise DeribitConfigError("post-cleanup filesystem budget must be <=10 GiB")
+
+    operations = payload.get("operations") or {}
+    if operations.get("storage_report_schedule_utc") != "04:00":
+        raise DeribitConfigError("operations.storage_report_schedule_utc must remain 04:00 UTC")
+    if int(operations.get("max_footer_workers", 0)) < 1 or int(operations.get("max_footer_workers", 0)) > 4:
+        raise DeribitConfigError("operations.max_footer_workers must be in [1, 4]")
+    if int(operations.get("minimum_free_disk_gib", 0)) < 32:
+        raise DeribitConfigError("operations.minimum_free_disk_gib must be at least 32")
+    if int(operations.get("log_max_bytes", 0)) < 1024 * 1024:
+        raise DeribitConfigError("operations.log_max_bytes must be at least 1 MiB")
+    if int(operations.get("log_backup_count", 0)) < 1 or int(operations.get("log_backup_count", 0)) > 14:
+        raise DeribitConfigError("operations.log_backup_count must be in [1, 14]")
 
 
 def load_deribit_config(path: str | Path | None = None, *, version: str = SUPPORTED_VERSION) -> DeribitConfig:
