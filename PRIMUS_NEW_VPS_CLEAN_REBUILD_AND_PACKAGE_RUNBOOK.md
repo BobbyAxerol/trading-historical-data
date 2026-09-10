@@ -74,9 +74,15 @@ new-VPS state is instead:
   `state/deribit_options/version=v1/phase_6_5_raw_trades_release.json`; it
   records `f3bb586`, the rc4 wheel checksum, and the prior/current manifest
   identities. It does not start a live tail or publish snapshots/overlay.
-- Phase 7 candidate tape, Phase 8 QuantBT adapter, optional Phase 9 cache,
-  and Phase 10 operations remain separate future gates. No generic Compose
-  command, new collector, or snapshot build is authorized by this status.
+- Phase 7 candidate tape completed as an internal derived-data gate on
+  `2026-09-10`: `46,007,419` rows in `3,562` daily parts, with a passing full
+  validator and no raw-trade rewrite. Its evidence is
+  `state/deribit_options/version=v1/phase_7_candidate_tape.json`.
+- The Phase 7 root is not a consumer release: the accepted manifest does not
+  declare its snapshot dataset ID, and production reader calls remain
+  fail-closed. Phase 8 QuantBT adapter, optional Phase 9 cache, and Phase 10
+  operations remain separate gates. No generic Compose command or new
+  collector is authorized by this status.
 
 ### Freeze Rule
 

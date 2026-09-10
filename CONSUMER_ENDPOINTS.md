@@ -210,13 +210,14 @@ when a Python class exists:
 
 | Family | State | Consumer action |
 | --- | --- | --- |
-| Deribit 5m option snapshots and overlay | Phase 7/8 work remains; no candidate snapshot tape is published. These routes have release dataset IDs distinct from raw trades and fail closed under the accepted manifest. | Do not call `DeribitOptionSnapshots5m` or `DeribitOptionOverlay` as production data. |
+| Deribit 5m option snapshots and overlay | The Phase 7 candidate tape is physically built and validated internally, but its release dataset ID is absent from the accepted manifest. Snapshot and overlay routes fail closed in production manifest mode. | Do not call `DeribitOptionSnapshots5m` or `DeribitOptionOverlay` as production data. |
 | Binance options 5m | Class exists, but this family is excluded from the accepted release manifest. | Treat as fail-closed. |
 | VN stock 1m and concrete VN futures contracts | No accepted canonical reader release. | Treat as fail-closed. |
 
-Deribit Phase 6.5 releases raw events only. Phase 7 builds the 5m candidate
-tape, Phase 8 adds the QuantBT adapter, Phase 9 is optional 1m cache work, and
-Phase 10 is sustained operations. A released raw event tape must not be
+Deribit Phase 6.5 releases raw events only. Phase 7 has built and validated
+the 5m candidate tape internally; Phase 8 adds the QuantBT adapter, Phase 9
+is optional 1m cache work, and Phase 10 is sustained operations. A released
+raw event tape—or the physical existence of a Phase 7 Parquet root—must not be
 mistaken for a released snapshot/strategy endpoint.
 
 ## Coverage snapshot — 2026-09-09

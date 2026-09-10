@@ -466,7 +466,7 @@ from data_loader import (
 | `BinanceFuturesMetrics5m` | `crypto_binance_futures_metrics_5m`, `binance_futures_metrics_5m`, `futures_metrics_5m` | Long metrics table |
 | `BinanceOptions5m` | `options_5m` | Implementation exists; family is withheld from the accepted reader release |
 | `DeribitOptionTrades` | `deribit_option_trades`, `deribit_btc_option_trades`, `deribit_options_trades_v1` | Released frozen BTC/V1 canonical raw trade events; explicit bounded dates required |
-| `DeribitOptionSnapshots5m` | `deribit_option_snapshots_5m`, `deribit_btc_option_snapshots_5m`, `deribit_options_5m` | Planned Phase 7 tape; not published |
+| `DeribitOptionSnapshots5m` | `deribit_option_snapshots_5m`, `deribit_btc_option_snapshots_5m`, `deribit_options_5m` | Phase 7 internal tape is built and validated, but is not published to consumers |
 
 Tham số chung:
 
@@ -501,10 +501,13 @@ trong patch này; chỉ default discovery được tách đúng theo semantic lo
 > `DeribitOptionTrades`. Its observed event timestamps run from
 > `2016-12-01T19:32:25.684Z` through `2026-09-01T04:35:00.689Z`; this is a
 > sparse event tape, not a promise of one row per minute or a live tail.
-> Phase 7 (5m candidate tape), Phase 8 (QuantBT adapter), Phase 9 (optional
-> 1m cache), and Phase 10 (sustained operations) remain separate unreleased
-> gates. The text below describes retained Phase 1--5 mechanics, not the
-> current release state.
+> Phase 7 has built and validated the internal 5m candidate tape under
+> `storage/options/deribit/snapshot_5m/version=v1/currency=BTC`: 46,007,419
+> rows in 3,562 daily parts, with a validated 5-minute range from
+> `2016-12-02T00:00:00Z` through `2026-09-01T04:40:00Z`. It remains an
+> unreleased gate: Phase 8 (QuantBT adapter), Phase 9 (optional 1m cache), and
+> Phase 10 (sustained operations) are separate approvals. The text below
+> describes retained Phase 1--5 mechanics, not a snapshot consumer release.
 
 The raw reader requires `currency="BTC"`, `version="v1"`, an explicit
 `start_date` and `end_date`, and a date window no larger than 31 days by
@@ -514,7 +517,9 @@ DuckDB threads with a 2 GiB reader memory ceiling, and returns a stable
 `timestamp_ms, instrument_id, trade_seq` order. `option_type`, `dte_min`, and
 `dte_max` deliberately raise until a separately versioned instrument dimension
 is released. `DeribitOptionSnapshots5m` and `DeribitOptionOverlay` remain
-fail-closed.
+fail-closed under the production explicit release-manifest root. The accepted
+manifest publishes only the raw-trades dataset; Phase 7 did not promote a
+snapshot endpoint.
 
 Deribit V1 hiện đi theo phase riêng vì dữ liệu option trades rất lớn. Phase 1 chỉ probe API behavior và ghi report:
 

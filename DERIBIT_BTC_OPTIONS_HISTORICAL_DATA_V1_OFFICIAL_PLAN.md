@@ -5671,6 +5671,48 @@ Status: complete. This was an offline consumer release, not a writer run.
 - No Deribit API call, staging/canonical Parquet write, compaction, repair,
   cleanup, cache, snapshot, overlay, or collector service was run.
 
+### 9.5. Phase 7 5m Candidate Tape — 2026-09-10
+
+Status: complete as an internal derived-data gate. It is not a consumer
+snapshot release.
+
+- Source commits: `5ba2e118faef` (builder/pricing/runner), `05e509f` (correct
+  post-build disk evidence), and `ddd3cae54d2a` (validator runtime spill
+  directory). The final reviewed image was
+  `primus-historical-market-data:phase-7-ddd3cae54d2a`.
+- Exact named service:
+  `phase-7-deribit-options-snapshot-5m`, launched only through
+  `tools/run_phase_7_deribit_snapshot.sh`. It reads the accepted frozen
+  `deribit_btc_options_v1_compact_liquid` raw release; it makes no Deribit API
+  request and does not rewrite raw trades.
+- Derived output:
+  `storage/options/deribit/snapshot_5m/version=v1/currency=BTC`, with
+  `46,007,419` rows in `3,562` atomic daily Zstd parts (`923,781,930` bytes),
+  grid range `2016-12-02T00:00:00Z` through `2026-09-01T04:40:00Z`.
+- Quality/accounting: `32,867,869` rows (`71.440367%`) are entry eligible;
+  `44,370,947` use anchored-IV reconstruction, `27` retain an observed
+  exchange mark, and `1,636,445` are explicitly unavailable. Stale-anchor and
+  activity-rejected rows are retained as flagged state (`11,717,052` and
+  `3,677,733` respectively), never silently converted into eligible prices.
+- Final validation is `status=ok`, with zero duplicate keys, missing
+  dimension rows, post-expiry rows, off-grid rows, ambiguous mark sources,
+  invalid eligible rows, invalid IV rows, or negative activity/marks. The
+  hard caps are exactly `64` rows and `7` expiries per timestamp.
+- The first full validator correctly exposed an image-runtime-only defect:
+  DuckDB attempted to spill into the read-only working directory. Build
+  checkpointing had already completed all parts safely. The fix pins validator
+  spill to `storage/_tmp/duckdb/phase_7_validation`; the guarded resume then
+  exited `0` and completed the full validator. No data was re-downloaded or
+  raw/canonical part rewritten.
+- Tests: seven focused Phase 7 tests and the full isolated suite (`272` tests)
+  passed. Post-test/live cleanup recorded PyArrow allocation `0` bytes; final
+  runner cleanup collected `31` objects and left PyArrow at `0` bytes.
+- Raw input remained `3,539` parts / `610,543,039` bytes. The accepted release
+  manifest deliberately does not declare
+  `deribit_btc_options_v1_snapshot_5m`; a production explicit-manifest reader
+  smoke returns `StorageCompatibilityError`. Phase 8 remains the next separate
+  owner-acceptance gate.
+
 ## 10. Done Definition For The Whole Job
 
 The Deribit V1 job is complete only when:

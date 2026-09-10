@@ -27,7 +27,7 @@ snapshot/strategy endpoint.
 | --- | --- | --- | --- |
 | Phase 6 | Complete | Historical canonical trade data already stored and validated | It grants no reader publication or new writer authority. |
 | Phase 6.5 | Complete — `2026-09-10` | Published only canonical raw/compact-liquid BTC trades to the reader manifest | No Deribit API request, Parquet write, snapshot, overlay, or live tail. |
-| Phase 7 | Planned; separate approval required | Build and validate the derived 5m candidate tape | No automatic consumer release or scheduled writer. |
+| Phase 7 | Complete — `2026-09-10` | Built and validated the internal BTC/V1 derived 5m candidate tape from the frozen raw release | No consumer-manifest promotion, public snapshot endpoint, live tail, or scheduler. Phase 8 still requires separate owner acceptance. |
 | Phase 8 | Planned; separate approval required | QuantBT adapter, held overlay, and execution proxy over an accepted tape | No future leakage or silent fallbacks to raw trades. |
 | Phase 9 | Optional; separate approval required | Bounded experimental near-ATM 1m cache | No permanent all-history 1m store or default shared release. |
 | Phase 10 | Planned; separate approval required | Named scheduled services, observability, disk controls, operations docs | No generic Compose start or broad backfill. |
@@ -41,15 +41,35 @@ and (B) a separately approved runtime or consumer-release action.
 | Phase | Existing implementation anchors to review | Planned source/test targets before any runtime action |
 | --- | --- | --- |
 | 6.5 raw reader release | `loaders/deribit_options.py`, `data_loader.py`, `storage_manifest.py`, `collectors/deribit_phase_6_5_release.py` | Complete: split identities; strict raw validation/filter semantics; guarded atomic promotion; rc4 wheel; `tests/test_deribit_phase6_consumer_release.py`; Bobby/Thanhvuong wheel smoke; evidence at `state/deribit_options/version=v1/phase_6_5_raw_trades_release.json`. |
-| 7 candidate tape | `collectors/deribit_option_trades.py` reserved CLI, `configs/deribit_historical_v1.yml`, `loaders/deribit_columns.py` | Add `collectors/deribit/snapshot_5m.py`, `pricing.py`, `metrics.py`, named bounded runner, and `tests/test_deribit_phase7_snapshot.py`. |
+| 7 candidate tape | `collectors/deribit_option_trades.py`, `configs/deribit_historical_v1.yml`, `loaders/deribit_columns.py` | Complete: `collectors/deribit/snapshot_5m.py`, `pricing.py`, `metrics.py`, exact named runner, external-memory validator, and `tests/test_deribit_phase7_snapshot.py`; evidence at `state/deribit_options/version=v1/phase_7_candidate_tape.json`. |
 | 8 QuantBT adapter | `loaders/deribit_options.py`, `data_loader.py`, `primus/historical_market_data/__init__.py` | Implement overlay and execution-proxy modules, publish only accepted snapshot endpoints, and add `tests/test_deribit_phase8_adapter.py`. |
 | 9 optional 1m cache | `collectors/deribit/cleanup.py`, `configs/deribit_historical_v1.yml` | Add `snapshot_1m.py`, cache lifecycle/quotas, an exact on-demand runner, and `tests/test_deribit_phase9_cache.py`. |
 | 10 operations | `docker-compose.yml`, `collectors/deribit_option_trades.py`, `CONSUMER_ENDPOINTS.md` | Add named scheduler/one-shot contracts, operational status hooks, reports/alerts, and `tests/test_deribit_phase10_operations.py`. |
 
-Approval order: Phase 6.5 is complete. Phase 7 is now the next independent
-derived-data gate; Phase 8 follows an accepted Phase 7 tape; Phase 9 is
-optional; Phase 10 follows the particular services that have passed their
-source and reader gates.
+Approval order: Phase 6.5 and the internal Phase 7 tape are complete. Phase 8
+follows an owner-accepted Phase 7 evidence packet; Phase 9 is optional; Phase
+10 follows the particular services that have passed their source and reader
+gates.
+
+### Phase 7 execution record — 2026-09-10
+
+- Final runner image/code: `ddd3cae54d2a`; exact service:
+  `phase-7-deribit-options-snapshot-5m`.
+- Derived root: `storage/options/deribit/snapshot_5m/version=v1/currency=BTC`.
+  It contains `46,007,419` rows in `3,562` daily Zstd Parquet parts
+  (`923,781,930` bytes), spanning `2016-12-02T00:00:00Z` through
+  `2026-09-01T04:40:00Z` on the 5-minute grid.
+- Final validator: `status=ok`; zero duplicate keys, missing-dimension rows,
+  post-expiry rows, off-grid rows, ambiguous provenance rows, invalid
+  eligibility rows, invalid IV rows, or negative activity/mark values. Caps:
+  `64` rows and `7` expiries per timestamp.
+- Eligibility evidence: `32,867,869` rows (`71.440367%`) are entry eligible;
+  `1,636,445` are explicitly unavailable, `11,717,052` have stale anchors,
+  and `3,677,733` fail the activity threshold. No IV/default-price fallback
+  was introduced.
+- Raw source remained `3,539` parts / `610,543,039` bytes. The accepted
+  manifest still omits `deribit_btc_options_v1_snapshot_5m`; a production
+  explicit-manifest reader smoke fails closed as required.
 
 Execution boundary: old VPS performs only source freeze/push/tag and remains
 live. New VPS performs Phase B0 production preflight, package implementation,
