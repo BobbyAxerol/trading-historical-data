@@ -84,8 +84,14 @@ new-VPS state is instead:
   records the Phase 7 inventory recheck, manifest identity, rc5 reader wheel,
   and no-writer boundary. The frozen 5m surface is a consumer release, not a
   live tail or collection authority.
-- Optional Phase 9 cache and Phase 10 operations remain separate gates. No
-  generic Compose command or new collector is authorized by this status.
+- Phase 9 completed one bounded, offline cache acceptance on `2026-09-10`.
+  It writes only disposable near-ATM 1m experiment parts below
+  `storage/_cache/deribit_options/snapshot_1m`; the accepted `2026-08-20`
+  request has 716 rows and evidence at
+  `state/deribit_options/version=v1/phase_9_snapshot_1m/request-f6b01ff9aa55002b1b1c.json`.
+  It is not a shared reader release, persistent 1m history, or live tail.
+- Phase 10 operations remain a separate gate. No generic Compose command or
+  new collector is authorized by this status.
 
 ### Freeze Rule
 

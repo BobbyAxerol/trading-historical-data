@@ -264,16 +264,18 @@ The following remain intentionally **not** shared-consumer endpoints:
 
 | Family | State | Consumer action |
 | --- | --- | --- |
-| Deribit experimental 1m cache and live tail | Phase 9/10 are not released. | Do not infer 1m coverage or freshness from the 5m frozen Phase 8 surface. |
+| Deribit experimental 1m cache | Phase 9 implementation/acceptance is complete, but is operator-only under `storage/_cache` and omitted from the manifest. | Do not import it through `data_loader` or infer 1m coverage/freshness from it. |
+| Deribit live tail | Phase 10 is not released. | Do not infer live freshness from the frozen Phase 8 surface. |
 | Binance options 5m | Class exists, but this family is excluded from the accepted release manifest. | Treat as fail-closed. |
 | VN stock 1m and concrete VN futures contracts | No accepted canonical reader release. | Treat as fail-closed. |
 
 Deribit Phase 8 release evidence is
 `state/deribit_options/version=v1/phase_8_quantbt_adapter_release.json`. Its
 reader wheel is `primus-historical-market-data==0.1.0rc5`; the exact manifest
-and wheel checksums are recorded in that evidence. Phase 9 is optional 1m
-cache work and Phase 10 is sustained operations; neither is authorized by the
-Phase 8 reader release.
+and wheel checksums are recorded in that evidence. Phase 9 has a separately
+approved internal cache implementation, but it did not change this reader
+manifest or wheel and is not a consumer contract. Phase 10 is sustained
+operations and remains separately gated.
 
 ## Coverage snapshot — 2026-09-09
 

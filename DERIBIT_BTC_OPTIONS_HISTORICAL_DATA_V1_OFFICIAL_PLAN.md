@@ -5763,6 +5763,44 @@ tape. This is not a collector, cache-prebuild, live-tail, or data-rewrite run.
   persistent 1m data, or live tail occurred. Phase 9 and Phase 10 remain
   separately gated.
 
+### 9.7. Phase 9 Optional 1m On-Demand Cache — 2026-09-10
+
+Status: complete as a bounded internal experiment cache. It is not a consumer
+release, a persistent all-history 1m dataset, or Phase 10 operations.
+
+- Source commits `1dceaeb` and `8ab1edf` supply
+  `collectors/deribit/snapshot_1m.py`, a cache lifecycle in `cleanup.py`,
+  explicit `build-snapshot-1m` CLI, exact
+  `tools/run_phase_9_deribit_snapshot_1m.sh`, Phase 9 regression tests, and
+  empty spill-root cleanup. The runner requires an approval variable plus
+  explicit UTC start/end dates; both runner and builder cap the request at
+  seven inclusive days.
+- Input is only the accepted frozen
+  `deribit_btc_options_v1_compact_liquid` contract and its instrument
+  dimension. The builder does not import a dotenv file in its exact runner,
+  call Deribit, start Docker/Compose, or alter canonical/Phase 7 parts.
+- Selection is constrained to 0--2 DTE, |delta| 0.30--0.70, ±2 ATM strike
+  levels, two expiries, at most 20 rows per minute, a 30-minute anchor, and
+  regular non-block/non-combo/non-liquidation observations. DuckDB is bounded
+  to 3 GiB and six threads with spill only below `storage/_tmp/duckdb`.
+- The `2026-08-20` acceptance request wrote one atomic Zstd part with 716 rows
+  across 542 minutes, two instruments, and one expiry (`23,996` bytes).
+  Validation found zero duplicate keys/errors, caps of two rows and one expiry
+  per minute, DTE 1.4868--1.9924, |delta| 0.3010--0.6770, and anchor age
+  2--1,793 seconds. Evidence:
+  `state/deribit_options/version=v1/phase_9_snapshot_1m/request-f6b01ff9aa55002b1b1c.json`.
+- Cache output is isolated below
+  `storage/_cache/deribit_options/snapshot_1m`, carries
+  `persistent_full_history=false` plus source/manifest identity metadata, and
+  is subject to a 512 MiB / 30-day TTL/LRU lifecycle. Total cache use after
+  acceptance was 28,799 bytes in two files. The `2026-08-31` zero-row request
+  is a retained, valid empty profile result, not a coverage claim.
+- The accepted release manifest stayed SHA-256
+  `f657851c3717835c460a8dbed28865cfaf5cc854f62a0e2570860c2e451a9d47`; no
+  reader endpoint/wheel or manifest dataset was added. Focused tests passed
+  `14`; the full suite passed `283/283`; post-check PyArrow allocation was
+  `0` bytes. Phase 10 remains separately gated.
+
 ## 10. Done Definition For The Whole Job
 
 The Deribit V1 job is complete only when:

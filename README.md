@@ -508,8 +508,9 @@ trong patch này; chỉ default discovery được tách đúng theo semantic lo
 > rows in 3,562 daily parts, with a validated 5-minute range from
 > `2016-12-02T00:00:00Z` through `2026-09-01T04:40:00Z`. The published reader
 > surface includes the held-position overlay and strictly-past synthetic
-> execution proxy. Phase 9 (optional 1m cache) and Phase 10 (operations) are
-> still separate approvals; no live tail is implied.
+> execution proxy. Phase 9 has completed only an internal, disposable 1m
+> cache acceptance; it is not a reader release or live tail. Phase 10
+> (operations) remains separate.
 
 The raw reader requires `currency="BTC"`, `version="v1"`, an explicit
 `start_date` and `end_date`, and a date window no larger than 31 days by
@@ -545,6 +546,27 @@ inspection without QuantBT, use `DeribitOptionSnapshots5m().load(...)`,
 `DeribitOptionOverlay().load([numeric_id], ...)`, or
 `DeribitOptionExecutionProxy().load(...)`; use `columns="full"` for static
 instrument/provenance fields.
+
+### Deribit Phase 9 experimental 1m cache
+
+This is an operator-only experiment cache, never a `data_loader` endpoint.
+It reads the frozen raw tape offline and has no Deribit API or live-tail path.
+The exact runner requires a literal approval variable, two explicit UTC days,
+and accepts at most seven inclusive days:
+
+```bash
+PRIMUS_HMD_PHASE_9_DERIBIT_CACHE_APPROVED=approved \
+  tools/run_phase_9_deribit_snapshot_1m.sh 2026-08-20 2026-08-20
+```
+
+Each request is constrained to 0--2 DTE, |delta| 0.30--0.70, ±2 ATM strike
+levels, two expiries, 20 rows per minute, and a 30-minute anchor. It uses a
+3 GiB / six-thread DuckDB ceiling, uses an automatically cleaned temporary
+DuckDB spill directory, and writes persistent atomic Zstd parts only below
+`storage/_cache/deribit_options/snapshot_1m`; 512 MiB / 30-day TTL/LRU applies
+to that subtree. Request evidence is under
+`state/deribit_options/version=v1/phase_9_snapshot_1m/`. Cache artifacts must
+not be inferred as full 1m coverage or imported by user/service code.
 
 Deribit V1 hiện đi theo phase riêng vì dữ liệu option trades rất lớn. Phase 1 chỉ probe API behavior và ghi report:
 
