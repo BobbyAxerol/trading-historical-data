@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import os
 from datetime import date
 from typing import Any
 
@@ -17,12 +18,12 @@ from collectors.deribit.instruments import DeribitInstrumentDiscovery
 from collectors.deribit.pilot import DeribitPilotRunner
 from collectors.deribit.probe import DeribitApiProbeRunner, ProbeOptions
 from collectors.deribit.repair import DeribitRepairPlanner
+from collectors.deribit.snapshot_1m import DeribitSnapshot1mCacheBuilder, Snapshot1mCacheOptions
 from collectors.deribit.snapshot_5m import DeribitSnapshot5mBuilder, SnapshotBuildOptions
 from collectors.deribit.tasks import plan_sequence_tasks
 from collectors.deribit.validate import DeribitValidator
 
 RESERVED_COMMANDS = {
-    "build-snapshot-1m": "Phase 9",
     "fit-execution": "Phase 8",
     "storage-report": "Phase 10",
 }
@@ -98,12 +99,25 @@ def build_parser() -> argparse.ArgumentParser:
     snapshot_parser.add_argument("--end", default=None, help="Optional inclusive UTC day for an offline bounded build (YYYY-MM-DD).")
     snapshot_parser.add_argument("--progress-every", type=int, default=25)
 
+    snapshot_1m_parser = subparsers.add_parser(
+        "build-snapshot-1m",
+        help="Build one bounded Phase 9 near-ATM experimental cache request; never a permanent dataset.",
+    )
+    _add_common_args(snapshot_1m_parser)
+    snapshot_1m_parser.add_argument("--start", default=None, help="Required inclusive UTC day (YYYY-MM-DD).")
+    snapshot_1m_parser.add_argument("--end", default=None, help="Required inclusive UTC day (YYYY-MM-DD).")
+
+    snapshot_1m_cleanup_parser = subparsers.add_parser(
+        "cleanup-snapshot-1m-cache",
+        help="Apply Phase 9 TTL/LRU cleanup only below the disposable snapshot_1m cache root.",
+    )
+    _add_common_args(snapshot_1m_cleanup_parser)
+    snapshot_1m_cleanup_parser.add_argument("--confirm", action="store_true", help="Actually delete eligible cache files.")
+    snapshot_1m_cleanup_parser.add_argument("--purge", action="store_true", help="With --confirm, delete all Phase 9 cache Parquet files.")
+
     for command, phase in RESERVED_COMMANDS.items():
         sub = subparsers.add_parser(command, help=f"Reserved command for {phase}.")
         _add_common_args(sub)
-        if command == "build-snapshot-1m":
-            sub.add_argument("--start", default=None)
-            sub.add_argument("--end", default=None)
     return parser
 
 
@@ -232,6 +246,39 @@ def _run_snapshot_5m(args: argparse.Namespace) -> dict[str, Any]:
     return payload
 
 
+def _run_snapshot_1m(args: argparse.Namespace) -> dict[str, Any]:
+    start_day = _parse_snapshot_day(args.start, parameter="--start")
+    end_day = _parse_snapshot_day(args.end, parameter="--end")
+    if start_day is None or end_day is None:
+        return {
+            "status": "blocked",
+            "phase": "Phase 9",
+            "reason": "build-snapshot-1m requires explicit --start YYYY-MM-DD and --end YYYY-MM-DD",
+        }
+    if end_day < start_day:
+        return {"status": "blocked", "phase": "Phase 9", "reason": "--end must not precede --start"}
+    builder = DeribitSnapshot1mCacheBuilder(
+        _config_from_args(args),
+        options=Snapshot1mCacheOptions(start_day=start_day, end_day=end_day),
+    )
+    return builder.run()
+
+
+def _run_snapshot_1m_cleanup(args: argparse.Namespace) -> dict[str, Any]:
+    from collectors.deribit.cleanup import DeribitSnapshot1mCacheLifecycle
+
+    if bool(args.purge) and not bool(args.confirm):
+        return {
+            "status": "blocked",
+            "phase": "Phase 9",
+            "reason": "cleanup-snapshot-1m-cache --purge requires --confirm",
+        }
+    return DeribitSnapshot1mCacheLifecycle(_config_from_args(args)).run(
+        confirm=bool(args.confirm),
+        purge=bool(args.purge),
+    )
+
+
 def _parse_symbols(value: str | None) -> list[str] | None:
     if value is None:
         return None
@@ -256,7 +303,10 @@ def _not_implemented(command: str) -> dict[str, Any]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    load_environment()
+    # Exact offline runners set all roots explicitly and must not open a
+    # project dotenv file merely to build a cache from already-accepted data.
+    if os.getenv("PRIMUS_HMD_SKIP_DOTENV") != "1":
+        load_environment()
     parser = build_parser()
     args = parser.parse_args(argv)
 
@@ -338,6 +388,25 @@ def main(argv: list[str] | None = None) -> int:
             print(f"Deribit Phase 7 snapshot status: {payload['status']}")
             print(f"snapshot_rows: {metrics.get('output_rows')}")
             print(f"validation: {(payload.get('validation') or {}).get('status')}")
+        return 0 if payload.get("status") == "ok" else 2
+
+    if args.command == "build-snapshot-1m":
+        payload = _run_snapshot_1m(args)
+        if args.json:
+            print(json.dumps(payload, indent=2, sort_keys=True))
+        else:
+            print(f"Deribit Phase 9 cache status: {payload['status']}")
+            print(f"request_id: {payload.get('request_id')}")
+            print(f"cache_root: {payload.get('request_root')}")
+        return 0 if payload.get("status") == "ok" else 2
+
+    if args.command == "cleanup-snapshot-1m-cache":
+        payload = _run_snapshot_1m_cleanup(args)
+        if args.json:
+            print(json.dumps(payload, indent=2, sort_keys=True))
+        else:
+            print(f"Deribit Phase 9 cache cleanup status: {payload['status']}")
+            print(f"files_deleted: {payload.get('files_deleted')}")
         return 0 if payload.get("status") == "ok" else 2
 
     payload = _not_implemented(args.command)

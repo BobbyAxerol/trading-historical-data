@@ -86,6 +86,16 @@ class DeribitConfig:
     def snapshot_5m_root(self) -> Path:
         return _resolve_storage_path(str(self.raw["snapshot_5m"]["root"]))
 
+    @property
+    def snapshot_1m_root(self) -> Path:
+        """Return the explicitly disposable Phase 9 cache root.
+
+        The config validator constrains this to ``storage/_cache`` so a future
+        change cannot accidentally turn an experiment into permanent data.
+        """
+
+        return _resolve_storage_path(str(self.raw["snapshot_1m"]["cache_root"]))
+
     def to_storage_reference(self, path: str | Path | None) -> str | None:
         """Return a DATA_ROOT-portable storage reference when possible."""
         if path is None:
@@ -179,6 +189,33 @@ def validate_deribit_config(payload: dict[str, Any], *, expected_version: str = 
     snapshot_1m = payload.get("snapshot_1m") or {}
     if snapshot_1m.get("persistent_full_history") is not False:
         raise DeribitConfigError("Deribit V1 forbids persistent full-history 1m snapshots")
+    if snapshot_1m.get("build_on_demand") is not True:
+        raise DeribitConfigError("Deribit V1 snapshot_1m must remain build_on_demand=true")
+    cache_root = Path(str(snapshot_1m.get("cache_root", "")))
+    expected_prefix = ("storage", "_cache", "deribit_options", "snapshot_1m")
+    if tuple(cache_root.parts[: len(expected_prefix)]) != expected_prefix:
+        raise DeribitConfigError("snapshot_1m.cache_root must remain under storage/_cache/deribit_options/snapshot_1m")
+    if int(snapshot_1m.get("max_dte_days", 0)) < 1 or int(snapshot_1m.get("max_dte_days", 0)) > 2:
+        raise DeribitConfigError("snapshot_1m.max_dte_days must be in [1, 2]")
+    min_delta = float(snapshot_1m.get("min_abs_delta", -1))
+    max_delta = float(snapshot_1m.get("max_abs_delta", 2))
+    if not 0.0 <= min_delta <= max_delta <= 1.0:
+        raise DeribitConfigError("snapshot_1m delta bounds must satisfy 0 <= min <= max <= 1")
+    if int(snapshot_1m.get("atm_strikes_each_side", -1)) < 0 or int(snapshot_1m.get("atm_strikes_each_side", 99)) > 2:
+        raise DeribitConfigError("snapshot_1m.atm_strikes_each_side must be in [0, 2]")
+    if int(snapshot_1m.get("max_expiries", 0)) < 1 or int(snapshot_1m.get("max_expiries", 0)) > 2:
+        raise DeribitConfigError("snapshot_1m.max_expiries must be in [1, 2]")
+    if int(snapshot_1m.get("max_rows_per_timestamp", 0)) < 1 or int(snapshot_1m.get("max_rows_per_timestamp", 0)) > 20:
+        raise DeribitConfigError("snapshot_1m.max_rows_per_timestamp must be in [1, 20]")
+    if int(snapshot_1m.get("anchor_ttl_minutes", 0)) < 1 or int(snapshot_1m.get("anchor_ttl_minutes", 0)) > 30:
+        raise DeribitConfigError("snapshot_1m.anchor_ttl_minutes must be in [1, 30]")
+    cache = snapshot_1m.get("cache") or {}
+    if int(cache.get("max_size_mib", 0)) < 1 or int(cache.get("max_size_mib", 0)) > 512:
+        raise DeribitConfigError("snapshot_1m.cache.max_size_mib must be in [1, 512]")
+    if int(cache.get("ttl_days", 0)) < 1 or int(cache.get("ttl_days", 0)) > 30:
+        raise DeribitConfigError("snapshot_1m.cache.ttl_days must be in [1, 30]")
+    if cache.get("lru") is not True or cache.get("delete_after_experiment") is not True:
+        raise DeribitConfigError("snapshot_1m cache must retain LRU and delete_after_experiment safeguards")
 
     disk_budget = payload.get("disk_budget") or {}
     if float(disk_budget.get("post_cleanup_filesystem_limit_gib", 0)) > 10.0:

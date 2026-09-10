@@ -132,6 +132,26 @@ user.email = vugioan11022002@gmail.com
 - The optional Phase 9 1m cache, all further collection/repair operations,
   and Phase 10 scheduler work remain separately gated.
 
+### Owner-approved Phase 9 disposable-cache exception
+
+- BobbyAxerol approved the narrow **Phase 9 — Optional 1m On-Demand Cache**
+  gate on 2026-09-10. The only admitted runtime action is
+  `tools/run_phase_9_deribit_snapshot_1m.sh START_UTC_DAY END_UTC_DAY` with
+  the literal `PRIMUS_HMD_PHASE_9_DERIBIT_CACHE_APPROVED=approved` variable.
+  Both dates must be valid UTC ISO days and the inclusive request is capped at
+  seven days by both the runner and builder.
+- The runner is offline-only: it reads the accepted frozen
+  `deribit_btc_options_v1_compact_liquid` raw tape and dimension, then writes
+  only a bounded near-ATM 1m experiment below
+  `storage/_cache/deribit_options/snapshot_1m` and one request evidence JSON
+  below `state/deribit_options/version=v1/phase_9_snapshot_1m`. It enforces
+  the configured 0--2 DTE, |delta| 0.30--0.70, ±2 strike, 2 expiry, 20-row,
+  30-minute anchor, 512 MiB, 30-day TTL/LRU limits.
+- It may not call Deribit, start Docker/Compose, alter raw or Phase 7 data,
+  change the release manifest, publish a reader endpoint, build a full-history
+  1m store, run a live tail, or perform Phase 10 work. Direct cache purge and
+  all later runtime actions remain separately gated.
+
 ### Owner-approved B0 exception for this session
 
 - BobbyAxerol approved one narrow exception on 2026-08-13: the fixed new-VPS B0 seed may run only through `tools/run_b0_seed.sh` after its reviewed image has been built. It accepts no arguments and runs sequentially: BTCUSDT Binance windows capped at 24 hours, one current order-book snapshot, and seven-day FPT/VN30F1M VN windows.

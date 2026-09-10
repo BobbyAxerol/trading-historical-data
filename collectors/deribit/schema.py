@@ -6,6 +6,23 @@ import pyarrow as pa
 
 from loaders.deribit_columns import CANONICAL_TRADE_COLUMNS, SNAPSHOT_5M_COLUMNS
 
+SNAPSHOT_1M_COLUMNS = [
+    "timestamp_ms",
+    "instrument_id",
+    "mark_price_btc",
+    "last_trade_price_btc",
+    "index_price_usd",
+    "iv_pct",
+    "model_delta",
+    "volume_1m",
+    "trade_count_1m",
+    "buy_volume_1m",
+    "sell_volume_1m",
+    "anchor_age_seconds",
+    "quality_flags",
+    "entry_eligible",
+]
+
 DATASET_VERSION = "deribit_btc_options_v1"
 SCHEMA_VERSION = "trade_schema_v1"
 UNIVERSE_VERSION = "compact_liquid_v1"
@@ -163,6 +180,34 @@ def snapshot_5m_schema() -> pa.Schema:
             pa.field("trade_count_5m", pa.uint16(), nullable=False),
             pa.field("buy_volume_5m", pa.float32(), nullable=False),
             pa.field("sell_volume_5m", pa.float32(), nullable=False),
+            pa.field("anchor_age_seconds", pa.uint32(), nullable=True),
+            pa.field("quality_flags", pa.uint16(), nullable=False),
+            pa.field("entry_eligible", pa.bool_(), nullable=False),
+        ]
+    )
+
+
+def snapshot_1m_schema() -> pa.Schema:
+    """Schema for Phase 9's disposable near-ATM experimental cache.
+
+    This is intentionally distinct from the permanent 5m candidate schema:
+    its activity columns are genuinely one-minute measurements and the cache
+    must never be substituted for a released historical reader dataset.
+    """
+
+    return pa.schema(
+        [
+            pa.field("timestamp_ms", pa.int64(), nullable=False),
+            pa.field("instrument_id", pa.uint32(), nullable=False),
+            pa.field("mark_price_btc", pa.float64(), nullable=True),
+            pa.field("last_trade_price_btc", pa.float64(), nullable=True),
+            pa.field("index_price_usd", pa.float64(), nullable=True),
+            pa.field("iv_pct", pa.float32(), nullable=True),
+            pa.field("model_delta", pa.float32(), nullable=True),
+            pa.field("volume_1m", pa.float32(), nullable=False),
+            pa.field("trade_count_1m", pa.uint16(), nullable=False),
+            pa.field("buy_volume_1m", pa.float32(), nullable=False),
+            pa.field("sell_volume_1m", pa.float32(), nullable=False),
             pa.field("anchor_age_seconds", pa.uint32(), nullable=True),
             pa.field("quality_flags", pa.uint16(), nullable=False),
             pa.field("entry_eligible", pa.bool_(), nullable=False),
