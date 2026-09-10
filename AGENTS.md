@@ -115,6 +115,23 @@ user.email = vugioan11022002@gmail.com
   gate must name the service, command, bounds, validation, and resulting
   evidence.
 
+### Owner-approved Phase 8 reader-release exception
+
+- BobbyAxerol approved the narrow **Phase 8 — QuantBT Adapter + Loader** gate
+  after the Phase 7 candidate-tape evidence packet passed.  The only runtime
+  action admitted by that approval is the no-argument
+  `tools/promote_deribit_phase_8_reader_release.sh` runner after its source
+  tests and reader wheel are reviewed.  It requires the literal approval
+  variable `PRIMUS_HMD_PHASE_8_DERIBIT_READER_RELEASE_APPROVED=approved`.
+- The runner is offline-only.  It verifies the Phase 7 evidence, immutable
+  snapshot/dimension inventory, and reader wheel, then atomically adds the
+  three Phase 8 reader contracts (5m candidate tape, on-demand held overlay,
+  and past-only synthetic execution proxy) plus one evidence JSON.  It may not
+  call Deribit, start Docker/Compose, build a cache, write/rewrite Parquet,
+  alter raw trades, grant consumer write access, or start a live tail.
+- The optional Phase 9 1m cache, all further collection/repair operations,
+  and Phase 10 scheduler work remain separately gated.
+
 ### Owner-approved B0 exception for this session
 
 - BobbyAxerol approved one narrow exception on 2026-08-13: the fixed new-VPS B0 seed may run only through `tools/run_b0_seed.sh` after its reviewed image has been built. It accepts no arguments and runs sequentially: BTCUSDT Binance windows capped at 24 hours, one current order-book snapshot, and seven-day FPT/VN30F1M VN windows.
