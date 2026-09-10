@@ -60,6 +60,21 @@ At the time this runbook was written:
 - The Binance daily matrix volume repair commit `48ffd74` and the initial
   migration runbook are already pushed on `feat/option-ingestion`.
 
+### 2026-09-10 Current-State Override For Deribit
+
+The bullets above preserve the historical bootstrap context. The current
+new-VPS state is instead:
+
+- Phase 6 full historical canonical BTC option trades is complete and has a
+  final `status=ok` evidence packet; it is not an old-VPS import.
+- The current canonical result is `22,720,096` rows in `3,539` files with zero
+  duplicate keys and zero final acquisition/canonical errors.
+- The shared reader manifest still intentionally excludes Deribit. The next
+  reviewable gate is Phase 6.5, a frozen raw-trades reader release only.
+- Phase 7 candidate tape, Phase 8 QuantBT adapter, optional Phase 9 cache,
+  and Phase 10 operations remain separate future gates. No generic Compose
+  command, new collector, or snapshot build is authorized by this status.
+
 ### Freeze Rule
 
 Pause all new feature work after the migration checkpoint is created. This is a
@@ -565,7 +580,8 @@ Phase 4 compact -> validate -> cleanup transaction verification
 Phase 5 targeted pilot sampling and pilot_summary=status=ok
 Phase 6 Docker checkpointed full backfill batches
 Phase 6 compact -> validate -> repair -> compact -> validate -> cleanup
-Phase 7 only after Phase 6 final acceptance
+Phase 6.5 optional raw-trades reader release after Phase 6 final acceptance
+Phase 7 only after its own derived-data approval
 ```
 
 Phase 6 runs only through the Docker cycle service. The required operational
@@ -575,7 +591,7 @@ staging, then exits. Re-running the same cycle resumes from the **new VPS**
 checkpoint, not from the old VPS.
 
 The official Deribit plan remains authoritative for schemas, disk limits,
-invariants, pilot gate, and Phase 7 deliverables:
+invariants, pilot gate, Phase 6.5 raw-reader release, and Phase 7 deliverables:
 `DERIBIT_BTC_OPTIONS_HISTORICAL_DATA_V1_OFFICIAL_PLAN.md`.
 
 ### D4. Runtime Service Policy
@@ -683,5 +699,6 @@ Decision/next gate:
   broad historical work.
 - Implement package changes as compatibility-preserving changes with clean-venv
   tests before starting expensive historical jobs.
-- Resume the option roadmap at fresh new-VPS Phase 0/1 verification, then
-  Phase 2 through Phase 6; do not jump directly to Phase 7.
+- Confirm the recorded Phase 6 final evidence before work. Review Phase 6.5
+  separately if a raw-trades endpoint is desired; do not jump directly to
+  Phase 7 or start a writer from a reader-release decision.

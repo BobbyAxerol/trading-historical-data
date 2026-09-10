@@ -1064,6 +1064,7 @@ class DeribitOptionTrades:
     """Loads Deribit BTC option canonical trade events (V1, compact-liquid trades-only)."""
 
     DATASET_NAME = "deribit_option_trades"
+    RELEASE_DATASET_ID = "deribit_btc_options_v1_compact_liquid"
     TZ_INFO = "UTC"
 
     def __init__(self):
@@ -1102,6 +1103,7 @@ class DeribitOptionSnapshots5m:
     """Loads Deribit BTC option compact-liquid 5m candidate snapshots (V1)."""
 
     DATASET_NAME = "deribit_option_snapshots_5m"
+    RELEASE_DATASET_ID = "deribit_btc_options_v1_snapshot_5m"
     TZ_INFO = "UTC"
 
     def __init__(self):
@@ -1131,9 +1133,10 @@ class DeribitOptionSnapshots5m:
 
 
 class DeribitOptionOverlay:
-    """Builds held-position overlay rows on demand. Phase 0 returns an empty schema-compatible frame."""
+    """Reserved held-position overlay endpoint; unavailable until Phase 8 is released."""
 
     DATASET_NAME = "deribit_option_overlay"
+    RELEASE_DATASET_ID = "deribit_btc_options_v1_overlay_5m"
     TZ_INFO = "UTC"
 
     def __init__(self):
@@ -1771,6 +1774,8 @@ def load_data(
     elif dataset_lower in ("options_5m",):
         return BinanceOptions5m().load(symbols, start_date, end_date, limit, check_val, columns=columns)
     elif dataset_lower in ("deribit_option_trades", "deribit_btc_option_trades", "deribit_options_trades_v1"):
+        if symbols is not None:
+            raise ValueError("Deribit raw trades use instruments= (numeric IDs), not symbols=")
         return DeribitOptionTrades().load(
             start_date=start_date,
             end_date=end_date,
@@ -1785,6 +1790,8 @@ def load_data(
             check_val=check_val,
         )
     elif dataset_lower in ("deribit_option_snapshots_5m", "deribit_btc_option_snapshots_5m", "deribit_options_5m"):
+        if symbols is not None:
+            raise ValueError("Deribit snapshots use their explicit endpoint parameters, not symbols=")
         return DeribitOptionSnapshots5m().load(
             start_date=start_date,
             end_date=end_date,

@@ -12,6 +12,44 @@ an audit/reference archive. Package the reader as
 `primus-historical-market-data` before broad new-VPS historical backfills, then
 resume the remaining Deribit option roadmap from fresh new-VPS gates/state.
 
+## Current Deribit Option Roadmap — 2026-09-10
+
+Authoritative detailed guide:
+`DERIBIT_BTC_OPTIONS_HISTORICAL_DATA_V1_OFFICIAL_PLAN.md`.
+
+Phase 6 historical canonical trade ingestion is complete on the new VPS. Its
+final evidence reports 22,720,096 rows, 3,539 files, zero duplicate keys, and
+successful backfill/compaction/repair/cleanup/final-validation gates. This is
+not itself a shared reader release or a live tail.
+
+| Review gate | Status | What it may change | What remains prohibited |
+| --- | --- | --- | --- |
+| Phase 6 | Complete | Historical canonical trade data already stored and validated | It grants no reader publication or new writer authority. |
+| Phase 6.5 | Planned; owner approval required | Publish only canonical raw/compact-liquid trades to the reader manifest | No Deribit API request, Parquet write, snapshot, overlay, or live tail. |
+| Phase 7 | Planned; separate approval required | Build and validate the derived 5m candidate tape | No automatic consumer release or scheduled writer. |
+| Phase 8 | Planned; separate approval required | QuantBT adapter, held overlay, and execution proxy over an accepted tape | No future leakage or silent fallbacks to raw trades. |
+| Phase 9 | Optional; separate approval required | Bounded experimental near-ATM 1m cache | No permanent all-history 1m store or default shared release. |
+| Phase 10 | Planned; separate approval required | Named scheduled services, observability, disk controls, operations docs | No generic Compose start or broad backfill. |
+
+### Deribit Remaining-Phase Source Review Map
+
+This map is an implementation review checklist, not authorization to edit or
+run every listed component at once. Each phase is split into: (A) source/tests
+and (B) a separately approved runtime or consumer-release action.
+
+| Phase | Existing implementation anchors to review | Planned source/test targets before any runtime action |
+| --- | --- | --- |
+| 6.5 raw reader release | `loaders/deribit_options.py`, `data_loader.py`, `storage_manifest.py`, `tools/build_reader_wheel.sh` | Split trade/snapshot/overlay manifest identities; add explicit raw trade validation/filter semantics, an exact manifest-promotion runner, `tests/test_deribit_phase6_consumer_release.py`, and consumer docs/evidence. |
+| 7 candidate tape | `collectors/deribit_option_trades.py` reserved CLI, `configs/deribit_historical_v1.yml`, `loaders/deribit_columns.py` | Add `collectors/deribit/snapshot_5m.py`, `pricing.py`, `metrics.py`, named bounded runner, and `tests/test_deribit_phase7_snapshot.py`. |
+| 8 QuantBT adapter | `loaders/deribit_options.py`, `data_loader.py`, `primus/historical_market_data/__init__.py` | Implement overlay and execution-proxy modules, publish only accepted snapshot endpoints, and add `tests/test_deribit_phase8_adapter.py`. |
+| 9 optional 1m cache | `collectors/deribit/cleanup.py`, `configs/deribit_historical_v1.yml` | Add `snapshot_1m.py`, cache lifecycle/quotas, an exact on-demand runner, and `tests/test_deribit_phase9_cache.py`. |
+| 10 operations | `docker-compose.yml`, `collectors/deribit_option_trades.py`, `CONSUMER_ENDPOINTS.md` | Add named scheduler/one-shot contracts, operational status hooks, reports/alerts, and `tests/test_deribit_phase10_operations.py`. |
+
+Approval order: Phase 6.5 can be reviewed now as a frozen raw-data release.
+Phase 7 requires its own derived-data gate even if Phase 6.5 is accepted;
+Phase 8 follows an accepted Phase 7 tape; Phase 9 is optional; Phase 10
+follows the particular services that have passed their source and reader gates.
+
 Execution boundary: old VPS performs only source freeze/push/tag and remains
 live. New VPS performs Phase B0 production preflight, package implementation,
 and all clean historical rebuild work. Phase B0 is a mandatory gate covering

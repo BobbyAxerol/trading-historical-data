@@ -3315,6 +3315,17 @@ Deliverables:
 - Cleanup.
 - Storage report.
 
+## Phase 6.5 — Canonical raw-trades consumer release
+
+- Publish only the validated canonical BTC trade tape as a read-only,
+  explicitly versioned release.
+- Atomically add its exact dataset contract to the accepted storage manifest.
+- Build the code-only reader wheel and test it as both Bobby and a reader-group
+  consumer.
+- Record the frozen coverage boundary and source/validation evidence.
+- Do not start a collector, write Parquet, create a snapshot tape, or imply a
+  live tail.
+
 ## Phase 7 — 5m candidate tape
 
 - Global index.
@@ -4450,12 +4461,128 @@ Exit criteria:
 - Cleanup report says staging removed only for validated partitions.
 - `storage_report.json` records final bytes.
 
+### Phase 6.5 — Canonical Raw-Trades Consumer Release
+
+Mục tiêu:
+
+- Expose the already validated Phase 6 canonical trade tape through
+  `DeribitOptionTrades` and `load_data("deribit_option_trades", ...)`.
+- Make the release semantics honest: this is a frozen, compact-liquid,
+  canonical **trade-event** tape, not a dense 5m option surface, a Greek
+  dataset, a held overlay, or a live service.
+
+Preconditions:
+
+- The selected final Phase 6 cycle has `status=ok` for backfill, compaction,
+  repair, cleanup, and final validation.
+- The evidence records zero duplicate trade keys, acquisition errors,
+  canonical errors, unresolved coverage, and residual staging files.
+- The approved release records its exact coverage end. A consumer must not
+  mistake a frozen trade tape for a live tail.
+
+Implementation scope:
+
+- `loaders/deribit_options.py`: retain manifest compatibility enforcement and
+  make every advertised argument truthful. `option_type`, `dte_min`,
+  `dte_max`, and `check_val` must either be implemented against a published,
+  versioned instrument dimension or reject clearly; they must never be
+  silently discarded. The trade tape, 5m snapshot, and overlay must have
+  distinct release dataset identities so a raw-trades approval cannot
+  accidentally authorize an empty or future snapshot path.
+- `data_loader.py`: preserve the direct class and `load_data` router aliases,
+  add raw-trade validation/reporting where required, and keep all snapshot and
+  overlay routes fail-closed.
+- `storage_manifest.py`: use the existing atomic writer to declare only
+  `deribit_btc_options_v1_compact_liquid` with the matching schema/layout and
+  `hmd-loader-v1` contract. A small, exact promotion runner is required; do
+  not hand-edit runtime JSON or use a generic writer command.
+- `tools/build_reader_wheel.sh`, package metadata, and a new focused release
+  test must prove the installed wheel, rather than a source-tree import, reads
+  the accepted release.
+- `README.md` and `CONSUMER_ENDPOINTS.md` must state the coverage end,
+  provenance, filter availability, lack of live tail, and explicit
+  non-availability of snapshots/overlay.
+
+Reader contract and performance envelope:
+
+- The released class is `DeribitOptionTrades`; the three router aliases are
+  `deribit_option_trades`, `deribit_btc_option_trades`, and
+  `deribit_options_trades_v1`.
+- Only `currency="BTC"` and `version="v1"` are accepted. Both
+  `start_date` and `end_date` are mandatory. The default range ceiling is
+  31 days and the implementation hard-ceil is 366 days; callers batch longer
+  research ranges deliberately.
+- `instruments=` accepts numeric Deribit instrument IDs. Generic `symbols=`
+  is rejected by the router instead of being silently ignored.
+- `option_type`, `dte_min`, and `dte_max` raise `NotImplementedError`: the
+  required versioned instrument-dimension release is not part of Phase 6.5.
+  `check_val=True` validates the requested raw-trade projection; it is no
+  longer silently ignored.
+- Reader performance is partition-first: it lists only matching
+  `currency/year/month/day` Parquet files, requests only projected columns,
+  disables DuckDB insertion-order preservation, uses an explicit order
+  (`timestamp_ms, instrument_id, trade_seq`), and caps the reader at eight
+  DuckDB threads / 2 GiB memory. The host may set a lower range or resource
+  ceiling, but a consumer must never rely on the full tape loading into Pandas.
+- The final promotion preflight validates every Parquet schema footer, exact
+  row/file counts against final Phase 6 evidence, duplicate keys, and
+  timestamp-to-Hive-day consistency before the atomic manifest write.
+
+Exact promotion contract:
+
+```bash
+cd /srv/primus/src/historical-market-data
+PRIMUS_HMD_PHASE_6_5_DERIBIT_RAW_RELEASE_APPROVED=approved \
+  tools/promote_deribit_raw_trades_release.sh
+```
+
+The command is intentionally offline-only. It requires the exact local tag
+`primus-historical-market-data-deribit-raw-v1.0.0rc1` at `HEAD` and the
+approved `0.1.0rc4` wheel in the dedicated runtime release directory. It does
+not accept arbitrary root, image, API, backfill, or collector arguments. It
+writes only the release-manifest replacement and
+`state/deribit_options/version=v1/phase_6_5_raw_trades_release.json`.
+
+Workflow:
+
+```text
+read final Phase 6 evidence
+-> implement and test truthful raw-reader contract
+-> build immutable reader wheel
+-> owner approves exact raw-release identity
+-> atomically promote one manifest dataset entry
+-> Bobby + reader-group smoke reads
+-> record release evidence and docs
+```
+
+Non-goals:
+
+- No Deribit API call, backfill, repair, compaction, or cleanup.
+- No `snapshot_5m`, execution proxy, overlay, or public 1m cache.
+- No automatic promotion of future snapshot datasets.
+
+Exit criteria:
+
+- `DeribitOptionTrades().load(...)` and its router aliases pass from the
+  installed wheel with `check_val=True`.
+- Unsupported `option_type`/DTE filters fail explicitly; numeric instrument
+  filtering, strict projection, date pruning, ordering, limit, and scoped
+  `check_val` validation have regression coverage.
+- An unapproved `DeribitOptionSnapshots5m` or `DeribitOptionOverlay` still
+  fails closed rather than returning a schema-shaped empty placeholder.
+- The manifest update is atomic, reversible to the prior manifest identity,
+  and contains no credentials or runtime data.
+
 ### Phase 7 — 5m Candidate Tape
 
 Mục tiêu:
 
 - Build permanent compact-liquid 5m snapshot tape.
 - Implement reconstruction, expiry/strike/delta/activity selection, hard cap.
+
+Phase 7 is an independent derived-data gate. Phase 6.5 raw-reader publication
+does not authorize a snapshot build, and Phase 7 may not publish a consumer
+endpoint merely because the raw trade tape is accepted.
 
 Deliverables:
 
@@ -4493,6 +4620,9 @@ Mục tiêu:
 - Add held-position overlay.
 - Add execution proxy on load.
 
+Phase 8 starts only after an accepted Phase 7 candidate-tape evidence packet.
+It must not retrofit strategy semantics onto the Phase 6.5 raw trade endpoint.
+
 Deliverables:
 
 - `loaders/deribit_options.py`
@@ -4527,6 +4657,8 @@ Mục tiêu:
 - Build near-ATM 1m cache only for experiments.
 - Do not create permanent full-history 1m dataset.
 
+Phase 9 is optional and may not become a shared reader release by default.
+
 Deliverables:
 
 - `collectors/deribit/snapshot_1m.py`
@@ -4553,6 +4685,9 @@ Mục tiêu:
 - Add Docker services/one-shot jobs.
 - Add daily workflow docs.
 - Add observability/storage reports.
+
+Phase 10 does not turn on a writer until the particular scheduled service and
+its source-specific acceptance evidence are separately approved.
 
 Docker services:
 
@@ -5296,6 +5431,18 @@ Decision:
 - Repair exact ranges does not rollback cursor.
 - Storage report bytes match filesystem scan.
 
+### Phase 6.5 Tests
+
+- A reader with an accepted manifest loads a bounded canonical-trade fixture.
+- The same reader fails closed before the dataset is declared.
+- Router aliases preserve date pruning, `currency`, `instruments`, column
+  projection, ordering, and `limit` semantics.
+- `option_type`, `dte_min`, `dte_max`, and `check_val` are either exercised
+  against their documented data contract or rejected explicitly.
+- The installed wheel is used for Bobby and reader-group smoke tests; neither
+  user can write canonical storage, state, logs, or the shared environment.
+- Snapshot and overlay endpoints remain denied by the same accepted manifest.
+
 ### Phase 7 Tests
 
 - 5m bar timing is `(t-5m, t]`.
@@ -5413,6 +5560,7 @@ Add Deribit instrument checkpoint store
 Add Deribit disk-first staging downloader
 Add Deribit daily compactor
 Add Deribit pilot benchmark reports
+Publish accepted Deribit raw-trade reader
 Add Deribit snapshot 5m builder
 Add Deribit options loaders
 Add Deribit operations workflow
@@ -5466,6 +5614,35 @@ atomic day-partition replacement, DuckDB spill, and normal cleanup; it is
 separate from the 10 GiB post-cleanup data-budget contract.  The task cap,
 checkpoint ordering, safe API rate, validation/repair/cleanup gates, and
 closed consumer manifest are unchanged.
+
+### 9.3. Phase 6 Completion And Remaining-Phase Approval Boundary — 2026-09-10
+
+Status: Phase 6 canonical historical data is complete on the new VPS; no
+consumer release, Phase 7 snapshot build, or scheduled Deribit writer was
+started by this record.
+
+Authoritative final Phase 6 evidence:
+
+- Cycle evidence:
+  `state/deribit_options/version=v1/phase_i_cycles/phase-i-full-20260901T045910Z.json`.
+- `status=ok`, `scope=full`, completed at `2026-09-01T05:03:48+00:00`.
+- Backfill, compaction, validation, repair, cleanup, and final validation all
+  returned `ok`.
+- Final validation recorded `22,720,096` canonical rows in `3,539` files,
+  `duplicate_keys=0`, and empty acquisition/canonical error lists.
+
+Decision and plan adjustment:
+
+- Phase 6 is no longer a pending backfill gate.
+- New Phase 6.5 is the separately reviewable raw-trades consumer-release
+  gate. It has no writer or collection authority and must first correct the
+  reader's currently silent unsupported filter arguments.
+- Phase 7, Phase 8, Phase 9, and Phase 10 remain unimplemented execution
+  phases. Each requires a separate code/test review and a separate explicit
+  runtime/release approval; no later phase inherits authority from Phase 6 or
+  Phase 6.5.
+- The release manifest remains closed for Deribit until Phase 6.5 is approved
+  and its exit criteria pass.
 
 ## 10. Done Definition For The Whole Job
 
