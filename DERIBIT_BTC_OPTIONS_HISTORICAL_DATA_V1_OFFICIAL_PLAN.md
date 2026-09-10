@@ -5803,8 +5803,8 @@ release, a persistent all-history 1m dataset, or Phase 10 operations.
 
 ### 9.8. Phase 10 Operations — 2026-09-10
 
-Status: source and regression implementation complete; exact one-shot runtime
-evidence remains required before the phase is recorded complete.
+Status: complete as a read-only V1 operations control plane. It does not
+release or start a Deribit writer.
 
 - `collectors/deribit/operations.py` implements a no-network Phase 10 report
   behind `deribit_option_trades storage-report`. It verifies accepted manifest
@@ -5833,6 +5833,28 @@ evidence remains required before the phase is recorded complete.
   only the 04:00 UTC report is available now. Discover/sync, compaction,
   validation/repair, 5m rebuild, cache purge, and every live writer still need
   individual source-specific acceptance evidence and an exact runtime gate.
+- The exact runner completed on `2026-09-10T12:33:50Z` from source commit
+  `d01b05389fc2` and the one reviewed image
+  `primus-historical-market-data:phase-10-d01b05389fc2`. The container exited
+  `0`, was not OOM-killed, and its inspected contract was root filesystem
+  read-only; storage/releases read-only; state/logs writable; 1 CPU, 1024 MiB,
+  and 128 PIDs. The stopped one-shot container was removed only after its
+  evidence/log were verified.
+- Evidence
+  `state/deribit_options/version=v1/phase_10_operations.json` returned
+  `pass_with_accepted_waivers`, including current B0 operational health in the
+  same accepted state. It verified the unchanged Phase 8 manifest SHA-256
+  `f657851c3717835c460a8dbed28865cfaf5cc854f62a0e2570860c2e451a9d47`, all
+  four released dataset contracts, raw `22,720,096` rows / `3,539` parts /
+  `610,543,039` bytes, snapshot `46,007,419` rows / `3,562` parts /
+  `923,781,930` bytes, and a `120,216`-row / `1,263,142`-byte instrument
+  dimension.
+- Phase 9 cache inspection was dry-run only: two files, `716` rows and
+  `28,799` bytes; zero files were eligible or deleted. Free disk was
+  `178.80 GiB` against the 32-GiB threshold, inode headroom `92.4893%`; final
+  garbage collection left PyArrow at zero allocated bytes. Focused Phase 9--10
+  regression passed `9/9`, full suite `287/287`, and shell/Compose contracts
+  passed.
 
 ## 10. Done Definition For The Whole Job
 

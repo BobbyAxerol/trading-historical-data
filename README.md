@@ -414,6 +414,11 @@ state/deribit_options/version=v1/phase_10_operations.json
 logs/deribit_options/phase_10_operations.log
 ```
 
+The reference run completed at `2026-09-10T12:33:50Z` from
+`d01b05389fc2`, with exit code 0 and no OOM. It matched the frozen Phase 8
+manifest SHA, raw `22,720,096` rows / `3,539` parts, candidate tape
+`46,007,419` rows / `3,562` parts, and the `120,216`-row instrument dimension.
+
 The report compares raw/snapshot/dimension rows, part counts, byte totals and
 schemas against accepted Phase 6.5/7/8 evidence. It also checks manifest
 compatibility, B0 alert/heartbeat health, disk/inode headroom, and the Phase 9
