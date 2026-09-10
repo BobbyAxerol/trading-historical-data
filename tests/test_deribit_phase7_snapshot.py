@@ -5,6 +5,7 @@ import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from unittest.mock import MagicMock, call, patch
 
 import pyarrow as pa
 import pyarrow.parquet as pq
@@ -16,6 +17,7 @@ from collectors.deribit.schema import TradeFlags, canonical_trade_schema, instru
 from collectors.deribit.snapshot_5m import (
     Candidate,
     DeribitSnapshot5mBuilder,
+    DeribitSnapshot5mValidator,
     Instrument,
     SnapshotBuildOptions,
     SnapshotQualityFlags,
@@ -229,6 +231,18 @@ class TestPhase7SnapshotBuild(Phase7Case):
             second["preflight"]["permanent_deribit_bytes_before_snapshot"],
         )
         self.assertEqual(output.stat().st_mtime_ns, before)
+
+    def test_validator_uses_dedicated_runtime_spill_directory(self) -> None:
+        validator = DeribitSnapshot5mValidator(
+            load_deribit_config(),
+            options=SnapshotBuildOptions(duckdb_threads=1, duckdb_memory_limit_mb=256),
+        )
+        connection = MagicMock()
+        with patch("collectors.deribit.snapshot_5m.duckdb.connect", return_value=connection):
+            self.assertIs(validator._open_validation_duckdb(), connection)
+        temp_dir = self.storage / "_tmp" / "duckdb" / "phase_7_validation"
+        self.assertTrue(temp_dir.is_dir())
+        self.assertIn(call("SET temp_directory = ?", [str(temp_dir)]), connection.execute.call_args_list)
 
 
 class TestPhase7Semantics(Phase7Case):

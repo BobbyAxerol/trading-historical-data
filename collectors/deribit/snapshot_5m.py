@@ -1239,12 +1239,8 @@ class DeribitSnapshot5mValidator:
             errors.append("snapshot storage is empty")
             return self._payload(files, {}, errors)
 
-        con = duckdb.connect(database=":memory:")
+        con = self._open_validation_duckdb()
         try:
-            con.execute(f"SET threads = {max(1, int(self.options.duckdb_threads))}")
-            con.execute(f"SET memory_limit = '{max(128, int(self.options.duckdb_memory_limit_mb))}MB'")
-            con.execute("SET preserve_insertion_order = false")
-            con.execute("SET TimeZone = 'UTC'")
             file_values = [str(path) for path in files]
             dimension = str(instrument_dimension_path(self.config))
             stats_row = con.execute(
@@ -1336,6 +1332,25 @@ class DeribitSnapshot5mValidator:
             if stats.get(key, 0):
                 errors.append(f"{key}={stats[key]}")
         return self._payload(files, stats, errors)
+
+    def _open_validation_duckdb(self) -> duckdb.DuckDBPyConnection:
+        """Open a bounded validator connection with an explicit writable spill root.
+
+        The collector image has no writable checkout directory.  DuckDB may
+        create its default ``.tmp`` directory only after a large validator
+        query starts spilling, so configure the project runtime root up front
+        rather than relying on the process working directory.
+        """
+
+        temp_dir = data_root() / "_tmp" / "duckdb" / "phase_7_validation"
+        temp_dir.mkdir(parents=True, exist_ok=True)
+        con = duckdb.connect(database=":memory:")
+        con.execute(f"SET threads = {max(1, int(self.options.duckdb_threads))}")
+        con.execute(f"SET memory_limit = '{max(128, int(self.options.duckdb_memory_limit_mb))}MB'")
+        con.execute("SET preserve_insertion_order = false")
+        con.execute("SET TimeZone = 'UTC'")
+        con.execute("SET temp_directory = ?", [str(temp_dir)])
+        return con
 
     def _payload(self, files: list[Path], stats: dict[str, Any], errors: list[str]) -> dict[str, Any]:
         return {
