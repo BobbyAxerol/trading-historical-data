@@ -273,3 +273,13 @@ monitoring:
   log_peak_rss: true
   log_disk_budget: true
   log_snapshot_rows: true
+
+# Phase 10 reads Parquet footers only: it never materializes data columns or
+# starts a writer. Four workers are intentionally bounded so its daily audit
+# stays friendly to the resident non-Deribit tails on this eight-vCPU host.
+operations:
+  storage_report_schedule_utc: "04:00"
+  max_footer_workers: 4
+  minimum_free_disk_gib: 32
+  log_max_bytes: 1048576
+  log_backup_count: 7

@@ -40,6 +40,19 @@ user.email = vugioan11022002@gmail.com
 - Before any future push, inspect the branch/upstream, working-tree diff, staged diff, and commit range. Push only `HEAD` to `origin/feat/option-ingestion`, never force-push, and never push generated runtime artifacts or secrets.
 - Keep scope-guard, B0, and later implementation commits focused and independently reviewable. Do not mix unrelated host/project changes into this branch.
 
+### Owner-approved Phase 10 release-integration exception
+
+- For the owner-requested completion of the reviewed **Phase 10** change only,
+  BobbyAxerol authorizes: push the verified `feat/option-ingestion` HEAD,
+  then merge that exact commit into `dev`, then merge the resulting `dev` into
+  `main`, and non-force-push each branch.
+- Fetch/prune first and inspect each target's upstream. Perform target merges
+  in isolated temporary worktrees so user-owned changes in the primary
+  checkout are never staged, reset, or discarded. Stop rather than overwrite
+  if a target has unexpected remote advancement or a merge conflict.
+- This narrow exception does not authorize force-pushes, tag changes, broad
+  branch rewrites, generated runtime artifacts, or future release merges.
+
 ## New-VPS data isolation
 
 - Transfer and use Git-tracked source, configuration templates, tests, and documentation only.
@@ -114,6 +127,66 @@ user.email = vugioan11022002@gmail.com
   or **any Deribit command** without its own recorded exact gate. Each source
   gate must name the service, command, bounds, validation, and resulting
   evidence.
+
+### Owner-approved Phase 8 reader-release exception
+
+- BobbyAxerol approved the narrow **Phase 8 — QuantBT Adapter + Loader** gate
+  after the Phase 7 candidate-tape evidence packet passed.  The only runtime
+  action admitted by that approval is the no-argument
+  `tools/promote_deribit_phase_8_reader_release.sh` runner after its source
+  tests and reader wheel are reviewed.  It requires the literal approval
+  variable `PRIMUS_HMD_PHASE_8_DERIBIT_READER_RELEASE_APPROVED=approved`.
+- The runner is offline-only.  It verifies the Phase 7 evidence, immutable
+  snapshot/dimension inventory, and reader wheel, then atomically adds the
+  three Phase 8 reader contracts (5m candidate tape, on-demand held overlay,
+  and past-only synthetic execution proxy) plus one evidence JSON.  It may not
+  call Deribit, start Docker/Compose, build a cache, write/rewrite Parquet,
+  alter raw trades, grant consumer write access, or start a live tail.
+- The optional Phase 9 1m cache, all further collection/repair operations,
+  and Phase 10 scheduler work remain separately gated.
+
+### Owner-approved Phase 9 disposable-cache exception
+
+- BobbyAxerol approved the narrow **Phase 9 — Optional 1m On-Demand Cache**
+  gate on 2026-09-10. The only admitted runtime action is
+  `tools/run_phase_9_deribit_snapshot_1m.sh START_UTC_DAY END_UTC_DAY` with
+  the literal `PRIMUS_HMD_PHASE_9_DERIBIT_CACHE_APPROVED=approved` variable.
+  Both dates must be valid UTC ISO days and the inclusive request is capped at
+  seven days by both the runner and builder.
+- The runner is offline-only: it reads the accepted frozen
+  `deribit_btc_options_v1_compact_liquid` raw tape and dimension, then writes
+  only a bounded near-ATM 1m experiment below
+  `storage/_cache/deribit_options/snapshot_1m` and one request evidence JSON
+  below `state/deribit_options/version=v1/phase_9_snapshot_1m`. It may use a
+  per-request DuckDB spill directory below
+  `storage/_tmp/duckdb/phase_9_snapshot_1m`, which is removed when empty. It
+  enforces the configured 0--2 DTE, |delta| 0.30--0.70, ±2 strike, 2 expiry,
+  20-row, 30-minute anchor, 512 MiB, 30-day TTL/LRU limits.
+- It may not call Deribit, start Docker/Compose, alter raw or Phase 7 data,
+  change the release manifest, publish a reader endpoint, build a full-history
+  1m store, run a live tail, or perform Phase 10 work. Direct cache purge and
+  all later runtime actions remain separately gated.
+
+### Owner-approved Phase 10 read-only operations exception
+
+- BobbyAxerol approved the narrow **Phase 10 — Operations** report gate on
+  2026-09-10. The only admitted runtime action is the no-argument
+  `tools/run_phase_10_deribit_operations.sh` runner with the literal
+  `PRIMUS_HMD_PHASE_10_DERIBIT_OPERATIONS_APPROVED=approved` variable.
+- It may start only `phase-10-deribit-options-report`, whose literal command
+  is `python -m collectors.deribit_option_trades storage-report --version v1
+  --json`. The container mounts canonical storage and releases read-only,
+  receives no secret env file, uses at most one CPU/1024 MiB/128 PIDs, and may
+  write only one rotating log, heartbeat, and atomic report below the dedicated
+  runtime `logs/` and `state/` roots.
+- The report verifies manifest contracts, Phase 6.5/7/8 evidence, Parquet
+  footers/schemas, disk/inode headroom, B0 health, and a **dry-run** Phase 9
+  TTL/LRU lifecycle. It uses no network or DuckDB data scan and may not alter
+  raw/snapshot/cache Parquet, checkpoints, the release manifest, or readers.
+- It does not authorize `discover`, `sync-once`, backfill, compact, validate,
+  repair, cleanup, cache purge, a scheduled/live Deribit writer, or any
+  default Compose profile. Each future writer remains subject to a separate
+  source-specific acceptance evidence and exact gate.
 
 ### Owner-approved B0 exception for this session
 

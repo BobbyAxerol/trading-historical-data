@@ -12,6 +12,169 @@ an audit/reference archive. Package the reader as
 `primus-historical-market-data` before broad new-VPS historical backfills, then
 resume the remaining Deribit option roadmap from fresh new-VPS gates/state.
 
+## Current Deribit Option Roadmap — 2026-09-10
+
+Authoritative detailed guide:
+`DERIBIT_BTC_OPTIONS_HISTORICAL_DATA_V1_OFFICIAL_PLAN.md`.
+
+Phase 6 historical canonical trade ingestion is complete on the new VPS. Its
+final evidence reports 22,720,096 rows, 3,539 files, zero duplicate keys, and
+successful backfill/compaction/repair/cleanup/final-validation gates. Phase
+6.5 then released only that frozen raw event tape; it is not a live tail or a
+snapshot/strategy endpoint.
+
+| Review gate | Status | What it may change | What remains prohibited |
+| --- | --- | --- | --- |
+| Phase 6 | Complete | Historical canonical trade data already stored and validated | It grants no reader publication or new writer authority. |
+| Phase 6.5 | Complete — `2026-09-10` | Published only canonical raw/compact-liquid BTC trades to the reader manifest | No Deribit API request, Parquet write, snapshot, overlay, or live tail. |
+| Phase 7 | Complete — `2026-09-10` | Built and validated the BTC/V1 derived 5m candidate tape from the frozen raw release | Its raw/snapshot evidence remains immutable; it grants no writer or live-tail authority. |
+| Phase 8 | Complete — `2026-09-10` | Atomically published the accepted 5m candidate, on-demand held-overlay, and strictly-past execution-proxy reader contracts | No Deribit API request, Parquet rewrite, cache prebuild, live tail, or Phase 9/10 authority. |
+| Phase 9 | Complete — bounded experiment, `2026-09-10` | On-demand near-ATM 1m cache below `storage/_cache`, with one validated acceptance request | No permanent all-history 1m store, manifest entry, or shared reader endpoint. |
+| Phase 10 | Complete — `2026-09-10` | Named read-only one-shot, footer/schema evidence, disk/cache/heartbeat observability, operations docs | No generic Compose start, Deribit API call, broad backfill, cache purge, or live writer. |
+
+### Deribit Remaining-Phase Source Review Map
+
+This map is an implementation review checklist, not authorization to edit or
+run every listed component at once. Each phase is split into: (A) source/tests
+and (B) a separately approved runtime or consumer-release action.
+
+| Phase | Existing implementation anchors to review | Planned source/test targets before any runtime action |
+| --- | --- | --- |
+| 6.5 raw reader release | `loaders/deribit_options.py`, `data_loader.py`, `storage_manifest.py`, `collectors/deribit_phase_6_5_release.py` | Complete: split identities; strict raw validation/filter semantics; guarded atomic promotion; rc4 wheel; `tests/test_deribit_phase6_consumer_release.py`; Bobby/Thanhvuong wheel smoke; evidence at `state/deribit_options/version=v1/phase_6_5_raw_trades_release.json`. |
+| 7 candidate tape | `collectors/deribit_option_trades.py`, `configs/deribit_historical_v1.yml`, `loaders/deribit_columns.py` | Complete: `collectors/deribit/snapshot_5m.py`, `pricing.py`, `metrics.py`, exact named runner, external-memory validator, and `tests/test_deribit_phase7_snapshot.py`; evidence at `state/deribit_options/version=v1/phase_7_candidate_tape.json`. |
+| 8 QuantBT adapter | `loaders/deribit_options.py`, `loaders/deribit_execution_proxy.py`, `loaders/deribit_overlay.py`, `data_loader.py`, `collectors/deribit_phase_8_release.py` | Complete: long/ragged snapshot reader, held overlay, past-only proxy, QuantBT CSR adapter, guarded atomic promotion, rc5 wheel, and `tests/test_deribit_phase8_adapter.py`; evidence at `state/deribit_options/version=v1/phase_8_quantbt_adapter_release.json`. |
+| 9 optional 1m cache | `collectors/deribit/snapshot_1m.py`, `cleanup.py`, `deribit_option_trades.py`, `configs/deribit_historical_v1.yml` | Complete: profile-bounded DuckDB build, atomic Zstd cache parts, TTL/LRU lifecycle, exact offline runner, and `tests/test_deribit_phase9_cache.py`; evidence per request below `state/deribit_options/version=v1/phase_9_snapshot_1m/`. |
+| 10 operations | `collectors/deribit/operations.py`, `collectors/deribit_option_trades.py`, `docker-compose.yml`, `tools/run_phase_10_deribit_operations.sh`, `CONSUMER_ENDPOINTS.md` | Complete: exact read-only one-shot report, literal Docker gate, footer-only schema/inventory audit, B0 health + cache dry-run, rotating evidence/log/heartbeat, and `tests/test_deribit_phase10_operations.py`; runtime evidence at `state/deribit_options/version=v1/phase_10_operations.json`. |
+
+Approval order: Phase 6.5 through Phase 9 are complete in their stated,
+separate scopes. Phase 9 remains an internal disposable cache, not a reader
+release. Phase 10 follows only the particular services that have passed their
+source and reader gates.
+
+### Phase 7 execution record — 2026-09-10
+
+- Final runner image/code: `ddd3cae54d2a`; exact service:
+  `phase-7-deribit-options-snapshot-5m`.
+- Derived root: `storage/options/deribit/snapshot_5m/version=v1/currency=BTC`.
+  It contains `46,007,419` rows in `3,562` daily Zstd Parquet parts
+  (`923,781,930` bytes), spanning `2016-12-02T00:00:00Z` through
+  `2026-09-01T04:40:00Z` on the 5-minute grid.
+- Final validator: `status=ok`; zero duplicate keys, missing-dimension rows,
+  post-expiry rows, off-grid rows, ambiguous provenance rows, invalid
+  eligibility rows, invalid IV rows, or negative activity/mark values. Caps:
+  `64` rows and `7` expiries per timestamp.
+- Eligibility evidence: `32,867,869` rows (`71.440367%`) are entry eligible;
+  `1,636,445` are explicitly unavailable, `11,717,052` have stale anchors,
+  and `3,677,733` fail the activity threshold. No IV/default-price fallback
+  was introduced.
+- Raw source remained `3,539` parts / `610,543,039` bytes. At the Phase 7
+  acceptance point the manifest still omitted `deribit_btc_options_v1_snapshot_5m`;
+  that intentionally fail-closed state was superseded only by the separately
+  approved Phase 8 release below.
+
+### Phase 8 execution record — 2026-09-10
+
+- Reader source/tag: `18d6ec6502b34ab7c6f1d36f428578486726292b`,
+  `primus-historical-market-data-deribit-quantbt-v1.0.0rc1`.
+- Code-only reader artifact:
+  `primus_historical_market_data-0.1.0rc5-py3-none-any.whl`, SHA-256
+  `d3885de98fcf08184ae87131287852cf8ef72a453b271be5f886a7c510391c01`.
+- Offline preflight re-read all `3,562` snapshot Parquet footers and the
+  `120,216`-row instrument dimension. It matched Phase 7 exactly:
+  `46,007,419` rows, `923,781,930` bytes, range
+  `2016-12-02T00:00:00Z` through `2026-09-01T04:40:00Z`, and every Phase 7
+  invariant/cap remained clean.
+- The exact runner atomically changed the manifest SHA-256 from
+  `15835bb3c9914d59ca0b83a9d62ff11266b87766cee947e599d91966885e534b` to
+  `f657851c3717835c460a8dbed28865cfaf5cc854f62a0e2570860c2e451a9d47` and
+  recorded `state/deribit_options/version=v1/phase_8_quantbt_adapter_release.json`.
+  It declares `deribit_btc_options_v1_snapshot_5m`,
+  `deribit_btc_options_v1_overlay_5m`, and
+  `deribit_btc_options_v1_execution_proxy_5m` alongside the frozen raw tape.
+- Snapshot reads are date-pruned DuckDB projections with an explicit bounded
+  window (31 days default, 366 hard cap), numeric instrument, option type, and
+  DTE filters. They stay long/ragged. The overlay accepts only explicitly held
+  numeric IDs (at most 32), reconstructs only missing valuation state, and its
+  TTL/LRU cache is optional rather than canonical.
+- The execution proxy fits only regular historical observations in the prior
+  90 days, with `timestamp < simulated order timestamp`, daily refits,
+  minimum 100 samples, q75 default and documented fallback buckets. Synthetic
+  bid/ask fields are always marked non-observed; no raw-price fallback occurs.
+- Focused regression passed `30` tests; the complete suite passed `278/278`.
+  An isolated rc5-wheel smoke against the accepted runtime loaded snapshot,
+  proxy, in-memory overlay, and produced a two-row QuantBT `PreparedOptionTape`.
+- No Deribit API call, collector/Compose service, raw/snapshot Parquet rewrite,
+  held-cache prebuild, persistent 1m cache, or live tail ran. Phase 9 and
+  Phase 10 remain separate gates.
+
+### Phase 9 execution record — 2026-09-10
+
+- Source/gate: `1dceaeb` adds the bounded `snapshot_1m.py` builder, Phase 9
+  cache lifecycle, explicit CLI, and
+  `tools/run_phase_9_deribit_snapshot_1m.sh`; `8ab1edf` ensures every empty
+  per-request DuckDB spill root is removed. The runner requires a literal
+  approval variable, explicit inclusive UTC dates, and independently enforces
+  a maximum seven-day request.
+- The builder reads only the accepted frozen raw contract
+  `deribit_btc_options_v1_compact_liquid`; it uses a 3 GiB / six-thread
+  DuckDB cap and a per-request temporary spill directory. It atomically writes
+  only Zstd parts below `storage/_cache/deribit_options/snapshot_1m`, plus one
+  evidence JSON per request. No `data_loader` route or manifest dataset was
+  added.
+- Acceptance request `2026-08-20` produced `716` rows across `542` UTC
+  minutes, `2` instruments, and `1` expiry in `23,996` bytes. Its validation
+  found zero errors and duplicate keys; maximums were `2` rows/minute and one
+  expiry/minute. Observed profile ranges were 1.4868--1.9924 DTE days,
+  |delta| 0.3010--0.6770, and anchor age 2--1,793 seconds. Evidence is
+  `state/deribit_options/version=v1/phase_9_snapshot_1m/request-f6b01ff9aa55002b1b1c.json`.
+- The cache metadata pins `persistent_full_history=false`, the profile/schema
+  identities, raw source dataset, and unchanged manifest SHA-256
+  `f657851c3717835c460a8dbed28865cfaf5cc854f62a0e2570860c2e451a9d47`.
+  Total cache use after the acceptance run was `28,799` bytes in two files,
+  below the 512 MiB / 30-day TTL/LRU limit. The separate `2026-08-31` request
+  is a valid zero-row profile result and remains disposable under the same
+  lifecycle; it is not presented as data coverage.
+- Focused Phase 9/CLI regression passed `14` tests and the full suite passed
+  `283/283`; post-validation garbage collection left PyArrow at `0` allocated
+  bytes. No Deribit API call, Docker/Compose service, raw/Phase 7 rewrite,
+  release-manifest change, shared consumer endpoint, full-history 1m store,
+  or live tail occurred. Phase 10 remains separately gated.
+
+### Phase 10 execution record — 2026-09-10
+
+- Source commit/image: `d01b05389fc2`; one reviewed image only,
+  `primus-historical-market-data:phase-10-d01b05389fc2`
+  (`sha256:14344c3a54041941ace9140c77724ec8ba2ce3a1cd4e024f7ffb454b611aab34`).
+  The short-lived report container started at `12:33:45 UTC`, exited `0` at
+  `12:33:50 UTC`, and was not OOM-killed. Its enforced runtime contract was
+  root filesystem read-only; storage/releases read-only; state/logs writable;
+  1 CPU, 1024 MiB and 128 PIDs.
+- `state/deribit_options/version=v1/phase_10_operations.json` reports
+  `pass_with_accepted_waivers`. It verified all four accepted V1 manifest
+  contracts and the unchanged Phase 8 manifest SHA-256
+  `f657851c3717835c460a8dbed28865cfaf5cc854f62a0e2570860c2e451a9d47`.
+  The B0 operational status was also `pass_with_accepted_waivers`.
+- Footer-only Parquet inventory matched all release evidence: raw compact
+  trades `22,720,096` rows / `3,539` parts / `610,543,039` bytes; candidate
+  5m tape `46,007,419` rows / `3,562` parts / `923,781,930` bytes; instrument
+  dimension `120,216` rows / one part / `1,263,142` bytes. Four bounded
+  PyArrow metadata workers were used; DuckDB did not scan data columns.
+- The Phase 9 cache audit found `716` rows in two files / `28,799` bytes. Its
+  TTL/LRU operation was dry-run, with zero eligible/deleted files. The report
+  has no canonical-write path; the real storage mount was read-only and the
+  report recorded `canonical_write_performed=false`.
+- Runtime free space was `178.80 GiB` (threshold `32 GiB`), inode headroom
+  `92.4893%`. The rotating log exists at
+  `logs/deribit_options/phase_10_operations.log`; final GC collected `0`
+  objects and PyArrow reported `0` allocated bytes.
+- Validation: focused Phase 9--10 regression `9/9`, complete suite `287/287`,
+  `git diff --check`, shell syntax, and Compose `config -q` all passed. The
+  exited one-shot container and one mistaken duplicate image tag were removed;
+  the one reviewed image tag and all runtime evidence remain.
+- Phase 10 does not create a Deribit writer. Any future source freshness or
+  live-tail release starts with a new source-specific acceptance gate rather
+  than reusing this report service.
+
 Execution boundary: old VPS performs only source freeze/push/tag and remains
 live. New VPS performs Phase B0 production preflight, package implementation,
 and all clean historical rebuild work. Phase B0 is a mandatory gate covering
