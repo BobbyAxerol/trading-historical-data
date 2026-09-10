@@ -69,8 +69,11 @@ new-VPS state is instead:
   final `status=ok` evidence packet; it is not an old-VPS import.
 - The current canonical result is `22,720,096` rows in `3,539` files with zero
   duplicate keys and zero final acquisition/canonical errors.
-- The shared reader manifest still intentionally excludes Deribit. The next
-  reviewable gate is Phase 6.5, a frozen raw-trades reader release only.
+- Phase 6.5 has atomically published the frozen BTC/V1 raw-trades contract to
+  the shared reader manifest. The release evidence is
+  `state/deribit_options/version=v1/phase_6_5_raw_trades_release.json`; it
+  records `f3bb586`, the rc4 wheel checksum, and the prior/current manifest
+  identities. It does not start a live tail or publish snapshots/overlay.
 - Phase 7 candidate tape, Phase 8 QuantBT adapter, optional Phase 9 cache,
   and Phase 10 operations remain separate future gates. No generic Compose
   command, new collector, or snapshot build is authorized by this status.

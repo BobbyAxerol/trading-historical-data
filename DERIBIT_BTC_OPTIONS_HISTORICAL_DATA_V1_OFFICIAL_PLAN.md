@@ -5641,8 +5641,35 @@ Decision and plan adjustment:
   phases. Each requires a separate code/test review and a separate explicit
   runtime/release approval; no later phase inherits authority from Phase 6 or
   Phase 6.5.
-- The release manifest remains closed for Deribit until Phase 6.5 is approved
-  and its exit criteria pass.
+- Phase 6.5 completed on `2026-09-10`: the accepted manifest now declares only
+  `deribit_btc_options_v1_compact_liquid`; raw events are frozen and all
+  snapshot/overlay paths remain closed.
+
+### 9.4. Phase 6.5 Canonical Raw-Trades Consumer Release — 2026-09-10
+
+Status: complete. This was an offline consumer release, not a writer run.
+
+- Reader source/tag: commit `f3bb586bf15f7d1e72100ec0da0c05b65b8897e4`,
+  `primus-historical-market-data-deribit-raw-v1.0.0rc1`.
+- Code-only reader artifact:
+  `primus_historical_market_data-0.1.0rc4-py3-none-any.whl`, SHA-256
+  `9dc83cafc161148af9e4b853c5e893905713a8f76bbcc1193ecf6be4964ab691`.
+- Phase 6.5 evidence:
+  `state/deribit_options/version=v1/phase_6_5_raw_trades_release.json`,
+  `status=ok`; it records `22,720,096` rows, `3,539` files, zero duplicate
+  keys, zero timestamp/partition mismatches, and frozen event timestamps from
+  `2016-12-01T19:32:25.684Z` through `2026-09-01T04:35:00.689Z`.
+- The atomic manifest writer changed the manifest SHA-256 from
+  `a76ba7301970e67dc562b7c047638c421e5a94c8825b5f6a27bd302c788f6e60` to
+  `15835bb3c9914d59ca0b83a9d62ff11266b87766cee947e599d91966885e534b` and
+  retained the prior identity in both manifest and evidence.
+- Installed-wheel smokes passed for Bobby's shared reader and Alpha venv and
+  Thanhvuong's independent venv. Direct/raw-router reads with `check_val=True`
+  returned ordered data. Snapshot and overlay routes returned the expected
+  manifest compatibility error; Thanhvuong remained unable to write storage,
+  state, or logs.
+- No Deribit API call, staging/canonical Parquet write, compaction, repair,
+  cleanup, cache, snapshot, overlay, or collector service was run.
 
 ## 10. Done Definition For The Whole Job
 
