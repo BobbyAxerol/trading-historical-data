@@ -211,6 +211,22 @@ user.email = vugioan11022002@gmail.com
 
 ### Owner-approved data-health maintenance — 2026-10-12
 
+- Subsequent owner request: repair the measured remaining gaps **except BTC
+  Spot**. Exact one-shots `maintenance-native-gap-binance`,
+  `maintenance-native-gap-vn-coverage`, and `maintenance-native-gap-vn30-audit`
+  are admitted only through the same scoped maintenance runner, with literal
+  `python -m collectors.native_gap_repair --job binance|vn_coverage|vn30_audit`
+  commands and independent `PRIMUS_HMD_NATIVE_GAP_JOB_APPROVED=approved` gates.
+  Binance scope is BTC/ETH metrics and the existing three BTC orderbook symbols;
+  bound archive requests to affected closed days, at most 800 per symbol.
+  VN scope is the 35 older-coverage and three confirmed-no-data configured
+  equities plus continuity verification/source recovery for the existing
+  VN30F1M alias. KBS is a proof-first fallback: preserve VCI values; append only
+  strictly validated native bars with compatible overlap/price scale and
+  explicit provenance. Never substitute adjusted/raw prices without evidence.
+  Preserve source CSV/archive inputs. Spot and Deribit are explicitly excluded.
+  Record source-unavailable gaps accurately, never manufacture data or report
+  a continuity pass for an unresolved source gap. One heavy cycle at a time.
 - BobbyAxerol requested remediation of the audited non-Deribit health issues:
   redeploy the existing monitor/BTC metrics tail from reviewed current code;
   recover BTCUSDT null OI from direct Binance archives; incrementally update

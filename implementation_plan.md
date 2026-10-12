@@ -211,6 +211,36 @@ Status: complete for the approved scope; follow the factual execution record in
   reader installation and Bobby/Thanhvuong shared reads pass. Acceptance and
   original metadata evidence are retained under `state/maintenance`.
 
+### 2026-10-12 Asia/Saigon — Native remaining-gap repair (Spot excluded)
+
+Status: bounded native repair completed; source-availability/access limits
+remain explicit. Exact scope, operator gates, measured before/after outcomes
+and source proofs are in `NATIVE_GAP_REPAIR_2026-10-12.md`.
+
+- Implemented source-proven exact-timestamp Binance metrics / missing-hour
+  orderbook repair, with archive checksums and durable resume; no broad replay.
+- Corrected partial-day orderbook skip and preservation of existing REST BBO.
+- Added proof-first KBS fallback for the existing 38 VN coverage exceptions,
+  preserving VCI values, units and reader schema.
+- Added conservative VN30 minute/day coverage audit plus native-only recovery;
+  keep accepted fills as fingerprinted inputs so future materialization cannot
+  erase them. DNSE absent volume is no longer manufactured as zero.
+- Recovered 10 metrics rows, 12 same-timestamp ratio cells and 87 orderbook
+  hours. Both quarterly orderbooks now have zero internal gaps. Remaining
+  native-unavailable buckets: BTC metrics 634, ETH metrics 140, BTC book 250.
+- KBS checked all 38 VN exceptions: no new bars; 33 same coverage, four
+  confirmed no-data windows, one insufficient overlap. Raw audit and the
+  five-feature 2,690×396 matrix pass through October 12. No fallback write
+  approvals were granted without sufficient overlap/source evidence.
+- VN30 recovered one native minute; materialization is 529,343 rows from
+  2018 through October 12. Three whole-day March 2024 holes remain;
+  VNDIRECT has no data and DNSE credentials are absent from approved runtime.
+  DNSE retry eligibility and cumulative recovery survive checkpoints.
+- Initial 59 tests pass; final checkpoint fix passes 55 focused host tests
+  and 60 tests in the final isolated image. All three one-shots exit zero,
+  without OOM/errors; resume is idempotent. Scoped VN updater/materializer
+  deploys preserve existing schedules. No Spot/Deribit action or Git push/merge.
+
 Execution boundary: old VPS performs only source freeze/push/tag and remains
 live. New VPS performs Phase B0 production preflight, package implementation,
 and all clean historical rebuild work. Phase B0 is a mandatory gate covering

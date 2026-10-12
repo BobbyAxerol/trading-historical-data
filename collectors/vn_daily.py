@@ -76,8 +76,17 @@ def fetch_symbol(
     end: str,
     *,
     limiter: SlidingWindowRateLimiter | None = None,
+    source: str | None = None,
 ) -> pd.DataFrame:
-    from vnstock.explorer.vci import Quote as VCIQuote
+    if source is None:
+        override = JsonState("maintenance/vn_daily_source_overrides.json").read().get(symbol, {})
+        source = override.get("source") if override.get("status") == "approved" else "vnstock_vci"
+    if source == "vnstock_vci":
+        from vnstock.explorer.vci import Quote
+    elif source == "vnstock_kbs":
+        from vnstock.explorer.kbs import Quote
+    else:
+        raise ValueError("unreviewed VN daily source")
 
     def call() -> pd.DataFrame:
         # Retry attempts are provider calls too.  Rate-limit them here rather
@@ -85,11 +94,13 @@ def fetch_symbol(
         # exceed the guest account allowance.
         if limiter is not None:
             limiter.wait()
-        quote = VCIQuote(symbol, show_log=False)
+        quote = Quote(symbol, show_log=False)
         try:
             return quote.history(start=start, end=end, interval="1D", show_log=False)
         except ValueError as exc:
             message = _confirmed_no_data_message(exc)
+            if source == "vnstock_kbs" and str(exc).casefold().startswith("dữ liệu trống cho mã"):
+                message = str(exc)
             if message is not None:
                 raise ConfirmedSourceNoData(message) from exc
             raise
@@ -116,11 +127,12 @@ def fetch_symbol(
         return pd.DataFrame()
     for col in ["open", "high", "low", "close", "volume"]:
         df[col] = pd.to_numeric(df[col], errors="coerce")
-    prices = df[["open", "high", "low", "close"]]
-    df["high"] = prices.max(axis=1, skipna=False)
-    df["low"] = prices.min(axis=1, skipna=False)
+    if source == "vnstock_vci":
+        prices = df[["open", "high", "low", "close"]]
+        df["high"] = prices.max(axis=1, skipna=False)
+        df["low"] = prices.min(axis=1, skipna=False)
     df["symbol"] = symbol
-    df["source"] = "vnstock_vci"
+    df["source"] = source
     df["ingested_at"] = utc_now_iso()
     return df[["time", "symbol", "open", "high", "low", "close", "volume", "source", "ingested_at"]]
 
@@ -192,7 +204,7 @@ def run_symbol(
     except ConfirmedSourceNoData as exc:
         manifest.update_symbol(
             symbol,
-            source="vnstock_vci",
+            source=state.get("source", "vnstock_vci"),
             source_availability="confirmed_no_data",
             source_no_data_at=utc_now_iso(),
             source_no_data_reason=str(exc),
@@ -217,7 +229,7 @@ def run_symbol(
         latest_time=str(result["latest_time"]),
         last_success_at=utc_now_iso(),
         rows_written=result["rows_written"],
-        source="vnstock_vci",
+        source=str(df.source.iloc[-1]),
         source_availability="available",
         source_no_data_at=None,
         source_no_data_reason=None,
@@ -286,7 +298,7 @@ def _audit_symbol_files(store: PartitionedParquetStore, symbol: str) -> dict[str
             part_latest = valid_times.max()
             first = part_first if first is None or part_first < first else first
             latest = part_latest if latest is None or part_latest > latest else latest
-        source_mismatch_rows += int((frame["source"].astype(str) != "vnstock_vci").sum())
+        source_mismatch_rows += int((~frame["source"].astype(str).isin({"vnstock_vci", "vnstock_kbs"})).sum())
         del frame, times, numeric
     # Yearly equity pages are small. Full GC after every page repeatedly scans
     # the entire provider-library heap; reclaim once per bounded symbol instead.

@@ -47,7 +47,7 @@ different contract must be upgraded rather than bypassing compatibility checks.
 | Binance futures metrics 5m | `BinanceFuturesMetrics5m` | `crypto_binance_futures_metrics_5m`, `binance_futures_metrics_5m`, `futures_metrics_5m` | Published BTCUSDT and ETHUSDT. Nullable direct-source fields and documented source gaps remain null; they are never forward-filled. |
 | Binance order-book features 1h | `BinanceOrderBookSnapshot1h` | `crypto_binance_orderbook_snapshot_1h`, `binance_orderbook_snapshot_1h`, `orderbook_snapshot_1h` | BTCUSDT perpetual and scoped active BTC quarterlies. |
 | Binance daily matrix | `CryptoDailyMatrix` | `binance_daily_matrix` | Five-feature daily matrix; approved incremental maintenance is described in the October 12 maintenance guide. |
-| VN equity daily | `VnStockDaily` | `vn_stock_daily`, `vn_equity_1d`, `vn_stock_1d` | Configured historical universe; approved incremental universe refresh replaces the FPT-only freshness limitation after initial acceptance. |
+| VN equity daily | `VnStockDaily` | `vn_stock_daily`, `vn_equity_1d`, `vn_stock_1d` | Configured historical universe; VCI remains the primary source. A symbol may use native KBS inserts only after recorded overlap/price-scale acceptance; existing VCI bars are preserved. |
 | VN daily matrix | `VNDailyMatrix` | `vn_daily_matrix` | Five-feature matrix with auxiliary `VN30F1M` column; rebuilt after configured-equity refresh. |
 | VN30F1M continuous alias 1m | `VnDerivativesContinuous1m` | `vn_derivatives_continuous_1m`, `vn30_continuous_1m`, `vn30f1m_continuous_1m` | Reader rc6 exposes verified raw archive from 2018 through 2026-08-18 14:45, then native VNDIRECT tail. It is an alias bridge, not adjusted or roll-built contract history. |
 | VN30F1M continuous alias daily | `VnDerivativesContinuousDaily` | `vn_derivatives_continuous_1d`, `vn30_continuous_1d`, `vn30f1m_continuous_1d` | Direct VNDIRECT alias; long daily history starts in 2017. |
@@ -72,6 +72,23 @@ contract = CryptoBinanceQuarterly1m().load("BTCUSDT_260925")
 The filter does not change a call with explicit `symbols=`.
 
 ## Schemas and examples
+
+### Native repair and provenance
+
+The [October 12 native-gap repair report](NATIVE_GAP_REPAIR_2026-10-12.md)
+records the bounded repair scope and measured outcomes. It does not change
+imports, endpoint arguments, schemas, or the accepted rc6 reader wheel.
+Metrics are filled only from valid native values at the same timestamp;
+bookDepth repair inserts only absent hours, preserving existing REST BBO.
+Nullable vendor fields and verified source gaps remain visible to consumers.
+VN equity fallback approvals are per symbol and do not imply all missing or
+suspended symbols have recoverable history.
+
+Accepted native VN30 gap fills are separate retained materializer inputs.
+Original raw/provider values take precedence. A sparse continuous-minute grid
+is not proof of lost trades, while a whole absent day with a positive-volume
+daily source bar is a coverage hole. See the repair report before assuming
+strict 1m continuity in a strategy.
 
 ### OHLCV 1m and daily
 

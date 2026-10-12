@@ -37,7 +37,7 @@ def validate_ohlcv(frame: pd.DataFrame) -> None:
         raise ValueError("invalid OHLC bounds")
 
 
-def merge_vn_month(raw: pd.DataFrame, tail: pd.DataFrame, cutoff: pd.Timestamp) -> pd.DataFrame:
+def merge_vn_month(raw: pd.DataFrame, tail: pd.DataFrame, cutoff: pd.Timestamp, repairs: pd.DataFrame | None = None) -> pd.DataFrame:
     """Raw archive wins globally through cutoff; provider tail follows it."""
     frames = []
     for frame in (raw, tail.loc[pd.to_datetime(tail.time) > cutoff] if not tail.empty else tail):
@@ -49,6 +49,13 @@ def merge_vn_month(raw: pd.DataFrame, tail: pd.DataFrame, cutoff: pd.Timestamp) 
         if "quality_flags" not in frame:
             frame["quality_flags"] = ""
         frames.append(frame[VN_COLUMNS])
+    if repairs is not None and not repairs.empty:
+        repairs = repairs.copy()
+        repairs["time"] = pd.to_datetime(repairs.time)
+        present = set(pd.concat(frames).time) if frames else set()
+        repairs = repairs[~repairs.time.isin(present)]
+        if len(repairs):
+            frames.append(repairs[VN_COLUMNS])
     if not frames:
         return pd.DataFrame(columns=VN_COLUMNS)
     merged = pd.concat(frames, ignore_index=True).sort_values("time").reset_index(drop=True)
@@ -61,6 +68,7 @@ def stitch_vn30(logger, heartbeat) -> dict:
     raw_root = root / "1m/symbol=VN30F1M"
     tail_root = root / "continuous/1m/symbol=VN30F1M/source=vndirect_dchart/version=v1"
     output = root / "continuous/1m/symbol=VN30F1M/version=v1"
+    repair_root = root / "continuous/1m/_repair_inputs/symbol=VN30F1M/version=v1"
     raw_files = sorted(raw_root.rglob("part.parquet"))
     if not raw_files:
         raise RuntimeError("accepted raw VN30 archive is missing")
@@ -72,7 +80,7 @@ def stitch_vn30(logger, heartbeat) -> dict:
     inventory = {}
     with FileLock("maintenance/vn30_stitch"):
         inputs = defaultdict(dict)
-        for label, files in (("raw", raw_files), ("tail", sorted(tail_root.rglob("part.parquet")))):
+        for label, files in (("raw", raw_files), ("tail", sorted(tail_root.rglob("part.parquet"))), ("repair", sorted(repair_root.rglob("part.parquet")))):
             for p in files:
                 key = "/".join(p.parts[-3:-1])
                 inputs[key][label] = p
@@ -86,7 +94,8 @@ def stitch_vn30(logger, heartbeat) -> dict:
                 continue
             raw = pd.read_parquet(paths["raw"]) if "raw" in paths else pd.DataFrame()
             tail = pd.read_parquet(paths["tail"]) if "tail" in paths else pd.DataFrame()
-            merged = merge_vn_month(raw, tail, cutoff)
+            repairs = pd.read_parquet(paths["repair"]) if "repair" in paths else pd.DataFrame()
+            merged = merge_vn_month(raw, tail, cutoff, repairs)
             if merged.empty:
                 continue
             write_partition_file(merged, target)
@@ -96,7 +105,7 @@ def stitch_vn30(logger, heartbeat) -> dict:
             inventory[key] = {"identity": identity, "rows": len(persisted), "first": str(persisted.time.min()), "latest": str(persisted.time.max())}
             changed += 1
             heartbeat.beat(partition=key)
-            del raw, tail, merged, persisted
+            del raw, tail, repairs, merged, persisted
             release_unused_memory()
         state.write(inventory)
     result = {"status": "pass", "raw_cutoff": str(cutoff), "policy": "raw_archive_through_cutoff_then_vndirect; no synthetic bars", "partitions": len(inventory), "changed_partitions": changed, "rows": sum(v["rows"] for v in inventory.values()), "first": min(v["first"] for v in inventory.values()), "latest": max(v["latest"] for v in inventory.values()), "output": str(output), "inputs_preserved": True}

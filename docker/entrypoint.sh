@@ -377,6 +377,15 @@ case "$*" in
     ;;
 esac
 
+# Owner-approved native repairs, explicitly excluding Spot and Deribit.
+case "$*" in
+  "python -m collectors.native_gap_repair --job binance"|\
+  "python -m collectors.native_gap_repair --job vn_coverage"|\
+  "python -m collectors.native_gap_repair --job vn30_audit")
+    exec "$@"
+    ;;
+esac
+
 # The only pre-B0 writer exception is the owner-approved, one-shot bounded
 # seed.  `tools/run_b0_seed.sh` supplies both values transiently and invokes
 # one fixed runner with no operator-provided collector arguments.  The runner

@@ -40,6 +40,42 @@ x-get-data-service: &get-data-service
     - ${PRIMUS_HMD_RUNTIME_ROOT:?PRIMUS_HMD_RUNTIME_ROOT is required}/releases:/app/releases:ro
 
 services:
+  maintenance-native-gap-binance:
+    <<: *get-data-service
+    profiles: ["maintenance"]
+    restart: "no"
+    command: ["python", "-m", "collectors.native_gap_repair", "--job", "binance"]
+    environment:
+      <<: *collector-gate-environment
+      PRIMUS_HMD_NATIVE_GAP_BINANCE_APPROVED: ${PRIMUS_HMD_NATIVE_GAP_BINANCE_APPROVED:-}
+      DATA_ROOT: /app/storage
+      STATE_ROOT: /app/state
+      LOG_ROOT: /app/logs
+      PYTHON_DOTENV_DISABLED: "1"
+  maintenance-native-gap-vn-coverage:
+    <<: *get-data-service
+    profiles: ["maintenance"]
+    restart: "no"
+    command: ["python", "-m", "collectors.native_gap_repair", "--job", "vn_coverage"]
+    environment:
+      <<: *collector-gate-environment
+      PRIMUS_HMD_NATIVE_GAP_VN_COVERAGE_APPROVED: ${PRIMUS_HMD_NATIVE_GAP_VN_COVERAGE_APPROVED:-}
+      DATA_ROOT: /app/storage
+      STATE_ROOT: /app/state
+      LOG_ROOT: /app/logs
+      PYTHON_DOTENV_DISABLED: "1"
+  maintenance-native-gap-vn30-audit:
+    <<: *get-data-service
+    profiles: ["maintenance"]
+    restart: "no"
+    command: ["python", "-m", "collectors.native_gap_repair", "--job", "vn30_audit"]
+    environment:
+      <<: *collector-gate-environment
+      PRIMUS_HMD_NATIVE_GAP_VN30_AUDIT_APPROVED: ${PRIMUS_HMD_NATIVE_GAP_VN30_AUDIT_APPROVED:-}
+      DATA_ROOT: /app/storage
+      STATE_ROOT: /app/state
+      LOG_ROOT: /app/logs
+      PYTHON_DOTENV_DISABLED: "1"
   maintenance-btc-oi:
     <<: *get-data-service
     profiles: ["maintenance"]

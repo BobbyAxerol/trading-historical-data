@@ -10,6 +10,9 @@ case "$hmd_target" in
   maintenance-binance-daily-live) hmd_job=binance_daily; hmd_mode=live ;;
   maintenance-vn-daily) hmd_job=vn_daily; hmd_mode=once ;;
   maintenance-vn-daily-live) hmd_job=vn_daily; hmd_mode=live ;;
+  maintenance-native-gap-binance) hmd_job=native_gap_binance; hmd_mode=once ;;
+  maintenance-native-gap-vn-coverage) hmd_job=native_gap_vn_coverage; hmd_mode=once ;;
+  maintenance-native-gap-vn30-audit) hmd_job=native_gap_vn30_audit; hmd_mode=once ;;
   b0-discord-monitor|binance-futures-metrics-5m) hmd_job=existing; hmd_mode=live ;;
   *) echo 'unreviewed maintenance service' >&2; exit 64 ;;
 esac
@@ -48,6 +51,9 @@ if [[ "$hmd_mode" == once ]]; then
 fi
 if [[ "$hmd_job" == existing ]]; then
   hmd_approval=PRIMUS_HMD_STAGED_BINANCE_FUTURES_METRICS_5M_APPROVED
+elif [[ "$hmd_job" == native_gap_* ]]; then
+  hmd_approval="PRIMUS_HMD_NATIVE_GAP_${hmd_job#native_gap_}_APPROVED"
+  hmd_approval="${hmd_approval^^}"
 else
   hmd_approval="PRIMUS_HMD_MAINTENANCE_${hmd_job^^}_${hmd_mode^^}_APPROVED"
 fi

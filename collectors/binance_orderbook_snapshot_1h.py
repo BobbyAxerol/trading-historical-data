@@ -193,7 +193,7 @@ def vision_daily_keys(symbol: str, *, start_day: str, end_day: str, s3_base_url:
     return sorted(keys)
 
 
-def _date_has_rows(store: PartitionedCsvGzStore, symbol: str, date_text: str) -> bool:
+def _date_has_complete_hours(store: PartitionedCsvGzStore, symbol: str, date_text: str) -> bool:
     date = pd.Timestamp(date_text)
     partition_dir = store.root / f"symbol={symbol}" / f"year={date.year:04d}" / f"month={date.month:02d}"
     path = partition_dir / "part.parquet"
@@ -206,7 +206,9 @@ def _date_has_rows(store: PartitionedCsvGzStore, symbol: str, date_text: str) ->
     except Exception:
         return False
     times = pd.to_datetime(df["time"], errors="coerce")
-    return bool((times.dt.normalize() == date.normalize()).any())
+    expected = pd.date_range(date.normalize(), periods=24, freq="h")
+    present = pd.DatetimeIndex(times.dropna().drop_duplicates())
+    return bool(expected.isin(present).all())
 
 
 def read_vision_book_depth_zip(
@@ -445,7 +447,7 @@ def sync_vision_lookback(
     total = 0
     for key in keys:
         date_text = _date_from_key(key)
-        if date_text and _date_has_rows(store, symbol, date_text):
+        if date_text and _date_has_complete_hours(store, symbol, date_text):
             logger.debug("%s skip existing Vision bookDepth date %s", symbol, date_text)
             continue
         content = _request_bytes(f"{vision_base_url.rstrip('/')}/{key}")
@@ -459,6 +461,17 @@ def sync_vision_lookback(
             primary_band=primary_band,
             source="binance_vision_usdm_bookDepth",
         )
+        if df.empty:
+            continue
+        # Archive repair of a partial day must not replace valid REST rows
+        # (including BBO fields absent from bookDepth) with nullable archive
+        # projections.  The source archive is a closed-day input; live REST
+        # only writes the current hour.
+        present = set()
+        for part in store.files({"symbol": symbol}):
+            if f"year={pd.Timestamp(date_text).year:04d}" in part.parts and f"month={pd.Timestamp(date_text).month:02d}" in part.parts:
+                present.update(pd.to_datetime(read_partition_file(part,usecols=["time"]).time))
+        df = df[~df.time.isin(present)]
         if df.empty:
             continue
         result = append_features(store, df, symbol)
