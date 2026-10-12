@@ -209,6 +209,26 @@ user.email = vugioan11022002@gmail.com
 
 ## Evidence and handoff
 
+### Owner-approved data-health maintenance — 2026-10-12
+
+- BobbyAxerol requested remediation of the audited non-Deribit health issues:
+  redeploy the existing monitor/BTC metrics tail from reviewed current code;
+  recover BTCUSDT null OI from direct Binance archives; incrementally update
+  the configured VN daily universe and both daily matrices; and materialize
+  a provenance-preserving VN30F1M 1m series (raw archive wins through its last
+  timestamp, VNDIRECT supplies the subsequent tail).
+- Only `tools/run_data_health_maintenance.sh` may start the named maintenance
+  services. Commands are literal `python -m collectors.data_health_maintenance
+  --job JOB --mode once|live`, with a job/mode-specific approval. One heavy
+  maintenance cycle runs at a time; schedules serialize through a shared lock.
+  Initial cycles must pass before their live counterpart is enabled.
+- Preserve original raw/provider partitions and Deribit data/contracts. No
+  synthetic candles/OI, old-VPS access, new symbol universe, canonical deletion,
+  or Deribit writer is admitted. Reader rc6 may expose the accepted materialized
+  VN series with the existing endpoint/schema. Runtime evidence belongs under
+  `state/maintenance`; source reports may update only the affected non-Deribit
+  manifest entries. This approval does not authorize another Git merge/push.
+
 - Keep changes narrowly scoped, explain the B0 gate they address, and verify them proportionately.
 - Update the project implementation log only with factual commands, results, metrics, decisions, and blockers.
 - Before handing off, report the exact B0 status and the next allowed gate. If a gate is not provably passed, mark it blocked rather than bypassing it.

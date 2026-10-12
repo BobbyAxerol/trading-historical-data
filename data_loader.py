@@ -230,10 +230,13 @@ def _get_versioned_symbol_files(
     version: str,
     start_ts: pd.Timestamp | None,
     end_ts: pd.Timestamp | None,
+    *,
+    prefer_materialized: bool = False,
 ) -> list[Path]:
     symbol_root = dataset_path / f"symbol={symbol.upper()}"
     source_version_dirs = sorted(path for path in symbol_root.glob(f"source=*/version={version}") if path.is_dir())
-    version_dirs = source_version_dirs or [symbol_root / f"version={version}"]
+    materialized = symbol_root / f"version={version}"
+    version_dirs = [materialized] if prefer_materialized and materialized.is_dir() else source_version_dirs or [materialized]
     version_dirs = [path for path in version_dirs if path.exists()]
     if not version_dirs:
         return []
@@ -855,6 +858,14 @@ class VnDerivativesContinuous1m(VnDerivativesContinuousBase):
     DATASET_NAME = "vn_derivatives_continuous_1m"
     NEW_PATH_PARTS = ("vn", "futures", "continuous", "1m")
     RESAMPLE_SUPPORTED = True
+
+    def _files_for_symbol(self, symbol, start_ts, end_ts):
+        # A verified materialized series has already resolved source overlaps.
+        # Never load it alongside its preserved provider inputs (double volume).
+        return _get_versioned_symbol_files(
+            self._get_new_path(), symbol, self.VERSION, start_ts, end_ts,
+            prefer_materialized=True,
+        )
 
 
 class VnDerivativesContinuousDaily(VnDerivativesContinuousBase):

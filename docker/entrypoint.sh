@@ -363,6 +363,20 @@ if [ "${PRIMUS_HMD_PHASE_10_DERIBIT_OPERATIONS_APPROVED:-}" = "approved" ] \
   exec "$@"
 fi
 
+# Owner-approved 2026-10-12 remediation. Each job/mode checks a separate
+# approval in the module; no arbitrary collector command can use this gate.
+case "$*" in
+  "python -m collectors.data_health_maintenance --job btc_oi --mode once"|\
+  "python -m collectors.data_health_maintenance --job vn30_stitch --mode once"|\
+  "python -m collectors.data_health_maintenance --job vn30_stitch --mode live"|\
+  "python -m collectors.data_health_maintenance --job binance_daily --mode once"|\
+  "python -m collectors.data_health_maintenance --job binance_daily --mode live"|\
+  "python -m collectors.data_health_maintenance --job vn_daily --mode once"|\
+  "python -m collectors.data_health_maintenance --job vn_daily --mode live")
+    exec "$@"
+    ;;
+esac
+
 # The only pre-B0 writer exception is the owner-approved, one-shot bounded
 # seed.  `tools/run_b0_seed.sh` supplies both values transiently and invokes
 # one fixed runner with no operator-provided collector arguments.  The runner

@@ -46,10 +46,10 @@ different contract must be upgraded rather than bypassing compatibility checks.
 | Binance Spot 1m | `CryptoBinanceSpot1m` | `crypto_binance_spot_1m`, `binance_spot_1m`, `crypto_spot_1m` | Published scope is BTCUSDT. |
 | Binance futures metrics 5m | `BinanceFuturesMetrics5m` | `crypto_binance_futures_metrics_5m`, `binance_futures_metrics_5m`, `futures_metrics_5m` | Published BTCUSDT and ETHUSDT. Nullable direct-source fields and documented source gaps remain null; they are never forward-filled. |
 | Binance order-book features 1h | `BinanceOrderBookSnapshot1h` | `crypto_binance_orderbook_snapshot_1h`, `binance_orderbook_snapshot_1h`, `orderbook_snapshot_1h` | BTCUSDT perpetual and scoped active BTC quarterlies. |
-| Binance daily matrix | `CryptoDailyMatrix` | `binance_daily_matrix` | Historical matrix snapshot; request a feature explicitly. |
-| VN equity daily | `VnStockDaily` | `vn_stock_daily`, `vn_equity_1d`, `vn_stock_1d` | Broad historical universe is released; the live tail is currently scoped to FPT. |
-| VN daily matrix | `VNDailyMatrix` | `vn_daily_matrix` | Historical matrix snapshot with auxiliary `VN30F1M` column. |
-| VN30F1M continuous alias 1m | `VnDerivativesContinuous1m` | `vn_derivatives_continuous_1m`, `vn30_continuous_1m`, `vn30f1m_continuous_1m` | Direct VNDIRECT DChart provider alias, not a roll-built contract series. Live 1m tail starts at the provider-backed 2026 coverage boundary. |
+| Binance daily matrix | `CryptoDailyMatrix` | `binance_daily_matrix` | Five-feature daily matrix; approved incremental maintenance is described in the October 12 maintenance guide. |
+| VN equity daily | `VnStockDaily` | `vn_stock_daily`, `vn_equity_1d`, `vn_stock_1d` | Configured historical universe; approved incremental universe refresh replaces the FPT-only freshness limitation after initial acceptance. |
+| VN daily matrix | `VNDailyMatrix` | `vn_daily_matrix` | Five-feature matrix with auxiliary `VN30F1M` column; rebuilt after configured-equity refresh. |
+| VN30F1M continuous alias 1m | `VnDerivativesContinuous1m` | `vn_derivatives_continuous_1m`, `vn30_continuous_1m`, `vn30f1m_continuous_1m` | Reader rc6 exposes verified raw archive from 2018 through 2026-08-18 14:45, then native VNDIRECT tail. It is an alias bridge, not adjusted or roll-built contract history. |
 | VN30F1M continuous alias daily | `VnDerivativesContinuousDaily` | `vn_derivatives_continuous_1d`, `vn30_continuous_1d`, `vn30f1m_continuous_1d` | Direct VNDIRECT alias; long daily history starts in 2017. |
 | VN30F1M raw historical archive 1m | `VnFutures1m` | `vn_futures_1m` | Owner-provided, verified **raw** CSV bridge, 2018 through 2026-08-18. It is a historical archive with no live tail; it is not interchangeable with the VNDIRECT continuous alias. |
 | Deribit BTC option raw trades V1 | `DeribitOptionTrades` | `deribit_option_trades`, `deribit_btc_option_trades`, `deribit_options_trades_v1` | Released frozen canonical compact-liquid trade events only. Explicit bounded date range, `currency="BTC"`, and `version="v1"` are required; no live tail. |
@@ -86,13 +86,13 @@ spot = CryptoBinanceSpot1m().load_resampled(
     "BTCUSDT", timeframe="1h", start_date="2026-09-01", check_val=True
 )
 
-# Provider continuous alias; use this for the current VNDIRECT series.
+# Accepted materialized bridge from 2018 through the current provider tail.
 vn_alias = VnDerivativesContinuous1m().load_resampled(
     "VN30F1M", timeframe="5min", check_val=True
 )
 
-# Separate raw archive; do not concatenate it with vn_alias without an
-# explicit overlap/source policy in the calling strategy.
+# Separate immutable raw archive, already included in vn_alias through cutoff.
+# Do not concatenate it with vn_alias (duplicate bars/volume).
 vn_raw = VnFutures1m().load(
     "VN30F1M", start_date="2018-01-02", end_date="2026-08-18", check_val=True
 )
@@ -103,6 +103,13 @@ Binance row additionally includes `close_time`, `quote_volume`,
 `number_of_trades`, `taker_buy_base_volume`, `taker_buy_quote_volume`,
 `source`, and `ingested_at`. VN continuous rows include source provenance and
 `quality_flags` when `columns="full"` is requested.
+
+The rc6 continuous loader reads **only** the accepted materialized monthly
+partitions when present, never those partitions plus their preserved provider
+inputs. Earlier reader wheels still select the provider-only path. Upgrade the
+wheel and uv lock, then restart the notebook kernel. `VnFutures1m` remains raw
+archive-only. See [October maintenance](DATA_HEALTH_MAINTENANCE_2026-10-12.md)
+for exact source policy, schedules, evidence and validation.
 
 `load_resampled()` aggregates canonical 1m data on read: open=first,
 high=max, low=min, close=last, volume=sum. It does not manufacture bars for

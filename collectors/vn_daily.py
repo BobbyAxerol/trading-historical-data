@@ -5,6 +5,7 @@ import time
 from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
+from zoneinfo import ZoneInfo
 
 import pandas as pd
 
@@ -64,7 +65,9 @@ def default_symbols() -> list[str]:
 
 
 def _effective_end_date() -> str:
-    return (datetime.now() - timedelta(days=1)).strftime("%Y-%m-%d")
+    now = datetime.now(ZoneInfo("Asia/Ho_Chi_Minh"))
+    closed = now if now.hour >= 16 else now - timedelta(days=1)
+    return closed.strftime("%Y-%m-%d")
 
 
 def fetch_symbol(

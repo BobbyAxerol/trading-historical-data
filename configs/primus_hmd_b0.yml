@@ -151,6 +151,9 @@ monitoring:
     - crypto_binance_orderbook_snapshot_1h
     - vn_equity_1d
     - vn30f1m_vndirect
+    - maintenance_vn30_stitch
+    - maintenance_binance_daily
+    - maintenance_vn_daily
   # The runtime bootstrap evidence lists only services that are actually
   # scheduled.  One-shot B0 seeds are deliberately not registered here.
   discord_monitor_state_relative_path: state/monitoring/discord_monitor.json
@@ -165,6 +168,9 @@ monitoring:
     crypto_binance_orderbook_snapshot_1h: 512
     vn_equity_1d: 768
     vn30f1m_vndirect: 768
+    maintenance_vn30_stitch: 512
+    maintenance_binance_daily: 1536
+    maintenance_vn_daily: 1536
     deribit_btc_options_v1_compact_liquid: 750
   operator_status_command: python -m collectors.b0_operational_status --strict --json
   resource_policy: single-heavy-job-until-bounded-seed-evidence
