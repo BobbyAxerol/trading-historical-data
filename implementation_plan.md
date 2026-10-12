@@ -175,6 +175,28 @@ source and reader gates.
   live-tail release starts with a new source-specific acceptance gate rather
   than reusing this report service.
 
+### 2026-10-12 UTC — Owner-approved non-Deribit data-health remediation
+
+Status: in progress; follow the factual execution record in
+`DATA_HEALTH_MAINTENANCE_2026-10-12.md`.
+
+- Source commit `622fd04`, one shared maintenance image reusing the verified
+  existing provider dependency layer; no Deribit writer, no push/merge.
+- Monitor current-code deployment removed the inactive DNSE probe false alarm.
+- BTC OI repair recovered all 238 null-OI timestamps from native Vision rows;
+  existing historical source/ratio gaps remain documented rather than filled.
+- VN30 alias bridge passed full monthly OHLCV validation: raw archive from
+  2018 through its August 18 cutoff, native VNDIRECT strictly thereafter.
+  Original raw/provider inputs remain unchanged. Reader rc6 exposes this via
+  the existing continuous endpoint, without duplicate provider discovery.
+- Binance five-feature daily matrix refreshed through October 11, strict
+  continuity/universe/source audit pass, 2,476 days x 406 eligible columns.
+- Rc6 wheel and Pool Alpha uv pin/lock were updated; actual reader smoke and
+  boundary DuckDB/pandas parity passed. No unrelated research package changed.
+- Remaining gate: configured VN-equity refresh + matrix, initial acceptance,
+  daily live activation and final fresh monitoring evidence. Exact scoped
+  starts use `tools/run_data_health_maintenance.sh`, not a generic Compose up.
+
 Execution boundary: old VPS performs only source freeze/push/tag and remains
 live. New VPS performs Phase B0 production preflight, package implementation,
 and all clean historical rebuild work. Phase B0 is a mandatory gate covering

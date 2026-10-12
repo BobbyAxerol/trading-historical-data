@@ -36,9 +36,11 @@ job, mode = sys.argv[1:]
 if job != "existing" and mode == "live":
     registry = json.loads((root / "state/bootstrap/monitoring.json").read_text())
     active = registry.get("active_heartbeat_datasets", [])
-    name = "maintenance_" + job
-    if name not in active:
-        set_active_heartbeat_datasets(policy, active + [name])
+    names = ["maintenance_" + job]
+    if job == "vn30_stitch":
+        names.append("vn30f1m_vndirect_1m")
+    if not set(names).issubset(active):
+        set_active_heartbeat_datasets(policy, active + names)
 PY
 fi
 if [[ "$hmd_mode" == once ]]; then

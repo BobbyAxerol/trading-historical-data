@@ -56,6 +56,8 @@ tools/run_data_health_maintenance.sh maintenance-vn-daily-live
 
 Live registration preserves the existing active-heartbeat list. Confirm a fresh
 monitor cycle and record monitoring evidence after registration. VN30 checks
+both its minute provider heartbeat and the materializer's heartbeat: a healthy
+materializer cannot hide a stopped VNDIRECT source. VN30 checks
 input size/mtime each minute and rewrites only changed monthly partitions.
 Daily schedules use Asia/Ho_Chi_Minh: Binance 08:10, configured VN equities
 16:35. VN requests today's daily candle only after 16:00; before close its
@@ -111,5 +113,24 @@ kernel to discard modules imported from an older wheel.
 - BTC native archive recovery: 238/238 missing-OI rows repaired, no unresolved
   timestamps or request failures, structural audit
   `pass_with_documented_source_gaps`; one-shot exited zero.
-- Remaining initial refreshes and rc6 deployment: in progress; append measured
-  results below before declaring completion.
+- VN30 initial stitch exited zero: 106 monthly parts, 529,337 rows, from
+  `2018-01-02 09:00` through `2026-10-12 14:25` local. The minute maintainer is
+  running and changes only the current monthly partition.
+- Binance daily exited zero: five features, 2,476 UTC days x 406 symbols,
+  `2020-01-01` through closed day `2026-10-11`; strict source/continuity audit
+  passed. The existing monthly ranking policy selected top 400 plus six
+  retained eligible columns; no new asset family was introduced.
+- Reader rc6 built from source commit `622fd04`, SHA-256
+  `8ac277cbcb61d065d5b2527d29436614dbbc58b425747a2434cab3510ca6af2e`.
+  Bobby's `.venv` and shared `.venv-hmd-reader` were upgraded, with successful
+  reads as both Bobby and Thanhvuong. The full 5m read yielded 110,719 rows,
+  started in 2018 and had zero duplicate timestamps. DuckDB/pandas results
+  were identical across the raw/provider boundary (196 aggregate rows).
+- Pool Alpha project/uv lock now pin rc6. Only the reader was installed with
+  `uv pip install --no-deps`: dry-run full sync would downgrade/remove existing
+  user-installed research packages, so no unrelated dependency was changed.
+- A transient five-retry/rate-limit event was observed at `07:30:55 UTC`.
+  The daily matrix subsequently passed and all live heartbeats were healthy;
+  new starts remain gated until the configured ten-minute event window expires
+  naturally. The event was not cleared or suppressed.
+- VN daily initial refresh and daily live activation: still in progress.

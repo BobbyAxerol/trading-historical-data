@@ -151,6 +151,7 @@ monitoring:
     - crypto_binance_orderbook_snapshot_1h
     - vn_equity_1d
     - vn30f1m_vndirect
+    - vn30f1m_vndirect_1m
     - maintenance_vn30_stitch
     - maintenance_binance_daily
     - maintenance_vn_daily
@@ -168,6 +169,7 @@ monitoring:
     crypto_binance_orderbook_snapshot_1h: 512
     vn_equity_1d: 768
     vn30f1m_vndirect: 768
+    vn30f1m_vndirect_1m: 768
     maintenance_vn30_stitch: 512
     maintenance_binance_daily: 1536
     maintenance_vn_daily: 1536

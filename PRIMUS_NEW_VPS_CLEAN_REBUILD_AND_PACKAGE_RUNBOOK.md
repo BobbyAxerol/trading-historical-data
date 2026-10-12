@@ -720,6 +720,11 @@ Decision/next gate:
 - Treat old VPS data as reference only; do not copy it to new VPS.
 - Complete and log every B0 exit criterion on the new VPS before package or
   broad historical work.
+- For the owner-approved October 12 non-Deribit repair/freshness maintenance,
+  read `DATA_HEALTH_MAINTENANCE_2026-10-12.md` and use only its exact named
+  runner. Initial pass precedes each scheduled counterpart. Reader rc6 changes
+  VN continuous file discovery only; retain raw/provider provenance and all
+  frozen Deribit contracts. Do not reuse this approval for a new Deribit batch.
 - Implement package changes as compatibility-preserving changes with clean-venv
   tests before starting expensive historical jobs.
 - Confirm the recorded Phase 6 final evidence before work. Review Phase 6.5
