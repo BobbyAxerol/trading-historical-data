@@ -107,8 +107,14 @@ kernel to discard modules imported from an older wheel.
 
 ## Execution record
 
-- Focused maintenance/source/reader/monitor tests: 48 passed.
-- Entry-point, packaging, manifest, preflight and Binance matrix tests: 37 passed.
+- Final combined focused maintenance/source/reader/monitor/entry-point,
+  packaging, manifest, preflight and matrix suite: **86 tests passed** in
+  3.543 seconds. Shell syntax, Compose `config -q` and diff checks passed.
+- The same 86 tests also passed inside the final image, with no network and
+  isolated temporary runtime roots, in 3.791 seconds. All 58 installed
+  collector dependencies match the unchanged collector lock. A separate clean
+  reader environment installed eight hash-locked dependencies plus rc6 and
+  successfully read 2018 VN30 data; it did not use the source checkout.
 - Monitor redeployed and reports `pass_with_accepted_waivers`, no blocked checks.
 - BTC native archive recovery: 238/238 missing-OI rows repaired, no unresolved
   timestamps or request failures, structural audit
@@ -116,6 +122,15 @@ kernel to discard modules imported from an older wheel.
 - VN30 initial stitch exited zero: 106 monthly parts, 529,337 rows, from
   `2018-01-02 09:00` through `2026-10-12 14:25` local. The minute maintainer is
   running and changes only the current monthly partition.
+- Final accepted VN30 coverage is **529,342 rows**, through October 12
+  **14:45 local**, in the same 106 monthly parts. The current full 5m consumer
+  read returns **110,720 rows**, beginning in 2018, with no duplicate keys.
+- VN30 source overlap (August 2026): 2,892 common minute bars, median
+  raw/provider close ratio `1.0`, 98.1328% identical close, p95 absolute close
+  difference `0.0`; ratio range `0.999536..1.000579`. No scale adjustment was
+  required or performed. Last raw close was `1874.0` at August 18 14:45;
+  next native-tail close was `1876.6` at August 19 09:00. Small native-source
+  differences are preserved under the documented raw-priority cutoff.
 - Binance daily exited zero: five features, 2,476 UTC days x 406 symbols,
   `2020-01-01` through closed day `2026-10-11`; strict source/continuity audit
   passed. The existing monthly ranking policy selected top 400 plus six
@@ -133,4 +148,78 @@ kernel to discard modules imported from an older wheel.
   The daily matrix subsequently passed and all live heartbeats were healthy;
   new starts remain gated until the configured ten-minute event window expires
   naturally. The event was not cleared or suppressed.
-- VN daily initial refresh and daily live activation: still in progress.
+- VN daily initial refresh completed: 398 configured symbols resolved,
+  395 with native data, CBB/KDF/DXR explicitly confirmed source-no-data;
+  zero fetch errors. Exhaustive raw audit: 974,707 rows / 4,102 yearly parts,
+  `2016-01-04` onward, zero duplicate/time/numeric/OHLC/negative/source errors.
+  Five-feature matrix: **2,689 dates x 396 columns**, through **2026-10-09**,
+  including the VN30F1M auxiliary column. Both audits passed.
+- VN timestamp freshness is deliberately not overstated: 360 data-bearing
+  equities reach October 9; 35 have older provider timestamps (table below).
+  Every symbol was queried through October 11. Do not infer a specific halt
+  or delisting reason from this audit or fabricate candles for missing dates.
+- Source commit `2b47279` reduces VN audit GC from every tiny yearly page to
+  once per bounded symbol, with per-symbol audit heartbeats. Fetch checkpoint
+  preserved all 398 completed outcomes. The final offline
+  audit/universe/matrix cycle started `08:15:22 UTC`, exited zero at
+  `08:17:33 UTC` (131.6 seconds), and made no new source fetch. No OOM.
+- The five maintenance-related resident services are enabled: monitor,
+  BTC metrics, VN30 materializer, Binance daily scheduler, configured VN daily
+  scheduler. They use the same final image ID
+  `sha256:2dad212f89ed65cb5f87e9120391841ae552f0d480c76cffae16519c43da5c55`.
+  VN daily starts at 16:35 local (normal ~27-minute source-limited fetch plus
+  ~2-minute audit/matrix); Binance starts at 08:10 local. Original FPT-only
+  service remains unchanged; partition/manifest locks prevent duplicate rows.
+- Final live monitoring reports `pass_with_accepted_waivers`, no blocked
+  checks. Existing non-Deribit tails remain running; no Deribit writer ran.
+- Read-only frozen Deribit recheck: all four reader contracts accepted; raw
+  22,720,096 rows / 3,539 parts, candidate 46,007,419 / 3,562, dimension
+  120,216 / one part, exactly matching immutable release inventory and schema.
+  Cache lifecycle was dry-run only, with no deletion.
+- Final strict `collectors.production_preflight status --strict --json`
+  exited zero: **pass_with_accepted_waivers**, no blocked checks. Legacy build
+  metadata had omitted Docker versions and used artifact/configuration field
+  shapes incompatible with the B0 checker. The exact offline helper
+  `tools/reconcile_data_health_release_metadata.py` reconciled those fields
+  against the verified current wheel, locks and image. Original metadata is
+  retained in `state/maintenance/pre_metadata_reconciliation_2026-10-12.json`;
+  result evidence is `state/maintenance/metadata_reconciliation_2026-10-12.json`.
+  All 11 dataset entries, including all four Deribit contracts, were identical
+  before/after. No canonical data or frozen release evidence was altered.
+  The build scope explicitly records dependency-layer reuse, not a fresh
+  registry reinstall. Both Bobby and Thanhvuong/shared-reader reads passed
+  again after the atomic manifest update; Thanhvuong remains read-only.
+- Accepted machine-readable handoff:
+  `state/maintenance/acceptance_2026-10-12.json`. Four successful maintenance
+  one-shot containers were removed; their logs, state and all source/canonical
+  data remain available. The exact runner recreates those containers if needed.
+  One final maintenance image tag remains; no other project's images, services
+  or user-owned worktree changes were cleaned up.
+
+### VN older native-provider coverage (requested end 2026-10-11)
+
+| Latest native date | Symbols |
+| --- | --- |
+| 2026-10-08 | SFI, DXV, HAP, VAF, VNA, VLA, VGG, KTS, DBT, GTA |
+| 2026-10-07 | OPC, HNA, TMS, PMC, CSI, BTT |
+| 2026-10-06 | PRT |
+| 2026-10-05 | VDL |
+| 2026-10-02 | AME, MLS, BNA, AIC |
+| 2026-09-30 | CLW, S4A |
+| 2026-09-29 | COM |
+| 2026-09-25 | SCD |
+| 2026-09-23 | TIX |
+| 2026-06-19 | LTG |
+| 2026-01-28 | VOC |
+| 2025-10-08 | BCG |
+| 2024-09-25 | ITA |
+| 2024-09-13 | TNA |
+| 2024-07-25 | SJF |
+| 2024-07-17 | CAV |
+| 2022-08-11 | ROS |
+
+Historical availability is preserved, not labelled an operational fetch failure.
+No endpoint signature or schema was changed; restart the notebook kernel for
+the newly installed reader. Thanhvuong's personal environment was not modified;
+the shared reader is upgraded and the rc6 wheel/personal-upgrade command is
+documented in Pool Alpha `READER_ARTIFACT.md`.

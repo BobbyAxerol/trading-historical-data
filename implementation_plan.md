@@ -177,7 +177,7 @@ source and reader gates.
 
 ### 2026-10-12 UTC — Owner-approved non-Deribit data-health remediation
 
-Status: in progress; follow the factual execution record in
+Status: complete for the approved scope; follow the factual execution record in
 `DATA_HEALTH_MAINTENANCE_2026-10-12.md`.
 
 - Source commit `622fd04`, one shared maintenance image reusing the verified
@@ -193,9 +193,23 @@ Status: in progress; follow the factual execution record in
   continuity/universe/source audit pass, 2,476 days x 406 eligible columns.
 - Rc6 wheel and Pool Alpha uv pin/lock were updated; actual reader smoke and
   boundary DuckDB/pandas parity passed. No unrelated research package changed.
-- Remaining gate: configured VN-equity refresh + matrix, initial acceptance,
-  daily live activation and final fresh monitoring evidence. Exact scoped
-  starts use `tools/run_data_health_maintenance.sh`, not a generic Compose up.
+- VN configured refresh resolved 398 symbols: 395 native datasets, three
+  explicit source-no-data outcomes. Raw 974,707 rows / 4,102 parts, zero
+  structural errors; five-feature matrix 2,689 dates x 396 columns through
+  October 9. All source gaps/older timestamps remain explicit, not filled.
+- Source `2b47279` optimizes bounded raw audit GC/progress; the offline resumed
+  cycle completed in 131.6 seconds with no refetch. Final focused suite 86/86.
+- Initial acceptance passed, three maintenance live services enabled, and
+  fresh monitoring evidence is `pass_with_accepted_waivers`, no blocked checks.
+  Exact scoped starts use `tools/run_data_health_maintenance.sh`, not a generic
+  Compose up. Frozen Deribit contracts/inventories were unchanged.
+- Final strict B0 status exits zero, `pass_with_accepted_waivers`, no blocked
+  checks. Offline legacy build/artifact metadata reconciliation preserves all
+  11 dataset entries and frozen evidence. It records verified same-lock
+  dependency-layer reuse, not a fresh registry reinstall. All 58 installed
+  collector pins match; 86 tests pass in the final image; a clean hash-locked
+  reader installation and Bobby/Thanhvuong shared reads pass. Acceptance and
+  original metadata evidence are retained under `state/maintenance`.
 
 Execution boundary: old VPS performs only source freeze/push/tag and remains
 live. New VPS performs Phase B0 production preflight, package implementation,

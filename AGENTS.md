@@ -228,6 +228,14 @@ user.email = vugioan11022002@gmail.com
   VN series with the existing endpoint/schema. Runtime evidence belongs under
   `state/maintenance`; source reports may update only the affected non-Deribit
   manifest entries. This approval does not authorize another Git merge/push.
+- The date-specific, no-argument offline helper
+  `tools/reconcile_data_health_release_metadata.py`, with
+  `PRIMUS_HMD_MAINTENANCE_RELEASE_METADATA_APPROVED=approved`, may reconcile
+  legacy build/artifact metadata after the four accepted maintenance jobs and
+  verified rc6 wheel/image. It must retain original metadata, preserve every
+  dataset entry and frozen release evidence, and describe dependency-layer
+  reuse accurately. It may not collect data, rewrite Parquet, change contracts,
+  substitute dependencies, or claim a fresh registry install.
 
 - Keep changes narrowly scoped, explain the B0 gate they address, and verify them proportionately.
 - Update the project implementation log only with factual commands, results, metrics, decisions, and blockers.
