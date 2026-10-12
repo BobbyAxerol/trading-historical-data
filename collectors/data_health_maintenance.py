@@ -207,7 +207,7 @@ def refresh_vn(logger, heartbeat) -> dict:
             errors.append({"symbol": symbol, "error_type": type(exc).__name__})
             logger.exception("VN daily update failed: %s", symbol)
         logger.info("VN daily progress %s/%s", len(done), len(symbols))
-    audit = audit_configured_symbols(symbols)
+    audit = audit_configured_symbols(symbols, progress=lambda symbol, completed, total: heartbeat.beat(activity="raw_audit", symbol=symbol, audited_symbols=completed, total_symbols=total))
     build_universe_report(equity_symbols=symbols, external_symbols=configured_external_symbols(config), as_of_date=end, write=True)
     build_matrix(logger=logger)
     matrix = audit_matrix(data_root() / "vn/equity/daily_matrix")

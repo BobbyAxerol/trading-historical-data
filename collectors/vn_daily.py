@@ -288,7 +288,9 @@ def _audit_symbol_files(store: PartitionedParquetStore, symbol: str) -> dict[str
             latest = part_latest if latest is None or part_latest > latest else latest
         source_mismatch_rows += int((frame["source"].astype(str) != "vnstock_vci").sum())
         del frame, times, numeric
-        release_unused_memory()
+    # Yearly equity pages are small. Full GC after every page repeatedly scans
+    # the entire provider-library heap; reclaim once per bounded symbol instead.
+    release_unused_memory()
     integrity_errors = (
         len(file_errors)
         + duplicate_rows
@@ -317,11 +319,16 @@ def _audit_symbol_files(store: PartitionedParquetStore, symbol: str) -> dict[str
     }
 
 
-def audit_configured_symbols(symbols: list[str]) -> dict[str, Any]:
+def audit_configured_symbols(symbols: list[str], *, progress=None) -> dict[str, Any]:
     """Write Phase E raw-VN evidence without assuming every stock shares one listing date."""
 
     store = PartitionedParquetStore(["vn", "equity", "1d"], partition="year")
-    reports = [_audit_symbol_files(store, symbol.strip().upper()) for symbol in symbols if symbol.strip()]
+    reports = []
+    requested = [symbol.strip().upper() for symbol in symbols if symbol.strip()]
+    for symbol in requested:
+        reports.append(_audit_symbol_files(store, symbol))
+        if progress is not None:
+            progress(symbol, len(reports), len(requested))
     failed = [report["symbol"] for report in reports if report["status"] not in {"pass", "source_no_data"}]
     source_no_data = [report["symbol"] for report in reports if report["status"] == "source_no_data"]
     passing = [report["symbol"] for report in reports if report["status"] == "pass"]

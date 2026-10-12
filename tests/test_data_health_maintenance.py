@@ -74,6 +74,17 @@ class MaintenanceTests(unittest.TestCase):
             self.assertEqual(second["changed_partitions"], 0)
             self.assertEqual(output.stat().st_mtime_ns, identity)
 
+    def test_vn_audit_releases_memory_per_symbol_not_per_tiny_page(self):
+        import collectors.vn_daily as daily
+        frames = [bars([f"{year}-01-02"], 100).assign(symbol="FPT", source="vnstock_vci") for year in (2018,2019,2020)]
+        store = Mock()
+        store.files.return_value = [Path(f"{year}.parquet") for year in (2018,2019,2020)]
+        with patch.object(daily, "Manifest"), patch.object(daily, "read_partition_file", side_effect=frames), patch.object(daily, "release_unused_memory") as cleanup:
+            result = daily._audit_symbol_files(store, "FPT")
+        self.assertEqual(result["status"], "pass")
+        self.assertEqual(result["rows"], 3)
+        cleanup.assert_called_once()
+
     def test_oi_repair_uses_exact_native_rows_and_preserves_unavailable(self):
         import collectors.binance_futures_metrics_5m as metrics
         from collectors.common.storage import PartitionedParquetStore
