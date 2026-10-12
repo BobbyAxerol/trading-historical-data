@@ -211,6 +211,19 @@ user.email = vugioan11022002@gmail.com
 
 ### Owner-approved data-health maintenance — 2026-10-12
 
+- Subsequent owner request specifically targets BTC/ETH metrics recovery and
+  prevention in runtime. Admit `maintenance-native-gap-metrics-rest` only
+  through the maintenance runner and literal `--job metrics_rest`, with its
+  independent approval. Native REST recovery is capped at 29 days, preserving
+  valid cells and requiring native OI/OI-value for new rows. No fake historical
+  metrics or historical API calls beyond retention. The existing BTC/ETH tails
+  may use the reviewed 300-second / 24-hour-overlap / 29-day-window commands,
+  0.5 CPU/512 MiB each, and six-hour adaptive recent reconciliation. Register
+  separate BTC/ETH heartbeats only after successful first cycles, preserving
+  all other active services. Redeploy the existing monitor for this scoped
+  policy update; remove only the superseded shared metrics heartbeat from the
+  active registry. No Spot, Deribit, other dataset or Git push/merge action.
+
 - Subsequent owner request: repair the measured remaining gaps **except BTC
   Spot**. Exact one-shots `maintenance-native-gap-binance`,
   `maintenance-native-gap-vn-coverage`, and `maintenance-native-gap-vn30-audit`

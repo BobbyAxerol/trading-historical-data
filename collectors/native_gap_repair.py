@@ -54,30 +54,8 @@ def gap_days(summary):
 
 def patch_metrics(existing, native, columns):
     """Only fill absent cells at the SAME timestamp; preserve every valid cell."""
-    existing = existing.set_index("time", drop=False).copy()
-    native = native.drop_duplicates("time", keep="last").set_index("time", drop=False)
-    changed_rows = changed_values = 0
-    for stamp, row in native.iterrows():
-        values = pd.to_numeric(row[columns], errors="coerce")
-        if ((values.dropna() < 0) | ~np.isfinite(values.dropna())).any():
-            raise ValueError("invalid native metric")
-        if stamp not in existing.index:
-            if pd.isna(row["sum_open_interest"]) or pd.isna(row["sum_open_interest_value"]):
-                continue
-            existing.loc[stamp] = row
-            changed_rows += 1
-            continue
-        changed = False
-        for column in columns:
-            if pd.isna(existing.at[stamp, column]) and pd.notna(row[column]):
-                existing.at[stamp, column] = row[column]
-                changed_values += 1
-                changed = True
-        if changed:
-            existing.at[stamp, "source"] = row["source"]
-            existing.at[stamp, "ingested_at"] = row["ingested_at"]
-            changed_rows += 1
-    return existing.reset_index(drop=True).sort_values("time"), changed_rows, changed_values
+    from collectors.binance_futures_metrics_5m import coalesce_metric_rows
+    return coalesce_metric_rows(existing,native,columns)
 
 
 def apply_native(store, symbol, native, *, metrics=False):
@@ -203,6 +181,43 @@ def repair_binance(logger, heartbeat):
     publish_reference("state/maintenance/native_gap_binance.json", ("binance_metrics_orderbook",))
     if errors:
         raise RuntimeError("native repair has unresolved request/parse errors")
+
+
+def repair_metrics_rest(logger, heartbeat):
+    """Owner-approved BTC/ETH native REST recovery, bounded to 29 days."""
+    from collectors.binance_futures_metrics_5m import STORE_PARTS, DATASET, sync_rest_tail, audit_symbol, recent_metrics_quality, _closed_5m_until
+    from collectors.common.manifest import Manifest
+    store=PartitionedParquetStore(STORE_PARTS)
+    manifest=Manifest(DATASET)
+    state=JsonState("maintenance/native_gap_metrics_rest.json")
+    end=_closed_5m_until()
+    lower=end-pd.Timedelta(days=29)
+    reports=[]
+    for symbol in ("BTCUSDT","ETHUSDT"):
+        before=scan(store,symbol,5)
+        heartbeat.beat(symbol=symbol,activity="rest_recovery",window_days=29)
+        changed=sync_rest_tail(symbol=symbol,contract_type="PERPETUAL",store=store,manifest=manifest,
+            rest_tail_days=29,rest_overlap_hours=29*24,logger=logger)
+        after=scan(store,symbol,5)
+        recent=recent_metrics_quality(store,symbol,start=lower,end=end)
+        audit=audit_symbol(store,symbol,effective_start=pd.Timestamp(before["first"]).normalize(),
+            expected_end=(end-pd.Timedelta(days=1)).tz_convert(None).normalize())
+        if audit["status"] not in {"pass","pass_with_documented_source_gaps"}:
+            raise RuntimeError("post-REST metrics structural audit failed")
+        JsonState(f"audits/{DATASET}_{symbol}.json").write({**audit,"updated_at":utc_now_iso()})
+        older=sum(g["missing_buckets"] for g in after["gaps"] if pd.Timestamp(g["end"])<lower.tz_convert(None))
+        report={"symbol":symbol,"before":before,"after":after,"rows_changed":changed,
+            "rows_added":after["rows"]-before["rows"],"recent":recent,"outside_rest_retention_buckets":older,
+            "nullable_metric_values":audit["nullable_metric_values"],"structural_audit_status":audit["status"]}
+        reports.append(report)
+        state.write({"status":"running","reports":reports,"updated_at":utc_now_iso()})
+    state.write({"status":"pass_with_verified_source_gaps","reports":reports,"updated_at":utc_now_iso(),
+        "window_start":str(lower),"window_end":str(end),"symbols":["BTCUSDT","ETHUSDT"],
+        "spot_touched":False,"deribit_touched":False,
+        "retention_source":"https://developers.binance.com/en/docs/catalog/core-trading-derivatives-trading-usd-s-m-futures/api/rest-api/market-data#open-interest-statistics",
+        "archive_proofs":"state/maintenance/native_gap_binance_progress.json",
+        "policy":"Native data only. The remaining 2020-2025 gaps predate REST retention and were absent in checked native archives; no synthetic values."})
+    publish_reference("state/maintenance/native_gap_metrics_rest.json",("binance_metrics_orderbook",))
 
 
 def publish_reference(reference, ids):
@@ -421,7 +436,7 @@ def repair_vn30(logger,heartbeat):
 def main():
     import os
     parser = argparse.ArgumentParser()
-    parser.add_argument("--job", choices=("binance", "vn_coverage", "vn30_audit"), required=True)
+    parser.add_argument("--job", choices=("binance", "vn_coverage", "vn30_audit", "metrics_rest"), required=True)
     args = parser.parse_args()
     if os.getenv(f"PRIMUS_HMD_NATIVE_GAP_{args.job.upper()}_APPROVED") != "approved":
         parser.error("missing exact native-gap repair approval")
@@ -435,6 +450,8 @@ def main():
             repair_binance(logger, heartbeat)
         elif args.job == "vn_coverage":
             repair_vn_coverage(logger,heartbeat)
+        elif args.job == "metrics_rest":
+            repair_metrics_rest(logger,heartbeat)
         else:
             repair_vn30(logger,heartbeat)
     heartbeat.beat(status="ok")

@@ -94,7 +94,8 @@ class MaintenanceTests(unittest.TestCase):
             for column in metrics.NUMERIC_METRIC_COLUMNS:
                 frame[column] = 1.0
             frame["sum_open_interest"] = float("nan")
-            metrics.append_metrics(store, frame[metrics.METRIC_COLUMNS], "BTCUSDT")
+            # A legacy-null fixture must bypass the new writer's OI guard.
+            store.append(frame[metrics.METRIC_COLUMNS],time_col="time",dedupe_cols=["symbol","time"],attrs={"symbol":"BTCUSDT"},lock_name="fixture")
             archive = frame.iloc[:1].copy()
             archive["sum_open_interest"] = 42.0
             archive["source"] = "binance_vision_usdm_metrics"

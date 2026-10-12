@@ -13,10 +13,12 @@ from xml.etree import ElementTree as ET
 
 import pandas as pd
 import requests
+import numpy as np
 
 from collectors.common.config import load_yaml
 from collectors.common.env import load_environment
 from collectors.common.logging import setup_logging
+from collectors.common.locks import FileLock
 from collectors.common.manifest import Heartbeat, JsonState, Manifest, sleep_with_heartbeat, utc_now_iso
 from collectors.common.retry import retry_sync
 from collectors.common.storage import PartitionedParquetStore as PartitionedCsvGzStore
@@ -138,11 +140,13 @@ def discover_active_contracts(pairs: list[str], *, include_current: bool, includ
     return active
 
 
-def build_symbol_meta(config: dict[str, Any]) -> dict[str, dict[str, Any]]:
+def build_symbol_meta(config: dict[str, Any], requested: set[str] | None = None) -> dict[str, dict[str, Any]]:
     meta = {
         symbol.strip().upper(): {"contract_type": "PERPETUAL", "pair": symbol.strip().upper()}
         for symbol in config.get("symbols", [])
     }
+    if requested is not None and requested <= set(meta):
+        return {symbol: meta[symbol] for symbol in sorted(requested)}
     meta.update(
         discover_active_contracts(
             [pair.strip().upper() for pair in config.get("quarterly_pairs", [])],
@@ -210,14 +214,55 @@ def read_vision_metrics_zip(content: bytes, *, symbol: str, contract_type: str, 
     return normalize_metrics_frame(raw, symbol=symbol, contract_type=contract_type, source=source)
 
 
+def coalesce_metric_rows(existing, native, columns=NUMERIC_METRIC_COLUMNS):
+    """Preserve valid cells; accept native partial ratios, but require OI for new rows."""
+    old = existing.copy().set_index("time", drop=False)
+    new = native.copy().set_index("time", drop=False)
+    for frame in (old,new):
+        frame["ingested_at"]=pd.to_datetime(frame.ingested_at,utc=True,errors="raise").dt.tz_convert(None)
+    if old.index.has_duplicates or new.index.has_duplicates:
+        raise ValueError("duplicate native metrics keys")
+    numeric = new[columns].apply(pd.to_numeric, errors="raise")
+    values = numeric.to_numpy(dtype=float, na_value=np.nan)
+    if np.isinf(values).any() or (values < 0).any():
+        raise ValueError("invalid native metric")
+    new[columns] = numeric
+    has_oi = new[["sum_open_interest", "sum_open_interest_value"]].notna().all(axis=1)
+    new = new[new.index.isin(old.index) | has_oi]
+    available = new.reindex(old.index)[columns]
+    filled = old[columns].isna() & available.notna()
+    touched = filled.any(axis=1)
+    added = new.index.difference(old.index)
+    out = old.combine_first(new)
+    changed = old.index[touched].union(added)
+    for column in ("source", "ingested_at"):
+        out.loc[changed, column] = new.loc[changed, column]
+    return out.reset_index(drop=True).sort_values("time"), len(changed), int(filled.sum().sum())
+
+
 def append_metrics(store: PartitionedCsvGzStore, df: pd.DataFrame, symbol: str) -> dict[str, object]:
-    return store.append(
-        df,
-        time_col="time",
-        dedupe_cols=["symbol", "time"],
-        attrs={"symbol": symbol},
-        lock_name=f"{DATASET}/{symbol}",
-    )
+    if df.empty:
+        return {"rows_written": 0, "rows_added": 0, "cells_filled": 0, "latest_time": None}
+    work = df.copy()
+    work["time"] = pd.to_datetime(work.time, utc=True, errors="raise").dt.tz_convert(None)
+    if (work.symbol != symbol).any() or (work.time != work.time.dt.floor("5min")).any():
+        raise ValueError("wrong symbol or off-bucket native metrics")
+    rows = added = cells = 0
+    with FileLock(f"{DATASET}/{symbol}"):
+        for _, page in work.groupby([work.time.dt.year, work.time.dt.month]):
+            path = store._partition_path(page.time.iloc[0], {"symbol": symbol})
+            existing_path = path if path.exists() else path.with_name("part.csv.gz")
+            old = read_partition_file(existing_path) if existing_path.exists() else page.iloc[:0].copy()
+            old["time"] = pd.to_datetime(old.time,utc=True,errors="raise").dt.tz_convert(None)
+            out, changed, filled = coalesce_metric_rows(old, page)
+            if changed:
+                write_partition_file(out, path)
+            rows += changed
+            added += len(out) - len(old)
+            cells += filled
+        latest = store.latest_time(attrs={"symbol": symbol}, time_col="time")
+    return {"rows_written": rows, "rows_added": added, "cells_filled": cells,
+            "latest_time": latest.isoformat() if latest is not None else None}
 
 
 def _date_range(start: pd.Timestamp, end: pd.Timestamp) -> list[pd.Timestamp]:
@@ -585,18 +630,24 @@ def _closed_5m_until() -> pd.Timestamp:
 
 def _request_futures_data(endpoint: str, *, params: dict[str, Any]) -> list[dict[str, Any]]:
     payload = _request_json(f"{BINANCE_FAPI}/futures/data/{endpoint}", params=params)
-    return payload if isinstance(payload, list) else []
+    if not isinstance(payload, list):
+        raise ValueError("unexpected Binance metrics response schema")
+    return payload
 
 
 def _fetch_rest_metric(endpoint: str, *, symbol: str, start: pd.Timestamp, end: pd.Timestamp) -> pd.DataFrame:
     rows: list[dict[str, Any]] = []
     cursor = start
-    end_ms = _ms(end)
-    while _ms(cursor) <= end_ms:
+    start_ms,end_ms=_ms(start),_ms(end)
+    while cursor <= end:
+        # A wide endTime can select only the newest 500 observations. Bound
+        # BOTH ends; an empty/sparse page must not suppress subsequent pages.
+        page_end = min(end, cursor + pd.Timedelta(minutes=499 * 5))
+        query_offset=pd.Timedelta(minutes=5 if endpoint=="takerlongshortRatio" else 0)
         params: dict[str, Any] = {
             "period": "5m",
-            "startTime": _ms(cursor),
-            "endTime": end_ms,
+            "startTime": _ms(cursor+query_offset),
+            "endTime": _ms(page_end+query_offset),
             "limit": 500,
         }
         # These are USD-M endpoints.  Unlike their COIN-M counterparts, every
@@ -605,16 +656,18 @@ def _fetch_rest_metric(endpoint: str, *, symbol: str, start: pd.Timestamp, end: 
         # long/short ratio series while open interest still succeeds.
         params["symbol"] = symbol
         batch = _request_futures_data(endpoint, params=params)
-        if not batch:
-            break
-        rows.extend(batch)
-        timestamps = [int(item["timestamp"]) for item in batch if "timestamp" in item]
-        if not timestamps:
-            break
-        next_cursor = pd.to_datetime(max(timestamps), unit="ms", utc=True) + pd.Timedelta(5, unit="min")
-        if next_cursor <= cursor:
-            break
-        cursor = next_cursor
+        # Binance selects taker periods by their end, but labels returned
+        # observations by period START. A genuine one-period leading edge
+        # is expected; keep native labels, clip to the overall request, and
+        # still reject observations beyond that documented boundary.
+        lower_ms=_ms(cursor)-(5*60*1000 if endpoint=="takerlongshortRatio" else 0)
+        for item in batch:
+            if "timestamp" not in item or item.get("symbol", symbol) != symbol:
+                raise ValueError("malformed native metric observation")
+            if not lower_ms <= int(item["timestamp"]) <= _ms(page_end):
+                raise ValueError("Binance ignored the bounded metrics request")
+        rows.extend(item for item in batch if start_ms<=int(item["timestamp"])<=end_ms)
+        cursor = page_end + pd.Timedelta(minutes=5)
         time.sleep(0.05)
     return pd.DataFrame(rows)
 
@@ -631,6 +684,7 @@ def fetch_rest_metrics_tail(
         return pd.DataFrame(columns=METRIC_COLUMNS)
 
     frames: list[pd.DataFrame] = []
+    endpoint_proofs = {}
     endpoint_map = {
         "openInterestHist": {
             "sumOpenInterest": "sum_open_interest",
@@ -647,6 +701,8 @@ def fetch_rest_metrics_tail(
         except requests.HTTPError as exc:
             status_code = exc.response.status_code if exc.response is not None else None
             if status_code in {400, 404}:
+                if endpoint == "openInterestHist":
+                    raise
                 if logger is not None:
                     logger.warning(
                         "%s REST metric endpoint %s unavailable status=%s; keeping other metrics",
@@ -654,8 +710,17 @@ def fetch_rest_metrics_tail(
                         endpoint,
                         status_code,
                     )
+                endpoint_proofs[endpoint] = {"status":"http_unavailable","http_status":status_code}
                 continue
             raise
+        endpoint_proofs[endpoint] = {"status":"native_rows" if len(raw) else "empty_response_unconfirmed",
+            "rows":len(raw),"requested_start":str(start),"requested_end":str(end),
+            "query_bound_offset_minutes":5 if endpoint=="takerlongshortRatio" else 0}
+        if len(raw):
+            import hashlib
+            endpoint_proofs[endpoint]["normalized_sha256"]=hashlib.sha256(raw.to_json(orient="split",date_format="iso").encode()).hexdigest()
+        if raw.empty and endpoint == "openInterestHist":
+            raise RuntimeError("empty OI response; not confirmed source absence")
         if raw.empty or "timestamp" not in raw.columns:
             continue
         frame = pd.DataFrame(
@@ -682,12 +747,41 @@ def fetch_rest_metrics_tail(
     for col in METRIC_COLUMNS:
         if col not in merged.columns:
             merged[col] = pd.NA
-    return normalize_metrics_frame(
+    result = normalize_metrics_frame(
         merged,
         symbol=symbol,
         contract_type=contract_type,
         source="binance_futures_data_rest",
     )
+    result.attrs["endpoint_proofs"] = endpoint_proofs
+    return result
+
+
+def recent_metrics_quality(store, symbol, *, start, end):
+    """Project recent monthly files only, never scan whole history live."""
+    lower = pd.Timestamp(start).tz_convert(None).ceil("5min")
+    upper = pd.Timestamp(end).tz_convert(None)
+    pages = []
+    for path in store.files({"symbol": symbol}):
+        parts = dict(p.split("=", 1) for p in path.parts if p.startswith(("year=", "month=")))
+        month = pd.Timestamp(int(parts["year"]), int(parts.get("month", "1")), 1)
+        if month + pd.offsets.MonthEnd() + pd.Timedelta(days=1) < lower or month > upper:
+            continue
+        page = read_partition_file(path, usecols=["time", *NUMERIC_METRIC_COLUMNS])
+        page["time"] = pd.to_datetime(page.time)
+        pages.append(page[(page.time >= lower) & (page.time <= upper)])
+    frame = pd.concat(pages, ignore_index=True) if pages else pd.DataFrame(columns=["time", *NUMERIC_METRIC_COLUMNS])
+    if frame.time.duplicated().any():
+        raise ValueError("duplicate recent metrics timestamps")
+    missing = pd.date_range(lower, upper, freq="5min").difference(pd.DatetimeIndex(frame.time))
+    nullable = frame[NUMERIC_METRIC_COLUMNS].isna().any(axis=1)
+    unresolved = missing.union(pd.DatetimeIndex(frame.loc[nullable, "time"]))
+    latest = frame.time.max() if len(frame) else None
+    internal = int(sum(missing <= latest)) if latest is not None else len(missing)
+    return {"rows": len(frame), "start": str(lower), "end": str(upper), "latest": str(latest),
+            "internal_missing_buckets": internal, "pending_tail_buckets": len(missing) - internal,
+            "nullable_values": {c: int(frame[c].isna().sum()) for c in NUMERIC_METRIC_COLUMNS},
+            "earliest_unresolved": str(unresolved.min()) if len(unresolved) else None}
 
 
 def sync_rest_tail(
@@ -704,29 +798,37 @@ def sync_rest_tail(
         return 0
     end = _closed_5m_until()
     latest = store.latest_time(attrs={"symbol": symbol}, time_col="time")
+    if not 1 <= int(rest_tail_days) <= 29:
+        raise ValueError("REST metrics recovery is capped at 29 days")
     start_by_window = end - pd.Timedelta(int(rest_tail_days), unit="D")
     if latest is not None:
         start = max(start_by_window, latest.tz_localize("UTC") - pd.Timedelta(int(rest_overlap_hours), unit="h"))
     else:
         start = start_by_window
+    state = manifest.symbol_state(symbol)
+    reconciled = pd.Timestamp(state["last_rest_reconcile_at"]) if state.get("last_rest_reconcile_at") else None
+    reconcile_due = reconciled is None or pd.Timestamp.now(tz="UTC") - reconciled >= pd.Timedelta(hours=6)
+    if reconcile_due:
+        quality = recent_metrics_quality(store, symbol, start=start_by_window, end=end)
+        if quality["earliest_unresolved"]:
+            start = min(start, pd.Timestamp(quality["earliest_unresolved"], tz="UTC"))
     if start > end:
         return 0
     df = fetch_rest_metrics_tail(symbol, contract_type=contract_type, start=start, end=end, logger=logger)
     if df.empty:
         manifest.update_symbol(symbol, last_rest_error="empty_rest_metrics_tail", last_rest_start=str(start), last_rest_end=str(end))
         logger.warning("%s REST metrics tail returned no rows %s -> %s", symbol, start, end)
-        return 0
-    # A partial REST response must not replace a complete Vision row through
-    # the generic append's last-row dedupe.  Keep it as observable source
-    # evidence and let the next bounded overlap retry it instead.
+        raise RuntimeError("empty REST metrics response; not confirmed source absence")
+    # Optional ratios arrive independently. Coalesce cells rather than drop
+    # valid OI rows or overwrite previously available metrics with nulls.
     incomplete_rows = int(df[NUMERIC_METRIC_COLUMNS].isna().any(axis=1).sum())
     if incomplete_rows:
         manifest.update_symbol(symbol, last_rest_partial_rows=incomplete_rows)
-        logger.warning("%s REST metrics skipped partial rows=%s", symbol, incomplete_rows)
-        df = df.dropna(subset=NUMERIC_METRIC_COLUMNS).reset_index(drop=True)
-    if df.empty:
-        return 0
+        logger.info("%s REST partial observations=%s; coalescing native cells", symbol, incomplete_rows)
     result = append_metrics(store, df, symbol)
+    quality = recent_metrics_quality(store, symbol, start=start_by_window, end=end)
+    JsonState(f"audits/{DATASET}_{symbol}_recent.json").write({**quality, "updated_at": utc_now_iso(),
+        "policy": "Native timestamps/cells only; optional ratios may be pending; no forward-fill."})
     manifest.update_symbol(
         symbol,
         latest_time=str(result["latest_time"]),
@@ -736,8 +838,16 @@ def sync_rest_tail(
         rows_written=result["rows_written"],
         source="binance_futures_data_rest",
         last_error=None,
+        last_rest_error=None,
+        last_rest_endpoint_proofs=df.attrs.get("endpoint_proofs",{}),
+        last_rest_reconcile_at=utc_now_iso() if reconcile_due else state.get("last_rest_reconcile_at"),
+        recent_internal_missing_buckets=quality["internal_missing_buckets"],
+        recent_pending_tail_buckets=quality["pending_tail_buckets"],
+        recent_nullable_values=quality["nullable_values"],
     )
-    logger.info("%s REST metrics wrote rows=%s latest=%s", symbol, result["rows_written"], result["latest_time"])
+    logger.info("%s REST metrics changed=%s added=%s cells=%s latest=%s recent_internal_gaps=%s pending_tail=%s", symbol,
+        result["rows_written"], result["rows_added"], result["cells_filled"], result["latest_time"],
+        quality["internal_missing_buckets"], quality["pending_tail_buckets"])
     return int(result.get("rows_written") or 0)
 
 
@@ -798,6 +908,7 @@ def audit_symbol(
         null_values = numeric.isna()
         non_null_raw = frame[NUMERIC_METRIC_COLUMNS].notna()
         invalid_numeric_rows += int((null_values & non_null_raw).any(axis=1).sum())
+        invalid_numeric_rows += int(np.isinf(numeric.to_numpy(dtype=float,na_value=np.nan)).any(axis=1).sum())
         nullable_rows = null_values.any(axis=1)
         nullable_metric_rows += int(nullable_rows.sum())
         for column in NUMERIC_METRIC_COLUMNS:
@@ -899,9 +1010,9 @@ def audit_symbol(
 
 def sync_all(args: argparse.Namespace, logger, *, run_audit: bool = True) -> dict[str, Any]:
     config = load_yaml("symbols.binance_futures_metrics.yml")
-    symbol_meta = build_symbol_meta(config)
-    if args.symbols:
-        requested = {item.strip().upper() for item in args.symbols.split(",")}
+    requested = {item.strip().upper() for item in args.symbols.split(",")} if args.symbols else None
+    symbol_meta = build_symbol_meta(config, requested=requested)
+    if requested:
         symbol_meta = {symbol: meta for symbol, meta in symbol_meta.items() if symbol in requested}
 
     start_date = args.start_date if args.start_date is not None else config.get("start_date")
@@ -915,7 +1026,8 @@ def sync_all(args: argparse.Namespace, logger, *, run_audit: bool = True) -> dic
     rest_tail_days = int(args.rest_tail_days or config.get("rest_tail_days", 3))
     rest_overlap_hours = int(args.rest_overlap_hours or config.get("rest_overlap_hours", 12))
 
-    JsonState("binance_futures_metrics_5m_symbols.json").write(
+    scoped_name = "_" + next(iter(requested)) if requested and len(requested) == 1 else ""
+    JsonState(f"binance_futures_metrics_5m_symbols{scoped_name}.json").write(
         {
             "dataset": DATASET,
             "storage": "storage/crypto/binance_futures_metrics/5m",
@@ -930,10 +1042,11 @@ def sync_all(args: argparse.Namespace, logger, *, run_audit: bool = True) -> dic
 
     store = PartitionedCsvGzStore(STORE_PARTS, partition="month")
     manifest = Manifest(DATASET)
-    heartbeat = Heartbeat(DATASET)
+    heartbeat = Heartbeat(DATASET + scoped_name if args.mode == "live" else DATASET)
     total_rows = 0
     audits = {}
     phase_d_failures: list[str] = []
+    failures = []
 
     for symbol, meta in sorted(symbol_meta.items()):
         try:
@@ -946,12 +1059,8 @@ def sync_all(args: argparse.Namespace, logger, *, run_audit: bool = True) -> dic
                     legacy_seed_dir=legacy_seed_dir,
                     logger=logger,
                 )
-            normalize_existing_partitions(
-                store,
-                symbol,
-                contract_type=meta.get("contract_type", ""),
-                logger=logger,
-            )
+            if args.mode != "live" or not (args.no_legacy and args.no_vision):
+                normalize_existing_partitions(store, symbol, contract_type=meta.get("contract_type", ""), logger=logger)
             if not args.no_vision:
                 total_rows += sync_vision_metrics(
                     symbol=symbol,
@@ -1008,6 +1117,7 @@ def sync_all(args: argparse.Namespace, logger, *, run_audit: bool = True) -> dic
                         phase_d_failures.append(f"{symbol}: audit status={audit.get('status')}")
             heartbeat.beat(symbol=symbol, latest_time=manifest.symbol_state(symbol).get("latest_time"))
         except Exception as exc:
+            failures.append({"symbol": symbol, "error_type": type(exc).__name__})
             manifest.update_symbol(symbol, last_error=str(exc), last_failed_at=utc_now_iso())
             logger.exception("%s futures metrics sync failed", symbol)
             heartbeat.beat(status="error", symbol=symbol, error=str(exc))
@@ -1020,7 +1130,7 @@ def sync_all(args: argparse.Namespace, logger, *, run_audit: bool = True) -> dic
         heartbeat.beat(status="error", error=message)
         raise RuntimeError(message)
 
-    return {"symbols": sorted(symbol_meta), "rows_written": total_rows, "audits": audits}
+    return {"symbols": sorted(symbol_meta), "rows_written": total_rows, "audits": audits, "failures": failures}
 
 
 def main() -> None:
@@ -1045,11 +1155,14 @@ def main() -> None:
     config = load_yaml("symbols.binance_futures_metrics.yml")
     sleep_seconds = int(args.sleep or config.get("sleep_seconds", 21600))
     logger = setup_logging(DATASET)
-    heartbeat = Heartbeat(DATASET)
+    scoped = [s.strip().upper() for s in args.symbols.split(",")] if args.symbols else []
+    heartbeat = Heartbeat(DATASET + "_" + scoped[0] if args.mode == "live" and len(scoped) == 1 else DATASET)
     while True:
         result = sync_all(args, logger, run_audit=not args.no_validate)
         logger.info("Binance futures metrics 5m sync finished: %s", result)
         if args.mode != "live":
+            if result["failures"]:
+                raise RuntimeError("metrics sync has unresolved failures")
             break
         sleep_with_heartbeat(heartbeat, sleep_seconds)
 

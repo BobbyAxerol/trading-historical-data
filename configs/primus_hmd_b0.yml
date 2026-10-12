@@ -66,7 +66,7 @@ staged_non_deribit_tail_approval:
       command: ["python", "-m", "collectors.binance_orderbook_snapshot_1h", "--mode", "live", "--symbols", "BTCUSDT", "--lookback-days", "2500", "--no-vision", "--no-validate", "--sleep", "3600"]
     binance-futures-metrics-5m:
       dataset_id: crypto_binance_futures_metrics_5m
-      command: ["python", "-m", "collectors.binance_futures_metrics_5m", "--mode", "live", "--symbols", "BTCUSDT", "--no-legacy", "--no-vision", "--rest-tail-days", "1", "--rest-overlap-hours", "1", "--no-validate", "--sleep", "21600"]
+      command: ["python", "-m", "collectors.binance_futures_metrics_5m", "--mode", "live", "--symbols", "BTCUSDT", "--no-legacy", "--no-vision", "--rest-tail-days", "29", "--rest-overlap-hours", "24", "--no-validate", "--sleep", "300"]
     vn-daily:
       dataset_id: vn_equity_1d
       command: ["python", "-m", "collectors.vn_daily", "--mode", "live", "--symbols", "FPT", "--schedule", "16:30", "--skip-derived"]
@@ -148,6 +148,8 @@ monitoring:
     - crypto_binance_usdm_quarterly_1m
     - crypto_binance_spot_1m
     - crypto_binance_futures_metrics_5m
+    - crypto_binance_futures_metrics_5m_BTCUSDT
+    - crypto_binance_futures_metrics_5m_ETHUSDT
     - crypto_binance_orderbook_snapshot_1h
     - vn_equity_1d
     - vn30f1m_vndirect
@@ -166,6 +168,8 @@ monitoring:
     crypto_binance_usdm_quarterly_1m: 1024
     crypto_binance_spot_1m: 1024
     crypto_binance_futures_metrics_5m: 1024
+    crypto_binance_futures_metrics_5m_BTCUSDT: 512
+    crypto_binance_futures_metrics_5m_ETHUSDT: 512
     crypto_binance_orderbook_snapshot_1h: 512
     vn_equity_1d: 768
     vn30f1m_vndirect: 768

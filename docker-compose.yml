@@ -40,6 +40,18 @@ x-get-data-service: &get-data-service
     - ${PRIMUS_HMD_RUNTIME_ROOT:?PRIMUS_HMD_RUNTIME_ROOT is required}/releases:/app/releases:ro
 
 services:
+  maintenance-native-gap-metrics-rest:
+    <<: *get-data-service
+    profiles: ["maintenance"]
+    restart: "no"
+    command: ["python", "-m", "collectors.native_gap_repair", "--job", "metrics_rest"]
+    environment:
+      <<: *collector-gate-environment
+      PRIMUS_HMD_NATIVE_GAP_METRICS_REST_APPROVED: ${PRIMUS_HMD_NATIVE_GAP_METRICS_REST_APPROVED:-}
+      DATA_ROOT: /app/storage
+      STATE_ROOT: /app/state
+      LOG_ROOT: /app/logs
+      PYTHON_DOTENV_DISABLED: "1"
   maintenance-native-gap-binance:
     <<: *get-data-service
     profiles: ["maintenance"]
@@ -511,7 +523,7 @@ services:
     pids_limit: 128
     cpus: 0.50
     mem_limit: 512m
-    command: ["python", "-m", "collectors.binance_futures_metrics_5m", "--mode", "live", "--symbols", "ETHUSDT", "--no-legacy", "--no-vision", "--rest-tail-days", "1", "--rest-overlap-hours", "1", "--no-validate", "--sleep", "21600"]
+    command: ["python", "-m", "collectors.binance_futures_metrics_5m", "--mode", "live", "--symbols", "ETHUSDT", "--no-legacy", "--no-vision", "--rest-tail-days", "29", "--rest-overlap-hours", "24", "--no-validate", "--sleep", "300"]
     environment:
       <<: *collector-gate-environment
       PRIMUS_HMD_STAGED_BINANCE_FUTURES_METRICS_5M_ETHUSDT_APPROVED: ${PRIMUS_HMD_STAGED_BINANCE_FUTURES_METRICS_5M_ETHUSDT_APPROVED:-}
@@ -642,7 +654,7 @@ services:
     pids_limit: 128
     cpus: 0.50
     mem_limit: 512m
-    command: ["python", "-m", "collectors.binance_futures_metrics_5m", "--mode", "live", "--symbols", "BTCUSDT", "--no-legacy", "--no-vision", "--rest-tail-days", "1", "--rest-overlap-hours", "1", "--no-validate", "--sleep", "21600"]
+    command: ["python", "-m", "collectors.binance_futures_metrics_5m", "--mode", "live", "--symbols", "BTCUSDT", "--no-legacy", "--no-vision", "--rest-tail-days", "29", "--rest-overlap-hours", "24", "--no-validate", "--sleep", "300"]
     environment:
       <<: *collector-gate-environment
       PRIMUS_HMD_STAGED_BINANCE_FUTURES_METRICS_5M_APPROVED: ${PRIMUS_HMD_STAGED_BINANCE_FUTURES_METRICS_5M_APPROVED:-}

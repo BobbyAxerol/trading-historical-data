@@ -241,6 +241,39 @@ and source proofs are in `NATIVE_GAP_REPAIR_2026-10-12.md`.
   without OOM/errors; resume is idempotent. Scoped VN updater/materializer
   deploys preserve existing schedules. No Spot/Deribit action or Git push/merge.
 
+### 2026-10-12 Asia/Saigon — BTC/ETH metrics runtime prevention
+
+Status: bounded REST recovery and scoped deployment complete; historical
+source-gap repair remains limited by native availability.
+See `METRICS_RUNTIME_RECOVERY_2026-10-12.md` for exact gates,
+code, source semantics and evidence. The remaining 634/140 historic buckets
+are all in 2020–2025, outside REST retention; no synthetic repair is admitted.
+
+- Native cell coalescing retains valid values; optional ratios may be pending
+  without discarding a valid OI row. New rows still require both OI fields.
+- Fixed 500-bucket bounded pagination, empty-page continuation, actual taker
+  request/end-period versus returned/start-period labels, and fail-closed
+  empty/schema responses. Raw returned timestamps are not shifted.
+- Scoped tails change from six hours/one-hour overlap to five minutes/
+  24-hour overlap, with 29-day/six-hour adaptive recent recovery. No full
+  historical normalization or unrelated contract discovery on live cycles.
+- Separate per-symbol heartbeats prevent BTC/ETH masking. Monitor registry
+  cutover preserves every other service and requires healthy first cycles.
+- 48 tests pass on host and final isolated image. The first live probe caught
+  the taker boundary before writes; source bounds were corrected and retested.
+- The approved recovery exits zero/no OOM, adds 34 BTC/65 ETH recent rows,
+  and confirms zero internal gaps/null metric cells in both 29-day windows.
+  Historical missing buckets remain exactly 634/140, outside retention;
+  the checked monthly metrics S3 prefixes are empty as well.
+- Existing BTC/ETH tails and monitor now use the same reviewed maintenance
+  image. Both first cycles pass, independent registry cutover and checked
+  monitoring evidence complete, strict B0/operations pass with accepted
+  waivers, 11 reader contracts pass and all Deribit manifest entries remain
+  unchanged. Consumer endpoint/wheel/schema unchanged; no other restart.
+- Both automatic second live cycles pass through October 12 11:10 UTC
+  (zero recent gaps/null metrics). Final host suite: 52 tests pass, including
+  four independent-monitor cutover tests; runtime-image suite: 48 pass.
+
 Execution boundary: old VPS performs only source freeze/push/tag and remains
 live. New VPS performs Phase B0 production preflight, package implementation,
 and all clean historical rebuild work. Phase B0 is a mandatory gate covering

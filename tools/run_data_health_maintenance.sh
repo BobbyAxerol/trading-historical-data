@@ -13,7 +13,9 @@ case "$hmd_target" in
   maintenance-native-gap-binance) hmd_job=native_gap_binance; hmd_mode=once ;;
   maintenance-native-gap-vn-coverage) hmd_job=native_gap_vn_coverage; hmd_mode=once ;;
   maintenance-native-gap-vn30-audit) hmd_job=native_gap_vn30_audit; hmd_mode=once ;;
-  b0-discord-monitor|binance-futures-metrics-5m) hmd_job=existing; hmd_mode=live ;;
+  maintenance-native-gap-metrics-rest) hmd_job=native_gap_metrics_rest; hmd_mode=once ;;
+  metrics-symbol-monitoring) hmd_job=existing; hmd_mode=offline ;;
+  b0-discord-monitor|binance-futures-metrics-5m|binance-futures-metrics-5m-ethusdt) hmd_job=existing; hmd_mode=live ;;
   *) echo 'unreviewed maintenance service' >&2; exit 64 ;;
 esac
 hmd_repo="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -46,11 +48,19 @@ if job != "existing" and mode == "live":
         set_active_heartbeat_datasets(policy, active + names)
 PY
 fi
+if [[ "$hmd_target" == metrics-symbol-monitoring ]]; then
+  exec env HISTORICAL_MARKET_DATA_RUNTIME_ROOT=/srv/primus/historical-market-data \
+    PRIMUS_HMD_METRICS_SYMBOL_MONITORING_APPROVED=approved \
+    /home/bobby/pool_alpha/.venv/bin/python -B "$hmd_repo/tools/activate_metrics_symbol_monitoring.py"
+fi
 if [[ "$hmd_mode" == once ]]; then
   [[ -z "$(sudo -n docker ps --filter name=primus-historical-market-data-maintenance- --filter status=running --format '{{.Names}}' | rg -v -- '-live-' || true)" ]] || { echo 'another maintenance one-shot is running' >&2; exit 75; }
 fi
 if [[ "$hmd_job" == existing ]]; then
   hmd_approval=PRIMUS_HMD_STAGED_BINANCE_FUTURES_METRICS_5M_APPROVED
+  if [[ "$hmd_target" == binance-futures-metrics-5m-ethusdt ]]; then
+    hmd_approval=PRIMUS_HMD_STAGED_BINANCE_FUTURES_METRICS_5M_ETHUSDT_APPROVED
+  fi
 elif [[ "$hmd_job" == native_gap_* ]]; then
   hmd_approval="PRIMUS_HMD_NATIVE_GAP_${hmd_job#native_gap_}_APPROVED"
   hmd_approval="${hmd_approval^^}"
