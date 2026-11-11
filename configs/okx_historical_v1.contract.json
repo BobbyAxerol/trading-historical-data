@@ -1,0 +1,128 @@
+{
+  "contract_id": "okx_historical_initial_eth_contract_v1",
+  "status": "H01_DESIGN_FREEZE_NOT_DEPLOYED",
+  "executable": false,
+  "runtime_enabled": false,
+  "network_enabled": false,
+  "release_enabled": false,
+  "authority": {
+    "guide": "QUANTBT_HISTORICAL_DATA_REQUIREMENTS_ARB_EXECUTION_V1_1_OKX_FIRST_VI(1).md#okx-approved-eth-scope",
+    "plan": "implementation_plan.md#okx-phase-h01",
+    "scope_approval_date": "2026-11-05",
+    "h01_approval": "Owner approved H01 baseline/scope/contracts/reuse only",
+    "later_phase_approval": "PENDING_OWNER_APPROVAL"
+  },
+  "roots": {
+    "runtime": "/srv/primus/historical-market-data",
+    "storage": "/srv/primus/historical-market-data/storage",
+    "state": "/srv/primus/historical-market-data/state",
+    "logs": "/srv/primus/historical-market-data/logs",
+    "releases": "/srv/primus/historical-market-data/releases"
+  },
+  "book_scope": {
+    "venue": "OKX",
+    "entity_profile": "REQUIRES_H02_QUALIFICATION",
+    "start_inclusive_utc": "2025-01-01T00:00:00Z",
+    "end_exclusive_policy": "LAST_VERIFIED_PUBLISHED_ARCHIVE_BOUNDARY",
+    "fixed_instruments": [
+      {"inst_type": "SPOT", "inst_id": "ETH-USDT", "base_ccy": "ETH", "quote_ccy": "USDT"},
+      {"inst_type": "SPOT", "inst_id": "BETH-ETH", "base_ccy": "BETH", "quote_ccy": "ETH"},
+      {"inst_type": "SWAP", "inst_id": "ETH-USDT-SWAP", "inst_family": "ETH-USDT", "settle_ccy": "USDT"},
+      {"inst_type": "SWAP", "inst_id": "ETH-USD-SWAP", "inst_family": "ETH-USD", "settle_ccy": "ETH"}
+    ],
+    "contract_families": [
+      {"inst_type": "FUTURES", "inst_family": "ETH-USD", "settle_ccy": "ETH", "actual_dated_ids_required": true},
+      {"inst_type": "OPTION", "inst_family": "ETH-USD", "settle_ccy": "ETH", "actual_dated_ids_required": true}
+    ],
+    "expired_universe_required": true,
+    "live_continuation_enabled": false,
+    "excluded": ["BTC_BOOKS", "PRE_2025_PUBLISHED_BOOKS", "BETH-USDT", "OTHER_SETTLEMENT_FAMILIES", "XPERP", "NEW_DERIBIT_OBSERVED_BOOKS"],
+    "beth_strategy_assumption": "NONE"
+  },
+  "option_selection": {
+    "policy_id": "okx_eth_coin_options_atm20_v1",
+    "reference_instrument": "ETH-USD",
+    "reference_role": "OKX_INDEX",
+    "strike_ccy": "USD",
+    "lower_multiplier": "0.80",
+    "upper_multiplier": "1.20",
+    "inclusive": true,
+    "rights": ["C", "P"],
+    "dte_cap": null,
+    "expiry_count_cap": null,
+    "asof_reference_required": true,
+    "freshness_profile": "REQUIRES_H02_QUALIFICATION",
+    "missing_reference_policy": "BLOCK_AFFECTED_SELECTION",
+    "historical_revision_policy": "PIN_SOURCE_REVISION_AND_DECLARE_KNOWN_TIME_ASSUMPTIONS",
+    "entry_bootstrap": "QUALIFIED_PAST_SNAPSHOT_PLUS_REQUIRED_UPDATES",
+    "holding_coverage": "PREFLIGHT_EXTENDED_COVERAGE_OR_BLOCK_AFFECTED_RUN",
+    "on_corridor_exit": "NO_FORCED_CLOSE_OR_SYNTHETIC_QUOTE"
+  },
+  "identity_and_units": {
+    "instrument_identity": ["venue", "entity_profile", "inst_type", "provider_inst_id"],
+    "instrument_revision_required": true,
+    "dimension_required_fields": ["inst_family", "underlying", "price_index_id", "option_right", "strike_decimal", "strike_ccy", "expiry_time", "native_quote_unit", "premium_ccy", "settlement_ccy", "native_quantity_unit", "ctVal", "ctValCcy", "ctMult", "valid_from", "valid_to", "known_from", "known_to", "source_hash", "profile_version"],
+    "non_applicable_fields": "EXPLICIT_NULL_WITH_PRODUCT_PROFILE_NOT_INFERRED_DEFAULTS",
+    "raw_contract_factors_preserved": true,
+    "unqualified_scale_policy": "BLOCK_NATIVE_TO_NOTIONAL_CONVERSION_NOT_DEFAULT_ONE",
+    "blanket_contract_multiplier_allowed": false,
+    "usd_usdt_or_premium_strike_equivalence_allowed": false,
+    "economic_conversion": "PRODUCT_PROFILE_AND_EFFECTIVE_REVISION_FIXTURE_REQUIRED"
+  },
+  "book_contract": {
+    "time_basis": "UTC_EPOCH_MILLISECONDS_SOURCE_PRECISION_PRESERVED",
+    "query_interval": "START_INCLUSIVE_END_EXCLUSIVE",
+    "served_depth_per_side": 100,
+    "thin_book_policy": "ACTUAL_LEVELS_COUNTS_AND_VALIDITY_MASKS_NO_INVENTED_LIQUIDITY",
+    "cadence": "QUALIFIED_SOURCE_OBSERVATIONS_NO_SILENT_RESAMPLING",
+    "physical_encoding": "REQUIRES_H02_PROFILE_AND_H03_BENCHMARK",
+    "numeric_policy": "PROFILE_QUALIFIED_DECIMAL_OR_FIXED_POINT_NO_LOSSY_FLOAT_COERCION",
+    "cursor_identity": ["snapshot_id", "file_content_hash", "ordered_segment", "archive_member", "message_ordinal"],
+    "timestamp_only_cursor_allowed": false,
+    "offset_pagination_allowed": false,
+    "immutable_file_manifest_required": true,
+    "event_identity": "SOURCE_CONTENT_REVISION_PLUS_EXACT_ORDERED_CURSOR_NOT_TIMESTAMP_ONLY",
+    "provenance_required": ["venue", "entity_profile", "instrument_revision", "source_kind", "source_content_hash", "decoder_profile_version", "selection_policy_version", "event_time", "known_time_basis", "ingested_at", "quality_flags"],
+    "known_time_policy": "PRESERVE_OBSERVED_VINTAGE_OR_DECLARE_HISTORICAL_KNOWLEDGE_ASSUMPTION_NO_FABRICATED_RECEIVE_TIME",
+    "checkpoint_can_heal_gap": false,
+    "consumer_network_io_allowed": false,
+    "consumer_canonical_write_allowed": false
+  },
+  "storage_contract": {
+    "primary": "PARQUET",
+    "query": "DUCKDB_ARROW_BOUNDED_STREAMING",
+    "raw_retention": "ONE_UNIQUE_COMPRESSED_COPY_PER_CONTENT_REVISION",
+    "raw_prune_enabled": false,
+    "raw_size_reduced_by_strike_filter_guaranteed": false,
+    "legacy_loader_contract": "hmd-loader-v1",
+    "new_okx_reader_status": "PROPOSED_NOT_RELEASED",
+    "legacy_timezone_or_signature_change_allowed": false,
+    "frozen_deribit_v1_mutation_allowed": false,
+    "engine_integration": "REQUIRES_H05_COUNTERPART_EVIDENCE"
+  },
+  "resource_candidates": {
+    "status": "REQUIRES_H03_ACCEPTANCE_NOT_RESERVED",
+    "heavy_jobs": 1,
+    "cpu_limit": 2,
+    "process_rss_limit_gib": 4,
+    "reader_working_set_mib": 512,
+    "batch_target_mib": 8,
+    "batch_output_ceiling_mib": 32,
+    "prefetch_default": 0,
+    "prefetch_max": 1,
+    "pilot_total_growth_limit_gib": 10,
+    "all_new_durable_limit_gib": 100,
+    "working_limit_gib": 40,
+    "host_free_reserve_gib": 100,
+    "host_growth_allowance_required": true
+  },
+  "expansion": {
+    "H09A": {"scope": "INITIAL_ETH_BOOKS_FROM_2025", "enabled": false, "approval": "PENDING_OWNER_APPROVAL"},
+    "H09B": {"scope": "OLDER_ETH_BOOKS_2023_03_TO_2025", "enabled": false, "approval": "DEFERRED_OWNER_REQUEST_ONLY"},
+    "H09C": {"scope": "BTC_BOOKS_EXACT_SCOPE_TBD_BY_OWNER", "enabled": false, "approval": "DEFERRED_OWNER_REQUEST_ONLY"},
+    "same_identity_schema_and_reader": true,
+    "additive_immutable_manifest": true,
+    "automatic_expansion_allowed": false
+  },
+  "non_book_scope": "FULLEST_QUALIFIED_SOURCE_HISTORY_UNDER_SEPARATE_PHASE_GATES"
+}

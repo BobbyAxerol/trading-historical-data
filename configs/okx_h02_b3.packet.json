@@ -1,0 +1,42 @@
+{
+  "packet_id": "okx_h02_b3_daily_inventory_two_samples_v1",
+  "approval_status": "OWNER_APPROVED_ADDITIONAL_H02_BUDGET",
+  "approval_reference": "owner Duy\u1ec7t nh\u00e9, supplementary budget H02 report \u00a710",
+  "start_day": "2025-01-01",
+  "end_day_inclusive": "2026-11-04",
+  "canonical_writes_allowed": false,
+  "limits": {
+    "metadata_attempts": 320,
+    "metadata_body_bytes": 4194304,
+    "metadata_total_bytes": 67108864,
+    "metadata_wall_seconds": 600,
+    "archive_gets": 2,
+    "compressed_bytes": 268435456,
+    "expanded_bytes": 2147483648,
+    "cpu_seconds": 120,
+    "address_space_bytes": 4294967296,
+    "cpu_affinity_count": 2
+  },
+  "samples": [
+    {
+      "filename": "BETH-ETH-L2orderbook-400lv-2026-11-01.tar.gz",
+      "day": "2026-11-01",
+      "inst_type": "SPOT",
+      "scope": "BETH-ETH",
+      "url": "https://static.okx.com/cdn/okx/match/orderbook/pro/L2/400lv/daily/20261101/BETH-ETH-L2orderbook-400lv-2026-11-01.tar.gz",
+      "catalog_response": "/srv/primus/historical-market-data/state/okx_historical/phase_h02/run-20261105T132940395041Z/responses/7999e63416a71c7c0d3f42813cd40a119d24715a747126691b862fdf5972c10d.json",
+      "catalog_response_sha256": "7999e63416a71c7c0d3f42813cd40a119d24715a747126691b862fdf5972c10d",
+      "catalog_size_mb_estimate": "0.01"
+    },
+    {
+      "filename": "ETH-USD-optionchain-L2orderbook-400lv-2025-01-02.tar.gz",
+      "day": "2025-01-02",
+      "inst_type": "OPTION",
+      "scope": "ETH-USD",
+      "url": "https://static.okx.com/cdn/okx/match/orderbook/L2/400lv/daily/20250102/ETH-USD-optionchain-L2orderbook-400lv-2025-01-02.tar.gz",
+      "catalog_response": "/srv/primus/historical-market-data/state/okx_historical/phase_h02/run-20261105T132940395041Z/responses/bb6bfb488a558b34c7d05fe7afea88f6ab7ef58920f24796b0964e11356d85de.json",
+      "catalog_response_sha256": "bb6bfb488a558b34c7d05fe7afea88f6ab7ef58920f24796b0964e11356d85de",
+      "catalog_size_mb_estimate": "206.56"
+    }
+  ]
+}
