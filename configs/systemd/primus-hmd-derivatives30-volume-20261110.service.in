@@ -1,0 +1,24 @@
+[Unit]
+Description=Primus existing60 captured derivative archives checkpoint resume
+Requires=docker.service @STORAGE_BIND_UNIT@ @OKX_BIND_UNIT@
+After=docker.service @STORAGE_BIND_UNIT@ @OKX_BIND_UNIT@ primus-hmd-volume-services.service
+BindsTo=@STORAGE_BIND_UNIT@ @OKX_BIND_UNIT@ mnt-primus_market_data_01.mount
+
+[Service]
+Type=simple
+Environment=PRIMUS_HMD_CHECKPOINT_VOLUME_20261110_APPROVED=approved
+ExecStartPre=/usr/bin/python3 -I -B /etc/primus-hmd-volume/guard.py --require-active
+ExecStart=/usr/bin/python3 -I -B /etc/primus-hmd-volume/resume.py run
+ExecStop=/usr/bin/python3 -I -B /etc/primus-hmd-volume/resume-stop.py
+Restart=no
+TimeoutStopSec=330
+KillMode=mixed
+SendSIGKILL=no
+CPUQuota=100%
+MemoryMax=512M
+MemorySwapMax=0
+TasksMax=64
+NoNewPrivileges=yes
+ProtectSystem=full
+ProtectHome=yes
+PrivateTmp=yes

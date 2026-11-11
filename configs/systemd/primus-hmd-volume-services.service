@@ -1,0 +1,27 @@
+[Unit]
+Description=Primus historical-data exact-container volume lifecycle
+Requires=docker.service @STORAGE_BIND_UNIT@ @OKX_BIND_UNIT@
+After=docker.service @STORAGE_BIND_UNIT@ @OKX_BIND_UNIT@
+BindsTo=@STORAGE_BIND_UNIT@ @OKX_BIND_UNIT@ mnt-primus_market_data_01.mount
+
+[Service]
+Type=simple
+ExecStartPre=/usr/bin/python3 -I -B /etc/primus-hmd-volume/guard.py --require-active
+ExecStart=/usr/bin/python3 -I -B /etc/primus-hmd-volume/lifecycle.py supervise
+Restart=on-failure
+RestartSec=15
+TimeoutStartSec=90
+TimeoutStopSec=120
+KillMode=mixed
+KillSignal=SIGTERM
+SendSIGKILL=no
+CPUQuota=20%
+MemoryMax=128M
+TasksMax=64
+NoNewPrivileges=yes
+ProtectSystem=full
+ProtectHome=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target
