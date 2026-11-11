@@ -8,6 +8,7 @@ import sqlite3
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT/'collectors/okx/liquidity_pilot'))
@@ -146,6 +147,45 @@ class PublicSnapshotTests(unittest.TestCase):
         self.save([self.row('a',200,password='not-a-real-secret')])
         with self.assertRaisesRegex(ValueError,'credential'):
             build_snapshot(self.pilot,self.shadow,prefix=self.prefix,snapshot_id='bad',guard=lambda:None)
+
+    def test_nested_provider_json_credentials_refused(self):
+        row=self.row('a',200);row['raw_json']='{"inner":{"api_key":"fixture"}}'
+        self.save([row])
+        with self.assertRaisesRegex(ValueError,'credential'):self.build()
+
+    def test_nested_provider_json_private_paths_refused(self):
+        row=self.row('a',200);row['raw_json']='{"path":"/home/another/private"}'
+        self.save([row])
+        with self.assertRaisesRegex(ValueError,'host path'):self.build()
+
+    def test_source_status_is_frozen_allowlisted_and_not_invented(self):
+        self.save([self.row('a',200)])
+        self.store.set('rfq_history',dict(status='OLDER_CURSOR_IN_PROGRESS',pages=1,password='excluded'))
+        self.store.set('candles_history:ETH:1m',dict(status='OLDER_CURSOR_IN_PROGRESS',observed_missing_buckets=3))
+        report,reader=self.build()
+        self.assertEqual(report['source_disposition']['rfq_history'],dict(status='OLDER_CURSOR_IN_PROGRESS',pages=1))
+        self.assertNotIn('EOF',report['quality']['rfq_history'])
+        self.assertEqual(reader.coverage(dataset='rfq_leg',instrument='ETH-USDT')['source_disposition'],report['source_disposition'])
+        self.assertEqual(report['source_disposition']['candles_history:ETH:1m']['observed_missing_buckets'],3)
+
+    def test_public_exports_and_default_storage_root(self):
+        self.save([self.row('a',200)]);self.build()
+        from data_loader import HistoricalRfqExecutions as legacy
+        from primus.historical_market_data import HistoricalRfqExecutions as namespaced
+        self.assertIs(legacy,namespaced)
+        with patch.dict('os.environ',{'HISTORICAL_MARKET_DATA_ROOT':str(self.shadow)}):
+            self.assertEqual(self.query(legacy())['rows'],1)
+
+    def test_small_descriptor_and_streaming_catalogue(self):
+        self.save([self.row('a',200),self.row('b',300,instrument='ETH-OTHER')])
+        report,reader=self.build()
+        self.assertNotIn('coverage',reader.release)
+        ref=reader.release['coverage_catalogue_reference'];path=self.shadow/ref['path']
+        self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(),ref['sha256'])
+        with path.open() as stream:entries=[json.loads(line) for line in stream]
+        self.assertEqual(entries,report['coverage'])
+        self.assertEqual(reader.release['coverage_summary']['rfq_leg']['rows'],2)
+        self.assertLess((self.shadow/self.prefix/'release.json').stat().st_size,1024**2)
 
     def test_immutable_destination_and_size_cap_stop(self):
         self.save([self.row('a',200)]);self.build()

@@ -13,10 +13,10 @@ from pathlib import Path
 import sqlite3
 
 from loaders.okx_liquidity import DATASETS, CONTRACT, NUMBERS, TEXT, INTS, expected_schema, _path, _require, _digest, _sha
-from .liquidity import atomic, encoded
+from .liquidity import atomic, encoded, sync_dir
 
 QUALITY = dict(rfq='PUBLIC_EXECUTIONS_NOT_QUOTES_MODELED_15M_PUBLICATION',
-    rfq_history='OBSERVED_SOURCE_EOF_WITH_CURSOR_OVERLAP_NOT_CERTIFIED_COMPLETE',
+    rfq_history='SEE_FROZEN_SOURCE_DISPOSITION_NOT_CERTIFIED_COMPLETE',
     nitro_book='OBSERVED_NATIVE_L5_WITH_EXPLICIT_CONNECTION_GAPS_NOT_HISTORICAL_L100',
     candles='CONFIRMED_NATIVE_BARS_NOT_BOOK_RECONSTRUCTION',
     metadata='OBSERVATION_VINTAGE_NOT_DATED_HISTORICAL_RULES',
@@ -41,8 +41,10 @@ CREATE INDEX event_part ON events(part_id,row_id);
 def _privacy(payload):
     """Only normalized public-source rows; reject accidental host/credential data."""
     forbidden = {'apikey', 'api_key', 'apisecret', 'api_secret', 'passphrase', 'authorization', 'secret', 'password'}
-    stack = [payload]
+    stack = [payload]; visited = 0
     while stack:
+        visited += 1
+        _require(visited <= 100000, 'public payload privacy complexity bound')
         value = stack.pop()
         if isinstance(value, dict):
             _require(not forbidden.intersection(k.lower() for k in value), 'private credential field in public row')
@@ -50,7 +52,14 @@ def _privacy(payload):
         elif isinstance(value, list):
             stack.extend(value)
         elif isinstance(value, str):
-            _require('/srv/primus/' not in value and '/home/bobby/' not in value, 'private host path in public row')
+            _require('/srv/primus/' not in value and '/home/' not in value and '/mnt/primus_' not in value,
+                     'private host path in public row')
+            if value.lstrip().startswith(('{', '[')):
+                _require(len(value) <= 4*1024**2, 'nested public JSON bound')
+                try: nested = json.loads(value)
+                except (ValueError, RecursionError):
+                    raise ValueError('invalid nested public JSON') from None
+                stack.append(nested)
 
 
 def _verify_value(value, dataset, expected):
@@ -77,8 +86,37 @@ def _verify_value(value, dataset, expected):
                          and x['quantity'] >= 0 for x in levels), 'invalid L5 levels')
 
 
+def write_public_descriptor(destination, report):
+    """Bounded small descriptor; stream the full instrument catalogue separately.
+
+    The SQLite series index remains authoritative for bounded coverage queries.
+    This projection changes metadata only, never financial rows or locators.
+    """
+    destination=Path(destination)
+    catalogue=destination/'coverage.jsonl';temporary=destination/'coverage.jsonl.partial'
+    total=0;summary={}
+    with temporary.open('wb') as stream:
+        for series in report['coverage']:
+            line=encoded(series)+b'\n';total+=len(line)
+            _require(total<=16*1024**2,'public catalogue16MiB cap')
+            stream.write(line)
+            item=summary.setdefault(series['dataset'],dict(rows=0,series=0,first_ms=series['first_ms'],last_ms=series['last_ms']))
+            item['rows']+=series['rows'];item['series']+=1
+            item['first_ms']=min(item['first_ms'],series['first_ms']);item['last_ms']=max(item['last_ms'],series['last_ms'])
+        stream.flush();os.fsync(stream.fileno())
+    os.replace(temporary,catalogue);sync_dir(destination)
+    public={k:v for k,v in report.items() if k!='coverage'}
+    prefix=report['index']['path'].rsplit('/',1)[0]
+    public['coverage_catalogue_reference']=dict(path=prefix+'/coverage.jsonl',bytes=total,
+        sha256=_sha(catalogue,maximum=16*1024**2),format='jsonl-one-series-per-line')
+    public['coverage_summary']=summary
+    body=encoded(public);_require(len(body)<=1024**2,'public release descriptor1MiB cap')
+    atomic(destination/'release.json',body)
+    return public
+
+
 def build_snapshot(pilot_root, shadow_root, *, prefix, snapshot_id, guard,
-                   index_cap=128*1024**2, payload_cap=4*1024**3):
+                   index_cap=240*1024**2, payload_cap=4*1024**3):
     """New shadow only, exact all-row/part audit; caller owns finite guards/locks.
 
     Never publishes/changes ACL/manifests. Partial output remains for diagnosis.
@@ -100,6 +138,14 @@ def build_snapshot(pilot_root, shadow_root, *, prefix, snapshot_id, guard,
         watermarks = [db.execute('SELECT coalesce(max(id),0) FROM records').fetchone()[0],
                       db.execute('SELECT coalesce(max(rowid),0) FROM parts').fetchone()[0]]
         packet_identity = json.loads(db.execute("SELECT v FROM meta WHERE k='packet_identity'").fetchone()[0])
+        disposition = {}
+        allowed = {'status', 'pages', 'oldest_source_ms', 'newest_source_ms', 'cursor',
+                   'observed_missing_buckets', 'coverage_quality', 'source_overlap_pages', 'empty_response_sha256'}
+        for key, value in db.execute("SELECT k,v FROM meta WHERE k='rfq_history' OR k LIKE 'candles_history:%'"):
+            state = json.loads(value)
+            if isinstance(state, dict):
+                disposition[key] = {k:v for k,v in state.items() if k in allowed and isinstance(v,(str,int,bool,type(None)))}
+        _privacy(disposition)
         parts = db.execute('SELECT rowid,path,sha,bytes,rows,receipt FROM parts WHERE rowid<=? ORDER BY rowid',
                            (watermarks[1],)).fetchall()
         source_parts, bytes_total = {}, 0
@@ -141,6 +187,8 @@ def build_snapshot(pilot_root, shadow_root, *, prefix, snapshot_id, guard,
                 guard()
                 _require(index.stat().st_size <= index_cap, 'public index output cap')
         selected.close()
+        pending = db.execute('SELECT count(*) FROM records WHERE id<=? AND part IS NULL', (watermarks[0],)).fetchone()[0]
+        db.rollback()  # release the live collector WAL before the immutable-part audit
         verified_rows = 0
         for ident, public, dataset, digest, length, rows in source_parts.values():
             guard()
@@ -148,7 +196,8 @@ def build_snapshot(pilot_root, shadow_root, *, prefix, snapshot_id, guard,
             _require(_sha(path, maximum=32*1024**2) == digest, 'full part SHA256 mismatch')
             with pq.ParquetFile(path) as reader:
                 _require(reader.schema_arrow.equals(expected_schema(dataset), check_metadata=True) and
-                         reader.metadata.num_rows == rows and reader.num_row_groups <= 4,
+                         reader.metadata.num_rows == rows and reader.num_row_groups <= 4 and
+                         sum(reader.metadata.row_group(i).total_byte_size for i in range(reader.num_row_groups)) <= 48*1024**2,
                          'exact schema/footer mismatch')
                 table = reader.read(use_threads=False)
             _require(table.get_total_buffer_size() <= 16*1024**2, 'decoded part bound')
@@ -170,14 +219,13 @@ def build_snapshot(pilot_root, shadow_root, *, prefix, snapshot_id, guard,
         _require(index.stat().st_size <= index_cap, 'final public index cap')
         coverage = [dict(dataset=d, instrument=i, bar=b or None, rows=n, first_ms=a, last_ms=z)
                     for d,i,b,n,a,z in out.execute('SELECT dataset,instrument,bar,rows,first_ms,last_ms FROM series ORDER BY dataset,instrument,bar')]
-        pending = db.execute('SELECT count(*) FROM records WHERE id<=? AND part IS NULL', (watermarks[0],)).fetchone()[0]
     with index.open('rb') as handle: os.fsync(handle.fileno())
     descriptor = dict(status='ACCEPTED_PUBLIC_SNAPSHOT', contract=CONTRACT, snapshot_id=snapshot_id,
         index=dict(path=prefix+'/locator.sqlite', bytes=index.stat().st_size,
                    sha256=_sha(index, maximum=index_cap)), quality=QUALITY,
-        watermarks=watermarks, source_packet_identity=packet_identity,
+        watermarks=watermarks, source_packet_identity=packet_identity, source_disposition=disposition,
         selected_parts=len(source_parts), rows=rows_total, payload_bytes=bytes_total,
         pending_source_rows=pending, exact_all_row_readback=True, original_parquet_metadata_preserved=True,
         coverage=coverage, new_provider_requests=0, new_parquet_payload_bytes=0)
-    atomic(destination/'release.json', encoded(descriptor))
+    write_public_descriptor(destination,descriptor)
     return descriptor
