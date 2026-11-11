@@ -40,6 +40,23 @@ user.email = vugioan11022002@gmail.com
 - Before any future push, inspect the branch/upstream, working-tree diff, staged diff, and commit range. Push only `HEAD` to `origin/feat/option-ingestion`, never force-push, and never push generated runtime artifacts or secrets.
 - Keep scope-guard, B0, and later implementation commits focused and independently reviewable. Do not mix unrelated host/project changes into this branch.
 
+### Owner-requested incremental local commits — 2026-11-11
+
+- Bobby explicitly requested restoring focused commits during ongoing work.
+  This supersedes earlier packet-specific "no Git" wording ONLY for local,
+  reviewed source/test/documentation commits on `feat/option-ingestion`.
+  It grants no push, merge, reset, checkout, tag or remote change authority.
+- Commit each independently verified implementation/fix with its matching
+  tests and factual documentation. Review the staged diff and exact allowlist;
+  never blanket-stage a dirty checkout or unrelated/user-owned changes.
+- Before moving HEAD while a worker/release waiter is active, verify its
+  frozen source and authority pins and any HEAD dependency. A commit does
+  not refresh runtime pins, replace a deployed artifact, or certify a dirty
+  release as clean. Preserve original receipt identities and recheck pins.
+- Report actual commit hashes and tests at handoff; distinguish uncommitted,
+  untested, private-candidate and published work explicitly. Historical packet
+  prohibitions remain evidence of their original scope, not future Git grants.
+
 ### Owner-approved Phase 10 release-integration exception
 
 - For the owner-requested completion of the reviewed **Phase 10** change only,
