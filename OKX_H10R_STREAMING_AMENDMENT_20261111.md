@@ -160,3 +160,29 @@ of32GiB covers the second19.38GB pass. Conservative prior CPU debit605s
 (135first run+240entire host lifetime+230entire successful worker lifetime),
 leaving895s. Deadline20:03:57VN/total1500CPU/RAM and output bounds unchanged.
 New exclusive finalization receipt directory retains both earlier attempts.
+
+### Mount finalizer actual result and report-composition fix
+
+Owner approved the mount finalization and64GiB total full-hash cap. The
+one-use v6 service ran20:00:01–20:02:37VN, exited1 without OOM, consuming
+107.925CPU-s. It successfully rehashed ALL60 exact parts and rechecked all
+footers/schemas:19,376,768,541bytes/1,158,071,239rows/141,396row groups.
+Fresh receipt SHA is
+`6b9f36d53e7dd705e7dfb863bcb6ca69aa07be264126754841f9707a9cb5fad0`.
+
+The finalizer then failed BEFORE rename/CAS: `dict(installed, **fresh)`
+overwrote the installed acceptance status with the integrity-only status.
+This is an implementation defect in the helper, NOT a failed data integrity
+check. Manifest remains exactlya8c8ab8e...; no native release was published.
+Both immutable acceptance receipts and the existing shadow are retained.
+
+New pure `tools/okx_r_acceptance_report.py` keeps installed and fresh verdicts
+separate, requires both to pass and binds all payload identities/fresh60stats.
+Seven tiny stdlib regression tests PASS0skips0.001s, including the exact
+status-overwrite failure and refusal to treat a full hash as installed tests.
+One-use `tools/finalize_okx_native_r_acceptance_20261111.py` is PREPARED,
+NOT_EXECUTED: reuse fresh hashes ONLY if every current stat/inode still binds,
+no payload rehash. Debit765CPU-s conservatively (605prior+160entire v6 lifetime),
+retain1500total/64GiB cap/1CPU2GiB/metadata512MiB and exact authority pin.
+It requires the newly requested20:15VN deadline extension and distinct explicit
+approval. The expired20:03:57VN grant is not reused or silently extended.
