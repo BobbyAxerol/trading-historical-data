@@ -33,6 +33,14 @@ primary1m still older-paginating, ws44channels/22spreads subscribed.
 Public L snapshot remains immutable; resumed private candidates are not
 automatically added to its coverage. Tardis sample remains blocked, not ignored.
 
+Update23:49VN: primary Nitro1m SOURCE_EOF_OBSERVED, oldest
+2024-04-25T10:10:00UTC/13392pages, checkpoint observed_missing_buckets0.
+This is observed pagination EOF, not an independent continuity certificate.
+New pending2157rows/private output3055460352bytes; r5 RUNNING/noOOM and
+monitor PASS. Other histories/live continue to original bounds, not forever.
+Public L remains at its accepted June2024 primary1m materialization watermark
+until separately qualified immutable incremental publication.
+
 ## Scope and source semantics
 
 | Stream | Acquisition | Meaning / boundary |

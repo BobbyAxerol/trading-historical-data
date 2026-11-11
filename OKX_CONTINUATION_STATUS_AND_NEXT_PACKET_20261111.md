@@ -29,6 +29,14 @@ another failure, extension or permanent updater is implied. Private capture
 does NOT mutate the accepted L snapshot or its coverage.
 [Exact recovery and evidence](OKX_ETH_LIQUIDITY_PILOT_20261111.md).
 
+Update23:49VN: primary Nitro1m now SOURCE_EOF_OBSERVED at
+2024-04-25T10:10:00UTC, matching the listing-era daily boundary. Checkpoint
+reports13392pages/zero observed missing buckets, not independent full-period
+certification. RFQ remains observed EOF Jun2022 with overlap quality flag.
+Container r5 RUNNING/noOOM; fresh monitor PASS; pilot output3055460352bytes,
+new pending2157rows at this snapshot. Other series/live/materialization continue
+within the original finite bounds; accepted L still ends at its old watermark.
+
 ### Follow-up regression and operations
 
 Normal shared launcher first refused exit75 without starting tests. Then one
