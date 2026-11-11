@@ -2,6 +2,38 @@
 
 This file is the consolidated implementation tracker for `_get_data` jobs. Detailed job guides may live in separate markdown files, but the executable phase plan and implementation logs should be summarized here to avoid fragmented state.
 
+<a id="liquidity-reader-acceptance-20261111"></a>
+
+## RFQ/Nitro private reader acceptance + packet L draft — 11Nov2026
+
+1. **Status/approval:** OWNER_APPROVED one-time test exception, EXECUTED and
+   finished18:42:20VN. Earlier slot refusal remains factual historical evidence.
+2. **Objective:** run13codec fixtures, then5bounded real Parquet queries;
+   prepare a separate additive public-release proposal, not publish it.
+3. **Scope/non-goals:** private reader only; no fetch, Git-lock manipulation,
+   source/R repin, raw retirement, wheel install, consumer ACL or live updater.
+4. **Inputs:** existing ETH pilot20261111-v1/typed parts/read-only ledger,
+   exact candidate source hashes in acceptance report, existing Pool Alpha deps.
+5. **Guide:** [acceptance/evidence](OKX_RFQ_NITRO_READER_ACCEPTANCE_20261111.md),
+   [contract](OKX_RFQ_NITRO_CONSUMER_CONTRACT_CANDIDATE.md),
+   [packet L draft](OKX_RFQ_NITRO_RELEASE_PACKET_20261111.md).
+6. **Deliverables:** nested reader/config/13tests, finite checker, factual
+   results and release draft; public immutable index/SDK NOT_IMPLEMENTED here.
+7. **Order:** validate shared caps -> one transient test unit -> fixtures ->
+   five actual queries -> exit/cleanup -> focused source/docs checkpoints.
+8. **Tests:**13/13 PASS zero skips1.366s;5actual queries PASS163rows/12pages,
+   exact payload/Decimal/native levels, half-open range/order/snapshot/cursor.
+9. **Runtime/resources:** Bobby1CPU/1GiB/noSwap/128tasks/120s under aggregate
+   primus-build.slice3CPU/8GiB, network isolated, project runtime read-only;
+   end-to-end83.374s,10.688process CPU-s,131366912bytes peak process RSS.
+10. **Exit:** PRIVATE_BOUNDED_READER_ACCEPTED; not full-history/public release.
+    Full-range discovery/setup excluded from tiny page timings, not hidden.
+11. **Stop/recovery:** exception consumed, no automatic rerun/slot bypass;
+    transient unit/private tmp reaped, raw/checkpoints/authority retained.
+12. **Handoff:**57/60 FULL30 attempt32 RUNNING at acceptance check;124R pins
+    exact, existing R unchanged. Packet L still DRAFT and requires immutable
+    index/export/coverage/user-read acceptance and separately approved CAS.
+
 ## Active Cross-Cutting Operation: Primus New VPS Clean Rebuild
 
 Detailed runbook: `PRIMUS_NEW_VPS_CLEAN_REBUILD_AND_PACKAGE_RUNBOOK.md`
