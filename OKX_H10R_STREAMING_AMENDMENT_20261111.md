@@ -110,3 +110,28 @@ H06/H07 causal reference/ATM work, H10 incremental operations and H09 all-six
 capacity/finite ETH2025 batches. BTC/pre2025 remain deferred. These are approved
 implementation directions, not evidence that all acceptance gates have passed.
 B0 remains historical `pass_with_accepted_waivers`.
+
+## Approved same-budget harness recovery
+
+Commit7b393ce's actual R run19:33:57–19:35:36VN stopped before full payload
+acceptance/CAS. Worker exited1, noOOM:85tests ran,9ERROR (not a pass). Eight
+temporary legacy fixtures lacked their own manifest while production gate was
+ON; source-capsule test assumed the absolute host checkout existed in Docker.
+These were not schema/data/checksum errors; manifest stayed a8c8ab8e... .
+Retained packet e6da48aa..., plan51d81a17..., source, worker logs and shadow.
+
+Owner explicitly answered **“Duyệt tiếp trong ngân sách/deadline cũ”**.
+One-use tools/resume_okx_native_r_streaming_20261111.py admits ONLY the two
+reviewed test-file changes and the exact exited container/old packet/plan.
+Fixtures now create accepted TEST manifests (production enforcement unchanged),
+and capsule test scopes its own fixture root.85tests PASS15.847s with the
+production-root environment ON;4pure recovery-gate tests PASS0skips.
+
+Reuse the same60 hardlinks and existing staged metadata; no rebuilding shadow,
+new market data, image/wheel build, activation reset or old evidence overwrite.
+Debit FULL135CPU-s upper bound (old host<100s plus worker<30s plus5s margin),
+leaving <=1365CPU-s including the new host/children and worker. Deadline stays
+**2026-11-11T13:03:57Z (20:03:57VN)**, never a new1800s window. Combined old+
+new metadata output still <=512MiB. New fixed recovery directory is exclusive;
+another failure stops, never an automatic retry. Publication remains conditional
+on installed-wheel regression/full60hash/footer/readers/actual identities/CAS.

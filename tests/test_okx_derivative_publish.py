@@ -220,8 +220,11 @@ class FiniteRQueueTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError,'changed'):validate_pins(config)
 
     def test_worker_source_capsule_contains_tested_queue_but_not_checkout_reader(self):
-        from tools.release_okx_derivatives30 import sources
-        body,pins=sources()
+        from tools import release_okx_derivatives30 as runner
+        # Source ZIP is exercised from the extracted capsule too, not only
+        # the developer's absolute /srv checkout. Production REPO stays fixed.
+        with patch.object(runner, 'REPO', Path(__file__).resolve().parents[1]):
+            body,pins=runner.sources()
         with zipfile.ZipFile(io.BytesIO(body)) as z:
             self.assertEqual(set(z.namelist()),set(pins))
             self.assertIn('tools/wait_okx_derivatives30_release_20261111.py',pins)
