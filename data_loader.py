@@ -19,6 +19,7 @@ from loaders.deribit_options import (
     DeribitQuantBTAdapter,
 )
 from storage_manifest import assert_loader_compatible
+from loaders.okx_liquidity import HistoricalRfqExecutions, HistoricalNitroHistory
 
 # Setup Logger
 logger = logging.getLogger("data_loader")

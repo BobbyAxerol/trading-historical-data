@@ -10,6 +10,7 @@ from contextlib import closing
 from decimal import Decimal
 import hashlib
 import json
+import os
 from pathlib import Path, PurePosixPath
 import sqlite3
 import time
@@ -83,7 +84,10 @@ class _LiquidityReader:
     DATASET_ID = None
     ALLOWED = frozenset()
 
-    def __init__(self, *, storage_root):
+    def __init__(self, *, storage_root=None):
+        if storage_root is None:
+            storage_root = os.getenv('HISTORICAL_MARKET_DATA_ROOT', os.getenv('DATA_ROOT',
+                                      str(Path(__file__).resolve().parents[1]/'storage')))
         self.root = Path(storage_root).resolve(strict=True)
         assert_loader_compatible(self.root, dataset_id=self.DATASET_ID, loader_contract_version=CONTRACT)
         entry = next(d for d in read_release_manifest(self.root)['datasets'] if d['dataset_id'] == self.DATASET_ID)
@@ -96,7 +100,7 @@ class _LiquidityReader:
         self.snapshot = self.release['snapshot_id']
         self.index = _path(self.root, self.release['index']['path'])
         _require(self.index.stat().st_size == self.release['index']['bytes'] and
-                 _sha(self.index, maximum=128*1024**2) == self.release['index']['sha256'], 'immutable index checksum')
+                 _sha(self.index, maximum=256*1024**2) == self.release['index']['sha256'], 'immutable index checksum')
         self.index_stat = self._signature()
 
     def _signature(self):
@@ -118,6 +122,7 @@ class _LiquidityReader:
         return dict(snapshot_id=self.snapshot, dataset=dataset, instrument=instrument, bar=bar,
                     rows=row[0] if row else 0, first_ms=row[1] if row else None, last_ms=row[2] if row else None,
                     quality=self.release['quality'], continuity_certified=False,
+                    source_disposition=self.release.get('source_disposition', {}),
                     source_units='VENUE_NATIVE_NO_HISTORICAL_ECONOMIC_CONVERSION')
 
     def _query(self, dataset, instrument, bar):
@@ -162,7 +167,8 @@ class _LiquidityReader:
             selected.append(row);size += row[6]
         if not selected:
             return dict(table=pa.Table.from_pylist([], schema=expected_schema(dataset)), cursor=None,
-                        rows=0, bytes=0, snapshot_id=self.snapshot)
+                        rows=0, bytes=0, snapshot_id=self.snapshot, quality=self.release['quality'],
+                        order='EVENT_TIME_THEN_INGEST_ROW_ID_NOT_PUBLICATION_TIME')
         descriptors = {r[2]:r[3:6] for r in selected}
         wanted = {r[0] for r in selected}
         values, hashed = {}, 0

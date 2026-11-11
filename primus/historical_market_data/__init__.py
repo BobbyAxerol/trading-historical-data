@@ -6,6 +6,8 @@ the namespaced import does not alter loader defaults or return behavior.
 """
 
 from data_loader import (
+    HistoricalRfqExecutions,
+    HistoricalNitroHistory,
     BinanceFuturesMetrics5m,
     BinanceOptions5m,
     BinanceOrderBookSnapshot1h,
@@ -31,6 +33,8 @@ from data_loader import (
 )
 
 __all__ = [
+    "HistoricalRfqExecutions",
+    "HistoricalNitroHistory",
     "BinanceFuturesMetrics5m",
     "BinanceOptions5m",
     "BinanceOrderBookSnapshot1h",
