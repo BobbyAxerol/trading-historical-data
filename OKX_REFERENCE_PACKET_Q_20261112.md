@@ -116,14 +116,29 @@ Immutable original evidence SHA256:
 | network-ledger.json |`5127f1244fd9cd53b62509a9c7560b91e29fb7b4ea0c61c814b560d87fd33aa6`|
 | source/checkpoint.json |`1431919648301c19b5325d08317a0ef254a047c714aea24a928be57b49c023d1`|
 
-### Narrow recovery proposal — NOT_APPROVED / NOT_RUN
+### Narrow recovery — OWNER_APPROVED; NOT_RUN at source preparation
+
+Owner explicitly approved the590second checkpoint recovery. Exact one-use
+runner (same Bobby checkout), after matching offline regression/preflight:
+
+```bash
+/usr/bin/python3 -I -B tools/resume_reference_packet_q_20261112.py --check
+PRIMUS_HMD_Q_RESUME_R1_20261112_APPROVED=approved \
+  /usr/bin/python3 -I -B tools/resume_reference_packet_q_20261112.py --run-approved
+```
+
+56SOURCE regressions PASS/zero skips1.064s through normal primus-build;
+five new recovery cases cover prior debit/page allocation, incremental exact
+readback/no rewrite, source mutation, retained unreceipted parts and empty
+source. Original frozen inputs remain immutable. New work is private under
+`phase_reference_q/20261112-v1/resume-r1`; all earlier output counts in quota.
 
 One separately frozen recovery, rehash/adopt all305pages and continue from
 the exact after cursor1791920400000 (13Oct19:40UTC), never fetch them again.
 Keep total600GET/240CPU-s/128MiB responses/256MiB output/1CPU/1GiB; debit
 306attempts conservatively (305GET+one pre-send stop),18CPU-s and310wall-s
-before new work. New execution window at most590seconds from actual resume
-requires separate approval if the original00:45:02VN deadline expires; this
+before new work. Owner-approved new window at most590seconds from actual resume
+replaces the expired original00:45:02VN execution deadline; this
 renews an execution deadline, NOT request/CPU/byte/output budgets. At most
 294remaining attempts,222CPU-s and the existing retained output all count.
 Materialize existing pages first and checkpoint numeric parts incrementally,

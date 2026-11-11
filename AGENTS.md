@@ -228,6 +228,19 @@ user.email = vugioan11022002@gmail.com
 
 ### Owner-approved reference packet Q — 2026-11-12 Asia/Saigon
 
+- Latest explicit owner approval admits ONE checkpoint recovery after the
+  recorded throttle failure, through tools/resume_reference_packet_q_20261112.py
+  --run-approved with PRIMUS_HMD_Q_RESUME_R1_20261112_APPROVED=approved.
+  --check reads only. Rehash/adopt305pages, new frozen ZIP/private resume-r1,
+  original receipts mounted read-only. No automatic second recovery.
+- Debit306attempts/18CPU-s/310wall-s/1,885,257response bytes BEFORE new work;
+  remaining294attempts/222CPU-s/590s from actual new execution, same total
+  600attempts/240CPU-s/128MiB responses/256MiB output,1CPU/1GiB/swap0/128PIDs.
+  Count old+new output once per inode; no payload re-download/counter reset.
+  Numeric exact readback/checkpoint each page, including ALL old pages before
+  new GET. Same manifest/policy/UUID/monitor/reserves/source/date scope.
+  No publish, raw deletion, image build or L/pilot modification is granted.
+
 - Q one-use registration is consumed: stopped00:35:10VN, exit1/noOOM after
   local double-timestamp spacing defect;305GET/30,500durable raw rows retained,
   0Parquet/0completed series. Fixed source51regressions PASS, NOT deployed or
