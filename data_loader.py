@@ -20,6 +20,12 @@ from loaders.deribit_options import (
 )
 from storage_manifest import assert_loader_compatible
 from loaders.okx_liquidity import HistoricalRfqExecutions, HistoricalNitroHistory
+from loaders.okx_replay import HistoricalDataCoverage, HistoricalOrderBook, historical_data_coverage, historical_orderbook
+from loaders.okx_adapter import OkxIncrementalAdapter
+from loaders.okx_history import (OkxFundingRates, OkxBorrowRates, HistoricalTrades,
+                                OkxMarketHistory, okx_funding_rates, okx_borrow_rates, historical_trades)
+from loaders.okx_options import (HistoricalInstrumentRules, HistoricalOptionChain, HistoricalOptionEvents,
+                                historical_instrument_rules, historical_option_chain, historical_option_events)
 
 # Setup Logger
 logger = logging.getLogger("data_loader")
@@ -1870,9 +1876,31 @@ def load_data(
     version: str = "v1",
     entry_eligible_only: bool = False,
     quantile: float = 0.75,
+    currencies: list[str] | None = None,
+    series_kind: str | None = None,
+    rate_role: str | None = None,
+    native_rate_basis: str | None = None,
+    product_scope: str | None = None,
+    end_exclusive: bool | None = None,
+    snapshot_id: str | None = None,
+    venue: str | None = None,
+    bar: str | None = None,
 ) -> pd.DataFrame:
     """Master routing wrapper to invoke the correct reader subclass."""
     dataset_lower = dataset.lower()
+    if dataset_lower in {'okx_funding_rates', 'okx_borrow_rates', 'historical_trades', 'okx_market_history'}:
+        if timeframe is not None or symbols is not None or limit is not None:
+            raise ValueError('OKX event routes use explicit identities/half-open dates; no implicit resampling or truncation')
+        request = dict(start_date=start_date, end_date=end_date, end_exclusive=end_exclusive,
+                       snapshot_id=snapshot_id, check_val=check_val, columns='full' if columns is None else columns)
+        if dataset_lower == 'okx_funding_rates':
+            return OkxFundingRates().load(instruments=instruments, series_kind=series_kind, **request)
+        if dataset_lower == 'okx_borrow_rates':
+            return OkxBorrowRates().load(currencies=currencies, rate_role=rate_role,
+                native_rate_basis=native_rate_basis, product_scope=product_scope, **request)
+        if dataset_lower == 'historical_trades':
+            return HistoricalTrades().load(venue=venue, instruments=instruments, **request)
+        return OkxMarketHistory().load(instruments=instruments, series_kind=series_kind, bar=bar, **request)
     if timeframe is not None:
         if dataset_lower in ("vn_stock_1m", "vn_equity_1m"):
             return VnStock1m().load_resampled(symbols, timeframe, start_date, end_date, limit, check_val, engine)
