@@ -171,13 +171,22 @@ def public_smokes(root,*,guard):
     from loaders.okx_options import HistoricalOptionChain,HistoricalOptionEvents
     from loaders.okx_books import _levels_at
     root=Path(root);bundle,_=resolve_bundle(root)
-    contracts=bundle['instruments'];members={}
+    contracts=bundle['instruments'];members={};seen=set()
     for name,entry in contracts.items():
         for ref in entry['segments']:
-            if ref['sha256'] not in members:
-                _,day=_pinned_json(root,ref);members[ref['sha256']]=day['members']
+            if ref['sha256'] not in seen:
+                guard()
+                _,day=_pinned_json(root,ref)
+                # Selection needs only first-day count/time, not every member's
+                # groups/snapshots for every day of the month in RAM.
+                for instrument,value in day['members'].items():
+                    first=contracts[instrument]['segments'][0]
+                    if first['sha256']==ref['sha256']:
+                        members[instrument]={k:value[k] for k in ('rows','first_ms')}
+                seen.add(ref['sha256'])
+                del day,value
     def member(name):
-        return members[contracts[name]['segments'][0]['sha256']][name]
+        return members[name]
     choices=[]
     for right in ('-C','-P','DELIVERY'):
         names=[n for n in contracts if (not n.endswith(('-C','-P')) if right=='DELIVERY' else n.endswith(right))]

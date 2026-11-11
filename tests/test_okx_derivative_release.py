@@ -15,6 +15,7 @@ from collectors.okx.derivative_batch import candidate_bundle, digest_json, norma
 from collectors.okx.derivative_qualification import public_smokes
 from collectors.okx.derivative_release import (
     LIMITATIONS, MAX_DOCUMENT, ReleaseReadinessError, additive_manifest, plan_release, readiness,
+    document_pins, public_document, _body,
 )
 from collectors.okx.numeric_archive import atomic_json, sha
 from loaders.okx_derivative_books import DATASET_ID, DerivativeBookReader, resolve_bundle
@@ -246,6 +247,56 @@ class ReleasePreparationTests(unittest.TestCase):
         with patch.object(release,'additive_manifest',side_effect=change_ledger),\
                 self.assertRaisesRegex(ReleaseReadinessError,'hash changed'):
             self.plan()
+
+    def streamed(self):
+        return plan_release(self.source, self.previous, release_id='fixture-native30',
+                            planned_at='2026-11-10T12:00:00Z', stream_documents=True)
+
+    def test_streamed_plan_is_byte_exact_but_retains_no_day_tree(self):
+        inline, streamed = self.plan(), self.streamed()
+        self.assertEqual(len(streamed['document_sources']), 60)
+        self.assertEqual(len(streamed['documents']), 2)
+        self.assertEqual(document_pins(inline), document_pins(streamed))
+        self.assertEqual(inline['proposed_manifest'], streamed['proposed_manifest'])
+        self.assertEqual(inline['metadata_bytes'], streamed['metadata_bytes'])
+        for relative, value in inline['documents'].items():
+            self.assertEqual(value, public_document(streamed, relative, candidate_root=self.source))
+        self.assertNotIn(str(self.source), json.dumps(streamed))
+        self.assertLess(len(_body(streamed)), len(_body(inline)))
+
+    def test_streaming_crosses_legacy_aggregate_cap_not_per_document_cap(self):
+        # Scale down envelopes: exercising the real old-cap failure requires
+        # no 600 MiB synthetic fixture or increased test RAM.
+        from collectors.okx import derivative_release as release
+        with patch.object(release, 'MAX_METADATA', 1):
+            with self.assertRaisesRegex(ReleaseReadinessError, 'metadata.*cap'):
+                self.plan()
+            self.assertEqual(self.streamed()['files'], 60)
+        with patch.object(release, 'MAX_STREAM_READ', 1):
+            with self.assertRaisesRegex(ReleaseReadinessError, 'aggregate metadata read cap'):
+                self.streamed()
+        with patch.object(release, 'MAX_STREAM_PUBLIC', 1):
+            with self.assertRaisesRegex(ReleaseReadinessError, 'proposed metadata cap'):
+                self.streamed()
+
+    def test_lazy_day_rechecks_original_hash_and_exact_public_recipe(self):
+        plan = self.streamed()
+        relative, recipe = next(iter(plan['document_sources'].items()))
+        recipe['part_path'] += '.changed'
+        with self.assertRaisesRegex(ReleaseReadinessError, 'recipe/content'):
+            public_document(plan, relative, candidate_root=self.source)
+        plan = self.streamed()
+        relative, recipe = next(iter(plan['document_sources'].items()))
+        self.change(recipe['source_relative'], lambda d:d.update(rows=d['rows']+1))
+        with self.assertRaisesRegex(ReleaseReadinessError, 'hash changed'):
+            public_document(plan, relative, candidate_root=self.source)
+
+    def test_streaming_guard_runs_during_each_evidence_read(self):
+        calls = []
+        plan_release(self.source, self.previous, release_id='guarded',
+                     planned_at='2026-11-10T12:00:00Z', stream_documents=True,
+                     guard=lambda:calls.append(True))
+        self.assertGreaterEqual(len(calls), 186)
 
 
 if __name__=='__main__': unittest.main()

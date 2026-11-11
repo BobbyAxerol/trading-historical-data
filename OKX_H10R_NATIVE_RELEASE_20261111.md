@@ -1,5 +1,11 @@
 # H10 packet R — native ETH options/delivery release
 
+**Current continuation:** COMPLETE60/60, candidate native acceptance PASS;
+old R queue failed before activation on its64MiB metadata cap. Owner approved
+streaming fix/new source pins/publication and follow-on L/H06/H07/H10/H09.
+See [current streaming amendment and measured tests](OKX_H10R_STREAMING_AMENDMENT_20261111.md).
+All earlier snapshots below remain historical evidence, not current progress.
+
 Latest11Nov10:43UTC: **CHECKPOINT50_RECOVERED /51OF60 /WAIT_SAME60**.
 Controller lock timeout11Nov10:19UTC and waiter failure were retained. Owner
 approved recovery; attempt29 reuses all50old parts, no frozen source/R queue/

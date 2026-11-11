@@ -33,7 +33,8 @@ POLICY_SHA='40da865dbb24ecf99ea24ea2cf9c178e595db3b6e2d237d5af2f6973dbce13f9'
 IMAGE='sha256:3ebae59378b6808c001cc051eea7a90f8d63d81ae61338546bd25982dc307f45'
 WHEELHOUSE=RUNTIME/'releases/okx-core30/20261109T055910Z/wheelhouse'
 LIMITS=dict(cpu=1,memory_bytes=2*1024**3,tmpfs_bytes=1536*1024**2,pids=128,
-    cpu_seconds=1500,wall_seconds=1800,metadata_output_bytes=128*1024**2,
+    cpu_seconds=1500,wall_seconds=1800,metadata_output_bytes=512*1024**2,
+    metadata_source_read_bytes=1024**3,public_metadata_bytes=384*1024**2,
     source_bytes=16*1024**2,full_hash_bytes=32*1024**3,reader_checksum_bytes=64*1024**3,
     actual_user_checksum_upper_bytes=16*1024**3,min_mem_available_bytes=6*1024**3)
 
@@ -122,9 +123,10 @@ def reader_probe(user,destination,plan,*,endpoint,instruments):
     wheel=str(destination/plan['artifact']['filename'])
     smokes=[]
     bundle=plan['documents'][plan['entry']['release_index_reference']['path']]
+    from collectors.okx.derivative_release import public_document
     for name in instruments:
         ref=bundle['instruments'][name]['segments'][0]
-        day=plan['documents'][ref['path']]
+        day=public_document(plan,ref['path'],candidate_root=CANDIDATE)
         at=day['members'][name]['first_ms']
         smokes.append(dict(instrument=name,start_ms=at,part=str(RUNTIME/'storage'/day['part']['path'])))
     # Every reader integrity pass is conservatively bounded by one whole file
@@ -209,11 +211,21 @@ def main(argv=None):
     host_headroom();os.umask(0o027)
     prior=read_release_manifest(RUNTIME/'storage')
     stamp=dt.datetime.now(dt.timezone.utc).strftime('%Y%m%dT%H%M%SZ')
-    plan=prepare_plan(CANDIDATE,prior,release_id=stamp,planned_at=dt.datetime.now(dt.timezone.utc).isoformat(),artifact=artifact)
+    # Planning itself is a guarded, CPU-accounted part of R, not an unbounded
+    # prelude before the wall clock starts. The host service bounds its RAM.
+    started=time.monotonic();host_cpu_started=time.process_time()
+    def planning_guard():
+        _require(time.monotonic()-started<LIMITS['wall_seconds'],'R planning wall budget')
+        _require(time.process_time()-host_cpu_started<LIMITS['cpu_seconds']-10,'R planning CPU budget')
+        _require(sha(authority)==PRIOR_SHA,'R planning authority drift')
+        _require(monitor_health(RUNTIME/'state/monitoring/discord_monitor.json',time.time())['healthy'],'R planning monitor')
+        host_headroom()
+    plan=prepare_plan(CANDIDATE,prior,release_id=stamp,planned_at=dt.datetime.now(dt.timezone.utc).isoformat(),
+                      artifact=artifact,stream_documents=True,guard=planning_guard)
     plan['source_pins'].update(completed_worker())
     _require(plan['part_bytes']<=LIMITS['full_hash_bytes'],'candidate payload exceeds R hash cap')
     source,hashes=sources()
-    started=time.monotonic();last_volume=0;last_size=0;published=False;job=None
+    last_volume=0;last_size=0;published=False;job=None
     def guard():
         nonlocal last_volume,last_size
         _require(time.monotonic()-started<LIMITS['wall_seconds'],'R finite wall budget')
@@ -279,7 +291,7 @@ def main(argv=None):
                 if not info['State']['Running']:break
                 pid=info['State']['Pid'];rel=next(l.split(':',2)[2] for l in Path(f'/proc/{pid}/cgroup').read_text().splitlines() if l.startswith('0::'))
                 cpu_used=int(dict(l.split() for l in (Path('/sys/fs/cgroup')/rel.lstrip('/')/'cpu.stat').read_text().splitlines())['usage_usec'])/1e6
-                _require(cpu_used<LIMITS['cpu_seconds']-10,'R aggregate cgroup CPU budget stop margin')
+                _require(cpu_used+time.process_time()-host_cpu_started<LIMITS['cpu_seconds']-10,'R aggregate cgroup CPU budget stop margin')
                 time.sleep(2)
             _require(info['State']['ExitCode']==0 and not info['State']['OOMKilled'],'R worker failed; retain, no auto-retry')
         except BaseException:
@@ -290,7 +302,8 @@ def main(argv=None):
             (job/'worker.log').write_bytes(logs)
         acceptance=json.loads((job/'acceptance.json').read_text());guard()
         accounting=json.loads((job/'worker-accounting.json').read_text())
-        _require(accounting['cpu_seconds']<=LIMITS['cpu_seconds'],'R measured CPU grant exceeded; no publication')
+        _require(accounting['cpu_seconds']+time.process_time()-host_cpu_started<=LIMITS['cpu_seconds'],
+                 'R measured CPU grant exceeded; no publication')
         for path,digest in hashes.items():_require(sha(REPO/path)==digest,'reviewed R source changed')
         def acl(staged,parent):
             paths=[staged,*sorted(staged.rglob('*'))]

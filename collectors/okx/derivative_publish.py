@@ -16,7 +16,8 @@ import zipfile
 
 from storage_manifest import read_release_manifest, write_release_manifest
 from .derivative_release import (
-    DATASET_ID, MAX_METADATA, _body, _path, _require, additive_manifest, plan_release,
+    DATASET_ID, MAX_METADATA, MAX_STREAM_PUBLIC, _body, _path, _require,
+    additive_manifest, document_pins, public_document, plan_release,
 )
 from .numeric_archive import atomic_json, sha, sync_dir
 
@@ -61,9 +62,11 @@ def reader_artifact(path, expected_sha256, *, source_root=None):
                 reused_existing_artifact=True, consumer_environment_modified=False)
 
 
-def prepare_plan(candidate_root, previous, *, release_id, planned_at, artifact):
+def prepare_plan(candidate_root, previous, *, release_id, planned_at, artifact,
+                 stream_documents=False, guard=lambda: None):
     """Pure plan; refuses incomplete production or synthetic candidates alike."""
-    result = plan_release(candidate_root, previous, release_id=release_id, planned_at=planned_at)
+    result = plan_release(candidate_root, previous, release_id=release_id, planned_at=planned_at,
+                          stream_documents=stream_documents, guard=guard)
     result['artifact'] = copy.deepcopy(artifact)
     prefix = result['entry']['canonical_components'][0]
     result['entry'].update(reader_artifact_reference=dict(path=prefix+'/'+artifact['filename'],
@@ -72,7 +75,8 @@ def prepare_plan(candidate_root, previous, *, release_id, planned_at, artifact):
     result['documents'][prefix+'/reader-artifact.json'] = copy.deepcopy(artifact)
     result['proposed_manifest'] = additive_manifest(previous, result['entry'], planned_at=planned_at)
     result['proposed_manifest_sha256'] = hashlib.sha256(_body(result['proposed_manifest'])+b'\n').hexdigest()
-    _require(sum(len(_body(x)) for x in result['documents'].values()) <= MAX_METADATA, 'public metadata cap')
+    result['metadata_bytes'] = sum(p['bytes'] for p in document_pins(result).values())
+    _require(result['metadata_bytes'] <= (MAX_STREAM_PUBLIC if stream_documents else MAX_METADATA), 'public metadata cap')
     return result
 
 
@@ -91,11 +95,13 @@ def stage_release(candidate_root, shadow, plan, wheel, *, guard):
         target.parent.mkdir(parents=True, exist_ok=True)
         os.link(source, target)
         _require(source.samefile(target), 'part was copied, not hardlinked')
-    for relative, doc in plan['documents'].items():
+    for relative in document_pins(plan):
         guard()
         target = _path(shadow.resolve(), relative)
         target.parent.mkdir(parents=True, exist_ok=True)
+        doc = public_document(plan, relative, candidate_root=candidate_root)
         atomic_json(target, doc)
+        del doc
     prefix = plan['entry']['canonical_components'][0]
     _require(sha(wheel) == plan['artifact']['sha256'], 'reader wheel changed before staging')
     shutil.copyfile(wheel, shadow/prefix/plan['artifact']['filename'])
@@ -142,7 +148,7 @@ def verify_stage(shadow, plan, *, guard, hash_budget=64*GIB):
         _require(h.hexdigest() == item['sha256'], 'full payload hash mismatch')
         key = Path(item['source_relative']).parts[1]
         prefix = plan['entry']['canonical_components'][0]
-        day = plan['documents'][prefix+'/indexes/'+key+'.json']
+        day = public_document(plan, prefix+'/indexes/'+key+'.json', staged_root=shadow)
         with pq.ParquetFile(path) as reader:
             _require(reader.schema_arrow.equals(expected_schema, check_metadata=True), 'Parquet schema mismatch')
             _require(reader.metadata.num_rows == day['rows']
@@ -156,6 +162,7 @@ def verify_stage(shadow, plan, *, guard, hash_budget=64*GIB):
         signature = lambda s:(s.st_dev,s.st_ino,s.st_size,s.st_mtime_ns,s.st_ctime_ns)
         _require(signature(before) == signature(after), 'part changed during acceptance')
         before_stats[item['target_relative']] = list(signature(after))
+        del day
     _require(len(plan['part_links']) == 60 and rows == plan['rows'], 'exact60/footer totals mismatch')
     return dict(status='EXACT60_HASH_FOOTER_SCHEMA_PASS', verified_parts=60,
                 hashed_bytes=hashed, footer_rows=rows, row_groups=groups, part_stats=before_stats,
@@ -203,8 +210,10 @@ def publish(shadow, candidate_root, storage_root, plan, acceptance, *,
     _require(sha(shadow/'_primus_metadata/release_manifest.json') == plan['proposed_manifest_sha256'], 'shadow manifest changed')
     for name, expected in plan['source_pins'].items():
         _require(sha(_path(candidate_root,name)) == expected, 'source evidence changed before publish')
-    for relative, doc in plan['documents'].items():
-        _require(_path(shadow,relative).read_bytes() == _body(doc), 'staged public metadata changed')
+    for relative, pin in document_pins(plan).items():
+        guard()
+        path = _path(shadow, relative)
+        _require(path.stat().st_size == pin['bytes'] and sha(path) == pin['sha256'], 'staged public metadata changed')
     for item in plan['part_links']:
         part = _path(shadow,item['target_relative'])
         s = part.stat()

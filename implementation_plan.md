@@ -2,6 +2,26 @@
 
 This file is the consolidated implementation tracker for `_get_data` jobs. Detailed job guides may live in separate markdown files, but the executable phase plan and implementation logs should be summarized here to avoid fragmented state.
 
+## Current approved continuation — H10-R streaming then L/H06/H07/H10/H09
+
+1. **Status/approval:** owner APPROVED all five steps; COMPLETE60/60 candidate,
+   R old queue failed before activation; current fix regression PASS.
+2. **Goal:** R public native ETH release first, then immutable RFQ/Nitro SDK.
+3. **Scope:** same60 files/full chain/rc8; no new R fetch/build/prune/install.
+4. **Inputs:** exact prior a8c8ab8e..., accepted native result, original ledger.
+5. **Guide:** [12-field streaming amendment](OKX_H10R_STREAMING_AMENDMENT_20261111.md),
+   detailed guide sections40/44 and [packet L](OKX_RFQ_NITRO_RELEASE_PACKET_20261111.md).
+6. **Artifacts:** streamed recipes/source pins/shadow/acceptance/CAS receipts.
+7. **Order:** regression -> actual plan -> new source pin -> R -> L -> causal
+   index/ATM+held legs -> bounded incremental ops -> all-six capacity/ETH2025.
+8. **Tests:**85PASS/0skip16.096s; actual metadata plan22.480s/158.18MiB peak.
+9. **Resources:** R unchanged1CPU/2GiB worker/1500CPU/1800wall; read metadata
+   planning1GiB/public384MiB/output512MiB, individual16MiB; guarded reserves.
+10. **Exit:** actual R publication and both users PASS, not fixture-only.
+11. **Stop/recovery:** preserve original pins/evidence, no auto retry/repin.
+12. **Handoff:** L/H06/H07/H10/H09 approved but not declared complete; BTC and
+    pre2025 remain deferred; B0 historical pass_with_accepted_waivers.
+
 <a id="liquidity-reader-acceptance-20261111"></a>
 
 ## RFQ/Nitro private reader acceptance + packet L draft — 11Nov2026

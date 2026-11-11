@@ -1,0 +1,112 @@
+# H10-R streaming amendment — owner approved 11 November 2026
+
+## 1. Status / authority
+
+Bobby approved the complete five-step continuation, explicitly including the
+R streaming fix, actual-sized limits, regression, new source pins and publication.
+This is a new source amendment, not a restart or automatic repin of the failed
+`20261111-r-optimization-v3` queue. Preserve its 124 pins/config
+`8474aad4bba5a33292f45a27beb08236844495c683ec37c5df47e4f18dbf3051`.
+The old waiter failed before activation on `aggregate metadata read cap`.
+
+## 2. Goal
+
+Publish the accepted existing native ETH option/delivery snapshot without
+materializing monthly metadata in Python RAM or redownloading/re-encoding data.
+
+## 3. Exact scope
+
+Same 60 family/day files, UTC 2026-10-05 through 2026-11-03. Preserve full
+chain, native CONTRACTS, existing rc8 wheel and explicit-ID ABI. No new market
+requests, image/wheel build, consumer installs, raw/partial/checkpoint deletion,
+economic conversion, automatic ATM or QuantBT changes in this sub-packet.
+
+## 4. Prerequisites / measured evidence
+
+At 19:15 Asia/Saigon: COMPLETE60/60, final attempt33 exit0/noOOM,
+`PRIVATE_NATIVE_ETH_DERIVATIVES30_PASS`; 2,649 instruments, 24,091 member-days,
+1,158,071,239 messages and 19,376,768,541 Parquet bytes. Original accounting
+remains 63,669.673398 CPU seconds spent, not reset by this offline release.
+Actual 186 JSON inputs total 617,152,305 bytes; largest 9,446,285 bytes.
+Public day indexes approximately 261 MiB. Legacy 64 MiB aggregate and
+128 MiB total output cannot fit these measured inputs.
+
+## 5. Guide links
+
+[Detailed R contract and original evidence](OKX_H10R_NATIVE_RELEASE_20261111.md),
+[H10-R phase](implementation_plan.md#okx-h10r-native-derivative-release-20261111),
+unified detailed guide sections 28.11, 40 and 44.
+
+## 6. Artifacts / exact pins
+
+New source ZIP/plan/packet/acceptance record every actual hash at execution.
+Prior manifest stays exactly
+`a8c8ab8efda86c767728eafb8429aa40f8bffba9a46a88c25893f41013588c49`.
+Reader stays `39ea676234113d33d70ef0f421512451a372328aa94c3738934cff810ae00ab6`.
+Converter source stays `15379ada8f0f316ee1831d2ae5c49b509ecc9f1e52b337b95eb7f5688f194fcf`.
+No old grant, receipt, queue or source capsule is overwritten.
+
+## 7. Execution order
+
+Regression through primus-build → bounded actual metadata-only plan → freeze
+amended source/pins → one finite R invocation with existing locks/guards →
+stream one pinned day at a time into same-volume hardlink shadow → installed
+rc8 tests, all60 hashes/footers/schema, C/P/delivery/chunk/cursor/BBO → actual
+Linux reader ACL/deny checks → exact additive CAS → actual-user endpoint checks.
+
+## 8. Tests
+
+Added streamed-vs-inline byte/hash equivalence, scaled legacy aggregate limit,
+separate streaming/per-document caps, original/recipe/staged metadata mutation,
+guard callbacks, end-to-end hardlink/footer/unchanged-reader/CAS roundtrip.
+Run results are appended only after measured execution. A fixture is not proof
+of real monthly acceptance. Existing reader still has per-instrument metadata
+discovery costs; this amendment does not advertise constant-memory arbitrary
+full-chain/long-range SDK discovery or auto-ATM support.
+
+Executed final local regression: **85 tests PASS, zero skips,16.096s** via
+`primus-build`, including old loader/package contracts. One earlier development
+run had a test-only error-message assertion mismatch; corrected and rerun,
+not counted as a passing production attempt.
+
+Actual metadata-only COMPLETE60 check PASS in22.480s:617,213,058 input bytes
+(includes final control rechecks),275,515,464 public bytes,60lazy day recipes,
+2inline control documents,6,816,857serialized plan bytes, peak RSS161,980KiB
+(158.18MiB). No runtime write, payload read or manifest change. This binds
+the planner-size fix, not later full-hash/installed-reader acceptance.
+
+## 9. Finite resources
+
+Only size-driven changes: planning evidence read <=1 GiB; public metadata
+<=384 MiB; all new release output <=512 MiB, excluding verified same-inode
+Parquet links. Individual JSON <=16 MiB remains unchanged. Plans retain only
+60 tiny day recipes plus bundle/proof; staging/footer verification resolves
+one day at a time. Smoke selection retains counts/times, not month-wide groups.
+
+Keep worker1CPU/2GiB/noSwap/128PIDs/1536MiBtmpfs, aggregate host+worker
+CPU1500s, wall1800s (including planning), hash caps32GiB+64GiB+16GiB.
+Host controller <=1CPU/1GiB/noSwap/128tasks; no unconstrained metadata planner.
+The worker and host have separately enforced memory ceilings; this is not a
+claim that their sum is only2GiB. Actual metadata-only preparation is limited
+to300wall/240CPU seconds through the shared build envelope, no runtime writes.
+Volume/local floors305/105GiB,100k inodes, MemAvailable>=6GiB, healthy monitor.
+
+## 10. Exit gate
+
+Actual `PUBLISHED_NATIVE_ETH_DERIVATIVES`, unchanged prior12 entries/build
+identities, actual Bobby/Thanhvuong public read/deny PASS, recorded immutable
+source, artifact and resulting manifest hashes. Not declared complete in advance.
+
+## 11. Stop / recovery
+
+Any hash/authority/health/resource/size/schema/ACL/CAS drift stops. Retain all
+inputs and failures. No automatic retry, latest repin, rollback or cleanup of
+unreferenced immutable payloads. Original converter deadline/budgets unchanged.
+
+## 12. Handoff and next approved steps
+
+After R settles, packet L publishes immutable RFQ/Nitro index + SDK, then
+H06/H07 causal reference/ATM work, H10 incremental operations and H09 all-six
+capacity/finite ETH2025 batches. BTC/pre2025 remain deferred. These are approved
+implementation directions, not evidence that all acceptance gates have passed.
+B0 remains historical `pass_with_accepted_waivers`.

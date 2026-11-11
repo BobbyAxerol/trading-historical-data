@@ -161,6 +161,28 @@ class PublishTests(unittest.TestCase):
             self.assertEqual(runner.main(['--run-approved']),2)
         self.assertFalse(runtime.exists());self.assertEqual(json.loads(output.getvalue())['runtime_writes'],0)
 
+    def test_streamed_roundtrip_keeps_same_schema_readers_and_additive_CAS(self):
+        artifact = self.setup_plan()
+        self.plan = prepare_plan(self.source, self.previous, release_id='fixture-R',
+            planned_at='2026-11-11T00:00:00Z', artifact=artifact, stream_documents=True)
+        self.assertEqual(len(self.plan['documents']), 3)
+        stage_release(self.source, self.shadow, self.plan, self.wheel, guard=lambda:None)
+        report = verify_stage(self.shadow, self.plan, guard=lambda:None)
+        report.update(status='R_INSTALLED_SHADOW_ACCEPTANCE_PASS', installed_reader_verified=True,
+            legacy_tests_passed=True, skipped=0, public_reader_smokes=public_smokes(self.shadow, guard=lambda:None))
+        self.report = report
+        self.assertEqual(self.promote()['new_parquet_payload_bytes'], 0)
+
+    def test_streamed_staged_day_is_hash_checked_before_footer_validation(self):
+        artifact = self.setup_plan()
+        self.plan = prepare_plan(self.source, self.previous, release_id='fixture-R',
+            planned_at='2026-11-11T00:00:00Z', artifact=artifact, stream_documents=True)
+        stage_release(self.source, self.shadow, self.plan, self.wheel, guard=lambda:None)
+        relative = next(iter(self.plan['document_sources']))
+        (self.shadow/relative).write_text('{}')
+        with self.assertRaisesRegex(ReleaseReadinessError, 'hash changed'):
+            verify_stage(self.shadow, self.plan, guard=lambda:None)
+
 
 class FiniteRQueueTests(unittest.TestCase):
     def state(self,status='RUNNING',count=18,**changes):

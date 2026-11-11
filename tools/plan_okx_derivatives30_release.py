@@ -28,7 +28,7 @@ def main(argv=None):
     authority = args.storage_root/'_primus_metadata/release_manifest.json'
     before = hashlib.sha256(authority.read_bytes()).hexdigest()
     plan = plan_release(args.candidate_root, read_release_manifest(args.storage_root),
-                        release_id=args.release_id, planned_at=args.planned_at)
+                        release_id=args.release_id, planned_at=args.planned_at, stream_documents=True)
     if hashlib.sha256(authority.read_bytes()).hexdigest() != before:
         raise ValueError('canonical authority changed; no plan accepted')
     # No large JSON payload on stdout, no generated reports on disk.
