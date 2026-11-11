@@ -1,0 +1,61 @@
+{
+  "status": "DOCUMENTARY_FIELD_MAPPING_PARTIAL_NOT_REPLAY_QUALIFICATION",
+  "checked_at_utc_date": "2026-11-09",
+  "executable": false,
+  "replay_qualified": false,
+  "consumer_released": false,
+  "source_page": "https://www.okx.com/historical-data",
+  "official_asset_chain": [
+    {
+      "url": "https://www.okx.com/cdn/assets/okfe/broker-center/assets/brokerHistory-dBaNt-Gn.js",
+      "sha256": "a67689f89251d8d695e3de326a31451d44f8b6d96321c40e51743bf0dffe6a72",
+      "role": "Archive download UI field-information keys; module4 L400, module5 L5000"
+    },
+    {
+      "url": "https://www.okx.com/cdn/assets/okfe/broker-center/assets/40053-CX1a2ArN.js",
+      "sha256": "c5bb948450fcff1d1f3b0c3c3e73c9e06f518c2cfa0658615ad04e27f2e5bdf0",
+      "role": "Official UI localization project/site configuration"
+    },
+    {
+      "url": "https://www.okx.com/cdn/assets/okfe/broker-center/assets/35278-CtxZuguy.js",
+      "sha256": "732ac330cd804ca816a156d475ff5a6ec643853eeaeeea2acdb5cddc81792794",
+      "role": "Official localization URL construction, not a guessed provider endpoint"
+    },
+    {
+      "url": "https://www.okx.com/cdn/i18n/web/okx/okx_web_common/en_us.js?v=1793828450664",
+      "sha256": "a4e0621ae7361c67ec7e1722808fded8a6b917d8a9f9861e92dab501fd3cca45",
+      "bytes": 157381,
+      "role": "English Field information descriptions; rechecked by whole-body SHA"
+    }
+  ],
+  "paraphrased_field_mapping": {
+    "instId": "Venue instrument identifier",
+    "action": "Archive push category: snapshot or update",
+    "bids_asks": "Side-specific entries supplied by the push",
+    "level_index_0": "Price",
+    "level_index_1": "Quantity, without a product-specific unit in this dictionary",
+    "level_index_2": "Number of orders",
+    "ts": "Push timestamp expressed as Unix milliseconds"
+  },
+  "ui_key_prefix": "trade_historicaldata_desc_",
+  "source_time_semantics": "ARCHIVE_PUSH_TIME",
+  "followup_language_crosscheck": {
+    "url": "https://www.okx.com/cdn/i18n/web/okx/okx_web_common/zh_cn.js?v=1793828450664",
+    "sha256": "10a2f5029957ed6b451439e07a5728702fd285ed417ec61c79cb67b233d0c3b3",
+    "bytes": 149862,
+    "finding": "Chinese descriptions also identify quantity/push type/push milliseconds, without an archive mutation or product-unit rule",
+    "unrelated_field_excluded": "The candlestick volume description mentions contracts/base currency; do not reuse that different field as orderbook quantity evidence"
+  },
+  "exchange_event_time_available": false,
+  "receive_time_available": false,
+  "api_documentation": "https://www.okx.com/docs-v5/en/#public-data-rest-api-get-historical-market-data",
+  "scope_of_documentation": "Catalog/module/date/download locators; live WebSocket rules are a separate profile",
+  "still_unproven_for_exact_archive_profile": [
+    "Snapshot completeness/reset and bounded-depth update retention rules",
+    "Whether update quantity replaces a price-level quantity and zero deletes that price",
+    "Product-specific native quantity units and effective historical contract factors"
+  ],
+  "continuity": "UNVERIFIABLE_NO_SEQUENCE",
+  "queue_observability": false,
+  "prohibited_inference": "Do not turn live WebSocket descriptions or synthetic replay tests into qualified production archive evidence"
+}
