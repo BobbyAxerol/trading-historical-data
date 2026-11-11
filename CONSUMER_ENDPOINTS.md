@@ -5,6 +5,21 @@ data from Historical Market Data. It covers public loader semantics,
 availability, schemas, and the boundary between released and planned sources.
 It does not authorize a writer, collector, backfill, or direct Parquet write.
 
+## Current RFQ/Nitro release — 11Nov2026,23:28VN
+
+Packet L is PUBLISHED with reader rc9: `HistoricalRfqExecutions` and
+`HistoricalNitroHistory`, bounded Arrow page/iter_batches and immutable public
+SQLite locator.5457parts/1361637rows; Bobby/Thanhvuong actual-user read,
+pagination/Decimal and Thanhvuong write/private-state denial PASS.
+[Import, exact wheel, schema, ranges and examples](OKX_RFQ_NITRO_PUBLIC_CONSUMER_GUIDE_20261111.md).
+No environment was auto-upgraded; use the published pinned artifact explicitly.
+RFQ prints are not quotes; Nitro observed L5 is not full historical depth.
+Resumed private capture does not silently update this immutable snapshot.
+
+Native options/delivery R below is also published. H06 core/rate interfaces
+and automatic ATM selection are NOT globally released simply because their
+classes are exported. [Actual continuation/gates/capacity](OKX_CONTINUATION_STATUS_AND_NEXT_PACKET_20261111.md).
+
 ## Current OKX native release — 11Nov2026,20:26VN
 
 **Packet R is PUBLISHED:** rc8 adds accepted native ETH coin options/delivery
@@ -15,8 +30,9 @@ Only `okx_eth_coin_derivatives_v1` was added; CORE30/legacy releases stay intact
 No user venv was automatically upgraded. Use the exact PUBLIC rc8 wheel and
 instructions in [the current release guide](OKX_NATIVE_ETH_CONSUMER_RELEASE_20261111.md).
 Earlier native-R candidate/WAIT_BATCH snapshots below are historical, not
-current status. Automatic ATM/index/economic conversion and public RFQ/Nitro
-remain separate unfinished gates; this is not release of every rc8 interface.
+current status. Automatic ATM/index/economic conversion remain separate
+unfinished gates; RFQ/Nitro are now separately published above. This is not
+release of every rc8 interface.
 
 ## Consumer contract
 

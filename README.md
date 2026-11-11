@@ -24,6 +24,15 @@ Hiện storage chính dùng **Parquet**. Sau phase cleanup, `storage/` không c�
 
 ## Historical Source Inventory
 
+Current11Nov2026: native ETH options/delivery R and public RFQ/Nitro L are
+PUBLISHED, with immutable typed Parquet and bounded readers. Consumer wheels
+are published artifacts, not silent upgrades of user environments. See
+[canonical endpoints](CONSUMER_ENDPOINTS.md) and
+[actual completed/remaining gates and six-group disk measurement](OKX_CONTINUATION_STATUS_AND_NEXT_PACKET_20261111.md).
+Older candidate/WAIT_BATCH descriptions below are retained build history,
+not current release status. Auto-ATM/reference and permanent-updater gates
+remain incomplete; no full historical-guide completion is implied.
+
 > The canonical reader contract, current availability, schemas, and examples
 > for other projects are maintained in
 > [CONSUMER_ENDPOINTS.md](CONSUMER_ENDPOINTS.md). The retained inventory below

@@ -2,6 +2,36 @@
 
 This file is the consolidated implementation tracker for `_get_data` jobs. Detailed job guides may live in separate markdown files, but the executable phase plan and implementation logs should be summarized here to avoid fragmented state.
 
+## Current continuation — L published, pilot resumed; H06/H07/H09/H10 gates
+
+1. **Status/approval:** owner requested all five continuation items. L complete;
+   monitor-r5 resumed23:33:26VN, original4519pending rows drained23:33:32VN.
+   Remaining source/updater/batch gates are NOT marked complete.
+2. **Goal:** qualified causal references/selection, bounded incremental ops,
+   and capacity-safe ETH2025 batches without changing stable legacy endpoints.
+3. **Scope:** ETH books; BTC/pre2025 books deferred. No QuantBT edits, private
+   APIs, user installs, raw deletion or inherited permanent updater authority.
+4. **Inputs:** actual L506121fc..., native R60/60, original r5 checkpoint/quota,
+   stat-verified30day all-six inventory and volume policy40da865d....
+5. **Guide:** [factual status + exact proposed packet Q](OKX_CONTINUATION_STATUS_AND_NEXT_PACKET_20261111.md),
+   unified§§28.7–28.11/44 and H06/H07/H09/H10 cards below.
+6. **Artifacts:** frozen follow-up source/tests, read-only operations command,
+   all-six capacity forecast, public reader docs; next reference B packet.
+7. **Order:** L DONE -> resume/drain DONE -> source tests DONE -> new reference
+   packet -> actual causal ATM/held qualification -> bounded ops/H09 sub-gates.
+8. **Tests:**61Linstalled PASS;53follow-up SOURCE tests PASS/zero skips1.212s,
+  171672KiB maxRSS through normal shared slot. New-source proof NOT_RUN.
+9. **Resources:** pilot ORIGINAL1CPU/1GiB/26000GET/2GiB responses/4GiB output/
+   deadlines retained. New600GET reference packet Q is PROPOSED, not old-quota
+   reset. Permanent updater/new archive batch need exact qualified envelopes.
+10. **Exit:** partial: releases/users/regression/recovery pass. Native historical
+   1m INDEX missing; broad retention currently exceeds measured free capacity.
+11. **Stop/recovery:** preserve pins/checkpoints/evidence; no restart loop,
+    automatic repin, cleanup or mutable rewrite of public snapshots.
+12. **Handoff:** operator `tools/liquidity_pilot/operations_status.py`; current
+    finite pilot continues in background. Next exact Q quota needs approval;
+    no need to re-approve the already approved phase scope.
+
 ## Packet L — approved one-use public RFQ/Nitro execution, 11Nov2026
 
 1. **Status/approval:** PUBLISHED23:28:51VN. Owner-approved catalogue fix and

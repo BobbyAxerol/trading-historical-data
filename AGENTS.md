@@ -228,6 +228,18 @@ user.email = vugioan11022002@gmail.com
 
 ### Owner-approved packet L one-use execution — 2026-11-11
 
+- Actual L v3 PUBLISHED23:28:51VN, canonical506121fc..., exactly2additive
+  IDs/13old entries preserved.61installed tests/both actual users PASS. The
+  one-use deadline exception is consumed; never rerun it or reset its spend.
+- Owner-requested subsequent pilot recovery executed ONLY through
+  tools/liquidity_pilot/resume_monitor_20261111.py --run-approved and
+  PRIMUS_HMD_LIQUIDITY_MONITOR_R5_APPROVED=approved. Exact monitor-failed r4
+  source436194e1.../result2b4acdbb.../5470part integrity proved; new r5 preserves
+  ALL original starts/quotas/deadlines and observation gaps, no old-page replay.
+  Registration is one-use; no retry after another failure or permanent daemon.
+  Additional H06 fetch/H09 batch/updater still require exact resource/source
+  packets; prepared Q is not permission to spend a new600GET quota.
+
 - Latest owner approval renews ONLY the expired deadline: ONE final600s
   window from actual execution start, retaining900TOTAL CPU-s with192prior
   debit and256MiB across all attempts. Use finalize_public_20261111.py with
