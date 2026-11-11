@@ -4,8 +4,8 @@ This file is the consolidated implementation tracker for `_get_data` jobs. Detai
 
 ## Packet Q — owner-approved finite H06/H07 reference,12Nov2026 VN
 
-1. **Status/approval:** initial capture STOPPED_RETAINED00:35:10VN/noOOM;
-   owner now explicitly APPROVED ONE590second checkpoint recovery, not rerun.
+1. **Status/approval:** recovery COMPLETED00:55:06VN12Nov2026, exit0/noOOM.
+   Owner-approved ONE590second recovery consumed; initial failure retained.
 2. **Goal:** qualify native causal ETH-USD1m references and corrected histories.
 3. **Scope:** index, ETH swap settlements/public ETH-USDT borrow/ETH trades;
    no book fetch, private APIs, publication, user install, raw deletion/updater.
@@ -17,20 +17,23 @@ This file is the consolidated implementation tracker for `_get_data` jobs. Detai
    no overwrite of old L/R/pilot artifacts or consumer-visible files.
 7. **Order:** normal-slot regression -> read-only check -> freeze/register once
    -> capture -> exact readback/continuity/DuckDB -> present release evidence.
-8. **Tests:**56recovery SOURCE regressions PASS/zero skips1.064s, normal slot;
-   initial49prelaunch PASS; corrected source51PASS/zero skips1.001s,
-   normal primus-build.305page source SHA/30,500unique consecutive minutes
-   PASS in captured range; numeric Parquet acceptance NOT_RUN,0parts.
+8. **Tests:**56SOURCE regressions PASS/zero skips1.064s, normal primus-build.
+   All592source+592Parquet hashes/exact readback and per-series DuckDB PASS;
+   both index intervals0missing/0duplicate minutes; causal-reference checks
+   PASS. Original305pages/five receipt pins and canonical manifest unchanged.
 9. **Resources:**1CPU/1GiB/noSwap/128PIDs/900wall/240CPU-s;600GET incl retries
    at1/s,128MiB responses/256MiB all output;305GiB/105GiB/100k reserves.
-10. **Exit:** NOT_MET.305GET/1,885,257response bytes/17.433CPU-s; captured
-    13Oct19:40–03Nov23:59UTC only.12,701minutes still needed in first interval;
-    second index/rates/trades not reached.35,006,397retained output bytes.
+10. **Exit:** finite capture MET, NOT full H06/H07 or consumer release:
+    59,422rows/9series; index43,201+10,081minutes, funding270each; borrow1600
+    each/trades800each remain page-capped.287newGET,593charged attempts total;
+    311.245/590recovery wall,119.217/240total CPU-s,3,964,628response bytes.
+    Unique output81,911,169bytes; physical disk+51,277,824bytes (~48.9MiB).
 11. **Stop:** health/source/schema/authority/volume/resource failure retains
     data; no automatic retry, reset/repin/new H09 batch or raw pruning.
-12. **Handoff:** exact approved runner tools/resume_reference_packet_q_20261112.py;
-    separately frozen590second recovery retains all spent counters (guide).
-    No consumer ATM release without accepted source/rule/held coverage.
+12. **Handoff:** recovery source commit1cfdfe5; private resume-r1 receipts in
+    detailed guide. No second run. Next qualify interval-aware reference
+    release+ATM/held coverage; no consumer cutover or new fetch inferred.
+    B0 remains pass_with_accepted_waivers; existing r5 pilot RUNNING/noOOM.
 
 ## Current continuation — L published, pilot resumed; H06/H07/H09/H10 gates
 
@@ -43,24 +46,26 @@ This file is the consolidated implementation tracker for `_get_data` jobs. Detai
    APIs, user installs, raw deletion or inherited permanent updater authority.
 4. **Inputs:** actual L506121fc..., native R60/60, original r5 checkpoint/quota,
    stat-verified30day all-six inventory and volume policy40da865d....
-5. **Guide:** [factual status + exact proposed packet Q](OKX_CONTINUATION_STATUS_AND_NEXT_PACKET_20261111.md),
+5. **Guide:** [factual status + executed packet Q](OKX_CONTINUATION_STATUS_AND_NEXT_PACKET_20261111.md),
    unified§§28.7–28.11/44 and H06/H07/H09/H10 cards below.
 6. **Artifacts:** frozen follow-up source/tests, read-only operations command,
    all-six capacity forecast, public reader docs; next reference B packet.
 7. **Order:** L DONE -> resume/drain DONE -> source tests DONE -> new reference
    packet -> actual causal ATM/held qualification -> bounded ops/H09 sub-gates.
-8. **Tests:**61Linstalled PASS;53follow-up SOURCE tests PASS/zero skips1.212s,
-  171672KiB maxRSS through normal shared slot. New-source proof NOT_RUN.
+8. **Tests:**61Linstalled PASS;53follow-up SOURCE PASS/zero skips1.212s,
+   56Qrecovery SOURCE PASS; actual592page/part hashes/readback/DuckDB PASS.
+   Two disjoint native1m reference intervals complete; not auto-ATM release.
 9. **Resources:** pilot ORIGINAL1CPU/1GiB/26000GET/2GiB responses/4GiB output/
-   deadlines retained. New600GET reference packet Q is PROPOSED, not old-quota
-   reset. Permanent updater/new archive batch need exact qualified envelopes.
-10. **Exit:** partial: releases/users/regression/recovery pass. Native historical
-   1m INDEX missing; broad retention currently exceeds measured free capacity.
+   deadlines retained. Independent Q finished593charged attempts/119.217CPU-s;
+   no old-quota reset. Permanent updater/new archive batch need exact envelopes.
+10. **Exit:** partial: releases/users/regression/recovery pass. Native1m INDEX
+   candidate now complete in TWO intervals, NOT published or continuous
+   2025–2026. Broad raw retention still exceeds measured free capacity.
 11. **Stop/recovery:** preserve pins/checkpoints/evidence; no restart loop,
     automatic repin, cleanup or mutable rewrite of public snapshots.
 12. **Handoff:** operator `tools/liquidity_pilot/operations_status.py`; current
-    finite pilot continues in background. Next exact Q quota needs approval;
-    no need to re-approve the already approved phase scope.
+    finite pilot continues in background. Next: interval-aware reference/ATM
+    qualification, then exact release/ops/H09 gates; Q authority consumed.
 
 ## Packet L — approved one-use public RFQ/Nitro execution, 11Nov2026
 

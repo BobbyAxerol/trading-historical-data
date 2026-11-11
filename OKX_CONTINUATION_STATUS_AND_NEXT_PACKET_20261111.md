@@ -71,11 +71,15 @@ Existing capture20261109T064647Z used184GET/4072710response bytes and has
   prediction an observed historical forecast vintage.
 - BTC/ETH/USDT public borrowing each has1600rows, PAGE_BUDGET_REACHED, NOT EOF.
 - Daily bars/index/mark are finite samples. There is NO accepted historical
-  ETH-USD INDEX1m release to drive the causal ATM preset yet.
+  ETH-USD INDEX1m release to drive the causal ATM preset yet. Q recovery now
+  provides complete PRIVATE candidates for the30day book window and first
+  2025week (one past-minute preroll each); those are DISJOINT intervals.
 - Six active trade series in that older capture selected zero in-range rows:
   first pages were NEWER than the requested end. Current collector has the
   timestamp-seeded/type2 -> ID/type1 continuation fix and regression PASS;
-  re-acquisition/equivalence is still required. Zero captured != zero trades.
+  Q re-acquisition now produced800actual trades in each ETH spot/inverse/linear
+  series with exact numeric/unique-key checks. These8page-capped snippets do
+  NOT cover the whole requested hour. Zero old capture != zero trades.
 - Native full-chain options/delivery R is PUBLISHED60/60. Explicit-ID replay/
   BBO works. Auto-ATM±20% is a separate missing-reference qualification;
   current metadata must never be backdated to certify historical rule factors.
@@ -129,19 +133,20 @@ to accepted L files, replace its index in place, or expose the private ledger.
 Current index164716544bytes has a256MiB reader cap; long-term incremental
 index growth/retention needs explicit qualification, not unlimited snapshot churn.
 
-## 5. Packet Q — approved quota EXECUTED; STOPPED_RETAINED after local throttle defect
+<a id="5-packet-q--precise-next-execution-proposal-not_run"></a>
+
+## 5. Packet Q — finite recovery COMPLETE; private reference candidate
 
 This is the concrete resource/source packet needed to implement the owner's
 already approved H06/H07 scope. It does NOT reset old L/pilot/capture budgets.
 The previous L ten-minute exception was used successfully and cannot be reused.
 
-1. **Status:** OWNER_APPROVED by latest explicit approval (12Nov Asia/Saigon).
-   Independent600GET/15min quota, not another approval/reset of L/pilot.
+1. **Status:** COMPLETED00:55:06VN12Nov, exit0/noOOM, one recovery consumed.
+   Independent600GET/15min quota, no approval/reset of L/pilot.
    [Exact finite runner, source tests and results](OKX_REFERENCE_PACKET_Q_20261112.md).
-   Actual305GET/30,500durable source rows,13Oct19:40–03Nov23:59UTC;
-   no source duplicate/gap in captured range, but0Parquet and first interval
-   still lacks12,701minutes. Local spacing defect fixed/51tests PASS; original
-   one-use stopped receipt retained. Recovery NOT_RUN, needs separate gate.
+   Original throttle failure retained; recovery reused305old pages WITHOUT
+   redownload, added287GET and produced59,422rows/592numeric parts/9series.
+   Charged593attempts,119.217CPU-s cumulative,311.245/590resume seconds.
 2. **Goal:** qualify missing native index and repaired market/rate captures
    BEFORE activating ATM or expanding historical books.
 3. **Scope:** public ETH-first only, no orderbook downloads/private APIs,
@@ -154,19 +159,24 @@ The previous L ten-minute exception was used successfully and cannot be reused.
 7. **Order:** matching source tests -> freeze -> finite public capture ->
    all-page exact readback/continuity -> native selection+held coverage tests ->
    present exact qualified reference release, not blind publication.
-8. **Tests:**53source tests PASS baseline. Actual-source index/trade/selection
-   proof still required; API empty/cap is NOT EOF or a source-completeness pass.
+8. **Tests:**56recovery SOURCE PASS/zero skips; all592source/Parquet hashes,
+   exact readback and DuckDB unique/count/time checks PASS. Both index
+   intervals complete0missing/0duplicate minutes and causal-reference PASS;
+   historical rule/held replay and consumer ATM release NOT qualified by Q.
 9. **Limits approved:** one1CPU/1GiB/noSwap/128PID worker, max600GET including
    retries at1/s,900wall/240CPU-s,128MiB responses/256MiB all new output,
   305GiBvolume/105GiBlocal/100kinode reserves, fresh healthy monitor. No build.
 10. **Dates/priority:** ETH-USD confirmed1m INDEX for04Oct23:59UTC–04Nov00:00UTC
     (30released days+one past bar), then31Dec2024 23:59–08Jan2025 00:00UTC
-    for proposed first7days. Remaining allowance: ETH inverse/USDT funding
-   90day window, ETH/USDT public borrowing and repaired bounded ETH trades;
-    each reports actual reached scope, never claims full history on cap.
+    for proposed first7days:43,201/10,081bars captured. ETH inverse/USDT
+    funding270each reaches90day boundary; borrow1600each and trades800each
+    remain page-capped, NOT EOF/full hour. Two index intervals must not be
+    flattened into continuous2025–2026 coverage. Output81,911,169unique-inode
+    logical bytes, physical disk+51,277,824bytes; no raw deletion.
 11. **Stop:** preserve evidence on health/schema/retention/cap/drift/deadline;
     no auto retry, repin, updater or new H09 archive batch.
-12. **Handoff:** factual reference/capability report and remaining task list.
+12. **Handoff:** private candidates, manifest506121fc... unchanged. Next qualify
+    interval-aware reference reader/publication and actual ATM/held coverage.
     H09 first batch/permanent updater/raw-retention changes each require their
     resulting qualified exact execution gate. Full yearly raw retention is
     still capacity-blocked, not waived by approval of packet Q.

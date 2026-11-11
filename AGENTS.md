@@ -241,11 +241,19 @@ user.email = vugioan11022002@gmail.com
   new GET. Same manifest/policy/UUID/monitor/reserves/source/date scope.
   No publish, raw deletion, image build or L/pilot modification is granted.
 
-- Q one-use registration is consumed: stopped00:35:10VN, exit1/noOOM after
+- The recovery is now CONSUMED/COMPLETE00:55:06VN12Nov2026, exit0/noOOM;
+  source1cfdfe5, frozen ZIPb9c4d770..., result99d7a4b5....287newGET,
+  593charged attempts/119.217CPU-s cumulative;311.245/590resume wall.
+  All305old pages reused,592numeric parts/59,422rows independently hashed.
+  Two requested index intervals complete; funding boundary reached;
+  borrow/trades explicitly page-capped. Manifest506121fc... unchanged.
+  No second recovery, new fetch, publication or updater is authorized.
+
+- Historical initial Q registration: stopped00:35:10VN, exit1/noOOM after
   local double-timestamp spacing defect;305GET/30,500durable raw rows retained,
-  0Parquet/0completed series. Fixed source51regressions PASS, NOT deployed or
-  resumed. Original ZIP/ledger/registration remain immutable. Recovery in
-  OKX_REFERENCE_PACKET_Q_20261112.md is a PROPOSAL, not execution authority.
+  initially0Parquet/0completed series. Fixed source51regressions PASS; later
+  separately approved recovery above completed. Original failed receipts/ZIP/
+  ledger/registration remain immutable; never replace them with recovery facts.
 
 - Latest explicit owner approval grants a NEW independent finite quota only:
   `PRIMUS_HMD_REFERENCE_Q_20261112_APPROVED=approved /usr/bin/python3 -I -B
