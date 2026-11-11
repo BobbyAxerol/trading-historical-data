@@ -2,24 +2,25 @@
 
 This file is the consolidated implementation tracker for `_get_data` jobs. Detailed job guides may live in separate markdown files, but the executable phase plan and implementation logs should be summarized here to avoid fragmented state.
 
-## Current approved continuation — H10-R streaming then L/H06/H07/H10/H09
+## Current approved continuation — H10-R PUBLISHED; next L/H06/H07/H10/H09
 
-1. **Status/approval:** owner APPROVED all five steps; COMPLETE60/60 candidate,
-   all60 hash/footer/schema PASS; R v6 stopped before rename/CAS on report
-   status overwrite. Pure fix7PASS; recovery deadline approval PENDING.
+1. **Status/approval:** owner APPROVED all five steps; R PUBLISHED20:26:40VN,
+   60/60 canonical, both actual users PASS. Old failed attempts retained.
 2. **Goal:** R public native ETH release first, then immutable RFQ/Nitro SDK.
 3. **Scope:** same60 files/full chain/rc8; no new R fetch/build/prune/install.
 4. **Inputs:** exact prior a8c8ab8e..., accepted native result, original ledger.
-5. **Guide:** [12-field streaming amendment](OKX_H10R_STREAMING_AMENDMENT_20261111.md),
+5. **Guide:** [public release/consumer guide](OKX_NATIVE_ETH_CONSUMER_RELEASE_20261111.md),
+   [12-field streaming amendment](OKX_H10R_STREAMING_AMENDMENT_20261111.md),
    detailed guide sections40/44 and [packet L](OKX_RFQ_NITRO_RELEASE_PACKET_20261111.md).
 6. **Artifacts:** streamed recipes/source pins/shadow/acceptance/CAS receipts.
 7. **Order:** regression -> actual plan -> new source pin -> R -> L -> causal
    index/ATM+held legs -> bounded incremental ops -> all-six capacity/ETH2025.
-8. **Tests:**85installed PASS;60actual full hashes PASS; L28fixtures PASS
-   1.892s, commitbda7800. Native/RFQ/Nitro publication NOT_COMPLETED.
-9. **Resources:** R unchanged1CPU/2GiB worker/1500CPU/1800wall; read metadata
-   planning1GiB/public384MiB/output512MiB, individual16MiB; guarded reserves.
-10. **Exit:** actual R publication and both users PASS, not fixture-only.
+8. **Tests:**85installed/60full hashes PASS;8merge/window pure regressions PASS;
+   actual Bobby/Thanhvuong C/P/delivery/ACL PASS. L28fixtures PASS, not released.
+9. **Resources:** R1CPU/2GiB/1500totalCPU; owner-approved ONE900s final window
+   finished30s/27.243CPU+765prior debit. No new full60hash/copy/fetch/build.
+10. **Exit:** R actual publication PASS, manifest2f899dd6...,13datasets;
+    all60 canonical/candidate same-inode bindings PASS; old12 entries preserved.
 11. **Stop/recovery:** preserve original pins/evidence, no auto retry/repin.
 12. **Handoff:** L/H06/H07/H10/H09 approved but not declared complete; BTC and
     pre2025 remain deferred; B0 historical pass_with_accepted_waivers.

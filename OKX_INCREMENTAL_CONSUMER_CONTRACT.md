@@ -1,7 +1,11 @@
 # OKX incremental consumer contract — H05–H10
 
-Status: **rc8 candidate, data-side only; not installed/published to consumers**.
-The accepted shared release remains rc7 native CORE30. This document is the
+Status11Nov2026,20:26VN: **rc8 native ETH options/delivery R RELEASED**, alongside
+accepted CORE30. Explicit-ID native replay/observed BBO/as-of is public; other
+candidate financial/index/rules/auto-ATM capabilities remain separately gated.
+No user venv was automatically changed. [Actual release, public artifact and
+consumer instructions](OKX_NATIVE_ETH_CONSUMER_RELEASE_20261111.md).
+This document is the
 handoff for the concurrently upgraded QuantBT engine, not a claim that this
 repository tested or modified that engine.
 
@@ -16,8 +20,8 @@ preset, plus held-leg coverage outside the entry band. Seek by member/time/
 row-group and stream byte-bounded batches/cursors; do not eagerly load/filter
 a whole chain/month or duplicate its full history as an ATM dataset.
 
-**Status matters:** rc8 explicit-ID book/quote/as-of interfaces below exist
-but await packetR publication. Automatic ATM selection still requires accepted
+**Status matters:** rc8 explicit-ID book/quote/as-of interfaces below were
+published by packetR at20:26:40VN. Automatic ATM selection still requires accepted
 causal fresh ETH/USD index, identity/rules and reader evidence; it is NOT
 enabled or a new runnable parameter merely because full-chain Parquet exists.
 The H07-S early-filter/pause/reference runtime proposal was withdrawn for this
@@ -47,11 +51,11 @@ semantics require a new contract version; existing legacy loaders stay intact.
 
 | Interface exported by `data_loader` and `primus.historical_market_data` | Contract/status |
 |---|---|
-| `HistoricalOrderBook`, `HistoricalDataCoverage` | Existing accepted native CORE30, `hmd-okx-books-v1` |
+| `HistoricalOrderBook`, `HistoricalDataCoverage` | Accepted native CORE30 + ETH coin options/delivery R, `hmd-okx-books-v1` |
 | `OkxIncrementalAdapter` | Candidate `hmd-okx-incremental-v1`; 2–4 accepted CORE30 book streams |
 | `OkxFundingRates`, `OkxBorrowRates`, `HistoricalTrades`, `OkxMarketHistory` | Candidate `hmd-okx-core-history-v1`; shared dataset is **not released** |
 | `HistoricalInstrumentRules` | Candidate bitemporal rules; current observations never backdated |
-| `HistoricalOptionChain`, `HistoricalOptionEvents` | Candidate observed-only interfaces; historical option quotes/events **not released** |
+| `HistoricalOptionChain`, `HistoricalOptionEvents` | R-released explicit native ETH coin option books/derived observed BBO/as-of; auto-ATM/index/events outside native books remain gated |
 
 These are Python interfaces, not HTTP services. Readers perform no provider
 requests, trades, raw deletion or canonical writes. Existing loaders and
@@ -209,7 +213,7 @@ equivalence, ACK protocol and rejection paths; it makes no consumer-PnL claim.
 
 ## 6. Native ETH option/delivery book and observed BBO contract
 
-Candidate rc8 adds dated `ETH-USD-YYMMDD` delivery and
+R-released rc8 adds dated `ETH-USD-YYMMDD` delivery and
 `ETH-USD-YYMMDD-strike-C/P` options to `HistoricalOrderBook.open_replay` with
 the same book schema and bounded physical continuation. It does not extend
 `OkxIncrementalAdapter`'s currently CORE-only multi-leg scope. A dated contract
@@ -223,7 +227,8 @@ does not block reads inside another accepted interval, but a request spanning
 the gap fails; the reader never uses an old pre-gap state as its bootstrap.
 Each new interval starts at its own first source snapshot, not midnight.
 This is additive reader behavior/metadata; book column types and endpoint
-names stay unchanged. The patch is a candidate until separately released.
+names stay unchanged. PacketR published60family/day files05Oct–03Nov2026;
+per-instrument accepted intervals remain authoritative, not family-wide dates.
 
 Native book columns/types are specified in the JSON contract. `price` and
 `quantity` are exact scaled int64 (`value / 10**9`), not float. Option price is
@@ -254,8 +259,8 @@ accepted causal fresh ETH/USD index and dated rules; a daily candle/current
 spot proxy is not enough. Requests reaching expiry08:00UTC fail coverage;
 the native-ID expiry convention is labelled, not historical-rule certification.
 
-Example contract after an approved derivative release (candidate is NOT
-shared yet; do not redirect consumers to private validation roots):
+Example with the PUBLIC rc8 derivative release (resolve actual instrument
+coverage first; do not redirect consumers to private validation roots):
 
 ```python
 from data_loader import HistoricalOrderBook, HistoricalOptionEvents, HistoricalOptionChain
@@ -292,25 +297,23 @@ state cannot fit, and explicit host-level admission if running many processes.
 
 ## 7. H10-A release readiness and consumer handoff
 
-Update11Nov2026,08:09VN: owner-approved controller recovery is accepted.
-Attempt10 settled clean20/60; attempt11 resumes from those rehashed parts.
-The publisher's79regression tests remain pinned;12new stdlib controller/stop
-tests PASS. SAME112-pin R continuation is active WAIT_BATCH, not published.
-The earlier failed-closed queue invoked no publisher; its evidence is retained.
-No consumer should install a candidate/private-state wheel or bypass canonical
-authority before actual60/60acceptance and R publication. Exact gates/pins:
-[H10-R report](OKX_H10R_NATIVE_RELEASE_20261111.md).
+Update11Nov2026,20:26:40VN: R is PUBLISHED after actual60/60/installed-reader
+acceptance and both real Linux identities passed native endpoint and ACL checks.
+Manifest2f899dd6...,13datasets; exact public rc8 SHA39ea6762... . Old failed
+queues/controller/runner artifacts are retained, not reused or silently reset.
+No private-state wheel/root or manifest bypass is needed. Exact artifact,
+commands and truthful limitations: [current release guide](OKX_NATIVE_ETH_CONSUMER_RELEASE_20261111.md).
 
-H10-A is implemented/fixture-tested, not shared activation. Its read-only
+Historical H10-A was preparation/fixture-testing, not shared activation. Its read-only
 planner prepares `okx_eth_coin_derivatives_v1` root-relative metadata and an
 additive proposed manifest. Shared CORE30 rc7 and legacy imports/roots remain
 unchanged. No wheel was installed, canonical part rewritten or raw removed.
 The [H10-A report](OKX_H10A_RELEASE_PREPARATION_20261110.md) records tests,
 operator status and the exact remaining R checks; a metadata plan is NOT R.
 
-After native derivative R actually passes and publishes, Bobby/Thanhvuong/services
-install ONLY the exact reviewed wheel into their own environment. R supplies
-the actual filename/hash; there is no speculative install command here.
+After the successful native derivative R publication, Bobby/Thanhvuong/services
+install ONLY the exact reviewed public wheel into their own environment if
+they need the new routes. R did not change their venv/kernel automatically.
 Use logical host root `/srv/primus/historical-market-data/storage`, not the
 physical `/mnt` path or private operator state. Container consumers mount
 that root read-only, e.g. `/data`, with reader-group access; never mount state

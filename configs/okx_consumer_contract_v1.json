@@ -1,7 +1,7 @@
 {
   "contract_id": "primus.okx.consumer.v1",
   "status": "PUBLISHED_INTERFACE_SPEC_NOT_DATA_RELEASE_AUTHORITY",
-  "revision": "2026-11-09-native-eth-derivatives-intervals",
+  "revision": "2026-11-11-native-eth-derivatives-released",
   "ownership": {
     "producer": "Historical Data",
     "consumers": ["QuantBT", "independent research/services"],
@@ -78,9 +78,16 @@
     "derivative_multi_leg_adapter": "NOT_YET_SUPPORTED_NO_IMPLIED_CORE_ADAPTER_EXTENSION"
   },
   "availability": {
-    "shared": "RC7_CORE30_ONLY_2026_10_05_THROUGH_2026_11_03",
-    "derivative_candidate": "EXISTING_2026_11_01_ONLY_SUBJECT_TO_NATIVE_SOURCE_QUALIFICATION",
+    "shared": "CORE30_AND_RC8_NATIVE_ETH_DERIVATIVES_2026_10_05_THROUGH_2026_11_03_PER_INSTRUMENT_ACCEPTED_INTERVALS",
+    "derivative_candidate": "HISTORICAL_NOV1_PILOT_SUPERSEDED_BY_ACCEPTED_NATIVE_ETH30_RELEASE",
     "candidate_is_release": false,
-    "full_30_day_options_or_2025_complete": false
+    "full_30_day_options_or_2025_complete": true,
+    "native_eth_derivatives30_released": true,
+    "year2025_complete": false,
+    "automatic_atm20_released": false,
+    "rfq_nitro_consumer_released": false,
+    "native_release_dataset_id": "okx_eth_coin_derivatives_v1",
+    "native_release_manifest_sha256": "2f899dd6b8ada84c66c57e13ca8737218dcfa95da7f69c21e9a29bad03f9cd8f",
+    "native_reader_wheel_sha256": "39ea676234113d33d70ef0f421512451a372328aa94c3738934cff810ae00ab6"
   }
 }

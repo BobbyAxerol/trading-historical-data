@@ -1,5 +1,10 @@
 # H10-R streaming amendment — owner approved 11 November 2026
 
+**Current outcome: PUBLISHED_NATIVE_ETH_DERIVATIVES at20:26:40VN.**
+Native ETH60/60 canonical and actual Bobby/Thanhvuong endpoint/ACL PASS.
+See [public artifact and consumer guide](OKX_NATIVE_ETH_CONSUMER_RELEASE_20261111.md).
+Historical failed attempts and consumed grants below remain unchanged evidence.
+
 ## 1. Status / authority
 
 Bobby approved the complete five-step continuation, explicitly including the
@@ -186,3 +191,31 @@ no payload rehash. Debit765CPU-s conservatively (605prior+160entire v6 lifetime)
 retain1500total/64GiB cap/1CPU2GiB/metadata512MiB and exact authority pin.
 It requires the newly requested20:15VN deadline extension and distinct explicit
 approval. The expired20:03:57VN grant is not reused or silently extended.
+
+### Executed finalization — one approved900s window
+
+The20:15VN fixed deadline expired before execution. Owner subsequently
+explicitly approved ONE15-minute window measured from the next run's start,
+not a new CPU/hash/output budget. Commit e7ff21f records that amendment and
+eight pure stdlib tests PASS0skips0.003s, including finite900s deadline bounds.
+Unit primus-hmd-okx-native-r-acceptance-finalize-20261111-v7.service ran
+20:26:11–20:26:40VN, exit0, no OOM,27.243cgroupCPU-s. Receipt process/child
+CPU27.211379s plus765conservative prior debit stays below1500total. Both
+wall/monotonic clocks and service900s ceiling enforce the single window.
+
+Reused exact installed acceptance be3fce72... and fresh60hash6b9f36d5... ONLY
+after all current stat/inode identities matched. No extra all60-payload rehash,
+payload copy, fetch/build/pull/install or data deletion. Public same-mount
+rename, GID996 ACL/read-deny checks, exact additive CAS and actual endpoints
+all PASS. Native C/P/delivery tests run under UID1000/1001 using pinned rc8
+wheel without editing either venv. Source capsule/old receipts stay retained.
+
+Result manifest2f899dd6b8ada84c66c57e13ca8737218dcfa95da7f69c21e9a29bad03f9cd8f,
+13datasets; only okx_eth_coin_derivatives_v1 added, old12/build identities
+preserved. Post-CAS read-only audit PASS exact proposed manifest and all60
+canonical/candidate same-inode bindings. Actual evidence directory:
+state/okx_historical/phase_h10_derivative_release/20261111-acceptance-finalization-v7.
+Public consumer instructions/coverage/limits are in the linked release guide.
+v7 wrote only30368bytes of new evidence in5files. Actual-user check_val
+still performs selected-part integrity reads within the original16GiB
+actual-user envelope; zero new full60hash is NOT zero endpoint payload IO.

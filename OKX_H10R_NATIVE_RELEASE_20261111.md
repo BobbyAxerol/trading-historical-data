@@ -1,9 +1,14 @@
 # H10 packet R — native ETH options/delivery release
 
-**Current continuation:** COMPLETE60/60, candidate native acceptance PASS;
-old R queue failed before activation on its64MiB metadata cap. Owner approved
-streaming fix/new source pins/publication and follow-on L/H06/H07/H10/H09.
-See [current streaming amendment and measured tests](OKX_H10R_STREAMING_AMENDMENT_20261111.md).
+**Current status,11Nov2026 20:26:40VN: PUBLISHED_NATIVE_ETH_DERIVATIVES.**
+Same60 accepted parts are now canonical, no payload copies.85installed tests,
+all60 full hashes/schema/footer and actual Bobby/Thanhvuong C/P/delivery
+endpoint/ACL checks PASS. Manifest13datasets, SHA2f899dd6b8ada84c66c57e13ca8737218dcfa95da7f69c21e9a29bad03f9cd8f.
+The separately approved one-use900s finalization finished in30s/27.243CPU-s,
+retaining765prior CPU-s debit against1500total. No fetch/build/raw deletion
+or consumer environment change. [Public artifact, install/endpoint guide and
+limits](OKX_NATIVE_ETH_CONSUMER_RELEASE_20261111.md).
+See [streaming amendment, failures and actual execution](OKX_H10R_STREAMING_AMENDMENT_20261111.md).
 All earlier snapshots below remain historical evidence, not current progress.
 
 Latest11Nov10:43UTC: **CHECKPOINT50_RECOVERED /51OF60 /WAIT_SAME60**.

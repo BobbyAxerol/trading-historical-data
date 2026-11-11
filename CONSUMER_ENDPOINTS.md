@@ -5,6 +5,19 @@ data from Historical Market Data. It covers public loader semantics,
 availability, schemas, and the boundary between released and planned sources.
 It does not authorize a writer, collector, backfill, or direct Parquet write.
 
+## Current OKX native release — 11Nov2026,20:26VN
+
+**Packet R is PUBLISHED:** rc8 adds accepted native ETH coin options/delivery
+over UTC2026-10-05..2026-11-03 via the SAME `HistoricalOrderBook`/
+`HistoricalDataCoverage` ABI and explicit-ID observed option BBO/as-of routes.
+All60parts, installed-reader acceptance and actual Bobby/Thanhvuong checks PASS.
+Only `okx_eth_coin_derivatives_v1` was added; CORE30/legacy releases stay intact.
+No user venv was automatically upgraded. Use the exact PUBLIC rc8 wheel and
+instructions in [the current release guide](OKX_NATIVE_ETH_CONSUMER_RELEASE_20261111.md).
+Earlier native-R candidate/WAIT_BATCH snapshots below are historical, not
+current status. Automatic ATM/index/economic conversion and public RFQ/Nitro
+remain separate unfinished gates; this is not release of every rc8 interface.
+
 ## Consumer contract
 
 Install the approved reader package for this repository, then import only from
