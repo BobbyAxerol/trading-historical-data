@@ -228,6 +228,12 @@ user.email = vugioan11022002@gmail.com
 
 ### Owner-approved reference packet Q — 2026-11-12 Asia/Saigon
 
+- Q one-use registration is consumed: stopped00:35:10VN, exit1/noOOM after
+  local double-timestamp spacing defect;305GET/30,500durable raw rows retained,
+  0Parquet/0completed series. Fixed source51regressions PASS, NOT deployed or
+  resumed. Original ZIP/ledger/registration remain immutable. Recovery in
+  OKX_REFERENCE_PACKET_Q_20261112.md is a PROPOSAL, not execution authority.
+
 - Latest explicit owner approval grants a NEW independent finite quota only:
   `PRIMUS_HMD_REFERENCE_Q_20261112_APPROVED=approved /usr/bin/python3 -I -B
   tools/run_reference_packet_q_20261112.py --run-approved`; --check reads only.
@@ -249,7 +255,6 @@ user.email = vugioan11022002@gmail.com
   approval. Heavy local tests still use the normal primus-build slot; prior
   L exception remains consumed. Modeled confirmed-close availability is not
   observed publication; source gaps/caps are not full-history certificates.
-
 
 ### Owner-approved packet L one-use execution — 2026-11-11
 

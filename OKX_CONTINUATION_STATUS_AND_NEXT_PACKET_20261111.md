@@ -129,7 +129,7 @@ to accepted L files, replace its index in place, or expose the private ledger.
 Current index164716544bytes has a256MiB reader cap; long-term incremental
 index growth/retention needs explicit qualification, not unlimited snapshot churn.
 
-## 5. Packet Q — OWNER_APPROVED new quota; capture NOT_RUN at registration preparation
+## 5. Packet Q — approved quota EXECUTED; STOPPED_RETAINED after local throttle defect
 
 This is the concrete resource/source packet needed to implement the owner's
 already approved H06/H07 scope. It does NOT reset old L/pilot/capture budgets.
@@ -138,6 +138,10 @@ The previous L ten-minute exception was used successfully and cannot be reused.
 1. **Status:** OWNER_APPROVED by latest explicit approval (12Nov Asia/Saigon).
    Independent600GET/15min quota, not another approval/reset of L/pilot.
    [Exact finite runner, source tests and results](OKX_REFERENCE_PACKET_Q_20261112.md).
+   Actual305GET/30,500durable source rows,13Oct19:40–03Nov23:59UTC;
+   no source duplicate/gap in captured range, but0Parquet and first interval
+   still lacks12,701minutes. Local spacing defect fixed/51tests PASS; original
+   one-use stopped receipt retained. Recovery NOT_RUN, needs separate gate.
 2. **Goal:** qualify missing native index and repaired market/rate captures
    BEFORE activating ATM or expanding historical books.
 3. **Scope:** public ETH-first only, no orderbook downloads/private APIs,

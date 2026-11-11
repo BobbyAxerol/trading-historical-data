@@ -63,8 +63,9 @@ class WireLedger:
     A max+1 body read stays inside the reservation. No process restart is
     supported; a consumed directory cannot be launched a second time.
     """
-    def __init__(self, output, guard, transport=public_get, clock=time.time):
+    def __init__(self, output, guard, transport=public_get, clock=time.monotonic, sleep=time.sleep):
         self.output, self.guard, self.transport, self.clock = Path(output), guard, transport, clock
+        self.sleep = sleep
         self.attempts = self.charged = self.actual = 0
         self.last = None
         self.events = []
@@ -77,18 +78,27 @@ class WireLedger:
     def get(self, url, timeout, max_bytes):
         self.guard()
         now = self.clock()
-        if self.attempts >= LIMITS['attempts'] or (self.last is not None and now-self.last < .999):
-            raise BudgetExceeded('Q HTTP count or spacing cap')
+        if self.attempts >= LIMITS['attempts']:
+            raise BudgetExceeded('Q HTTP count cap')
         reserve = min(max_bytes+1, LIMITS['response_bytes']-self.charged, 256*1024)
         if reserve < 2:
             raise BudgetExceeded('Q aggregate wire bytes')
         self.attempts += 1
-        self.last = now
         self.charged += reserve
-        event = dict(attempt=self.attempts, started=now, reserved_bytes=reserve, status='RESERVED')
+        event = dict(attempt=self.attempts, reserved_at_monotonic=now,
+                     reserved_bytes=reserve, status='RESERVED')
         self.events.append(event)
         self.persist()
         try:
+            self.guard()
+            # Client timestamps precede guard/fsync, whose cost varies. Rate
+            # limit the ACTUAL transport here rather than reject benign jitter
+            # between two independent clocks. Reserve before sleeping/sending.
+            if self.last is not None:
+                self.sleep(max(0, self.last+1.01-self.clock()))
+            self.last = self.clock()
+            event['sent_at_monotonic'] = self.last
+            event['observed_at'] = dt.datetime.now(dt.timezone.utc).isoformat()
             raw, headers = self.transport(url, timeout, reserve-1)
             if len(raw) >= reserve:
                 raise BudgetExceeded('Q transport overflow')
@@ -121,6 +131,8 @@ def audit_index(source, numeric, request):
             stamps.append(row['event_ts_ms'])
             refs.append(ref)
     stamps.sort(); refs.sort(key=lambda r: r.known_ms)
+    if numeric['rows'] != len(stamps) or sum(p['rows'] for p in numeric['parts']) != len(stamps):
+        raise QualificationError('numeric reference evidence missing or count mismatch')
     expected = (request.end_ms-request.start_ms)//60000
     duplicates = sum(a == b for a, b in zip(stamps, stamps[1:]))
     missing = expected-len(set(stamps))

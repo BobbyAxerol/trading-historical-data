@@ -42,16 +42,35 @@ class QTests(unittest.TestCase):
 
     def test_wire_reservation_precedes_io_and_success_charges_exact_bytes(self):
         with tempfile.TemporaryDirectory() as folder:
+            now = [100.]
             def transport(_, timeout, maximum):
                 doc = json.loads((Path(folder)/'network-ledger.json').read_text())
-                self.assertEqual(doc['attempts'], 1)
-                self.assertEqual(doc['response_charged_bytes'], maximum+1)
+                self.assertEqual(doc['attempts'], len(doc['events']))
+                self.assertEqual(doc['response_charged_bytes'], maximum+1+3*(doc['attempts']-1))
                 return b'123', {'http_status': 200}
-            wire = WireLedger(folder, lambda: None, transport, lambda: 100)
+            def sleep(seconds):
+                now[0] += seconds
+            wire = WireLedger(folder, lambda: None, transport, lambda: now[0], sleep)
             wire.get('url', 2, 100)
             self.assertEqual((wire.attempts, wire.charged, wire.actual), (1, 3, 3))
-            with self.assertRaises(BudgetExceeded):
-                wire.get('url', 2, 100)
+            wire.get('url', 2, 100)
+            self.assertGreaterEqual(wire.events[1]['sent_at_monotonic']-
+                                    wire.events[0]['sent_at_monotonic'], 1.009999)
+            self.assertEqual((wire.attempts, wire.charged, wire.actual), (2, 6, 6))
+
+    def test_variable_guard_cost_waits_instead_of_aborting_checkpoint(self):
+        with tempfile.TemporaryDirectory() as folder:
+            now, sent = [100.], []
+            def sleep(seconds):
+                now[0] += seconds
+            def transport(*_):
+                sent.append(now[0]); return b'x', {}
+            wire = WireLedger(folder, lambda: None, transport, lambda: now[0], sleep)
+            wire.get('url', 2, 100)
+            now[0] += .998  # The old double-timestamp check incorrectly stopped.
+            wire.get('url', 2, 100)
+            self.assertGreaterEqual(sent[1]-sent[0], 1.009999)
+            self.assertEqual(wire.attempts, 2)
 
     def test_failed_transport_keeps_reservation_and_request_debit(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -114,6 +133,13 @@ class QTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             source, numeric, request = self.fixture(Path(folder), [120000, 60000])
             page = source/'page-000000.json'; page.write_bytes(page.read_bytes()+b' ')
+            with self.assertRaises(QualificationError):
+                audit_index(source, numeric, request)
+
+    def test_missing_numeric_proof_never_gets_source_only_pass(self):
+        with tempfile.TemporaryDirectory() as folder:
+            source, numeric, request = self.fixture(Path(folder), [120000, 60000])
+            numeric['parts'] = []
             with self.assertRaises(QualificationError):
                 audit_index(source, numeric, request)
 

@@ -4,8 +4,8 @@ This file is the consolidated implementation tracker for `_get_data` jobs. Detai
 
 ## Packet Q — owner-approved finite H06/H07 reference,12Nov2026 VN
 
-1. **Status/approval:** latest explicit owner approval; tests/preflight PASS,
-   capture NOT_RUN at card creation. New independent quota, not L/pilot reset.
+1. **Status/approval:** owner-approved capture EXECUTED; STOPPED_RETAINED
+   00:35:10VN/noOOM after local throttle jitter defect. No automatic resume.
 2. **Goal:** qualify native causal ETH-USD1m references and corrected histories.
 3. **Scope:** index, ETH swap settlements/public ETH-USDT borrow/ETH trades;
    no book fetch, private APIs, publication, user install, raw deletion/updater.
@@ -17,16 +17,19 @@ This file is the consolidated implementation tracker for `_get_data` jobs. Detai
    no overwrite of old L/R/pilot artifacts or consumer-visible files.
 7. **Order:** normal-slot regression -> read-only check -> freeze/register once
    -> capture -> exact readback/continuity/DuckDB -> present release evidence.
-8. **Tests:**49offline SOURCE tests PASS/zero skips1.132s, normal primus-build;
-   10newQ fixtures incl reservation/caps/scope/causality/gap/source-mutation.
+8. **Tests:**49prelaunch PASS; corrected source51PASS/zero skips1.001s,
+   normal primus-build.305page source SHA/30,500unique consecutive minutes
+   PASS in captured range; numeric Parquet acceptance NOT_RUN,0parts.
 9. **Resources:**1CPU/1GiB/noSwap/128PIDs/900wall/240CPU-s;600GET incl retries
    at1/s,128MiB responses/256MiB all output;305GiB/105GiB/100k reserves.
-10. **Exit:** actual-reference proof for30release days+first7days2025 with past
-    bar each; unresolved retention/gaps/caps remain explicit. Not full H06/H07.
+10. **Exit:** NOT_MET.305GET/1,885,257response bytes/17.433CPU-s; captured
+    13Oct19:40–03Nov23:59UTC only.12,701minutes still needed in first interval;
+    second index/rates/trades not reached.35,006,397retained output bytes.
 11. **Stop:** health/source/schema/authority/volume/resource failure retains
     data; no automatic retry, reset/repin/new H09 batch or raw pruning.
-12. **Handoff:** exact rows/ranges/requests/bytes/tests and remaining gate;
-    no auto consumer ATM release without accepted source/rule/held coverage.
+12. **Handoff:** fixed source not deployed; one separately pinned checkpoint
+    recovery needs approval, retaining all spent counters (proposal in guide).
+    No consumer ATM release without accepted source/rule/held coverage.
 
 ## Current continuation — L published, pilot resumed; H06/H07/H09/H10 gates
 
