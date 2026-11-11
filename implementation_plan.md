@@ -2,6 +2,31 @@
 
 This file is the consolidated implementation tracker for `_get_data` jobs. Detailed job guides may live in separate markdown files, but the executable phase plan and implementation logs should be summarized here to avoid fragmented state.
 
+## Packet L — approved one-use public RFQ/Nitro execution, 11Nov2026
+
+1. **Status/approval:** L v2 full audit PASS, BLOCKED before CAS by descriptor
+   size1434087bytes>1MiB. Catalogue fix prepared/tested stdlib; one finalizer
+   requested in original deadline/quota, pending owner reply. No auto retry.
+2. **Goal:** publish immutable RFQ/Nitro snapshot and stable bounded SDK.
+3. **Scope:** same pilot's qualified materialized parts, exactly2dataset IDs;
+   no fetch, image, user install, private-state reader or permanent updater.
+4. **Inputs:** exact canonical prior2f899dd6..., source89c9ac3c..., volume40da865d....
+5. **Guide:** [current packet L / full12fields](OKX_RFQ_NITRO_RELEASE_PACKET_20261111.md),
+   unified OKX guide§8.5/9/44–45 and consumer contract.
+6. **Artifacts:** rc9 wheel/source pins/public locator/coverage/full audit/CAS.
+7. **Order:** offline wheel/installed tests -> immutable audit -> shadow query ->
+   scoped ACL + CAS -> real Bobby/Thanhvuong endpoint/deny checks.
+8. **Tests:**58installed PASS/zero skips;5457full-part/all1361637row readback
+   PASS. Catalogue8000series + additive/deadline6stdlib PASS; updated installed
+   suite/shadow query/actual-user checks still required before publication.
+9. **Resources:** one unit1CPU/1GiB/no-network/1200wall/900CPU/256MiB metadata,
+   inside shared primus-build.slice; explicit once-only busy-slot exception.
+10. **Exit:** NOT_MET: current manifest2f899dd6... remains13datasets;2new IDs
+    require remaining shadow/user/ACL/CAS gates, not declared released.
+11. **Stop:** retain all evidence/checkpoints, no automatic retry/repin/rollback.
+12. **Handoff:** finite pilot already STOPPED_RETAINED20:54VN (monitor/noOOM),
+    pending rows excluded/reported; no restart implied. Next H06/H07/H10/H09.
+
 ## Current approved continuation — H10-R PUBLISHED; next L/H06/H07/H10/H09
 
 1. **Status/approval:** owner APPROVED all five steps; R PUBLISHED20:26:40VN,

@@ -226,6 +226,30 @@ user.email = vugioan11022002@gmail.com
 
 ## Evidence and handoff
 
+### Owner-approved packet L one-use execution — 2026-11-11
+
+- Initial v1 stopped BEFORE tests/snapshot/CAS on offline backend zip-import
+  failure (missing jaraco),0.40631unitCPU-s/noOOM. Owner separately approved
+  ONE backend-extraction v2, SAME absolute21:56:07VN11Nov deadline,900TOTAL
+  CPU-s (debit1prior conservatively),256MiB BOTH attempts; preserve v1 receipts.
+  Additional PRIMUS_HMD_L_BACKEND_RECOVERY_20261111_APPROVED=approved required;
+  no automatic later retry, user-env edit, network, pin or scope change.
+
+- Latest explicit owner approval permits exactly one offline1CPU/1GiB/noSwap/
+  no-network unit under aggregate primus-build.slice despite the occupied Git
+  slot;1200wall seconds from start,900aggregate CPU-seconds,256MiB ALL new
+  metadata/index/code/wheel/reports excluding exact same-volume payload links.
+- Exact runner tools/liquidity_pilot/release_public_20261111.py, no args,
+  PRIMUS_HMD_L_RELEASE_20261111_APPROVED=approved. Tests, locked offline
+  code-only rc9 wheel, fixed-watermark all-row snapshot/audit and publication
+  of ONLY RFQ/Nitro IDs from exact prior2f899dd6... if every gate passes.
+- Preserve all13old datasets/build/git and source origin metadata. Scoped
+  GID996 canonical read ACL only; actual Bobby/Thanhvuong read/deny required.
+  No consumer venv install, images, fetch, Git-holder manipulation, raw deletion,
+  background relaunch, permanent updater or automatic failure retry/repin.
+- This supersedes the earlier L draft/non-publishing preparation limits only;
+  source integrity, fresh health, active-volume guards and reserve gates remain.
+
 ### Owner-approved data-health maintenance — 2026-10-12
 
 - Subsequent owner request specifically targets BTC/ETH metrics recovery and
