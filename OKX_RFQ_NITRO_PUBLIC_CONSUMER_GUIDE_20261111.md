@@ -1,8 +1,24 @@
 # OKX RFQ/Nitro — canonical reader contract v1
 
-Current acceptance: **full snapshot audit PASS; publication blocked before CAS**.
-The final immutable path, wheel checksum, coverage and measured results will
-be recorded here from the packet L receipt, never from an assumed live status.
+Current acceptance: **PUBLISHED_RFQ_NITRO,11Nov2026 23:28:51VN**.
+Canonical manifest SHA256506121fc3aafbeed7ef75e67e05b0606c6d99a92061ee7267d585d1a7b57319f.
+Snapshot: `crypto/okx/liquidity/version=v1/snapshot=20261111T143837Z`.
+5457 parts/1361637 rows;148256642 Parquet bytes.61installed tests and five
+bounded queries per actual Bobby/Thanhvuong identity PASS. No user venv changes.
+
+Wheel in that public snapshot: `primus_historical_market_data-0.1.0rc9-py3-none-any.whl`,
+SHA256 `846188f9f1b3af986d1bdb2533c15a7a611b8ff6a9714a99e3a38b1c9511a735`.
+The snapshot excludes4519pending source rows and unqualified Tardis samples.
+
+| Released series | UTC source-event range | Rows |
+| --- | --- | ---: |
+| RFQ packages |2022-06-10 to2026-11-11 |36538 |
+| RFQ legs, all retained |2022-06-10 to2026-11-11 |54035 |
+| Primary Nitro1m |2024-06-23 to2026-11-11 |1250522 |
+| Primary Nitro1Dutc |2024-04-25 to2026-11-10 |930 |
+| Observed NitroL5,22series |2026-11-11 09:14–13:51UTC |19105 |
+
+Counts/ranges are frozen release coverage, not a claim of gapless source history.
 
 ## Imports and bounded reads
 
@@ -59,8 +75,9 @@ No existing OHLCV endpoint signature or resampling semantics change.
 | HistoricalNitroHistory | nitro_metadata, nitro_gap | native spread/source identity from coverage |
 | HistoricalNitroHistory | nitro_trade | only actual observations; empty is valid |
 
-Exact available series/ranges/counts are the immutable public `release.json`
-coverage inventory. The descriptor reports materialization watermarks, excluded
+Exact series/ranges/counts are in immutable `coverage.jsonl`, hash-referenced
+by the small public `release.json`, and queryable from the SQLite index via
+`coverage()`. The descriptor reports materialization watermarks, excluded
 pending rows and source EOF/in-progress dispositions. A captured group marked
 OLDER_CURSOR_IN_PROGRESS is a frozen checkpoint, not assurance of a running
 collector. Current finite pilot stopped safely on a monitor gate; L does not

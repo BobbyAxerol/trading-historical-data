@@ -1,6 +1,7 @@
 """Explicit third L grant: reuse accepted all-row audit; fix catalogue only.
 
-Same original14:56:07UTC deadline/900CPU total/256MiB BOTH prior attempts.
+Owner subsequently approved ONE600s window from execution start;900CPU TOTAL
+and256MiB across ALL prior attempts remain unchanged. This is not a retry loop.
 No wheel rebuild, capture, Parquet conversion/copy, user install or retry.
 """
 from contextlib import ExitStack
@@ -33,12 +34,17 @@ WHEEL_SHA='846188f9f1b3af986d1bdb2533c15a7a611b8ff6a9714a99e3a38b1c9511a735'
 AMENDED={'collectors/okx/liquidity_pilot/public_snapshot.py','tests/liquidity_pilot/test_public_snapshot.py'}
 
 
+def approved_window_deadline(started_epoch):
+    """One owner-approved execution window, never called to renew a running job."""
+    return started_epoch+600
+
+
 def main():
     _require(os.getuid()==1000 and Path.cwd().resolve()==REPO and not sys.argv[1:] and
-        os.getenv('PRIMUS_HMD_L_CATALOGUE_FINALIZE_20261111_APPROVED')=='approved',
+        os.getenv('PRIMUS_HMD_L_CATALOGUE_FINALIZE_20261111_APPROVED')=='approved' and
+        os.getenv('PRIMUS_HMD_L_TEN_MINUTE_WINDOW_20261111_APPROVED')=='approved',
         'new exact catalogue-finalization approval required')
-    started=time.monotonic();deadline=base.execution_deadline(time.time(),recovery=True)
-    _require(time.time()<deadline-10,'original L deadline expired; no budget reset')
+    started=time.monotonic();deadline=approved_window_deadline(time.time())
     signal.alarm(max(1,int(deadline-time.time())-5))
     cgroup=Path('/sys/fs/cgroup')/Path('/proc/self/cgroup').read_text().strip().split('::',1)[1].lstrip('/')
     _require(cgroup.parent.name=='primus-build.slice' and 'liquidity-l' in cgroup.name and
@@ -58,7 +64,7 @@ def main():
         return total
     def guard(force=False):
         nonlocal last
-        _require(time.time()<deadline and cpu()<890,'original L deadline/900TOTAL CPU stop margin')
+        _require(time.time()<deadline and cpu()<890,'approved600s window/900TOTAL CPU stop margin')
         if not force and time.monotonic()-last<5:return
         last=time.monotonic()
         _require(base.sha(authority)==(proposed_sha if published else base.PRIOR),'exact prior drift; no latest pin')

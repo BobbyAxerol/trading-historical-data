@@ -4,9 +4,8 @@ This file is the consolidated implementation tracker for `_get_data` jobs. Detai
 
 ## Packet L — approved one-use public RFQ/Nitro execution, 11Nov2026
 
-1. **Status/approval:** L v2 full audit PASS, BLOCKED before CAS by descriptor
-   size1434087bytes>1MiB. Catalogue fix prepared/tested stdlib; one finalizer
-   requested in original deadline/quota, pending owner reply. No auto retry.
+1. **Status/approval:** PUBLISHED23:28:51VN. Owner-approved catalogue fix and
+   ONE600s final window executed successfully; old failed receipts retained.
 2. **Goal:** publish immutable RFQ/Nitro snapshot and stable bounded SDK.
 3. **Scope:** same pilot's qualified materialized parts, exactly2dataset IDs;
    no fetch, image, user install, private-state reader or permanent updater.
@@ -16,16 +15,19 @@ This file is the consolidated implementation tracker for `_get_data` jobs. Detai
 6. **Artifacts:** rc9 wheel/source pins/public locator/coverage/full audit/CAS.
 7. **Order:** offline wheel/installed tests -> immutable audit -> shadow query ->
    scoped ACL + CAS -> real Bobby/Thanhvuong endpoint/deny checks.
-8. **Tests:**58installed PASS/zero skips;5457full-part/all1361637row readback
-   PASS. Catalogue8000series + additive/deadline6stdlib PASS; updated installed
-   suite/shadow query/actual-user checks still required before publication.
-9. **Resources:** one unit1CPU/1GiB/no-network/1200wall/900CPU/256MiB metadata,
+8. **Tests:**61installed PASS/zero skips;5457fresh hashes bind prior accepted
+   all1361637row readback. Five shadow and five per actual user queries PASS;
+   cursor/Decimal/Thanhvuong read-only+private-state denial PASS.
+9. **Resources:** final unit1CPU/1GiB/no-network/600wall/900TOTAL CPU (192prior
+   debit)/256MiB metadata across all attempts,
    inside shared primus-build.slice; explicit once-only busy-slot exception.
-10. **Exit:** NOT_MET: current manifest2f899dd6... remains13datasets;2new IDs
-    require remaining shadow/user/ACL/CAS gates, not declared released.
+10. **Exit:** MET: additive CAS2f899dd6... ->506121fc...,13+2 datasets;
+    no payload copies, user installs or raw deletion.38.821s final wall,
+    209.767total CPU debit and177401432metadata bytes across all attempts.
 11. **Stop:** retain all evidence/checkpoints, no automatic retry/repin/rollback.
 12. **Handoff:** finite pilot already STOPPED_RETAINED20:54VN (monitor/noOOM),
-    pending rows excluded/reported; no restart implied. Next H06/H07/H10/H09.
+    pending rows excluded/reported. Owner now approves scoped checkpoint
+    recovery and H06/H07/H10/H09 next; old grants/checkpoints remain binding.
 
 ## Current approved continuation — H10-R PUBLISHED; next L/H06/H07/H10/H09
 

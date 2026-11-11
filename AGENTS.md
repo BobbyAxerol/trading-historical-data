@@ -228,6 +228,14 @@ user.email = vugioan11022002@gmail.com
 
 ### Owner-approved packet L one-use execution — 2026-11-11
 
+- Latest owner approval renews ONLY the expired deadline: ONE final600s
+  window from actual execution start, retaining900TOTAL CPU-s with192prior
+  debit and256MiB across all attempts. Use finalize_public_20261111.py with
+  both CATALOGUE_FINALIZE and TEN_MINUTE_WINDOW approval flags. Reuse old
+  accepted wheel/index/payload/audit; no automatic retry or budget reset.
+  Owner also approves subsequent scoped pilot checkpoint recovery and
+  H06/H07/H10/H09 work; each source/resource/manifest gate still applies.
+
 - Initial v1 stopped BEFORE tests/snapshot/CAS on offline backend zip-import
   failure (missing jaraco),0.40631unitCPU-s/noOOM. Owner separately approved
   ONE backend-extraction v2, SAME absolute21:56:07VN11Nov deadline,900TOTAL

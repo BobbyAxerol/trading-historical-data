@@ -2,6 +2,37 @@
 
 ## Quyết định hiện hành — OWNER APPROVED, 11/11/2026
 
+### Executed23:28:51VN — PUBLISHED_RFQ_NITRO
+
+- v3 finished successfully in38.821s;61 installed regressions PASS, zero skips.
+  Five bounded shadow queries plus five per actual user PASS; cursor pages
+  disjoint, exact Decimal/native units retained. Thanhvuong write/private-state
+  denial PASS. No user environments changed.
+- Exactly two datasets added; all13 prior entries/build identities preserved.
+  Current canonical SHA256:
+  `506121fc3aafbeed7ef75e67e05b0606c6d99a92061ee7267d585d1a7b57319f`.
+-5457 parts/1361637 rows,148256642 payload bytes reused; all fresh part hashes
+  match accepted full-row audit. No new Parquet, refetch, image or raw deletion.
+- Total conservative CPU debit209.767s/900; metadata across all attempts
+  177401432bytes/256MiB. Original failures retained, not erased.
+- Runtime receipt: state/okx_historical/phase_liquidity_release/20261111-L-v3/
+  publication.json. Public SDK/wheel/examples:
+  [consumer guide](OKX_RFQ_NITRO_PUBLIC_CONSUMER_GUIDE_20261111.md).
+-4519 pending source rows remain outside this immutable release. Pilot resume
+  and permanent operations are distinct from this completed publication.
+
+### Latest owner approval — one final 600-second window
+
+Owner explicitly approved all five continuation steps and ONE new L window
+of 10 minutes from actual execution start, because the old21:56:07VN deadline
+expired. This supersedes only that deadline: 900CPU-s TOTAL,192CPU-s prior
+debit,1CPU/1GiB/no-network and256MiB metadata across ALL attempts remain.
+Reuse the accepted wheel/index/Parquet/all-row audit; fresh hashes, regression,
+bounded queries and both actual-user checks are still required. No retry loop,
+refetch, conversion, image, user-venv install or raw deletion. The finalizer
+requires BOTH catalogue-finalization and ten-minute-window approval flags.
+Pilot recovery/H06/H07/H10/H09 are separately scoped work after L, not L IO.
+
 ### Actual status21:50VN — full audit PASS; publication BLOCKED before CAS
 
 - v2 offline wheel PASS;58installed tests PASS/zero skips2.273s.
@@ -19,7 +50,7 @@
 - A separate ONE finalization permission was requested: same21:56:07VN
   deadline/900TOTAL CPU/256MiB across ALL attempts,1CPU/1GiB/no-network,
   reuse audit/index/wheel/data, fresh part hashes, tests/shadow/user checks,
-  exactly2dataset CAS. **PENDING OWNER REPLY; do not execute yet.**
+  exactly2dataset CAS. Historical request: subsequently approved above.
   Candidate runner tools/liquidity_pilot/finalize_public_20261111.py requires
   PRIMUS_HMD_L_CATALOGUE_FINALIZE_20261111_APPROVED=approved.
 
