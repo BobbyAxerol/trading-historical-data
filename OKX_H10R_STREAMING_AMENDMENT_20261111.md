@@ -135,3 +135,28 @@ leaving <=1365CPU-s including the new host/children and worker. Deadline stays
 new metadata output still <=512MiB. New fixed recovery directory is exclusive;
 another failure stops, never an automatic retry. Publication remains conditional
 on installed-wheel regression/full60hash/footer/readers/actual identities/CAS.
+
+## Actual acceptance and bind-namespace finalization
+
+Recovery worker finished19:49:37VN exit0/noOOM: **85installed tests PASS**,
+zero skips16.951s; **all60 full SHA/footer/schema PASS**,19,376,768,541hashed
+bytes,1,158,071,239rows,141,396row groups. Installed C/P/delivery replay,
+chunk/resume/observed BBO and tiny actual legacy reads PASS. Reader checksums
+7,096,406,618bytes; acceptance215.750s, peak RSS567,824KiB (554.52MiB),
+worker170.808018CPU-s. Acceptance SHA
+`be3fce72acd4b40c2c4faa25900d1ff025488374ac7292ea187b18d679ab20ce`.
+
+Host stopped before CAS at `os.rename`: ext4 device identity is the same,
+but state and storage have separate VFS bind mounts, so rename returns EXDEV.
+No manifest change or published native entry. Scoped ACLs ran first and
+legitimately changed ctime; retaining old stat signatures alone is insufficient.
+
+Prepared exact physical-namespace finalizer with5tiny pure gate tests PASS,
+zero skips. It proves both backing root/inode identities, uses same-mount
+rename (no copy fallback), rehashes all60 and pins fresh stats before CAS.
+Requires the separately requested owner mount-finalization approval; no
+execution is claimed in advance. Proposed total full-hash cap64GiB instead
+of32GiB covers the second19.38GB pass. Conservative prior CPU debit605s
+(135first run+240entire host lifetime+230entire successful worker lifetime),
+leaving895s. Deadline20:03:57VN/total1500CPU/RAM and output bounds unchanged.
+New exclusive finalization receipt directory retains both earlier attempts.

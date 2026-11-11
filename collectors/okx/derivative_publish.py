@@ -191,8 +191,26 @@ def acceptance_ready(report, plan):
     _require(rights == {'C','P','DELIVERY'}, 'missing C/P/delivery smoke')
 
 
+def publication_rename_paths(shadow, storage_root, prefix, namespace=None):
+    """Exact physical aliases only; never a cross-device copy fallback."""
+    shadow, storage_root = Path(shadow).resolve(), Path(storage_root).resolve()
+    staged, destination = _path(shadow, prefix), _path(storage_root, prefix)
+    if namespace is None:
+        return staged, destination
+    physical_shadow, physical_storage = map(lambda p:Path(p).absolute(), namespace)
+    _require(not physical_shadow.is_symlink() and not physical_storage.is_symlink()
+             and physical_shadow.samefile(shadow) and physical_storage.samefile(storage_root),
+             'rename namespace does not bind exact shadow/storage roots')
+    source = _path(physical_shadow.resolve(), prefix)
+    target = _path(physical_storage.resolve(), prefix)
+    _require(source.samefile(staged) and target.parent.samefile(destination.parent)
+             and not target.exists(), 'rename namespace destination drift')
+    return source, target
+
+
 def publish(shadow, candidate_root, storage_root, plan, acceptance, *,
-            expected_manifest_sha256, guard, grant_readers, prerelease_reader_check):
+            expected_manifest_sha256, guard, grant_readers, prerelease_reader_check,
+            rename_namespace=None):
     """Caller holds heavy AND manifest locks. No rollback/replace on failure.
 
     A pre-CAS failure may retain an unreferenced immutable destination. Never
@@ -228,10 +246,13 @@ def publish(shadow, candidate_root, storage_root, plan, acceptance, *,
     guard()
     destination.parent.mkdir(parents=True, exist_ok=True)
     _require(staged.stat().st_dev == destination.parent.stat().st_dev, 'same volume rename required')
+    # Separate bind mounts of ONE device reject rename(EXDEV). The guarded
+    # backing namespace must prove both inode identities before the move.
+    rename_source, rename_destination = publication_rename_paths(shadow, storage_root, prefix, rename_namespace)
     grant_readers(staged, destination.parent)
     # ACLs change ctime on shared parts. Acceptance stats were checked BEFORE
     # this explicitly scoped operation; content/mtime/size/inodes are preserved.
-    os.rename(staged,destination)
+    os.rename(rename_source,rename_destination)
     sync_dir(destination.parent)
     prerelease_reader_check(destination)
     guard()
