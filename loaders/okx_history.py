@@ -1,0 +1,154 @@
+"""Read-only, release-pinned OKX market/rate readers. No provider fallback."""
+from __future__ import annotations
+
+import datetime as dt
+from pathlib import Path
+
+from storage_manifest import (assert_loader_compatible, read_release_manifest,
+                              StorageManifestError, StorageCompatibilityError)
+from .okx_archive import _sha
+from .okx_replay import BookReplayUnavailable, _pinned_json, _root, _utc_ms
+
+DATASET_ID = 'okx_core_history_v1'
+CONTRACT = 'hmd-okx-core-history-v1'
+
+
+class OkxHistoryUnavailable(BookReplayUnavailable):
+    pass
+
+
+def resolve(root, snapshot_id=None):
+    try:
+        assert_loader_compatible(root, dataset_id=DATASET_ID, loader_contract_version=CONTRACT)
+        manifest = read_release_manifest(root)
+        entry = next(d for d in manifest['datasets'] if d['dataset_id'] == DATASET_ID)
+        ref = entry['release_index_reference']
+        if snapshot_id is not None and snapshot_id != ref['sha256']:
+            raise OkxHistoryUnavailable('historical snapshot mismatch')
+        _, bundle = _pinned_json(root, ref)
+        if bundle.get('status') != 'PASS' or bundle.get('contract') != CONTRACT:
+            raise OkxHistoryUnavailable('core history is not accepted')
+        return bundle, ref['sha256']
+    except (ValueError, KeyError, OSError, StopIteration, StorageManifestError, StorageCompatibilityError) as exc:
+        raise OkxHistoryUnavailable('DATASET_NOT_RELEASED_OR_INVALID_CORE_HISTORY') from exc
+
+
+class _History:
+    def __init__(self, *, storage_root=None):
+        self.storage_root = _root(storage_root)
+
+    def iter_batches(self, *, kind, identities, start_date, end_date, end_exclusive,
+                     snapshot_id=None, check_val=True, target_bytes=1024**2, **filters):
+        import pyarrow as pa
+        import pyarrow.parquet as pq
+        start, end = _utc_ms(start_date), _utc_ms(end_date)
+        if (start >= end or end_exclusive is not True or check_val is not True
+                or not isinstance(identities, (list, tuple)) or not 1 <= len(identities) <= 16
+                or len(set(identities)) != len(identities)
+                or type(target_bytes) is not int or not 65536 <= target_bytes <= 8*1024**2):
+            raise OkxHistoryUnavailable('explicit bounded half-open request required')
+        bundle, pinned = resolve(self.storage_root, snapshot_id)
+        for identity in identities:
+            refs = [r for r in bundle['series'] if r['kind'] == kind and r['identity'] == identity]
+            if len(refs) != 1 or start < refs[0]['start_ms'] or end > refs[0]['end_ms']:
+                raise OkxHistoryUnavailable('OUTSIDE_ACCEPTED_CORE_HISTORY_COVERAGE')
+            profile = refs[0]
+            if any(profile.get(k) != v for k, v in filters.items()):
+                raise OkxHistoryUnavailable('RATE_ROLE_OR_PRODUCT_OR_RESOLUTION_MISMATCH')
+            previous = None
+            for ref in sorted(profile['parts'], key=lambda r: (r['min_ms'], r.get('min_trade_id',0), r['path'])):
+                if ref['max_ms'] < start or ref['min_ms'] >= end:
+                    continue
+                relative = Path(ref['path'])
+                path = self.storage_root/relative
+                if (relative.is_absolute() or '..' in relative.parts or path.is_symlink()
+                        or not path.resolve().is_relative_to(self.storage_root) or _sha(path) != ref['sha256']):
+                    raise OkxHistoryUnavailable('pinned historical part changed/escaped')
+                for parent in path.parents:
+                    if parent == self.storage_root:
+                        break
+                    if parent.is_symlink():
+                        raise OkxHistoryUnavailable('symlink in historical part reference')
+                with pq.ParquetFile(path) as reader:
+                    for group in range(reader.num_row_groups):
+                        if reader.metadata.row_group(group).total_byte_size > 8*1024**2:
+                            raise OkxHistoryUnavailable('oversized input group')
+                        table = reader.read_row_group(group, use_threads=False)
+                        if table.get_total_buffer_size() > 8*1024**2:
+                            raise OkxHistoryUnavailable('oversized decoded group')
+                        selected = []
+                        for row in table.to_pylist():  # One <=400-row API page, never a history.
+                            stamp = row['event_ts_ms']
+                            if not start <= stamp < end:
+                                continue
+                            key = (stamp, int(row['trade_id'] or 0))
+                            if previous is not None and key <= previous:
+                                raise OkxHistoryUnavailable('non-increasing keys or source revision')
+                            previous = key
+                            if (row['venue'] != 'OKX' or (row['instrument'] or row['currency']) != identity
+                                    or row['known_from_ms'] < stamp or row['capacity_observed'] is not False):
+                                raise OkxHistoryUnavailable('source identity/time/capacity drift')
+                            if any(row.get(k) != v for k, v in filters.items()):
+                                raise OkxHistoryUnavailable('row-level rate role/units/resolution mismatch')
+                            selected.append(row)
+                        if not selected:
+                            continue
+                        output = pa.Table.from_pylist(selected, schema=table.schema)
+                        if output.get_total_buffer_size() > target_bytes:
+                            # Copy each output slice so it does not retain a whole large backing buffer.
+                            for row in selected:
+                                single = pa.Table.from_pylist([row], schema=table.schema)
+                                if single.get_total_buffer_size() > target_bytes:
+                                    raise OkxHistoryUnavailable('STATE_FRAME_TOO_LARGE')
+                                yield single.to_batches()[0]
+                        else:
+                            yield output.to_batches()[0]
+
+    def _load(self, *, columns='full', **request):
+        import pandas as pd
+        if columns != 'full':
+            raise OkxHistoryUnavailable('explicit full provenance required for the initial release')
+        batches, rows = [], 0
+        for batch in self.iter_batches(**request):
+            rows += batch.num_rows
+            if rows > 200000:
+                raise OkxHistoryUnavailable('REQUEST_TOO_LARGE: use iter_batches instead of eager load')
+            batches.append(batch)
+        if not batches:
+            return pd.DataFrame()
+        import pyarrow as pa
+        return pa.Table.from_batches(batches).to_pandas()
+
+
+class OkxFundingRates(_History):
+    def load(self, *, instruments, series_kind, **kwargs):
+        if series_kind != 'settlement':
+            raise OkxHistoryUnavailable('historical forecast vintages unavailable; never substitute settled rates')
+        return self._load(kind='funding', identities=instruments, series_kind=series_kind, **kwargs)
+
+
+class OkxBorrowRates(_History):
+    def load(self, *, currencies, rate_role, native_rate_basis, product_scope, **kwargs):
+        if (rate_role, native_rate_basis, product_scope) != ('public_borrow', 'annual', 'public_savings_borrow_reference'):
+            raise OkxHistoryUnavailable('BORROW_ROLE_OR_UNIT_MISMATCH; public history does not prove account capacity')
+        return self._load(kind='borrow', identities=currencies, rate_role=rate_role,
+                          native_rate_basis='ANNUAL', product_scope=product_scope, **kwargs)
+
+
+class HistoricalTrades(_History):
+    def load(self, *, venue, instruments, **kwargs):
+        if venue != 'OKX':
+            raise OkxHistoryUnavailable('this additive observed-trades route supports OKX only')
+        return self._load(kind='trades', identities=instruments, **kwargs)
+
+
+class OkxMarketHistory(_History):
+    def load(self, *, instruments, series_kind, bar, **kwargs):
+        if series_kind not in {'bars', 'index', 'mark'} or bar not in {'1m', '1Dutc'}:
+            raise OkxHistoryUnavailable('explicit market price role/resolution required')
+        return self._load(kind=series_kind, identities=instruments, bar=bar, **kwargs)
+
+
+okx_funding_rates = OkxFundingRates
+okx_borrow_rates = OkxBorrowRates
+historical_trades = HistoricalTrades
