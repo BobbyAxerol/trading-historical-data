@@ -226,6 +226,31 @@ user.email = vugioan11022002@gmail.com
 
 ## Evidence and handoff
 
+### Owner-approved reference packet Q — 2026-11-12 Asia/Saigon
+
+- Latest explicit owner approval grants a NEW independent finite quota only:
+  `PRIMUS_HMD_REFERENCE_Q_20261112_APPROVED=approved /usr/bin/python3 -I -B
+  tools/run_reference_packet_q_20261112.py --run-approved`; --check reads only.
+  One registration20261112-v1, existing image3ebae593..., frozen reviewed ZIP;
+  1CPU/1GiB/noSwap/128PIDs,900wall/240CPU-s,600GET incl retries at1/s,
+  128MiB response reservations/256MiB new output. No image build/pull.
+- Exact source priority: ETH-USD confirmed index1m04Oct2026 23:59UTC–04Nov
+  00:00UTC, then31Dec2024 23:59UTC–08Jan2025 00:00UTC (exclusive ends,
+  one past-minute preroll each). Remaining quota: two ETH swap funding90day
+  windows, public ETH/USDT borrow and bounded ETH spot/inverse/linear trades.
+  Limits/capture plan/tests: OKX_REFERENCE_PACKET_Q_20261112.md.
+- Require canonical506121fc..., policy40da865d..., active exact UUID/binds,
+  fresh passing monitor and305GiB volume/105GiB local/100k inode reserves.
+  Independent private evidence/Parquet only. Never reset L/pilot/old capture
+  counters, change their frozen workers, publish a manifest, install a reader,
+  fetch books, delete raw or enable permanent capture. Failure retains all
+  evidence; no automatic new attempt, resume, repin or quota renewal.
+- This supersedes ONLY the earlier statement that prepared Q lacks quota
+  approval. Heavy local tests still use the normal primus-build slot; prior
+  L exception remains consumed. Modeled confirmed-close availability is not
+  observed publication; source gaps/caps are not full-history certificates.
+
+
 ### Owner-approved packet L one-use execution — 2026-11-11
 
 - Actual L v3 PUBLISHED23:28:51VN, canonical506121fc..., exactly2additive

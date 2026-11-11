@@ -129,14 +129,15 @@ to accepted L files, replace its index in place, or expose the private ledger.
 Current index164716544bytes has a256MiB reader cap; long-term incremental
 index growth/retention needs explicit qualification, not unlimited snapshot churn.
 
-## 5. Packet Q — precise NEXT execution proposal; NOT_RUN
+## 5. Packet Q — OWNER_APPROVED new quota; capture NOT_RUN at registration preparation
 
 This is the concrete resource/source packet needed to implement the owner's
 already approved H06/H07 scope. It does NOT reset old L/pilot/capture budgets.
 The previous L ten-minute exception was used successfully and cannot be reused.
 
-1. **Status:** PREPARED_FOR_OWNER_APPROVAL; not another request to approve the
-   same phases. Exact new capture quota/window below needs approval.
+1. **Status:** OWNER_APPROVED by latest explicit approval (12Nov Asia/Saigon).
+   Independent600GET/15min quota, not another approval/reset of L/pilot.
+   [Exact finite runner, source tests and results](OKX_REFERENCE_PACKET_Q_20261112.md).
 2. **Goal:** qualify missing native index and repaired market/rate captures
    BEFORE activating ATM or expanding historical books.
 3. **Scope:** public ETH-first only, no orderbook downloads/private APIs,
@@ -151,7 +152,7 @@ The previous L ten-minute exception was used successfully and cannot be reused.
    present exact qualified reference release, not blind publication.
 8. **Tests:**53source tests PASS baseline. Actual-source index/trade/selection
    proof still required; API empty/cap is NOT EOF or a source-completeness pass.
-9. **Limits proposed:** one1CPU/1GiB/noSwap/128PID worker, max600GET including
+9. **Limits approved:** one1CPU/1GiB/noSwap/128PID worker, max600GET including
    retries at1/s,900wall/240CPU-s,128MiB responses/256MiB all new output,
   305GiBvolume/105GiBlocal/100kinode reserves, fresh healthy monitor. No build.
 10. **Dates/priority:** ETH-USD confirmed1m INDEX for04Oct23:59UTC–04Nov00:00UTC
