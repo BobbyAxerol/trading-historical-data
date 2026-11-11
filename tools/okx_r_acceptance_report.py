@@ -1,7 +1,15 @@
 """Pure report composition: a fresh integrity check is not installed acceptance."""
+import math
 
 IDENTITY = ('verified_parts', 'hashed_bytes', 'footer_rows', 'row_groups',
             'plan_sha256', 'wheel_sha256')
+
+
+def one_use_deadline(started_at):
+    """Owner-approved900s window; call ONCE, never from a polling guard."""
+    if type(started_at) not in (int, float) or not math.isfinite(started_at) or started_at < 0:
+        raise ValueError('finite execution start required')
+    return started_at + 900
 
 
 def merge_verified_acceptance(installed, fresh):

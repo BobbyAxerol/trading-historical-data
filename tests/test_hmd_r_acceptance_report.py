@@ -1,9 +1,15 @@
 """Pure stdlib fixtures; no runtime, data scan, Arrow or build slot."""
 import unittest
-from tools.okx_r_acceptance_report import IDENTITY, merge_verified_acceptance
+from tools.okx_r_acceptance_report import IDENTITY, merge_verified_acceptance, one_use_deadline
 
 
 class AcceptanceMergeTests(unittest.TestCase):
+    def test_owner_window_is900seconds_from_one_fixed_start(self):
+        self.assertEqual(one_use_deadline(1000),1900)
+        self.assertEqual(one_use_deadline(1000.5),1900.5)
+        for invalid in (True,-1,float('inf'),float('nan'),'1000'):
+            with self.assertRaises(ValueError):one_use_deadline(invalid)
+
     def setUp(self):
         self.old = dict(status='R_INSTALLED_SHADOW_ACCEPTANCE_PASS',
             installed_reader_verified=True, legacy_tests_passed=True, tests=85,

@@ -19,7 +19,7 @@ REPO=Path('/srv/primus/src/historical-market-data');sys.path.insert(0,str(REPO))
 from tools import release_okx_derivatives30 as original
 from tools.resume_okx_native_r_streaming_20261111 import OLD,PLAN_SHA
 from tools.finalize_okx_native_r_mount_20261111 import ACCEPTED,ACCEPTANCE_SHA,PHYSICAL
-from tools.okx_r_acceptance_report import merge_verified_acceptance
+from tools.okx_r_acceptance_report import merge_verified_acceptance,one_use_deadline
 from collectors.okx.derivative_release import _require
 from collectors.okx.derivative_publish import reader_artifact,publish,acceptance_ready
 from collectors.okx.numeric_archive import atomic_json,sha
@@ -27,7 +27,6 @@ from collectors.okx.core30 import monitor_health
 
 FRESH=original.ROOT/'20261111-mount-finalization-v6'
 FRESH_SHA='6b9f36d53e7dd705e7dfb863bcb6ca69aa07be264126754841f9707a9cb5fad0'
-DEADLINE=dt.datetime(2026,11,11,13,15,tzinfo=dt.timezone.utc).timestamp()
 # Prior605 plus FULL160s bound for the cleanly stopped156s v6 service.
 PRIOR_CPU_DEBIT=765
 
@@ -36,6 +35,10 @@ def main():
     _require(os.getuid()==1000 and Path.cwd().resolve()==REPO and not sys.argv[1:] and
         os.environ.get('PRIMUS_HMD_R_ACCEPTANCE_FINALIZE_20261111_APPROVED')=='approved',
         'new exact acceptance-finalization approval required')
+    # Explicit subsequent approval replaced the expired fixed20:15VN deadline
+    # with ONE900s execution window. Neither CPU nor any prior spend resets.
+    started_at=time.time();started_monotonic=time.monotonic()
+    deadline=one_use_deadline(started_at);signal.alarm(900)
     _require(sha(OLD/'plan.json')==PLAN_SHA and sha(ACCEPTED/'acceptance.json')==ACCEPTANCE_SHA
         and sha(FRESH/'acceptance.json')==FRESH_SHA,'retained acceptance/plan pins changed')
     plan=json.loads((OLD/'plan.json').read_bytes())
@@ -54,10 +57,13 @@ def main():
     def cpu():
         own=resource.getrusage(resource.RUSAGE_SELF);child=resource.getrusage(resource.RUSAGE_CHILDREN)
         return own.ru_utime+own.ru_stime+child.ru_utime+child.ru_stime
-    started_cpu=cpu();last_volume=0;published=False;job=None
+    # Count the entire current process/children lifetime, including imports and
+    # preflight above; prior765CPU-s remain charged separately.
+    started_cpu=0.0;last_volume=0;published=False;job=None
     def guard():
         nonlocal last_volume
-        _require(time.time()<DEADLINE,'new one-use20:15VN deadline expired; no retry/reset')
+        _require(time.time()<deadline and time.monotonic()-started_monotonic<900,
+                 'approved one-use900s execution deadline expired; no retry/reset')
         _require(cpu()-started_cpu+PRIOR_CPU_DEBIT<1490,'original1500CPU budget stop margin')
         _require(sha(authority)==(plan['proposed_manifest_sha256'] if published else original.PRIOR_SHA),
                  'exact canonical authority drift; no latest repin')
@@ -77,7 +83,7 @@ def main():
                     if item and path.samefile(original.CANDIDATE/item['source_relative']):continue
                     total+=path.stat().st_size
             _require(total<=512*1024**2,'original aggregate metadata cap')
-    guard();signal.alarm(max(1,int(DEADLINE-time.time())))
+    guard()
     with ExitStack() as stack:
         for name in json.loads((original.CANDIDATE/'packet.json').read_bytes())['locks']:
             handle=stack.enter_context(Path(name).open('r+'));fcntl.flock(handle,fcntl.LOCK_EX|fcntl.LOCK_NB)
@@ -92,7 +98,11 @@ def main():
         atomic_json(job/'packet.json',dict(owner_approved=True,prior_acceptance_sha256=ACCEPTANCE_SHA,
             fresh_all60_sha256=FRESH_SHA,plan_sha256=PLAN_SHA,prior_cpu_upper_debit=PRIOR_CPU_DEBIT,
             original_total_cpu_seconds=1500,original_deadline_utc='2026-11-11T13:03:57Z',
-            explicitly_extended_deadline_utc='2026-11-11T13:15:00Z',full_hash_cap_bytes=64*1024**3,
+            superseded_unexecuted_deadline_utc='2026-11-11T13:15:00Z',
+            execution_started_utc=dt.datetime.fromtimestamp(started_at,dt.timezone.utc).isoformat(),
+            explicitly_approved_execution_window_seconds=900,
+            explicitly_extended_deadline_utc=dt.datetime.fromtimestamp(deadline,dt.timezone.utc).isoformat(),
+            full_hash_cap_bytes=64*1024**3,
             charged_full_hash_bytes=installed['hashed_bytes']+fresh['hashed_bytes'],
             new_payload_hash_bytes=0,payload_copies=0,helper_sha256=sha(__file__),
             report_merge_sha256=sha(REPO/'tools/okx_r_acceptance_report.py'),source_files=pins))
