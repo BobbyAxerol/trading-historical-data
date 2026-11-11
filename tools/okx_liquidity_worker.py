@@ -41,12 +41,13 @@ def emit(value):
 def main():
     os.umask(0o077)
     attempt=os.environ.get('HMD_LIQUIDITY_ATTEMPT','initial')
-    if attempt not in {'initial','pre-network-r1','schema-r2','sample-isolation-r3','rfq-overlap-r4'}:
+    if attempt not in {'initial','pre-network-r1','schema-r2','sample-isolation-r3','rfq-overlap-r4','monitor-r5'}:
         raise Stop('unknown source attempt')
     reg_name={'initial':'registration.json','pre-network-r1':'registration-pre-network-r1.json',
               'schema-r2':'registration-schema-r2.json',
               'sample-isolation-r3':'registration-sample-isolation-r3.json',
-              'rfq-overlap-r4':'registration-rfq-overlap-r4.json'}[attempt]
+              'rfq-overlap-r4':'registration-rfq-overlap-r4.json',
+              'monitor-r5':'registration-monitor-r5.json'}[attempt]
     registration = json.loads((ROOT/reg_name).read_text())
     packet = registration['packet']
     if packet['gate'] != 'OWNER_APPROVED_ETH_RFQ_NITRO_FINITE_PILOT_20261111':
@@ -140,6 +141,19 @@ def main():
             last_guard[0] = now
 
     guard()
+    if attempt=='monitor-r5':
+        recovery=registration['recovery']
+        if (store.get('started')!=recovery['retained_started'] or
+                store.get('network_charged')!=recovery['retained_network_charge'] or
+                store.db.execute('SELECT count(*) FROM requests').fetchone()[0]!=recovery['request_count']):
+            raise Stop('exact monitor recovery accounting changed')
+        previous=store.get('ws_durable')
+        if previous:
+            gap=base_row('nitro_gap','ETH_UNIVERSE',now_ms(),now_ms(),
+                         'monitor-r5:resume',digest(recovery),0)
+            gap.update(start_received_ms=previous['last_received_ms'],end_received_ms=now_ms(),
+                       reason='MONITOR_STOP_TO_RESUME_NO_OBSERVATIONS',missing_interval_not_repaired=True)
+            store.commit([gap])
     if attempt=='rfq-overlap-r4':
         recovery = registration['recovery']
         saved = recovery['adopt_rfq_page']

@@ -4,6 +4,35 @@ Owner11Nov2026: take the maximum history the public sources actually return,
 ETH before BTC. This is the approved concrete packet, not a reset/expansion of
 the existing full-chain converter or packet R. The original30-day job continues.
 
+## Latest continuation — approved monitor-r5 recovery,11Nov2026
+
+Owner explicitly approved completing L then recovering the stopped pilot from
+checkpoint. L published23:28:51VN; this separate one-use recovery retains the
+ORIGINAL start1794388074.7068925,26000GET/1s/2GiB responses/4GiB output,
+1CPU/1GiB/noSwap/128PIDs, history deadline12Nov00:07:54VN and live deadline
+12Nov16:07:54VN. No reset/extension, image, canonical promotion or raw deletion.
+Exact settled r4 ID2e0d3cc5..., result2b4acdbb..., source436194e1...:
+13933requests/1407540records/5470parts/4519pending,112907896bytes charged.
+The source change only admits the new registration and records the actual
+monitor-stop-to-resume WS observation gap; no boundary-response re-adoption.
+Two stdlib recovery fixtures PASS; read-only preflight PASS. Before launch,
+rehash all5470accepted parts and exclusively register a frozen r5 ZIP.
+
+Exact one-use command (do NOT repeat after registration):
+`PRIMUS_HMD_LIQUIDITY_MONITOR_R5_APPROVED=approved /usr/bin/python3 -B tools/liquidity_pilot/resume_monitor_20261111.py --run-approved`.
+New public read pin506121fc... is the L receipt, not a mutable latest pin;
+the private worker does not change or read/write canonical release authority.
+Old r4 result/progress are copied into retained/monitor-r4 before resume.
+
+Executed23:33:26VN: container32527277... RUNNING/noOOM, original quotas and
+deadlines unchanged. All5470prior part hashes PASS; frozen worker matches
+reviewed source. Original4519pending rows fully drained23:33:32VN
+(BACKLOG_WATERMARK_DRAINED); subsequent pending rows are NEW live/history
+capture, not lost backlog. At23:36:59VN:5497parts/1420513Parquet rows,
+primary1m still older-paginating, ws44channels/22spreads subscribed.
+Public L snapshot remains immutable; resumed private candidates are not
+automatically added to its coverage. Tardis sample remains blocked, not ignored.
+
 ## Scope and source semantics
 
 | Stream | Acquisition | Meaning / boundary |
