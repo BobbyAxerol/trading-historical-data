@@ -1,9 +1,8 @@
 # QR — Q reference release, disjoint intervals and native ATM/held preflight
 
-Status: QR-r1 STOPPED_RETAINED09:04:44VN12Nov2026 after installed tests,
-full all-row audit and reference shadow acceptance; native metadata hardlink
-hit EXDEV across bind mounts. NOT_PUBLISHED, manifest unchanged. Original
-QR/r1 evidence retained; corrected SOURCE91tests PASS, not redeployed.
+Status: owner approved ONE QR-r2 finalization using retained rc10/shadow/audit,
+currently PREPARED/NOT_PUBLISHED. Earlier r1 EXDEV/frozen inputs/evidence
+remain retained; manifestc4bb0461... unchanged at read-only preflight.
 This is a NEW offline release packet, not a reset/retry of consumed network Q.
 The current canonical baseline is `c4bb04619848eab6a2506388b66c012290fb83c7e1deec0015b4bb90500e504d`.
 Compared with the earlier L projection/Q baseline, only Binance daily audit
@@ -218,12 +217,43 @@ Source commit2e92eae, separately frozen `20261112-QR-v1-r1`. Actual result:
   bytes/11,296,768allocated bytes at read-only check; volume free1172.87GiB.
   No raw was deleted. This is QR-only evidence/output, not total project size.
 
-The NEXT one-use finalization needs explicit confirmation (asked, pending).
+The NEXT one-use finalization was explicitly APPROVED by the owner.
 Proposed exact scope: reuse the pinned rc10 wheel/private install/shadow/full
 audit; verify hashes/inodes again, fix ONLY worker physical aliases, qualify
 native ATM/held plus real users and additive CAS. No rebuild/fetch/re-encode,
 no reset/repin; remaining880wall/582CPU-s,1CPU/1GiB/no-network, total metadata
 256MiB includes ALL attempts. Original/r1 launchers cannot be rerun.
+
+### 5.2 Approved QR-r2 finalization
+
+Exact runner `tools/finalize_okx_reference_20261112.py --check` is read-only.
+Final94SOURCE tests PASS/zero skips, normal shared slot. New frozen worker
+checks the retained receipts and ALL reader module bytes against the exact
+old rc10 wheel/private install; no new wheel/backend/install/conversion step.
+Fresh592numeric hashes + original-Q inode identities bind the previous all-row
+audit. Original/r1 logs/source/registrations are never overwritten. Only three
+required native metadata documents are linked through verified same-inode
+physical aliases. Shadow reference/native selection, user ACL/endpoint checks
+and additive CAS follow; exact16dataset projection, old15entries preserved.
+
+```bash
+PRIMUS_HMD_QR_FINAL_R2_20261112_APPROVED=approved \
+  /usr/local/bin/primus-build -- /usr/bin/python3 -I -B \
+  tools/finalize_okx_reference_20261112.py --run-approved
+```
+
+Separate private job`phase_reference_release/20261112-QR-v1-r2`,unit
+`primus-hmd-reference-qr-20261112-r2.service`;1CPU/1GiB/noSwap/128tasks/
+PrivateNetwork,880wall/582CPU-s remaining; total old20wall/18CPU charged,
+all three attempts' metadata256MiB cap, same health/policy/reserve/locks.
+Normal shared-slot refusal75 cannot be bypassed. One registration only;
+failure retains evidence and does NOT authorize another run or rollback.
+
+Preflight also distinguishes the retained pretty receipt hash8ea58f08... from
+the actual writer-serialized shadow manifest185e9d17... (one final newline,
+decoded JSON IDENTICAL). CAS/authority checks pin the actual writer bytes;
+neither old receipt nor manifest is rewritten. Fresh canonical prior remains
+c4bb0461..., not a repin. A specific regression covers this distinction.
 
 No new market-data quota, H09 lookback, raw retention change, consumer install,
 permanent updater or QuantBT/Portal integration is granted. B0 remains recorded

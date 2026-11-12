@@ -266,6 +266,16 @@ user.email = vugioan11022002@gmail.com
   wheel/shadow/audit/registrations/source; no reset/rebuild/fetch/automatic
   third attempt. Next proposed one-use finalization requires explicit approval.
 
+- Owner now explicitly approved ONE QR-r2 finalization from the retained
+  wheel/shadow/audit: tools/finalize_okx_reference_20261112.py --run-approved,
+  PRIMUS_HMD_QR_FINAL_R2_20261112_APPROVED=approved, normal primus-build slot.
+  Separate immutable registration20261112-QR-v1-r2/unit suffix-r2;880wall/
+  582CPU-s remaining after charged20wall/18CPU. ALL attempt metadata<=256MiB,
+  1CPU/1GiB/noSwap/no-network; no rebuild/fetch/re-encode/user install/prune.
+  Verify old receipts/module bytes/592hashes+inodes, physical aliases, native
+  shadow/actual users and exact additive CAS fromc4bb0461... ONLY. Preserve
+  all old evidence, no auto retry/repin/rollback after this finalization.
+
 ### Owner-approved reference packet Q — 2026-11-12 Asia/Saigon
 
 - Latest explicit owner approval admits ONE checkpoint recovery after the

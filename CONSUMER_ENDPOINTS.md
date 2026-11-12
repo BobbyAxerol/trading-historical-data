@@ -9,7 +9,8 @@ It does not authorize a writer, collector, backfill, or direct Parquet write.
 
 QR-r1 passed installed-reader/all-row/disjoint-reference shadow checks, then
 stopped at a native metadata hardlink EXDEV; still NOT_PUBLISHED,15canonical
-datasets unchanged. Next finalization awaits approval; no launcher retry.
+datasets unchanged. Owner approved one remaining-budget r2 finalization,
+not yet published; original/r1 launchers cannot be retried.
 rc10 adds disjoint reference intervals,
 past-completed-minute index lookup and native-ID ATM metadata/held inventory
 preflight. It does not certify historical economic factors or relax the

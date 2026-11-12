@@ -11,6 +11,44 @@ from tests.test_storage_manifest import manifest
 
 
 class ReferenceReleaseTests(unittest.TestCase):
+    def test_cas_pins_writer_bytes_not_newline_different_receipt_serialization(self):
+        from storage_manifest import write_release_manifest
+        from collectors.okx.numeric_archive import sha
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder);doc=manifest()
+            actual=write_release_manifest(root/'shadow',doc)
+            receipt=root/'proposed-manifest.json';atomic_json(receipt,doc)
+            self.assertEqual(__import__('json').loads(actual.read_text()),__import__('json').loads(receipt.read_text()))
+            self.assertNotEqual(sha(actual),sha(receipt))
+
+    def test_finalization_budget_never_resets_prior_or_changes_receipt_pins(self):
+        from tools.finalize_okx_reference_20261112 import validate_limits,UNIT,PRIOR,PINS
+        registration=dict(unit=UNIT,prior_sha256=PRIOR,charged_previous=dict(cpu_seconds=18,wall_seconds=20),
+            limits=dict(wall_seconds=880,cpu_seconds=582,metadata_bytes=256*1024**2),
+            previous_receipts=copy.deepcopy(PINS),network_requests=0)
+        validate_limits(registration)
+        for key in ('cpu_seconds','wall_seconds'):
+            changed=copy.deepcopy(registration);changed['charged_previous'][key]=0
+            with self.assertRaises(AssertionError):validate_limits(changed)
+        changed=copy.deepcopy(registration);changed['limits']['cpu_seconds']=600
+        with self.assertRaises(AssertionError):validate_limits(changed)
+        changed=copy.deepcopy(registration);changed['previous_receipts']['audit.json']='a'*64
+        with self.assertRaises(AssertionError):validate_limits(changed)
+
+    def test_finalization_preserves_every_old_entry_and_exact_rc10_bundle(self):
+        from tools.finalize_okx_reference_20261112 import validate_projection,PREFIX,BUNDLE_SHA,WHEEL,WHEEL_SHA
+        previous=manifest();template=previous['datasets'][0]
+        previous['datasets']=[dict(copy.deepcopy(template),dataset_id='legacy_'+str(i)) for i in range(15)]
+        proposed=copy.deepcopy(previous)
+        proposed['datasets'].append(dict(dataset_id='okx_core_history_v1',
+            release_index_reference=dict(path=PREFIX+'/bundle.json',sha256=BUNDLE_SHA),
+            reader_artifact_reference=dict(path=PREFIX+'/'+WHEEL,sha256=WHEEL_SHA,version='0.1.0rc10')))
+        validate_projection(previous,proposed)
+        changed=copy.deepcopy(proposed);changed['datasets'][0]['dataset_id']='replaced'
+        with self.assertRaises(AssertionError):validate_projection(previous,changed)
+        changed=copy.deepcopy(proposed);changed['datasets'][-1]['reader_artifact_reference']['sha256']='a'*64
+        with self.assertRaises(AssertionError):validate_projection(previous,changed)
+
     def test_metadata_link_uses_verified_physical_roots_without_copy_or_overwrite(self):
         from unittest.mock import patch
         import tools.reference_release_worker as worker
