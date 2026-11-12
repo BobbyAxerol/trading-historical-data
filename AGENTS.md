@@ -13,6 +13,9 @@
 - Worker quotas remain unchanged. No further exceptional test/retry/reset,
   other-session stop/lock takeover, fetch scope/image build/pull/raw deletion/
   publication/user install/permanent updater or later deadline extension.
+- CONSUMED: v2actual135PASS/zero skips, unit9.282wall/7.773CPU-s; ONEr2
+  started17:14:55VN, frozen source11d336b/ZIP841e7402..., CIDd7f3903c... .
+  No repeat of v2test/launcher; background status is not248file completion.
 
 ## Owner-approved ONE T1-r2 final-test exception — 12Nov2026
 

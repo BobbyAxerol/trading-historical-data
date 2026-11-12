@@ -8,6 +8,8 @@ This file is the consolidated implementation tracker for `_get_data` jobs. Detai
    Actual v1bootstrap FAILED17:04:49VN before unittest; no r2activation.
    Corrected guard9PASS; normal slot admission75. Owner now APPROVED ONE
    replacement v2unit119s; old test costs/evidence retained, r2quota unchanged.
+   ACTUAL:11guardsPASS; v2suite135PASS/zero skips8.718s. Post-test gatesPASS;
+   ONEr2 RUNNING17:14:55VN, source11d336b,5/248reused at17:16VN. Not complete.
 2. **Goal:** final matching-source regression then previously approved r2.
 3. **Scope:**135 fixtures only; no other job intervention/network/build/prune.
 4. **Inputs:**433baa4 baseline plus reviewed helper, exact18:00 amendment/pins.
@@ -15,7 +17,8 @@ This file is the consolidated implementation tracker for `_get_data` jobs. Detai
 6. **Artifacts:** exclusive authority, command, bounded output, source/test hashes.
 7. **Order:** guard fixtures → one isolated suite → fresh preflight → ONE r2.
 8. **Tests:**135pass/zero skips required; guard/limits/consumed/drift refusal.
-9. **Resources:**1CPU/1GiB/no-network/120s within aggregate3CPU/8GiB.
+9. **Resources:** replacement1CPU/1GiB/no-network/119s within aggregate3CPU/8GiB;
+   preserve v1costs/evidence, aggregate test output8MiB, r2deadline18:00VN.
 10. **Exit:** final test pass then activation, not full248-file completion.
 11. **Stop:** no second exceptional run or budget/deadline reset; keep evidence.
 12. **Handoff:** actual unit/result and worker state in continuation section19.

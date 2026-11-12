@@ -1334,3 +1334,54 @@ PRIMUS_HMD_T1_R2_FINAL_TEST_REPLACEMENT_20261112_APPROVED=approved \
 /home/bobby/pool_alpha/.venv/bin/python -B \
   tools/resume_okx_nonbook_t1_20261112.py --attempt r2 --run-approved --final-test-exception
 ```
+
+### Actual v2 PASS and R2 background activation — 17:14:55VN12Nov2026
+
+- Source commit11d336b, all frozen modules clean against that HEAD. Eleven
+  stdlib guard fixtures PASS/zero skips0.017s before activation. No unrelated
+  worktree changes staged or deployed; runtime uses immutable source ZIP,
+  not this checkout or later documentation HEAD.
+- ONEv2unit verified actual primus-build.slice parent3CPU/8GiB, child1CPU/
+  1GiB/swap0/128PIDs and distinct network namespace with ONLYlo. Actual135
+  fixtures PASS/zero skips8.718s; unit exit0, runtime9.282s, CPU7.773s.
+  Including retained v1:9.455wall-s/7.941CPU-s/16,961evidence bytes. No test
+  budget reset, extra exceptional unit, other-session stop or lock takeover.
+- v2authority271a2a64b23c424fb11c261ced6b42fe56bcb0aa7e824ae2b3a3fa64991b4600;
+  output6a7b80aa222f9cb293290a031489a360988ccfe42cf8bdfb30b3566d80b0ea93;
+  result690f4c9de2e28d9c17b089a4b2362c7fb010e1d24b97b3a17ae9c52c5ef23bbc.
+  All three v1receipts rehashed against their old pins and preserved exactly.
+- Fresh post-test monitor/mount/policy/manifest/disk/locks/review PASS, then
+  launcher consumed the existing ONEr2. Container
+  d7f3903c93f8d9a4e1230e67e0103b97425e9014ad9fa412326c50b7b811e5e6,
+  name primus-hmd-okx-nonbook-t1-20261112-v1-r2; actual2CPU/2GiB/swap0/
+  128PIDs/read-only-rootfs/restart=no, SAME existing image3ebae593... .
+  No image build/pull, new scope, manifest publication or user installation.
+- Durable r2registration35aa32b08887570b95de57a0598f8956681152437e3584f335d24489a98578f0;
+  frozen ZIP841e740268b14148d565e87694a55ddd322727c6f1b33c27bc143d56bf7e99d0;
+  exact18:00amendment3da93e712a4595c474ed24eb9a1dd06cb01f99684fc70fd902a443833ef2736c.
+  No old deadline/registration/partial was rewritten or adopted as EOF.
+- At17:16:16VN: RUNNING_FINITE_T1_R2,5/248accepted files reused exactly,
+  168,821rows/90parts; original network ledger still14GET/8captured files/
+  22,808,391charged bytes. File6new numeric-recovery-v2 has163partial Parquet
+  parts/19,622,044bytes and26,402,816byte compact ledger; NOcandidate.json,
+  so partial is NOT accepted/released. Both old partials remain untouched.
+- Actual sampled CPU68.07%, RAM128.5MiB/2GiB,2PIDs; no failure receipt,
+  running/noOOM/noRestart. Cumulative worker CPU471.518711of5000seconds,
+  including original413debit;4587was admission remainder, not a new grant.
+- Absolute deadline remains18:00VN12Nov. Worker preserves10sfinalization
+  reserve and bounded monitor wait; reaching a resource/health/deadline gate
+  stops and retains evidence, with NOautomatic next attempt.248completion
+  and consumer publication are NOT claimed by successful activation.
+- Manifest185e9d17 unchanged,0raw deletion. Volume/local free sampled at
+  admission about1176.3GiB/237.2GiB, above305GiB/105GiBfloors. Old/new
+  runtime output still counts together under12GiB; no unowned disk cleanup.
+
+Read-only status from any directory (does not resume or fetch):
+
+```sh
+python3 -B /srv/primus/src/historical-market-data/tools/okx_nonbook_t1_status.py
+```
+
+Worker continues independently in Docker background. Inspect its checkpoint,
+terminal receipt, OOM/restart state and exact accounting before any next packet;
+do not invoke the one-use launcher or either test exception again.
