@@ -234,6 +234,20 @@ NO R4registration and no capture-clock start. Only PASS plus fresh guards
 may consume ONE R4and launch detached2CPU/2GiB worker. Controller does not
 restart itself or another job,and no source locks are held while queued.
 
+**ACTUAL controller activation21:08:56VN12Nov2026:** unit above active/running,
+PID1579711,UID/GID1000,Restart=no,0.5CPU/256MiB/noSwap/128tasks/15min verified
+from systemd. Entry HEAD07f19f5/source74eb6f4. At21:09:47VN normal test waiter
+PID1579848 queued behind shell1300374's WRITE slot; no test started/PASS.
+Host controller memory20664320bytes/CPU0.431124s. All36verified source files
+clean; **noR4registration/clock**, no fetch/new payload. Shared slot not bypassed.
+Its normal regression timeout is600s from queue entry (~21:18:57VN); failure
+stops this controller before activation rather than restarting or asking for
+the already-granted R4-S/A1 approval again. Follow bounded controller log:
+
+```bash
+sudo journalctl -u primus-hmd-okx-t1-r4-sqlite-20261112.service -f
+```
+
 ### Acceptance checklist — still not executed
 
 - Require both complete ordered248inventory and actual clean terminal result;
