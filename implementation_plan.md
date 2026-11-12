@@ -120,9 +120,11 @@ This file is the consolidated implementation tracker for `_get_data` jobs. Detai
    Later VN service/monitor recovered WITHOUT intervention (actual logsok
    from14:53, monitor healthy14:57). No VN patch is currently required by
    observed health. Owner explicitly APPROVED ALL [T1-r2 exact packet](OKX_H06_H10_CONTINUATION_20261112.md#17-t1-r2--same-remaining-packet-no-vn-service-change)
-   15:01VN12Nov; source prepared/actual preflightPASS, matching tests pending
-   normal slot. ONE retry/413priorCPU/4587remaining/SAME16:00VNdeadline;
-   no reset, new image, VN service change, publication or deletion.
+   15:01VN12Nov; source prepared/actual preflightPASS. Normal slot freed by
+   16:01VN; matching132testsPASS/zero skips8.640s. R2 still NOT_REGISTERED/
+   NOT_STARTED because16:00VN absolute deadline expired. ONE retry remains
+   unconsumed,413priorCPU/4587remaining; time-only extension needs separate
+   explicit approval/pin. No reset, new image, VN change, publication/deletion.
 2. **Goal:** finish30daytrades/dated bars without100row REST backfill loops.
 3. **Scope:**248files/31UTC+8dates05Oct..04Nov for UTC05Oct..03Nov2026:
    six ETH/BETHtrade groups +ETH-USDdelivery/options candles. No book/BTC/

@@ -19,12 +19,14 @@ def main():
     registration=read('registration.json')
     if registration is None:
         print(json.dumps(dict(status='NOT_REGISTERED',network_requests=0,runtime_writes=0)));return
-    recovery=read('recovery-r1-registration.json')
+    attempt='r2' if read('recovery-r2-registration.json') else 'r1'
+    prefix='recovery-'+attempt
+    recovery=read(f'{prefix}-registration.json')
     if recovery:
-        progress=read('recovery-r1-progress.json') or {}
-        checkpoint=read('recovery-r1-checkpoint.json') or {}
-        done=read('recovery-r1-result.json');failure=read('recovery-r1-failure.json')
-        qualification=read('recovery-r1-qualification.json') or {}
+        progress=read(f'{prefix}-progress.json') or {}
+        checkpoint=read(f'{prefix}-checkpoint.json') or {}
+        done=read(f'{prefix}-result.json');failure=read(f'{prefix}-failure.json')
+        qualification=read(f'{prefix}-qualification.json') or {}
     else:
         progress=read('capture-progress.json') or read('progress.json') or {}
         checkpoint=read('capture-checkpoint.json') or {}
@@ -51,7 +53,7 @@ def main():
     zone=dt.timezone(dt.timedelta(hours=7))
     active_deadline=(recovery or registration)['deadline_epoch']
     result=dict(status=status,progress_is_not_live_container_proof=True,progress_updated_at=progress.get('updated_at'),
-        attempt='recovery-r1' if recovery else 'original-capture',
+        attempt=prefix if recovery else 'original-capture',
         numerical_files=len(files),expected_files=248,groups=counts,network=network,
         pilot_schema_units_overlap_pass=qualification.get('status')=='ALL_EIGHT_SCHEMA_UNITS_EOF_NATIVE_OVERLAP_PASS',
         wall_seconds_remaining=max(0,active_deadline-time.time()),

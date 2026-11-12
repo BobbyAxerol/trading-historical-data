@@ -3,14 +3,20 @@
 Times below are Asia/Saigon unless explicitly UTC. This is a continuation of
 the full owner objective, not a declaration that S1 finishes the whole guide.
 
-Latest T1 status14:50:19VN: approved deadline-only16:00VN amendment applied,
+Latest T1 status16:01VN: normal build slot available; matching R2 regression
+ 132PASS/zero skips8.640s through primus-build. R2 remains NOT_REGISTERED/
+ NOT_STARTED; SAME16:00VN absolute runtime deadline is now EXPIRED.
+ No time extension is implied by the owner's request to check readiness.
+ All source/raw/checkpoint/quota identities retained; see current evidence§17.
+
+Prior T1 status14:50:19VN: approved deadline-only16:00VN amendment applied,
  102matching testsPASS; ONE frozen r1 actually started14:45:20VN, then
  STOPPED/noOOM at monitor gate. Monitor was fresh, but active VN30VNDIRECT1m
  no_data error blocked expected_heartbeats/collector_exit_alert. No repeat
  GET: still14total/8rawfiles;5complete candidates plus retained file6partial.
  No automatic second retry; exact execution/evidence below§16. Later read-only
  observation confirmed VN/monitor recovered; owner APPROVED narrower R2§17
- 15:01VN. Source/preflight prepared; activation waits for matching source tests.
+ 15:01VN. Source/preflight prepared; current activation gate is recorded above.
 Historical RUNNING measurements below describe their stated times.
 
 ## 1. Phase packet S1 — 12-field execution card
@@ -1106,6 +1112,28 @@ No VN public probe, service patch/restart or T1-r2 execution was performed.
   tests and one-use activation. No owner grant to bypass the normal slot;
   no other session was stopped or inspected beyond resource metadata.
   SAME16:00VN absolute deadline remains; approval is not a time extension.
+
+### R2 regression after slot release — 16:01VN
+
+- Read-only host check at16:01:05VN: prior slot holder4050351 no longer
+  exists. R2 registration/source ZIP/numeric-recovery-v2 still absent.
+- Normal primus-build admission succeeded, with its existing aggregate
+  3CPU/memory.high6GiB/memory.max8GiB envelope. No slot bypass/exception,
+  other-session stop or resource-policy change was used.
+- Actual132tests PASS/zero skips8.640s: nonbook_r2/deadline/resume/status/
+  recovery/t1/transport/archive/archive_plan/history_ingest/core_history/
+  core30. This covers prior regressions plus cumulative R2 costs/prior pins,
+  separate output/checkpoints, qualify-eight-before-bulk, monitor recovery/
+  timeout/hard-guard interruption. Fixtures do NOT prove248market files.
+- Current read-only status still5accepted private candidates/168821rows/
+  90parts,8captured ZIPs,14GET/22,808,391charged response bytes; no R2 or
+  network IO was started. No consumer release or partial-as-EOF acceptance.
+- Worker admission is BLOCKED_EXPIRED_TIME, not the old test-slot condition.
+  Original5000TOTALCPU-s with413charged/4587remaining,586GETleft, all disk/
+  response/output/REST caps, old receipts and both partials remain unchanged.
+  Any time-only extension must be separately approved and durably pinned;
+  never rewrite old16:00 amendment or silently renew a duration. Proposed
+  next absolute deadline18:00VN12Nov2026 is NOT_APPROVED by this check.
 
 ```bash
 cd /home/bobby/historical_market_data

@@ -24,6 +24,9 @@ def evidence_sha(review):
 
 
 def require_retry_authority(recovery, original, review, *, now):
+    if recovery.get('status')=='OWNER_APPROVED_ONE_RETRY_T1_R2':
+        from .nonbook_r2 import require_r2_authority
+        return require_r2_authority(recovery,original,review,now=now)
     amendment=recovery.get('deadline_amendment')
     active_deadline=effective_deadline(original['deadline_epoch'],amendment,
         packet_sha256=PINS['registration.json'],inventory_sha256=INVENTORY,now=now)
@@ -46,13 +49,15 @@ def require_retry_authority(recovery, original, review, *, now):
 
 def continue_files(root, plan, review, ledger, urls, *, opener, guard,
                    encoder=encode_zip, crosscheck=rest_crosscheck,
-                   select_sample=select_overlap_sample, now=time.time, emit=print):
+                   select_sample=select_overlap_sample, now=time.time, emit=print,attempt='r1'):
     """Caller owns locks, original deadline/resources and exact review/grant.
 
     Five completed receipts and six newly reviewed REST proofs are reused;
-    failed partial output is never visited or adopted. Only new r1 receipts
+    failed partial output is never visited or adopted. Only new attempt receipts
     are written. All eight pilot gates precede any remaining archive GET.
     """
+    require(attempt in {'r1','r2'},'T1_EXACT_RECOVERY_GENERATION')
+    prefix='recovery-'+attempt;target_name='numeric-recovery-v'+attempt[1:]
     root=Path(root);pilot=plan['pilot_file_keys']
     items={i['logical_file_key']:i for i in plan['files']}
     require(len(pilot)==8 and len(items)==248 and set(pilot)<=set(items), 'T1_R1_EXACT_SCOPE')
@@ -62,11 +67,11 @@ def continue_files(root, plan, review, ledger, urls, *, opener, guard,
     require([r['logical_file_key'] for r in completed]==pilot[:5]
         and [r['logical_file_key'] for r in proofs]==pilot[:6]
         and all(r['sample_membership_verified'] is True for r in review['reviewed_overlaps'])
-        and review['new_numeric_relative']=='numeric-recovery-v1','T1_R1_REVIEW_PREFIX')
-    target=root/'numeric-recovery-v1';guard();target.mkdir(exist_ok=False)
+        and review['new_numeric_relative']==target_name,'T1_R1_REVIEW_PREFIX')
+    target=root/target_name;guard();target.mkdir(exist_ok=False)
 
     def checkpoint():
-        atomic_json(root/'recovery-r1-checkpoint.json',dict(status='PRIVATE_FILES_COMMITTED',
+        atomic_json(root/f'{prefix}-checkpoint.json',dict(status='PRIVATE_FILES_COMMITTED',
             files=completed,**ledger.summary(),original_deadline_epoch=review['deadline_epoch']))
 
     checkpoint()
@@ -77,7 +82,7 @@ def continue_files(root, plan, review, ledger, urls, *, opener, guard,
             sample=select_sample(raw,item,guard=guard)
             crosscheck(root,item,sample,ledger,opener=opener,guard=guard)
             proofs.append(dict(logical_file_key=key,overlap_sha256=sha(root/f'overlap-{key}.json'),
-                review_basis='NEW_T1_R1_NATIVE_REST_OVERLAP'))
+                review_basis=f'NEW_T1_{attempt.upper()}_NATIVE_REST_OVERLAP'))
         used=sum(p.stat().st_size for p in root.rglob('*') if p.is_file())
         cap=min(1536*1024**2,12*1024**3-used-64*1024**2)
         require(cap>16*1024**2,'T1_REMAINING_OUTPUT_TOO_SMALL')
@@ -88,15 +93,15 @@ def continue_files(root, plan, review, ledger, urls, *, opener, guard,
             report_sha256=sha(output/'candidate.json'),rows=report['selected_rows'],parts=len(report['parts']),
             duplicates=report['same_value_duplicate_rows'],conflicting_revisions=report['conflicting_revision_rows'])
         completed.append(ref);checkpoint()
-        emit(encoded(dict(status='T1_R1_FILE_NUMERIC_COMMITTED',completed=len(completed),**ref,**ledger.summary())).decode())
+        emit(encoded(dict(status=f'T1_{attempt.upper()}_FILE_NUMERIC_COMMITTED',completed=len(completed),**ref,**ledger.summary())).decode())
     for key in pilot[5:]:process(key,True)
     require(len(completed)==8 and len(proofs)==8
         and [r['logical_file_key'] for r in proofs]==pilot
         and all(r['conflicting_revisions']==0 for r in completed),'T1_ALL_EIGHT_QUALIFICATION_GATE')
-    atomic_json(root/'recovery-r1-qualification.json',dict(status='ALL_EIGHT_SCHEMA_UNITS_EOF_NATIVE_OVERLAP_PASS',
+    atomic_json(root/f'{prefix}-qualification.json',dict(status='ALL_EIGHT_SCHEMA_UNITS_EOF_NATIVE_OVERLAP_PASS',
         numeric=completed.copy(),proofs=proofs,consumer_released=False,raw_deleted=0,
         historical_factors_known=False,full_market_completeness_claimed=False))
-    emit(encoded(dict(status='T1_R1_ALL_EIGHT_QUALIFIED',completed=8,**ledger.summary())).decode())
+    emit(encoded(dict(status=f'T1_{attempt.upper()}_ALL_EIGHT_QUALIFIED',completed=8,**ledger.summary())).decode())
     for item in plan['files']:
         if item['logical_file_key'] not in pilot:process(item['logical_file_key'])
     return completed

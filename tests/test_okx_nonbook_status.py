@@ -30,5 +30,21 @@ class StatusTests(unittest.TestCase):
                 self.assertTrue(result['progress_is_not_live_container_proof'])
                 self.assertNotEqual(result['original_deadline_vn'],result['effective_deadline_vn'])
 
+    def test_r2_takes_precedence_over_consumed_r1_failure(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory)
+            for name,value in {
+                'registration.json':dict(deadline_epoch=1000,tasks=[]),
+                'recovery-r1-registration.json':dict(deadline_epoch=2000),
+                'recovery-r1-failure.json':dict(status='OLD_R1_FAILED'),
+                'recovery-r2-registration.json':dict(deadline_epoch=2000),
+                'recovery-r2-progress.json':dict(status='PAUSED_MONITOR_T1_R2')}.items():
+                (root/name).write_text(json.dumps(value))
+            stream=io.StringIO()
+            with patch.object(status,'ROOT',root),redirect_stdout(stream):status.main()
+            result=json.loads(stream.getvalue())
+            self.assertEqual(result['attempt'],'recovery-r2');self.assertEqual(result['status'],'PAUSED_MONITOR_T1_R2')
+            self.assertIsNone(result['failure']);self.assertTrue(result['progress_is_not_live_container_proof'])
+
 
 if __name__=='__main__':unittest.main()

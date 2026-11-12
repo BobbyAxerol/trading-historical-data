@@ -107,7 +107,8 @@ def check_terminal(observed, *, image, zip_sha):
         'RECOVERY_EXACT_TERMINAL_CONTAINER_REQUIRED')
 
 
-def review(root, observation, *, now, clock_domain, guard, read_cap=128*MIB):
+def review(root, observation, *, now, clock_domain, guard, read_cap=128*MIB,
+           new_numeric_relative='numeric-recovery-v1'):
     """Hash and audit exact existing inputs only. No writer lock/SQLite DDL.
 
     JSON proof files absent from the terminal checkpoint are explicitly marked
@@ -115,6 +116,7 @@ def review(root, observation, *, now, clock_domain, guard, read_cap=128*MIB):
     Actual archive-sample membership is a separate qualification requirement.
     """
     root=Path(root).absolute()
+    require(new_numeric_relative in {'numeric-recovery-v1','numeric-recovery-v2'},'RECOVERY_OUTPUT_GENERATION')
     require(root.resolve()==root and not root.is_symlink(),'RECOVERY_ROOT_SYMLINK')
     require(type(read_cap) is int and 0<read_cap<=128*MIB,'RECOVERY_READ_CAP')
     read_bytes=0
@@ -245,14 +247,14 @@ def review(root, observation, *, now, clock_domain, guard, read_cap=128*MIB):
             sample_membership_verified=membership['verified'],membership=membership))
     failed=root/'numeric'/pilot[5]
     require(failed.is_dir() and not (failed/'candidate.json').exists(),'RECOVERY_NO_PARTIAL_FILE_ADOPTION')
-    require(not (root/'numeric-recovery-v1').exists() and not (root/'numeric-recovery-v1').is_symlink(),
+    require(not (root/new_numeric_relative).exists() and not (root/new_numeric_relative).is_symlink(),
             'RECOVERY_NEW_OUTPUT_REQUIRED')
     budget=remaining_budget(registration['limits'],failure,network,deadline_epoch=registration['deadline_epoch'],now=now)
     return dict(status='OFFLINE_RECOVERY_REVIEW_NOT_EXECUTION_AUTHORITY',**budget,
         approved_to_retry=False,ready_for_runtime=False,reusable_candidates=reusable,
         reviewed_overlaps=reviewed_overlaps,
         needs_archive_membership_checks=[r['logical_file_key'] for r in reviewed_overlaps if not r['sample_membership_verified']],
-        redo_file_key=pilot[5],new_numeric_relative='numeric-recovery-v1',
+        redo_file_key=pilot[5],new_numeric_relative=new_numeric_relative,
         failed_partial_action='RETAIN_UNACCEPTED_DO_NOT_RENAME_OR_OVERWRITE',
         original_receipt_pins=dict(PINS),observed_ledger_sha256=digest('download/downloads.sqlite'),
         charged_review_read_bytes=read_bytes,consumer_released=False,raw_deleted=0,
