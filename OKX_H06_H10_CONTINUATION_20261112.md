@@ -301,9 +301,9 @@ truthful lifecycle/reference release are qualified. H10/H09 remain separate.
 
 ## 8. Proposed packet T1 — non-book archive qualification and capture
 
-1. **Status/approval:** PROPOSED, NOT APPROVED and NOT STARTED. S1 completed;
-   its no-archive/no-publication restrictions still apply. Preparing this
-   inventory/tests is not a download grant. No executable runner is enabled.
+1. **Status/approval:** OWNER APPROVED on12Nov2026: "Duyệt hết nhé" for this
+   exact NEW finite T1 packet. S1 remains terminal with no quota reset. Pilot
+   implementation/preflight now permitted; schema/units/bulk gates not waived.
 2. **Goal:** finish native30day trades and dated-contract candles efficiently
    from the official non-book archives instead of millions of100row REST pages.
 3. **Scope/non-goals:** module1trades for BETH-ETH/ETH-USDT, ETH-USD/ETH-USDT
@@ -335,12 +335,12 @@ truthful lifecycle/reference release are qualified. H10/H09 remain separate.
    110source tests PASS/zero skips4.155s included19ZIP/CSVfixtures (§9).
    Latest226source PASS/zero skips includes20new download-journal fixtures
    (§11), NOT actual T1archive schema/unit qualification or production audit.
-9. **PROPOSED resources:** one2CPU/2GiB/noSwap worker,5,400wall-s/5,000total
+9. **APPROVED resources:** one2CPU/2GiB/noSwap worker,5,400wall-s/5,000total
    processCPU-s; ≤600GET incl retries/catalog refresh/crosschecks,≥1.01s
    spacing,≤2attempts/file and≤24REST crosscheck attempts WITHIN600.
    ≤2GiBcharged responses,≤256MiB/file,≤12GiBALLnewoutput including raw/
    numeric/partials/reports;305GiB volume/105GiB local/100k inode floors and
-   existing single-heavy locks. No increase/reset on stop; proposed, not active.
+   existing single-heavy locks. No increase/reset on stop or staged review.
 10. **Exit:** exact248file outcomes or explicit bounded partial stop, all
     source/decoder/coverage flags retained. Archive rows need not be uniform
     in time; absence of trades is not automatically a gap or a fabricated bar.
@@ -349,8 +349,10 @@ truthful lifecycle/reference release are qualified. H10/H09 remain separate.
 11. **Stop/recovery:** any pilot/schema/CRC/unit/guard/ceiling failure stops
     before expansion. Retain raw, partials, ledgers and cumulative cost; no
     automatic new attempt/restart/repin, cleanup or silent source substitution.
-12. **Handoff:** owner must approve this NEW finite download envelope before
-    any T1GET. Only after actual acceptance propose an exact OFFLINE S1/T1
+12. **Handoff:** execute the approved eight-file pilot through the one-use
+    frozen launcher. Clean pilot review may amend source profiles only while
+    retaining original deadline/ledger/cumulative CPU and output costs. Only
+    after actual acceptance propose an exact OFFLINE S1/T1
     reference/lifecycle publication that preserves every QRinterval/profile.
     PermanentH10 and first7dayH09A remain separately bounded gates.
 

@@ -97,10 +97,11 @@ This file is the consolidated implementation tracker for `_get_data` jobs. Detai
     T1 remains unapproved; permanentH10/H09A incomplete. Canonical185e9d17...,
     S1result8cc9e9a1.../ZIP6124a275... rechecked unchanged05:25UTC.
 
-## T1 — PROPOSED finite ETH non-book archives,12Nov2026
+## T1 — OWNER APPROVED finite ETH non-book archives,12Nov2026
 
-1. **Status/approval:** runtime NOT APPROVED/NOT STARTED; source-only transport
-   preparation implemented with fixture regressions. No network execution.
+1. **Status/approval:** owner approved ALL of the exact proposed T1 packet
+   ("Duyệt hết nhé"); preflight/pilot implementation in progress. Actual
+   source qualification and bulk capture remain evidence gates, not waived.
 2. **Goal:** finish30daytrades/dated bars without100row REST backfill loops.
 3. **Scope:**248files/31UTC+8dates05Oct..04Nov for UTC05Oct..03Nov2026:
    six ETH/BETHtrade groups +ETH-USDdelivery/options candles. No book/BTC/
@@ -113,21 +114,23 @@ This file is the consolidated implementation tracker for `_get_data` jobs. Detai
    units+coverage; source-only bounded ZIP/CSV transport now implemented,
    with completed-file verification and hashed duplicate/revision ledger;
    durable download API/shared request budgets/rate/recovery now prepared.
-   NO actual provider profile qualified, network runner or production payload.
+   New one-use launcher/worker first records exact eight pilot source headers
+   and full CRC/EOF, then clean review; no profile guessed from fixture data.
 7. **Order:** qualify8files(one/group01NovUTC+8) first; only ALL8pass permits
    remaining240within SAMEpacket, streamed per file; reuseS1bars/QRrates/index.
 8. **Tests:**226sourcePASS/zero skips incl20download/19archive/3inventory fixtures;
    9,000row fixture bounded≤4,096rows/8MiBgroup. Same-ms IDs/revisions,
    CRC/unsafe ZIP/Decimal/units/crash/tamper pass on SYNTHETIC profiles only.
    Actual payload schema/units/overlap gates still NOT QUALIFIED pre-bulk.
-9. **PROPOSED resources:**600GETinclretries/≥1.01s/≤2attemptsperfile/
+9. **APPROVED resources:**600GETinclretries/≥1.01s/≤2attemptsperfile/
    ≤24RESTcrosschecksWITHIN600;5,400wall/5,000CPU-s/2CPU/2GiB/noSwap,
    2GiBresponses/256MiBperfile/12GiBALLoutput; existing reserves/locks/monitor.
 10. **Exit:** exact248source outcomes or explicit cap/failure, not fill/book/
     economic-factor proof;792.51MBprovidercompressed estimate is NOT measured.
 11. **Stop:** preserve raw/partials/costs; no auto resume/reset/repin/cleanup.
-12. **Handoff:** NEED NEWOWNERAPPROVAL beforeanyT1GET; no executable worker
-    enabled. Later offline S1/T1release, permanentH10 and first7dayH09A remain
+12. **Handoff:** approved tools/run_okx_nonbook_t1_20261112.py first qualifies
+    eight files; any clean staged source review retains SAMEdeadline/ledger/
+    cumulative costs. Later offline S1/T1release, permanentH10 and first7dayH09A remain
     separate evidence-bound gates. No increase to S1 or expired pilot quota.
     [Source-only transport card/results](OKX_H06_H10_CONTINUATION_20261112.md#9-t1-offline-transport-preparation--source-only-implementation-card).
     [Durable download/rate/recovery source card](OKX_H06_H10_CONTINUATION_20261112.md#11-t1-durable-download-transport--source-only-implementation-card).

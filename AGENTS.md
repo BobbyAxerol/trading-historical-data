@@ -226,6 +226,31 @@ user.email = vugioan11022002@gmail.com
 
 ## Evidence and handoff
 
+### Owner-approved T1 finite ETH non-book archives — 2026-11-12
+
+- Owner approved the whole exact T1 packet ("Duyệt hết nhé"). This is NEW
+  finite archive authority, not a reset/extension of consumed S1/pilot quotas.
+  Admit tools/run_okx_nonbook_t1_20261112.py --run-approved only with
+  PRIMUS_HMD_OKX_T1_20261112_APPROVED=approved; --check is read-only.
+- Exact248 module1/module2 files from inventoryadfbe58a..., six ETH/BETH
+  trade groups and ETH-USD delivery/options1m bars, UTC05Oct–03Nov2026.
+  Download/inspect8 files01NovUTC+8 first; a clean pilot-review checkpoint
+  may precede a reviewed source-profile amendment using the SAME original
+  deadline, network ledger and cumulative CPU/output costs. This is NOT an
+  error retry grant. Do not open remaining240 until ALL8 schema/units/CRC/
+  EOF/overlap qualifications pass. Never silently map an unknown CSV header.
+- One2CPU/2GiB/noSwap/128PIDs existing image3ebae593..., frozen sourceZIP,
+  no checkout bind/build/pull. New private phase_h06_nonbook/20261112-T1-v1.
+  <=600GET including refresh/retries/<=24REST crosschecks,>=1.01s spacing,
+  <=2attempts/file,5400wall/5000TOTALprocessCPU-s,2GiB charged responses,
+  256MiB/file,12GiB ALLnewoutput. Original deadline/accounting survives
+  staged review; source amendments must retain all original pins/receipts.
+- Exact185e9d17...manifest/40da865d...policy/identity/active binds, fresh
+  passing monitor,five heavy locks,305GiBvolume/105GiBlocal/100k inode floors.
+  Preserve S1/QR/R/L and all raw/partials. No orderbook/BTC/date expansion,
+  publication, user install, raw deletion or permanent updater. Source tests
+  require normal primus-build. See continuation guide§8 and T1 execution card.
+
 ### Owner-approved H06/H07 supplement S1 — 2026-11-12
 
 - Owner requested the complete H06/H07 → H10 → H09A continuation, then
