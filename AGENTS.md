@@ -258,6 +258,14 @@ user.email = vugioan11022002@gmail.com
   prior/policy/scope/reserves/1CPU/1GiB/noSwap/no-network. Only correct bootstrap
   namespace proof (own namespace vs recorded host); no third run/automatic retry.
 
+- QR-r1 now CONSUMED/STOPPED_RETAINED09:04:44VN12Nov after89installed tests,
+  all592hashes/exact59,422rows and disjoint-reference shadow PASS. Native
+  shadow link hit EXDEV across storage/state bind mounts; canonicalc4bb0461...
+  and15old entries unchanged. Physical same-inode fix91SOURCE tests PASS,
+  NOT deployed. Charge20wall/18CPU total; remaining880wall/582CPU-s. Preserve
+  wheel/shadow/audit/registrations/source; no reset/rebuild/fetch/automatic
+  third attempt. Next proposed one-use finalization requires explicit approval.
+
 ### Owner-approved reference packet Q — 2026-11-12 Asia/Saigon
 
 - Latest explicit owner approval admits ONE checkpoint recovery after the

@@ -1,8 +1,9 @@
 # QR — Q reference release, disjoint intervals and native ATM/held preflight
 
-Status: original QR STOPPED_AT_BOOTSTRAP08:55:36VN12Nov2026, before any
-build/audit/publication. Owner approved ONE recovery from remaining899wall/
-599CPU-seconds; recovery PREPARED, not published yet. Original evidence retained.
+Status: QR-r1 STOPPED_RETAINED09:04:44VN12Nov2026 after installed tests,
+full all-row audit and reference shadow acceptance; native metadata hardlink
+hit EXDEV across bind mounts. NOT_PUBLISHED, manifest unchanged. Original
+QR/r1 evidence retained; corrected SOURCE91tests PASS, not redeployed.
 This is a NEW offline release packet, not a reset/retry of consumed network Q.
 The current canonical baseline is `c4bb04619848eab6a2506388b66c012290fb83c7e1deec0015b4bb90500e504d`.
 Compared with the earlier L projection/Q baseline, only Binance daily audit
@@ -53,7 +54,8 @@ debits1CPU/1wall second, then freezes corrected source. Remaining limits are
 899wall/599CPU-s, same1CPU/1GiB/noSwap/no-network; metadata256MiB counts BOTH
 attempts and published metadata once per inode. No automatic third attempt.
 
-Read-only preflight: `python3 -I -B tools/release_okx_reference_20261112.py
+The following r1 execution is now CONSUMED; do NOT repeat it. Historical
+read-only preflight: `python3 -I -B tools/release_okx_reference_20261112.py
 --check-recovery`. Approved execution via NORMAL shared slot only:
 
 ```bash
@@ -182,6 +184,46 @@ Bootstrap correction88SOURCE tests PASS/zero skips1.632s; recovery budget
 regression89SOURCE PASS/zero skips1.630s. Recovery read-only preflight PASS,
 same exact canonical pin. Matching installed regression, fresh all-row Q audit, shadow
 queries, actual-user native selection/held/quotes/ACL and CAS evidence: PENDING.
+
+### 5.1 Actual r1 evidence — 09:04:44VN12Nov2026
+
+Source commit2e92eae, separately frozen `20261112-QR-v1-r1`. Actual result:
+
+- Offline rc10 wheel built ONCE,91,238bytes,
+  SHA256`879e5fb3459a9c2d8ccd68fb2d093d847c98d88706628f707f2de9c21f186d19`.
+  Private installed reader89tests PASS/zero failures/errors/skips1.573s.
+  No user environment changed, no image built, no network calls.
+- Audit`3e614daac03bd94f4dcb3ddcfb23f13fc94b0a6c36191c8dfa28b877dae0baff`:
+  ALL592source/numeric hashes and exact59,422typed rows PASS.592same-volume
+  Parquet hardlinks/12,090,924bytes reused,0new Parquet payload bytes.
+- Shadow reference`466d6eb08cb624111623b270a308b5a89f900aeb3f3bcc061c613bdd7b1c0ba1`:
+  both index intervals PASS,0missing/duplicates, gap rejection PASS;
+  funding270each/borrow1600each/trades800each exact reader counts PASS.
+  Query5.915s, process peakRSS119,812KiB (~117MiB),target64KiB/batch.
+- Immutable candidate reference bundle
+  `fa3b8ad3b99de98fbdeddaac7543848f72a504867daf6596875c5f19631aea3e`.
+  Native selection/held/actual quote/user ACL/CAS are NOT accepted yet.
+- STOP: EXDEV at FIRST R-metadata link from canonical storage bind mount
+  to private state bind mount. Both physical aliases verified same inode/
+  device2048; this is a mount-namespace link boundary, not corrupt data/OOM.
+  No public destination created, no canonical change (15datasets,c4bb0461...).
+- Failure receipt`adbeb9ae567799158eaa57da0ad7dd64de7bfd571a6b99af28570dd0c79dc118`;
+  service18.339wall/16.455CPU-s. Conservatively charge19wall/17CPU plus
+  original1wall/1CPU: TOTAL20wall/18CPU, remaining880wall/582CPU-s.
+  All prior registrations/source/receipts stay immutable; no automatic retry.
+- After stop: two alias/inode/no-overwrite/escape regression cases added;
+ 91SOURCE tests PASS/zero skips1.680s through normal primus-build. Physical
+  hardlink correction is source-only, NOT a new deployed worker or wheel.
+- Unique retained non-Parquet output across original+r1:8,971,914logical
+  bytes/11,296,768allocated bytes at read-only check; volume free1172.87GiB.
+  No raw was deleted. This is QR-only evidence/output, not total project size.
+
+The NEXT one-use finalization needs explicit confirmation (asked, pending).
+Proposed exact scope: reuse the pinned rc10 wheel/private install/shadow/full
+audit; verify hashes/inodes again, fix ONLY worker physical aliases, qualify
+native ATM/held plus real users and additive CAS. No rebuild/fetch/re-encode,
+no reset/repin; remaining880wall/582CPU-s,1CPU/1GiB/no-network, total metadata
+256MiB includes ALL attempts. Original/r1 launchers cannot be rerun.
 
 No new market-data quota, H09 lookback, raw retention change, consumer install,
 permanent updater or QuantBT/Portal integration is granted. B0 remains recorded

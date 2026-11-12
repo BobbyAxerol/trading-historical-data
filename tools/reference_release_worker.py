@@ -54,6 +54,30 @@ def validate_budget(registration):
     return previous
 
 
+def link_public_metadata(shadow, reference):
+    """Use verified physical aliases: bind mounts may reject same-device links.
+
+    Never copy or fall back after EXDEV; both roots and final parent must be
+    the exact same inodes as the canonical paths checked by the mount guard.
+    """
+    root=RUNTIME/'storage';shadow=Path(shadow)
+    relative=Path(reference['path'])
+    assert not relative.is_absolute() and '..' not in relative.parts
+    physical_shadow=PHYSICAL/'state/okx_historical'/shadow.relative_to(RUNTIME/'state/okx_historical')
+    physical_root=PHYSICAL/'storage'
+    assert not physical_root.is_symlink() and not physical_shadow.is_symlink()
+    assert physical_root.samefile(root) and physical_shadow.samefile(shadow),'exact physical root aliases required'
+    source=root/relative;physical_source=physical_root/relative
+    assert not source.is_symlink() and not physical_source.is_symlink()
+    assert source.samefile(physical_source) and sha(source)==reference['sha256']
+    destination=shadow/relative;destination.parent.mkdir(parents=True,exist_ok=True)
+    physical_destination=physical_shadow/relative
+    assert destination.parent.samefile(physical_destination.parent)
+    assert not destination.exists() and not physical_destination.exists(),'never overwrite shadow metadata'
+    os.link(physical_source,physical_destination)
+    assert destination.samefile(source) and sha(destination)==reference['sha256']
+
+
 def main():
     started=time.monotonic()
     registration=json.loads((JOB/'registration.json').read_text())
@@ -176,8 +200,7 @@ sys.exit(0 if r.wasSuccessful() and not r.skipped else 1)
                 and (i:=derivative_identity(n)) is not None and i['nominal_expiry_ms']>1793491320000
                 and not Decimal('.8')*Decimal(index['price'])<=Decimal(i['strike'])<=Decimal('1.2')*Decimal(index['price']))
             for item in (book_ref,proof_ref,day_ref):
-                src=original/item['path'];assert sha(src)==item['sha256']
-                dest=shadow/item['path'];dest.parent.mkdir(parents=True,exist_ok=True);os.link(src,dest)
+                link_public_metadata(shadow,item)
             smoke(installed,shadow,'shadow-native',native=True,held_instrument=held)
             stats={str(p.relative_to(staged)):(p.stat().st_dev,p.stat().st_ino,p.stat().st_size,p.stat().st_mtime_ns)
                 for p in staged.rglob('*.parquet')}

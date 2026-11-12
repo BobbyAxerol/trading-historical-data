@@ -7,8 +7,10 @@ It does not authorize a writer, collector, backfill, or direct Parquet write.
 
 ## Q reference/native selection — 12Nov2026, preparation status
 
-QR stopped at bootstrap before any publication; one remaining-budget recovery
-is owner-approved, still NOT_PUBLISHED. rc10 adds disjoint reference intervals,
+QR-r1 passed installed-reader/all-row/disjoint-reference shadow checks, then
+stopped at a native metadata hardlink EXDEV; still NOT_PUBLISHED,15canonical
+datasets unchanged. Next finalization awaits approval; no launcher retry.
+rc10 adds disjoint reference intervals,
 past-completed-minute index lookup and native-ID ATM metadata/held inventory
 preflight. It does not certify historical economic factors or relax the
 strict default observed-chain gate. No venv/kernel is auto-upgraded.

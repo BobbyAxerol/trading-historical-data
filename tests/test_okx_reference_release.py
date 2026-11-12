@@ -11,6 +11,37 @@ from tests.test_storage_manifest import manifest
 
 
 class ReferenceReleaseTests(unittest.TestCase):
+    def test_metadata_link_uses_verified_physical_roots_without_copy_or_overwrite(self):
+        from unittest.mock import patch
+        import tools.reference_release_worker as worker
+        from collectors.okx.numeric_archive import sha
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder);storage=root/'storage';storage.mkdir()
+            source=storage/'bundle.json';source.write_text('{}')
+            shadow=root/'state/okx_historical/job/shadow';shadow.mkdir(parents=True)
+            ref=dict(path='bundle.json',sha256=sha(source))
+            with patch.object(worker,'RUNTIME',root),patch.object(worker,'PHYSICAL',root):
+                worker.link_public_metadata(shadow,ref)
+                self.assertTrue((shadow/'bundle.json').samefile(source))
+                with self.assertRaisesRegex(AssertionError,'never overwrite'):
+                    worker.link_public_metadata(shadow,ref)
+                with self.assertRaises(AssertionError):
+                    worker.link_public_metadata(shadow,dict(path='../escape',sha256='a'*64))
+
+    def test_metadata_link_rejects_unverified_physical_root_before_mutation(self):
+        from unittest.mock import patch
+        import tools.reference_release_worker as worker
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder);runtime=root/'runtime';physical=root/'physical'
+            for base in (runtime,physical):
+                (base/'storage').mkdir(parents=True)
+                (base/'state/okx_historical/job/shadow').mkdir(parents=True)
+            shadow=runtime/'state/okx_historical/job/shadow'
+            with patch.object(worker,'RUNTIME',runtime),patch.object(worker,'PHYSICAL',physical):
+                with self.assertRaisesRegex(AssertionError,'exact physical root aliases'):
+                    worker.link_public_metadata(shadow,dict(path='new/bundle.json',sha256='a'*64))
+            self.assertFalse((shadow/'new').exists())
+
     def test_recovery_debits_old_budget_without_arbitrary_unit_or_scope(self):
         from tools.reference_release_worker import validate_budget,RUNTIME
         registration=dict(unit='primus-hmd-reference-qr-20261112-r1',
