@@ -1,5 +1,15 @@
 # _get_data Implementation Plan
 
+## S1/T1 A1 acceptance + benchmark — scope approved12Nov2026
+
+Owner APPROVED the gate ONLY after248/248 AND actual clean writer exit.
+[12-field A1 card, separate proposed resource caps, exact checks and handoff](OKX_S1_T1_ACCEPTANCE_BENCHMARK_PACKET_20261112.md).
+No quota transfer from R4. Proposed2CPU/4GiB/3h/15000CPU-s/256GiBread/
+64GiBtemp/24GiBoutput still needs numerical confirmation and final input
+measurement. Capture at19:40:55VN158/248; acceptance/benchmark NOT_RUN.
+No capture/waiter source modification,manifest/endpoint/env change or raw
+deletion. After A1PASS only: exact publication → H10 → finiteH09A.
+
 ## Approved S1/T1 completion order and measured quota risk —12Nov2026
 
 Owner APPROVED R3continue→clean248acceptance/benchmark→publish afterPASS→H10→

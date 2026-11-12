@@ -152,6 +152,11 @@ This has no run/resume/publish mode. It reports `WAITING_FOR_CLEAN_SOURCE_COMPLE
 
 ## Acceptance/release checklist prepared, not executed
 
+Owner has APPROVED the acceptance/benchmark scope after248clean completion.
+The [separate 12-field A1 card](OKX_S1_T1_ACCEPTANCE_BENCHMARK_PACKET_20261112.md)
+records the proposed numerical envelope and final-size/measurement gate;
+numerical approval and execution are still pending,not charged to R4.
+
 - Require both complete ordered248inventory and actual clean terminal result;
   verify all8pilot source/units/native-overlap evidence. Count!=source-proof.
 - Reuse `prepare_release`, `project_snapshot`, fixed revisions and retained

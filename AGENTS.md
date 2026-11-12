@@ -1,5 +1,19 @@
 # Historical Market Data — Locked Session Rules
 
+## Owner-approved S1/T1 acceptance scope —12Nov2026
+
+- Owner APPROVED offline acceptance + bounded DuckDB/chunk/cursor benchmark
+  ONLY after ordered248/248 AND actual clean writer exit. No live payload audit.
+- Separate A1 numerical envelope is PROPOSED,not activated/borrowed from R4:
+  2CPU/4GiB/noSwap,3h/15000CPU-s,256GiBread,64GiBtemp/24GiBoutput.
+  Obtain exact numerical confirmation; bind final completed input sizes/pins
+  and included bounded measurement before any full-data execution.
+- Keep existing R3/R4waiter frozen source unchanged. Normal shared build-slot
+  admission; no bypass/consumed exception,new fetch,manifest/endpoint change,
+  environment install,raw prune or permanent updater in this acceptance gate.
+- Card: OKX_S1_T1_ACCEPTANCE_BENCHMARK_PACKET_20261112.md. Prepared document
+  is NOT a runtime activation,real benchmark,source acceptance or publication.
+
 ## Owner-approved ONE T1-R4 completion amendment —12Nov2026
 
 - Owner explicitly APPROVED the R4 card at
