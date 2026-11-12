@@ -1,6 +1,23 @@
 # Historical Market Data — Locked Session Rules
 
-## Requested precision repair; no renewed runtime authority — 12Nov2026
+## Owner-approved ONE T1-r3 precision recovery — 12Nov2026
+
+- Owner APPROVED the packet at OKX_T1_PRECISION_RECOVERY_20261112.md, formerly
+  line104: ONE attempt,90minutes FROM activation AFTER full matching regression.
+- Use tools.resume_okx_nonbook_t1_r3_20261112 with --run-approved and explicit
+  PRIMUS_HMD_T1_R3_20261112_APPROVED=approved. Exclusive durable amendment,
+  registration and frozen source consume this generation; no overwrite/retry.
+- 2CPU/2GiB/noSwap/128PIDs,existing pinned image,no build/pull. Same original
+  5000CPU-s/600GET/24REST/2GiB-response/12GiB-all-output totals. Debit1021CPU-s,
+  96GET/34090219response bytes/8REST; same old journal binding and boot domain.
+- Verify pinned87-file prefix ONCE≤512MiB payload read in worker; reuse without
+  conversion/GET. Start88 with captured raw; explicit lossless amount24 profile.
+- Same five locks,monitor≤300s pause,volume/policy/manifest and disk floors.
+  No publication,environment install,raw/partial deletion or permanent updater.
+- Full matching regression288PASS/zero skips16.406s via NORMAL shared slot.
+  This grants only R3,not reuse of any consumed R2/test exception or later phase.
+
+## Precision source repair before R3 approval — historical12Nov2026
 
 - Preserve native BETH size0.0060349999999999996 exactly; no float/rounding.
   Explicit additive amount24 non-book profile only; legacy default unchanged.

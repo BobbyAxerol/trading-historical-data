@@ -2,13 +2,14 @@
 
 ## T1 exact precision continuation — 12Nov2026
 
-Source request approved; [12-field repair/recovery card](OKX_T1_PRECISION_RECOVERY_20261112.md)
-records the actual BETH quantity19-digit failure, explicit lossless amount24
-profile and 87-file reuse.13tiny stdlib fixtures and all1440failed-source native
-rows PASS; Arrow/Parquet/DuckDB blocked by normal test slot after600s queue,
-not claimed PASS. r2stopped87/248;
-consumed one-use authority/18:00VN deadline are NOT renewed. Proposed ONEr3
-90-minute window needs fresh approval; no launcher/GET/manifest/user-env change.
+Owner now APPROVED the [ONE-r3 repair/recovery card](OKX_T1_PRECISION_RECOVERY_20261112.md):
+90minutes FROM activation after full matching regression,2CPU/2GiB,all original
+cumulative quotas retained and1021CPU-s debited. Native BETH19-digit quantity
+kept exactly by explicit lossless amount24 profile; verify/reuse87file prefix,
+then remaining161. Full matching Arrow/Parquet/DuckDB/recovery suite288PASS,
+zero skips16.406s via normal shared slot; read-only terminal/journal/mount/
+monitor preflightPASS. R3 launcher/worker prepared; not yet activated at this
+entry. R2and consumed test exceptions stay consumed. No manifest/user-env change.
 
 This file is the consolidated implementation tracker for `_get_data` jobs. Detailed job guides may live in separate markdown files, but the executable phase plan and implementation logs should be summarized here to avoid fragmented state.
 

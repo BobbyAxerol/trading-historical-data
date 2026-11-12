@@ -2,10 +2,10 @@
 
 ## Current execution card
 
-1. **Status:** owner requested exact-precision repair and controlled resume.
-   Source repair/reuse primitives implemented; full Arrow regression is
-   **BLOCKED by normal shared-slot admission** after bounded waits, not PASS.
-   **No r3 has been registered or started.**
+1. **Status:** owner APPROVED the ONE-r3 packet (formerly line104) on12Nov2026.
+   Full matching regression **288PASS,zero skips16.406s**, normal shared slot;
+   read-only terminal/journal/five-lock/mount/monitor preflightPASS.
+   **R3 prepared, not yet activated at this card update.**
 2. **Goal:** retain the source quantity exactly and continue after the 87
    committed files, not redo successful downloads/conversion.
 3. **Scope:** native non-book numeric profiles, mixed-profile acceptance,
@@ -18,23 +18,25 @@
    [H06/H07/H10 tracker](implementation_plan.md); unified OKX guide
    §§18,20,22,26,28.7–28.11. This is not a new historical scope/phase.
 6. **Artifacts:** versioned numeric profile, conversion/acceptance/reader
-   fixtures; `nonbook_precision_resume.py` supplies bounded review/continuation
-   primitives, **not an authorized launcher or a deadline amendment**.
+   fixtures; `nonbook_precision_resume.py` supplies bounded review/continuation;
+   `nonbook_r3.py` and the separate R3 launcher/worker enforce the approved
+   single activation and durable90-minute amendment without rewriting R2.
 7. **Order:** bounded source diagnosis → exact fixtures/normal-slot regression
-   → focused commits → separately approved one-use recovery envelope → verify
+   → focused commits → approved one-use recovery registration → verify
    all 87 complete files → remaining 161 → later full acceptance/benchmark.
 8. **Tests:** preserve the exact offending lexeme, scale/overflow/nonfinite/
    float refusal, legacy defaults, Parquet round-trip, mixed-profile conflicts,
    dedupe, reader Decimal/DuckDB, hash/cap/refusal and failure retention.
 9. **Resources:** normal `primus-build` for Arrow/DuckDB; stdlib-only tiny checks
    need no heavy slot. No consumed test exception is reused. r2 deadline
-   18:00 VN on 12 November has expired; its one-use retry is consumed.
-10. **Exit:** source verified and exact recovery proposal ready. Neither source
-    completion nor successful fixture publication is a production release.
-11. **Stop:** missing fresh retry/deadline grant, slot refusal, pin drift,
+   18:00 VN on12November expired; its retry remains consumed. R3 gets exactly
+   90minutes FROM actual activation, not from testing or this approval message.
+10. **Exit:** one R3 after full matching tests and immediate fresh preflight;
+    successful248private candidates are NOT a production release.
+11. **Stop:** consumed/partial R3 registration, slot refusal, pin drift,
     precision/overflow, bad qualification, hash/path/cap/monitor/mount failure:
     retain raw, partials and receipts; no automatic next attempt/reset.
-12. **Handoff:** approve the proposed recovery envelope below before launch;
+12. **Handoff:** execute the approved envelope below once after verification;
     full inventory acceptance, real query/RSS benchmark and publication remain
     later gates. No installation or manifest mutation in this continuation.
 
@@ -92,7 +94,7 @@ This is not yet the proposed full raw/ledger/part hash review. Listed input size
 | deadline amendment | `3da93e712a4595c474ed24eb9a1dd06cb01f99684fc70fd902a443833ef2736c` |
 
 r2 container `d7f3903c…`: stopped, exit1, OOM=false, restarts0. Failure CPU
-1020.558999 cumulative; proposed conservative debit **1,021 CPU-s**, leaving
+1020.558999 cumulative; approved conservative debit **1,021 CPU-s**, leaving
 **3,979** of the original 5,000. Transport journal last observed: **96 GET /
 34,090,219 charged response bytes / 8 REST reservations / 88 captured ZIPs**.
 Remaining **504 GET / 16 REST reservations / 2,113,393,429 charged response
@@ -101,12 +103,12 @@ bytes**; reservations are not refunded. Refresh exact counters before admission.
 Canonical manifest SHA remains
 `185e9d173ff7c6d411f142ef39bcb108595dcdeef281bcf609d12e362c96064a`.
 
-## Proposed ONE r3 envelope — NOT YET APPROVED
+## ONE r3 envelope — OWNER APPROVED12Nov2026
 
-Only a fresh owner grant may authorize a new exclusive registration/source ZIP,
-deadline amendment and container. Keep every prior registration/receipt/binding.
-The old r1/r2 launchers still refuse another generation; no r3 authority has been
-added to them or to the transport deadline allowlist by this source repair.
+The owner explicitly approved this entire envelope. A new exclusive registration,
+source ZIP, amendment and container are permitted ONLY after matching regression.
+Keep every prior registration/receipt/journal binding. Old r1/r2 launchers still
+refuse another generation; the new R3 entry point is separate and one-use.
 
 - ONE retry, **90 minutes from activation**, persisted as an absolute deadline;
   2 CPU / 2 GiB / no swap / 128 PIDs, same existing image, no build/pull.
@@ -125,6 +127,29 @@ added to them or to the transport deadline allowlist by this source repair.
   publication, environment installation or grant to later acceptance/publication.
 
 ## Verification log
+
+- R3 full matching suite: **288PASS/zero skips16.406s**,29modules including new
+  single-use/deadline/terminal/pins/old-journal/network-counter/frozen-import/
+  normal-admission fixtures, plus Arrow/Parquet/DuckDB mixed-profile regression.
+  Prior274-test suite alsoPASS16.444s once the shared slot became available.
+- Fresh R3 read-only preflightPASS: exact stopped R2, all immutable evidence
+  pins, ledger SHA `3b504d2aa57cc7d8f1bcff03d6723db023e554928cac72adb1df872e7130e653`,
+  network96GET/34090219charged bytes/8REST/88captured. Metadata read763750bytes;
+  no payload acceptance claimed from this lightweight check. No runtime writes.
+- Launch command (Bobby,repository cwd; **operator must not repeat**):
+
+  ```bash
+  PRIMUS_HMD_T1_R3_20261112_APPROVED=approved \
+    /home/bobby/pool_alpha/.venv/bin/python -B \
+    -m tools.resume_okx_nonbook_t1_r3_20261112 --run-approved
+  ```
+
+- Launcher reruns full matching regression immediately before freezing source;
+  test waits do not activate R3. A failed/partial registration forbids rerun.
+  Status: `python -B -m tools.okx_nonbook_t1_status`; Docker state must separately
+  prove liveness. Frozen worker continues even if checkout later receives commits.
+
+### Earlier source-only evidence (superseded by the pass above)
 
 - Focused local commits: `5b57bc8` exact profile/conversion/acceptance/reader;
   `c038b81` pinned87-file review/continuation primitives and six fixtures.
