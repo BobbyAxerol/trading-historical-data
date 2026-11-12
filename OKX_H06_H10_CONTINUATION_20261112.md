@@ -1,0 +1,150 @@
+# H06/H07 → H10 → H09A continuation — 12 November 2026
+
+Times below are Asia/Saigon unless explicitly UTC. This is a continuation of
+the full owner objective, not a declaration that S1 finishes the whole guide.
+
+## 1. Phase packet S1 — 12-field execution card
+
+1. **Status/approval:** owner explicitly APPROVED the new S1 quota12Nov2026.
+   Preflight PASS; source regression46PASS/zero skips1.652s through normal
+   primus-build. Execution and actual results are recorded below, not inferred.
+2. **Objective:** fill missing native mark/OHLCV/lifecycle for the existing
+   UTC2026-10-05..2026-11-03 replay window; discover scalable non-book archives.
+3. **Scope/non-goals:** two ETH swap marks1m; BETH-ETH, ETH-USDT and both
+   ETH swaps OHLCV1m; ETH coin exercise/delivery; non-book catalog metadata.
+   No archive/orderbook download, publication, deletion, permanent updater,
+   other project, consumer venv/kernel edit or inherited old packet budget.
+4. **Inputs:** canonical185e9d173ff7c6d411f142ef39bcb108595dcdeef281bcf609d12e362c96064a,
+   policy40da865dbb24ecf99ea24ea2cf9c178e595db3b6e2d237d5af2f6973dbce13f9,
+   volumeUUIDd6f27697-65af-4e65-8b24-78f735ccd84e, existing image3ebae593….
+   QR/R/L and592reference/60derivative parts remain untouched.
+5. **Guide:** unified OKX guide§§5,8,18,20,26,28.7–28.11,29,44;
+   implementation_plan.md H06/H07/H09/H10. Official sources in§5 below.
+6. **Deliverables:** private frozen source/registration, raw response envelopes,
+   SQLite request reservations, raw+typed Decimal128/Zstd6 immutable pages,
+   exact readback, gap/range/known-time audits and non-book file inventory.
+7. **Ordered work:** source tests → exact health/mount/lock preflight → freeze
+   once → reserve each HTTP attempt before IO → raw/Parquet fsync/readback →
+   SQLite cursor commit → independent DuckDB1thread/128MB audit → report/stop.
+8. **Tests/results:** crash before/after raw/part/cursor, orphan/hash mutation,
+   second-writer rejection, overlap/revision, same-ms trades, precision,
+   no-progress/newer-seed rejection, aggregate transport reservation/limits,
+   UTC+8 boundary files, causal closed-minute windows, mocked whole packet.
+   Synthetic tests do not certify absent market history.
+9. **Resources:** ONE background container,1CPU/1GiB/noSwap/128PIDs,
+   2100wall seconds from registration,1200processCPU-s,1600GET including retries,
+   ≥1.01s between actual sends,256MiB charged responses,1GiB ALL output,
+   32MiB finalization reserve,305GiB volume/105GiB local/100k inode floors.
+   Existing single-heavy/four OKX locks; fresh passing monitor throughout.
+10. **Exit:** finite requested capture with truthful per-series coverage and
+    all preserved source errors/caps. Acquisition boundary is not minute
+    continuity, full source history, factor vintage or executable-fill proof.
+11. **Stop/recovery:** registration consumes the one-use authority even on
+    failure. No automatic restart/retry/repin/quota reset. Durable pending
+    responses and Parquet can be explicitly verified/recovered without GET;
+    partials/corrupt source are retained, not silently replaced or discarded.
+12. **Handoff:** exact runner below. Release must be a separate evidence-bound
+    packet; H10 permanent capture and H09 batches need their own reviewed
+    envelope. B0 remains pass_with_accepted_waivers, not a fresh B0 PASS.
+
+## 2. Avoid unnecessary re-downloads
+
+The published QR bundle contains two disjoint ETH-USD1m index intervals.
+The October replay window is already covered, including one prior minute.
+Both funding series span90days; ETH/USDT borrow each has1600hourly records
+and covers the requested30days even though all-history acquisition is page
+capped. Exact requested-window continuity is audited separately before reuse.
+Do not call this all borrow history; do not spend S1 pulling those rows again.
+
+Actual read-only public rc10 audit on12Nov2026 PASS: index43,200minutes,
+funding90settlements for EACH swap (all8h apart over this specific window),
+borrow720hourly observations for EACH ofETH/USDT. All five series have the
+exact requested endpoints, no duplicate/gap or invalid causal-time row.
+Wall5.150s, peakRSS471,812KiB; manifest unchanged. This verifies modeled
+availability only, not observed publication latency or account credit.
+Reproduce without writing or GET:
+
+```bash
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 /usr/local/bin/primus-build -- \
+  /home/bobby/pool_alpha/.venv/bin/python -I -B tools/okx_supplement_reuse_audit.py
+```
+
+Only the six new candle series are fetched, at most1452successful pages.
+Exercise/delivery is at most8pages, ten expiry groups per page.37non-book
+catalog requests bring the successful ceiling to1497, leaving103HTTP retry
+headroom within1600. Only the actual fixed source response can prove coverage.
+
+Module1/2/3/11 files use UTC+8 buckets. Covering the30UTC days therefore needs
+31file-date buckets,2026-10-05..2026-11-04. Funding family-specific files are
+MONTHLY. Books retain UTC file buckets; these calendars must not be mixed.
+Trade archives are discovered instead of attempting millions of100-row REST
+pages. Catalog listings/estimates are NOT downloaded or decoded files.
+
+## 3. Operators and immutable boundaries
+
+```bash
+cd /srv/primus/src/historical-market-data
+/usr/bin/python3 -I -B tools/run_okx_supplement_s1_20261112.py --plan
+/usr/bin/python3 -I -B tools/run_okx_supplement_s1_20261112.py --check
+PRIMUS_HMD_OKX_S1_20261112_APPROVED=approved \
+  /usr/bin/python3 -I -B tools/run_okx_supplement_s1_20261112.py --run-approved
+```
+
+The last command is ONE-USE, not a future rerun recommendation. Output:
+`/srv/primus/historical-market-data/state/okx_historical/phase_h06_supplement/20261112-S1-v1/`.
+
+```bash
+sudo -n docker inspect --format '{{json .State}}' primus-hmd-okx-supplement-s1-20261112-v1
+sudo -n docker logs --tail 12 primus-hmd-okx-supplement-s1-20261112-v1
+```
+
+The accepted public readers remain unchanged. The private writer journal is
+not a research endpoint; publication must project a fixed revision watermark,
+create a new immutable index and CAS only the affected dataset descriptor.
+No researcher is granted access to SQLite, private state or future append files.
+
+## 4. Remaining end-to-end objective — not silently deferred by S1
+
+- **H06/H07:** verify the already published rates/index over the exact window;
+  finish S1; qualify module1 trade archives with raw/schema/units/overlap;
+  then acquire/validate the actual30day trades under a size-bound packet.
+  Delivery/options historical factor vintages require actual historical
+  evidence. Never backdate today's ctVal/tick/lot or fill missing marks using
+  Binance. Report explicitly unavailable historical FX/forecast/rule vintages.
+- **H10:** settle the stopped finite liquidity pilot217pending rows using
+  retained checkpoint/accounting, not an automatic restart. Implement and
+  accept incremental capture, overlap/revision/gap/heartbeat alarms, daily
+  request/output limits and snapshot publication. No permanent service is
+  enabled by S1. A zero-error finite run alone cannot qualify a daemon.
+- **H09A:** measure all six groups on the physical volume; validate the first
+  seven-day2025inventory42files against current catalog/reference/qualification.
+  Present exact date/file/CPU/disk/deadline packet before executing each batch.
+  BTC and pre2025books stay deferred. Raw pruning is NOT assumed.
+- **Consumers:** rc10 remains available as an immutable code-only wheel, not
+  automatically installed into Bobby/Thanhvuong venvs or notebook kernels.
+
+Observed12Nov10:52VN: liquidity-r5 exited1 at08:12:19VN, OOMKilled=false,
+fresh-monitor guard failure,217pending rows retained. PublicL snapshot is
+unchanged; private totals1626273Parquet rows/6237parts are NOT its public bounds.
+Volume available1256.781GB;305GiB reserve leaves929.289GB usable. Six-group
+30day raw31.063855GB + Parquet38.295054GB. Linear extrapolation650missing days
+is1502.776GB keep-raw, larger than usable space. A seven-day batch is still
+possible (~16.18GB mean/~32.37GB2x sensitivity), not proof that full history fits.
+These are timestamped observations/estimates, not reserved future capacity.
+
+## 5. Official source semantics rechecked12Nov2026
+
+- [OKX historical mark candles](https://www.okx.com/docs-v5/en/#order-book-trading-market-data-get-mark-price-candlesticks-history):
+  max100/page, confirmed state retained, close is known only after the minute.
+- [OKX historical market data catalog](https://www.okx.com/docs-v5/en/#order-book-trading-public-data-get-historical-market-data):
+  modules1/2/3/11, calendar/bucket limits, variable availability and legacy
+  bilingual trade headers. A catalog is not an exact-source decoder certificate.
+- [OKX delivery/exercise history](https://www.okx.com/docs-v5/en/#order-book-trading-public-data-get-delivery-exercise-history):
+  last three months, ts pagination, details.insId/native outcome/price.
+- [OKX public borrow history](https://www.okx.com/docs-v5/en/#financial-product-simple-earn-flexible-get-public-borrow-history-public):
+  annual borrowing/lending rates, not observed account credit/capacity.
+
+## 6. Execution log
+
+NOT_STARTED at initial source commit. No claim of completed market capture,
+fullH06/H07/H10/H09 acceptance, new consumer cutover or automatic continuation.

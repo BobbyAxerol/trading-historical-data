@@ -2,6 +2,35 @@
 
 This file is the consolidated implementation tracker for `_get_data` jobs. Detailed job guides may live in separate markdown files, but the executable phase plan and implementation logs should be summarized here to avoid fragmented state.
 
+## S1 — H06/H07 supplement → incremental operations → staged H09A,12Nov2026
+
+1. **Status/approval:** owner requested the full continuation and explicitly
+   APPROVED new S1 quota.46source tests PASS/zero skips1.652s; preflight PASS.
+   Runtime outcome must be recorded separately; no full-phase PASS inferred.
+2. **Goal:** finish native30day dependencies before longer ETH backfill.
+3. **Scope:** S1 mark2swaps/OHLCV4ETH-BETH/lifecycle/non-book catalog; reuse
+   QR index/funding/borrow. No book/archive fetch, publish, prune or user install.
+4. **Inputs:** exact185e9d17...canonical/40da865d...policy/active volume;
+   immutable QR/R/L, existing image3ebae593..., separately frozen new source.
+5. **Guide:** [S1 card, commands, remaining objective and source policy](OKX_H06_H10_CONTINUATION_20261112.md),
+   unified OKX guide§§5,18,20,26,28.7–28.11/44 and H06/H07/H09/H10 below.
+6. **Artifacts:** private response/cursor/revision journal, exact typed pages,
+   per-series coverage/known-time/DuckDB audit and non-book catalog inventory.
+7. **Order:** normal-slot tests → preflight → one-use capture → acceptance;
+   later trade-archive qualification/release → permanentH10 → boundedH09A.
+8. **Tests:**46PASS incl crash/recovery without GET, exact readback/Decimal,
+   duplicate/revision separation, source/part tamper, transport budgets,
+   UTC+8 boundary buckets and mocked end-to-end negative coverage.
+9. **Resources:** S1only1600GET/2100wall/1200CPU-s/1CPU/1GiB/noSwap,
+   256MiB responses/1GiB all output; existing locks/health/mount/reserve gates.
+10. **Exit:** finite source outcome + explicit coverage/errors, not fullH06/
+    H07/H10/H09. Current borrow page-capped all-history still spans30daywindow.
+11. **Stop:** one-use, no auto retry/repin/reset; preserve every durable page,
+    raw/partial/checkpoint. Published manifest and old packet identities stay.
+12. **Handoff:** S1 launcher in linked guide; rfq-r5 now STOPPED/noOOM with217
+    pending rows, not a live wait. H10 permanent updater/new archive batches
+    require their own envelope. BTC/pre2025books deferred; B0 unchanged.
+
 ## QR — owner-requested reference release and native ATM/held preflight,12Nov2026
 
 1. **Status/approval:** owner requested execution after finite Q acceptance;

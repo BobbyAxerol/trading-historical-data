@@ -226,6 +226,29 @@ user.email = vugioan11022002@gmail.com
 
 ## Evidence and handoff
 
+### Owner-approved H06/H07 supplement S1 — 2026-11-12
+
+- Owner requested the complete H06/H07 → H10 → H09A continuation, then
+  explicitly approved S1's exact1600GET/2100wall/1CPU/1GiB/256MiB responses/
+  1GiBoutput packet. Admit only tools/run_okx_supplement_s1_20261112.py
+  --run-approved with PRIMUS_HMD_OKX_S1_20261112_APPROVED=approved; --plan/
+  --check are read-only. Normal primus-build matching tests before freeze.
+- Fixed30UTCdays05Oct–03Nov2026 plus one prior closed minute; mark two ETH
+  swaps, four ETH/BETH OHLCV series, ETH coin exercise/delivery and non-book
+  catalogs only. Reuse published index/funding/borrow after exact window
+  audit. No archive/orderbook download, BTC, raw deletion, manifest write,
+  user install, permanent updater or old quota reset. Keep QR/R/L unchanged.
+- Existing image3ebae593..., immutable sourceZIP/no bind/build/pull, private
+  phase_h06_supplement/20261112-S1-v1, restart=no, noSwap/128PIDs,1200CPU-s,
+  >=1.01s actual request spacing, durable reservation before IO. Require
+  exact185e9d17...manifest/40da865d...policy/UUID/binds, fresh passing monitor,
+  five existing heavy locks and305GiB volume/105GiB local/100k inode floors.
+- One-use registration consumes authority even on failure. Preserve raw,
+  pending page, Parquet, receipts/accounting; no automatic failure recovery,
+  latest repin, budget reset or retry. Detail/remaining gates:
+  OKX_H06_H10_CONTINUATION_20261112.md. Other H10/H09 actions retain their
+  own exact source/resource/publication gates; S1 is not full-guide completion.
+
 ### Owner-requested Q reference release and native selection — 2026-11-12
 
 - Latest owner request explicitly asks to verify the two separate intervals,
