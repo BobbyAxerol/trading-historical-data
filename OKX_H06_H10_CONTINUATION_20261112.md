@@ -3,11 +3,11 @@
 Times below are Asia/Saigon unless explicitly UTC. This is a continuation of
 the full owner objective, not a declaration that S1 finishes the whole guide.
 
-Latest T1 status16:01VN: normal build slot available; matching R2 regression
- 132PASS/zero skips8.640s through primus-build. R2 remains NOT_REGISTERED/
- NOT_STARTED; SAME16:00VN absolute runtime deadline is now EXPIRED.
- No time extension is implied by the owner's request to check readiness.
- All source/raw/checkpoint/quota identities retained; see current evidence§17.
+Latest T1 status: owner explicitly APPROVED deadline-only18:00VN12Nov2026
+ for the still-unconsumed ONE r2; separate exact amendment§18. Previous
+ source regression132PASS/zero skips8.640s at16:01VN; matching amendment
+ regression135PASS/zero skips9.267s and fresh preflightPASS at16:14VN. No reset
+ of413CPU-s/14GET/22,808,391Bcharges; all original raw/checkpoints retained.
 
 Prior T1 status14:50:19VN: approved deadline-only16:00VN amendment applied,
  102matching testsPASS; ONE frozen r1 actually started14:45:20VN, then
@@ -1146,3 +1146,69 @@ OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 \
 
 The last command consumes this ONE r2 even after a partial activation failure.
 Never rerun it as an automatic recovery or treat approval as an open loop.
+
+## 18. Owner-approved deadline-only amendment — T1-r2
+
+1. **Status/approval:** owner explicitly APPROVED ONLY the proposed18:00VN
+   12Nov2026 deadline, retaining one r2/2CPU/2GiB and every prior cap.
+   Earlier readiness check did not grant time; this later explicit reply did.
+2. **Goal:** execute the already-approved, still-unconsumed r2 after the
+   shared test-slot delay, without losing retained evidence or refunding costs.
+3. **Scope/non-goals:** exact§17 packet248files/eight groups/UTC05Oct–03Nov;
+   no new retry beyond that r2, symbols/dates/books/BTC, image build/pull,
+   raw/partial deletion, publication, user install, VN service change or daemon.
+4. **Inputs/pins:** original registration763c2d62...,inventoryadfbe58a...,
+   canonical185e9d17.../policy40da865d.../active identity; r1 terminal pins§17,
+   old amendment0baae382... unchanged. Review91605691... and413priorCPU/
+   14GET/22,808,391responseB/6RESTcharged. No R2 marker may already exist.
+5. **Guide:** §§8,12–17 and unified guide source/Decimal/native-unit/EOF/
+   provenance/known-time rules. Preserve historical metadata limitations.
+6. **Artifacts:** NEW recovery-r2-deadline-amendment.json plus frozen r2
+   source/registration/argv/launch/checkpoint/progress/qualification/result or
+   failure. Original r1 amendment and journal binding remain byte-identical.
+7. **Order:** matching source tests through normal primus-build → read-only
+   review/health/mount/lock/resource checks → exclusive new amendment/source/
+   registration fsync → existing image/no restart → reuse5complete/6REST/
+   8rawZIP → redo file6 only in NEWnumeric-recovery-v2 → qualify all8 → bulk.
+8. **Tests:** prior132 suite plus exact18:00/expiry/parent-pin/tamper/quota
+   rejection and original journal binding/captured-raw reuse after16:00.
+   R1 can never use this grant to execute again. Fixture PASS !=248actualfiles.
+9. **Resources:** absolute18:00VN12Nov2026=11:00UTC=epoch1794481200;
+   SAME5000TOTALworkerCPU-s/413charged/4587left,600TOTALGET/14used/586left,
+   24REST/6used,2GiBTOTALresponse/22,808,391Bcharged,256MiB/file,12GiBALL
+   output incl BOTH partials,2CPU/2GiB/noSwap/128PIDs. SAME locks/floors/
+   monitor≤300s waits/4GiBhost admission/no forward writes or GET in outage.
+10. **Exit:** truthful exact248private-candidate success OR bounded stop;
+    no automatic claim that all248fit remainingCPU/time/output. No release.
+11. **Stop/recovery:** exclusive R2 markers consume authority even if launch
+    partially fails. No automatic next retry, reset, repin or time extension.
+    Stop at hard guards/expiry/qualification/persistent monitor failure;
+    preserve ALL raw/partials/receipts and cumulative costs.
+12. **Handoff:** report actual source/test/amendment pins, CID/state/limits,
+    checkpoint/counters/quality/RAM/disk. S1/T1 release, permanentH10 and H09A
+    remain separate evidence-bound gates; no QR/R/L reconversion or install.
+
+```bash
+cd /home/bobby/historical_market_data
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 \
+  /usr/bin/python3 -I -B tools/resume_okx_nonbook_t1_20261112.py --attempt r2 --check
+PRIMUS_HMD_T1_R2_20261112_APPROVED=approved \
+PRIMUS_HMD_T1_R2_DEADLINE_1800_APPROVED=approved \
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 \
+  /usr/bin/python3 -I -B tools/resume_okx_nonbook_t1_20261112.py --attempt r2 --run-approved
+```
+
+Execute the last command ONCE only, after matching tests/preflight pass.
+No r2 runtime artifacts or activation are claimed by this source-only card.
+
+### R2 18:00 amendment verification — 16:14VN
+
+- All135matching tests PASS/zero skips9.267s through normal primus-build;
+  queue waited for its real build owner, no slot bypass or job interference.
+- Actual fresh --attempt r2 --check PASS0.498s,0runtime writes/0GET;
+  4587CPU-s/586GETremaining, original deadline1794468479.2531164 retained,
+  active deadline1794481200. Review91605691... unchanged. New amendment SHA
+  3da93e712a4595c474ed24eb9a1dd06cb01f99684fc70fd902a443833ef2736c.
+  R1 amendment0baae382... and all prior pins remain unchanged.
+- Source/test/authority commit precedes exclusive one-use activation. No
+  worker or full248capture is inferred from this offline/preflight result.

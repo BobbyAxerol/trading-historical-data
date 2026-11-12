@@ -6,7 +6,7 @@ import time
 
 from .core30 import MonitorGate
 from .history_ingest import encoded
-from .nonbook_deadline import APPROVED_AMENDMENT,amendment_sha,effective_deadline
+from .nonbook_deadline import APPROVED_AMENDMENT,APPROVED_R2_AMENDMENT,amendment_sha,effective_deadline
 from .nonbook_recovery import review,decode_receipt,PINS
 from .nonbook_t1 import INVENTORY,require
 
@@ -88,16 +88,16 @@ def require_r2_authority(reg,original,actual,*,now):
     deadline=effective_deadline(original['deadline_epoch'],reg.get('deadline_amendment'),
         packet_sha256=PINS['registration.json'],inventory_sha256=INVENTORY,now=now)
     require(reg.get('status')=='OWNER_APPROVED_ONE_RETRY_T1_R2'
-        and reg.get('deadline_amendment')==APPROVED_AMENDMENT
-        and reg.get('deadline_amendment_sha256')==amendment_sha(APPROVED_AMENDMENT)
+        and reg.get('deadline_amendment')==APPROVED_R2_AMENDMENT
+        and reg.get('deadline_amendment_sha256')==amendment_sha(APPROVED_R2_AMENDMENT)
         and reg.get('original_deadline_epoch')==original['deadline_epoch']==actual['deadline_epoch']
-        and reg.get('deadline_epoch')==deadline==1794474000 and now<deadline-60
+        and reg.get('deadline_epoch')==deadline==1794481200 and now<deadline-60
         and type(reg.get('prior_cpu_seconds_charged')) is int
         and reg.get('prior_cpu_seconds_charged')==actual['cpu_seconds_charged']==413
         and actual['http_attempts_charged']==14 and actual['response_bytes_charged']==22808391
         and reg.get('r1_receipt_pins')==actual.get('r1_receipt_pins')==R1_PINS
         and actual['new_numeric_relative']=='numeric-recovery-v2'
-        and reg.get('review_evidence_sha256')==r2_evidence_sha(actual)
+        and reg.get('review_evidence_sha256')==r2_evidence_sha(actual)==APPROVED_R2_AMENDMENT['review_evidence_sha256']
         and reg.get('old_budgets_reset') is False and reg.get('raw_deleted')==0,
         'T1_R2_AUTHORITY_REMAINING_COSTS_OR_EVIDENCE')
 

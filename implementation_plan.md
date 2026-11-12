@@ -125,6 +125,10 @@ This file is the consolidated implementation tracker for `_get_data` jobs. Detai
    NOT_STARTED because16:00VN absolute deadline expired. ONE retry remains
    unconsumed,413priorCPU/4587remaining; time-only extension needs separate
    explicit approval/pin. No reset, new image, VN change, publication/deletion.
+   Owner subsequently APPROVED ONLY18:00VN12Nov deadline; [exact r2 time amendment](OKX_H06_H10_CONTINUATION_20261112.md#18-owner-approved-deadline-only-amendment--t1-r2).
+   New amendment3da93e71.../135matching testsPASS9.267s/fresh preflightPASS
+   16:14VN; original journal/r1receipts/cumulative costs unchanged. Still ONE
+   r2, not another attempt; actual activation/checkpoint recorded in guide.
 2. **Goal:** finish30daytrades/dated bars without100row REST backfill loops.
 3. **Scope:**248files/31UTC+8dates05Oct..04Nov for UTC05Oct..03Nov2026:
    six ETH/BETHtrade groups +ETH-USDdelivery/options candles. No book/BTC/

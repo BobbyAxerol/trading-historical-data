@@ -9,7 +9,7 @@ from .nonbook_t1 import require
 from .nonbook_t1_capture import PROFILES, select_overlap_sample, rest_crosscheck
 from .numeric_archive import atomic_json, sha
 from .supplement_plan import START, END
-from .nonbook_deadline import effective_deadline, amendment_sha
+from .nonbook_deadline import APPROVED_AMENDMENT, effective_deadline, amendment_sha
 from .nonbook_recovery import PINS
 from .nonbook_t1 import INVENTORY
 
@@ -28,6 +28,7 @@ def require_retry_authority(recovery, original, review, *, now):
         from .nonbook_r2 import require_r2_authority
         return require_r2_authority(recovery,original,review,now=now)
     amendment=recovery.get('deadline_amendment')
+    require(amendment is None or amendment==APPROVED_AMENDMENT,'T1_R1_AMENDMENT_GENERATION')
     active_deadline=effective_deadline(original['deadline_epoch'],amendment,
         packet_sha256=PINS['registration.json'],inventory_sha256=INVENTORY,now=now)
     if amendment is not None:

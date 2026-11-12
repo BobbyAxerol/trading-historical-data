@@ -6,11 +6,12 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from collectors.okx.catalog import QualificationError
 from collectors.okx.core30 import ArchiveError
 from collectors.okx.history_ingest import encoded
-from collectors.okx.nonbook_deadline import APPROVED_AMENDMENT,amendment_sha
+from collectors.okx.nonbook_deadline import APPROVED_AMENDMENT,APPROVED_R2_AMENDMENT,amendment_sha
 from collectors.okx.nonbook_recovery import PINS
 from collectors.okx.nonbook_resume import EVIDENCE_FIELDS,evidence_sha,require_retry_authority,continue_files
 from collectors.okx.nonbook_r2 import R1_PINS,validate_r1_chain,recovery_cmd,r2_evidence_sha,RecoveryMonitor
@@ -24,26 +25,39 @@ class R2AuthorityTests(unittest.TestCase):
             new_numeric_relative='numeric-recovery-v2',cpu_seconds_charged=413,
             http_attempts_charged=14,response_bytes_charged=22808391,r1_receipt_pins=dict(R1_PINS))
         self.old=dict(deadline_epoch=self.actual['deadline_epoch'])
-        self.reg=dict(status='OWNER_APPROVED_ONE_RETRY_T1_R2',deadline_epoch=1794474000,
-            original_deadline_epoch=self.old['deadline_epoch'],deadline_amendment=dict(APPROVED_AMENDMENT),
-            deadline_amendment_sha256=amendment_sha(APPROVED_AMENDMENT),prior_cpu_seconds_charged=413,
-            r1_receipt_pins=dict(R1_PINS),review_evidence_sha256=r2_evidence_sha(self.actual),
+        self.reg=dict(status='OWNER_APPROVED_ONE_RETRY_T1_R2',deadline_epoch=1794481200,
+            original_deadline_epoch=self.old['deadline_epoch'],deadline_amendment=dict(APPROVED_R2_AMENDMENT),
+            deadline_amendment_sha256=amendment_sha(APPROVED_R2_AMENDMENT),prior_cpu_seconds_charged=413,
+            r1_receipt_pins=dict(R1_PINS),review_evidence_sha256=APPROVED_R2_AMENDMENT['review_evidence_sha256'],
             old_budgets_reset=False,raw_deleted=0)
-    def check(self,reg=None,actual=None,now=1794471000):
-        require_retry_authority(reg or self.reg,self.old,actual or self.actual,now=now)
+    def check(self,reg=None,actual=None,now=1794474600):
+        # The real bounded review is pinned, not copied into a synthetic fixture.
+        # Substitute its opaque digest only for this exact fixture; mutations
+        # still compute a different digest and cannot inherit the approval.
+        fixture=r2_evidence_sha(self.actual)
+        def identity(value):
+            digest=r2_evidence_sha(value)
+            return APPROVED_R2_AMENDMENT['review_evidence_sha256'] if digest==fixture else digest
+        with patch('collectors.okx.nonbook_r2.r2_evidence_sha',side_effect=identity):
+            require_retry_authority(reg or self.reg,self.old,actual or self.actual,now=now)
     def test_accepts_only_same_remaining_costs_and_exact_prior_pins(self):
         self.check()
         for key,value in (('status','OWNER_APPROVED_ONE_RETRY_T1_R3'),('prior_cpu_seconds_charged',220),
-                ('deadline_epoch',1794474001),('r1_receipt_pins',{}),('old_budgets_reset',True),
+                ('deadline_epoch',1794481201),('r1_receipt_pins',{}),('old_budgets_reset',True),
                 ('raw_deleted',1),('review_evidence_sha256','f'*64)):
             with self.subTest(key=key),self.assertRaises(QualificationError):
                 self.check(dict(self.reg,**{key:value}))
     def test_expired_or_changed_review_cannot_be_refunded(self):
-        with self.assertRaises(QualificationError):self.check(now=1794473941)
+        with self.assertRaises(QualificationError):self.check(now=1794481141)
         for key,value in (('cpu_seconds_charged',0),('http_attempts_charged',0),
                           ('response_bytes_charged',0),('new_numeric_relative','numeric-recovery-v1')):
             with self.subTest(key=key),self.assertRaises(QualificationError):
                 self.check(actual=dict(self.actual,**{key:value}))
+        with self.assertRaises(QualificationError):
+            self.check(dict(self.reg,deadline_amendment=dict(APPROVED_AMENDMENT),
+                deadline_amendment_sha256=amendment_sha(APPROVED_AMENDMENT),deadline_epoch=1794474000),now=1794471000)
+        with self.assertRaises(QualificationError):
+            self.check(actual=dict(self.actual,reviewed_overlaps=['CHANGED_OPAQUE_EVIDENCE']))
     def test_only_terminal_r1_with_exact_frozen_command_and_failed_prefix(self):
         base=dict(self.actual,cpu_seconds_charged=220,reusable_candidates=[dict(logical_file_key='a'*64)])
         reg=dict(status='OWNER_APPROVED_ONE_RETRY_T1_R1',image='fixture-image',

@@ -1,4 +1,4 @@
-"""One approved T1-r1 plus separately pinned deadline-only amendment."""
+"""One approved T1 recovery generation plus separately pinned time amendment."""
 import argparse
 from contextlib import ExitStack
 import datetime as dt
@@ -27,7 +27,7 @@ def main():
     from collectors.okx.core30 import monitor_health
     from collectors.okx.nonbook_recovery import review
     from collectors.okx.nonbook_resume import evidence_sha,require_retry_authority
-    from collectors.okx.nonbook_deadline import APPROVED_AMENDMENT,amendment_sha,effective_deadline
+    from collectors.okx.nonbook_deadline import APPROVED_AMENDMENT,APPROVED_R2_AMENDMENT,amendment_sha,effective_deadline
     from collectors.okx.nonbook_t1 import INVENTORY
     from collectors.okx.nonbook_r2 import review_r2,r2_evidence_sha,recovery_cmd,R1_PINS
     attempt=args.attempt;prefix='recovery-'+attempt;prior=220 if attempt=='r1' else 413
@@ -39,12 +39,14 @@ def main():
         raise SystemExit('explicit one-use T1-'+attempt+' approval required')
     if args.run_approved and attempt=='r1' and os.environ.get('PRIMUS_HMD_T1_R1_DEADLINE_1600_APPROVED')!='approved':
         raise SystemExit('separate deadline-only16:00VN approval required')
+    if args.run_approved and attempt=='r2' and os.environ.get('PRIMUS_HMD_T1_R2_DEADLINE_1800_APPROVED')!='approved':
+        raise SystemExit('separate deadline-only18:00VN approval required')
     markers=[f'{prefix}-registration.json',f'{prefix}-source.zip','numeric-recovery-v'+attempt[1:]]
-    if attempt=='r1':markers.append('recovery-r1-deadline-amendment.json')
+    markers.append(f'{prefix}-deadline-amendment.json')
     if any((OUTPUT/name).exists() or (OUTPUT/name).is_symlink() for name in markers):
         raise SystemExit(prefix+' already registered/partial; no automatic next retry')
     old=json.loads((OUTPUT/'registration.json').read_bytes())
-    amendment=dict(APPROVED_AMENDMENT)
+    amendment=dict(APPROVED_AMENDMENT if attempt=='r1' else APPROVED_R2_AMENDMENT)
     deadline=effective_deadline(old['deadline_epoch'],amendment,
         packet_sha256=sha(OUTPUT/'registration.json'),inventory_sha256=INVENTORY,now=time.time())
     def observe(name):
@@ -86,8 +88,8 @@ def main():
             handle=stack.enter_context(os.fdopen(os.open(path,os.O_RDWR|os.O_NOFOLLOW),'r+'))
             fcntl.flock(handle,fcntl.LOCK_EX|fcntl.LOCK_NB)
         actual=checked_review()
-    if attempt=='r1' and evidence_sha(actual)!=amendment['review_evidence_sha256']:
-        raise SystemExit('T1-r1 approved amendment evidence drift')
+    if signature(actual)!=amendment['review_evidence_sha256']:
+        raise SystemExit('T1 approved amendment evidence drift')
     if args.check:
         print(json.dumps(dict(status=f'T1_{attempt.upper()}_READ_ONLY_PREFLIGHT_PASS',reusable_files=5,rest_proofs=6,
             cpu_seconds_remaining=actual['cpu_seconds_remaining'],http_attempts_remaining=actual['http_attempts_remaining'],
@@ -136,10 +138,9 @@ def main():
         if attempt=='r2':registration.update(r1_receipt_pins=dict(R1_PINS),r1_container_observation=r1_observation)
         require_retry_authority(registration,old,actual,now=time.time())
         os.umask(0o027)
-        if attempt=='r1':
-            with (OUTPUT/'recovery-r1-deadline-amendment.json').open('xb') as stream:
-                stream.write(encoded(amendment));stream.flush();os.fsync(stream.fileno())
-            sync_dir(OUTPUT)
+        with (OUTPUT/f'{prefix}-deadline-amendment.json').open('xb') as stream:
+            stream.write(encoded(amendment));stream.flush();os.fsync(stream.fileno())
+        sync_dir(OUTPUT)
         with (OUTPUT/f'{prefix}-source.zip').open('xb') as stream:
             stream.write(raw);stream.flush();os.fsync(stream.fileno())
         with (OUTPUT/f'{prefix}-registration.json').open('xb') as stream:

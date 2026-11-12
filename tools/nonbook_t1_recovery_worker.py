@@ -27,10 +27,11 @@ def main(attempt='r1'):
     recovery=json.loads((root/f'{prefix}-registration.json').read_bytes())
     require(sha(root/f'{prefix}-source.zip')==recovery['source_zip_sha256'],'T1_RECOVERY_SOURCE_ZIP')
     prior=recovery['prior_cpu_seconds_charged']
-    amendment=json.loads((root/'recovery-r1-deadline-amendment.json').read_bytes())
+    amendment_path=root/f'{prefix}-deadline-amendment.json'
+    amendment=json.loads(amendment_path.read_bytes())
     require(amendment==recovery['deadline_amendment']
-        and sha(root/'recovery-r1-deadline-amendment.json')==recovery['deadline_amendment_sha256']
-        ==amendment_sha(amendment),'T1_R1_DURABLE_TIME_AMENDMENT')
+        and sha(amendment_path)==recovery['deadline_amendment_sha256']
+        ==amendment_sha(amendment),'T1_DURABLE_TIME_AMENDMENT')
     deadline=effective_deadline(original['deadline_epoch'],amendment,
         packet_sha256=sha(root/'registration.json'),inventory_sha256=INVENTORY,now=time.time())
     require(prior==expected_prior and recovery['deadline_epoch']==deadline

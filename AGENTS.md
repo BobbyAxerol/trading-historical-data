@@ -1,5 +1,22 @@
 # Historical Market Data — Locked Session Rules
 
+## Owner-approved T1-r2 deadline-only amendment — 12Nov2026
+
+- Owner explicitly APPROVED extending ONLY the still-unconsumed ONE r2
+  deadline to18:00Asia/Saigon12Nov2026 (11:00UTC,epoch1794481200).
+  This supersedes ONLY16:00time below; it grants no extra retry or quota.
+- Admit --attempt r2 --run-approved only with BOTH narrow approval flags:
+  PRIMUS_HMD_T1_R2_20261112_APPROVED=approved and
+  PRIMUS_HMD_T1_R2_DEADLINE_1800_APPROVED=approved. --check reads only.
+  Freeze recovery-r2-deadline-amendment.json separately, linking old16:00
+  amendment/r1terminal pins and original registration/journal binding.
+  Never rewrite the old r1 amendment/receipts or adopt either old partial.
+- Same413CPU-s alreadycharged/4587remaining,14GET/22,808,391Bcharged,
+  all other§17caps/locks/floors/monitorwait≤300s/no-reset restrictions.
+  2CPU/2GiB/noSwap, normal test slot, ONE new frozen r2 only. No image
+  build/pull, new scope, VN change, raw deletion, publication, user install,
+  permanent updater, automatic next retry or later time extension.
+
 ## Owner-approved ONE T1-r2 — 12Nov2026,15:01VN
 
 - Owner explicitly approved ALL of continuation guide§17 ("Duyệt hết nhé").
