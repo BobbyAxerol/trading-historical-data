@@ -70,7 +70,8 @@ This file is the consolidated implementation tracker for `_get_data` jobs. Detai
 
 ## T1 — PROPOSED finite ETH non-book archives,12Nov2026
 
-1. **Status/approval:** NOT APPROVED/NOT STARTED; no network execution.
+1. **Status/approval:** runtime NOT APPROVED/NOT STARTED; source-only transport
+   preparation implemented with fixture regressions. No network execution.
 2. **Goal:** finish30daytrades/dated bars without100row REST backfill loops.
 3. **Scope:**248files/31UTC+8dates05Oct..04Nov for UTC05Oct..03Nov2026:
    six ETH/BETHtrade groups +ETH-USDdelivery/options candles. No book/BTC/
@@ -80,11 +81,15 @@ This file is the consolidated implementation tracker for `_get_data` jobs. Detai
 5. **Guide:** [12-field T1 proposal/inventory](OKX_H06_H10_CONTINUATION_20261112.md#8-proposed-packet-t1--non-book-archive-qualification-and-capture),
    unified§§18/20/26/28.7–28.11/44 and official catalog linked there.
 6. **Artifacts:** proposed retained raw/charged ledger/numeric Parquet/source
-   units+coverage; current deliverable is READ-ONLY plan/tests, not a decoder.
+   units+coverage; source-only bounded ZIP/CSV transport now implemented,
+   with completed-file verification and hashed duplicate/revision ledger.
+   NO actual provider profile qualified, network runner or production payload.
 7. **Order:** qualify8files(one/group01NovUTC+8) first; only ALL8pass permits
    remaining240within SAMEpacket, streamed per file; reuseS1bars/QRrates/index.
-8. **Tests:**91sourcePASS/zero skips2.400s incl3inventory tests; actual payload
-   safety/schema/CRC/units/same-ms/overlap/crash gates still required pre-run.
+8. **Tests:**110sourcePASS/zero skips4.155s incl19archive fixtures/3inventory;
+   9,000row fixture bounded≤4,096rows/8MiBgroup. Same-ms IDs/revisions,
+   CRC/unsafe ZIP/Decimal/units/crash/tamper pass on SYNTHETIC profiles only.
+   Actual payload schema/units/overlap gates still NOT QUALIFIED pre-bulk.
 9. **PROPOSED resources:**600GETinclretries/≥1.01s/≤2attemptsperfile/
    ≤24RESTcrosschecksWITHIN600;5,400wall/5,000CPU-s/2CPU/2GiB/noSwap,
    2GiBresponses/256MiBperfile/12GiBALLoutput; existing reserves/locks/monitor.
@@ -94,6 +99,7 @@ This file is the consolidated implementation tracker for `_get_data` jobs. Detai
 12. **Handoff:** NEED NEWOWNERAPPROVAL beforeanyT1GET; no executable worker
     enabled. Later offline S1/T1release, permanentH10 and first7dayH09A remain
     separate evidence-bound gates. No increase to S1 or expired pilot quota.
+    [Source-only transport card/results](OKX_H06_H10_CONTINUATION_20261112.md#9-t1-offline-transport-preparation--source-only-implementation-card).
 
 ## QR — owner-requested reference release and native ATM/held preflight,12Nov2026
 

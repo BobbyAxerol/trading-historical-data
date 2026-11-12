@@ -331,8 +331,9 @@ truthful lifecycle/reference release are qualified. H10/H09 remain separate.
 8. **Tests/acceptance:** source schema changes, bilingual headers, zip safety/
    corrupt CRC/EOF, decimal precision/contract quantity, same-ms trades,
    duplicate/revision/overlap and crash-before-cursor gates must pass before
-   executing. Current91source tests PASS/zero skips2.400s include3inventory
-   tests ONLY; these are NOT a completed archive decoder or actual T1audit.
+   executing. Initial91source tests included3inventory fixtures. Follow-up
+   110source tests PASS/zero skips4.155s now include19transport fixtures (§9),
+   NOT an actual T1archive schema/unit qualification or production audit.
 9. **PROPOSED resources:** one2CPU/2GiB/noSwap worker,5,400wall-s/5,000total
    processCPU-s; ≤600GET incl retries/catalog refresh/crosschecks,≥1.01s
    spacing,≤2attempts/file and≤24REST crosscheck attempts WITHIN600.
@@ -374,3 +375,65 @@ Read-only plan (no GET/runtime write/run mode; emits hashes, not signed URLs):
 
 Local source commits:01a36a0journal,ae02947S1,27f32fbrun evidence,
 de5505dfixed-revision snapshot/bounded reader. No push/merge was performed.
+
+## 9. T1 offline transport preparation — source-only implementation card
+
+1. **Status/authority:** IMPLEMENTED_SOURCE_ONLY under the approved overall
+   H06/H07 continuation; T1 download/publication is still NOT APPROVED.
+   S1 remains accepted and terminal; this source card launches no runtime
+   job and does not extend the consumed S1 authority.
+2. **Goal:** allow the forthcoming qualified non-book archives to be encoded
+   incrementally without RAM-sized histories, unsafe extraction or false
+   complete-file checkpoints. This is preparation for the full eight groups.
+3. **Scope/non-goals:** private module1/module2 ZIP/CSV transport and exact
+   native Decimal rows; spot/swaps/delivery/options all covered by synthetic
+   fixtures. No HTTP/downloader/runner, canonical manifest, user environment,
+   image, permanent service, raw cleanup or source-qualified profile added.
+4. **Inputs:** immutable file SHA/logical identity, exact file UTC+8bucket,
+   explicit event-time window, caller resource guard and ordered CsvProfile.
+   NO production header is guessed. Unknown labels/field widths fail closed.
+   If actual archives lack an implemented field/representation (e.g. explicit
+   candle confirm or per-row instrument), qualify a new explicit adapter;
+   do not synthesize those fields or silently pick a fuzzy header mapping.
+5. **Guide:** unified§§18.3–18.4/24.3/26.2–26.4/28.7–28.11 and this guide§8.
+   Official catalog rechecked12Nov: module1legacy bilingual headers, module2
+   1minute candles. Those descriptions do NOT certify actual CSV fingerprints.
+6. **Deliverables:** collectors/okx/nonbook_archive.py and19fixture tests;
+   exact-header CsvProfile, encode_zip and verify_completed source APIs.
+   Original CSV values plus archive/member/row lineage are kept in raw_json;
+   public history Arrow fields are unchanged. No market payload was processed.
+7. **Order:** validate profile/scope/rawSHA/limits/new destination → inspect
+   safe ZIP members → bounded CSV parse/validate EACH source row → typed
+   Decimal row groups/exact readback → full-member EOF/CRC → raw rehash →
+   hash-bind private duplicate/revision ledger and all parts → final receipt.
+   A completed-file cursor may only reference that final, pinned receipt.
+8. **Tests/results:** normal-slot110tests PASS/zero skips4.155s including19new
+   archive tests. Covers BOM/quoting/explicit bilingual labels, ZIP traversal/
+   symlink/duplicate members/CRC/truncation, units/precision/half-open UTC
+   windows/causal closed bars, same-ms large trade IDs, duplicates/revisions,
+   byte/line/member/row/part limits, crash before EOF/final receipt and raw/
+   part/ledger/receipt tamper.9,000row fixture spans multiple bounded groups,
+   each≤4,096rows/8MiB decoded; regular guard callbacks verified. This is NOT
+   a production throughput/RSS measurement or source-schema certification.
+9. **Resources:** normal aggregate primus-build slot ONLY, temporary fixture
+   directories auto-cleaned. API source exposes caller-owned per-file caps,
+   ≤64KiB line/record, bounded Parquet sink, SQLite page budget and finite
+   expansion/rows/parts. Future runner must enforce T1 aggregate budgets and
+   approved wall/CPU/memory/mount/locks/health, not treat API defaults as grants.
+10. **Exit:** physical candidate only; ALL duplicate/revision rows retained,
+    on-disk comparison ledger; no silent chosen canonical winner. Global
+    order/reconciliation, actual archive units/REST overlap and publication
+    remain separate gates. No CLOB/fill, contract-factor or entire-market proof.
+11. **Stop/recovery:** any guard/schema/CRC/precision/cap error leaves raw and
+    partial shards/ledger, no final success receipt. A new call cannot overwrite
+    an incomplete destination. Verify a trusted-ledger completed receipt/hash
+    before skipping a file; do not adopt guessed orphans or reset accounting.
+12. **Handoff:** S1result8cc9e9a1... and public manifest185e9d17... rechecked
+    unchanged05:03UTC. No new runtime data, GET, publication, raw deletion or
+    user install this turn. NEXT external action still needs T1 owner approval
+    and actual first-eight schema/unit evidence; H10 operations/H09A unfinished.
+
+The API is deliberately not wired to a network launcher. It ships NO provider
+header aliases as qualified reality: all English/Chinese layouts in tests are
+marked SYNTHETIC_ONLY. Candidate receipts bind raw/Parquet/ledger hashes and
+source ordinals; none is a public endpoint or permanent updater authorization.
