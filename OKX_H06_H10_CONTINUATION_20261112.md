@@ -332,8 +332,9 @@ truthful lifecycle/reference release are qualified. H10/H09 remain separate.
    corrupt CRC/EOF, decimal precision/contract quantity, same-ms trades,
    duplicate/revision/overlap and crash-before-cursor gates must pass before
    executing. Initial91source tests included3inventory fixtures. Follow-up
-   110source tests PASS/zero skips4.155s now include19transport fixtures (§9),
-   NOT an actual T1archive schema/unit qualification or production audit.
+   110source tests PASS/zero skips4.155s included19ZIP/CSVfixtures (§9).
+   Latest226source PASS/zero skips includes20new download-journal fixtures
+   (§11), NOT actual T1archive schema/unit qualification or production audit.
 9. **PROPOSED resources:** one2CPU/2GiB/noSwap worker,5,400wall-s/5,000total
    processCPU-s; ≤600GET incl retries/catalog refresh/crosschecks,≥1.01s
    spacing,≤2attempts/file and≤24REST crosscheck attempts WITHIN600.
@@ -518,3 +519,69 @@ registration6eaf3468... and frozenZIP6124a275... unchanged. S1 exited0/noOOM,
 restart=no; no primus-hmd container active. Real volume free1,255,910,748,160B
 and vda1free259,678,298,112B. No real payload was duplicated or deleted by this
 source work. Temporary fixtures are cleaned by unittest TemporaryDirectory.
+
+## 11. T1 durable download transport — source-only implementation card
+
+1. **Status/authority:** IMPLEMENTED_SOURCE_ONLY for the requested H06/H07
+   continuation. T1 remains NOT APPROVED/NOT STARTED. No provider opener was
+   used, no market GET, canonical/runtime write or user install performed.
+2. **Goal:** capture non-book ZIPs without buffering a whole archive, losing
+   finished-file checkpoints, logging signed queries or resetting aggregate
+   quota after a crash/reopen. Existing raw30 downloader is gzip-specific;
+   it was not modified or repurposed under its consumed authority.
+3. **Scope/non-goals:** private ArchiveDownloads API and explicit no-proxy/
+   no-redirect opener factory; no CLI, background worker, default opener,
+   auto retry, Range append, publication, scheduler or raw removal. No actual
+   provider header/CSV/units qualified. HTTP transport is NOT source acceptance.
+4. **Inputs:** exact packet/inventory identities, bounded planned task set,
+   signed-URL SHA pins (URLs stay in RAM), explicit limits/absolute deadline/
+   monotonic clock domain, private destination and caller-owned resource guard.
+   Fixed T1 ETH groups/31UTC+8buckets only; no BTC/book/date expansion.
+5. **Guide:** this guide§§8–9; unified§§18.3–18.4/24.3/26.2–26.4/28.7–28.11.
+   The approved future runner must still enforce actual boot/namespace/mount/
+   monitor/five-lock/CPU/RAM/disk/output gates and freeze matching source.
+6. **Deliverables:** collectors/okx/nonbook_transport.py and20new offline
+   fixture tests. Shared durable request reservations include archive + catalog
+   + REST crosschecks; ≤24crosschecks and all retries count within≤600GET.
+   External metadata adapters receive the EFFECTIVE remaining body cap and
+   retain their full reservation, not a refunded/invented measured byte count.
+7. **Order:** bind packet/task/config/deadline → one writer lock → persist rate
+   slot and whole-body byte reservation BEFORE IO → bounded identity-encoded
+   GET/Content-Length/HTTP EOF → fsync raw → persist expected SHA/size → same
+   directory-tree rename/fsync → immutable receipt → completed checkpoint.
+   Numeric handoff requires separate encode_zip schema/CRC/readback acceptance.
+8. **Tests/results:**226source regression PASS/zero skips, including20new
+   download fixtures; no HTTP provider used. Covers durable pre-IO charges,
+   shared caps, rate spacing/reopen, signed URL drift/redaction, HTTP status/
+   MIME/encoding/range/length/magic/truncation/extra bytes, Retry-After/reopen,
+   stale authority/deadline/clock domain, concurrent writer/symlink/guards,
+   blob/receipt tamper and three crash points recovering WITHOUT another GET.
+   600KiB fixture reads in≤256KiB chunks. A transport-valid deliberately fake
+   ZIP is rejected by numeric parsing: capture cannot bypass source quality.
+9. **Resources:** tests run through normal primus-build/60s timeout. Network
+   API ceilings are proposal limits, NOT grants:≤600GET/2per file/24crosschecks,
+   ≥1.01s spacing,≤256MiB file/2GiB charged bodies/absolute≤90minute window.
+   SQLite≤8MiB/2MiBcache, source chunks≤256KiB; caller must additionally bound
+   ALL raw/numeric/partials/reports to12GiB and enforce2CPU/2GiB/5,000total
+   CPU-seconds and reserves.
+10. **Exit:** private TRANSPORT_CAPTURED_NOT_SOURCE_QUALIFIED with HTTP EOF/
+    SHA; full_member_crc_checked/schema_units_qualified/consumer_released are
+    FALSE. Known received bytes and unknown conservative reservations are
+    separate metrics. A receipt alone cannot pass eight-file qualification,
+    source-units/REST overlap, canonical reconciliation or consumer publication.
+11. **Stop/recovery:** no automatic second attempt. Failed/unknown responses
+    keep full charge and partials. One explicit caller-controlled later attempt
+    may fit remaining authority; unclean IN_FLIGHT has no trusted SHA and
+    requires review, never orphan adoption. Sealed raw/receipts can be recovered
+    without network IO/reset; future recovery still needs live caller guards. Backoff
+    persists across reopen; >60s/nonfinite Retry-After requires review.
+12. **Handoff:** actual T1 needs NEW owner approval plus reviewed runner/pilot
+    profile qualification before any GET/bulk expansion. No old S1/QR/R/L
+    budgets/deadlines/source/manifest pins changed. PermanentH10/H09A still
+    unfinished. At05:40UTC12Nov canonical185e9d17..., S1result8cc9e9a1... and
+    frozenZIP6124a275... were rechecked unchanged. No push/merge performed.
+
+Development note: an early fake-clock fixture was stopped via its verified own
+PID after a floating-point wait loop. Absolute nextafter monotonic wakeups and
+a finite clock-stall guard now cover that failure; subsequent full tests PASS.
+This was an offline test harness incident, not a market collector/OOM event.

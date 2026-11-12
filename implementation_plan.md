@@ -111,11 +111,12 @@ This file is the consolidated implementation tracker for `_get_data` jobs. Detai
    unified§§18/20/26/28.7–28.11/44 and official catalog linked there.
 6. **Artifacts:** proposed retained raw/charged ledger/numeric Parquet/source
    units+coverage; source-only bounded ZIP/CSV transport now implemented,
-   with completed-file verification and hashed duplicate/revision ledger.
+   with completed-file verification and hashed duplicate/revision ledger;
+   durable download API/shared request budgets/rate/recovery now prepared.
    NO actual provider profile qualified, network runner or production payload.
 7. **Order:** qualify8files(one/group01NovUTC+8) first; only ALL8pass permits
    remaining240within SAMEpacket, streamed per file; reuseS1bars/QRrates/index.
-8. **Tests:**110sourcePASS/zero skips4.155s incl19archive fixtures/3inventory;
+8. **Tests:**226sourcePASS/zero skips incl20download/19archive/3inventory fixtures;
    9,000row fixture bounded≤4,096rows/8MiBgroup. Same-ms IDs/revisions,
    CRC/unsafe ZIP/Decimal/units/crash/tamper pass on SYNTHETIC profiles only.
    Actual payload schema/units/overlap gates still NOT QUALIFIED pre-bulk.
@@ -129,6 +130,7 @@ This file is the consolidated implementation tracker for `_get_data` jobs. Detai
     enabled. Later offline S1/T1release, permanentH10 and first7dayH09A remain
     separate evidence-bound gates. No increase to S1 or expired pilot quota.
     [Source-only transport card/results](OKX_H06_H10_CONTINUATION_20261112.md#9-t1-offline-transport-preparation--source-only-implementation-card).
+    [Durable download/rate/recovery source card](OKX_H06_H10_CONTINUATION_20261112.md#11-t1-durable-download-transport--source-only-implementation-card).
 
 ## QR — owner-requested reference release and native ATM/held preflight,12Nov2026
 
