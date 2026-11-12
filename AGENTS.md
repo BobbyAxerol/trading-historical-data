@@ -1,5 +1,16 @@
 # Historical Market Data — Locked Session Rules
 
+## Overnight packet N — PROPOSAL ONLY,13Nov2026
+
+- Owner requested one five-stage approval packet, not execution yet:
+  OKX_OVERNIGHT_AUTONOMY_PACKET_20261113.md (N01–N05,12fields each).
+- New capture caps/retries/test exceptions/publication/H10 timer policy remain
+  PENDING_OWNER_APPROVAL. This paragraph grants no new runtime/goal authority.
+- Current frozen R4 and separately approved A1 keep their existing gates,
+  accounting and caps. Do not amend/restart R4 or auto-activate a successor.
+- A later explicit whole-packet approval may delegate the named conditional
+  transitions only; record that approval and activation before execution.
+
 ## Owner-approved ONE R4-S SQLite amendment —12Nov2026
 
 - Owner explicitly APPROVED the exact repair/resume card in completion guide:

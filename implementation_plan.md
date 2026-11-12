@@ -1,5 +1,20 @@
 # _get_data Implementation Plan
 
+## Overnight packet N — PROPOSED, pending owner approval13Nov2026
+
+[Gói đêm năm chặng, đủ12mục/card và conditional auto-advance](OKX_OVERNIGHT_AUTONOMY_PACKET_20261113.md):
+[N01 complete248](OKX_OVERNIGHT_AUTONOMY_PACKET_20261113.md#n01) →
+[N02 A1 acceptance/benchmark](OKX_OVERNIGHT_AUTONOMY_PACKET_20261113.md#n02) →
+[N03 additive consumer release](OKX_OVERNIGHT_AUTONOMY_PACKET_20261113.md#n03) →
+[N04 H10 bounded incremental/operations](OKX_OVERNIGHT_AUTONOMY_PACKET_20261113.md#n04) →
+[N05 six-group capacity/one-day2025seed](OKX_OVERNIGHT_AUTONOMY_PACKET_20261113.md#n05).
+Owner asked to prepare ONE approval packet, not execute it yet. New capture
+60kTOTALCPU/48GiB, bounded retries/test exceptions, publication and H10 daily/
+growth policy are proposals ONLY. A1old caps stay approved/unactivated;
+running R4source/clock/costs unchanged. No new goal/runtime/manifest/timer/env
+action in this proposal. Broader H10/full2025book/BTC/pre2025 remain outside
+declared overnight completion. All future activation requires packet approval.
+
 ## R4-S SQLite cap repair/resume — OWNER_APPROVED12Nov2026
 
 Owner explicitly APPROVED [the exact amendment](OKX_S1_T1_COMPLETION_PACKET_20261112.md#r4-s-sqlite-capacity-repair).
