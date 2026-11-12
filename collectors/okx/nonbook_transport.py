@@ -20,6 +20,7 @@ from .nonbook_archive_plan import SCOPES
 from .supplement_plan import START, END, archive_buckets
 from .catalog import bucket_ms
 from .client import NoRedirect,retry_after_seconds
+from .nonbook_deadline import effective_deadline
 
 MIB = 1024**2
 CEILINGS = dict(http_attempts=600, file_attempts=2, rest_crosscheck_attempts=24,
@@ -50,7 +51,7 @@ class ArchiveDownloads:
     """
     def __init__(self, root, tasks, *, packet_sha256, inventory_sha256, limits,
                  deadline_epoch, clock_domain, guard, clock=time.time,
-                 monotonic=time.monotonic, sleep=time.sleep):
+                 monotonic=time.monotonic, sleep=time.sleep, deadline_amendment=None):
         require(hex_id(packet_sha256) and hex_id(inventory_sha256), 'T1_AUTHORITY_IDENTITY')
         require(set(limits) == set(CEILINGS)|{'interval_seconds'} and all(
             type(limits[k]) is int and 0 < limits[k] <= cap for k,cap in CEILINGS.items())
@@ -79,10 +80,12 @@ class ArchiveDownloads:
         binding = hashlib.sha256(encoded(dict(schema='t1-download-journal-v1',packet=packet_sha256,
             inventory=inventory_sha256,tasks=selected,limits=limits,deadline=deadline_epoch,
             clock_domain=clock_domain))).hexdigest()
+        active_deadline = effective_deadline(deadline_epoch,deadline_amendment,
+            packet_sha256=packet_sha256,inventory_sha256=inventory_sha256,now=clock())
         root = Path(root).absolute()
         require(root.resolve() == root and not root.is_symlink(), 'T1_PRIVATE_ROOT_SYMLINK')
         guard();root.mkdir(parents=True,exist_ok=True)
-        self.root,self.limits,self.deadline,self.guard = root,dict(limits),deadline_epoch,guard
+        self.root,self.limits,self.deadline,self.guard = root,dict(limits),active_deadline,guard
         self.clock,self.monotonic,self.sleep = clock,monotonic,sleep
         self.lock = os.fdopen(os.open(root/'writer.lock',os.O_CREAT|os.O_RDWR|os.O_NOFOLLOW,0o640),'r+')
         self.db = None

@@ -9,6 +9,9 @@ from .nonbook_t1 import require
 from .nonbook_t1_capture import PROFILES, select_overlap_sample, rest_crosscheck
 from .numeric_archive import atomic_json, sha
 from .supplement_plan import START, END
+from .nonbook_deadline import effective_deadline, amendment_sha
+from .nonbook_recovery import PINS
+from .nonbook_t1 import INVENTORY
 
 EVIDENCE_FIELDS=('original_receipt_pins','observed_ledger_sha256','reusable_candidates',
     'reviewed_overlaps','redo_file_key','new_numeric_relative','cpu_seconds_charged',
@@ -21,9 +24,20 @@ def evidence_sha(review):
 
 
 def require_retry_authority(recovery, original, review, *, now):
+    amendment=recovery.get('deadline_amendment')
+    active_deadline=effective_deadline(original['deadline_epoch'],amendment,
+        packet_sha256=PINS['registration.json'],inventory_sha256=INVENTORY,now=now)
+    if amendment is not None:
+        require(recovery.get('deadline_amendment_sha256')==amendment_sha(amendment)
+            and recovery.get('original_deadline_epoch')==original['deadline_epoch']==review['deadline_epoch']
+            and amendment['review_evidence_sha256']==evidence_sha(review)
+            and amendment['http_attempts_charged']==review['http_attempts_charged']
+            and amendment['response_bytes_charged']==review['response_bytes_charged'],
+            'T1_R1_AMENDMENT_EVIDENCE_OR_COSTS')
     require(recovery['status']=='OWNER_APPROVED_ONE_RETRY_T1_R1'
-        and recovery['deadline_epoch']==original['deadline_epoch']==review['deadline_epoch']
-        and now<original['deadline_epoch']-60 and not review['deadline_expired']
+        and recovery['deadline_epoch']==active_deadline
+        and original['deadline_epoch']==review['deadline_epoch']
+        and now<active_deadline-60 and (amendment is not None or not review['deadline_expired'])
         and recovery['prior_cpu_seconds_charged']==review['cpu_seconds_charged']==220
         and recovery['review_evidence_sha256']==evidence_sha(review)
         and recovery['old_budgets_reset'] is False and recovery['raw_deleted']==0,

@@ -898,3 +898,60 @@ OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 \
   focused implementation. No source ZIP, retry registration, worker or GET
   was created. Original deadline stays expired; proposed16:00 amendment is
   still unapproved. No H06/H07/H10/H09 completion claim or consumer release.
+
+## 16. Owner-approved deadline-only amendment — T1-r1
+
+1. **Status/approval:** owner explicitly APPROVED the separately proposed
+  16:00Asia/Saigon12Nov2026 deadline extension. The expired14:27:59 window
+   and failed test-slot wait above remain historical facts, not rewritten.
+2. **Goal:** use the still-unconsumed ONE error retry to finish exact T1
+   capture from retained raw/checkpoints, not restart the packet.
+3. **Scope/non-goals:** same248files/eight groups/UTC05Oct–03Nov. No extra
+   book/BTC/dates, new image, raw deletion, publication or permanent updater.
+4. **Inputs/pins:** original registration763c2d62.../inventoryadfbe58a...,
+   stable review2403cd43.../ledgerf96ab5ac...; canonical185e9d17...,
+   policy40da865d.../active volume. Old five receipts remain immutable.
+5. **Guide:** §§12–15 and existing exact-unit/EOF/CRC/native-REST gates.
+   Only effective runtime deadline changes; original ledger binding does not.
+6. **Artifacts:** nonbook_deadline.py exact approved literal grant; separately
+   immutable recovery-r1-deadline-amendment.json SHA-pinned into the new
+   registration/frozen worker. Status exposes ORIGINAL and EFFECTIVE times.
+7. **Order:** matching normal-slot regression → commit focused changes →
+   fresh read-only review/guards → fsync amendment before source/registration
+   → start existing pinned image ONCE → reuse5/six proofs → qualify8 → bulk.
+8. **Tests:** exact grant/pins/old deadline; reject expired/broadened/refunded
+   grant; reopening keeps original journal binding and ALL charges; no repeat
+   GET for captured files. Matching prior98tests must remain passing.
+9. **Resources:** effective absolute16:00VN=09:00UTC=epoch1794474000;
+   ORIGINAL1794468479.2531164 remains stored and hashed. Prior220CPU-s,
+  14GET/22,808,391responseB/6RESTchecks remain charged; remaining4780CPU-s/
+  586GET/18RESTchecks. Same2CPU/2GiB/noSwap/128PIDs/5000TOTALCPU/2GiBresponse/
+  12GiBALLoutput incl old partials/floors/locks/fresh monitor. No quota reset.
+10. **Exit:** exact248private accepted candidates OR honest bounded stop;
+    all8pilot gates precede bulk. Not full-market/factor-vintage acceptance.
+11. **Stop/recovery:** amendment/source/registration presence consumes this
+    one-use activation even after partial failure; no automatic next retry,
+    extension, repin, restart, source overwrite or partial deletion.
+12. **Handoff:** launch below only while every gate and amended time valid.
+    Later audit/publication/H10/H09A remain separate gated work. B0 unchanged
+    pass_with_accepted_waivers; this does not complete the overall goal.
+
+```bash
+cd /home/bobby/historical_market_data
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 \
+  /usr/bin/python3 -I -B tools/resume_okx_nonbook_t1_20261112.py --check
+PRIMUS_HMD_T1_R1_20261112_APPROVED=approved \
+PRIMUS_HMD_T1_R1_DEADLINE_1600_APPROVED=approved \
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 \
+  /usr/bin/python3 -I -B tools/resume_okx_nonbook_t1_20261112.py --run-approved
+```
+
+### Amendment verification — 14:44VN
+
+- Matching102tests PASS/zero skips6.158s through normal primus-build. First
+  run exposed a status fixture missing its new deadline field; fixed fixture
+  and reran the complete matching suite. No worker ran during either test.
+- Actual read-only preflight PASS:5reusable candidates/6RESTproofs,
+ 4780CPU-s/586GETremaining; stable review2403cd43... and separately approved
+  amendment SHA0baae3829dd7157beba69feba7b8beaf2513b77d3816d041f73782920195b86f.
+  No runtime writes in --check, no old receipt or journal change.

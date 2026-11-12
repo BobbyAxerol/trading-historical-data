@@ -1,4 +1,4 @@
-"""One explicitly approved T1-r1. Original deadline/ledger/partials survive."""
+"""One approved T1-r1 plus separately pinned deadline-only amendment."""
 import argparse
 from contextlib import ExitStack
 import datetime as dt
@@ -26,15 +26,23 @@ def main():
     from collectors.okx.core30 import monitor_health
     from collectors.okx.nonbook_recovery import review
     from collectors.okx.nonbook_resume import evidence_sha,require_retry_authority
+    from collectors.okx.nonbook_deadline import APPROVED_AMENDMENT,amendment_sha,effective_deadline
+    from collectors.okx.nonbook_t1 import INVENTORY
     if os.getuid()!=1000 or Path.cwd().resolve()!=repo:raise SystemExit('exact Bobby checkout required')
     if subprocess.check_output(['git','branch','--show-current'],text=True).strip()!='feat/option-ingestion':
         raise SystemExit('wrong branch')
     if args.run_approved and os.environ.get('PRIMUS_HMD_T1_R1_20261112_APPROVED')!='approved':
         raise SystemExit('explicit one-use T1-r1 approval required')
+    if args.run_approved and os.environ.get('PRIMUS_HMD_T1_R1_DEADLINE_1600_APPROVED')!='approved':
+        raise SystemExit('separate deadline-only16:00VN approval required')
     if any((OUTPUT/name).exists() or (OUTPUT/name).is_symlink() for name in
-            ('recovery-r1-registration.json','recovery-r1-source.zip','numeric-recovery-v1')):
+            ('recovery-r1-registration.json','recovery-r1-source.zip','numeric-recovery-v1',
+             'recovery-r1-deadline-amendment.json')):
         raise SystemExit('T1-r1 already registered/partial; no automatic second retry')
     old=json.loads((OUTPUT/'registration.json').read_bytes())
+    amendment=dict(APPROVED_AMENDMENT)
+    deadline=effective_deadline(old['deadline_epoch'],amendment,
+        packet_sha256=sha(OUTPUT/'registration.json'),inventory_sha256=INVENTORY,now=time.time())
     item=json.loads(subprocess.check_output(['sudo','-n','docker','inspect',NAME+'-capture'],text=True,timeout=20))[0]
     state,config,host=item['State'],item['Config'],item['HostConfig']
     observation=dict(container_id=item['Id'],running=state['Running'],exit_code=state['ExitCode'],
@@ -48,7 +56,7 @@ def main():
         if not force and time.monotonic()-last<1:return
         if (sha(RUNTIME/'storage/_primus_metadata/release_manifest.json')!=MANIFEST
             or sha('/etc/primus-hmd-volume/policy.json')!=POLICY or sha(IDENTITY)!=old['identity_sha256']
-            or OUTPUT.stat().st_dev!=old['output_device'] or time.time()>=old['deadline_epoch']-60
+            or OUTPUT.stat().st_dev!=old['output_device'] or time.time()>=deadline-60
             or not monitor_health(RUNTIME/'state/monitoring/discord_monitor.json',time.time())['healthy']):
             raise SystemExit('T1-r1 authority/device/deadline/fresh-monitor gate')
         for path,floor in ((OUTPUT,305),(RUNTIME/'logs',105)):
@@ -70,19 +78,24 @@ def main():
             handle=stack.enter_context(os.fdopen(os.open(path,os.O_RDWR|os.O_NOFOLLOW),'r+'))
             fcntl.flock(handle,fcntl.LOCK_EX|fcntl.LOCK_NB)
         actual=checked_review()
+    if evidence_sha(actual)!=amendment['review_evidence_sha256']:
+        raise SystemExit('T1-r1 approved amendment evidence drift')
     if args.check:
         print(json.dumps(dict(status='T1_R1_READ_ONLY_PREFLIGHT_PASS',reusable_files=5,rest_proofs=6,
             cpu_seconds_remaining=actual['cpu_seconds_remaining'],http_attempts_remaining=actual['http_attempts_remaining'],
-            deadline_epoch=actual['deadline_epoch'],review_evidence_sha256=evidence_sha(actual),runtime_writes=0)));return
-    sources=[*SOURCES,'collectors/okx/nonbook_recovery.py','collectors/okx/nonbook_resume.py',
+            original_deadline_epoch=actual['deadline_epoch'],deadline_epoch=deadline,
+            deadline_amendment_sha256=amendment_sha(amendment),
+            review_evidence_sha256=evidence_sha(actual),runtime_writes=0)));return
+    sources=[*SOURCES,'collectors/okx/nonbook_deadline.py','collectors/okx/nonbook_recovery.py','collectors/okx/nonbook_resume.py',
         'tools/nonbook_t1_recovery_worker.py','tools/resume_okx_nonbook_t1_20261112.py',
         'tools/okx_nonbook_t1_status.py']
-    tests=[*TESTS,'tests.test_okx_nonbook_recovery','tests.test_okx_nonbook_resume','tests.test_okx_nonbook_status']
+    tests=[*TESTS,'tests.test_okx_nonbook_recovery','tests.test_okx_nonbook_resume',
+        'tests.test_okx_nonbook_status','tests.test_okx_nonbook_deadline']
     before={n:sha(repo/n) for n in sources}
     test_sha={n.replace('.','/')+'.py':sha(repo/(n.replace('.','/')+'.py')) for n in tests}
     command=['/usr/local/bin/primus-build','--wait','--','/home/bobby/pool_alpha/.venv/bin/python','-B','-m','unittest',*tests]
     tested=subprocess.run(command,text=True,capture_output=True,
-        timeout=max(1,min(600,int(old['deadline_epoch']-time.time()-60))))
+        timeout=max(1,min(600,int(deadline-time.time()-60))))
     print(tested.stdout,end='');print(tested.stderr,end='',file=sys.stderr);tested.check_returncode()
     if before!={n:sha(repo/n) for n in sources} or test_sha!={n:sha(repo/n) for n in test_sha}:
         raise SystemExit('T1-r1 source/tests drift')
@@ -101,7 +114,9 @@ def main():
                 archive.writestr(name,path.read_bytes())
         raw=data.getvalue();registration=dict(status='OWNER_APPROVED_ONE_RETRY_T1_R1',
             original_receipt_pins=actual['original_receipt_pins'],image=IMAGE,source_sha256=before,
-            source_zip_sha256=hashlib.sha256(raw).hexdigest(),deadline_epoch=old['deadline_epoch'],
+            source_zip_sha256=hashlib.sha256(raw).hexdigest(),deadline_epoch=deadline,
+            original_deadline_epoch=old['deadline_epoch'],deadline_amendment=amendment,
+            deadline_amendment_sha256=amendment_sha(amendment),
             prior_cpu_seconds_charged=220,old_budgets_reset=False,raw_deleted=0,
             review_evidence_sha256=evidence_sha(actual),failed_container_observation=observation,
             registered_at=dt.datetime.now(dt.timezone.utc).isoformat(),
@@ -110,6 +125,9 @@ def main():
             test_receipt=dict(command=command,returncode=0,stdout=tested.stdout,stderr=tested.stderr,test_sha256=test_sha))
         require_retry_authority(registration,old,actual,now=time.time())
         os.umask(0o027)
+        with (OUTPUT/'recovery-r1-deadline-amendment.json').open('xb') as stream:
+            stream.write(encoded(amendment));stream.flush();os.fsync(stream.fileno())
+        sync_dir(OUTPUT)
         with (OUTPUT/'recovery-r1-source.zip').open('xb') as stream:
             stream.write(raw);stream.flush();os.fsync(stream.fileno())
         with (OUTPUT/'recovery-r1-registration.json').open('xb') as stream:
@@ -138,7 +156,8 @@ def main():
     atomic_json(OUTPUT/'recovery-r1-argv.json',argv)
     cid=subprocess.check_output(argv,text=True,timeout=45).strip()
     atomic_json(OUTPUT/'recovery-r1-launch.json',dict(container_id=cid,name=name,restart=False))
-    print(json.dumps(dict(status='STARTED_ONE_T1_R1_ORIGINAL_QUOTA_DEADLINE',container_id=cid,output=str(OUTPUT))))
+    print(json.dumps(dict(status='STARTED_ONE_T1_R1_ORIGINAL_QUOTA_AMENDED_DEADLINE',
+        deadline_epoch=deadline,container_id=cid,output=str(OUTPUT))))
 
 
 if __name__=='__main__':main()

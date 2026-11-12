@@ -49,12 +49,14 @@ def main():
                 unknown_or_conservatively_charged_attempts=unknown,
                 captured_files=db.execute("SELECT count(*) FROM tasks WHERE state='CAPTURED'").fetchone()[0])
     zone=dt.timezone(dt.timedelta(hours=7))
+    active_deadline=(recovery or registration)['deadline_epoch']
     result=dict(status=status,progress_is_not_live_container_proof=True,progress_updated_at=progress.get('updated_at'),
         attempt='recovery-r1' if recovery else 'original-capture',
         numerical_files=len(files),expected_files=248,groups=counts,network=network,
         pilot_schema_units_overlap_pass=qualification.get('status')=='ALL_EIGHT_SCHEMA_UNITS_EOF_NATIVE_OVERLAP_PASS',
-        wall_seconds_remaining=max(0,registration['deadline_epoch']-time.time()),
+        wall_seconds_remaining=max(0,active_deadline-time.time()),
         original_deadline_vn=dt.datetime.fromtimestamp(registration['deadline_epoch'],zone).isoformat(),
+        effective_deadline_vn=dt.datetime.fromtimestamp(active_deadline,zone).isoformat(),
         accounted_output_bytes_last_sample=progress.get('output_bytes'),failure=failure,
         consumer_released=False,raw_deleted=0,budgets_reset=False,source_output=str(ROOT))
     print(json.dumps(result,sort_keys=True,indent=2))

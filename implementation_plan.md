@@ -108,7 +108,10 @@ This file is the consolidated implementation tracker for `_get_data` jobs. Detai
    prepared/preflight initially PASS. Original14:27:59VN deadline expired
    while normal test slot remained busy; R1 NOT REGISTERED/NOT STARTED,
    then98matching source testsPASS/zero skips6.300s14:32VN after slot freed.
-   Time amendment still unapproved; exact old data/ledger/manifest/policy unchanged.
+   Owner subsequently APPROVED deadline-only16:00VN12Nov amendment; old
+   registration/journal binding and all charges retained. Matching new tests
+   and separately pinned amendment required before ONE first r1 activation.
+   See [approved amendment card](OKX_H06_H10_CONTINUATION_20261112.md#16-owner-approved-deadline-only-amendment--t1-r1).
 2. **Goal:** finish30daytrades/dated bars without100row REST backfill loops.
 3. **Scope:**248files/31UTC+8dates05Oct..04Nov for UTC05Oct..03Nov2026:
    six ETH/BETHtrade groups +ETH-USDdelivery/options candles. No book/BTC/

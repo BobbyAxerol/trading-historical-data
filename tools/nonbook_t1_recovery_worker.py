@@ -1,4 +1,4 @@
-"""ONE owner-approved error recovery, exact old accounting/deadline, no restart."""
+"""ONE approved recovery, old accounting and explicit time amendment, no restart."""
 from contextlib import ExitStack
 import datetime as dt
 import fcntl
@@ -13,6 +13,7 @@ from collectors.okx.core30 import monitor_health
 from collectors.okx.numeric_archive import atomic_json,sha
 from collectors.okx.nonbook_recovery import review
 from collectors.okx.nonbook_resume import evidence_sha,require_retry_authority,continue_files
+from collectors.okx.nonbook_deadline import effective_deadline,amendment_sha
 from collectors.okx.nonbook_t1 import inventory,INVENTORY,require
 from collectors.okx.nonbook_transport import ArchiveDownloads,CEILINGS,public_archive_opener
 
@@ -23,15 +24,22 @@ def main():
     recovery=json.loads((root/'recovery-r1-registration.json').read_bytes())
     require(sha(root/'recovery-r1-source.zip')==recovery['source_zip_sha256'],'T1_R1_SOURCE_ZIP')
     prior=recovery['prior_cpu_seconds_charged']
-    require(prior==220 and recovery['deadline_epoch']==original['deadline_epoch'],'T1_R1_ORIGINAL_COSTS')
+    amendment=json.loads((root/'recovery-r1-deadline-amendment.json').read_bytes())
+    require(amendment==recovery['deadline_amendment']
+        and sha(root/'recovery-r1-deadline-amendment.json')==recovery['deadline_amendment_sha256']
+        ==amendment_sha(amendment),'T1_R1_DURABLE_TIME_AMENDMENT')
+    deadline=effective_deadline(original['deadline_epoch'],amendment,
+        packet_sha256=sha(root/'registration.json'),inventory_sha256=INVENTORY,now=time.time())
+    require(prior==220 and recovery['deadline_epoch']==deadline
+        and recovery['original_deadline_epoch']==original['deadline_epoch'],'T1_R1_ORIGINAL_COSTS')
     resource.setrlimit(resource.RLIMIT_CPU,(5000-prior,5001-prior))
     resource.setrlimit(resource.RLIMIT_FSIZE,(512*1024**2,512*1024**2))
-    def expired(*_):raise TimeoutError('T1 original absolute deadline')
+    def expired(*_):raise TimeoutError('T1 explicitly amended absolute deadline')
     signal.signal(signal.SIGALRM,expired)
-    signal.alarm(max(1,int(original['deadline_epoch']-time.time())))
+    signal.alarm(max(1,int(deadline-time.time())))
     def guard(force=False):
         nonlocal last
-        require(time.time()<original['deadline_epoch']-10,'T1_WALL_FINALIZATION_RESERVE')
+        require(time.time()<deadline-10,'T1_WALL_FINALIZATION_RESERVE')
         usage=resource.getrusage(resource.RUSAGE_SELF);cpu=prior+usage.ru_utime+usage.ru_stime
         require(cpu<4990,'T1_TOTAL_CPU_FINALIZATION_RESERVE')
         if not force and time.monotonic()-last<2:return
@@ -49,7 +57,8 @@ def main():
         count=len(json.loads(checkpoint.read_bytes())['files']) if checkpoint.exists() else completed
         atomic_json(root/'recovery-r1-progress.json',dict(status='RUNNING_FINITE_T1_R1',completed_files=count,
             output_bytes=total,total_cpu_seconds_charged=cpu,
-            updated_at=dt.datetime.now(dt.timezone.utc).isoformat(),deadline_epoch=original['deadline_epoch']))
+            updated_at=dt.datetime.now(dt.timezone.utc).isoformat(),deadline_epoch=deadline,
+            original_deadline_epoch=original['deadline_epoch']))
         last=time.monotonic()
     try:
         guard(True)
@@ -66,7 +75,8 @@ def main():
             atomic_json(root/'recovery-r1-review.json',actual)
             with ArchiveDownloads(root/'download',tasks,packet_sha256=sha(root/'registration.json'),
                     inventory_sha256=INVENTORY,limits=dict(CEILINGS,interval_seconds=1.01),
-                    deadline_epoch=original['deadline_epoch'],clock_domain=original['clock_domain'],guard=guard) as ledger:
+                    deadline_epoch=original['deadline_epoch'],clock_domain=original['clock_domain'],
+                    guard=guard,deadline_amendment=amendment) as ledger:
                 refs=continue_files(root,plan,actual,ledger,urls,opener=public_archive_opener(),guard=guard,
                     emit=lambda text:print(text,flush=True))
                 guard(True);usage=resource.getrusage(resource.RUSAGE_SELF)

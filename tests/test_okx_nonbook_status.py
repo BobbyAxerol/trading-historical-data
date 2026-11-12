@@ -16,7 +16,8 @@ class StatusTests(unittest.TestCase):
             def write(name,value):(root/name).write_text(json.dumps(value))
             write('registration.json',dict(deadline_epoch=1000,tasks=[]))
             write('capture-failure.json',dict(status='OLD_CAPTURE_STOPPED'))
-            write('recovery-r1-registration.json',dict(status='OWNER_APPROVED_ONE_RETRY_T1_R1'))
+            write('recovery-r1-registration.json',dict(status='OWNER_APPROVED_ONE_RETRY_T1_R1',
+                deadline_epoch=2000,original_deadline_epoch=1000))
             for final,expected in ((None,'REGISTERED_NOT_PROVEN_RUNNING'),
                                    ('recovery-r1-progress.json','RUNNING_FINITE_T1_R1'),
                                    ('recovery-r1-failure.json','NEW_CAPTURE_STOPPED')):
@@ -27,6 +28,7 @@ class StatusTests(unittest.TestCase):
                 self.assertEqual(result['status'],expected)
                 self.assertEqual(result['attempt'],'recovery-r1')
                 self.assertTrue(result['progress_is_not_live_container_proof'])
+                self.assertNotEqual(result['original_deadline_vn'],result['effective_deadline_vn'])
 
 
 if __name__=='__main__':unittest.main()

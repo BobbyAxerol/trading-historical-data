@@ -1,5 +1,20 @@
 # Historical Market Data — Locked Session Rules
 
+## Owner-approved T1-r1 deadline-only amendment — 12Nov2026
+
+- Owner explicitly approved extending ONLY the unconsumed ONE T1-r1 deadline
+  to16:00Asia/Saigon12Nov2026 (09:00UTC,epoch1794474000). This supersedes the
+  expired time window below, NOT its old immutable receipt/journal binding.
+- Admit the same one-use launcher only with BOTH narrow approval env flags:
+  PRIMUS_HMD_T1_R1_20261112_APPROVED=approved and
+  PRIMUS_HMD_T1_R1_DEADLINE_1600_APPROVED=approved. Write a separately pinned
+  recovery-r1-deadline-amendment.json before IO; preserve old registration,
+  deadline/start/receipts/partials and all cumulative charges. Same220CPU-s
+  prior debit,5000TOTALCPU/600GET/2GiBresponse/12GiBALLoutput/2CPU/2GiB/noSwap.
+- No second retry, budget reset, broader dates/symbols, build/pull, raw deletion,
+  publication, user install or permanent updater. Normal build slot still
+  required. This is an exact absolute extension, never a renewable duration.
+
 ## Owner-approved ONE T1-r1 error recovery — 12Nov2026
 
 - Owner explicitly approved the recovery in continuation guide§13 at13:49VN.
