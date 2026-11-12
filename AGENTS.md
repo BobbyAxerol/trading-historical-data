@@ -4,10 +4,13 @@
 
 - Owner APPROVED offline acceptance + bounded DuckDB/chunk/cursor benchmark
   ONLY after ordered248/248 AND actual clean writer exit. No live payload audit.
-- Separate A1 numerical envelope is PROPOSED,not activated/borrowed from R4:
+- Owner now explicitly APPROVED separate A1 numerical envelope,NOT activated:
   2CPU/4GiB/noSwap,3h/15000CPU-s,256GiBread,64GiBtemp/24GiBoutput.
-  Obtain exact numerical confirmation; bind final completed input sizes/pins
-  and included bounded measurement before any full-data execution.
+  Do not request this numerical grant again or borrow capture quotas. Bind
+  final completed input sizes/pins and included measurement before execution.
+- R3failed158/24819:45:36VN on NONBOOK_LEDGER_SQLITE_FULL,noOOM; R4waiter
+  refused the non-CPU/time stop. NoR4registration/clock. A1clock/costs unstarted.
+  A1approval does NOT amend R4failure allowlist or authorize capture repair.
 - Keep existing R3/R4waiter frozen source unchanged. Normal shared build-slot
   admission; no bypass/consumed exception,new fetch,manifest/endpoint change,
   environment install,raw prune or permanent updater in this acceptance gate.

@@ -3,12 +3,15 @@
 ## 1. Status, approval and permitted action
 
 Owner APPROVED the acceptance/benchmark scope on 12 November 2026, ONLY after
-**248/248 committed files AND actual clean writer exit**. This does not borrow
-R4 capture authority or approve numerical A1 execution caps implicitly.
+**248/248 committed files AND actual clean writer exit**. Owner subsequently
+explicitly APPROVED the exact numerical A1 caps in section 9 ("Duyệt nhé").
+This is separate authority, not borrowed from R4 capture.
 
-**Current action: prepare this card and pinning/checklist; no data audit run.**
-The numerical envelope in section 9 is **PROPOSED, NOT ACTIVATED**. No A1
+**Current action: record numerical approval; no data audit run.**
+The numerical envelope in section 9 is **OWNER_APPROVED, NOT ACTIVATED**. No A1
 registration, worker, measurement, full acceptance or benchmark exists yet.
+R3 stopped at158/248 on a SQLite capacity guard; the R4 waiter refused that
+non-CPU/time failure. A1's data prerequisite is therefore NOT satisfied.
 Do not describe fixture success or complete conversion as acceptance PASS.
 
 ## 2. Observable goal
@@ -158,14 +161,15 @@ no new code test result, live numeric audit, payload hash scan or benchmark is
 claimed. Earlier matching R4 regression 320 PASS / zero skips is historical
 source evidence, not full-period acceptance or fresh A1 regression.
 
-## 9. Separate proposed numerical envelope — owner confirmation pending
+## 9. Separate numerical envelope — OWNER_APPROVED, NOT_ACTIVATED
 
-These are conservative **maximum safety caps**, NOT measured full-data cost,
+Owner explicitly approved these exact caps after the c4b8bf3 proposal. They
+are conservative **maximum safety caps**, NOT measured full-data cost,
 an ETA or a completion promise. Final resource sizing still requires section
 7's completed input inventory and bounded measurement. No cap is transferred
 from R4; capture costs/receipts remain unchanged.
 
-| Resource | Proposed A1 total, including pilot/failures/finalization |
+| Resource | Approved A1 total, including pilot/failures/finalization |
 |---|---:|
 | CPU concurrency | 2 CPU |
 | Memory hard cap / swap / PIDs | 4 GiB / 0 / 128 |
@@ -193,8 +197,8 @@ verified volume inside the 64 GiB cap, not the root filesystem. Keep existing
 
 No executable A1 launcher command is published yet: the immutable final inputs,
 normal regression and exact metering/guards must be bound first. Do not paste
-an existing capture launcher, run a fabricated command or set an approval flag
-from this PROPOSED card. Numerical approval alone cannot skip the data gates.
+an existing capture launcher or run a fabricated command. Numerical approval
+alone cannot skip the data gates or repair/restart a failed capture worker.
 
 ## 10. Exit criteria
 
@@ -234,8 +238,33 @@ Read-only observation **12Nov2026 12:40:55 UTC / 19:40:55 Vietnam**:
   252,249,690,112 bytes (~234.93 GiB). Space for a proposed envelope does not
   prove CPU/read/temp fit; no market payload was scanned to make this card.
 
-**Next:** keep the approved capture/waiter; bind final completed measurements
-and obtain the separate numerical A1 confirmation. No general scope reapproval
-is needed. After A1 PASS: exact publication packet → H10 actual incremental
-acceptance → finite H09A ETH-from-2025 capacity/capture packet. BTC/pre-2025
-books remain deferred. B0 stays `pass_with_accepted_waivers`.
+### Subsequent approval and blocker —20:22 Vietnam12Nov2026
+
+- Numerical A1 caps are now OWNER_APPROVED. **A1 NOT_ACTIVATED; charged A1
+  execution CPU/read/temp/output remains0; its3-hour clock has NOT started.**
+  Read-only diagnostics and this documentation are not a market-data audit.
+- Exact R3 exited1 at19:45:36.578332VN,OOM=false/restarts0,158/248. Reason:
+  `NONBOOK_LEDGER_SQLITE_FULL; preserve partials`. Final cumulative capture
+  CPU4296.305797s. This is NOT the CPU/time guard authorized for R4.
+- Finite R4waiter exited1 at19:45:42VN with `T1_R4_ONLY_CPU_TIME_STOP`.
+  No `recovery-r4-*` registration/source/activation files exist. R4 never ran.
+- Task159: `ETH-USDT-SWAP-trades-2026-10-05.zip`, logical key
+  `b39017902dfaee02c1bc5792e3cc54ff8e141e8e8bf8e7b0d35eb8e0c7490ac4`.
+  Incomplete ledger201261056bytes, configured cap201326592bytes (192MiB),
+  retained partial total348818004bytes/1246files; no completed candidate receipt.
+  Code derives that cap from1536MiB per-file output /8. Physical volume has
+  1260195250176bytes free: evidence strongly indicates the internal per-file
+  SQLite cap, NOT host disk exhaustion. No row-level scan was used here.
+- Final R3checkpoint `3d0cec63ea7e246ea7f4971fcf4fb4fef9fc761bb436917711e6ef02e202780f`;
+  failure `f7778a8bc379ce71236b7405cf7c63fae05192f6ffd31ae56a87a64c37b845c7`;
+  progress `1176e3be5a509946607176c1ebbe09789dab0dc7ab8915460a4378669ef8a506`.
+- Manifest baseline unchanged. Completed158files/15673962rows/8167parts and
+  all raw/partials remain retained; their full acceptance is NOT claimed.
+
+**Next:** separately approve the narrowly scoped capture repair/amendment in
+the [completion card](OKX_S1_T1_COMPLETION_PACKET_20261112.md#proposed-r4-s-sqlite-capacity-repair--not-approved).
+Do not repeat approval of the already-approved A1 budget. Once capture reaches
+248clean, bind final measurements and activate A1 within its approved caps.
+After A1 PASS: exact publication packet → H10 actual incremental acceptance →
+finite H09A ETH-from-2025 capacity/capture packet. BTC/pre-2025 books remain
+deferred. B0 stays `pass_with_accepted_waivers`.

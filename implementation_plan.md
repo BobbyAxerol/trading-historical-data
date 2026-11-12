@@ -3,10 +3,12 @@
 ## S1/T1 A1 acceptance + benchmark — scope approved12Nov2026
 
 Owner APPROVED the gate ONLY after248/248 AND actual clean writer exit.
-[12-field A1 card, separate proposed resource caps, exact checks and handoff](OKX_S1_T1_ACCEPTANCE_BENCHMARK_PACKET_20261112.md).
-No quota transfer from R4. Proposed2CPU/4GiB/3h/15000CPU-s/256GiBread/
-64GiBtemp/24GiBoutput still needs numerical confirmation and final input
-measurement. Capture at19:40:55VN158/248; acceptance/benchmark NOT_RUN.
+[12-field A1 card, separate approved resource caps, exact checks and handoff](OKX_S1_T1_ACCEPTANCE_BENCHMARK_PACKET_20261112.md).
+No quota transfer from R4. Owner now explicitly APPROVED2CPU/4GiB/3h/
+15000CPU-s/256GiBread/64GiBtemp/24GiBoutput. NOT_ACTIVATED,cost/clock0.
+R3STOPPED158/24819:45:36VN on internal192MiB SQLite cap,noOOM; R4waiter
+refused non-CPU/time failure,noR4activation. A1requires248clean; do not ask
+for its numerical approval again. Separate capture-repair amendment proposed.
 No capture/waiter source modification,manifest/endpoint/env change or raw
 deletion. After A1PASS only: exact publication → H10 → finiteH09A.
 

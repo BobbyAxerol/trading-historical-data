@@ -154,8 +154,52 @@ This has no run/resume/publish mode. It reports `WAITING_FOR_CLEAN_SOURCE_COMPLE
 
 Owner has APPROVED the acceptance/benchmark scope after248clean completion.
 The [separate 12-field A1 card](OKX_S1_T1_ACCEPTANCE_BENCHMARK_PACKET_20261112.md)
-records the proposed numerical envelope and final-size/measurement gate;
-numerical approval and execution are still pending,not charged to R4.
+records the numerical envelope and final-size/measurement gate. Owner has now
+explicitly APPROVED its caps; A1execution is NOT activated/not charged to R4.
+R3subsequently failed158/248 on SQLite capacity; see proposed amendment below.
+
+### Proposed R4-S SQLite capacity repair — NOT_APPROVED
+
+1. **Status/action:** diagnosis complete, documentation proposal only. Owner
+   has approved A1, NOT this capture repair or a broader R4failure allowlist.
+2. **Goal:** finish the same248files after a verified internal per-file SQLite
+   cap stop, preserving158completed outcomes and the captured159thraw file.
+3. **Scope/exclusions:** additive explicit per-file ledger budget, one amended
+   R4activation and remaining existing inventory. No new dates/symbols, A1quota
+   borrowing, image build/pull, raw deletion, publication or user-env change.
+4. **Inputs:** exact R3terminal/checkpoint/failure/progress hashes and task159
+   in A1section12; original registration/inventory/policy/manifest unchanged.
+   R3exit1/noOOM/restarts0; noR4authority/namespace has been created yet.
+5. **Guide:** this R4card, A1sections4/11/12, precision-recovery card and unified
+   guide28.13/44. Failure-specific amendment must be explicit,not a generic retry.
+6. **Artifacts/reuse:** reuse existing encoder/transport/prefix verification;
+   add explicit bounded512MiB ledger cap ONLY in amended recovery, leaving
+   legacy defaults unchanged. Preserve old source/evidence/failed partial.
+   Freeze/test new source and one new exclusive R4-Sauthority before execution.
+7. **Order:** source/fixtures → normal matching regression → exact settled
+   evidence/locks/health/volume review → hash/reuse158complete files once →
+   reconvert ONLY incomplete159th from pinned captured raw into new namespace
+   → continue remaining inventory if that file passes. No GET for completed
+   or already-CAPTURED raw; no adoption of partial shards as complete success.
+8. **Tests:** explicit512MiB versus default cap; combined ledger+journal/parts
+   output bounds; exact duplicate/revision/schema/amounts; matching prior-prefix
+   hashes; permit ONLY this pinned SQLite failure, reject unrelated failures.
+   Actual new source/regression/failed-file validation: NOT_RUN.
+9. **Proposed resources:** unchanged R4total20000captureCPU-s, debit4298s
+   (ceil4296.305797+1reserve), leaving15702s; ONE5h FROM activation,2CPU/2GiB/
+   noSwap/128PIDs. Keep600GET/24REST/2GiBresponse/12GiBALLoutput including
+   old partials; prefix read≤16GiB. Per-file output stays≤1536MiB,ledger≤512MiB
+   with journal reserve inside that per-file cap; disk/locks/monitor unchanged.
+   No clock/cost reset: R4has never activated; R3costs remain fully charged.
+10. **Exit:**248clean private outcomes OR explicit retained stop. The larger
+    ledger is a maximum,not a promise that every dense file fits it. A1still
+    waits for full clean capture and keeps its separate approved envelope.
+11. **Stop/recovery:** any cap/CRC/schema/pin/health/factor/source failure stops;
+    retain all evidence and no automatic second amended attempt or cap growth.
+12. **Handoff:** ask owner for this specific repair/amendment only. Do not
+    re-request A1or infer permission from its offline benchmark approval.
+
+### Acceptance checklist — still not executed
 
 - Require both complete ordered248inventory and actual clean terminal result;
   verify all8pilot source/units/native-overlap evidence. Count!=source-proof.
