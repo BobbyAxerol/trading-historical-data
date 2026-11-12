@@ -261,9 +261,10 @@ Read-only observation **12Nov2026 12:40:55 UTC / 19:40:55 Vietnam**:
 - Manifest baseline unchanged. Completed158files/15673962rows/8167parts and
   all raw/partials remain retained; their full acceptance is NOT claimed.
 
-**Next:** separately approve the narrowly scoped capture repair/amendment in
-the [completion card](OKX_S1_T1_COMPLETION_PACKET_20261112.md#proposed-r4-s-sqlite-capacity-repair--not-approved).
-Do not repeat approval of the already-approved A1 budget. Once capture reaches
+**Subsequent owner decision:** the narrowly scoped capture repair/amendment in
+the [completion card](OKX_S1_T1_COMPLETION_PACKET_20261112.md#r4-s-sqlite-capacity-repair)
+is now separately APPROVED; implement/test/resume under that capture grant.
+Do not repeat approval of R4-S or the already-approved A1 budget. Once capture reaches
 248clean, bind final measurements and activate A1 within its approved caps.
 After A1 PASS: exact publication packet → H10 actual incremental acceptance →
 finite H09A ETH-from-2025 capacity/capture packet. BTC/pre-2025 books remain

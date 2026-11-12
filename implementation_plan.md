@@ -1,5 +1,17 @@
 # _get_data Implementation Plan
 
+## R4-S SQLite cap repair/resume — OWNER_APPROVED12Nov2026
+
+Owner explicitly APPROVED [the exact amendment](OKX_S1_T1_COMPLETION_PACKET_20261112.md#r4-s-sqlite-capacity-repair).
+Explicit512MiB ledger/default unchanged,1536MiB per-file/12GiB ALL output;
+same ONEunused R4,2CPU/2GiB/5h,20000TOTALcaptureCPU-s,4298debited/15702left.
+Actual read-only settled158-prefix/source/old ledger/network/mount/health
+preflightPASS905467metadata bytes/0runtime writes. Source74eb6f4/ASTPASS,
+original R3frozen27members unchanged. Normal admission75/180squeue124,
+NOtests started. Finite normal-queue full331controller prepared; no regression
+PASS or R4registration/clock claimed before its actual evidence.
+A1remains approved/separate and waits248clean. No repeated approval request.
+
 ## S1/T1 A1 acceptance + benchmark — scope approved12Nov2026
 
 Owner APPROVED the gate ONLY after248/248 AND actual clean writer exit.

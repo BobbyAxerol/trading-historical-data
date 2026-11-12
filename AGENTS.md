@@ -1,5 +1,22 @@
 # Historical Market Data — Locked Session Rules
 
+## Owner-approved ONE R4-S SQLite amendment —12Nov2026
+
+- Owner explicitly APPROVED the exact repair/resume card in completion guide:
+  exact pinned R3SQLite stop158/248,not generic failures. R4has never activated;
+  reuse its ONE unused generation,not a second attempt or old waiter restart.
+- Explicit per-file ledger512MiB ONLY for this recovery; legacy/default sizing
+  unchanged. Reserve ledger+journal inside1536MiB per-file/12GiB ALL output.
+- Same2CPU/2GiB/noSwap/128PIDs,ONE5hFROMactivation,20000TOTALcaptureCPU-s;
+  debit4298s(old4296.305797ceil+1),15702sremaining. Same network/disk/locks/
+  health/pins; full158-prefix hash/reuse ONCE≤16GiB. Reuse CAPTURED raw159.
+- New separate SQLite approval flag + exact settled input pins + normal full
+  matching regression before exclusive frozen R4registration. Preserve old
+  R3source/partials/counters; no build/pull/prune/publication/user-env change.
+- A1budget already approved but stays separate/unactivated until248clean.
+  This amendment supersedes ONLY the previous CPU/time-only restriction for
+  the exact documented SQLite failure. No automatic second R4-S/cap increase.
+
 ## Owner-approved S1/T1 acceptance scope —12Nov2026
 
 - Owner APPROVED offline acceptance + bounded DuckDB/chunk/cursor benchmark

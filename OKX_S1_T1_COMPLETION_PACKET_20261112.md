@@ -156,12 +156,16 @@ Owner has APPROVED the acceptance/benchmark scope after248clean completion.
 The [separate 12-field A1 card](OKX_S1_T1_ACCEPTANCE_BENCHMARK_PACKET_20261112.md)
 records the numerical envelope and final-size/measurement gate. Owner has now
 explicitly APPROVED its caps; A1execution is NOT activated/not charged to R4.
-R3subsequently failed158/248 on SQLite capacity; see proposed amendment below.
+R3subsequently failed158/248 on SQLite capacity; the exact amendment below
+has now also been explicitly OWNER_APPROVED.
 
-### Proposed R4-S SQLite capacity repair — NOT_APPROVED
+<a id="r4-s-sqlite-capacity-repair"></a>
 
-1. **Status/action:** diagnosis complete, documentation proposal only. Owner
-   has approved A1, NOT this capture repair or a broader R4failure allowlist.
+### R4-S SQLite capacity repair — OWNER_APPROVED
+
+1. **Status/action:** owner explicitly APPROVED this exact repair/resume card
+   after A1approval. Source implementation/preflight prepared; regression and
+   actual activation evidence are separate below,not inferred from approval.
 2. **Goal:** finish the same248files after a verified internal per-file SQLite
    cap stop, preserving158completed outcomes and the captured159thraw file.
 3. **Scope/exclusions:** additive explicit per-file ledger budget, one amended
@@ -184,8 +188,8 @@ R3subsequently failed158/248 on SQLite capacity; see proposed amendment below.
 8. **Tests:** explicit512MiB versus default cap; combined ledger+journal/parts
    output bounds; exact duplicate/revision/schema/amounts; matching prior-prefix
    hashes; permit ONLY this pinned SQLite failure, reject unrelated failures.
-   Actual new source/regression/failed-file validation: NOT_RUN.
-9. **Proposed resources:** unchanged R4total20000captureCPU-s, debit4298s
+   Actual matching regression/failed-file validation: NOT_RUN at preparation.
+9. **Approved resources:** unchanged R4total20000captureCPU-s, debit4298s
    (ceil4296.305797+1reserve), leaving15702s; ONE5h FROM activation,2CPU/2GiB/
    noSwap/128PIDs. Keep600GET/24REST/2GiBresponse/12GiBALLoutput including
    old partials; prefix read≤16GiB. Per-file output stays≤1536MiB,ledger≤512MiB
@@ -196,8 +200,39 @@ R3subsequently failed158/248 on SQLite capacity; see proposed amendment below.
     waits for full clean capture and keeps its separate approved envelope.
 11. **Stop/recovery:** any cap/CRC/schema/pin/health/factor/source failure stops;
     retain all evidence and no automatic second amended attempt or cap growth.
-12. **Handoff:** ask owner for this specific repair/amendment only. Do not
-    re-request A1or infer permission from its offline benchmark approval.
+12. **Handoff:** implement/test and execute this already-approved amendment;
+    do not re-request R4-S or A1. No acceptance until all248clean outcomes.
+
+Source mechanics: additive `ledger_cap_bytes` in encoder; default formula
+unchanged. Recovery propagates512MiB only with exact durable amendment.
+`--sqlite-repair` requires separate `PRIMUS_HMD_T1_R4_SQLITE_20261112_APPROVED`
+alongside the existing R4approval, refuses wait mode and binds final three
+receipt hashes/task159/158count/4296.305797CPU/finished-time/network totals.
+Old CPU/time grant alone still refuses SQLite failure. Original R3ZIP unchanged.
+
+Actual read-only preflightPASS21:05VN:905467metadata bytes/0runtime writes,
+all exact final pins match; original transport ledgerSHA
+`9854831f6d29297b18330df60a514e2a6a94d989c765f2f9ffaa8f719e7f842c`;
+167chargedGET/163310309response bytes/8REST/159captured,158numeric complete.
+No R4authority/clock yet. First normal focused regression admission75,busy;
+queued normal retry is not a PASS and does not authorize a bypass/other-job stop.
+
+R4-Ssource committed `74eb6f4`; six source/test ASTs and unchanged original
+R3pins/ALL27frozen ZIP members verified. Focused normal180second queue expired
+124 WITHOUT running tests; not a regression failure or PASS. Slot holder at
+21:06VN was shell1300374,~54minutes/0%CPU,with waiting descendants; left intact.
+No stale-lock deletion,process stop or exceptional test unit is authorized.
+
+Prepared finite normal-queue controller (activation recorded separately):
+`primus-hmd-okx-t1-r4-sqlite-20261112.service`,Bobby UID/GID,Restart=no,
+0.5CPU/256MiB/noSwap/128tasks/15minute runtime. It runs the existing launcher
+with `--run-approved --sqlite-repair` and both exact approval flags. Launcher
+first queues matching full331fixtures via NORMAL primus-build/600second
+timeout,checking source/test hashes before/after. Test child uses unchanged
+shared3CPU/8GiB envelope/slot,not a test exception. Busy/timeout/failure means
+NO R4registration and no capture-clock start. Only PASS plus fresh guards
+may consume ONE R4and launch detached2CPU/2GiB worker. Controller does not
+restart itself or another job,and no source locks are held while queued.
 
 ### Acceptance checklist — still not executed
 
