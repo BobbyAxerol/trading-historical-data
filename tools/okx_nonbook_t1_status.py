@@ -19,10 +19,17 @@ def main():
     registration=read('registration.json')
     if registration is None:
         print(json.dumps(dict(status='NOT_REGISTERED',network_requests=0,runtime_writes=0)));return
-    progress=read('capture-progress.json') or read('progress.json') or {}
-    checkpoint=read('capture-checkpoint.json') or {}
-    done=read('capture-result.json')
-    failure=read('capture-failure.json') or read('failure.json')
+    recovery=read('recovery-r1-registration.json')
+    if recovery:
+        progress=read('recovery-r1-progress.json') or {}
+        checkpoint=read('recovery-r1-checkpoint.json') or {}
+        done=read('recovery-r1-result.json');failure=read('recovery-r1-failure.json')
+        qualification=read('recovery-r1-qualification.json') or {}
+    else:
+        progress=read('capture-progress.json') or read('progress.json') or {}
+        checkpoint=read('capture-checkpoint.json') or {}
+        done=read('capture-result.json');failure=read('capture-failure.json') or read('failure.json')
+        qualification=read('pilot-qualification.json') or {}
     status=(done or failure or progress).get('status','REGISTERED_NOT_PROVEN_RUNNING')
     files=checkpoint.get('files',[])
     counts={}
@@ -42,8 +49,8 @@ def main():
                 unknown_or_conservatively_charged_attempts=unknown,
                 captured_files=db.execute("SELECT count(*) FROM tasks WHERE state='CAPTURED'").fetchone()[0])
     zone=dt.timezone(dt.timedelta(hours=7))
-    qualification=read('pilot-qualification.json') or {}
     result=dict(status=status,progress_is_not_live_container_proof=True,progress_updated_at=progress.get('updated_at'),
+        attempt='recovery-r1' if recovery else 'original-capture',
         numerical_files=len(files),expected_files=248,groups=counts,network=network,
         pilot_schema_units_overlap_pass=qualification.get('status')=='ALL_EIGHT_SCHEMA_UNITS_EOF_NATIVE_OVERLAP_PASS',
         wall_seconds_remaining=max(0,registration['deadline_epoch']-time.time()),

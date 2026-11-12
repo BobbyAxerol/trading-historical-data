@@ -107,7 +107,8 @@ This file is the consolidated implementation tracker for `_get_data` jobs. Detai
    REST proofs verified. Owner APPROVED ONE r1 error retry13:49VN; source
    prepared/preflight initially PASS. Original14:27:59VN deadline expired
    while normal test slot remained busy; R1 NOT REGISTERED/NOT STARTED,
-   new regression NOT RUN. Exact old data/ledger/manifest/policy unchanged.
+   then98matching source testsPASS/zero skips6.300s14:32VN after slot freed.
+   Time amendment still unapproved; exact old data/ledger/manifest/policy unchanged.
 2. **Goal:** finish30daytrades/dated bars without100row REST backfill loops.
 3. **Scope:**248files/31UTC+8dates05Oct..04Nov for UTC05Oct..03Nov2026:
    six ETH/BETHtrade groups +ETH-USDdelivery/options candles. No book/BTC/

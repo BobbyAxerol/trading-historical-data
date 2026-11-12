@@ -3,9 +3,9 @@
 Times below are Asia/Saigon unless explicitly UTC. This is a continuation of
 the full owner objective, not a declaration that S1 finishes the whole guide.
 
-Latest T1 status14:28:34VN: original14:27:59 deadline EXPIRED while normal
-test slot stayed busy. R1 NOT REGISTERED/NOT STARTED; no new GET or quota reset.
-Source prepared but new regression NOT RUN, not reported as test failure/PASS.
+Latest T1 status14:33VN: normal test slot freed AFTER original14:27:59
+deadline. New recovery source98testsPASS/zero skips6.300s; still R1 NOT
+REGISTERED/NOT STARTED. No new GET/quota reset or deadline amendment applied.
 Five complete files/six REST proofs reusable; exact evidence unchanged.§13–15.
 Historical RUNNING measurements below describe their stated times.
 
@@ -815,7 +815,8 @@ OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 \
 
 1. **Status/approval:** owner explicitly approved §13 recovery13:49VN12Nov.
    Preflight passed initially; original deadline EXPIRED14:27:59 while normal
-   test slot remained busy. R1 NOT REGISTERED/NOT STARTED, no slot bypass.
+   test slot remained busy. Source98testsPASS14:32VN after slot freed; R1
+   still NOT REGISTERED/NOT STARTED, no slot bypass or automatic extension.
 2. **Goal:** finish exact T1 source capture after compact-ledger fix, preserving
    successful files, original costs and evidence rather than starting over.
 3. **Scope/non-goals:** original248files/UTC05Oct–03Nov only. No extra books,
@@ -833,10 +834,11 @@ OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 \
    registration/source → existing pinned image → five locks + full review again
    → reuse5/six REST → encode file6 in NEW numeric-recovery-v1 → qualify7/8 →
    all8/no-conflict gate → remaining240 sequential capture/encode/checkpoint.
-8. **Tests:** new offline fixtures cover five-file/six-proof reuse, all8-before-
+8. **Tests:**98PASS/zero skips6.300s through normal primus-build14:32VN.
+   New offline fixtures cover five-file/six-proof reuse, all8-before-
    bulk, encoder/REST fault, conflicting pilot, no overwrite, deadline/cost/
-   evidence drift and r1 status precedence. Actual results will be recorded
-   after execution, not assumed from implementation or old89PASS.
+   evidence drift and r1 status precedence. Nine new fixtures plus matching
+   prior89tests; synthetic orchestration is not actual248source acceptance.
 9. **Resources:** unchanged2CPU/2GiB/noSwap/128PIDs,5000TOTALCPU-s with220
    prior conservative debit, ORIGINAL absolute14:27:59VN12Nov deadline;
    14of600GET/22,808,391of2GiBcharged responses consumed,6of24RESTchecks;
@@ -884,3 +886,15 @@ OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 \
   original start, conservative220CPU-s prior debit and ALL network/output/
   resource/scope gates. No new quota or second retry. Matching regression
   still requires the normal build slot before any later frozen-source launch.
+
+### Post-deadline offline verification — 14:32VN
+
+- Normal slot became available. Matching98tests PASS/zero skips6.300s,
+  including8new recovery tests and1new status test. All six changed source/
+  test SHA256 pins still match the earlier syntax-only observation. This
+  supersedes the NOT RUN statement only for the later source verification;
+  it does not rewrite the14:28bounded-wait outcome or authorize runtime IO.
+- Source/status fixtures and matching documentation are now committed as a
+  focused implementation. No source ZIP, retry registration, worker or GET
+  was created. Original deadline stays expired; proposed16:00 amendment is
+  still unapproved. No H06/H07/H10/H09 completion claim or consumer release.
