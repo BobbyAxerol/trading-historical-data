@@ -249,6 +249,15 @@ user.email = vugioan11022002@gmail.com
   provider calls, new books, raw deletion, user install, updater or old-worker
   mutation. Detailed authority/evidence: OKX_Q_REFERENCE_RELEASE_AND_NATIVE_ATM_GUIDE_20261112.md.
 
+- Original QR STOPPED_AT_BOOTSTRAP08:55:36VN12Nov, no build/audit/publication.
+  Owner explicitly approved ONE corrected recovery through the same launcher
+  --resume-approved with PRIMUS_HMD_REFERENCE_QR_R1_20261112_APPROVED=approved,
+  NORMAL shared slot; separate job20261112-QR-v1-r1/unit suffix-r1. Preserve
+  old source/registration/journal, debit1CPU/1wall conservatively; remaining
+  899wall/599CPU-s, total metadata256MiB includes BOTH attempts. Same exact
+  prior/policy/scope/reserves/1CPU/1GiB/noSwap/no-network. Only correct bootstrap
+  namespace proof (own namespace vs recorded host); no third run/automatic retry.
+
 ### Owner-approved reference packet Q — 2026-11-12 Asia/Saigon
 
 - Latest explicit owner approval admits ONE checkpoint recovery after the

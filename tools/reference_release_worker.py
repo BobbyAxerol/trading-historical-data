@@ -29,21 +29,48 @@ TESTS=['tests.test_okx_reference_reader','tests.test_okx_reference_release','tes
     'tests.test_okx_derivative_books','tests.test_data_loader_parquet','tests.test_storage_manifest','tests.test_package_namespace']
 
 
+def verify_network_namespace(registration, readlink=os.readlink):
+    """Compare our readable namespace to the recorded launcher namespace.
+
+    Unprivileged workers need not (and must not require permission to) inspect
+    PID1's namespace. This check performs no socket/GET or host mutation.
+    """
+    expected=registration['host_network_namespace']
+    assert isinstance(expected,str) and expected.startswith('net:[') and expected.endswith(']')
+    assert readlink('/proc/self/ns/net')!=expected,'offline network namespace required'
+
+
+def validate_budget(registration):
+    """One fixed recovery, debiting the consumed bootstrap, never resetting QR."""
+    previous=registration.get('previous',{})
+    if previous:
+        assert registration['unit']=='primus-hmd-reference-qr-20261112-r1'
+        assert previous['job']==str(RUNTIME/'state/okx_historical/phase_reference_release/20261112-QR-v1')
+        assert previous['cpu_seconds']==previous['wall_seconds']==1
+        assert registration['limits']==dict(wall_seconds=899,cpu_seconds=599,metadata_bytes=256*1024**2)
+    else:
+        assert registration['unit']=='primus-hmd-reference-qr-20261112'
+        assert registration['limits']==dict(wall_seconds=900,cpu_seconds=600,metadata_bytes=256*1024**2)
+    return previous
+
+
 def main():
-    started=time.monotonic();deadline=time.time()+890
+    started=time.monotonic()
     registration=json.loads((JOB/'registration.json').read_text())
+    previous=validate_budget(registration)
+    deadline=time.time()+registration['limits']['wall_seconds']-10
     cg=Path('/sys/fs/cgroup')/Path('/proc/self/cgroup').read_text().strip().split('::',1)[1].lstrip('/')
-    assert cg.parent.name=='primus-build.slice' and cg.name=='primus-hmd-reference-qr-20261112.service'
+    assert cg.parent.name=='primus-build.slice' and cg.name==registration['unit']+'.service'
     assert (cg/'memory.max').read_text().strip()=='1073741824'
     assert (cg/'memory.swap.max').read_text().strip()=='0' and (cg/'cpu.max').read_text().split()==['100000','100000']
-    assert os.readlink('/proc/self/ns/net')!=os.readlink('/proc/1/ns/net'),'offline network namespace required'
-    signal.alarm(890)
+    verify_network_namespace(registration)
+    signal.alarm(registration['limits']['wall_seconds']-10)
     authority=RUNTIME/'storage/_primus_metadata/release_manifest.json'
     published=False;proposed_sha=None;last=0;destination=None
-    def cpu():return int(dict(line.split() for line in (cg/'cpu.stat').read_text().splitlines())['usage_usec'])/1e6
+    def cpu():return previous.get('cpu_seconds',0)+int(dict(line.split() for line in (cg/'cpu.stat').read_text().splitlines())['usage_usec'])/1e6
     def size():
         seen=set();total=0
-        for root in [JOB]+([destination] if destination is not None and destination.exists() else []):
+        for root in [JOB]+([Path(previous['job'])] if previous else [])+([destination] if destination is not None and destination.exists() else []):
             for p in root.rglob('*'):
                 if p.is_file() and p.suffix!='.parquet':
                     s=p.stat();key=(s.st_dev,s.st_ino)
@@ -82,6 +109,10 @@ def main():
         atomic_json(JOB/(name+'.json'),result);return result
     try:
         guard(force=True)
+        if previous:
+            old=Path(previous['job'])
+            assert sha(old/'bootstrap-failure-attestation.json')==previous['receipt_sha256']
+            assert sha(old/'registration.json')==previous['registration_sha256']
         assert all(sha(SOURCE/n)==h for n,h in registration['source_sha256'].items()),'frozen source drift'
         run(['sudo','-n','python3','-I','-B','/etc/primus-hmd-volume/guard.py','--require-active'],'mount-guard',timeout=20)
         q=RUNTIME/'state/okx_historical/phase_reference_q/20261112-v1/resume-r1'
@@ -181,7 +212,9 @@ sys.exit(0 if r.wasSuccessful() and not r.skipped else 1)
         report=dict(status='PUBLISHED_Q_REFERENCE_NATIVE_SELECTION_PREFLIGHT',previous_manifest_sha256=registration['prior_sha256'],
             current_manifest_sha256=proposed_sha,dataset='okx_core_history_v1',reference=ref,wheel=wheel_ref,
             rows=proof['rows'],parts=proof['parts'],payload_bytes=proof['payload_bytes'],
-            new_parquet_payload_bytes=0,metadata_bytes=size(),cpu_seconds=cpu(),wall_seconds=time.monotonic()-started,
+            new_parquet_payload_bytes=0,metadata_bytes=size(),cpu_seconds=cpu(),
+            wall_seconds=time.monotonic()-started,charged_previous_wall_seconds=previous.get('wall_seconds',0),
+            previous_evidence_preserved=bool(previous),
             peak_cgroup_bytes=int((cg/'memory.peak').read_text()),network_requests=0,raw_deleted=0,
             consumer_environments_changed=False,permanent_updater_enabled=False,
             native_selection='NATIVE_ID_METADATA_AND_HELD_INVENTORY_NOT_HISTORICAL_FACTORS_OR_FILLS')

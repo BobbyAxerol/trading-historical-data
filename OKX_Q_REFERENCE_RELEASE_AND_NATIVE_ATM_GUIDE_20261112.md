@@ -1,6 +1,8 @@
 # QR — Q reference release, disjoint intervals and native ATM/held preflight
 
-Status: owner requested execution12Nov2026; PREPARED, not published yet.
+Status: original QR STOPPED_AT_BOOTSTRAP08:55:36VN12Nov2026, before any
+build/audit/publication. Owner approved ONE recovery from remaining899wall/
+599CPU-seconds; recovery PREPARED, not published yet. Original evidence retained.
 This is a NEW offline release packet, not a reset/retry of consumed network Q.
 The current canonical baseline is `c4bb04619848eab6a2506388b66c012290fb83c7e1deec0015b4bb90500e504d`.
 Compared with the earlier L projection/Q baseline, only Binance daily audit
@@ -35,6 +37,30 @@ Never change old Q registrations/pins or automatically follow a newer prior.
   denial checks; no venv/kernel install or permanent updater.
 - A failed step retains evidence, no automatic retry/repin/rollback. A
   post-publication failure is investigated, never replaced by an old manifest.
+
+### 1.1 Separately approved bootstrap recovery
+
+The original unit exited1 after182ms runtime/176ms CPU because Bobby cannot
+read PID1's network namespace. No backend/wheel/install/shadow/audit/publication
+artifact was created. Canonicalc4bb0461... and every old dataset stayed unchanged.
+The correction compares the worker's own readable namespace with the HOST
+namespace recorded by its launcher; PrivateNetwork=yes still enforces isolation.
+
+Owner approved ONE new `20261112-QR-v1-r1` registration/unit suffix-r1. The
+launcher checks frozen original source and its failed journal, writes a separate
+bootstrap attestation (never edits old registration/source), conservatively
+debits1CPU/1wall second, then freezes corrected source. Remaining limits are
+899wall/599CPU-s, same1CPU/1GiB/noSwap/no-network; metadata256MiB counts BOTH
+attempts and published metadata once per inode. No automatic third attempt.
+
+Read-only preflight: `python3 -I -B tools/release_okx_reference_20261112.py
+--check-recovery`. Approved execution via NORMAL shared slot only:
+
+```bash
+PRIMUS_HMD_REFERENCE_QR_R1_20261112_APPROVED=approved \
+  /usr/local/bin/primus-build -- /usr/bin/python3 -I -B \
+  tools/release_okx_reference_20261112.py --resume-approved
+```
 
 ## 2. Reader and coverage contract
 
@@ -152,8 +178,10 @@ No runtime launch/publication occurred before this correction and passing run.
 Read-only preflight PASS, exact fresh prior/accepted Q/volume/health proved.
 Actual Nov1 native metadata witness: index2251.41,428entry-eligible options,
 290other observed eligible-lifecycle members; no book payload read for this count.
-Matching installed regression, fresh all-row Q audit, shadow queries,
-actual-user native selection/held/quotes/ACL and CAS evidence: PENDING.
+Bootstrap correction88SOURCE tests PASS/zero skips1.632s; recovery budget
+regression89SOURCE PASS/zero skips1.630s. Recovery read-only preflight PASS,
+same exact canonical pin. Matching installed regression, fresh all-row Q audit, shadow
+queries, actual-user native selection/held/quotes/ACL and CAS evidence: PENDING.
 
 No new market-data quota, H09 lookback, raw retention change, consumer install,
 permanent updater or QuantBT/Portal integration is granted. B0 remains recorded

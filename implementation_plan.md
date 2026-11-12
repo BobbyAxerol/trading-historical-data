@@ -5,7 +5,8 @@ This file is the consolidated implementation tracker for `_get_data` jobs. Detai
 ## QR — owner-requested reference release and native ATM/held preflight,12Nov2026
 
 1. **Status/approval:** owner requested execution after finite Q acceptance;
-   PREPARED/NOT_PUBLISHED, not a new network quota or reset of old packets.
+   original STOPPED_AT_BOOTSTRAP08:55:36VN before build/audit/publication;
+   owner approved ONE recovery899wall/599CPU-s; NOT_PUBLISHED, no quota reset.
 2. **Goal:** release disjoint native index/rates/trades and qualify safe native
    ATM metadata/held inventory without inventing historical factor rules.
 3. **Scope:** exact Q9series/592parts; one added dataset, code-only reader;
@@ -18,15 +19,17 @@ This file is the consolidated implementation tracker for `_get_data` jobs. Detai
    immutable hardlinks, shadow/user checks and additive CAS receipt.
 7. **Order:** normal-slot source regression -> preflight/freeze -> installed
    tests -> all-row exact audit -> shadow reference/native -> ACL/CAS/users.
-8. **Tests:**86final SOURCE PASS/zero skips1.735s, normal slot; read-only
-   preflight PASS. Installed/all-row/native/user checks still pending.
+8. **Tests:**89recovery SOURCE PASS/zero skips1.630s, normal slot; exact
+   recovery read-only preflight PASS. Installed/all-row/native/user pending.
 9. **Resources:** normal slot; one1CPU/1GiB/noSwap/network-isolated unit,
-   900wall/600CPU-s/256MiB metadata; existing reserve/health/lock guards.
+   900wall/600CPU-s TOTAL, original charged1CPU/1wall; recovery899wall/599CPU-s,
+   256MiB metadata counts BOTH attempts; same reserve/health/lock guards.
 10. **Exit:** reference release+both actual users; explicit bounds/quality,
     no cross-gap reads; native metadata/held preflight, not factor/fill proof.
 11. **Stop:** retain evidence/inputs, no auto retry/repin/rollback on failure.
-12. **Handoff:** exact runner tools/release_okx_reference_20261112.py; actual
-    hashes/metrics/status after execution. B0 remains pass_with_accepted_waivers.
+12. **Handoff:** tools/release_okx_reference_20261112.py --resume-approved,
+    suffix-r1 unit/job, old evidence retained; no automatic third run. Actual
+    hashes/metrics after execution. B0 remains pass_with_accepted_waivers.
 
 ## Packet Q — owner-approved finite H06/H07 reference,12Nov2026 VN
 

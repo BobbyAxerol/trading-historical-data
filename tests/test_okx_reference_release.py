@@ -11,6 +11,32 @@ from tests.test_storage_manifest import manifest
 
 
 class ReferenceReleaseTests(unittest.TestCase):
+    def test_recovery_debits_old_budget_without_arbitrary_unit_or_scope(self):
+        from tools.reference_release_worker import validate_budget,RUNTIME
+        registration=dict(unit='primus-hmd-reference-qr-20261112-r1',
+            previous=dict(job=str(RUNTIME/'state/okx_historical/phase_reference_release/20261112-QR-v1'),
+                cpu_seconds=1,wall_seconds=1),
+            limits=dict(wall_seconds=899,cpu_seconds=599,metadata_bytes=256*1024**2))
+        self.assertEqual(validate_budget(registration)['cpu_seconds'],1)
+        registration['limits']['cpu_seconds']=600
+        with self.assertRaises(AssertionError):validate_budget(registration)
+        registration['limits']['cpu_seconds']=599;registration['previous']['cpu_seconds']=0
+        with self.assertRaises(AssertionError):validate_budget(registration)
+
+    def test_offline_guard_only_reads_own_namespace_not_privileged_pid1(self):
+        from tools.reference_release_worker import verify_network_namespace
+        from unittest.mock import Mock
+        read=Mock(return_value='net:[101]')
+        verify_network_namespace({'host_network_namespace':'net:[100]'},readlink=read)
+        read.assert_called_once_with('/proc/self/ns/net')
+
+    def test_offline_guard_rejects_host_namespace_or_missing_registration(self):
+        from tools.reference_release_worker import verify_network_namespace
+        with self.assertRaises(AssertionError):
+            verify_network_namespace({'host_network_namespace':'net:[100]'},readlink=lambda _:'net:[100]')
+        with self.assertRaises(KeyError):
+            verify_network_namespace({},readlink=lambda _:'net:[101]')
+
     def prior(self):
         prior=manifest()
         entry=copy.deepcopy(prior['datasets'][0])
