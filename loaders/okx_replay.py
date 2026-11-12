@@ -20,6 +20,7 @@ from storage_manifest import (StorageCompatibilityError, StorageManifestError,
                               validate_accepted_release_manifest)
 from .okx_archive import OkxArchiveError, QualifiedBookState, SourceProfileUnqualified, _sha
 from .okx_profile import validate_profile
+from .okx_snapshot_catalog import select_reference, SnapshotUnavailable
 
 DATASET_ID = 'okx_orderbook_v1'
 CONTRACT = 'hmd-okx-books-v1'
@@ -115,13 +116,14 @@ def resolve_release(storage_root, instrument, *, snapshot_id=None):
     if not any(x['dataset_id'] == DATASET_ID for x in release['datasets']):
         raise BookReplayUnavailable('OKX_NOT_RELEASED: no accepted okx_orderbook_v1 dataset; private numeric files are not consumer authority')
     contract = assert_loader_compatible(root, dataset_id=DATASET_ID, loader_contract_version=CONTRACT)
-    ref = contract.get('release_index_reference')
+    try:
+        ref = select_reference(root,contract,contract=CONTRACT,snapshot_id=snapshot_id)
+    except SnapshotUnavailable as exc:
+        raise BookReplayUnavailable(f'snapshot selection failed: {exc}') from exc
     _, bundle = _pinned_json(root, ref)
     if (bundle.get('status') != 'PASS' or bundle.get('contract_version') != CONTRACT
             or bundle.get('consumer_released') is not True or bundle.get('replay_qualified') is not True):
         raise BookReplayUnavailable('OKX archive release/source profile is not accepted')
-    if snapshot_id is not None and snapshot_id != ref['sha256']:
-        raise BookReplayUnavailable('requested snapshot is not the accepted immutable book bundle')
     instruments=bundle.get('instruments')
     if not isinstance(instruments,dict):
         raise BookReplayUnavailable('release instrument mapping must be an object')

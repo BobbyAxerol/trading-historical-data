@@ -4,10 +4,11 @@ from __future__ import annotations
 import datetime as dt
 from pathlib import Path
 
-from storage_manifest import (assert_loader_compatible, read_release_manifest,
+from storage_manifest import (assert_loader_compatible,
                               StorageManifestError, StorageCompatibilityError)
 from .okx_archive import _sha
 from .okx_replay import BookReplayUnavailable, _pinned_json, _root, _utc_ms
+from .okx_snapshot_catalog import select_reference, SnapshotUnavailable
 
 DATASET_ID = 'okx_core_history_v1'
 CONTRACT = 'hmd-okx-core-history-v1'
@@ -81,12 +82,8 @@ def interval_profiles(bundle, *, kind, identity, start, end, filters):
 
 def resolve(root, snapshot_id=None):
     try:
-        assert_loader_compatible(root, dataset_id=DATASET_ID, loader_contract_version=CONTRACT)
-        manifest = read_release_manifest(root)
-        entry = next(d for d in manifest['datasets'] if d['dataset_id'] == DATASET_ID)
-        ref = entry['release_index_reference']
-        if snapshot_id is not None and snapshot_id != ref['sha256']:
-            raise OkxHistoryUnavailable('historical snapshot mismatch')
+        entry = assert_loader_compatible(root, dataset_id=DATASET_ID, loader_contract_version=CONTRACT)
+        ref = select_reference(root,entry,contract=CONTRACT,snapshot_id=snapshot_id)
         _, bundle = _pinned_json(root, ref)
         if bundle.get('status') != 'PASS' or bundle.get('contract') != CONTRACT:
             raise OkxHistoryUnavailable('core history is not accepted')
@@ -96,6 +93,8 @@ def resolve(root, snapshot_id=None):
                     or proof.get('fresh_exact_all_row_readback') is not True):
                 raise OkxHistoryUnavailable('CORE_REFERENCE_PROOF_NOT_ACCEPTED')
         return bundle, ref['sha256']
+    except SnapshotUnavailable as exc:
+        raise OkxHistoryUnavailable(str(exc)) from exc
     except (ValueError, KeyError, OSError, StopIteration, StorageManifestError, StorageCompatibilityError) as exc:
         raise OkxHistoryUnavailable('DATASET_NOT_RELEASED_OR_INVALID_CORE_HISTORY') from exc
 

@@ -15,7 +15,8 @@ from pathlib import Path, PurePosixPath
 import sqlite3
 import time
 
-from storage_manifest import assert_loader_compatible, read_release_manifest
+from storage_manifest import assert_loader_compatible
+from .okx_snapshot_catalog import select_reference
 
 CONTRACT = 'hmd-okx-liquidity-v1'
 RFQ_ID = 'okx_rfq_public_executions_v1'
@@ -84,20 +85,20 @@ class _LiquidityReader:
     DATASET_ID = None
     ALLOWED = frozenset()
 
-    def __init__(self, *, storage_root=None):
+    def __init__(self, *, storage_root=None, release_snapshot_sha256=None):
         if storage_root is None:
             storage_root = os.getenv('HISTORICAL_MARKET_DATA_ROOT', os.getenv('DATA_ROOT',
                                       str(Path(__file__).resolve().parents[1]/'storage')))
         self.root = Path(storage_root).resolve(strict=True)
-        assert_loader_compatible(self.root, dataset_id=self.DATASET_ID, loader_contract_version=CONTRACT)
-        entry = next(d for d in read_release_manifest(self.root)['datasets'] if d['dataset_id'] == self.DATASET_ID)
-        ref = entry['release_index_reference']
+        entry = assert_loader_compatible(self.root, dataset_id=self.DATASET_ID, loader_contract_version=CONTRACT)
+        ref = select_reference(self.root,entry,contract=CONTRACT,snapshot_id=release_snapshot_sha256)
         path = _path(self.root, ref['path'])
         _require(_sha(path, maximum=1024**2) == ref['sha256'], 'release descriptor checksum')
         self.release = json.loads(path.read_bytes())
         _require(self.release.get('contract') == CONTRACT and self.release.get('status') == 'ACCEPTED_PUBLIC_SNAPSHOT',
                  'unaccepted public liquidity snapshot')
         self.snapshot = self.release['snapshot_id']
+        self.release_snapshot_sha256 = ref['sha256']
         self.index = _path(self.root, self.release['index']['path'])
         _require(self.index.stat().st_size == self.release['index']['bytes'] and
                  _sha(self.index, maximum=256*1024**2) == self.release['index']['sha256'], 'immutable index checksum')
@@ -140,7 +141,8 @@ class _LiquidityReader:
                  'bounded half-open UTC-ms range required')
         _require(_integer(max_rows, 1, 4096) and _integer(max_bytes, 256*1024, 8*1024**2), 'row AND byte bounds required')
         deadline = time.monotonic()+10
-        query = _digest([self.snapshot, self.release['index']['sha256'], dataset, instrument, start_ms, end_ms, bar])
+        query = _digest([self.release_snapshot_sha256, self.snapshot, self.release['index']['sha256'],
+                         dataset, instrument, start_ms, end_ms, bar])
         last = [start_ms, 0]
         if cursor is not None:
             _require(isinstance(cursor, str) and len(cursor) <= 4096, 'bounded cursor required')
@@ -148,7 +150,7 @@ class _LiquidityReader:
                 state = json.loads(base64.urlsafe_b64decode(cursor.encode()))
             except (ValueError, UnicodeError):
                 raise ValueError('invalid cursor') from None
-            _require(isinstance(state, dict) and state.get('v') == 1 and state.get('query') == query,
+            _require(isinstance(state, dict) and state.get('v') == 2 and state.get('query') == query,
                      'cursor bound to another query/snapshot')
             last = state.get('last')
             _require(isinstance(last, list) and len(last) == 2 and _integer(last[0], start_ms, end_ms-1)
@@ -201,7 +203,7 @@ class _LiquidityReader:
             selected = selected[:max(1, len(selected)//2)]
             output = pa.Table.from_pylist([values[r[0]] for r in selected], schema=expected_schema(dataset))
         more = len(candidates) > len(selected)
-        state = dict(v=1, query=query, last=[selected[-1][1], selected[-1][0]])
+        state = dict(v=2, query=query, last=[selected[-1][1], selected[-1][0]])
         token = base64.urlsafe_b64encode(json.dumps(state, separators=(',', ':')).encode()).decode() if more else None
         return dict(table=output, cursor=token, rows=output.num_rows, bytes=output.nbytes,
                     snapshot_id=self.snapshot, checksum_bytes=hashed, quality=self.release['quality'],

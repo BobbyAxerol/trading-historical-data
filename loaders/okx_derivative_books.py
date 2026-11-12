@@ -14,6 +14,7 @@ import re
 from storage_manifest import assert_loader_compatible
 from .okx_archive import OkxArchiveError, QualifiedBookState, _sha
 from .okx_books import _state_table, _levels_at
+from .okx_snapshot_catalog import select_reference, SnapshotUnavailable
 
 DATASET_ID = 'okx_eth_coin_derivatives_v1'
 PROFILE_ID = 'okx_eth_coin_archive_absolute_v1'
@@ -51,14 +52,15 @@ def native_profile():
 def resolve_bundle(root, snapshot_id=None):
     from .okx_replay import CONTRACT, BookReplayUnavailable, _pinned_json
     entry = assert_loader_compatible(root, dataset_id=DATASET_ID, loader_contract_version=CONTRACT)
-    ref = entry.get('release_index_reference')
+    try:
+        ref = select_reference(root,entry,contract=CONTRACT,snapshot_id=snapshot_id)
+    except SnapshotUnavailable as exc:
+        raise BookReplayUnavailable(f'snapshot selection failed: {exc}') from exc
     _, bundle = _pinned_json(root, ref)
     if (bundle.get('status') != 'PASS_NATIVE_ETH_DERIVATIVES' or bundle.get('contract_version') != CONTRACT
             or bundle.get('consumer_released') is not True or bundle.get('profile') != native_profile()
             or not isinstance(bundle.get('instruments'), dict)):
         raise BookReplayUnavailable('ETH_DERIVATIVE_NATIVE_PROFILE_NOT_ACCEPTED')
-    if snapshot_id is not None and snapshot_id != ref['sha256']:
-        raise BookReplayUnavailable('derivative bundle snapshot mismatch')
     _, proof = _pinned_json(root, bundle.get('qualification_reference'))
     if proof.get('status') != 'NATIVE_ETH_DERIVATIVE_SOURCE_PASS' or proof.get('profile') != native_profile():
         raise BookReplayUnavailable('derivative source proof not accepted')

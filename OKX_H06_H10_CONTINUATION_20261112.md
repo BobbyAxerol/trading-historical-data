@@ -437,3 +437,84 @@ The API is deliberately not wired to a network launcher. It ships NO provider
 header aliases as qualified reality: all English/Chinese layouts in tests are
 marked SYNTHETIC_ONLY. Candidate receipts bind raw/Parquet/ledger hashes and
 source ordinals; none is a public endpoint or permanent updater authorization.
+
+## 10. H10 retained snapshot identities — source-only implementation card
+
+1. **Status/authority:** IMPLEMENTED_SOURCE_ONLY under the requested H10
+   continuation. No actual manifest, market payload, reader wheel/environment,
+   service or packet pin was changed. This is not H10 operational completion.
+2. **Goal:** a future incremental publication must not silently move a pinned
+   research/backtest reader onto newer data, or make a retained identity
+   unresolvable merely because the accepted current pointer advances.
+3. **Scope/non-goals:** optional immutable public snapshot catalogue, private
+   metadata staging and pure candidate-manifest projection; source reader
+   lookup for core history, core/native books and RFQ/Nitro. No network, real
+   snapshot projection/publication/CAS, prune, runtime or consumer installation.
+4. **Inputs:** ONE accepted manifest/exact SHA, dataset/loader contract,
+   expected old pointer, new root-relative path/SHA and caller-owned guard.
+   Previously authorized identities/paths must remain immutable. A catalogue
+   is authorization metadata, NOT source/data acceptance or a private fallback.
+5. **Guide:** unified§§22.7/26.2/26.4/28.11, H10 in implementation_plan.md;
+   this guide§7 fixed-revision projections and §8 pending T1 gate.
+6. **Deliverables:** collectors/okx/snapshot_catalog.py (private stage + pure
+   projection), loaders/okx_snapshot_catalog.py (bounded full-hash lookup),
+   four reader integrations and tests/test_okx_snapshot_catalog.py. Optional
+   dataset field snapshot_catalog_reference has EXACT path/sha256/bytes/
+   entries/format keys. JSONL header binds dataset+contract; following records
+   are exact path/SHA references. Hash sorting is identity lookup, NOT chronology.
+7. **Order:** pin manifest → stream-verify prior catalogue into bounded disk
+   SQLite → reject reactivation/path reuse → add new identity → fsync/hash
+   new metadata → recheck original manifest → return private evidence.
+   project_advance binds the entire previous manifest semantically and preserves
+   unrelated datasets/git/build/schema/contracts/reader artifact. It performs
+   NO canonical write and does not prove acceptance of the new market data.
+8. **Tests/results:** normal primus-build206source tests PASS/zero skips7.577s;
+   includes20new fixtures. Covers two successive advances/all old identities,
+   wrong manifest/contract/path, duplicate keys/order, corruption/EOF/limits,
+   symlinks/missing files/change during read, interrupted staging, full-tail
+   verification,4,096entry streaming and old book cursor resume across an
+   advance. Native profile rejection still holds. Numeric values/row schemas
+   remain unchanged; RFQ exact Decimal/quality/index checks retain regressions.
+9. **Resources:** normal shared build slot only, no market job. Catalogue
+   ≤16MiB/65,536identities/4,096bytes per line; staging SQLite≤32MiB with2MiB
+   cache, guard every≤256entries and at phase boundaries. Readers retain only
+   the requested match/current-seen flag, not a history-sized JSON dictionary.
+   This is bounded-fixture evidence, NOT production throughput/RSS certification.
+10. **Exit/compatibility:** default/current reads work without a catalogue;
+    old pins require a fully verified catalogue from the accepted manifest.
+    Unknown/pruned/private guesses fail closed; normal bundle/source-proof/
+    schema/unit checks still apply. No historical factor/fill capability added.
+    Book/history snapshot_id remains the bundle SHA. Liquidity snapshot_id
+    remains its existing human release label; optional constructor argument
+    release_snapshot_sha256 and same-named property identify the descriptor.
+11. **Stop/migration:** partial metadata is retained; no overwrite/rollback/
+    auto-retry or budget reset. New liquidity cursors are opaque v2 and bind
+    descriptor SHA + label + immutable index + exact query + physical keyset.
+    Old v1 tokens are explicitly rejected, not reinterpreted. Existing public
+    rc10/wheels/venvs are UNCHANGED; do not swap an artifact inside an active
+    pagination session. Finish using its pinned old artifact or restart that
+    query under a separately approved upgraded artifact.
+12. **Handoff:** any future actual publication must independently qualify new
+    data, migration-test the new installed reader for both actual users and
+    explicitly arrange its rollout before advancing a pointer for consumers
+    needing retained-pin reopen. Do NOT reuse consumed QR/R/L runners/grants.
+    Exact lock/CAS/ACL/resource acceptance and rollback handling still belong
+    to the approved publisher, not this source metadata API. T1 GET, permanent
+    H10 and H09A remain separately gated; S1 is terminal and still private.
+
+Source-only usage for a FUTURE approved reader artifact (not installed now):
+
+```python
+reader = HistoricalRfqExecutions(storage_root=canonical_storage)
+descriptor_sha = reader.release_snapshot_sha256
+# Keep descriptor_sha, the exact query/cursor and the reader artifact together.
+pinned_reader = HistoricalRfqExecutions(
+    storage_root=canonical_storage, release_snapshot_sha256=descriptor_sha,
+)
+```
+
+At05:25UTC12Nov, rechecked: canonical185e9d17..., S1result8cc9e9a1...,
+registration6eaf3468... and frozenZIP6124a275... unchanged. S1 exited0/noOOM,
+restart=no; no primus-hmd container active. Real volume free1,255,910,748,160B
+and vda1free259,678,298,112B. No real payload was duplicated or deleted by this
+source work. Temporary fixtures are cleaned by unittest TemporaryDirectory.

@@ -68,6 +68,35 @@ This file is the consolidated implementation tracker for `_get_data` jobs. Detai
 12. **Handoff:** S1 continues using frozen ae02947 ZIP, not this source HEAD.
     Runtime qualification/publication/permanent updater still need exact gates.
 
+## H10 source continuation — retained snapshot identities,12Nov2026
+
+1. **Status/approval:** source-only implementation;206source tests PASS/zero
+   skips7.577s including20new fixtures. No runtime/publication/daemon or install.
+2. **Goal:** reopen a pinned old snapshot after future current-pointer advance.
+3. **Scope:** optional accepted-manifest JSONL catalogue, private bounded stage,
+   pure manifest projection and four reader integrations. No real CAS/data job.
+4. **Inputs:** exact accepted manifest/dataset/contract/old pointer/new path+SHA;
+   caller guard and previously authorized immutable identities only.
+5. **Guide:** [12-field retained snapshot implementation/migration card](OKX_H06_H10_CONTINUATION_20261112.md#10-h10-retained-snapshot-identities--source-only-implementation-card),
+   unified§§22.7/26.2/26.4/28.11; existing H10 main phase unchanged.
+6. **Artifacts:** snapshot_catalog collector/loader modules, core history/book/
+   native derivative/liquidity source changes and focused offline regressions.
+7. **Order:** pin → stream verify old refs → disk-sort/add new identity →
+   fsync/full hash → recheck manifest → private evidence/pure candidate only.
+8. **Tests:** two advances/all prior pins, stale/global-manifest drift, path
+   reuse/rollback, EOF/hash/header/limits/symlinks/interruption,4,096entry
+   streaming, exact old book cursor reopen and source-profile gates PASS.
+9. **Resources:** normal aggregate primus-build slot only; catalogue≤16MiB/
+   65,536entries/4KiBline; SQLite≤32MiB/2MiBcache, regular caller guard.
+10. **Exit:** current/default unchanged; old pins require accepted fully hashed
+    catalogue + original proof gates. Metadata is NOT data-source acceptance.
+11. **Stop:** no overwrite/prune/reset; partials retained. New liquidity cursor
+    v2 binds descriptor SHA and rejects v1; no change to deployed rc10 artifact.
+12. **Handoff:** explicit reader migration/actual-user acceptance BEFORE future
+    pointer advance; new approved publisher still needs full data/CAS/ACL gates.
+    T1 remains unapproved; permanentH10/H09A incomplete. Canonical185e9d17...,
+    S1result8cc9e9a1.../ZIP6124a275... rechecked unchanged05:25UTC.
+
 ## T1 — PROPOSED finite ETH non-book archives,12Nov2026
 
 1. **Status/approval:** runtime NOT APPROVED/NOT STARTED; source-only transport
