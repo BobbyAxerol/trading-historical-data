@@ -185,6 +185,34 @@ This has no run/resume/publish mode. It reports `WAITING_FOR_CLEAN_SOURCE_COMPLE
 
 ## Verification log
 
+- **ACTUAL finite waiter activated19:23:48VN12Nov2026:**
+  `primus-hmd-okx-t1-r4-wait-20261112.service`,PID1106658,UID/GID1000,
+  Restart=no,75minutes/0.5CPU/256MiB/noSwap/128tasks verified from systemd.
+  It reran the matching320tests via NORMAL primus-build: **320PASS,zero skips,
+  20.089s**,then at19:24:10VN entered `WAIT_R3_NO_STOP_NO_R4_ACTIVATION`.
+  HEAD84917d5 on entry; all36verified source files remain unchanged/clean.
+  The waiter holds no capture lease/test slot during WAIT and persists across
+  this chat turn. Observed memory15,503,360bytes/CPU0.607s for the host waiter.
+- Latest19:25:23VN: exact R3stillrunning/noOOM/restart0,**151/248complete,
+  14,549,553rows/7,583parts**,3440.949491TOTALCPU-s,2,796,167,219all-output
+  bytes. No failure; **R4registration does not exist yet**. No5hdeadline was
+  started early,no source payload audited while writing,and no new batch run.
+- Next authorized action is conditional,not a new approval request: wait for
+  R3clean CPU/time stop,bind the settled receipts/costs,check every completed
+  payload hash and reuse them,then one R4for the missing tail. Other stop
+  reasons terminate the waiter with evidence,not a generic automatic retry.
+  Actual R4registration/review/launch/progress/result are written privately
+  under the original T1root with `recovery-r4-` names only after their gates.
+- Disk observation: volume1,260,774,764,544bytes available (~1174.2GiB),local
+  vda1252,251,762,688bytes (~234.9GiB),both above existing guards. No image
+  created,no raw/partial removed; the small source/docs changes are local
+  commits only. B0remains `pass_with_accepted_waivers`.
+- Follow waiter without exposing secrets:
+
+  ```bash
+  sudo journalctl -u primus-hmd-okx-t1-r4-wait-20261112.service -f
+  ```
+
 - R4source regression: **320PASS,zero skips,19.331s**, NORMAL
   `/usr/local/bin/primus-build --wait -- ... unittest` admission. This includes
   the prior288,the11completion fixtures and21new R4fixtures. Captured runtime
