@@ -55,6 +55,10 @@ def effective_deadline(original_deadline, amendment, *, packet_sha256,
     """Pure validation; caller must durably pin the amendment before any IO."""
     if amendment is None:
         return original_deadline
+    if isinstance(amendment,dict) and amendment.get('schema')=='t1-r3-precision-amendment-v1':
+        from .nonbook_r3 import validate_amendment
+        return validate_amendment(original_deadline,amendment,packet_sha256=packet_sha256,
+            inventory_sha256=inventory_sha256,now=now)
     expected = (APPROVED_R2_AMENDMENT if isinstance(amendment,dict)
         and amendment.get('schema')=='t1-r2-deadline-amendment-v1' else APPROVED_AMENDMENT)
     if (amendment != expected

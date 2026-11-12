@@ -19,7 +19,8 @@ def main():
     registration=read('registration.json')
     if registration is None:
         print(json.dumps(dict(status='NOT_REGISTERED',network_requests=0,runtime_writes=0)));return
-    attempt='r2' if read('recovery-r2-registration.json') else 'r1'
+    attempt=('r3' if read('recovery-r3-registration.json') else
+        'r2' if read('recovery-r2-registration.json') else 'r1')
     prefix='recovery-'+attempt
     recovery=read(f'{prefix}-registration.json')
     if recovery:
@@ -27,6 +28,7 @@ def main():
         checkpoint=read(f'{prefix}-checkpoint.json') or {}
         done=read(f'{prefix}-result.json');failure=read(f'{prefix}-failure.json')
         qualification=read(f'{prefix}-qualification.json') or {}
+        if attempt=='r3':qualification=read('recovery-r2-qualification.json') or {}
     else:
         progress=read('capture-progress.json') or read('progress.json') or {}
         checkpoint=read('capture-checkpoint.json') or {}
