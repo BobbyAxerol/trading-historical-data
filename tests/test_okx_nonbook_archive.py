@@ -8,6 +8,7 @@ import io
 import json
 from pathlib import Path
 import stat
+import sqlite3
 import tempfile
 import unittest
 import zipfile
@@ -27,6 +28,30 @@ BAR = CsvProfile('SYNTHETIC_ONLY_BAR', '2',
 
 
 class NonbookArchiveTests(unittest.TestCase):
+    def test_compact_binary_ledger_fits_twelve_thousand_rows_under_same_small_cap(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder)
+            rows=[self.trade(trade=str(i+1)) for i in range(12000)]
+            result,_,_=self.run_fixture(root,rows,encode_options=dict(output_cap=12*1024**2))
+            self.assertEqual(result['selected_rows'],12000)
+            self.assertEqual(result['private_ledger_profile'],'SHA256_BLOB32_WITHOUT_ROWID_V2')
+            self.assertLessEqual(result['private_ledger_bytes'],result['private_ledger_cap_bytes'])
+            with sqlite3.connect(root/'candidate/events.sqlite') as db:
+                self.assertEqual(db.execute('SELECT typeof(event_key),length(event_key),typeof(digest),length(digest) FROM events LIMIT 1').fetchone(),('blob',32,'blob',32))
+                self.assertIn('WITHOUT ROWID',db.execute("SELECT sql FROM sqlite_master WHERE name='events'").fetchone()[0])
+
+    def test_sqlite_capacity_failure_is_not_misreported_as_zip_crc(self):
+        from unittest.mock import patch
+        error=sqlite3.OperationalError('database or disk is full');error.sqlite_errorname='SQLITE_FULL'
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder);path,item=self.source(root,[self.trade()])
+            with patch('collectors.okx.nonbook_archive.sqlite3.connect',side_effect=error):
+                with self.assertRaisesRegex(QualificationError,'NONBOOK_LEDGER_SQLITE_FULL'):
+                    encode_zip(path,item,root/'candidate',TRADE,start_ms=STAMP,end_ms=STAMP+60000,
+                               observed_ms=OBSERVED,guard=lambda:None)
+            self.assertEqual(sha(path),item['content_sha256'])
+            self.assertFalse((root/'candidate/candidate.json').exists())
+
     def source(self, root, rows, *, profile=TRADE, kind='SWAP', scope='ETH-USDT', members=None, bom=False):
         path = root/'source.zip'
         def body(values):

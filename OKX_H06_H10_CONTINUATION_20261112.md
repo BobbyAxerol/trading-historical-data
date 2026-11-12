@@ -3,6 +3,10 @@
 Times below are Asia/Saigon unless explicitly UTC. This is a continuation of
 the full owner objective, not a declaration that S1 finishes the whole guide.
 
+Latest T1 status13:16VN: STOPPED at private comparison-ledger cap, not OOM.
+5complete files reusable; source fix79testsPASS. No retry/publication enabled;
+see §13. Historical RUNNING measurements below describe their stated times.
+
 ## 1. Phase packet S1 — 12-field execution card
 
 1. **Status/approval:** owner explicitly APPROVED the new S1 quota12Nov2026.
@@ -649,3 +653,95 @@ Observed01NovUTC+8 headers (no bilingual stripping/fuzzy aliases):
 Archive `source` is retained losslessly; no claim that it identifies CLOB-only
 executions. Native quantities stay CONTRACTS for swaps/delivery/options and
 base currency for spot. Full chain on disk is not full chain loaded into RAM.
+
+Execution update13:10VN12Nov2026:
+
+- Continuation frozen from clean source08da3a3, sourceZIP233fc9e7...,
+  capture-registration4a0f4a39...; original registration/pilot receipts intact.
+  Actual container46b3e755... running,2CPU/2GiB/noSwap/restart=no, noOOM.
+  No HEAD/source bind dependency; later documentation commits do not hotpatch it.
+- Five pilot groups fully numeric/REST accepted,168,821rows/90parts,
+  duplicate/conflicting revision counts0. ETH-USDTswap pilot in progress;
+  both dated-bar pilots remain. No remaining240download started yet.
+-14GET total includes6REST overlap reservations conservatively charged at
+  <=2MiB each;10,225,473known received ZIP bytes,22,808,391charged bytes.
+  Do not label the conservative reservation as actual downloaded bytes.
+- Last bounded guard sampled274,385,771new logical output bytes while file6
+  was still growing; actual earlier du sampled203MiB allocated at13:09VN.
+  These are timestamped partial measurements, not total248file forecasts.
+- Read-only DuckDB smoke over5committed delivery parts: instrument
+  ETH-USD-261127,1699rows,UTC31Oct16:09:51.143..01Nov15:54:57.116,
+  price2249.19..2278.88;0.472s,1thread/64MB DuckDB limit,139272KiB whole
+  Python RSS (includes imports). Exact part SHA pins checked before query.
+  This tests private Parquet queryability, NOT a released consumer endpoint.
+- No image built/pulled, raw/partials removed or consumer environment changed.
+  Required inputs/checkpoints retained; unrelated/user-owned dirty files stay
+  unstaged. B0 remains pass_with_accepted_waivers, not re-certified by T1.
+
+Read-only progress command (never resumes; Docker inspect remains the live
+process authority):
+
+```bash
+python3 -I -B /home/bobby/historical_market_data/tools/okx_nonbook_t1_status.py
+```
+
+Finite background logs, no command here starts another batch:
+
+```bash
+sudo -n docker logs --tail 20 primus-hmd-okx-nonbook-t1-20261112-v1-capture
+```
+
+## 13. T1 ledger-cap stop — source fix and proposed recovery
+
+1. **Status/approval:** original capture exited1/noOOM13:11:15VN. T1's
+   fail-stop/no-automatic-error-retry rule applies. Offline fix implemented;
+   a runtime retry is NOT yet approved or started, no launcher bypass enabled.
+2. **Goal:** keep all successful work, reduce private comparison-index overhead
+   and complete source qualification before any remaining240GET.
+3. **Scope/non-goals:** same8pilot/248inventory/original UTCwindow only.
+   No raising CPU/RAM/disk/network totals, raw deletion, endpoint or updater.
+4. **Inputs:** original registration763c2d62..., pilot-resultf624b5ea...,
+   failed-capturefd0989ed..., successful-file checkpointec4b0452... . Retain
+   capture-registration4a0f4a39.../frozenZIP233fc9e7... and failed partials.
+5. **Guide:** §8/§12 source/EOF/unit/recovery requirements unchanged. This is
+   an implementation capacity defect, not evidence that ZIPs are corrupt or
+   permission to waive dataset gates. Original code merged CRC/SQLite causes
+   into one error; the source fix distinguishes safe SQLite error codes.
+6. **Artifacts/facts:** file6 events.sqlite201,228,288B/49,128pages*4096,
+   versus connection hard cap49,152pages=192MiB. Read-only quick_check=ok;
+   874,704ledger events/452partial Parquet files, NO candidate.json/EOF cursor.
+   It was near the fixed cap with abundant free volume. All eight ZIP CRCs
+   had already passed independent inspection; no download/source-loss found.
+7. **Order proposed:** owner approves ONE retry → freeze exact fixed source/
+   tests/remaining-cost receipt → verify failed container/pins/checkpoint →
+   rehash/reuse five complete candidates → re-encode file6 into NEW private
+   destination, keep old partial → qualify files7/8 from retained raw → only
+   ALL8gates pass permits remaining240 within unchanged original limits.
+   Preserve six REST overlap receipts; do not spend requests to repeat them.
+8. **Tests:**79PASS/zero skips4.236s. Regression12,000unique rows fits the
+   SAME1.5MiB fixture-ledger cap with SHA256BLOB32/WITHOUTROWID; exact same
+   256hash bits, native IDs, duplicate/revision and readback checks preserved.
+   SQLite-full fixture now reports NONBOOK_LEDGER_SQLITE_FULL, not CRC.
+   Actual FIVE old-format candidates reverified read-only against trusted
+   checkpoint/raw/ledger/all90partSHAs:168,821rows,0.161s,0GET/0writes.
+9. **Resources/spend:** failed capture reports212.039319TOTALcharged CPU-s,
+   including prior11CPU debit. Proposed conservative settled debit220CPU-s
+   includes finalization/read-only diagnosis overhead → <=4780CPU-s remain,
+   never reset5000. Same absolute14:27:59VN12Nov deadline,2CPU/2GiB/noSwap,
+   14GET used/586remain,22,808,391charged responseB/2GiB total,6of24REST
+   crosschecks consumed; network ledger unchanged. No resource increase.
+10. **Exit/quality:** five trusted files/168,821rows/90parts remain good,
+    duplicate/conflict0 in those files. Partial file6 is NOT source accepted;
+    zero remaining240downloads. T1 is NOT complete/released. At13:15VN du
+    measured317,689,985logical directory bytes including raw/partials/source/
+    metadata (302.97MiB), not an all248 forecast. B0 unchanged/waivers retained.
+11. **Stop/recovery:** all failed inputs/partial outputs/costs retained.
+    No current worker, no auto error retry, no hotpatch of the frozen failed
+    source and no deletion/overwrite. Numeric ledger limits remain unchanged;
+    only new ledger representation is smaller. New recovery must verify old
+    successful receipts with their original schema/profile, not re-encode them.
+12. **Handoff:** request ONE finite reviewed retry within original remaining
+    quota/deadline, with five-file reuse/new file6 destination as above. If
+    original deadline expires before activation, stop and present a separate
+    exact time-envelope amendment, never silently extend it. Offline source
+    correction alone is not a runtime grant. QR/R/L/S1 remain unchanged.

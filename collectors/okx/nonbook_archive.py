@@ -214,8 +214,8 @@ def encode_zip(path, item, output, profile, *, start_ms, end_ms, observed_ms, gu
             db.executescript(f"""PRAGMA page_size=4096; PRAGMA max_page_count={db_limit//4096};
                 PRAGMA journal_mode=DELETE; PRAGMA synchronous=FULL; PRAGMA cache_size=-2048;
                 PRAGMA temp_store=FILE;
-                CREATE TABLE events(event_key TEXT PRIMARY KEY,digest TEXT NOT NULL,ordinal INTEGER);
-                CREATE TABLE revisions(event_key TEXT,old_digest TEXT,new_digest TEXT,ordinal INTEGER);
+                CREATE TABLE events(event_key BLOB PRIMARY KEY,digest BLOB NOT NULL,ordinal INTEGER) WITHOUT ROWID;
+                CREATE TABLE revisions(event_key BLOB,old_digest BLOB,new_digest BLOB,ordinal INTEGER);
             """)
             def flush():
                 nonlocal written_bytes, group_raw_bytes
@@ -291,7 +291,10 @@ def encode_zip(path, item, output, profile, *, start_ms, end_ms, observed_ms, gu
                             if not start_ms <= row['event_ts_ms'] < end_ms:
                                 counts['outside_window_rows'] += 1
                                 continue
-                            key, digest = row['event_key'], market_digest(row)
+                            # SHA256 remains the same256bits; storing64hex chars
+                            # plus a second rowid B-tree needlessly exhausted
+                            # the bounded ledger on a real1m-row day.
+                            key, digest = bytes.fromhex(row['event_key']), bytes.fromhex(market_digest(row))
                             old = db.execute('SELECT digest FROM events WHERE event_key=?', (key,)).fetchone()
                             if old is not None:
                                 field = 'same_value_duplicate_rows' if old[0] == digest else 'conflicting_revision_rows'
@@ -317,6 +320,7 @@ def encode_zip(path, item, output, profile, *, start_ms, end_ms, observed_ms, gu
                 **counts, window=dict(start_ms=start_ms,end_ms=end_ms), all_source_rows_validated=True,
                 raw_sha256=item['content_sha256'], raw_bytes=before[2], observed_at_ms=observed_ms,
                 private_ledger_sha256=sha(database), private_ledger_bytes=database.stat().st_size,
+                private_ledger_profile='SHA256_BLOB32_WITHOUT_ROWID_V2',private_ledger_cap_bytes=db_limit,
                 coverage_basis='SOURCE_FILE_EOF_NOT_ENTIRE_MARKET_OR_MINUTE_PROOF',
                 global_order_qualified=False, canonical_reconciliation_required=True,
                 quantity_basis='PROFILE_MAPPING_REQUIRES_REAL_SOURCE_OVERLAP',
@@ -328,7 +332,11 @@ def encode_zip(path, item, output, profile, *, start_ms, end_ms, observed_ms, gu
                     'NONBOOK_ALL_OUTPUT_CAP')
             require(report_bytes < reserve, 'NONBOOK_REPORT_CAP')
             atomic_json(target/'candidate.json', report)
-    except (zipfile.BadZipFile, zlib.error, EOFError, UnicodeError, csv.Error, sqlite3.Error, ValueError) as exc:
+    except sqlite3.Error as exc:
+        code=getattr(exc,'sqlite_errorname','SQLITE_ERROR')
+        if not isinstance(code,str) or not re.fullmatch(r'SQLITE_[A-Z_]{1,64}',code):code='SQLITE_ERROR'
+        raise QualificationError('NONBOOK_LEDGER_'+code+'; preserve partials') from exc
+    except (zipfile.BadZipFile, zlib.error, EOFError, UnicodeError, csv.Error, ValueError) as exc:
         if isinstance(exc, QualificationError):
             raise
         raise QualificationError('NONBOOK_DECODE_CRC_OR_LEDGER_FAILURE; preserve partials') from exc

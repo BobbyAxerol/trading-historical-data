@@ -100,8 +100,9 @@ This file is the consolidated implementation tracker for `_get_data` jobs. Detai
 ## T1 — OWNER APPROVED finite ETH non-book archives,12Nov2026
 
 1. **Status/approval:** owner approved ALL of the exact proposed T1 packet
-   ("Duyệt hết nhé"); pilot8/8captured/CRC-EOF PASS,exit0/noOOM. Actual
-   units/REST/full numeric qualification precedes bulk, not waived.
+   ("Duyệt hết nhé"); pilot8/8captured/CRC-EOF PASS,exit0/noOOM. Continuation
+   STOPPED13:11:15VN at file6 ledger cap;5/8numeric/REST complete,NO bulk.
+   Compact-ledger source fix79testsPASS, NOT runtime-applied/restarted.
 2. **Goal:** finish30daytrades/dated bars without100row REST backfill loops.
 3. **Scope:**248files/31UTC+8dates05Oct..04Nov for UTC05Oct..03Nov2026:
    six ETH/BETHtrade groups +ETH-USDdelivery/options candles. No book/BTC/
@@ -124,6 +125,8 @@ This file is the consolidated implementation tracker for `_get_data` jobs. Detai
    Actual payload schema/units/overlap gates still NOT QUALIFIED pre-bulk.
    Newpilot/overlap suite77PASS;10,225,473rawB/2,048,542rows inspected,
    actual header profiles now implemented, original pilot CPU/deadline retained.
+   Five completed raw/ledger/90Parquet hashes reverified after source fix,
+   168,821rows reusable; failed file6 partial retained, never accepted as EOF.
 9. **APPROVED resources:**600GETinclretries/≥1.01s/≤2attemptsperfile/
    ≤24RESTcrosschecksWITHIN600;5,400wall/5,000CPU-s/2CPU/2GiB/noSwap,
    2GiBresponses/256MiBperfile/12GiBALLoutput; existing reserves/locks/monitor.
@@ -137,6 +140,7 @@ This file is the consolidated implementation tracker for `_get_data` jobs. Detai
     [Source-only transport card/results](OKX_H06_H10_CONTINUATION_20261112.md#9-t1-offline-transport-preparation--source-only-implementation-card).
     [Durable download/rate/recovery source card](OKX_H06_H10_CONTINUATION_20261112.md#11-t1-durable-download-transport--source-only-implementation-card).
     [Actual T1 execution/source qualification](OKX_H06_H10_CONTINUATION_20261112.md#12-t1-approved-execution--actual-eight-file-pilot-and-same-packet-continuation).
+    [Current stopped status and proposed one-retry recovery](OKX_H06_H10_CONTINUATION_20261112.md#13-t1-ledger-cap-stop--source-fix-and-proposed-recovery).
 
 ## QR — owner-requested reference release and native ATM/held preflight,12Nov2026
 
