@@ -14,7 +14,7 @@ import time
 
 from storage_manifest import assert_loader_compatible
 from .okx_liquidity import _path, _sha, _digest, _require, _integer
-from .okx_nonbook_schema import schema
+from .okx_nonbook_schema import LEGACY_NUMERIC_PROFILE, schema
 from .okx_snapshot_catalog import select_reference
 
 CONTRACT = 'hmd-okx-nonbook-history-v1'
@@ -38,6 +38,7 @@ class OkxNonbookHistory:
             and self.release.get('source_proof_verified') is True
             and self.release.get('consumer_released') is True, 'nonbook snapshot not accepted')
         self.snapshot_id = ref['sha256']
+        self.output_schema = schema(self.release.get('numeric_profile', LEGACY_NUMERIC_PROFILE))
         self.index = _path(self.root, self.release['index']['path'])
         _require(self.index.stat().st_size == self.release['index']['bytes']
             and _sha(self.index, maximum=256*MIB) == self.release['index']['sha256'], 'public index SHA256')
@@ -117,7 +118,7 @@ class OkxNonbookHistory:
                 _require(path.stat().st_size == length and _sha(path, maximum=16*MIB, deadline=deadline) == digest,
                          'part SHA256/size')
                 with pq.ParquetFile(path) as part:
-                    _require(part.schema_arrow.equals(schema(), check_metadata=True)
+                    _require(part.schema_arrow.equals(self.output_schema, check_metadata=True)
                         and part.num_row_groups == 1 and part.metadata.num_rows == count <= 4096
                         and part.metadata.row_group(0).total_byte_size <= 8*MIB, 'schema/footer byte cap')
                     table = part.read(use_threads=False)
@@ -142,11 +143,11 @@ class OkxNonbookHistory:
                 del table
                 if more:
                     break
-        table = pa.Table.from_pylist(rows, schema=schema())  # owned; never a retained source slice
+        table = pa.Table.from_pylist(rows, schema=self.output_schema)  # owned; never a retained source slice
         while table.get_total_buffer_size() > max_bytes:
             _require(len(rows) > 1, 'single typed row exceeds byte budget')
             rows, keys, more = rows[:len(rows)//2], keys[:len(keys)//2], True
-            table = pa.Table.from_pylist(rows, schema=schema())
+            table = pa.Table.from_pylist(rows, schema=self.output_schema)
         _require(self._signature() == self.signature and time.monotonic() < deadline,
                  'public index changed/page deadline')
         state = dict(v=1, query=query, last=keys[-1]) if keys else None

@@ -23,7 +23,7 @@ import zlib
 
 from .catalog import CATALOG_PATH, QualificationError, exact_decimal
 from .history_ingest import encoded, PROVENANCE
-from .history_storage import numeric_row, schema
+from .history_storage import LEGACY_NUMERIC_PROFILE, NONBOOK_NUMERIC_PROFILE, numeric_row, schema
 from .nonbook_archive_plan import SCOPES
 from .numeric_archive import atomic_json, sha, sync_dir
 
@@ -73,7 +73,7 @@ class CsvProfile:
 
 
 def normalize_record(values, profile, item, *, observed_ms, raw_sha256, member_name,
-                     member_row_ordinal, source_row_ordinal):
+                     member_row_ordinal, source_row_ordinal, numeric_profile=LEGACY_NUMERIC_PROFILE):
     """Preserve native derivatives contracts, including dated/option symbols.
 
     No ctVal, coin/notional conversion, current metadata or CLOB inference.
@@ -133,7 +133,7 @@ def normalize_record(values, profile, item, *, observed_ms, raw_sha256, member_n
         result.update(bar='1m', price_role='BARS', known_from_ms=stamp+60000)
     result['event_key'] = hashlib.sha256(json.dumps([series, instrument,
         result['trade_id'] if series == 'trades' else stamp]).encode()).hexdigest()
-    return numeric_row(result)
+    return numeric_row(result, numeric_profile=numeric_profile)
 
 
 def market_digest(row):
@@ -170,7 +170,8 @@ class BoundedSink(io.RawIOBase):
 def encode_zip(path, item, output, profile, *, start_ms, end_ms, observed_ms, guard,
                max_compressed=256*MIB, max_expanded=2*1024**3, max_records=10000000,
                max_line_bytes=65536, max_members=4096, max_parts=4096,
-               group_rows=4096, output_cap=1024**3, fault=lambda point: None):
+               group_rows=4096, output_cap=1024**3, fault=lambda point: None,
+               numeric_profile=LEGACY_NUMERIC_PROFILE):
     """New PRIVATE per-file candidate. A file cursor commits ONLY at the end.
 
     Partial shards/ledger are preserved on error; a caller cannot retry into
@@ -180,6 +181,7 @@ def encode_zip(path, item, output, profile, *, start_ms, end_ms, observed_ms, gu
     import pyarrow as pa
     import pyarrow.parquet as pq
     profile.validate()
+    output_schema = schema(numeric_profile)  # explicit allowlist BEFORE creating output
     require(item['module'] == profile.module and (item['inst_type'], item['scope']) in SCOPES[profile.module],
             'NONBOOK_PACKET_SCOPE')
     require(all(type(v) is int and v > 0 for v in (start_ms, end_ms, observed_ms, max_compressed,
@@ -223,7 +225,7 @@ def encode_zip(path, item, output, profile, *, start_ms, end_ms, observed_ms, gu
                     return
                 guard()
                 require(len(parts) < max_parts, 'NONBOOK_PART_CAP')
-                table = pa.Table.from_pylist(group, schema=schema())
+                table = pa.Table.from_pylist(group, schema=output_schema)
                 require(table.get_total_buffer_size() <= 8*MIB, 'NONBOOK_ARROW_GROUP_CAP')
                 counts['peak_decoded_group_bytes'] = max(counts['peak_decoded_group_bytes'],table.get_total_buffer_size())
                 counts['peak_group_rows'] = max(counts['peak_group_rows'],len(group))
@@ -287,7 +289,8 @@ def encode_zip(path, item, output, profile, *, start_ms, end_ms, observed_ms, gu
                                 guard()
                             row = normalize_record(values, profile, item, observed_ms=observed_ms,
                                 raw_sha256=item['content_sha256'], member_name=info.filename,
-                                member_row_ordinal=member_rows, source_row_ordinal=counts['source_rows'])
+                                member_row_ordinal=member_rows, source_row_ordinal=counts['source_rows'],
+                                numeric_profile=numeric_profile)
                             if not start_ms <= row['event_ts_ms'] < end_ms:
                                 counts['outside_window_rows'] += 1
                                 continue
@@ -316,7 +319,8 @@ def encode_zip(path, item, output, profile, *, start_ms, end_ms, observed_ms, gu
             source_ref = {key:item[key] for key in ('logical_file_key', 'filename', 'module',
                 'inst_type', 'scope', 'bucket_ms', 'content_sha256')}
             report = dict(status='ZIP_EOF_EXACT_NUMERIC_PRIVATE_CANDIDATE', source=source_ref,
-                profile=asdict(profile), profile_sha256=profile.sha256, members=members, parts=parts,
+                profile=asdict(profile), profile_sha256=profile.sha256, numeric_profile=numeric_profile,
+                members=members, parts=parts,
                 **counts, window=dict(start_ms=start_ms,end_ms=end_ms), all_source_rows_validated=True,
                 raw_sha256=item['content_sha256'], raw_bytes=before[2], observed_at_ms=observed_ms,
                 private_ledger_sha256=sha(database), private_ledger_bytes=database.stat().st_size,
@@ -358,6 +362,8 @@ def verify_completed(output, path, *, expected_report_sha256, guard, read_cap=2*
     require(not output.is_symlink() and not receipt.is_symlink() and receipt.stat().st_size <= 4*MIB
         and sha(receipt) == expected_report_sha256, 'NONBOOK_COMPLETE_RECEIPT_PIN')
     report = json.loads(receipt.read_bytes())
+    require(report.get('numeric_profile', LEGACY_NUMERIC_PROFILE) in
+        (LEGACY_NUMERIC_PROFILE, NONBOOK_NUMERIC_PROFILE), 'NONBOOK_NUMERIC_PROFILE')
     profile = CsvProfile(**dict(report['profile'], header=tuple(report['profile']['header']),
                                columns=tuple(report['profile']['columns'])))
     require(report['status'] == 'ZIP_EOF_EXACT_NUMERIC_PRIVATE_CANDIDATE'

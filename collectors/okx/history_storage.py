@@ -1,7 +1,7 @@
 """H06 immutable numeric Parquet page writer; no public promotion here."""
 from __future__ import annotations
 
-from decimal import Decimal, localcontext
+from decimal import Decimal, InvalidOperation, localcontext
 import json
 import os
 from pathlib import Path
@@ -15,30 +15,45 @@ TEXT = ('venue', 'entity', 'instrument', 'currency', 'series_kind', 'rate_role',
         'event_key', 'bar', 'price_role', 'native_quantity_unit', 'trade_id', 'aggressor_side', 'mechanism')
 NUMERIC = ('native_rate', 'predicted_rate_retrospective', 'lending_rate', 'open', 'high',
            'low', 'close', 'volume', 'volume_ccy', 'volume_quote', 'price', 'quantity')
+LEGACY_NUMERIC_PROFILE = 'decimal128_rates24_prices18'
+NONBOOK_NUMERIC_PROFILE = 'decimal128_rates24_prices18_amounts24_v2'
+AMOUNT_FIELDS = ('quantity', 'volume', 'volume_ccy', 'volume_quote')
 
 
-def schema():
+def schema(numeric_profile=LEGACY_NUMERIC_PROFILE):
+    if numeric_profile not in (LEGACY_NUMERIC_PROFILE, NONBOOK_NUMERIC_PROFILE):
+        raise ValueError('unsupported exact numeric profile')
     import pyarrow as pa
+    def scale(key):
+        return 24 if 'rate' in key or (numeric_profile == NONBOOK_NUMERIC_PROFILE and key in AMOUNT_FIELDS) else 18
     return pa.schema([(k, pa.string()) for k in TEXT] +
         [(k, pa.int64()) for k in ('event_ts_ms', 'observed_at_ms', 'known_from_ms')] +
-        [('capacity_observed', pa.bool_())] + [(k, pa.decimal128(38, 24 if 'rate' in k else 18)) for k in NUMERIC],
-        metadata={b'contract': b'hmd-okx-core-history-v1', b'exact_numeric': b'decimal128_rates24_prices18',
+        [('capacity_observed', pa.bool_())] + [(k, pa.decimal128(38, scale(k))) for k in NUMERIC],
+        metadata={b'contract': b'hmd-okx-core-history-v1' if numeric_profile == LEGACY_NUMERIC_PROFILE else b'hmd-okx-nonbook-history-v1',
+                  b'exact_numeric': numeric_profile.encode(),
                   b'knowledge_policy': b'EXPLICIT_HISTORICAL_EVENT_TIME_ASSUMPTION', b'private_data': b'false'})
 
 
-def numeric_row(row):
+def numeric_row(row, *, numeric_profile=LEGACY_NUMERIC_PROFILE):
+    if numeric_profile not in (LEGACY_NUMERIC_PROFILE, NONBOOK_NUMERIC_PROFILE):
+        raise QualificationError('unsupported exact numeric profile')
     result = {k: row.get(k) for k in TEXT + ('event_ts_ms', 'observed_at_ms', 'known_from_ms', 'capacity_observed')}
     for key in NUMERIC:
         value = row.get(key)
         if value is None:
             result[key] = None
             continue
-        with localcontext() as ctx:
-            ctx.prec = 100
-            exact = Decimal(value)
-            scale = 24 if 'rate' in key else 18
-            if not exact.is_finite() or exact != exact.quantize(Decimal(1).scaleb(-scale)) or abs(exact) >= Decimal(10)**(38-scale):
-                raise QualificationError('numeric value needs a new exact precision profile')
+        try:
+            if isinstance(value, (float, bool)):
+                raise InvalidOperation
+            with localcontext() as ctx:
+                ctx.prec = 100
+                exact = Decimal(value)
+                scale = 24 if 'rate' in key or (numeric_profile == NONBOOK_NUMERIC_PROFILE and key in AMOUNT_FIELDS) else 18
+                if not exact.is_finite() or abs(exact) >= Decimal(10)**(38-scale) or exact != exact.quantize(Decimal(1).scaleb(-scale)):
+                    raise InvalidOperation
+        except (InvalidOperation, ValueError, TypeError):
+            raise QualificationError('numeric value needs a new exact precision profile') from None
         result[key] = exact
     return result
 

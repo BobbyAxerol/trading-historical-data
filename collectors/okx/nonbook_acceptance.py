@@ -15,7 +15,7 @@ import sqlite3
 from loaders.okx_liquidity import _path
 from .core_history import HistoryRequest, normalize
 from .history_ingest import encoded
-from .history_storage import numeric_row, schema
+from .history_storage import LEGACY_NUMERIC_PROFILE, NONBOOK_NUMERIC_PROFILE, numeric_row, schema
 from .history_snapshot import require, safe
 from .nonbook_archive import CsvProfile, market_digest, normalize_record
 from .numeric_archive import atomic_json, sha, sync_dir
@@ -58,7 +58,8 @@ def _exact(row, report):
         expected = normalize_record([raw[k] for k in profile.header], profile, report['source'],
             observed_ms=report['observed_at_ms'], raw_sha256=report['raw_sha256'],
             member_name=lineage['member'], member_row_ordinal=lineage['member_row_ordinal'],
-            source_row_ordinal=lineage['source_row_ordinal'])
+            source_row_ordinal=lineage['source_row_ordinal'],
+            numeric_profile=report.get('numeric_profile', LEGACY_NUMERIC_PROFILE))
     require(row == expected, 'NONBOOK_EXACT_SCHEMA_UNIT_VALUE_PROVENANCE')
     require(row['known_from_ms'] >= row['event_ts_ms'], 'NONBOOK_KNOWN_TIME')
 
@@ -90,6 +91,7 @@ def prepare_release(artifacts, output, *, prefix, guard, expected=(), max_parts=
     inputs = target/'_source_parts';inputs.mkdir()
     index = target/'reconciliation.sqlite'  # PRIVATE row locators, never a consumer index
     used = source_rows = duplicates = part_count = artifact_count = 0
+    numeric_profile = LEGACY_NUMERIC_PROFILE
     with closing(sqlite3.connect(index)) as db:
         db.executescript(DDL)
         db.execute(f'PRAGMA max_page_count={sort_cap//4096}')
@@ -104,6 +106,10 @@ def prepare_release(artifacts, output, *, prefix, guard, expected=(), max_parts=
             used += 3*receipt.stat().st_size
             require(used <= read_cap, 'NONBOOK_READ_CAP')
             report = json.loads(receipt.read_bytes())
+            source_profile = report.get('numeric_profile', LEGACY_NUMERIC_PROFILE)
+            source_schema = schema(source_profile)
+            if source_profile == NONBOOK_NUMERIC_PROFILE:
+                numeric_profile = NONBOOK_NUMERIC_PROFILE
             archive = report['status'] == 'ZIP_EOF_EXACT_NUMERIC_PRIVATE_CANDIDATE'
             require(archive or report['status'] == 'PRIVATE_FIXED_REVISION_SNAPSHOT_NOT_RELEASED',
                     'NONBOOK_UNFINISHED_RECEIPT')
@@ -124,7 +130,7 @@ def prepare_release(artifacts, output, *, prefix, guard, expected=(), max_parts=
                     ('st_dev', 'st_ino', 'st_size', 'st_mtime_ns', 'st_ctime_ns'))
                 before = signature()
                 with pq.ParquetFile(path) as part:
-                    require(part.schema_arrow.equals(schema(), check_metadata=True)
+                    require(part.schema_arrow.equals(source_schema, check_metadata=True)
                         and part.num_row_groups == 1 and part.metadata.num_rows == ref['rows'] <= 4096
                         and part.metadata.row_group(0).total_byte_size <= 8*MIB, 'NONBOOK_PART_SCHEMA')
                     table = part.read(use_threads=False)
@@ -190,7 +196,7 @@ def prepare_release(artifacts, output, *, prefix, guard, expected=(), max_parts=
         require(db.execute('PRAGMA integrity_check').fetchone() == ('ok',), 'NONBOOK_INDEX_INTEGRITY')
         public_index, output_parts, read_more, output_bytes = _compact(db, target, destination, prefix,
             guard=guard, max_parts=max_parts, read_remaining=read_cap-used, index_cap=index_cap,
-            payload_cap=payload_cap)
+            payload_cap=payload_cap, numeric_profile=numeric_profile)
         used += read_more
     with public_index.open('rb') as stream:
         os.fsync(stream.fileno())
@@ -201,7 +207,7 @@ def prepare_release(artifacts, output, *, prefix, guard, expected=(), max_parts=
         expected_intervals=expected_count, expected_intervals_complete=expected_count > 0 and missing == 0,
         source_proof_verified=False, consumer_released=False, raw_deleted=0, network_requests=0,
         read_charged_bytes=used, canonical_payload_bytes=output_bytes,
-        public_index_granularity='ONE_RECORD_PER_SORTED_SHARD_NOT_PER_EVENT',
+        public_index_granularity='ONE_RECORD_PER_SORTED_SHARD_NOT_PER_EVENT', numeric_profile=numeric_profile,
         quality=['MODELED_KNOWN_TIME_NOT_OBSERVED_PUBLICATION',
             'NATIVE_UNITS_NO_HISTORICAL_FACTOR_CONVERSION', 'NO_IMPLIED_TRADE_MINUTE_CONTINUITY',
             'SOURCE_OVERLAP_AND_COMPLETE_INVENTORY_PROOF_REQUIRED'])
@@ -212,7 +218,7 @@ def prepare_release(artifacts, output, *, prefix, guard, expected=(), max_parts=
 
 
 def _compact(source, root, destination, prefix, *, guard, max_parts, read_remaining,
-             index_cap, payload_cap):
+             index_cap, payload_cap, numeric_profile):
     """Reuse fixed-snapshot projection pattern: disk sort + two-page LRU.
 
     Only sorted canonical shards enter the public index. Temporary reconciliation
@@ -251,7 +257,10 @@ def _compact(source, root, destination, prefix, *, guard, max_parts, read_remain
                     return
                 guard();parts += 1
                 require(parts <= max_parts, 'NONBOOK_CANONICAL_PART_CAP')
-                table = pa.Table.from_pylist(group, schema=schema())
+                # Reject overflow/scale loss explicitly, including legacy amounts
+                # at or above 1e14 when promoting a mixed-input snapshot.
+                table = pa.Table.from_pylist([numeric_row(r, numeric_profile=numeric_profile) for r in group],
+                                            schema=schema(numeric_profile))
                 require(table.get_total_buffer_size() <= 8*MIB, 'NONBOOK_CANONICAL_ARROW_CAP')
                 path = destination/f'part-{parts:08d}.parquet'
                 # A bounded sink refuses BEFORE crossing the aggregate payload cap.

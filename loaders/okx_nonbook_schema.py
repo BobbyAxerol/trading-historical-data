@@ -14,14 +14,22 @@ TEXT = ('venue', 'entity', 'instrument', 'currency', 'series_kind', 'rate_role',
         'event_key', 'bar', 'price_role', 'native_quantity_unit', 'trade_id', 'aggressor_side', 'mechanism')
 NUMERIC = ('native_rate', 'predicted_rate_retrospective', 'lending_rate', 'open', 'high',
            'low', 'close', 'volume', 'volume_ccy', 'volume_quote', 'price', 'quantity')
+LEGACY_NUMERIC_PROFILE = 'decimal128_rates24_prices18'
+NONBOOK_NUMERIC_PROFILE = 'decimal128_rates24_prices18_amounts24_v2'
+AMOUNT_FIELDS = ('quantity', 'volume', 'volume_ccy', 'volume_quote')
 
 
-def schema():
+def schema(numeric_profile=LEGACY_NUMERIC_PROFILE):
+    if numeric_profile not in (LEGACY_NUMERIC_PROFILE, NONBOOK_NUMERIC_PROFILE):
+        raise ValueError('unsupported exact numeric profile')
     import pyarrow as pa
+    def scale(key):
+        return 24 if 'rate' in key or (numeric_profile == NONBOOK_NUMERIC_PROFILE and key in AMOUNT_FIELDS) else 18
     return pa.schema([(k, pa.string()) for k in TEXT] +
         [(k, pa.int64()) for k in ('event_ts_ms', 'observed_at_ms', 'known_from_ms')] +
-        [('capacity_observed', pa.bool_())] + [(k, pa.decimal128(38, 24 if 'rate' in k else 18)) for k in NUMERIC],
-        metadata={b'contract': b'hmd-okx-core-history-v1', b'exact_numeric': b'decimal128_rates24_prices18',
+        [('capacity_observed', pa.bool_())] + [(k, pa.decimal128(38, scale(k))) for k in NUMERIC],
+        metadata={b'contract': b'hmd-okx-core-history-v1' if numeric_profile == LEGACY_NUMERIC_PROFILE else b'hmd-okx-nonbook-history-v1',
+                  b'exact_numeric': numeric_profile.encode(),
                   b'knowledge_policy': b'EXPLICIT_HISTORICAL_EVENT_TIME_ASSUMPTION', b'private_data': b'false'})
 
 
