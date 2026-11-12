@@ -2,6 +2,21 @@
 
 This file is the consolidated implementation tracker for `_get_data` jobs. Detailed job guides may live in separate markdown files, but the executable phase plan and implementation logs should be summarized here to avoid fragmented state.
 
+## T1-r2 ONE final-test exception — owner approved12Nov2026
+
+1. **Status/approval:** owner explicitly APPROVED the one-time test exception.
+2. **Goal:** final matching-source regression then previously approved r2.
+3. **Scope:**135 fixtures only; no other job intervention/network/build/prune.
+4. **Inputs:**433baa4 baseline plus reviewed helper, exact18:00 amendment/pins.
+5. **Guide:** [continuation section19](OKX_H06_H10_CONTINUATION_20261112.md#19-one-bounded-final-test-exception--owner_approved).
+6. **Artifacts:** exclusive authority, command, bounded output, source/test hashes.
+7. **Order:** guard fixtures → one isolated suite → fresh preflight → ONE r2.
+8. **Tests:**135pass/zero skips required; guard/limits/consumed/drift refusal.
+9. **Resources:**1CPU/1GiB/no-network/120s within aggregate3CPU/8GiB.
+10. **Exit:** final test pass then activation, not full248-file completion.
+11. **Stop:** no second exceptional run or budget/deadline reset; keep evidence.
+12. **Handoff:** actual unit/result and worker state in continuation section19.
+
 ## S1 — H06/H07 supplement → incremental operations → staged H09A,12Nov2026
 
 1. **Status/approval:** owner requested the full continuation and explicitly

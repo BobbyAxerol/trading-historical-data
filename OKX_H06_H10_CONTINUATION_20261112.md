@@ -1227,10 +1227,10 @@ No r2 runtime artifacts or activation are claimed by this source-only card.
   ONE r2 remains unconsumed.0newGET, same original costs/raw/partials and
  18:00deadline. No automatic worker retry or budget/time reset occurred.
 
-## 19. Proposed ONE bounded final-test exception — NOT_APPROVED/NOT_RUN
+## 19. ONE bounded final-test exception — OWNER_APPROVED
 
-1. **Status/approval:** PROPOSED ONLY. Owner's18:00time grant does not grant
-   a normal-slot bypass. Explicit new approval required for this exception.
+1. **Status/approval:** OWNER_APPROVED by explicit latest user grant12Nov2026.
+   Exactly ONE bounded exception, followed by existing r2 only if tests pass.
 2. **Goal:** finish the launcher's final matching-source regression under
    real shared resource limits instead of waiting behind an idle long lease.
 3. **Scope/non-goals:** ONE135fixture suite for exact R2source/test hashes;
@@ -1260,4 +1260,22 @@ No r2 runtime artifacts or activation are claimed by this source-only card.
     hack, other-job stop, quota reset or time extension. Keep all evidence;
     ordinary slot admission remains the default for all future work.
 12. **Handoff:** exact unit properties/command/digests/output/result and
-    actual worker status if admitted. No exception is executed by this card.
+    actual worker status if admitted. Execution evidence appended below.
+
+### Implementation admission
+
+- Eight stdlib-only guard fixtures PASS/zero skips0.015s; no full-suite or
+  network action in those fixtures. Actual135-suite still requires the unit.
+- Helper tools/nonbook_t1_final_test.py verifies exact cgroup parent/child
+  CPU/memory/swap/PID limits and own isolated network namespace/loopback-only.
+  Immutable authority is created exclusively before systemd-run; output is
+  streamed with8MiB cap. Failed/timeout unit is retained, never retried.
+- Approved activation (all three separate authorities required):
+
+```sh
+PRIMUS_HMD_T1_R2_20261112_APPROVED=approved \
+PRIMUS_HMD_T1_R2_DEADLINE_1800_APPROVED=approved \
+PRIMUS_HMD_T1_R2_FINAL_TEST_20261112_APPROVED=approved \
+/home/bobby/pool_alpha/.venv/bin/python -B \
+  tools/resume_okx_nonbook_t1_20261112.py --attempt r2 --run-approved --final-test-exception
+```

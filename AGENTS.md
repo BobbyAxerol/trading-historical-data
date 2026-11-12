@@ -1,5 +1,18 @@
 # Historical Market Data — Locked Session Rules
 
+## Owner-approved ONE T1-r2 final-test exception — 12Nov2026
+
+- Owner explicitly APPROVED continuation guide section19: ONE matching135
+  fixtures in a transient unit within primus-build.slice aggregate3CPU/8GiB;
+  1CPU/1GiB/noSwap/128PIDs/no-network/120s, read-only repo/venv, output8MiB.
+- Admit only --attempt r2 --run-approved --final-test-exception with separate
+  PRIMUS_HMD_T1_R2_FINAL_TEST_20261112_APPROVED=approved plus both r2/time
+  approval flags below. Durable exclusive marker prevents a second exception.
+  Source/test hashes and actual unit isolation must pass before r2 activation.
+- No other session stop/lock takeover, image build/pull, publication, deletion,
+  install or updater. ONE r2 remains2CPU/2GiB,18:00VN absolute deadline and
+  all cumulative quotas unchanged. Normal slot remains default afterward.
+
 ## Owner-approved T1-r2 deadline-only amendment — 12Nov2026
 
 - Owner explicitly APPROVED extending ONLY the still-unconsumed ONE r2

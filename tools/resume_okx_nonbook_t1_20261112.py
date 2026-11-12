@@ -17,9 +17,13 @@ import zipfile
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--attempt',choices=('r1','r2'),default='r1')
+    parser.add_argument('--final-test-exception',action='store_true',
+        help='owner-approved ONE 120s offline r2 test unit; normal admission remains default')
     modes=parser.add_mutually_exclusive_group(required=True)
     modes.add_argument('--check',action='store_true');modes.add_argument('--run-approved',action='store_true')
     args=parser.parse_args()
+    if args.final_test_exception and (args.attempt!='r2' or not args.run_approved):
+        parser.error('final-test exception is only for the approved r2 activation')
     repo=Path('/srv/primus/src/historical-market-data');sys.path.insert(0,str(repo))
     from tools.run_okx_nonbook_t1_20261112 import RUNTIME,S1,OUTPUT,NAME,IMAGE,MANIFEST,POLICY,IDENTITY,LEASES,SOURCES,TESTS
     from collectors.okx.history_ingest import encoded
@@ -100,14 +104,20 @@ def main():
         'collectors/okx/nonbook_r2.py','tools/nonbook_t1_r2_worker.py',
         'tools/nonbook_t1_recovery_worker.py','tools/resume_okx_nonbook_t1_20261112.py',
         'tools/okx_nonbook_t1_status.py']
+    if args.final_test_exception:sources.append('tools/nonbook_t1_final_test.py')
     tests=[*TESTS,'tests.test_okx_nonbook_recovery','tests.test_okx_nonbook_resume',
         'tests.test_okx_nonbook_status','tests.test_okx_nonbook_deadline',
         'tests.test_okx_nonbook_r2','tests.test_okx_core30']
     before={n:sha(repo/n) for n in sources}
     test_sha={n.replace('.','/')+'.py':sha(repo/(n.replace('.','/')+'.py')) for n in tests}
     command=['/usr/local/bin/primus-build','--wait','--','/home/bobby/pool_alpha/.venv/bin/python','-B','-m','unittest',*tests]
-    tested=subprocess.run(command,text=True,capture_output=True,
-        timeout=max(1,min(600,int(deadline-time.time()-60))))
+    if args.final_test_exception:
+        from tools.nonbook_t1_final_test import TESTS as EXCEPTION_TESTS,run_exception
+        if tuple(tests)!=EXCEPTION_TESTS:raise SystemExit('exception test allowlist drift')
+        tested=run_exception(before,test_sha);command=tested.args
+    else:
+        tested=subprocess.run(command,text=True,capture_output=True,
+            timeout=max(1,min(600,int(deadline-time.time()-60))))
     print(tested.stdout,end='');print(tested.stderr,end='',file=sys.stderr);tested.check_returncode()
     if before!={n:sha(repo/n) for n in sources} or test_sha!={n:sha(repo/n) for n in test_sha}:
         raise SystemExit('T1-r1 source/tests drift')
