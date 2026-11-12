@@ -3,8 +3,9 @@
 ## Owner-approved ONE R4-S SQLite amendment —12Nov2026
 
 - Owner explicitly APPROVED the exact repair/resume card in completion guide:
-  exact pinned R3SQLite stop158/248,not generic failures. R4has never activated;
-  reuse its ONE unused generation,not a second attempt or old waiter restart.
+  exact pinned R3SQLite stop158/248,not generic failures. ONE R4-S is now
+  CONSUMED/activated21:11:57VN12Nov after331normal-slot testsPASS. Preserve
+  CID88087f553fae.../ZIP865aef6d...; no second attempt or old waiter restart.
 - Explicit per-file ledger512MiB ONLY for this recovery; legacy/default sizing
   unchanged. Reserve ledger+journal inside1536MiB per-file/12GiB ALL output.
 - Same2CPU/2GiB/noSwap/128PIDs,ONE5hFROMactivation,20000TOTALcaptureCPU-s;
@@ -16,6 +17,9 @@
 - A1budget already approved but stays separate/unactivated until248clean.
   This amendment supersedes ONLY the previous CPU/time-only restriction for
   the exact documented SQLite failure. No automatic second R4-S/cap increase.
+- Read-only current handoff check: tools.check_okx_s1_t1_a1_20261112. It binds
+  the exact R4authority/preserved158prefix, not the older R3-only checker.
+  A READY metadata report is not data acceptance, a launcher or publication.
 
 ## Owner-approved S1/T1 acceptance scope —12Nov2026
 

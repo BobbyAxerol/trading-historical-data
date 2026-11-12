@@ -7,11 +7,12 @@ Owner APPROVED the acceptance/benchmark scope on 12 November 2026, ONLY after
 explicitly APPROVED the exact numerical A1 caps in section 9 ("Duyệt nhé").
 This is separate authority, not borrowed from R4 capture.
 
-**Current action: record numerical approval; no data audit run.**
+**Current action: prepare/test R4-specific readiness; no data audit run.**
 The numerical envelope in section 9 is **OWNER_APPROVED, NOT ACTIVATED**. No A1
 registration, worker, measurement, full acceptance or benchmark exists yet.
-R3 stopped at158/248 on a SQLite capacity guard; the R4 waiter refused that
-non-CPU/time failure. A1's data prerequisite is therefore NOT satisfied.
+R3 stopped at158/248 on a SQLite capacity guard; the old R4 waiter refused that
+non-CPU/time failure. The separately approved R4-S is now running,not complete.
+A1's data prerequisite is therefore NOT satisfied.
 Do not describe fixture success or complete conversion as acceptance PASS.
 
 ## 2. Observable goal
@@ -269,3 +270,46 @@ Do not repeat approval of R4-S or the already-approved A1 budget. Once capture r
 After A1 PASS: exact publication packet → H10 actual incremental acceptance →
 finite H09A ETH-from-2025 capacity/capture packet. BTC/pre-2025 books remain
 deferred. B0 stays `pass_with_accepted_waivers`.
+
+<a id="a1-current-r4-handoff"></a>
+
+### Current R4→A1 source preparation —23:41 Vietnam12Nov2026
+
+- Exact detached R4started21:11:57VN,deadline02:11:57VN13Nov; controller
+  exited successfully AFTER launch. Actual Docker running/OOM=false/restarts0,
+  2CPU/2GiB/noSwap;331matching testsPASS22.883s via NORMAL shared slot.
+- Original R4registration SHA
+  `f7f60b07be353a36536fc53a720c10794dccb53c48307b8dbe14a74cf559df9c`;
+  launch SHA `3dade56544e6d63aca61b097c45b17d96dd65b277ecb0c336fe1727b2c964686`;
+  frozen ZIP `865aef6d0b4e17e66f770e40a27f7eb95b0d4cf0d178e8876f888475a04acbaf`.
+  All31bundled member hashes verified unchanged; mutable HEAD is not runtime
+  source. No container/image/source/authority mutation performed here.
+- Added `collectors/okx/nonbook_a1_gate.py`, tiny synthetic fixtures and the
+  read-only command, from this checkout:
+
+  ```bash
+  /home/bobby/pool_alpha/.venv/bin/python -B -m tools.check_okx_s1_t1_a1_20261112
+  ```
+
+  This command only reads sanitized Docker state, pinned bounded JSON and
+  current manifest/policy hashes. No run/force/retry mode, payload scan,
+  private SQLite, runtime output or A1clock is started. READY would mean
+  readiness to bind final inputs,NOT acceptance PASS or execution authority.
+- The gate preserves pinned158-prefix and eight overlap proofs; requires exact
+  ordered248/248 plus matching success/result/clean0/noOOM/restarts, actual
+  lifetime and cumulative20kCPU/600GET/2GiB-response bounds. Running, failure,
+  drift, conflict and partial success fail closed; prior attempts stay intact.
+- Actual **14stdlib fixturesPASS0.272s**,zero skips. Full source regression
+  through primus-build was refused75; finite60snormal queue timed out124,
+  no heavy tests started. No consumed exception reused or other job touched.
+- Latest actual gate:165/248,WAITING_FOR_248_AND_CLEAN_R4_EXIT,
+  281031charged metadata bytes/0payload/0GET/0runtime writes. This is not
+  full-row/schema/hash/coverage acceptance or a DuckDB benchmark.
+- Last progress sample23:41:01VN:164/248,10287.157864TOTALcaptureCPU-s and
+  6493624732all-output bytes. Caps remain20kCPU/12GiB/old deadline; no promise
+  that the remaining inventory fits. On a guard stop retain/check exact
+  evidence,do not auto-resume,reset costs or activate A1 with partial input.
+- Remaining A1 implementation/runtime work: bind settled full input sizes and
+  hashes; prepare/freeze the metered finite worker and included full-pipeline
+  measurement,then regression/guards before ONEactivation. No A1launcher or
+  automatic post-R4acceptance is installed by this source change.

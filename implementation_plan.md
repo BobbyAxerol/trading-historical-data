@@ -7,11 +7,13 @@ Explicit512MiB ledger/default unchanged,1536MiB per-file/12GiB ALL output;
 same ONEunused R4,2CPU/2GiB/5h,20000TOTALcaptureCPU-s,4298debited/15702left.
 Actual read-only settled158-prefix/source/old ledger/network/mount/health
 preflightPASS905467metadata bytes/0runtime writes. Source74eb6f4/ASTPASS,
-original R3frozen27members unchanged. Normal admission75/180squeue124,
-NOtests started. ACTUAL finite full331normal-queue controller activated21:08:56VN,
-PID1579711/0.5CPU/256MiB/noSwap/15min/Restart=no; at21:09:47VN still queued.
-No regression PASS/R4registration/clock claimed. Queue timeout~21:18:57VN;
-only tests+fresh gatesPASS may launch detached ONE2CPU/2GiB R4worker.
+original R3frozen27members unchanged. Earlier admission75/180squeue124 started
+NOtests. ACTUAL full331normal-slot testsPASS22.883s; ONE R4-S activated
+21:11:57VN12Nov,CID88087f553fae...,frozen ZIP865aef6d.../31members unchanged,
+2CPU/2GiB/noSwap/restart=no. Deadline02:11:57VN13Nov is a safety ceiling,
+not an ETA. Controller exited success after detached launch,not worker exit.
+Latest metadata-only check23:41VN:164/248,10287.157864TOTALCPU-s,
+6493624732all-output bytes,no failure/OOM/restart. Capture NOT complete.
 A1remains approved/separate and waits248clean. No repeated approval request.
 
 ## S1/T1 A1 acceptance + benchmark — scope approved12Nov2026
@@ -20,11 +22,14 @@ Owner APPROVED the gate ONLY after248/248 AND actual clean writer exit.
 [12-field A1 card, separate approved resource caps, exact checks and handoff](OKX_S1_T1_ACCEPTANCE_BENCHMARK_PACKET_20261112.md).
 No quota transfer from R4. Owner now explicitly APPROVED2CPU/4GiB/3h/
 15000CPU-s/256GiBread/64GiBtemp/24GiBoutput. NOT_ACTIVATED,cost/clock0.
-R3STOPPED158/24819:45:36VN on internal192MiB SQLite cap,noOOM; R4waiter
-refused non-CPU/time failure,noR4activation. A1requires248clean; do not ask
-for its numerical approval again. Separate capture-repair amendment proposed.
-No capture/waiter source modification,manifest/endpoint/env change or raw
-deletion. After A1PASS only: exact publication → H10 → finiteH09A.
+R3STOPPED158/24819:45:36VN on internal192MiB SQLite cap,noOOM; the old R4
+waiter correctly refused. The separately approved R4-S above is now running.
+A1requires248clean; do not ask for its numerical approval again. Additive
+R4-specific read-only gate/source fixtures prepared; actual gate at165/248
+returns WAIT,0payload/GET/runtime writes. 14tiny stdlib fixturesPASS; matching
+full regression admission75/60squeue124 startedNOtests,not bypassed.
+No frozen worker/source,manifest/endpoint/env change or raw deletion.
+After A1PASS only: exact publication → H10 → finiteH09A.
 
 ## Approved S1/T1 completion order and measured quota risk —12Nov2026
 

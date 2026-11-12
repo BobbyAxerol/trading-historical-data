@@ -283,6 +283,24 @@ sudo journalctl -u primus-hmd-okx-t1-r4-sqlite-20261112.service -f
 
 ## Verification log
 
+### Current R4-S actual activation and A1 handoff —12Nov2026
+
+- Controller `primus-hmd-okx-t1-r4-sqlite-20261112.service` obtained the NORMAL
+  shared slot:331testsPASS/zero skips22.883s. Detached R4started21:11:57VN,
+  CID88087f553fae9a059764115fa239ef0ebe457d09debaa42c7691996c5d0c38e4,
+  frozen sourceZIP865aef6d.../31members. Controller result=success/inactive
+  means launch completed,not that capture exited. Do not restart it.
+- Latest exact Docker state running/noOOM/restart0,2CPU/2GiB/noSwap. R4deadline
+  02:11:57VN13Nov;20kTOTALCPU-s/12GiBALLoutput unchanged. No new capture batch.
+- The metadata-only A1gate now uses the exact R4identity and pinned158-prefix,
+  not the old R3-only planner. 14tiny fixturesPASS; actual165/248 waits for
+  full clean completion. No A1runtime/payload audit/publication/prune performed.
+- Full source regression for this additive gate was NOT_RUN: normal refusal75,
+  finite60snormal queue124 with no tests started. Existing331PASS is the actual
+  R4launch evidence,not a fabricated fresh A1whole-period acceptance result.
+- Source/readiness and still-required finite A1worker are documented in
+  [the A1card current evidence](OKX_S1_T1_ACCEPTANCE_BENCHMARK_PACKET_20261112.md#a1-current-r4-handoff).
+
 - **ACTUAL finite waiter activated19:23:48VN12Nov2026:**
   `primus-hmd-okx-t1-r4-wait-20261112.service`,PID1106658,UID/GID1000,
   Restart=no,75minutes/0.5CPU/256MiB/noSwap/128tasks verified from systemd.
