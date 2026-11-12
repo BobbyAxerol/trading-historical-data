@@ -5,6 +5,14 @@ data from Historical Market Data. It covers public loader semantics,
 availability, schemas, and the boundary between released and planned sources.
 It does not authorize a writer, collector, backfill, or direct Parquet write.
 
+## Q reference/native selection — 12Nov2026, preparation status
+
+QR is PREPARED, not published yet. rc10 adds disjoint reference intervals,
+past-completed-minute index lookup and native-ID ATM metadata/held inventory
+preflight. It does not certify historical economic factors or relax the
+strict default observed-chain gate. No venv/kernel is auto-upgraded.
+[Exact scope, install boundary and API examples](OKX_Q_REFERENCE_RELEASE_AND_NATIVE_ATM_GUIDE_20261112.md).
+
 ## Current RFQ/Nitro release — 11Nov2026,23:28VN
 
 Packet L is PUBLISHED with reader rc9: `HistoricalRfqExecutions` and

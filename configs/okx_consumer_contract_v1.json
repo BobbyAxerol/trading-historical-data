@@ -1,7 +1,7 @@
 {
   "contract_id": "primus.okx.consumer.v1",
   "status": "PUBLISHED_INTERFACE_SPEC_NOT_DATA_RELEASE_AUTHORITY",
-  "revision": "2026-11-11-native-eth-derivatives-released",
+  "revision": "2026-11-12-disjoint-reference-native-selection-additive-spec",
   "ownership": {
     "producer": "Historical Data",
     "consumers": ["QuantBT", "independent research/services"],
@@ -66,6 +66,31 @@
     "option_price_ccy": "ETH", "native_quantity_unit": "CONTRACTS", "settlement_ccy": "ETH",
     "expiry_boundary": "NO_EXECUTABLE_VIEW_AT_OR_AFTER_NOMINAL_NATIVE_ID_EXPIRY_08UTC",
     "automatic_atm20": "REQUIRES_ACCEPTED_CAUSAL_FRESH_ETH_USD_INDEX_AND_DATED_RULES_NO_DAILY_OR_CURRENT_PROXY"
+  },
+  "native_atm_metadata": {
+    "endpoint": "HistoricalOptionChain.select_asof",
+    "policy": "atm20_native_identity",
+    "release_authority": "ACCEPTED_OKX_CORE_HISTORY_V1_BUNDLE_BINDS_ACCEPTED_NATIVE_BOOK_SNAPSHOT",
+    "reference_endpoint": "OkxMarketHistory.index_asof",
+    "reference": "LAST_CONFIRMED_1M_ETH_USD_INDEX_CLOSE_MODELED_BAR_END_PLUS_LAG0_NOT_OBSERVED_PUBLICATION",
+    "band": "EXACT_INCLUSIVE_0.8S_1.2S_BOTH_RIGHTS_ALL_OBSERVED_ELIGIBLE_EXPIRIES",
+    "identity": "PAST_ARCHIVE_PRESENCE_AND_NATIVE_ID_NOT_HISTORICAL_FACTOR_VINTAGE",
+    "scope": "METADATA_DISCOVERY_NOT_COMPLETE_VENUE_UNIVERSE_OR_AUTOMATIC_EXECUTABLE_CHAIN",
+    "held": "EXPLICIT_IDS_RETAINED_OUTSIDE_BAND_OR_ERROR_NEVER_FORCED_CLOSE",
+    "held_max_ids": 64,
+    "held_interval_max_days": 31,
+    "held_preflight": "QUALIFIED_NATIVE_REPLAY_INVENTORY_WITH_PAST_BOOTSTRAP_NOT_FUTURE_QUOTE_FRESHNESS_PROOF",
+    "payload": "EXISTING_EXPLICIT_ID_NATIVE_BOOK_QUOTE_ENDPOINT_CHECKS_HASH_BOOTSTRAP_FRESHNESS",
+    "historical_factor_vintages": false,
+    "economic_conversion": false,
+    "book_payload_bytes_read_for_selection": 0
+  },
+  "reference_intervals": {
+    "coverage_endpoint": "OkxMarketHistory.coverage(kind='index',identity='ETH-USD',bar='1m')",
+    "policy": "VALIDATE_ALL_IDENTITIES_BEFORE_FIRST_BATCH_NO_GAP_STITCH_NO_OVERLAP",
+    "index_utc_half_open": [["2024-12-31T23:59:00Z", "2025-01-08T00:00:00Z"], ["2026-10-04T23:59:00Z", "2026-11-04T00:00:00Z"]],
+    "borrow_trades": "PAGE_CAPPED_OBSERVED_ROWS_NOT_FULL_HISTORY_OR_EOF",
+    "release_authority": "MANIFEST_AND_IMMUTABLE_BUNDLE_NOT_THIS_SPEC"
   },
   "incremental": {
     "endpoint": "OkxIncrementalAdapter.open_replay",

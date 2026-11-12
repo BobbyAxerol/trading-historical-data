@@ -93,6 +93,16 @@ class HistoricalOptionChain:
     def __init__(self, *, storage_root=None):
         self.storage_root = _root(storage_root)
 
+    def select_asof(self, **request):
+        """Native-ID ATM metadata + explicit held preflight, no book payload.
+
+        This additive opt-in view is NOT the stricter dated-factor/observed-
+        quote chain. Use selected concrete IDs with existing quote/replay
+        routes; held-day inventory never certifies future quote freshness.
+        """
+        from .okx_selection import select_native_asof
+        return select_native_asof(self.storage_root, **request)
+
     def load_asof(self, *, venue, underlying, settlement_scope, as_of, quote_source,
                   max_quote_age_ms, snapshot_id=None, check_val=True, **filters):
         if (venue != 'OKX' or underlying != 'ETH' or settlement_scope != 'coin'

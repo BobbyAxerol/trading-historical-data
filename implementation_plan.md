@@ -2,6 +2,32 @@
 
 This file is the consolidated implementation tracker for `_get_data` jobs. Detailed job guides may live in separate markdown files, but the executable phase plan and implementation logs should be summarized here to avoid fragmented state.
 
+## QR — owner-requested reference release and native ATM/held preflight,12Nov2026
+
+1. **Status/approval:** owner requested execution after finite Q acceptance;
+   PREPARED/NOT_PUBLISHED, not a new network quota or reset of old packets.
+2. **Goal:** release disjoint native index/rates/trades and qualify safe native
+   ATM metadata/held inventory without inventing historical factor rules.
+3. **Scope:** exact Q9series/592parts; one added dataset, code-only reader;
+   no fetch, new books, raw deletion, user install, updater or engine edits.
+4. **Inputs:** fresh priorc4bb0461..., Q99d7a4b5.../326b9008..., native R30819a5c...,
+   existing volume policy40da865d... and offline backend; no old pin edits.
+5. **Guide:** [QR exact packet/API/acceptance](OKX_Q_REFERENCE_RELEASE_AND_NATIVE_ATM_GUIDE_20261112.md),
+   detailed OKX guide§44/H06/H07 and Q evidence.
+6. **Artifacts:** rc10 wheel/frozen source, public interval index/qualification,
+   immutable hardlinks, shadow/user checks and additive CAS receipt.
+7. **Order:** normal-slot source regression -> preflight/freeze -> installed
+   tests -> all-row exact audit -> shadow reference/native -> ACL/CAS/users.
+8. **Tests:**86final SOURCE PASS/zero skips1.735s, normal slot; read-only
+   preflight PASS. Installed/all-row/native/user checks still pending.
+9. **Resources:** normal slot; one1CPU/1GiB/noSwap/network-isolated unit,
+   900wall/600CPU-s/256MiB metadata; existing reserve/health/lock guards.
+10. **Exit:** reference release+both actual users; explicit bounds/quality,
+    no cross-gap reads; native metadata/held preflight, not factor/fill proof.
+11. **Stop:** retain evidence/inputs, no auto retry/repin/rollback on failure.
+12. **Handoff:** exact runner tools/release_okx_reference_20261112.py; actual
+    hashes/metrics/status after execution. B0 remains pass_with_accepted_waivers.
+
 ## Packet Q — owner-approved finite H06/H07 reference,12Nov2026 VN
 
 1. **Status/approval:** recovery COMPLETED00:55:06VN12Nov2026, exit0/noOOM.

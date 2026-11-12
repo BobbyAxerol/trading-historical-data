@@ -1,0 +1,160 @@
+# QR — Q reference release, disjoint intervals and native ATM/held preflight
+
+Status: owner requested execution12Nov2026; PREPARED, not published yet.
+This is a NEW offline release packet, not a reset/retry of consumed network Q.
+The current canonical baseline is `c4bb04619848eab6a2506388b66c012290fb83c7e1deec0015b4bb90500e504d`.
+Compared with the earlier L projection/Q baseline, only Binance daily audit
+and updated_at changed; all15dataset entries otherwise retain their identity.
+Never change old Q registrations/pins or automatically follow a newer prior.
+
+## 1. Exact packet and architecture
+
+- One runner: `tools/release_okx_reference_20261112.py --check`, then
+  `PRIMUS_HMD_REFERENCE_RELEASE_20261112_APPROVED=approved primus-build --
+  /usr/bin/python3 -I -B tools/release_okx_reference_20261112.py --run-approved`.
+- Normal shared slot is mandatory; refusal75 means no execution, not bypass.
+- One private registration `phase_reference_release/20261112-QR-v1`; a consumed
+  directory refuses repetition. Frozen source, tests, source HEAD/dirty fact,
+  pinned offline backend and matching code-only rc10 wheel are retained.
+- One transient `primus-hmd-reference-qr-20261112.service` under aggregate
+  primus-build.slice,1CPU/1GiB/noSwap/128tasks, network-isolated,900wall/
+  600aggregate CPU-seconds,256MiB metadata. No busy-slot exception.
+- Existing physical volume UUID/policy,305GiB volume/105GiB local/100kinode
+  reserves and fresh passing monitor throughout; existing manifest lock and
+  single-heavy lock. No host/global service/other project change.
+- Exact Q result99d7a4b5...,registration326b9008..., stopped exit0/noOOM
+  containerbbf749ada138...;9series/59,422rows/592parts/12,090,924bytes.
+  Rehash every source/numeric page and freshly compare ALL typed rows. Reuse
+  same-volume Parquet inodes, no copying/re-encoding/raw deletion/fetch.
+- Add ONLY `okx_core_history_v1`, retaining all15old entries/build/git fields.
+  Immutable public bundle/qualification/wheel under
+  `crypto/okx/core_history/version=v1/snapshot=20261112QRv1`; source pointers
+  root-relative, never private state. CAS from exact prior after tests/shadow.
+- Scope-native ATM metadata binds accepted R bundle30819a5c...; native R/L
+  files/entries untouched. Actual Bobby/Thanhvuong read and read-only/private
+  denial checks; no venv/kernel install or permanent updater.
+- A failed step retains evidence, no automatic retry/repin/rollback. A
+  post-publication failure is investigated, never replaced by an old manifest.
+
+## 2. Reader and coverage contract
+
+`OkxMarketHistory` keeps existing load/iter_batches signatures. Multiple
+profiles of one identity/resolution are separately qualified half-open
+intervals. The ENTIRE request is checked before yielding anything, including
+multi-identity queries. Adjacent accepted intervals may join; overlaps,
+revisions, unknown gaps and wrong resolution/role reject. No bounding
+min/max profile pretending continuous2025–2026 coverage.
+
+| Native ETH-USD1m interval, UTC | Rows | Meaning |
+|---|---:|---|
+|2024-12-31 23:59 inclusive →2025-01-08 00:00 exclusive|10,081|First2025week plus one past-minute preroll|
+|2026-10-04 23:59 inclusive →2026-11-04 00:00 exclusive|43,201|Released30book days plus one past-minute preroll|
+
+Both complete with0missing/0duplicate minutes. Funding90day windows complete;
+borrow/trades expose only observed, explicitly page-capped scope, NOT EOF/full
+requested history. Metadata contains requested/reached bounds and quality.
+Existing Decimal128 rates24/prices18, Zstd6 page-level Parquet, hash checking,
+row-group/time pruning, target_bytes and bounded eager load remain unchanged.
+
+New `index_asof` reads only the last COMPLETED minute. Pin: confirmed close,
+bar-open+60s+lag0 known time, MODELED not measured historical publication.
+It refuses missing/stale/future reference; never fills from a daily/current
+index. Default max age60001ms, explicit at query; no book cadence downsampling.
+
+## 3. Native ATM discovery versus economic/quote-chain certification
+
+New opt-in `HistoricalOptionChain.select_asof(...)` returns SMALL metadata,
+not full-chain book states. It reads the accepted day/member index before any
+payload, uses exact inclusive0.8S–1.2S, both C/P/all observed eligible expiries;
+no hidden DTE/volume/top-N filter. Both immutable snapshot pins are returned.
+
+This view uses native ID strike/right/nominal08UTC expiry and PAST archive
+member presence, NOT current factor metadata backdated into history. It
+does not invent listing time/complete venue universe, historical tick/contract
+factor vintages, economic conversion, sequence continuity or fills. Native
+profile/expiry basis is unchanged from R. The stricter default observed-chain
+load without explicit IDs still fails closed without its dated-rule/surface
+evidence; this release does NOT relabel that stricter route as complete.
+
+Explicit held IDs remain in output outside the entry band (`held_pin=true`,
+`entry_eligible=false`). With held IDs, supply an explicit half-open hold_end,
+at most31days; verify every accepted day/member plus a real past bootstrap,
+block missing/expired/gapped coverage, never silently drop or force-close.
+This is QUALIFIED NATIVE REPLAY INVENTORY PREFLIGHT, not a certificate of
+future fresh/executable quotes: payload hashes/bootstrap/quote age are still
+checked by the actual existing quote/replay endpoint. No network during read.
+
+Only one day dictionary is retained during selection/preflight. Explicit
+replay now also retains only the selected member's group metadata per day,
+not hundreds of unrelated members across the month. Actual payload reads
+remain indexed/byte bounded; no second permanent ATM lake is created.
+
+## 4. Consumer examples (after publication; rc10 required)
+
+Install the checksum-verified published reader wheel into EACH user's OWN
+environment as an explicit consumer action; this packet does not install it.
+Keep `HISTORICAL_MARKET_DATA_ROOT=/srv/primus/historical-market-data/storage`.
+Bobby and Thanhvuong use identical imports/API, not each other's venv/private
+state. Restart an existing notebook kernel after an actual package upgrade.
+
+```python
+from data_loader import OkxMarketHistory, HistoricalOptionChain
+
+market = OkxMarketHistory()
+print(market.coverage(kind="index", identity="ETH-USD", bar="1m"))
+reference = market.index_asof(
+    instrument="ETH-USD", as_of="2026-11-01T00:01:00Z"
+)
+
+# Iterator keeps the whole 30-day query out of RAM.
+for batch in market.iter_batches(
+    kind="index", identities=["ETH-USD"], bar="1m",
+    start_date="2026-10-05T00:00:00Z", end_date="2026-11-04T00:00:00Z",
+    end_exclusive=True, check_val=True, target_bytes=65536,
+):
+    # Process this Arrow batch, then release it; don't collect all batches.
+    print(batch.num_rows)
+
+chain = HistoricalOptionChain()
+request = dict(venue="OKX", underlying="ETH", settlement_scope="coin",
+               as_of="2026-11-01T00:01:00Z")
+selection = chain.select_asof(**request)
+print(len(selection["instruments"]))  # All eligible metadata; not truncated.
+
+# Example two explicitly chosen legs, not an implicit restriction on universe.
+names = [next(r["instrument"] for r in selection["instruments"]
+              if r["option_right"] == right) for right in ("C", "P")]
+quotes = chain.load_asof(
+    **request, quote_source="observed", max_quote_age_ms=60001,
+    instruments=names, selection_policy="explicit_instruments",
+)
+
+# An actual strategy supplies its existing position IDs here.
+preflight = chain.select_asof(
+    **request, held_instruments=[names[0]], hold_end="2026-11-01T00:02:00Z"
+)
+print(preflight["held_coverage"])
+```
+
+Never request the gap between Jan2025 and Oct2026 as continuous history. Pin
+`snapshot_id` for reference iterations and reference_snapshot_id/book_snapshot_id
+for native selection if reproducibility requires exact release identities.
+Use existing replay chunk/cursor for payload; no provider fallback or writes.
+
+## 5. Acceptance and actual execution
+
+Initial70SOURCE regressions PASS/zero skips1.656s via normal primus-build.
+Final86SOURCE regressions PASS/zero skips1.735s through the same normal slot,
+including native replay/cursor and lean member-metadata retention. A new pure
+manifest test first caught an aliased-list fixture; assigning a new storage
+contract list preserves old dataset entries even with shared Python objects.
+No runtime launch/publication occurred before this correction and passing run.
+Read-only preflight PASS, exact fresh prior/accepted Q/volume/health proved.
+Actual Nov1 native metadata witness: index2251.41,428entry-eligible options,
+290other observed eligible-lifecycle members; no book payload read for this count.
+Matching installed regression, fresh all-row Q audit, shadow queries,
+actual-user native selection/held/quotes/ACL and CAS evidence: PENDING.
+
+No new market-data quota, H09 lookback, raw retention change, consumer install,
+permanent updater or QuantBT/Portal integration is granted. B0 remains recorded
+`pass_with_accepted_waivers`; a successful QR does not complete full H06/H07.

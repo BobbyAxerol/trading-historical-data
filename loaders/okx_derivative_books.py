@@ -159,7 +159,12 @@ class DerivativeBookReader:
                     self.coverage_intervals.append(dict(start_ms=member['first_ms'], end_ms=admitted_end,
                         first_segment=len(self.segments), last_segment=len(self.segments)))
             previous_end = end
-            self.segments.append((ref, doc, member))
+            # Keep only this member and its indexed groups. Retaining each
+            # whole day dictionary also retained ~700 unrelated members/day
+            # and could turn a tiny explicit-ID request into month-sized RAM.
+            lean = {k: doc[k] for k in ('start_ms', 'end_ms', 'part')}
+            lean['groups'] = {group: doc['groups'][group] for group in member['groups']}
+            self.segments.append((ref, lean, member))
         if not self.segments or not self.coverage_intervals:
             raise BookReplayUnavailable('DERIVATIVE_NO_ACCEPTED_DAYS')
         self.coverage_start_ms = self.coverage_intervals[0]['start_ms']

@@ -226,6 +226,29 @@ user.email = vugioan11022002@gmail.com
 
 ## Evidence and handoff
 
+### Owner-requested Q reference release and native selection — 2026-11-12
+
+- Latest owner request explicitly asks to verify the two separate intervals,
+  finish reference release and ATM/held coverage. Admit ONE new OFFLINE QR
+  release through tools/release_okx_reference_20261112.py --run-approved with
+  PRIMUS_HMD_REFERENCE_RELEASE_20261112_APPROVED=approved, normal primus-build
+  slot required. --check reads only. Q network authority remains consumed.
+- Pin fresh QR priorc4bb0461..., policy40da865d..., Qresult99d7a4b5...,
+  Qregistration326b9008..., native R30819a5c.... Old Q506121fc... is historical,
+  not edited/reused. No automatic future manifest repin or failure retry.
+- Frozen matching source/tests and offline code-only rc10 wheel; one transient
+  primus-hmd-reference-qr-20261112.service under primus-build.slice,1CPU/1GiB/
+  noSwap/128tasks/network-isolated,900wall/600aggregate CPU-s/256MiB metadata.
+  Exact volume/health/305GiB volume/105GiB local/100k inode guards and locks.
+- Fresh exact all-row source/Parquet audit; hardlink the592existing Q parts,
+  root-relative public index, scoped GID996 read ACL, actual Bobby/Thanhvuong
+  acceptance and CAS add ONLY okx_core_history_v1, preserve all15old entries.
+- Native-ID ATM metadata/held INVENTORY preflight does not certify historical
+  contract-factor vintages, complete venue universe, quote freshness/fills or
+  economic conversion. Strict default quote-chain gate is NOT relaxed. No
+  provider calls, new books, raw deletion, user install, updater or old-worker
+  mutation. Detailed authority/evidence: OKX_Q_REFERENCE_RELEASE_AND_NATIVE_ATM_GUIDE_20261112.md.
+
 ### Owner-approved reference packet Q — 2026-11-12 Asia/Saigon
 
 - Latest explicit owner approval admits ONE checkpoint recovery after the

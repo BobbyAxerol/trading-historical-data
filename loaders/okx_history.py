@@ -17,6 +17,36 @@ class OkxHistoryUnavailable(BookReplayUnavailable):
     pass
 
 
+def interval_profiles(bundle, *, kind, identity, start, end, filters):
+    """Validate the entire request BEFORE yielding; never bridge an unknown gap.
+
+    Profiles with distinct resolutions/roles remain distinct. Multiple exact
+    intervals of one role may be adjacent, but may not overlap or be flattened
+    to their bounding min/max. The original single-profile contract still works.
+    """
+    refs = [r for r in bundle['series'] if r['kind'] == kind and r['identity'] == identity
+            and all(r.get(k) == v for k, v in filters.items())]
+    refs.sort(key=lambda r: r['start_ms'])
+    previous = None
+    for ref in refs:
+        a, b = ref['start_ms'], ref['end_ms']
+        if (type(a) is not int or type(b) is not int or a >= b
+                or previous is not None and a < previous):
+            raise OkxHistoryUnavailable('INVALID_OR_OVERLAPPING_CORE_HISTORY_INTERVALS')
+        previous = b
+    selected, cursor = [], start
+    for ref in refs:
+        if ref['end_ms'] <= cursor or ref['start_ms'] >= end:
+            continue
+        if ref['start_ms'] > cursor:
+            break
+        selected.append(ref)
+        cursor = min(end, ref['end_ms'])
+        if cursor == end:
+            return selected
+    raise OkxHistoryUnavailable('OUTSIDE_ACCEPTED_CORE_HISTORY_COVERAGE; no silent interval stitch')
+
+
 def resolve(root, snapshot_id=None):
     try:
         assert_loader_compatible(root, dataset_id=DATASET_ID, loader_contract_version=CONTRACT)
@@ -28,6 +58,11 @@ def resolve(root, snapshot_id=None):
         _, bundle = _pinned_json(root, ref)
         if bundle.get('status') != 'PASS' or bundle.get('contract') != CONTRACT:
             raise OkxHistoryUnavailable('core history is not accepted')
+        if 'qualification_reference' in bundle:
+            _, proof = _pinned_json(root, bundle['qualification_reference'])
+            if (proof.get('status') != 'Q_EXACT_ALL_ROW_PUBLIC_REFERENCE_PASS'
+                    or proof.get('fresh_exact_all_row_readback') is not True):
+                raise OkxHistoryUnavailable('CORE_REFERENCE_PROOF_NOT_ACCEPTED')
         return bundle, ref['sha256']
     except (ValueError, KeyError, OSError, StopIteration, StorageManifestError, StorageCompatibilityError) as exc:
         raise OkxHistoryUnavailable('DATASET_NOT_RELEASED_OR_INVALID_CORE_HISTORY') from exc
@@ -37,6 +72,16 @@ class _History:
     def __init__(self, *, storage_root=None):
         self.storage_root = _root(storage_root)
 
+    def coverage(self, *, kind, identity, snapshot_id=None, **filters):
+        """Small immutable metadata only; page-capped source is never called EOF."""
+        bundle, pinned = resolve(self.storage_root, snapshot_id)
+        refs = [r for r in bundle['series'] if r['kind'] == kind and r['identity'] == identity
+                and all(r.get(k) == v for k, v in filters.items())]
+        return dict(snapshot_id=pinned, kind=kind, identity=identity,
+            intervals=[{k: r[k] for k in ('start_ms', 'end_ms', 'acquisition_status',
+                'rows', 'coverage_basis') if k in r} for r in sorted(refs, key=lambda r: r['start_ms'])],
+            continuous_between_intervals=False)
+
     def iter_batches(self, *, kind, identities, start_date, end_date, end_exclusive,
                      snapshot_id=None, check_val=True, target_bytes=1024**2, **filters):
         import pyarrow as pa
@@ -44,19 +89,17 @@ class _History:
         start, end = _utc_ms(start_date), _utc_ms(end_date)
         if (start >= end or end_exclusive is not True or check_val is not True
                 or not isinstance(identities, (list, tuple)) or not 1 <= len(identities) <= 16
+                or any(not isinstance(name, str) or not name for name in identities)
                 or len(set(identities)) != len(identities)
                 or type(target_bytes) is not int or not 65536 <= target_bytes <= 8*1024**2):
             raise OkxHistoryUnavailable('explicit bounded half-open request required')
         bundle, pinned = resolve(self.storage_root, snapshot_id)
-        for identity in identities:
-            refs = [r for r in bundle['series'] if r['kind'] == kind and r['identity'] == identity]
-            if len(refs) != 1 or start < refs[0]['start_ms'] or end > refs[0]['end_ms']:
-                raise OkxHistoryUnavailable('OUTSIDE_ACCEPTED_CORE_HISTORY_COVERAGE')
-            profile = refs[0]
-            if any(profile.get(k) != v for k, v in filters.items()):
-                raise OkxHistoryUnavailable('RATE_ROLE_OR_PRODUCT_OR_RESOLUTION_MISMATCH')
+        admitted = [(identity, interval_profiles(bundle, kind=kind, identity=identity,
+            start=start, end=end, filters=filters)) for identity in identities]
+        for identity, profiles in admitted:
             previous = None
-            for ref in sorted(profile['parts'], key=lambda r: (r['min_ms'], r.get('min_trade_id',0), r['path'])):
+            parts = [p for profile in profiles for p in profile['parts']]
+            for ref in sorted(parts, key=lambda r: (r['min_ms'], r.get('min_trade_id',0), r['path'])):
                 if ref['max_ms'] < start or ref['min_ms'] >= end:
                     continue
                 relative = Path(ref['path'])
@@ -143,6 +186,36 @@ class HistoricalTrades(_History):
 
 
 class OkxMarketHistory(_History):
+    def index_asof(self, *, instrument, as_of, max_reference_age_ms=60001, snapshot_id=None):
+        """Last completed 1m close, pinned lag0 MODEL, not observed publication.
+
+        Read one page-selected minute, not the whole reference history. A query
+        in either missing interval or without its exact past bar fails closed.
+        """
+        at = _utc_ms(as_of)
+        if instrument != 'ETH-USD' or type(max_reference_age_ms) is not int or max_reference_age_ms <= 0:
+            raise OkxHistoryUnavailable('explicit native ETH-USD reference and positive freshness required')
+        bundle, pinned = resolve(self.storage_root, snapshot_id)
+        policy = bundle.get('reference_policy', {})
+        if policy != dict(instrument='ETH-USD', bar='1m', publication_lag_ms=0,
+                          availability='MODELED_CONFIRMED_BAR_CLOSE_NOT_OBSERVED_PUBLICATION'):
+            raise OkxHistoryUnavailable('CONFIRMED_INDEX_AVAILABILITY_MODEL_NOT_ACCEPTED')
+        opening = (at//60000-1)*60000
+        stamp = lambda value: dt.datetime.fromtimestamp(value/1000, dt.timezone.utc).isoformat()
+        rows = [r for batch in self.iter_batches(kind='index', identities=[instrument],
+            start_date=stamp(opening), end_date=stamp(opening+60000), end_exclusive=True,
+            snapshot_id=pinned, bar='1m', target_bytes=65536) for r in batch.to_pylist()]
+        if len(rows) != 1:
+            raise OkxHistoryUnavailable('MISSING_EXACT_PAST_INDEX_MINUTE')
+        row = rows[0]
+        event, known = opening+59999, row['known_from_ms']
+        if (known != opening+60000 or known > at or at-event > max_reference_age_ms
+                or row['close'] is None or row['close'] <= 0):
+            raise OkxHistoryUnavailable('MISSING_STALE_FUTURE_OR_WRONG_INDEX')
+        return dict(venue='OKX', instrument=instrument, role='INDEX', event_ms=event,
+            known_ms=known, price=str(row['close']), bar_open_ms=opening,
+            availability=policy['availability'], publication_lag_ms=0, snapshot_id=pinned)
+
     def load(self, *, instruments, series_kind, bar, **kwargs):
         if series_kind not in {'bars', 'index', 'mark'} or bar not in {'1m', '1Dutc'}:
             raise OkxHistoryUnavailable('explicit market price role/resolution required')

@@ -103,6 +103,14 @@ class DerivativeTests(unittest.TestCase):
         self.assertEqual(set(batches[0].schema.names),set(contract['book']['output_fields']))
         self.assertEqual(str(quote_schema().field('bid_price').type),contract['observed_option_quotes']['decimal_type'])
 
+    def test_explicit_reader_does_not_retain_unrelated_chain_member_metadata(self):
+        from loaders.okx_derivative_books import DerivativeBookReader
+        with DerivativeBookReader.from_released(self.root,self.names[0]) as reader:
+            for _,doc,member in reader.segments:
+                self.assertNotIn('members',doc)
+                self.assertEqual(set(doc['groups']),set(member['groups']))
+                self.assertEqual(set(doc),{'start_ms','end_ms','part','groups'})
+
     def test_same_ms_resume_is_physical_and_exact(self):
         with HistoricalOrderBook(storage_root=self.root).open_replay(**self.request) as session:
             iterator=session.iter_batches(max_rows=1);first=next(iterator).to_pylist();token=session.continuation
