@@ -3,9 +3,10 @@
 Times below are Asia/Saigon unless explicitly UTC. This is a continuation of
 the full owner objective, not a declaration that S1 finishes the whole guide.
 
-Latest T1 status13:16VN: STOPPED at private comparison-ledger cap, not OOM.
-5complete files reusable; source fix79testsPASS. No retry/publication enabled;
-see §13. Historical RUNNING measurements below describe their stated times.
+Latest T1 status13:41VN: still STOPPED at private comparison-ledger cap,
+not OOM. Five complete files and six retained REST proofs verified read-only;
+89matching source tests PASS. No retry/publication enabled; see §13–14.
+Historical RUNNING measurements below describe their stated times.
 
 ## 1. Phase packet S1 — 12-field execution card
 
@@ -745,3 +746,61 @@ sudo -n docker logs --tail 20 primus-hmd-okx-nonbook-t1-20261112-v1-capture
     original deadline expires before activation, stop and present a separate
     exact time-envelope amendment, never silently extend it. Offline source
     correction alone is not a runtime grant. QR/R/L/S1 remain unchanged.
+
+## 14. T1 recovery preflight — source-only, no execution authority
+
+1. **Status/approval:** offline preparation only. Failed capture remains
+   terminal exit1/noOOM/restart=no; the separately requested error retry is
+   still pending. This preflight does not consume or grant a retry.
+2. **Goal:** identify exactly reusable completed work and conservative costs
+   before any separately approved recovery; avoid redundant GET/re-encoding.
+3. **Scope/non-goals:** read only the original T1 receipts, journal, eight ZIPs,
+   five completed candidates and six retained REST proofs. No launcher, locks
+   created, network, runtime writes, publication, deletion or venv change.
+4. **Inputs:** all five exact receipt pins from §13, both frozen sourceZIPs,
+   original boot/transport binding, exact failed container46b3e755... with
+   frozen argv/resources and unchanged185e9d17.../40da865d... authority hashes.
+5. **Guide:** §8/§12–13; existing fail-stop/source/CRC/units/overlap conditions
+   remain mandatory. Read-only review is not fresh worker/mount/health authority.
+6. **Artifacts:** collectors/okx/nonbook_recovery.py,
+   tools/plan_okx_nonbook_recovery.py, tests/test_okx_nonbook_recovery.py.
+   Only --check exists; --run-approved/--resume-approved are argparse errors.
+   No runtime registration, artifact or budget ledger was written.
+7. **Order:** verify pins/terminal container → read-only journal transaction →
+   all eight original raw/inspection hashes → five candidate/raw/ledger/90part
+   hashes → six exact REST comparisons and original CSV-row membership →
+   conservative remaining-cost calculation, display only.
+8. **Tests/results:**89PASS/zero skips4.353s through normal primus-build.
+   Actual --check --summary PASS13:40:58VN,0.412s,64,294,144charged artifact
+   read bytes (excludes interpreter/guard metadata IO),0GET/0runtime writes.
+   Five reusable candidates:168,821rows/90parts. Six retained REST proofs now
+   independently reviewed; these were NOT previously sealed by the terminal
+   checkpoint. Four use pinned inspection samples; the two dated samples
+   were found by bounded exact-row lookup in their already CRC-inspected ZIPs.
+9. **Resources/costs:** same original14:27:59VN deadline, no extension.
+   Pure calculation uses conservative220CPU-s debit (failure reports212.039319),
+   leaving4780CPU-s/586GET/18RESTchecks/2,124,675,257charged-response bytes.
+   Six unknown-actual REST reservations remain charged in full; no refunds.
+   Review read ceiling128MiB, sample-expanded ceiling8MiB, no runtime job.
+10. **Exit/quality:** OFFLINE_RECOVERY_REVIEW_NOT_EXECUTION_AUTHORITY;
+    approved_to_retry=false/ready_for_runtime=false. Observed journal SHA
+    f96ab5ace80bcac61c73add944f83eb1fe1fb8c3bc95a4daa241b5475733ad09,
+    container observation SHA
+    b8e43e52d95205bdb97d7194eab16411a42ef45078b0ccc42727d341b4391045.
+    Display plan SHA includes observation time/remaining wall, not a new grant.
+11. **Stop/recovery:** partial file6 stays unaccepted and untouched; any future
+    encoder must use NEW numeric-recovery-v1, not overwrite old partials.
+    All8qualification gates still precede remaining240; no auto retry/reset.
+12. **Handoff:** previous one-retry request remains pending. If approved,
+    separately implement/freeze/verify the exact recovery worker with original
+    costs/deadline and current guards. If deadline expires, request an exact
+    time-envelope amendment instead of silently renewing it. B0 remains
+    pass_with_accepted_waivers; QR/R/L/S1/public endpoints unchanged.
+
+Reproduce read-only evidence (never a resume command):
+
+```bash
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 \
+  /usr/local/bin/primus-build -- timeout --signal=TERM 30s \
+  /usr/bin/python3 -I -B tools/plan_okx_nonbook_recovery.py --check --summary
+```
