@@ -1094,9 +1094,18 @@ No VN public probe, service patch/restart or T1-r2 execution was performed.
 - Normal test slot initially refused75; no test ran or bypass was used.
   First bounded180s normal-slot wait ended124 without starting the test.
   Shared lock holder4050351/python3 confirmed; no inspection of its private
-  project files or interference. A further bounded600s normal-slot wait is
-  in progress within the SAME16:00VN packet deadline. No R2 registration/
-  source ZIP or worker created while source awaits matching tests.
+  project files or interference. The further bounded600s normal-slot wait
+  also ended124 without starting tests, confirmed15:23:26VN. At15:19, holder
+  4050351/python3 was still live (0.0%CPU,28116KiB RSS); host MemAvailable
+  20,617,628KiB. This is slot serialization, not an observed RAM shortage.
+  No R2 registration/source ZIP/numeric-recovery-v2/worker was created;
+  source remains UNTESTED and uncommitted, not a verified implementation.
+  Existing5accepted files/8captured ZIPs/6REST proofs and both old partials
+  are retained. No new GET, consumer publication, raw deletion or quota reset.
+  Need the current slot-owning session to release its lock before matching
+  tests and one-use activation. No owner grant to bypass the normal slot;
+  no other session was stopped or inspected beyond resource metadata.
+  SAME16:00VN absolute deadline remains; approval is not a time extension.
 
 ```bash
 cd /home/bobby/historical_market_data
