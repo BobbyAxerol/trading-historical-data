@@ -6,7 +6,8 @@ This file is the consolidated implementation tracker for `_get_data` jobs. Detai
 
 1. **Status/approval:** owner explicitly APPROVED the one-time test exception.
    Actual v1bootstrap FAILED17:04:49VN before unittest; no r2activation.
-   Corrected guard9PASS; normal slot admission75. Replacement NOT_APPROVED.
+   Corrected guard9PASS; normal slot admission75. Owner now APPROVED ONE
+   replacement v2unit119s; old test costs/evidence retained, r2quota unchanged.
 2. **Goal:** final matching-source regression then previously approved r2.
 3. **Scope:**135 fixtures only; no other job intervention/network/build/prune.
 4. **Inputs:**433baa4 baseline plus reviewed helper, exact18:00 amendment/pins.

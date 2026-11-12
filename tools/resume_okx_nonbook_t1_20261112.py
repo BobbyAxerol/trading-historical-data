@@ -18,7 +18,7 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--attempt',choices=('r1','r2'),default='r1')
     parser.add_argument('--final-test-exception',action='store_true',
-        help='owner-approved ONE 120s offline r2 test unit; normal admission remains default')
+        help='owner-approved ONE replacement 119s offline r2 test unit; normal admission remains default')
     modes=parser.add_mutually_exclusive_group(required=True)
     modes.add_argument('--check',action='store_true');modes.add_argument('--run-approved',action='store_true')
     args=parser.parse_args()

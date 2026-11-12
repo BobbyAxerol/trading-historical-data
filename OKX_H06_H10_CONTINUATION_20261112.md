@@ -1306,10 +1306,10 @@ PRIMUS_HMD_T1_R2_FINAL_TEST_20261112_APPROVED=approved \
   docker ps-all R2name empty. Manifest185e9d17 unchanged;0GET/0raw deletion/
  0publication. ONEr2 remains unconsumed, deadline18:00VN and all costs intact.
 
-### Proposed replacement test unit — NOT_APPROVED/NOT_RUN
+### Replacement test unit — OWNER_APPROVED
 
-1. **Status/approval:** needs explicit approval for ONE additional test unit;
-   the consumed v1 grant is not silently reused by the source correction.
+1. **Status/approval:** owner explicitly APPROVED ONE replacement test unit
+   in the latest user reply. Preserve consumed v1grant/evidence, no reset.
 2. **Goal:** run actual135 matching-source fixtures then existing ONEr2.
 3. **Scope:** final test only; no other session/lock intervention or data scope.
 4. **Inputs:** corrected reviewed helper, same R2amendment3da93e71/review91605691.
@@ -1322,4 +1322,15 @@ PRIMUS_HMD_T1_R2_FINAL_TEST_20261112_APPROVED=approved \
    Shared3CPU/8GiB,8MiB aggregate test-output cap, absolute18:00VN unchanged.
 10. **Exit:** actual test success plus admission; not248file completion.
 11. **Stop:** no further exception/retry/reset/extension, build/pull/prune/publish.
-12. **Handoff:** actual unit proof/result and R2state; no activation by this proposal.
+12. **Handoff:** actual unit proof/result and R2state recorded below.
+
+Replacement activation requires the separate new grant; the old exception
+flag alone cannot authorize v2. Both v1receipt digests and costs are pinned:
+
+```sh
+PRIMUS_HMD_T1_R2_20261112_APPROVED=approved \
+PRIMUS_HMD_T1_R2_DEADLINE_1800_APPROVED=approved \
+PRIMUS_HMD_T1_R2_FINAL_TEST_REPLACEMENT_20261112_APPROVED=approved \
+/home/bobby/pool_alpha/.venv/bin/python -B \
+  tools/resume_okx_nonbook_t1_20261112.py --attempt r2 --run-approved --final-test-exception
+```

@@ -14,10 +14,16 @@ import unittest
 REPO = Path('/srv/primus/src/historical-market-data')
 OUTPUT = Path('/srv/primus/historical-market-data/state/okx_historical/phase_h06_nonbook/20261112-T1-v1')
 PYTHON = '/home/bobby/pool_alpha/.venv/bin/python'
-UNIT = 'primus-hmd-okx-t1-r2-final-test-20261112-v1'
-APPROVAL = 'PRIMUS_HMD_T1_R2_FINAL_TEST_20261112_APPROVED'
+UNIT = 'primus-hmd-okx-t1-r2-final-test-20261112-v2'
+STEM = 'final-test-exception-v2'
+APPROVAL = 'PRIMUS_HMD_T1_R2_FINAL_TEST_REPLACEMENT_20261112_APPROVED'
+WALL_SECONDS = 119
 DEADLINE = 1794481200
 MAX_OUTPUT = 8 * 1024**2
+PRIOR_PINS = {
+    'final-test-exception-v1.json': 'd36c0edcb77f799b17af5023575d18e5561dd4412c0908a0a64e6c7dc0a55398',
+    'final-test-exception-v1-output.log': '0d5ed48e81cd3ce3f37d425c1c3cad7e417e18ae1dbf6f86ee2f5bf67b582c97',
+    'final-test-exception-v1-result.json': '92c97853f07c05460ca7a6c2ffcd5a081bd03c282f5f2a5a36c1569b38f99691'}
 TESTS = tuple('tests.' + name for name in (
     'test_okx_nonbook_t1', 'test_okx_nonbook_transport', 'test_okx_nonbook_archive',
     'test_okx_nonbook_archive_plan', 'test_okx_history_ingest', 'test_okx_core_history',
@@ -35,10 +41,27 @@ def require_authority(env, now):
 
 
 def exclusive_json(path, value):
+    raw = json.dumps(value, sort_keys=True)
+    if len(raw.encode()) > 64 * 1024:
+        raise RuntimeError('ONE_TEST_METADATA_LIMIT')
     with path.open('x') as stream:
-        json.dump(value, stream, sort_keys=True)
+        stream.write(raw)
         stream.flush()
         os.fsync(stream.fileno())
+
+
+def prior_evidence(root):
+    charged = 0
+    for name, expected in PRIOR_PINS.items():
+        path = root / name
+        if path.is_symlink() or path.stat().st_size > 64 * 1024:
+            raise RuntimeError('PRIOR_TEST_RECEIPT_PATH_OR_SIZE')
+        raw = path.read_bytes()
+        if hashlib.sha256(raw).hexdigest() != expected:
+            raise RuntimeError('PRIOR_TEST_RECEIPT_PIN')
+        charged += len(raw)
+    return dict(receipt_sha256=dict(PRIOR_PINS), prior_output_bytes=charged,
+                prior_wall_seconds=0.173, prior_cpu_seconds=0.168)
 
 
 def verify_limits(directory, *, worker):
@@ -53,7 +76,7 @@ def verify_limits(directory, *, worker):
 
 def unit_command(parent_netns):
     properties = ('Slice=primus-build.slice', 'CPUQuota=100%', 'MemoryHigh=768M',
-                  'MemoryMax=1G', 'MemorySwapMax=0', 'TasksMax=128', 'RuntimeMaxSec=120',
+                  'MemoryMax=1G', 'MemorySwapMax=0', 'TasksMax=128', 'RuntimeMaxSec=119',
                   'TimeoutStopSec=5', 'KillMode=control-group', 'Restart=no',
                   'PrivateNetwork=yes', 'PrivateTmp=yes', 'NoNewPrivileges=yes',
                   'ProtectSystem=strict', 'ProtectHome=read-only',
@@ -104,7 +127,7 @@ def inside(parent_netns):
     print('ONE_TEST_RESULT_135_PASS_ZERO_SKIPS', flush=True)
 
 
-def bounded_capture(command, output_path, seconds):
+def bounded_capture(command, output_path, seconds, *, output_cap=MAX_OUTPUT):
     captured = io.BytesIO()
     process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     try:
@@ -119,7 +142,7 @@ def bounded_capture(command, output_path, seconds):
                     if not block:
                         selector.unregister(key.fileobj)
                         continue
-                    if captured.tell() + len(block) > MAX_OUTPUT:
+                    if captured.tell() + len(block) > output_cap:
                         raise RuntimeError('ONE_TEST_OUTPUT_LIMIT')
                     captured.write(block)
                     output.write(block)
@@ -152,22 +175,27 @@ def run_exception(source_sha, test_sha):
     pins.update(test_sha)
     if any(digest(REPO / path) != value for path, value in pins.items()):
         raise RuntimeError('ONE_TEST_SOURCE_DRIFT')
+    prior = prior_evidence(OUTPUT)
+    # Reserve both new receipts as well as every byte of retained v1 evidence.
+    output_cap = MAX_OUTPUT - prior['prior_output_bytes'] - 2 * 64 * 1024
     command = unit_command(os.readlink('/proc/self/ns/net'))
     # Exclusive authority is durable BEFORE the unit can start. No second run.
-    exclusive_json(OUTPUT / 'final-test-exception-v1.json', dict(
-        status='OWNER_APPROVED_ONE_FINAL_TEST', command=command, source_sha256=source_sha,
+    exclusive_json(OUTPUT / (STEM + '.json'), dict(
+        status='OWNER_APPROVED_ONE_REPLACEMENT_FINAL_TEST', command=command, source_sha256=source_sha,
         test_sha256=test_sha, deadline_epoch=DEADLINE, registered_epoch=time.time(),
-        wall_seconds=120, cpu=1, memory_bytes=1024**3, output_cap_bytes=MAX_OUTPUT))
-    result_path = OUTPUT / 'final-test-exception-v1-result.json'
+        wall_seconds=WALL_SECONDS, cpu=1, memory_bytes=1024**3,
+        aggregate_output_cap_bytes=MAX_OUTPUT, output_cap_bytes=output_cap, prior=prior))
+    result_path = OUTPUT / (STEM + '-result.json')
+    output_path = OUTPUT / (STEM + '-output.log')
     try:
-        tested = bounded_capture(command, OUTPUT / 'final-test-exception-v1-output.log', 135)
+        tested = bounded_capture(command, output_path, WALL_SECONDS + 15, output_cap=output_cap)
         tested.check_returncode()
         if 'ONE_TEST_RESULT_135_PASS_ZERO_SKIPS' not in tested.stdout:
             raise RuntimeError('ONE_TEST_RESULT_MISSING')
         if any(digest(REPO / path) != value for path, value in pins.items()):
             raise RuntimeError('ONE_TEST_SOURCE_DRIFT')
         exclusive_json(result_path, dict(status='PASS_135_ZERO_SKIPS', returncode=0,
-            output_sha256=digest(OUTPUT / 'final-test-exception-v1-output.log'),
+            output_sha256=digest(output_path),
             source_sha256=source_sha, test_sha256=test_sha, finished_epoch=time.time()))
         return tested
     except BaseException as error:

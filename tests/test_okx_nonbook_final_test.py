@@ -1,5 +1,6 @@
 """Tiny stdlib-only guard fixtures; these never run the 135-test market suite."""
 import json
+import hashlib
 from pathlib import Path
 import tempfile
 import unittest
@@ -27,7 +28,7 @@ class FinalTestGuards(unittest.TestCase):
     def test_unit_fixed_scope_limits_and_no_network(self):
         argv=gate.unit_command('net:[123]')
         for value in ('Slice=primus-build.slice','CPUQuota=100%','MemoryMax=1G',
-                      'MemorySwapMax=0','TasksMax=128','RuntimeMaxSec=120',
+                      'MemorySwapMax=0','TasksMax=128','RuntimeMaxSec=119',
                       'PrivateNetwork=yes','PrivateTmp=yes','ProtectSystem=strict',
                       'ProtectHome=read-only','Restart=no'):
             self.assertIn('--property='+value,argv)
@@ -35,6 +36,25 @@ class FinalTestGuards(unittest.TestCase):
         self.assertIn('--uid=1000',argv)
         self.assertEqual(argv[-1],'net:[123]')
         self.assertEqual(len(gate.TESTS),12)
+        self.assertTrue(gate.UNIT.endswith('-v2'))
+
+    def test_old_approval_does_not_authorize_replacement(self):
+        with self.assertRaises(RuntimeError):
+            gate.require_authority({'PRIMUS_HMD_T1_R2_FINAL_TEST_20261112_APPROVED':'approved'},
+                                   gate.DEADLINE-500)
+
+    def test_prior_pins_retained_and_charged(self):
+        with tempfile.TemporaryDirectory() as name:
+            root=Path(name);path=root/'old.json';raw=b'old retained evidence'
+            path.write_bytes(raw)
+            with patch.object(gate,'PRIOR_PINS',{'old.json':hashlib.sha256(raw).hexdigest()}):
+                prior=gate.prior_evidence(root)
+                self.assertEqual(prior['prior_output_bytes'],len(raw))
+                self.assertEqual(prior['prior_wall_seconds'],0.173)
+                self.assertEqual(prior['prior_cpu_seconds'],0.168)
+                path.write_bytes(b'changed')
+                with self.assertRaisesRegex(RuntimeError,'PRIOR_TEST_RECEIPT_PIN'):
+                    gate.prior_evidence(root)
 
     def test_exclusive_marker_is_not_overwritten(self):
         with tempfile.TemporaryDirectory() as name:

@@ -1,5 +1,19 @@
 # Historical Market Data — Locked Session Rules
 
+## Owner-approved ONE replacement T1-r2 final test — 12Nov2026
+
+- Owner APPROVED the section19 replacement proposal after the v1bootstrap
+  failure. ONE new v2test unit only,1CPU/1GiB/noSwap/no-network/119s within
+  shared3CPU/8GiB. Preserve/pin all v1receipts and charge their0.173wall/
+  0.168CPU-s and output bytes; combined test evidence stays within8MiB.
+- Existing r2/time approvals plus separate replacement flag
+  PRIMUS_HMD_T1_R2_FINAL_TEST_REPLACEMENT_20261112_APPROVED=approved required.
+  Exclusive v2authority before start; actual135PASS/zero skips and fresh
+  preflight required before existing ONE r2,2CPU/2GiB,18:00VN absolute.
+- Worker quotas remain unchanged. No further exceptional test/retry/reset,
+  other-session stop/lock takeover, fetch scope/image build/pull/raw deletion/
+  publication/user install/permanent updater or later deadline extension.
+
 ## Owner-approved ONE T1-r2 final-test exception — 12Nov2026
 
 - Owner explicitly APPROVED continuation guide section19: ONE matching135
