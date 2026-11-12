@@ -1,5 +1,17 @@
 # Historical Market Data — Locked Session Rules
 
+## Owner-approved S1/T1 source-only parallel continuation — 12Nov2026
+
+- Implement acceptance fixtures, additive bounded reader/consumer docs and finite
+  H10 incremental/revision/heartbeat source; reuse existing snapshots/catalogue.
+- No live-store heavy audit, GET, image build/pull, worker edit/restart, endpoint
+  publication, environment install, raw prune or permanent updater activation.
+- Frozen r2 keeps source11d336b/ZIP841e7402..., its original cumulative quotas
+  and 18:00VN deadline. Current checkout HEAD is not a runtime input.
+- Normal primus-build test admission only; consumed exceptions cannot be reused.
+- Review and commit only this source/docs/test scope in dependency order.
+- Card: OKX_S1_T1_ACCEPTANCE_READER_OPERATIONS_20261112.md.
+
 ## Owner-approved ONE replacement T1-r2 final test — 12Nov2026
 
 - Owner APPROVED the section19 replacement proposal after the v1bootstrap

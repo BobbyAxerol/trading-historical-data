@@ -2,6 +2,17 @@
 
 This file is the consolidated implementation tracker for `_get_data` jobs. Detailed job guides may live in separate markdown files, but the executable phase plan and implementation logs should be summarized here to avoid fragmented state.
 
+## S1/T1 parallel source completion — 12Nov2026
+
+Owner APPROVED all three source-only workstreams: acceptance/release fixtures,
+bounded reader/consumer contract and finite H10 incremental operations. No new
+runtime/publication authority. Follow the [12-field card and evidence](OKX_S1_T1_ACCEPTANCE_READER_OPERATIONS_20261112.md).
+Full-period acceptance/benchmark/publication wait for clean data and their gates;
+current frozen r2 source, quota and 18:00VN deadline are unchanged.
+Source implementation complete:172regression PASS/zero skips9.872s, normal slot.
+Runtime NOT released: r2stopped87/248files on exact precision guard, notOOM;
+all checkpoints/partials retained. Full evidence and next gate in linked card.
+
 ## T1-r2 ONE final-test exception — owner approved12Nov2026
 
 1. **Status/approval:** owner explicitly APPROVED the one-time test exception.
