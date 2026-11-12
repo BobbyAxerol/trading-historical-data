@@ -112,6 +112,11 @@ This file is the consolidated implementation tracker for `_get_data` jobs. Detai
    registration/journal binding and all charges retained. Matching new tests
    and separately pinned amendment required before ONE first r1 activation.
    See [approved amendment card](OKX_H06_H10_CONTINUATION_20261112.md#16-owner-approved-deadline-only-amendment--t1-r1).
+   ACTUALr1 started14:45:20VN/exited1noOOM14:50:19VN at monitor gate due
+   activeVN30VNDIRECT1mno_data; no second retry.102matching testsPASS;
+   five private candidates retained/14GETunchanged,413conservativeTOTALCPU-s
+   debit/4587remaining. Newpartial retained but NOT accepted as EOF. See
+   [terminal execution/evidence](OKX_H06_H10_CONTINUATION_20261112.md#actual-one-r1-execution-and-terminal-stop--145019vn).
 2. **Goal:** finish30daytrades/dated bars without100row REST backfill loops.
 3. **Scope:**248files/31UTC+8dates05Oct..04Nov for UTC05Oct..03Nov2026:
    six ETH/BETHtrade groups +ETH-USDdelivery/options candles. No book/BTC/

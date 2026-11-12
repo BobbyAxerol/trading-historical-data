@@ -3,10 +3,12 @@
 Times below are Asia/Saigon unless explicitly UTC. This is a continuation of
 the full owner objective, not a declaration that S1 finishes the whole guide.
 
-Latest T1 status14:33VN: normal test slot freed AFTER original14:27:59
-deadline. New recovery source98testsPASS/zero skips6.300s; still R1 NOT
-REGISTERED/NOT STARTED. No new GET/quota reset or deadline amendment applied.
-Five complete files/six REST proofs reusable; exact evidence unchanged.§13–15.
+Latest T1 status14:50:19VN: approved deadline-only16:00VN amendment applied,
+ 102matching testsPASS; ONE frozen r1 actually started14:45:20VN, then
+ STOPPED/noOOM at monitor gate. Monitor was fresh, but active VN30VNDIRECT1m
+ no_data error blocked expected_heartbeats/collector_exit_alert. No repeat
+ GET: still14total/8rawfiles;5complete candidates plus retained file6partial.
+ No automatic second retry; exact execution/evidence/next gate below§16.
 Historical RUNNING measurements below describe their stated times.
 
 ## 1. Phase packet S1 — 12-field execution card
@@ -955,3 +957,55 @@ OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 \
  4780CPU-s/586GETremaining; stable review2403cd43... and separately approved
   amendment SHA0baae3829dd7157beba69feba7b8beaf2513b77d3816d041f73782920195b86f.
   No runtime writes in --check, no old receipt or journal change.
+
+### Actual ONE r1 execution and terminal stop — 14:50:19VN
+
+- Matching normal-slot source tests ran AGAIN inside the exact launcher:
+  102PASS/zero skips7.779s. Frozen source from clean focused commitf4cb877,
+  ZIP138f946e792d8638fdac3e11ebb75f9c119fc01174b092d45fe2da78f4282aca.
+  New registration27320e161bfeebff72acf1edc5ed278ee3eebd9b30497bb43cd745f628136e2b;
+  amendment0baae382... durably recorded separately BEFORE any worker IO.
+- Actual container9e6bd235fa490f4ee43365adc838008210de1597d8f3e125014aa7a390a80385,
+  nameprimus-hmd-okx-nonbook-t1-20261112-v1-r1 started14:45:20VN and exited1
+  14:50:19VN/noOOM. Existing image3ebae593...,2CPU/2GiB/noSwap/128PIDs,
+  restart=no/read-only root/Bobby UID1000 verified by actual Docker inspect.
+- Failure receipt d4609aafd9fa711672bfa7a28b4bbe53a129ba299c82fca7cd949925c57bc787:
+  QualificationError:T1_FRESH_MONITOR;412.503566TOTALCPU-s INCLUDING prior220,
+  298.471wall seconds this attempt/139,948KiB peak process RSS (~136.7MiB).
+  Conservative NEXT prior debit would be413CPU-s, leaving4587of5000, NOT5000.
+- Exact cause clarified after stop: monitor timestamp fresh (age9.616s),
+  Discord state status=pass; blocked_controls=[expected_heartbeats,
+  collector_exit_alert]. Active vn30f1m_vndirect_1m heartbeat/error and actual
+  service log report "VNDIRECT returned no current 1m data for
+  2026-11-12 14:19:00 -> 2026-11-12 14:45:00". This is NOT evidence of stale
+  Discord delivery, OKX transport corruption, SQLite exhaustion or OOM.
+  Whether genuine source unavailability or a source-query/handling issue
+  needs a separate bounded VN investigation; do not mark it healthy by fiat.
+-14GET/22,808,391charged responseB/10,225,473known ZIP bytes/6REST checks
+  unchanged. No raw downloaded twice and no remaining240GET started.
+  Five accepted private candidates168,821rows/90parts retained. R1 checkpoint
+  22f88a931a0ad51e5fb768f8c254b21063013afffc4de4a8f99e052ea75527df.
+- File6NEW partial retains1,014,044ledger events/max source ordinal1,014,044,
+  0revision entries,84,832,256B comparison DB, below SAME192MiB cap. Old
+  failed partialDB201,228,288B/874,704events remains untouched. This proves
+  compact index savings on actual data, NOT archive EOF/candidate acceptance;
+  NO candidate.json exists for either partial. Never count these as complete.
+- After stop actual du -s -B1 =468,357,120B (~446.66MiB), approximately
+  +149,405,696B (~142.48MiB) from preflight318,951,424B. Logical files total
+  465,935,750B. Files/partials retained, no storage cleanup authorized.
+- Independent post-launch checks: ALL five original receipt hashes, original
+  SQLite packet binding and canonical185e9d17... unchanged. No manifest,
+  environment, shared endpoint, image, raw deletion or permanent updater change.
+
+### Next gate — proposed only, NOT an automatic T1 retry
+
+The ONE r1 approval is CONSUMED. First investigate/fix the VN30no_data health
+blocker without weakening monitor policy, faking heartbeat success or erasing
+source errors. Then seek a separate exact T1-r2 grant with verified retained
+work, cumulative prior debit at least413CPU-s, same remaining network/output
+quota/resources and the already-approved16:00VN deadline. Source should reuse
+the existing bounded monitor-pause primitive, checking hard resource/deadline
+guards while doing NO data writes/GET until real monitor recovery. Persistent
+health failure must stop honestly. Any partial adoption needs independent
+CSV/Parquet/ledger proof; otherwise only raw may be reused, never inferred EOF.
+No VN public probe, service patch/restart or T1-r2 execution was performed.
