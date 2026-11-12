@@ -9,6 +9,15 @@ from tools import nonbook_t1_final_test as gate
 
 
 class FinalTestGuards(unittest.TestCase):
+    def test_network_proof_requires_separate_namespace_and_only_loopback(self):
+        gate.verify_network('net:[1]','net:[2]',{'lo'})
+        for parent, actual, interfaces in (
+                ('net:[1]','net:[1]',{'lo'}),('net:[1]','net:[2]',{'lo','eth0'}),
+                ('net:[1]','net:[2]',set()),('invalid','net:[2]',{'lo'})):
+            with self.subTest(parent=parent,actual=actual,interfaces=interfaces), \
+                    self.assertRaises(RuntimeError):
+                gate.verify_network(parent,actual,interfaces)
+
     def test_approval_and_absolute_deadline(self):
         for env, now in (({}, gate.DEADLINE-500),
                          ({gate.APPROVAL:'approved'}, gate.DEADLINE-180)):

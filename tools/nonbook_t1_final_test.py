@@ -67,6 +67,13 @@ def unit_command(parent_netns):
             '--parent-netns', parent_netns]
 
 
+def verify_network(parent_netns, netns, interfaces):
+    if not (parent_netns.startswith('net:[') and parent_netns.endswith(']')
+            and netns.startswith('net:[') and netns.endswith(']')
+            and netns != parent_netns and set(interfaces) == {'lo'}):
+        raise RuntimeError('TEST_NETWORK_ISOLATION')
+
+
 def inside(parent_netns):
     if os.getuid() != 1000 or Path.cwd().resolve() != REPO or time.time() >= DEADLINE - 60:
         raise RuntimeError('TEST_IDENTITY_OR_DEADLINE')
@@ -77,8 +84,13 @@ def inside(parent_netns):
     verify_limits(cg, worker=True)
     verify_limits(cg.parent, worker=False)
     netns = os.readlink('/proc/self/ns/net')
-    if netns == parent_netns or set(os.listdir('/sys/class/net')) != {'lo'}:
-        raise RuntimeError('TEST_NETWORK_ISOLATION')
+    # Query this process's network view, not a potentially inherited sysfs mount.
+    interfaces = {line.split(':', 1)[0].strip() for line in
+                  Path('/proc/self/net/dev').read_text().splitlines()[2:] if ':' in line}
+    print(json.dumps(dict(status='ONE_TEST_NETWORK_OBSERVATION',
+        parent_network_namespace=parent_netns, network_namespace=netns,
+        interfaces=sorted(interfaces))), flush=True)
+    verify_network(parent_netns, netns, interfaces)
     print(json.dumps(dict(status='ONE_TEST_ISOLATION_VERIFIED', cgroup=str(cg),
                           network_namespace=netns, interfaces=['lo'], cpu=1,
                           memory_bytes=1024**3, swap_bytes=0, pids=128)), flush=True)

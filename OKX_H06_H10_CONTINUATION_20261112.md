@@ -1279,3 +1279,47 @@ PRIMUS_HMD_T1_R2_FINAL_TEST_20261112_APPROVED=approved \
 /home/bobby/pool_alpha/.venv/bin/python -B \
   tools/resume_okx_nonbook_t1_20261112.py --attempt r2 --run-approved --final-test-exception
 ```
+
+### Actual execution — 17:04:49VN12Nov2026
+
+- Implementation committed fe76e64. First admission stopped at an ordinary
+  HMD maintenance lock BEFORE any exceptional-test marker/unit. No takeover.
+  Read-only logs showed VN daily398/398 followed by raw audit398/398 and five
+  matrix writes. No maintenance service/session was stopped or reconfigured.
+- After that lock cleared, ONE exceptional unit actually started. CPU/memory/
+  swap/PID/parent-slice checks passed, then TEST_NETWORK_ISOLATION stopped it
+  BEFORE unittest loading. Exit1; actual unit runtime0.173s/CPU0.168s. This is
+  NOT135PASS and not a market-data failure. The original diagnostic did not
+  record which network predicate failed; do not assert proven isolation or
+  proven network access from this generic guard failure.
+- Retain authority d36c0edcb77f799b17af5023575d18e5561dd4412c0908a0a64e6c7dc0a55398,
+  output0d5ed48e81cd3ce3f37d425c1c3cad7e417e18ae1dbf6f86ee2f5bf67b582c97,
+  result92c97853f07c05460ca7a6c2ffcd5a081bd03c282f5f2a5a36c1569b38f99691
+  under T1root/final-test-exception-v1*. No marker was deleted/overwritten.
+- Source correction queries /proc/self/net/dev instead of a possibly inherited
+  sysfs view, records both namespace identities/interfaces BEFORE verifying,
+  and still requires distinct namespace plus loopback only. Nine stdlib-only
+  guard fixtures PASS/zero skips0.014s; revised real unit NOT_RUN.
+- Normal primus-build nonwaiting admission also returned75 (no test started).
+  Existing slot holder220996 and waiter266420 untouched. No second exception.
+- Independent17:07VN check: all five R2activation markers absent and exact
+  docker ps-all R2name empty. Manifest185e9d17 unchanged;0GET/0raw deletion/
+ 0publication. ONEr2 remains unconsumed, deadline18:00VN and all costs intact.
+
+### Proposed replacement test unit — NOT_APPROVED/NOT_RUN
+
+1. **Status/approval:** needs explicit approval for ONE additional test unit;
+   the consumed v1 grant is not silently reused by the source correction.
+2. **Goal:** run actual135 matching-source fixtures then existing ONEr2.
+3. **Scope:** final test only; no other session/lock intervention or data scope.
+4. **Inputs:** corrected reviewed helper, same R2amendment3da93e71/review91605691.
+5. **Guide:** section19 above; all original worker/host restrictions remain.
+6. **Artifacts:** new v2authority/output/result; preserve all three v1receipts.
+7. **Order:** guards → ONEv2test →135PASS/zero skips → fresh preflight → r2.
+8. **Tests:** same135fixtures; separate namespace and loopback-only proof required.
+9. **Resources:**1CPU/1GiB/noSwap/no-network/128PIDs; v2RuntimeMaxSec119, leaving
+   total actual unit wall under original120s after charging v1's0.173s.
+   Shared3CPU/8GiB,8MiB aggregate test-output cap, absolute18:00VN unchanged.
+10. **Exit:** actual test success plus admission; not248file completion.
+11. **Stop:** no further exception/retry/reset/extension, build/pull/prune/publish.
+12. **Handoff:** actual unit proof/result and R2state; no activation by this proposal.

@@ -12,6 +12,10 @@
 - No other session stop/lock takeover, image build/pull, publication, deletion,
   install or updater. ONE r2 remains2CPU/2GiB,18:00VN absolute deadline and
   all cumulative quotas unchanged. Normal slot remains default afterward.
+- The v1exception was consumed17:04:49VN: bootstrap network guard failed
+  BEFORE any unittest (0.173wall/0.168CPU-s), no r2 activation. Keep its
+  authority/output/failure receipts. A source correction is not permission
+  for a second exceptional unit; proposal in section19 is NOT_APPROVED.
 
 ## Owner-approved T1-r2 deadline-only amendment — 12Nov2026
 
