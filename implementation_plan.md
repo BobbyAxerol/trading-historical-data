@@ -1,5 +1,15 @@
 # _get_data Implementation Plan
 
+## T1 exact precision continuation — 12Nov2026
+
+Source request approved; [12-field repair/recovery card](OKX_T1_PRECISION_RECOVERY_20261112.md)
+records the actual BETH quantity19-digit failure, explicit lossless amount24
+profile and 87-file reuse.13tiny stdlib fixtures and all1440failed-source native
+rows PASS; Arrow/Parquet/DuckDB blocked by normal test slot after600s queue,
+not claimed PASS. r2stopped87/248;
+consumed one-use authority/18:00VN deadline are NOT renewed. Proposed ONEr3
+90-minute window needs fresh approval; no launcher/GET/manifest/user-env change.
+
 This file is the consolidated implementation tracker for `_get_data` jobs. Detailed job guides may live in separate markdown files, but the executable phase plan and implementation logs should be summarized here to avoid fragmented state.
 
 ## S1/T1 parallel source completion — 12Nov2026

@@ -84,7 +84,8 @@ def review_completed_prefix(root, plan, *, checkpoint_sha256, qualification_sha2
         source(relative+'/events.sqlite')
         for part in report['parts']:
             source(relative+'/'+part['path'])
-        charge((root/relative/'candidate.json').stat().st_size + raw.stat().st_size
+        # verify_completed hashes AND parses the receipt (two additional reads).
+        charge(2*(root/relative/'candidate.json').stat().st_size + raw.stat().st_size
                + report['private_ledger_bytes'] + sum(p['bytes'] for p in report['parts']))
         verified = verify_completed(root/relative, raw, expected_report_sha256=ref['report_sha256'],
                                     guard=guard, read_cap=read_cap)

@@ -1,5 +1,18 @@
 # Historical Market Data — Locked Session Rules
 
+## Requested precision repair; no renewed runtime authority — 12Nov2026
+
+- Preserve native BETH size0.0060349999999999996 exactly; no float/rounding.
+  Explicit additive amount24 non-book profile only; legacy default unchanged.
+- Prepare/test pinned87-file reuse. Old r2 is stopped/one-use consumed and its
+  18:00VN deadline expired. Neither this source work nor the current request
+  resets counters/grants a later deadline or a repeated r2/test exception.
+- Normal build-slot admission; no other-session stop/bypass. Keep manifest,
+  current endpoints, both user environments and all raw/partials unchanged.
+- Before real recovery, obtain the ONE-r3/deadline envelope and freeze/pin a
+  new source/registration with original cumulative costs. Current helpers are
+  not a launcher/grant. Card: OKX_T1_PRECISION_RECOVERY_20261112.md.
+
 ## Owner-approved S1/T1 source-only parallel continuation — 12Nov2026
 
 - Implement acceptance fixtures, additive bounded reader/consumer docs and finite

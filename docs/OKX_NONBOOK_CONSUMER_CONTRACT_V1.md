@@ -74,6 +74,18 @@ No implicit option-chain expansion or synthetic delivery alias is provided.
 
 ## Query, memory and cursor semantics
 
+Exact numeric profile is pinned by the immutable release descriptor, not chosen
+by the caller. Legacy snapshots retain `(38,18)` price/amount and `(38,24)` rate
+columns. The additive non-book profile
+`decimal128_rates24_prices18_amounts24_v2` keeps price/OHLC/rates unchanged and
+uses **Decimal(38,24)** for quantity/volume/volume_ccy/volume_quote. It preserves
+native source values such as `0.0060349999999999996` without float conversion or
+lot-size rounding. Amounts requiring >24 fractional or >14 integer digits refuse
+acceptance; mixed-profile compaction must be lossless. Column names/units/query
+shape are unchanged. Unknown profiles or descriptor/part schema drift refuse
+reads. See [precision evidence and recovery gates](../OKX_T1_PRECISION_RECOVERY_20261112.md).
+This source capability does not publish/install a new reader or alter a live SDK.
+
 - One explicit instrument + `kind` per query; trades take no `bar`, other kinds
   take `1m`. Query time is `[start_ms,end_ms)` UTC, not local archive filename time.
 - Limits: 1–4096 rows AND 64 KiB–8 MiB owned Arrow payload per page; default
