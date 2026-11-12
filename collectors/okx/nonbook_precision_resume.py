@@ -135,19 +135,22 @@ def continue_verified_prefix(root, plan, review, ledger, urls, *, opener, guard,
 
 
 def continue_r4_verified_prefix(root, plan, review, ledger, urls, *, opener, guard,
-                                encoder=encode_zip, now=time.time, emit=print):
+                                encoder=encode_zip, now=time.time, emit=print, ledger_cap_bytes=None):
     """ONE R4 only; every verified complete file is skipped, partials retained."""
     order = _order(plan);count = len(review['files'])
     require(review['status'] == 'VERIFIED_COMPLETE_FILE_PREFIX_NOT_EXECUTION_AUTHORITY'
         and review['execution_approved'] is False and 87 <= count < 248
         and [r['logical_file_key'] for r in review['files']] == order[:count],
         'PRECISION_R4_REVIEW_REQUIRED')
+    require(ledger_cap_bytes is None or (type(ledger_cap_bytes) is int and ledger_cap_bytes == 512*MIB),
+        'PRECISION_R4_SQLITE_APPROVED_CAP')
     return _continue_prefix(root, plan, review, ledger, urls, opener=opener, guard=guard,
-        encoder=encoder, now=now, emit=emit, generation='r4', namespace='numeric-recovery-v4')
+        encoder=encoder, now=now, emit=emit, generation='r4', namespace='numeric-recovery-v4',
+        ledger_cap_bytes=ledger_cap_bytes)
 
 
 def _continue_prefix(root, plan, review, ledger, urls, *, opener, guard, encoder, now,
-                      emit, generation, namespace):
+                      emit, generation, namespace, ledger_cap_bytes=None):
     order = _order(plan);root = Path(root)
     items = {i['logical_file_key']: i for i in plan['files']}
     completed = [dict(r, reused=True) for r in review['files']]
@@ -169,9 +172,10 @@ def _continue_prefix(root, plan, review, ledger, urls, *, opener, guard, encoder
         cap = min(1536*MIB, 12*1024**3-used-64*MIB)
         require(cap > 16*MIB, 'PRECISION_REMAINING_ALL_OUTPUT')
         output = target/key
+        options = {} if ledger_cap_bytes is None else dict(ledger_cap_bytes=ledger_cap_bytes)
         report = encoder(raw, dict(item, content_sha256=receipt['content_sha256']), output,
             PROFILES[item['module']], start_ms=START, end_ms=END, observed_ms=int(now()*1000),
-            guard=guard, output_cap=cap, numeric_profile=NONBOOK_NUMERIC_PROFILE)
+            guard=guard, output_cap=cap, numeric_profile=NONBOOK_NUMERIC_PROFILE, **options)
         ref = dict(logical_file_key=key, candidate_relative=str(output.relative_to(root)), reused=False,
             report_sha256=sha(output/'candidate.json'), rows=report['selected_rows'], parts=len(report['parts']),
             duplicates=report['same_value_duplicate_rows'], conflicting_revisions=report['conflicting_revision_rows'])

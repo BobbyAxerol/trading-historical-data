@@ -74,7 +74,8 @@ def main():
             for path in ('/locks/maintenance__single_heavy.lock',*[f'/lease-{n}.lock' for n in range(4)]):
                 handle=stack.enter_context(os.fdopen(os.open(path,os.O_RDWR|os.O_NOFOLLOW),'r+'))
                 fcntl.flock(handle,fcntl.LOCK_EX|fcntl.LOCK_NB)
-            actual=review_terminal(root,original,registration['r3_container_observation'],guard=guard)
+            actual=review_terminal(root,original,registration['r3_container_observation'],guard=guard,
+                sqlite_repair=registration.get('sqlite_repair', False))
             require(actual==registration['review'],'T1_R4_REVIEW_DRIFT')
             plan,tasks,urls,_=inventory('/s1',original['catalog_sha256'])
             require(tasks==original['tasks'],'T1_R4_TASK_PIN')
@@ -91,7 +92,8 @@ def main():
                     deadline_epoch=original['deadline_epoch'],clock_domain=original['clock_domain'],
                     guard=guard,deadline_amendment=amended) as ledger:
                 refs=continue_r4_verified_prefix(root,plan,prefix,ledger,urls,opener=public_archive_opener(),
-                    guard=guard,emit=lambda value:print(json.dumps(value,sort_keys=True),flush=True))
+                    guard=guard,emit=lambda value:print(json.dumps(value,sort_keys=True),flush=True),
+                    ledger_cap_bytes=amended.get('per_file_ledger_cap_bytes'))
                 guard(True);usage=resource.getrusage(resource.RUSAGE_SELF)
                 result=dict(status='T1_ALL248_PRIVATE_NUMERIC_CANDIDATES',files=refs,**ledger.summary(),
                     total_cpu_seconds_charged=prior+usage.ru_utime+usage.ru_stime,

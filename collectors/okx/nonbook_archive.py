@@ -171,7 +171,7 @@ def encode_zip(path, item, output, profile, *, start_ms, end_ms, observed_ms, gu
                max_compressed=256*MIB, max_expanded=2*1024**3, max_records=10000000,
                max_line_bytes=65536, max_members=4096, max_parts=4096,
                group_rows=4096, output_cap=1024**3, fault=lambda point: None,
-               numeric_profile=LEGACY_NUMERIC_PROFILE):
+               numeric_profile=LEGACY_NUMERIC_PROFILE, ledger_cap_bytes=None):
     """New PRIVATE per-file candidate. A file cursor commits ONLY at the end.
 
     Partial shards/ledger are preserved on error; a caller cannot retry into
@@ -200,7 +200,14 @@ def encode_zip(path, item, output, profile, *, start_ms, end_ms, observed_ms, gu
     require(sha(source) == item['content_sha256'], 'NONBOOK_RAW_HASH')
     require(not target.exists() and not target.is_symlink()
         and not source.resolve().is_relative_to(target.resolve()), 'NONBOOK_NEW_DESTINATION_REQUIRED')
-    reserve, db_limit = 4*MIB, min(output_cap//8, 256*MIB)
+    # Legacy/default sizing is unchanged. Recovery callers must separately
+    # authorize a larger explicit cap; DB + rollback journal are reserved
+    # INSIDE the same per-file output cap, never extra space or RAM.
+    require(ledger_cap_bytes is None or (type(ledger_cap_bytes) is int
+        and 16384 <= ledger_cap_bytes <= 512*MIB and ledger_cap_bytes % 4096 == 0),
+        'NONBOOK_EXPLICIT_LEDGER_CAP')
+    reserve, db_limit = 4*MIB, (min(output_cap//8, 256*MIB)
+        if ledger_cap_bytes is None else ledger_cap_bytes)
     require(db_limit >= 16384 and output_cap > reserve + 2*db_limit + MIB, 'NONBOOK_OUTPUT_TOO_SMALL')
     target.mkdir(parents=True)
     parts, members, group = [], [], []

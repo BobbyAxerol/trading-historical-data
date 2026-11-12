@@ -27,7 +27,8 @@ from collectors.okx.nonbook_t1 import require
 SOURCES=list(dict.fromkeys([*R3_SOURCES,'collectors/okx/nonbook_completion.py',
     'collectors/okx/nonbook_r4.py','tools/nonbook_t1_r4_worker.py',
     'tools/resume_okx_nonbook_t1_r4_20261112.py']))
-TESTS=[*R3_TESTS,'tests.test_okx_nonbook_completion','tests.test_okx_nonbook_r4']
+TESTS=[*R3_TESTS,'tests.test_okx_nonbook_completion','tests.test_okx_nonbook_r4',
+    'tests.test_okx_nonbook_r4_sqlite']
 VERIFIED=list(dict.fromkeys([*R3_VERIFIED,*SOURCES]))
 
 
@@ -99,12 +100,17 @@ def main():
     modes=parser.add_mutually_exclusive_group(required=True)
     modes.add_argument('--check',action='store_true');modes.add_argument('--run-approved',action='store_true')
     parser.add_argument('--wait-for-r3',action='store_true')
+    parser.add_argument('--sqlite-repair',action='store_true',help='separately approved exact R3 SQLite failure only')
     args=parser.parse_args()
     require(os.getuid()==1000 and Path.cwd().resolve()==REPO,'T1_R4_EXACT_BOBBY_CHECKOUT')
     require(not args.wait_for_r3 or args.run_approved,'T1_R4_WAIT_REQUIRES_OWNER_GRANT')
+    require(not (args.sqlite_repair and args.wait_for_r3),'T1_R4_SQLITE_SETTLED_ONLY')
     require(subprocess.check_output(['git','branch','--show-current'],text=True).strip()==
         'feat/option-ingestion','T1_R4_BRANCH')
     if args.run_approved:require(os.environ.get('PRIMUS_HMD_T1_R4_20261112_APPROVED')=='approved','T1_R4_OWNER_GRANT')
+    if args.run_approved and args.sqlite_repair:
+        require(os.environ.get('PRIMUS_HMD_T1_R4_SQLITE_20261112_APPROVED')=='approved',
+            'T1_R4_SQLITE_SEPARATE_OWNER_GRANT')
     unused(OUTPUT)
     require(sha(OUTPUT/'registration.json')==PINS['registration.json'],'T1_R4_ORIGINAL_PIN')
     old=json.loads((OUTPUT/'registration.json').read_bytes());last=0
@@ -136,7 +142,7 @@ def main():
             print(json.dumps(dict(status='WAIT_R3_RUNNING_R4_NOT_ACTIVATED',runtime_writes=0)));return
         if observed=='complete':return
         with ExitStack() as stack:
-            locked(stack);actual=review_terminal(OUTPUT,old,observed,guard=guard)
+            locked(stack);actual=review_terminal(OUTPUT,old,observed,guard=guard,sqlite_repair=args.sqlite_repair)
         print(json.dumps(dict(status='T1_R4_READ_ONLY_PREFLIGHT_PASS',review=actual,
             cpu_seconds_remaining=TOTAL_CPU-actual['prior_cpu_seconds_charged'],runtime_writes=0)));return
     # Normal regression may run while R3 writes; no live-store acceptance scan.
@@ -149,7 +155,7 @@ def main():
     subprocess.run(['sudo','-n','docker','image','inspect',IMAGE],check=True,stdout=subprocess.DEVNULL,timeout=20)
     with ExitStack() as stack:
         locked(stack);unused(OUTPUT)
-        actual=review_terminal(OUTPUT,old,observed,guard=guard)
+        actual=review_terminal(OUTPUT,old,observed,guard=guard,sqlite_repair=args.sqlite_repair)
         require(settled_observation(wait=False)==observed,'T1_R4_TERMINAL_DRIFT')
         require(verified==hash_files(VERIFIED),'T1_R4_VERIFIED_SOURCE_DRIFT')
         raw=bundle(verified);document=amendment(time.time(),actual)
@@ -162,6 +168,7 @@ def main():
             head=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
             dirty_source=subprocess.run(['git','diff','--quiet','HEAD','--',*VERIFIED]).returncode!=0,
             test_receipt=test_receipt)
+        if args.sqlite_repair:registration['sqlite_repair']=True
         require_authority(registration,old,now=time.time())
         os.umask(0o027)
         for filename,payload in (('deadline-amendment.json',encoded(document)),('source.zip',raw),

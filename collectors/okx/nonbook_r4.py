@@ -1,4 +1,4 @@
-"""ONE owner-approved R4 after a clean R3 CPU/time stop; no IO/launch grant."""
+"""ONE R4; explicit pinned SQLite amendment is separate from CPU/time grant."""
 from contextlib import closing
 import datetime as dt
 import hashlib
@@ -18,6 +18,17 @@ MIB = 1024**2
 TOTAL_CPU = 20000
 FINAL_NAMES = ('recovery-r3-checkpoint.json', 'recovery-r3-failure.json', 'recovery-r3-progress.json')
 REASONS = {'T1_TOTAL_CPU_FINALIZATION_RESERVE', 'T1_WALL_FINALIZATION_RESERVE', 'T1_R3 absolute deadline'}
+SQLITE_REASON = 'NONBOOK_LEDGER_SQLITE_FULL; preserve partials'
+SQLITE_FINAL_PINS = {
+    'recovery-r3-checkpoint.json': '3d0cec63ea7e246ea7f4971fcf4fb4fef9fc761bb436917711e6ef02e202780f',
+    'recovery-r3-failure.json': 'f7778a8bc379ce71236b7405cf7c63fae05192f6ffd31ae56a87a64c37b845c7',
+    'recovery-r3-progress.json': '1176e3be5a509946607176c1ebbe09789dab0dc7ab8915460a4378669ef8a506',
+}
+SQLITE_NEXT_KEY = 'b39017902dfaee02c1bc5792e3cc54ff8e141e8e8bf8e7b0d35eb8e0c7490ac4'
+SQLITE_NETWORK = dict(attempts=167, charged_bytes=163310309, crosscheck_attempts=8, captured_files=159)
+SQLITE_CPU = 4296.305797
+SQLITE_FINISHED = 1794487536.578332
+SQLITE_CAP = 512*MIB
 
 
 def observe_terminal(document):
@@ -52,7 +63,12 @@ def _valid_review(review):
         and type(review['read_charged_bytes']) is int and 0 < review['read_charged_bytes'] <= 32*MIB
         and type(review['terminal_finished_epoch']) in (int,float)
         and math.isfinite(review['terminal_finished_epoch']) and review['terminal_finished_epoch'] > 1794483037
-        and review['failure_reason'] in REASONS, 'T1_R4_TERMINAL_REVIEW_AUTHORITY')
+        and review['failure_reason'] in REASONS | {SQLITE_REASON}, 'T1_R4_TERMINAL_REVIEW_AUTHORITY')
+    if review['failure_reason'] == SQLITE_REASON:
+        require(review['final_pins'] == SQLITE_FINAL_PINS and review['completed_files'] == 158
+            and review['terminal_cpu_seconds'] == SQLITE_CPU
+            and review['terminal_finished_epoch'] == SQLITE_FINISHED
+            and review['network'] == SQLITE_NETWORK, 'T1_R4_SQLITE_EXACT_SETTLED_FAILURE')
     net = review['network']
     require(set(net) == set(NETWORK) and all(type(v) is int for v in net.values())
         and NETWORK['attempts'] <= net['attempts'] < 600
@@ -66,7 +82,7 @@ def amendment(activation_epoch, review):
     _valid_review(review)
     require(type(activation_epoch) in (int, float) and math.isfinite(activation_epoch)
         and activation_epoch >= review['terminal_finished_epoch'], 'T1_R4_ACTIVATION_TIME')
-    return dict(schema='t1-r4-completion-amendment-v1', status='OWNER_APPROVED_ONE_T1_R4_5H_20261112',
+    document = dict(schema='t1-r4-completion-amendment-v1', status='OWNER_APPROVED_ONE_T1_R4_5H_20261112',
         original_registration_sha256=R3_PINS['registration.json'], inventory_sha256=INVENTORY,
         original_deadline_epoch=1794468479.2531164,
         previous_deadline_amendment_sha256=R3_PINS['recovery-r3-deadline-amendment.json'],
@@ -80,6 +96,11 @@ def amendment(activation_epoch, review):
         total_get=600, total_rest_crosschecks=24, total_response_bytes=2*1024**3,
         total_output_bytes=12*1024**3, complete_prefix_read_cap_bytes=16*1024**3,
         scope_unchanged=True, publication_allowed=False)
+    if review['failure_reason'] == SQLITE_REASON:
+        document.update(sqlite_repair=True, per_file_ledger_cap_bytes=SQLITE_CAP,
+            per_file_output_cap_bytes=1536*MIB,
+            repair_approval='OWNER_APPROVED_ONE_T1_R4_SQLITE_20261112')
+    return document
 
 
 def validate_amendment(original_deadline, document, *, packet_sha256, inventory_sha256, now):
@@ -105,13 +126,14 @@ def r4_cmd(zip_sha):
     return ['-I', '-B', '-c', bootstrap]
 
 
-def review_terminal(root, original, observed, *, guard, read_cap=32*MIB):
+def review_terminal(root, original, observed, *, guard, read_cap=32*MIB, sqlite_repair=False):
     """Bind the exact R3 final receipts once, not an arbitrary latest checkpoint.
 
     No raw/Parquet/market SQLite read. Caller has independently inspected the
     exact stopped container and holds all five source locks. Worker rechecks
     this same frozen review BEFORE opening the original transport journal.
     """
+    require(type(sqlite_repair) is bool, 'T1_R4_SQLITE_EXPLICIT_MODE')
     root = Path(root).absolute();used = 0;docs = {};final_pins = {}
     require(root.resolve() == root and type(read_cap) is int and 0 < read_cap <= 32*MIB, 'T1_R4_PHYSICAL_ROOT_CAP')
     require(observed['container_id'] == R3_ID and observed['running'] is False
@@ -136,12 +158,17 @@ def review_terminal(root, original, observed, *, guard, read_cap=32*MIB):
     refs = checkpoint['files'];old = docs['recovery-r2-checkpoint.json']['files']
     pilot = original['pilot_file_keys'];tasks = {t['logical_file_key']:t for t in original['tasks']}
     order = pilot + [k for k in tasks if k not in pilot]
+    if sqlite_repair:
+        require(final_pins == SQLITE_FINAL_PINS and len(refs) == 158
+            and order[158] == SQLITE_NEXT_KEY and fail['reason'] == SQLITE_REASON,
+            'T1_R4_SQLITE_EXACT_PINNED_INPUTS')
     strip = lambda items:[{k:v for k,v in r.items() if k != 'reused'} for r in items]
     require(len(tasks) == len(order) == len(set(order)) == 248 and len(pilot) == 8
         and checkpoint['status'] == 'PRIVATE_FILES_COMMITTED' and 87 <= len(refs) < 248
         and [r['logical_file_key'] for r in refs] == order[:len(refs)]
         and len(old) == 87 and strip(refs[:87]) == strip(old), 'T1_R4_EXACT_COMMITTED_PREFIX')
-    require(fail['status'] == 'STOPPED_RETAINED_NO_AUTOMATIC_RETRY' and fail['reason'] in REASONS
+    allowed = {SQLITE_REASON} if sqlite_repair else REASONS
+    require(fail['status'] == 'STOPPED_RETAINED_NO_AUTOMATIC_RETRY' and fail['reason'] in allowed
         and fail['error_type'] == ('TimeoutError' if fail['reason'] == 'T1_R3 absolute deadline' else 'QualificationError')
         and fail['completed_files'] == len(refs) and fail['raw_deleted'] == 0
         and fail['consumer_released'] is False, 'T1_R4_ONLY_CPU_TIME_STOP')
@@ -155,7 +182,8 @@ def review_terminal(root, original, observed, *, guard, read_cap=32*MIB):
         'T1_R4_FINAL_CPU_ACCOUNTING')
     finished = dt.datetime.fromisoformat(observed['finished_at'].replace('Z', '+00:00')).timestamp()
     require(reg['deadline_epoch']-5400 <= finished <= reg['deadline_epoch']+5
-        and (fail['reason'] == 'T1_TOTAL_CPU_FINALIZATION_RESERVE' or finished >= reg['deadline_epoch']-11),
+        and (sqlite_repair or fail['reason'] == 'T1_TOTAL_CPU_FINALIZATION_RESERVE'
+            or finished >= reg['deadline_epoch']-11),
         'T1_R4_TERMINAL_CLOCK')
     path = root/'download/downloads.sqlite'
     require(path.resolve() == path and path.is_file() and path.stat().st_size <= 8*MIB
@@ -205,6 +233,8 @@ def require_authority(registration, original, *, now):
         and registration['deadline_amendment_sha256'] == amendment_sha(doc)
         and registration['old_budgets_reset'] is False and registration['raw_deleted'] == 0,
         'T1_R4_REGISTRATION_AUTHORITY')
+    require(registration.get('sqlite_repair', False) is doc.get('sqlite_repair', False),
+        'T1_R4_SQLITE_REGISTRATION_MODE')
 
 
 def unused(root):
