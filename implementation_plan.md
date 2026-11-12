@@ -8,8 +8,11 @@ R3remains unchanged;18:49:23VN114/248files,7154805rows,noOOM/restart/failure,
 1841.44TOTALCPU-s/3158.56remaining. Metadata-only readiness/quota gate11tiny
 fixturesPASS;0payload reads/GET/runtime writes. Pilot-day scenario suggests
 ~11348additionalCPU-s,NOT an ETA or granted budget; cannot promise current
-5000TOTALCPU-s completes248. ProposedONE R4/20000TOTALCPU-s/5hfromactivation
-needs explicit owner approval,not silently inferred from the phase sequence.
+5000TOTALCPU-s completes248. Owner separately APPROVED ONE R4/20000TOTALCPU-s/
+5hFROMactivation,only after clean R3CPU/time stop. Debit every old cost; same
+2CPU/2GiB/network/output quotas,full-prefix hash/reuse≤16GiB,normal regression.
+Implementation/preparation does not mean R4 is already activated. No R3stop,
+hotpatch,completed-file refetch/reconversion or acceptance before248clean exit.
 Full-data acceptance/benchmark/publication/H10/H09Aare NOT complete yet.
 
 ## T1 exact precision continuation — 12Nov2026

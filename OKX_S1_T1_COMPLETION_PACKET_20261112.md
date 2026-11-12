@@ -79,10 +79,11 @@ This has no run/resume/publish mode. It reports `WAITING_FOR_CLEAN_SOURCE_COMPLE
 `BLOCKED_TERMINAL_PARTIAL_RETAIN_ALL`, or
 `READY_FOR_BOUNDED_ACCEPTANCE_NOT_YET_ACCEPTED`. It never starts a successor.
 
-## Proposed quota amendment + ONE R4 — NEEDS EXPLICIT OWNER APPROVAL
+## Owner-approved quota amendment + ONE R4 —12Nov2026
 
-1. **Status/approval:** proposed ONLY; the phase-sequence approval does not
-   explicitly raise5000CPU-s or grant another retry. R3continues unchanged.
+1. **Status/approval:** owner explicitly APPROVED this exact R4card in chat.
+   This is a separate grant,not inferred from the phase sequence. R3continues
+   unchanged until its existing CPU/time guard stops it cleanly.
 2. **Goal:** finish the SAME248files without repeating successful downloads
    or conversions when R3settles on its finite CPU/time limit.
 3. **Scope:** only missing/incomplete file outcomes of existing T1inventory;
@@ -94,15 +95,17 @@ This has no run/resume/publish mode. It reports `WAITING_FOR_CLEAN_SOURCE_COMPLE
    in continuation§8. Original packet, ledger binding and consumed grants stay.
 6. **Artifacts:** one new frozen R4source, exact full-prefix review, durable
    one-use registration/amendment and new output namespace. Retain all old
-   source/partials/receipts. No implementation/activation has happened yet.
+   source/partials/receipts. Source implementation/preparation is separate
+   from actual activation; final terminal hashes do not exist while R3runs.
 7. **Order:** R3must stop cleanly on an allowlisted CPU/time guard, noOOM or
    forced kill → verify exact final evidence/resources → matching regression
    → verify/reuse ALL complete files → one R4for remaining files. An unrelated
    schema/CRC/output/monitor/source failure requires diagnosis, not this retry.
 8. **Tests:** full profile/reuse/refusal/ledger accounting/worker tests before
    launch; preserved raw with CAPTURED state must be reused without GET.
-9. **Proposed resources:** **20000TOTAL processCPU-s across original T1 and all
+9. **Approved resources:** **20000TOTAL processCPU-s across original T1 and all
    attempts**, subtract ceil(actual final R3cumulative cost), never reset it;
+   conservatively debit one extra second for final receipt fsync/process exit.
    ONE R4with **5hours from activation** persisted once as absolute deadline.
    Keep2CPU/2GiB/noSwap/128PIDs,600TOTALGET/24REST/2GiBresponse/12GiBALLoutput
    INCLUDING old partials; same five locks/boot/manifest/policy/monitor≤300s
@@ -112,9 +115,40 @@ This has no run/resume/publish mode. It reports `WAITING_FOR_CLEAN_SOURCE_COMPLE
     This does not guarantee finish, waive overflow/size guards, or grant release.
 11. **Stop:** any pin/health/mount/precision/CRC/budget failure retains evidence;
     no second R4, extra retry, latest-pin refresh or original-receipt overwrite.
-12. **Handoff:** request owner approval for this exact new envelope. Actual
+12. **Handoff:** implement/test then activate this already-approved ONE envelope
+    only after exact clean terminal evidence; do not request the same grant again.
+    Actual
     acceptance/benchmark/publication remain separate from capture accounting;
     permanent H10and each H09Adate/file/resource packet must still be bound.
+
+### R4 execution mechanics
+
+- `tools.resume_okx_nonbook_t1_r4_20261112 --check` is read-only. Running R3
+  returns WAIT,not permission to stop it or create R4authority files.
+- `--run-approved --wait-for-r3`,with the exact R4approval flag, first runs
+  normal matching regression,then observes ONLY the pinned R3container for
+  at most its old deadline+60s. No source locks or build slot held while waiting;
+  no new capture deadline starts. If R3finishes248cleanly,no R4is created.
+- Otherwise require exact exit1/noOOM/no restart and allowlisted CPU/time
+  failure. Bind final checkpoint/failure/progress and original SQLite hash/
+  counters. Schema/CRC/precision/monitor/output failure is NOT a generic retry.
+- After fresh volume/monitor/space/source checks under the same five locks,
+  exclusive R4registration persists one absolute5hdeadline,frozen source and
+  all old costs. Worker rechecks these pins before a ≤16GiB full-prefix hash
+  review; only then creates numeric-recovery-v4 and continues the missing tail.
+- CAPTURED/sealed next-file raw is reused without GET. A CPU/time-interrupted
+  next-file transport partial remains charged and retained; original two
+  attempts/file and all other limits still apply. IN_FLIGHT/REVIEW_REQUIRED
+  are not silently considered clean. No second R4after any failure.
+- No acceptance/benchmark/publication is launched by this capture runner.
+  All248 ordered complete files AND actual clean writer exit are mandatory.
+- Finite host waiter: `primus-hmd-okx-t1-r4-wait-20261112.service`,Bobby UID/GID,
+  0.5CPU/256MiB/noSwap/128tasks,75minute maximum,Restart=no. Its normal test
+  child enters the unchanged shared primus-build envelope/slot; no bypass.
+  Waiter holds no source locks while waiting. Detached R4worker keeps its own
+  approved2CPU/2GiB and separate absolute5hclock; host waiter exits after launch.
+  Source commit `8690c74`; actual unit activation/terminal evidence recorded
+  separately below,not inferred from this prepared execution description.
 
 ## Acceptance/release checklist prepared, not executed
 
@@ -151,6 +185,18 @@ This has no run/resume/publish mode. It reports `WAITING_FOR_CLEAN_SOURCE_COMPLE
 
 ## Verification log
 
+- R4source regression: **320PASS,zero skips,19.331s**, NORMAL
+  `/usr/local/bin/primus-build --wait -- ... unittest` admission. This includes
+  the prior288,the11completion fixtures and21new R4fixtures. Captured runtime
+  fixtures are synthetic; this is not a full-period market-data acceptance.
+- R4read-only real preflight: `WAIT_R3_RUNNING_R4_NOT_ACTIVATED`,zero runtime
+  writes. Verified original/R3registration,amendment,ZIP and ALL27frozen source
+  members unchanged before moving HEAD. Current checkout is not R3's input.
+- At19:20:42VN,R3stillRUNNING,142/248complete,3213.094883TOTALCPU-s and
+  2608922126all-output bytes. No failure at this observation. R4not yet
+  registered; final terminal hashes and new absolute deadline are not guessed.
+- Initial fresh test admission75 and later successful normal queued run are
+  both retained as observations. No other-session stop or slot bypass.
 - New completion fixtures11PASS0.285s. Real pinned metadata checkPASS, no
   payload read or runtime mutation; exact R3configuration sanitized/no env.
 - Normal focused Arrow/reader/snapshot suite admission75: no test started.

@@ -1,5 +1,24 @@
 # Historical Market Data — Locked Session Rules
 
+## Owner-approved ONE T1-R4 completion amendment —12Nov2026
+
+- Owner explicitly APPROVED the R4 card at
+  OKX_S1_T1_COMPLETION_PACKET_20261112.md (formerly line81).
+- ONLY after exact frozen R3 stops cleanly on its CPU/time guard, no OOM,
+  forced kill or unrelated error: ONE R4,5hours FROM activation,20000TOTAL
+  capture CPU-s across ALL attempts. Debit ceil(final R3 cumulativeCPU), plus
+  one conservative receipt/exit second; never reset original journal/costs.
+- Keep2CPU/2GiB/noSwap/128PIDs,600GET/24REST/2GiBresponse/12GiBALLoutput,
+  same image/no build/pull,five locks,boot/pins/health/disk guards. Review ALL
+  complete-prefix hashes ONCE≤16GiB including receipt rereads; skip their
+  GET/conversion, preserve mixed legacy/V2 receipts and incomplete partials.
+- Separate exclusive recovery-r4 source/amendment/registration/namespace.
+  Normal matching regression required. Finite read-only wait may observe R3
+  without stopping it, holding its locks or starting the new5-hour clock.
+- No second R4/retry,repin,new fetch scope,raw prune,publish,user install or
+  permanent updater. Acceptance/benchmark ONLY after248 AND clean writer exit.
+  This approval supersedes only the proposal status below,not prior receipts.
+
 ## Owner-approved S1/T1 completion sequence —12Nov2026
 
 - Owner approved R3continue→clean248acceptance/benchmark→publication after
@@ -8,9 +27,9 @@
   R3remains2CPU/2GiB/5000TOTALCPU-s/deadline20:00:37VN,one-use consumed.
 - Prepare/test metadata-only readiness/planning and reuse acceptance/reader/
   retained-snapshot/CAS modules; no live heavy payload audit during R3.
-- Original5000CPU-s may be insufficient at measured row cost. Proposed20000
-  TOTALCPU-s/ONE R4five-hour recovery is NOT granted by sequence approval.
-  Present the exact amendment before execution, debit all settled costs.
+- Original5000CPU-s may be insufficient at measured row cost. Sequence
+  approval alone did NOT grant R4; the separate exact R4 approval above now
+  grants that finite recovery,with all settled costs debited.
 - Card: OKX_S1_T1_COMPLETION_PACKET_20261112.md. No publication/install/prune/
   permanent service/new H09Afetch until their finite exact gates are satisfied.
 
