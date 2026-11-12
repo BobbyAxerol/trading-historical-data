@@ -16,6 +16,10 @@
   No publication,environment install,raw/partial deletion or permanent updater.
 - Full matching regression288PASS/zero skips16.406s via NORMAL shared slot.
   This grants only R3,not reuse of any consumed R2/test exception or later phase.
+- CONSUMED: final matching288PASS/zero skips15.796s; R3 started18:30:37VN,
+  absolute deadline20:00:37VN12Nov2026,CID492b0d2b...,sourceZIP4ebad161...,
+  HEADb4c13cf/source clean. All87prefix hashes verified466856983bytes ONCE;
+  file88exact1440rowsPASS without new GET. Do not rerun R3 launcher.
 
 ## Precision source repair before R3 approval — historical12Nov2026
 

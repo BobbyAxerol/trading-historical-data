@@ -5,7 +5,8 @@
 1. **Status:** owner APPROVED the ONE-r3 packet (formerly line104) on12Nov2026.
    Full matching regression **288PASS,zero skips16.406s**, normal shared slot;
    read-only terminal/journal/five-lock/mount/monitor preflightPASS.
-   **R3 prepared, not yet activated at this card update.**
+   FINAL matching288PASS/zero skips15.796s; **ONE R3 RUNNING**18:30:37VN,
+   absolute deadline20:00:37VN12Nov2026. Do not repeat this consumed launch.
 2. **Goal:** retain the source quantity exactly and continue after the 87
    committed files, not redo successful downloads/conversion.
 3. **Scope:** native non-book numeric profiles, mixed-profile acceptance,
@@ -127,6 +128,40 @@ refuse another generation; the new R3 entry point is separate and one-use.
   publication, environment installation or grant to later acceptance/publication.
 
 ## Verification log
+
+### Actual ONE-r3 activation and first progress
+
+- Activated **12Nov2026,18:30:37.196VN**, absolute deadline
+  **20:00:37.196VN**. Detached container
+  `492b0d2b356084f1bb2e3123e75411f418ce0c01b949bc8d522bf012806256a8`;
+  restart=no,2CPU/2GiB/noSwap/128PIDs. Existing image reused,no build/pull.
+- Final preactivation matching suite **288PASS,zero skips15.796s** through
+  normal shared slot. HEAD `b4c13cf99fd8249caf94334cf6c2f510d6049166`,
+  frozen/verified source clean (`dirty_source=false`); unrelated worktree changes
+  not bundled. Source ZIP
+  `4ebad161173f8722b1bac6361989a6dfab49e58f44d1eab8034b9b34df9de1cf`.
+- R3registration SHA
+  `35af64593864ba20b4c486256deb666422a9ffb2a45f0a99a3fc62b226070eaf`;
+  amendment SHA
+  `f2125ff62829f2eaca58a1694d705564e65f72dae4b86e70b7f072b9e53fb0ab`.
+  Stored below the existing private T1root; no original receipt was overwritten.
+- Worker verified ALL87complete raw/ledger/part pins and8pilot proofs ONCE,
+  **466856983read bytes** (<512MiB). Reused87without GET/re-encoding.
+- Failed file88 BETH24Oct: **1440rows,complete CRC/EOF/exact Parquet readback
+  PASS** using amount24V2,original raw9f88d61d... . Transport total for that
+  file remains **one archive attempt**: no new GET to repair the precision loss.
+- Sample **18:31:28VN**: **98/248files,2881183rows,1542parts**, no reported
+  duplicate/conflicting revision, no failure. Actual container running,
+  OOM=false,restarts0; sampled memory133.3MiB/2GiB,CPU71.91% (not a peak).
+  Total cumulativeCPU1057.376399s,all-output904485418bytes. These are partial
+  progress values, NOT complete-inventory acceptance or a speed guarantee.
+- Free disk at sample: volume1262508048384bytes (~1175.8GiB),local
+  253601898496bytes (~236.2GiB),above305/105GiB floors. All raw/partials kept.
+- Manifest remains185e9d17... . No publication,consumer environment install,
+  permanent updater,scope expansion or new quota. Full248acceptance/real-query
+  benchmark/publication remain later gates; background job left running.
+
+### Matching-source preparation
 
 - R3 full matching suite: **288PASS/zero skips16.406s**,29modules including new
   single-use/deadline/terminal/pins/old-journal/network-counter/frozen-import/

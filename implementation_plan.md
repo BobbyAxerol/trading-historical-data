@@ -8,8 +8,13 @@ cumulative quotas retained and1021CPU-s debited. Native BETH19-digit quantity
 kept exactly by explicit lossless amount24 profile; verify/reuse87file prefix,
 then remaining161. Full matching Arrow/Parquet/DuckDB/recovery suite288PASS,
 zero skips16.406s via normal shared slot; read-only terminal/journal/mount/
-monitor preflightPASS. R3 launcher/worker prepared; not yet activated at this
-entry. R2and consumed test exceptions stay consumed. No manifest/user-env change.
+monitor preflightPASS. FINAL matching288PASS/zero skips15.796s,then ONEr3
+RUNNING18:30:37VN→absolute20:00:37VN12Nov2026,CID492b0d2b...,frozen clean
+HEADb4c13cf/ZIP4ebad161... . All87prefix hashesPASS466856983bytes; file88PASS
+1440exact rows/no new GET. Latest bounded sample18:31:28VN:98/248files,
+2881183rows,1542parts,no conflicts/failure/OOM/restart. Raw retained,manifest/
+endpoints/user env unchanged. Full248acceptance/benchmark/publication NOT done.
+R3now consumed: do not rerun. R2and consumed test exceptions stay consumed.
 
 This file is the consolidated implementation tracker for `_get_data` jobs. Detailed job guides may live in separate markdown files, but the executable phase plan and implementation logs should be summarized here to avoid fragmented state.
 
