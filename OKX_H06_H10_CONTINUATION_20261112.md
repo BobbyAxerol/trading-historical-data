@@ -176,3 +176,57 @@ fullH06/H07/H10/H09 acceptance, new consumer cutover or automatic continuation.
 - Next checkpoint: inspect terminal state and exact six-series/lifecycle/
   catalog outcomes, then prepare a separate evidence-bound release/trade packet.
   H10 permanent service and H09A backfill remain NOT_STARTED by S1.
+
+## 7. H10 source-only fixed-watermark snapshot — implementation card
+
+1. **Status/authority:** source implementation under the approved H06/H10
+   continuation. NOT a runtime/publish/daemon approval; tests use temporary
+   fixture directories only. S1's frozen ZIP is never modified.
+2. **Goal:** make journal overlap/revision safe for the next immutable reader
+   snapshot; a later capture must not change an already pinned snapshot.
+3. **Scope:** one explicit history series/window, exact source-row audit,
+   disk-sorted locators, bounded Arrow/Parquet output and owned reader batches
+   without per-row allocation fallback. Public API/schema unchanged. No provider IO, manifest,
+   ACL, user environment, raw cleanup or perpetual service.
+   A stable capture ID resumes its exact checkpoint; a distinct approved cycle
+   can reconcile the same dates without mutating old checkpoints/counters.
+4. **Inputs:** HistoryJournal's immutable raw/Parquet and transactional current
+   event locators; exact HistoryRequest, unique destination, caller guard/caps.
+5. **Guide:** unified§§22.2/22.7/22.8/26.2/28.11, this guide§3, H10 phase card.
+6. **Deliverables:** collectors/okx/history_snapshot.py, bounded batch packing
+   in loaders/okx_history.py and focused regressions;
+   new candidate shards and a relative-path index only when separately called.
+7. **Order:** pin source read transaction → audit each selected source page →
+   freeze latest-revision locators on disk → release source transaction →
+   stream globally sorted rows → exact Parquet readback → immutable report.
+8. **Tests:** pending/corruption rejects; overlap and interleaved revisions;
+   same-ms trades; capture advancing after frozen transaction; gap truthfulness;
+   byte/row/part caps, no destination overwrite and reader-compatible schema.
+   Actual test results are appended after execution, never assumed here.
+9. **Resources:** normal primus-build slot for fixtures; source pages≤400rows/
+   8MiB Arrow, bounded page cache and output groups, disk-backed sorting.
+   Runtime caller must supply its own finite read/write/CPU/wall envelope.
+10. **Exit:** snapshot remains PRIVATE_CANDIDATE; numeric/source/schema proof
+    does not assert release, complete rate schedules, fill or factor vintages.
+11. **Stop/recovery:** keep all partial candidate/source files on error; never
+    overwrite a candidate or alter old journal/checkpoints. New snapshot only.
+12. **Handoff:** later release must bind actual snapshot hashes, preserve QR
+    profiles and CAS only the approved descriptor. No schedule is enabled.
+
+### Actual offline results
+
+- Normal-slot88source tests PASS/zero skips2.298s: snapshot10, batch packing4,
+  journal/capture scope, S1 and core history, rates, reference release/reader,
+  lifecycle and storage-manifest regressions. All snapshot writes are fixtures.
+- Fixed snapshot holds the old revision even when a collector commits a new
+  one after the source transaction ends; a newer snapshot sees the new value.
+  Same-ms trades are globally ordered by numeric ID; no timestamp dedupe loss.
+- Group fixture4096rows:14owned batches instead of4096one-row batches,
+  maximum65,512backing bytes under65,536cap; values/order exact. Variable-width
+  rows and oversize-single-row failure also pass. NOT a production benchmark.
+- Existing default request bindings unchanged. Named reconciliation captures
+  keep old terminal checkpoints immutable, reuse equal market values and
+  retain changed values as source revisions. No quota counters are reset.
+- This implementation has NOT processed S1 market payload or published a new
+  wheel, manifest, ACL, user environment or permanent service. S1 still uses
+  its original frozen sourceZIP; no hot replacement was performed.

@@ -106,6 +106,8 @@ class HistoryJournal:
             CREATE TABLE IF NOT EXISTS pending (
                 binding TEXT PRIMARY KEY, ordinal INTEGER NOT NULL,
                 raw_sha TEXT NOT NULL);
+            CREATE TABLE IF NOT EXISTS capture_scopes (
+                binding TEXT PRIMARY KEY, capture_id TEXT, request_sha TEXT NOT NULL);
         """)
         self.db.commit()
 
@@ -119,17 +121,30 @@ class HistoryJournal:
     def __exit__(self, *_):
         self.close()
 
-    def window(self, request):
+    def window(self, request, *, capture_id=None):
+        """Stable capture ID resumes; a NEW approved ID may reconcile old dates.
+
+        This is not a budget reset or request authority. Callers bind the ID to
+        their separately approved cycle/accounting; legacy callers keep their
+        original deterministic binding and terminal checkpoints unchanged.
+        """
         request.params()  # Existing allowlist and schema, before any writes.
+        if capture_id is not None and (not isinstance(capture_id, str) or not 1 <= len(capture_id) <= 80
+                or any(c not in "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_" for c in capture_id)):
+            raise QualificationError("INVALID_CAPTURE_SCOPE")
         raw = encoded(request.__dict__).decode()
-        binding = hashlib.sha256(raw.encode()).hexdigest()
+        request_sha = hashlib.sha256(raw.encode()).hexdigest()
+        binding = request_sha if capture_id is None else hashlib.sha256(encoded([request_sha, capture_id])).hexdigest()
         series = encoded([request.kind, request.identity,
                           request.bar if request.kind in {"bars", "index", "mark"} else None]).decode()
         with self.db:
             self.db.execute("INSERT OR IGNORE INTO windows VALUES (?, ?, ?, NULL, 0, 'IN_PROGRESS')",
                             (binding, raw, series))
+            self.db.execute("INSERT OR IGNORE INTO capture_scopes VALUES (?, ?, ?)",
+                            (binding, capture_id, request_sha))
         current = self.state(binding)
-        if current["request"] != raw or current["series"] != series:
+        scope = self.db.execute("SELECT capture_id,request_sha FROM capture_scopes WHERE binding=?", (binding,)).fetchone()
+        if current["request"] != raw or current["series"] != series or tuple(scope) != (capture_id, request_sha):
             raise QualificationError("WINDOW_BINDING_CONFLICT")
         folder = self.root / binding
         if folder.is_symlink():

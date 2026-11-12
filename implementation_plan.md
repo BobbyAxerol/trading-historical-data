@@ -35,6 +35,33 @@ This file is the consolidated implementation tracker for `_get_data` jobs. Detai
     linked guide§6. Public rc10 reuse audit PASS:43,200index,90funding/swap,
     720borrow/currency; zero requested-window gaps. Canonical185e9d17 unchanged.
 
+## H10 source continuation — fixed-revision snapshots,12Nov2026
+
+1. **Status/approval:** source-only continuation implemented;88fixture/source
+   tests PASS/zero skips2.298s. No new runtime, public release or daemon.
+2. **Goal:** immutable snapshots during capture; bounded consumer batching.
+3. **Scope:** exact one-series projection, on-disk sort/current locators,
+   capture-ID reconciliation and owned Arrow chunks. No network or manifest.
+4. **Inputs:** HistoryJournal immutable pages/revision ledger; exact request,
+   unique candidate destination and caller-owned guards/resource authority.
+5. **Guide:** [12-field H10 implementation/evidence](OKX_H06_H10_CONTINUATION_20261112.md#7-h10-source-only-fixed-watermark-snapshot--implementation-card),
+   unified§§22.2/22.7/22.8/26.2/28.11; existing H10 main phase unchanged.
+6. **Artifacts:** history_snapshot.py, capture scope extension, reader packing
+   and focused regressions; schema/API preserved, no wheel/user installation.
+7. **Order:** read-transaction pin → exact source audit → disk locators →
+   release WAL pin → sorted bounded shards → readback → private report.
+8. **Tests:** overlap/revision/interleaving, concurrent later capture, same-ms
+   trades, pending/corruption/locators, gap/caps, immutable old checkpoints,
+   reader bounds, disjoint reference and manifest regressions PASS.
+9. **Resources:** normal primus-build fixture slot only; no new market job.
+   Source≤400rows/8MiB page, output≤4096rows/8MiB group, read/write caps.
+10. **Exit:** PRIVATE_FIXED_REVISION_SNAPSHOT_NOT_RELEASED; no rate schedule,
+    historical factor, full history or fill claim. Not H10 operations complete.
+11. **Stop:** preserve partials/source, reject overwrite; stable capture ID
+    resumes, distinct approved ID reconciles without resetting old budgets.
+12. **Handoff:** S1 continues using frozen ae02947 ZIP, not this source HEAD.
+    Runtime qualification/publication/permanent updater still need exact gates.
+
 ## QR — owner-requested reference release and native ATM/held preflight,12Nov2026
 
 1. **Status/approval:** owner requested execution after finite Q acceptance;

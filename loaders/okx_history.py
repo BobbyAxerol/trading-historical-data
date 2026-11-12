@@ -17,6 +17,38 @@ class OkxHistoryUnavailable(BookReplayUnavailable):
     pass
 
 
+def _owned_batches(rows, schema, target_bytes):
+    """Pack independent bounded batches, not one Arrow allocation per row.
+
+    The input is already bounded to one validated <=8MiB row group. Rebuild
+    each emitted chunk so a small batch cannot retain the whole input buffer.
+    Estimate from actual encoded bytes, then halve if variable-width rows need
+    a smaller chunk. Never silently exceed the requested backing-buffer limit.
+    """
+    import pyarrow as pa
+    if not rows:
+        return
+    table = pa.Table.from_pylist(rows, schema=schema)
+    backing = table.get_total_buffer_size()
+    if backing <= target_bytes:
+        yield table.to_batches()[0]
+        return
+    stride = max(1, len(rows)*target_bytes//backing)
+    del table
+    position = 0
+    while position < len(rows):
+        count = min(stride, len(rows)-position)
+        while True:
+            chunk = pa.Table.from_pylist(rows[position:position+count], schema=schema)
+            if chunk.get_total_buffer_size() <= target_bytes:
+                break
+            if count == 1:
+                raise OkxHistoryUnavailable('STATE_FRAME_TOO_LARGE')
+            count = max(1, count//2)
+        position += count
+        yield chunk.to_batches()[0]
+
+
 def interval_profiles(bundle, *, kind, identity, start, end, filters):
     """Validate the entire request BEFORE yielding; never bridge an unknown gap.
 
@@ -84,7 +116,6 @@ class _History:
 
     def iter_batches(self, *, kind, identities, start_date, end_date, end_exclusive,
                      snapshot_id=None, check_val=True, target_bytes=1024**2, **filters):
-        import pyarrow as pa
         import pyarrow.parquet as pq
         start, end = _utc_ms(start_date), _utc_ms(end_date)
         if (start >= end or end_exclusive is not True or check_val is not True
@@ -136,16 +167,7 @@ class _History:
                             selected.append(row)
                         if not selected:
                             continue
-                        output = pa.Table.from_pylist(selected, schema=table.schema)
-                        if output.get_total_buffer_size() > target_bytes:
-                            # Copy each output slice so it does not retain a whole large backing buffer.
-                            for row in selected:
-                                single = pa.Table.from_pylist([row], schema=table.schema)
-                                if single.get_total_buffer_size() > target_bytes:
-                                    raise OkxHistoryUnavailable('STATE_FRAME_TOO_LARGE')
-                                yield single.to_batches()[0]
-                        else:
-                            yield output.to_batches()[0]
+                        yield from _owned_batches(selected, table.schema, target_bytes)
 
     def _load(self, *, columns='full', **request):
         import pandas as pd

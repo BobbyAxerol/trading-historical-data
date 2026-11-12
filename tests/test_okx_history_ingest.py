@@ -95,6 +95,31 @@ class HistoryJournalTests(unittest.TestCase):
             self.assertEqual(result["written"], 1)
         self.assertEqual(journal.db.execute("SELECT count(*) FROM current_events").fetchone()[0], 4)
 
+    def test_same_capture_id_resumes_but_new_id_reconciles_without_reset(self):
+        journal = self.journal()
+        request = HistoryRequest("borrow", "ETH", 10, 100)
+        first = journal.window(request, capture_id="approved-cycle-1")
+        journal.ingest(first, [borrow(90), borrow(10)], observed_ms=200)
+        self.assertEqual(journal.window(request, capture_id="approved-cycle-1"), first)
+        self.assertIsNone(journal.next_params(first))
+        second = journal.window(request, capture_id="approved-cycle-2")
+        self.assertNotEqual(first, second)
+        result = journal.ingest(second, [borrow(90), borrow(10, "0.06")], observed_ms=300)
+        self.assertEqual((result["written"], result["unchanged"], result["revisions"]), (1, 1, 1))
+        self.assertEqual(journal.audit(first)["written"], 2)
+        self.assertEqual(journal.state(first)["status"], "REQUEST_BOUNDARY_REACHED")
+        self.assertEqual(journal.db.execute("SELECT count(*) FROM current_events").fetchone()[0], 2)
+
+    def test_bad_capture_scope_rejects_and_legacy_binding_is_unchanged(self):
+        import hashlib
+        from collectors.okx.history_ingest import encoded
+        journal = self.journal()
+        request = HistoryRequest("borrow", "ETH", 10, 100)
+        for name in ("", "../escape", "a"*81, 12):
+            with self.assertRaisesRegex(QualificationError, "INVALID_CAPTURE_SCOPE"):
+                journal.window(request, capture_id=name)
+        self.assertEqual(journal.window(request), hashlib.sha256(encoded(request.__dict__)).hexdigest())
+
     def test_empty_is_retained_unresolved_not_complete(self):
         journal = self.journal()
         binding = journal.window(HistoryRequest("borrow", "ETH", 10, 100))
