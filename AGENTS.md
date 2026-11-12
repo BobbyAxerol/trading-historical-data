@@ -232,6 +232,9 @@ user.email = vugioan11022002@gmail.com
   finite archive authority, not a reset/extension of consumed S1/pilot quotas.
   Admit tools/run_okx_nonbook_t1_20261112.py --run-approved only with
   PRIMUS_HMD_OKX_T1_20261112_APPROVED=approved; --check is read-only.
+  Its --continue-qualified mode is admitted ONLY from the exact clean
+  pilot-resultf624b5ea.../registration763c2d62... with original deadline and
+  charged costs. It is one-use; no error retry or mutable-latest adoption.
 - Exact248 module1/module2 files from inventoryadfbe58a..., six ETH/BETH
   trade groups and ETH-USD delivery/options1m bars, UTC05Oct–03Nov2026.
   Download/inspect8 files01NovUTC+8 first; a clean pilot-review checkpoint

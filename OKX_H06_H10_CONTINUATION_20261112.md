@@ -381,6 +381,9 @@ de5505dfixed-revision snapshot/bounded reader. No push/merge was performed.
 
 ## 9. T1 offline transport preparation — source-only implementation card
 
+Historical source-only status below is superseded ONLY for the exact approved
+T1 execution in §12; no publication/permanent-updater authority was added.
+
 1. **Status/authority:** IMPLEMENTED_SOURCE_ONLY under the approved overall
    H06/H07 continuation; T1 download/publication is still NOT APPROVED.
    S1 remains accepted and terminal; this source card launches no runtime
@@ -524,6 +527,9 @@ source work. Temporary fixtures are cleaned by unittest TemporaryDirectory.
 
 ## 11. T1 durable download transport — source-only implementation card
 
+Historical source-only status below predates the owner-approved T1 execution
+in §12. Its crash/response accounting requirements remain unchanged.
+
 1. **Status/authority:** IMPLEMENTED_SOURCE_ONLY for the requested H06/H07
    continuation. T1 remains NOT APPROVED/NOT STARTED. No provider opener was
    used, no market GET, canonical/runtime write or user install performed.
@@ -587,3 +593,59 @@ Development note: an early fake-clock fixture was stopped via its verified own
 PID after a floating-point wait loop. Absolute nextafter monotonic wakeups and
 a finite clock-stall guard now cover that failure; subsequent full tests PASS.
 This was an offline test harness incident, not a market collector/OOM event.
+
+## 12. T1 approved execution — actual eight-file pilot and same-packet continuation
+
+1. **Status/approval:** owner approved ALL of §8. Pilot executed after matching
+   73testsPASS and read-only preflight; source commit e46cdf1. Actual pilot
+   exit0/noOOM/restart=no,8GET/8captured; bulk NOT YET source-qualified.
+2. **Goal:** source-qualify all eight groups, then capture/encode remaining240
+   without repeating pilot downloads or resetting its charges/deadline.
+3. **Scope/non-goals:** exactly §8 inventory/date/ETH groups; no orderbook,
+   publish, user install, raw deletion, extra history or permanent updater.
+4. **Inputs:** original registrationSHA763c2d62..., pilot-resultSHAf624b5ea...,
+   original frozen ZIP/report/raw hashes retained; canonical185e9d17... unchanged.
+   Private runtime: state/okx_historical/phase_h06_nonbook/20261112-T1-v1.
+5. **Guide/source:** §8/§11 and unified§§18/20/26/28/44. Official
+   [trades history](https://www.okx.com/docs-v5/en/#order-book-trading-market-data-get-trades-history)
+   and [candles history](https://www.okx.com/docs-v5/en/#order-book-trading-market-data-get-candlesticks-history)
+   define native units/time/closed state. Mapping is tested against real
+   archive samples, not inferred from current ctVal or a stock-price proxy.
+6. **Artifacts:** inspect-eight reports, original downloadSQLite/receipts/raw,
+   capture-source ZIP and new capture-registration (original registration is
+   NEVER rewritten), overlap raw/responses/proofs, exact numeric Parquet,
+   per-file duplicate/revision ledger and SHA-bound checkpoints. PRIVATE only.
+7. **Order:** clean pilot review → exact source/fixture freeze → same-packet
+   --continue-qualified → rehash/reuse8raw → for EACH pilot: exact header,
+   bounded one-row selection, native REST overlap and full numeric/EOF/readback
+   → require8proofs/zero conflicting revisions → ONLY then remaining240.
+   Samples prefer longest-dated traded native contracts; no metadata backdate.
+8. **Tests/actual pilot:** follow-up77fixturePASS2.690s. Real pilot8ZIP ALL
+   full member CRC/EOF pass,2,048,542physical rows,10,225,473download bytes,
+   131,165,765expanded bytes,14.657wall-s/8.7175processCPU-s,peak33,792KiB RSS.
+   These numbers alone are NOT source-units/REST or consumer acceptance.
+9. **Resources:** SAME5400wall/5000totalCPU-s/2CPU/2GiB/noSwap,600GET/2GiB
+   charged responses/12GiBALLoutput. Original deadline14:27:59VN12Nov retained.
+   Continuation debits ceil(8.7175)+2=11CPU-s for pilot/bootstrap/finalization;
+   no rate/request/file-attempt ledger recreation. REST crosschecks reserve
+   <=2MiB each WITHIN600/2GiB and <=24attempts; conservative charges retained.
+   Same five locks,health/pin/mount/disk/inode guards, no build/pull/new image.
+10. **Exit:**248 exact PRIVATE numeric file candidates, OR explicit retained
+    bounded partial stop. Capture success is not global canonical reconciliation,
+    full-market completeness, execution mechanism, economic vintage or release.
+11. **Stop/recovery:** error/ceiling/health/schema/CRC/REST mismatch stops;
+    retain raw/partials/failed receipts, no automatic error retry or new budget.
+    Clean pilot staging only is admitted by current T1 authority, not a general
+    crashed-worker adoption mechanism. Original S1 and pilot quotas stay closed.
+12. **Handoff:** report actual capture progress and disk. Only after actual
+    candidate acceptance prepare separate OFFLINE S1/T1 release. PermanentH10
+    and7dayH09A remain uncompleted gates; QR/R/L readers/venvs stay unchanged.
+
+Observed01NovUTC+8 headers (no bilingual stripping/fuzzy aliases):
+
+- Trades: instrument_name,trade_id,side,price,size,created_time,source.
+- Bars: instrument_name,open,high,low,close,vol,vol_ccy,vol_quote,open_time,confirm.
+
+Archive `source` is retained losslessly; no claim that it identifies CLOB-only
+executions. Native quantities stay CONTRACTS for swaps/delivery/options and
+base currency for spot. Full chain on disk is not full chain loaded into RAM.
