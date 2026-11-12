@@ -5,17 +5,22 @@ data from Historical Market Data. It covers public loader semantics,
 availability, schemas, and the boundary between released and planned sources.
 It does not authorize a writer, collector, backfill, or direct Parquet write.
 
-## Q reference/native selection — 12Nov2026, preparation status
+## Q reference/native selection — 12Nov2026, published
 
-QR-r1 passed installed-reader/all-row/disjoint-reference shadow checks, then
-stopped at a native metadata hardlink EXDEV; still NOT_PUBLISHED,15canonical
-datasets unchanged. Owner approved one remaining-budget r2 finalization,
-not yet published; original/r1 launchers cannot be retried.
-rc10 adds disjoint reference intervals,
+QR-r2 PUBLISHED10:30:44VN: adds ONLY okx_core_history_v1, retaining all15old
+datasets. Installed94tests, full prior59,422row audit/592part hash+inode reuse,
+both real users' reference/native/quote checks and Thanhvuong read-only/private
+denial PASS. rc10 adds disjoint reference intervals,
 past-completed-minute index lookup and native-ID ATM metadata/held inventory
 preflight. It does not certify historical economic factors or relax the
 strict default observed-chain gate. No venv/kernel is auto-upgraded.
-[Exact scope, install boundary and API examples](OKX_Q_REFERENCE_RELEASE_AND_NATIVE_ATM_GUIDE_20261112.md).
+Manifest185e9d17..., referencefa3b8ad3..., exact public rc10wheel879e5fb3....
+Native ATM test selected428entries; outside-band held ID retained, NOT an
+execution guarantee. Non-executable quotes remain flagged, not synth-filled.
+Post-acceptance worker exit1 due optional missing memory.peak is retained;
+receipt-only acceptance closeout PASS, no worker/manifest rerun.95source
+regressions PASS after optional-telemetry fix. Full H06/H07 remains separate.
+[Exact artifact/checksum, both-user API examples, intervals and proofs](OKX_Q_REFERENCE_RELEASE_AND_NATIVE_ATM_GUIDE_20261112.md).
 
 ## Current RFQ/Nitro release — 11Nov2026,23:28VN
 
@@ -29,8 +34,9 @@ RFQ prints are not quotes; Nitro observed L5 is not full historical depth.
 Resumed private capture does not silently update this immutable snapshot.
 
 Native options/delivery R below is also published. H06 core/rate interfaces
-and automatic ATM selection are NOT globally released simply because their
-classes are exported. [Actual continuation/gates/capacity](OKX_CONTINUATION_STATUS_AND_NEXT_PACKET_20261111.md).
+are now released ONLY for the exact QR intervals/roles above, not all history;
+native-ID ATM metadata is not a historical factor/executable-chain release.
+[Prior continuation/gates/capacity](OKX_CONTINUATION_STATUS_AND_NEXT_PACKET_20261111.md).
 
 ## Current OKX native release — 11Nov2026,20:26VN
 
@@ -42,9 +48,9 @@ Only `okx_eth_coin_derivatives_v1` was added; CORE30/legacy releases stay intact
 No user venv was automatically upgraded. Use the exact PUBLIC rc8 wheel and
 instructions in [the current release guide](OKX_NATIVE_ETH_CONSUMER_RELEASE_20261111.md).
 Earlier native-R candidate/WAIT_BATCH snapshots below are historical, not
-current status. Automatic ATM/index/economic conversion remain separate
-unfinished gates; RFQ/Nitro are now separately published above. This is not
-release of every rc8 interface.
+current status. QR above now publishes two native-index intervals and native-ID
+ATM metadata; economic factors/executable auto-chain remain separate gates.
+RFQ/Nitro are separately published above, not release of every rc8 interface.
 
 ## Consumer contract
 

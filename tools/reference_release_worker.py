@@ -40,6 +40,18 @@ def verify_network_namespace(registration, readlink=os.readlink):
     assert readlink('/proc/self/ns/net')!=expected,'offline network namespace required'
 
 
+def optional_memory_peak(cgroup):
+    """Telemetry only: older cgroup-v2 kernels do not expose memory.peak.
+
+    Mandatory memory.max/swap/CPU enforcement remains a separate hard gate.
+    Absence is unknown, never zero and never a fabricated memory measurement.
+    """
+    try:
+        return int((Path(cgroup)/'memory.peak').read_text())
+    except FileNotFoundError:
+        return None
+
+
 def validate_budget(registration):
     """One fixed recovery, debiting the consumed bootstrap, never resetting QR."""
     previous=registration.get('previous',{})
@@ -238,7 +250,7 @@ sys.exit(0 if r.wasSuccessful() and not r.skipped else 1)
             new_parquet_payload_bytes=0,metadata_bytes=size(),cpu_seconds=cpu(),
             wall_seconds=time.monotonic()-started,charged_previous_wall_seconds=previous.get('wall_seconds',0),
             previous_evidence_preserved=bool(previous),
-            peak_cgroup_bytes=int((cg/'memory.peak').read_text()),network_requests=0,raw_deleted=0,
+            peak_cgroup_bytes=optional_memory_peak(cg),network_requests=0,raw_deleted=0,
             consumer_environments_changed=False,permanent_updater_enabled=False,
             native_selection='NATIVE_ID_METADATA_AND_HELD_INVENTORY_NOT_HISTORICAL_FACTORS_OR_FILLS')
         atomic_json(JOB/'publication.json',report);print(json.dumps(report,sort_keys=True))

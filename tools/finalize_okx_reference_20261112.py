@@ -42,7 +42,7 @@ from collectors.okx.core30 import monitor_health
 from collectors.okx.reference_release import BOOK_SNAPSHOT
 from collectors.okx.derivative_publish import publication_rename_paths
 from storage_manifest import read_release_manifest,write_release_manifest
-from tools.reference_release_worker import PREFIX,TESTS,verify_network_namespace,link_public_metadata
+from tools.reference_release_worker import PREFIX,TESTS,verify_network_namespace,link_public_metadata,optional_memory_peak
 
 PYTHON='/home/bobby/pool_alpha/.venv/bin/python'
 
@@ -241,7 +241,7 @@ sys.exit(0 if r.wasSuccessful() and not r.skipped else 1)
             current_manifest_sha256=proposed_sha,reference_snapshot_sha256=BUNDLE_SHA,wheel_sha256=WHEEL_SHA,
             rows=59422,parts=592,payload_bytes=12090924,new_parquet_payload_bytes=0,metadata_bytes=size(),
             cpu_seconds_total=cpu(),wall_seconds_this_attempt=time.monotonic()-started,charged_previous_wall_seconds=20,
-            peak_cgroup_bytes=int((cg/'memory.peak').read_text()),network_requests=0,raw_deleted=0,
+            peak_cgroup_bytes=optional_memory_peak(cg),network_requests=0,raw_deleted=0,
             wheel_rebuilt=False,consumer_environments_changed=False,permanent_updater_enabled=False,
             native_selection='NATIVE_ID_METADATA_HELD_INVENTORY_NOT_FACTOR_FRESHNESS_OR_FILLS')
         atomic_json(JOB/'publication.json',report);print(json.dumps(report,sort_keys=True))

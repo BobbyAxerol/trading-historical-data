@@ -5,8 +5,8 @@ This file is the consolidated implementation tracker for `_get_data` jobs. Detai
 ## QR — owner-requested reference release and native ATM/held preflight,12Nov2026
 
 1. **Status/approval:** owner requested execution after finite Q acceptance;
-   r1 retained after native shadow EXDEV; owner approved ONE r2 finalization
-   reusing wheel/shadow/audit, currently PREPARED/NOT_PUBLISHED.
+   PUBLISHED10:30:44VN12Nov, BOTH real users PASS; r2 exit1 retained ONLY at
+   post-acceptance optional telemetry. Receipt-only closeout10:35:11VN PASS.
 2. **Goal:** release disjoint native index/rates/trades and qualify safe native
    ATM metadata/held inventory without inventing historical factor rules.
 3. **Scope:** exact Q9series/592parts; one added dataset, code-only reader;
@@ -21,18 +21,19 @@ This file is the consolidated implementation tracker for `_get_data` jobs. Detai
    tests -> all-row exact audit -> shadow reference/native -> ACL/CAS/users.
 8. **Tests:**89INSTALLED PASS/zero skips1.573s; all592hashes/exact59,422rows
    PASS;9series shadow counts/two intervals/gap rejection PASS5.915s/117MiB.
-   Physical-link91SOURCE PASS1.680s; finalizer94SOURCE PASS and exact
-   read-only preflight PASS. Native/user/CAS checks pending.
+   R2 installed94PASS1.828s; native ATM428/held/explicit C/P/both user read
+   and Thanhvuong write/private denial PASS; only1added dataset. Telemetry
+   source fix95PASS1.724s; no worker re-execution or manifest rewrite.
 9. **Resources:** normal slot; one1CPU/1GiB/noSwap/network-isolated unit,
-   900wall/600CPU-s TOTAL; conservatively charged20wall/18CPU over two attempts,
-   remaining880wall/582CPU-s;256MiB metadata counts ALL attempts, no reset.
+   900wall/600CPU-s TOTAL; conservative combined38wall/32CPU-s incl receipt
+   closeout; all metadata24,908,815bytes before final receipt, no reset.
 10. **Exit:** reference release+both actual users; explicit bounds/quality,
     no cross-gap reads; native metadata/held preflight, not factor/fill proof.
 11. **Stop:** retain evidence/inputs, no auto retry/repin/rollback on failure.
-12. **Handoff:** original/r1 registrations consumed, canonical unchanged.
-    ONE r2 finalization approved through tools/finalize_okx_reference_20261112.py
-    --run-approved; no rebuild/fetch/re-encode. Exact
-    hashes in guide§5.1. B0 remains pass_with_accepted_waivers.
+12. **Handoff:** ALL QR launchers consumed; manifest185e9d17.../16datasets,
+    referencefa3b8ad3.../rc10wheel879e5fb3.... Guide§§4/5.3 gives examples,
+    ranges/limits/actual proofs; no auto venv upgrade. Broader H06/H07/H09/
+    permanent H10 remain separate. B0 remains pass_with_accepted_waivers.
 
 ## Packet Q — owner-approved finite H06/H07 reference,12Nov2026 VN
 

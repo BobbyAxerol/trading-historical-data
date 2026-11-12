@@ -276,6 +276,17 @@ user.email = vugioan11022002@gmail.com
   shadow/actual users and exact additive CAS fromc4bb0461... ONLY. Preserve
   all old evidence, no auto retry/repin/rollback after this finalization.
 
+- QR-r2 is now CONSUMED/PUBLISHED10:30:44VN12Nov; BOTH actual users PASS,
+  reference185e9d17...manifest/fa3b8ad3...bundle/879e5fb3...rc10wheel. Old15
+  entries unchanged. Unit exit1 at optional missing memory.peak AFTER all
+  required guards/user gates is retained, not reported as exit0. Receipt-only
+  closeout10:35:11VN PASS through tools/attest_okx_reference_20261112.py,
+  no worker/market query/CAS/ACL rerun. Original receipts remain immutable;
+  completion-attestation.json is the separately reconciled acceptance record.
+  Charge38wall/32CPU-s conservatively, all metadata<256MiB. No QR launcher
+  may repeat. Missing peak is UNKNOWN; mandatory RAM/swap/CPU gates unchanged.
+  No auto venv install, updater, history extension, pruning or factor/fill claim.
+
 ### Owner-approved reference packet Q — 2026-11-12 Asia/Saigon
 
 - Latest explicit owner approval admits ONE checkpoint recovery after the

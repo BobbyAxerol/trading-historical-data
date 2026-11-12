@@ -11,6 +11,14 @@ from tests.test_storage_manifest import manifest
 
 
 class ReferenceReleaseTests(unittest.TestCase):
+    def test_missing_optional_memory_peak_does_not_invent_zero_or_fail_acceptance(self):
+        from tools.reference_release_worker import optional_memory_peak
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder)
+            self.assertIsNone(optional_memory_peak(root))
+            (root/'memory.peak').write_text('193756000\n')
+            self.assertEqual(optional_memory_peak(root),193756000)
+
     def test_cas_pins_writer_bytes_not_newline_different_receipt_serialization(self):
         from storage_manifest import write_release_manifest
         from collectors.okx.numeric_archive import sha

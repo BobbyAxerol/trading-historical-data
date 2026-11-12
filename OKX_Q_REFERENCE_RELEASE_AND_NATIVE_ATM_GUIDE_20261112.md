@@ -1,15 +1,17 @@
 # QR — Q reference release, disjoint intervals and native ATM/held preflight
 
-Status: owner approved ONE QR-r2 finalization using retained rc10/shadow/audit,
-currently PREPARED/NOT_PUBLISHED. Earlier r1 EXDEV/frozen inputs/evidence
-remain retained; manifestc4bb0461... unchanged at read-only preflight.
+Status: reference PUBLISHED10:30:44VN12Nov2026; actual Bobby/Thanhvuong
+acceptance PASS. Receipt-only closeout10:35:11VN records the worker's retained
+POST-ACCEPTANCE telemetry exit1 (kernel lacks memory.peak), not a data/ACL
+failure. Earlier QR/r1 evidence and original worker result remain immutable.
+The current canonical manifest is185e9d17...; original priorc4bb0461... retained.
 This is a NEW offline release packet, not a reset/retry of consumed network Q.
-The current canonical baseline is `c4bb04619848eab6a2506388b66c012290fb83c7e1deec0015b4bb90500e504d`.
+The approved PRE-PUBLICATION baseline was `c4bb04619848eab6a2506388b66c012290fb83c7e1deec0015b4bb90500e504d`.
 Compared with the earlier L projection/Q baseline, only Binance daily audit
 and updated_at changed; all15dataset entries otherwise retain their identity.
 Never change old Q registrations/pins or automatically follow a newer prior.
 
-## 1. Exact packet and architecture
+## 1. Original packet and architecture (CONSUMED; actual result in §5.3)
 
 - One runner: `tools/release_okx_reference_20261112.py --check`, then
   `PRIMUS_HMD_REFERENCE_RELEASE_20261112_APPROVED=approved primus-build --
@@ -116,7 +118,7 @@ replay now also retains only the selected member's group metadata per day,
 not hundreds of unrelated members across the month. Actual payload reads
 remain indexed/byte bounded; no second permanent ATM lake is created.
 
-## 4. Consumer examples (after publication; rc10 required)
+## 4. Consumer examples (PUBLISHED; exact rc10 required)
 
 Install the checksum-verified published reader wheel into EACH user's OWN
 environment as an explicit consumer action; this packet does not install it.
@@ -168,6 +170,37 @@ Never request the gap between Jan2025 and Oct2026 as continuous history. Pin
 for native selection if reproducibility requires exact release identities.
 Use existing replay chunk/cursor for payload; no provider fallback or writes.
 
+### 4.1 Exact public artifact and environment boundary
+
+Wheel: `/srv/primus/historical-market-data/storage/crypto/okx/core_history/version=v1/snapshot=20261112QRv1/primus_historical_market_data-0.1.0rc10-py3-none-any.whl`
+
+SHA256: `879e5fb3459a9c2d8ccd68fb2d093d847c98d88706628f707f2de9c21f186d19`.
+
+Manifest185e9d17..., reference bundlefa3b8ad3..., native R30819a5c... remain
+separately pinned. Neither Bobby nor Thanhvuong's installed environment was
+upgraded. Existing older reader wheels do NOT gain select_asof simply because
+the manifest was published. Each user selects this checksum-verified rc10 in
+their OWN environment (and updates their own dependency/uv lock for a durable
+upgrade; an old locked sync otherwise restores its old package). An already
+imported notebook module requires restarting its kernel after upgrading.
+
+For a non-installing one-process check, Bobby uses cwd`/home/bobby/pool_alpha`,
+Thanhvuong uses cwd`/home/thanhvuong/pool_alpha`. Both run the SAME commands
+with their OWN `.venv`; no sudo/root/shared private state required:
+
+```bash
+HMD_QR_WHEEL=/srv/primus/historical-market-data/storage/crypto/okx/core_history/version=v1/snapshot=20261112QRv1/primus_historical_market_data-0.1.0rc10-py3-none-any.whl
+sha256sum "$HMD_QR_WHEEL"
+# Continue only if the checksum equals the exact SHA256 printed above.
+HISTORICAL_MARKET_DATA_ROOT=/srv/primus/historical-market-data/storage \
+PYTHONPATH="$HMD_QR_WHEEL" \
+  ./.venv/bin/python -B -c 'from data_loader import OkxMarketHistory; print(OkxMarketHistory().index_asof(instrument="ETH-USD", as_of="2026-11-01T00:01:00Z"))'
+```
+
+This process-scoped wheel import does not install/change a venv or uv lock.
+Do not use Python `-I` in THIS PYTHONPATH example (isolated mode ignores it).
+Normal installed usage remains `from data_loader import ...`, as above.
+
 ## 5. Acceptance and actual execution
 
 Initial70SOURCE regressions PASS/zero skips1.656s via normal primus-build.
@@ -183,6 +216,8 @@ Bootstrap correction88SOURCE tests PASS/zero skips1.632s; recovery budget
 regression89SOURCE PASS/zero skips1.630s. Recovery read-only preflight PASS,
 same exact canonical pin. Matching installed regression, fresh all-row Q audit, shadow
 queries, actual-user native selection/held/quotes/ACL and CAS evidence: PENDING.
+That PENDING line is the historical initial-registration state; actual final
+acceptance is recorded in§5.3 below, not an outstanding release blocker.
 
 ### 5.1 Actual r1 evidence — 09:04:44VN12Nov2026
 
@@ -217,7 +252,7 @@ Source commit2e92eae, separately frozen `20261112-QR-v1-r1`. Actual result:
   bytes/11,296,768allocated bytes at read-only check; volume free1172.87GiB.
   No raw was deleted. This is QR-only evidence/output, not total project size.
 
-The NEXT one-use finalization was explicitly APPROVED by the owner.
+The subsequent one-use r2 finalization was explicitly APPROVED (now CONSUMED).
 Proposed exact scope: reuse the pinned rc10 wheel/private install/shadow/full
 audit; verify hashes/inodes again, fix ONLY worker physical aliases, qualify
 native ATM/held plus real users and additive CAS. No rebuild/fetch/re-encode,
@@ -226,7 +261,9 @@ no reset/repin; remaining880wall/582CPU-s,1CPU/1GiB/no-network, total metadata
 
 ### 5.2 Approved QR-r2 finalization
 
-Exact runner `tools/finalize_okx_reference_20261112.py --check` is read-only.
+Pre-execution runner `tools/finalize_okx_reference_20261112.py --check` was
+read-only; it now refuses the consumed job. The command below is execution
+HISTORY, not permission to repeat it or clear its retained telemetry exit.
 Final94SOURCE tests PASS/zero skips, normal shared slot. New frozen worker
 checks the retained receipts and ALL reader module bytes against the exact
 old rc10 wheel/private install; no new wheel/backend/install/conversion step.
@@ -252,8 +289,63 @@ failure retains evidence and does NOT authorize another run or rollback.
 Preflight also distinguishes the retained pretty receipt hash8ea58f08... from
 the actual writer-serialized shadow manifest185e9d17... (one final newline,
 decoded JSON IDENTICAL). CAS/authority checks pin the actual writer bytes;
-neither old receipt nor manifest is rewritten. Fresh canonical prior remains
-c4bb0461..., not a repin. A specific regression covers this distinction.
+neither old receipt nor manifest was rewritten during preflight. Approved
+prior wasc4bb0461..., not a repin. A regression covers this distinction.
+
+### 5.3 Final actual acceptance / telemetry closeout — 12Nov2026 VN
+
+- Frozen r2 source HEAD31a4b13; current dirty-source fact is explicit. No new
+  wheel/image/backend/install or payload conversion. Installed94tests PASS/
+  zero skips1.828s. All592numeric hashes/inodes/12,090,924bytes reverified;
+  prior exact59,422row audit retained. Numeric payload allocated anew: ZERO.
+- Physical metadata links and shadow-native PASS. Actual publication
+ 10:30:44VN adds ONLY `okx_core_history_v1`; old15entries/build/git unchanged.
+  Current manifest SHA256
+  `185e9d173ff7c6d411f142ef39bcb108595dcdeef281bcf609d12e362c96064a`.
+  Reference bundle SHA256
+  `fa3b8ad3b99de98fbdeddaac7543848f72a504867daf6596875c5f19631aea3e`.
+- Bobby and Thanhvuong BOTH PASS from the PUBLIC exact rc10 wheel:
+  reference interval/as-of/gap guards;428native ATM ±20% entries at Nov1
+ 00:01UTC, index2251.41; held ETH-USD-261101-2800-C retained outside band,
+  entry_eligible=false, inventory interval00:01–00:02UTC accepted. No quote
+  freshness-through-hold or historical factor/fill certificate is claimed.
+- Selection reads8,036,769bytes of DAY-INDEX metadata (this counter excludes
+  initial bundle/qualification reads), ZERO book payload bytes. Two explicit
+  observed C/P quotes load with source age guards:1950-C executable=true,
+ 1950-P executable=false. A returned non-executable quote is NOT tradable
+  liquidity; never turn null/empty/invalid sides into zero or synthetic fills.
+- Bobby query4.178s/peakRSS194,472KiB (~190MiB); Thanhvuong3.353s/
+ 193,756KiB (~189MiB), for THIS bounded selection+two-quote smoke, not a
+  full-month replay benchmark. Thanhvuong read PASS, public write/private
+  state access DENIED as designed. No consumer environment/kernel changed.
+- The unit exited1 at10:30:53VN ONLY while constructing its final report,
+  because this kernel does not expose cgroup memory.peak. Both endpoint
+  receipts, last guards and CAS already PASS. Original pending-publication
+  receipt/failure/registration/frozen source are RETAINED, not relabelled exit0.
+  Mandatory1CPU/1GiB/noSwap enforcement was verified; aggregate peak RAM is
+  UNKNOWN, not0 or an estimate. Process RSS above is separately measured.
+- A receipt-only closeout (no worker restart/market query/CAS/ACL change)
+  checked exact canonical/old receipts/frozen source/published592inode stats,
+  both user proofs and module bytes; wrote ONCE at10:35:11VN:
+  `state/okx_historical/phase_reference_release/20261112-QR-v1-r2/completion-attestation.json`,
+  status`PUBLISHED_ACCEPTANCE_PASS_WITH_RETAINED_TELEMETRY_ERROR`.
+  Receipt SHA256`7d1c2a20f6029f0b436dc14a6cf0ae6220ab220b8b38608fb306f31277b13567`.
+  Source-only fix makes missing optional memory.peak return None; mandatory
+  memory enforcement unchanged.95SOURCE regressions PASS/zero skips1.724s.
+- R2 actual16.360wall/12.182CPU-s. Conservative combined charges plus
+  receipt-only closeout:38wall/32CPU-s out of900wall/600CPU-s; NO reset.
+  All attempts' retained non-Parquet metadata before final receipt:
+24,908,815logical/27,725,824allocated bytes (<256MiB); excludes existing
+  Parquet payload. At closeout volume free1171.33GiB/local free241.88GiB;
+  those are host free-space observations, NOT disk delta attributed to QR
+  (other already-approved background work can grow independently). No raw
+  deletion, GET, user install or permanent updater.
+
+QR's bounded reference/native-ID metadata release is accepted. This is NOT
+full H06/H07 history, full dated-factor/executable auto-chain, permanent H10
+updater, H09 archive expansion or raw-pruning authority. Borrow/trades remain
+page-capped, not EOF; index intervals remain DISJOINT. All one-use QR launchers
+are consumed and must not be repeated to clear the historical telemetry exit.
 
 No new market-data quota, H09 lookback, raw retention change, consumer install,
 permanent updater or QuantBT/Portal integration is granted. B0 remains recorded
