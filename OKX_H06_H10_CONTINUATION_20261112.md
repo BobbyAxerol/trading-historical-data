@@ -96,6 +96,7 @@ The last command is ONE-USE, not a future rerun recommendation. Output:
 ```bash
 sudo -n docker inspect --format '{{json .State}}' primus-hmd-okx-supplement-s1-20261112-v1
 sudo -n docker logs --tail 12 primus-hmd-okx-supplement-s1-20261112-v1
+/usr/bin/python3 -I -B tools/okx_supplement_s1_status.py
 ```
 
 The accepted public readers remain unchanged. The private writer journal is
@@ -148,3 +149,30 @@ These are timestamped observations/estimates, not reserved future capacity.
 
 NOT_STARTED at initial source commit. No claim of completed market capture,
 fullH06/H07/H10/H09 acceptance, new consumer cutover or automatic continuation.
+
+### S1 started once — 12Nov2026 11:12:53VN /04:12:53UTC
+
+- Source commitae02947, page-journal commit01a36a0; source ZIP
+  `6124a2757a76c5790e6bb8ae619969057891d3ab63f0383f15d22d045e55bcfe`.
+  RegistrationSHA256
+  `6eaf34686e7cfe0c42d466f2ea78104d9c3aaccab0f7c06c26d33ab9b0d61bd4`.
+  Matching frozen-source46tests PASS/zero skips1.457s; command/output and
+  all test/source hashes retained in the registration, not merely this guide.
+- Container `primus-hmd-okx-supplement-s1-20261112-v1`, ID
+  `9f219dd57f18f09caf5f13a681881c1226cf4bfdd9167fc7f1714ef28099086d`.
+  Inspect confirmed RUNNING, OOMKilled=false, NanoCPUs1e9, Memory1GiB,
+  MemorySwap1GiB (no extra swap), restart=no, read-only root, no published ports.
+- Absolute stop11:47:53VN/04:47:53UTC. Expected~25minutes if source responds
+  normally; this is an estimate, not promised acceptance. No auto continuation.
+- At11:15:49VN:174HTTP RECEIVED,0failed attempts,17,400durable mark rows,
+  174page commits,0revisions,~16.6MB logical output. This is acquisition in
+  progress, not a continuity PASS. Early sample3.92%CPU/69.61MiBRAM.
+- Actual free volume1,256,260,661,248bytes, local259,696,709,632bytes at this
+  observation; canonical185e9d17... unchanged. No archive/book GET or raw
+  deletion performed. Do NOT rerun the one-use launcher to inspect progress.
+- The read-only status helper joins independent container inspect, durable
+  network reservations, page journal and final result. It neither resumes nor
+  fetches. Live invocation PASS; not a test fixture or a claim of final coverage.
+- Next checkpoint: inspect terminal state and exact six-series/lifecycle/
+  catalog outcomes, then prepare a separate evidence-bound release/trade packet.
+  H10 permanent service and H09A backfill remain NOT_STARTED by S1.

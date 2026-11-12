@@ -6,7 +6,8 @@ This file is the consolidated implementation tracker for `_get_data` jobs. Detai
 
 1. **Status/approval:** owner requested the full continuation and explicitly
    APPROVED new S1 quota.46source tests PASS/zero skips1.652s; preflight PASS.
-   Runtime outcome must be recorded separately; no full-phase PASS inferred.
+   S1 STARTED once11:12:53VN, deadline11:47:53VN. Matching46tests PASS1.457s.
+   At11:15:49VN RUNNING/noOOM,174GET/17,400durable rows; no final PASS inferred.
 2. **Goal:** finish native30day dependencies before longer ETH backfill.
 3. **Scope:** S1 mark2swaps/OHLCV4ETH-BETH/lifecycle/non-book catalog; reuse
    QR index/funding/borrow. No book/archive fetch, publish, prune or user install.
@@ -30,6 +31,9 @@ This file is the consolidated implementation tracker for `_get_data` jobs. Detai
 12. **Handoff:** S1 launcher in linked guide; rfq-r5 now STOPPED/noOOM with217
     pending rows, not a live wait. H10 permanent updater/new archive batches
     require their own envelope. BTC/pre2025books deferred; B0 unchanged.
+    Sourceae02947/ZIP6124a275...; read-only status command and live evidence in
+    linked guide§6. Public rc10 reuse audit PASS:43,200index,90funding/swap,
+    720borrow/currency; zero requested-window gaps. Canonical185e9d17 unchanged.
 
 ## QR — owner-requested reference release and native ATM/held preflight,12Nov2026
 
