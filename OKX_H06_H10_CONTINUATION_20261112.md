@@ -7,7 +7,8 @@ the full owner objective, not a declaration that S1 finishes the whole guide.
 
 1. **Status/approval:** owner explicitly APPROVED the new S1 quota12Nov2026.
    Preflight PASS; source regression46PASS/zero skips1.652s through normal
-   primus-build. Execution and actual results are recorded below, not inferred.
+   primus-build. COMPLETED11:38:48VN/04:38:48UTC, exit0/noOOM. Final result
+   and independent quality evidence are recorded in§6 below, not inferred.
 2. **Objective:** fill missing native mark/OHLCV/lifecycle for the existing
    UTC2026-10-05..2026-11-03 replay window; discover scalable non-book archives.
 3. **Scope/non-goals:** two ETH swap marks1m; BETH-ETH, ETH-USDT and both
@@ -177,6 +178,73 @@ fullH06/H07/H10/H09 acceptance, new consumer cutover or automatic continuation.
   catalog outcomes, then prepare a separate evidence-bound release/trade packet.
   H10 permanent service and H09A backfill remain NOT_STARTED by S1.
 
+### S1 terminal acceptance — 12Nov2026 11:38:48VN /04:38:48UTC
+
+The initial RUNNING observations above are retained as history. The container
+has now exited0, OOMKilled=false, Running=false, Pid0. No restart was performed.
+Final status is `FINITE_S1_CAPTURE_FINISHED_WITH_EXPLICIT_COVERAGE`, errors[].
+ResultSHA256:
+`8cc9e9a142d66944ab80d3289a285991a8ade162d0ff12b4dc50cded00a3aec6`.
+
+All six series span UTC2026-10-04 23:59 through2026-11-03 23:59 inclusive:
+30requested UTC days plus one causal pre-roll minute. Each has43,201unique
+minutes, no missing/duplicate minute, maximum gap60,000ms and zero invalid
+known-time rows. Raw/Parquet hashes and exact source readback PASS. These
+are requested-window results, not full source history or consumer publication.
+
+| Native series | Rows | Parquet pages | Native quantity | Zero-volume minutes | Flat-OHLC minutes |
+| --- | ---: | ---: | --- | ---: | ---: |
+| mark ETH-USD-SWAP | 43,201 | 433 | not applicable | not applicable | 1 |
+| mark ETH-USDT-SWAP | 43,201 | 433 | not applicable | not applicable | 2 |
+| OHLCV BETH-ETH | 43,201 | 145 | BETH | 33,377 | 42,701 |
+| OHLCV ETH-USDT | 43,201 | 145 | ETH | 1 | 22 |
+| OHLCV ETH-USD-SWAP | 43,201 | 145 | CONTRACTS | 512 | 1,582 |
+| OHLCV ETH-USDT-SWAP | 43,201 | 145 | CONTRACTS | 0 | 0 |
+
+Total259,206minute rows/1,446pages. All six have zero null OHLC and zero
+close jumps over20%/minute under this heuristic. BETH-ETH closes range
+0.9998..1.0001; its zero-volume/flat minutes are native sparse liquidity,
+NOT missing timestamps and NOT authority to synthesize trades, fills or bars.
+The jump threshold is not an exhaustive market-anomaly certificate.
+
+Lifecycle capture also completed the requested boundary:2,002OPTION
+exercise/expiry events in3parts and1FUTURESdelivery event in1part. Native
+fixing is USD, settlement is ETH, identities are dated source insId values.
+`economic_conversion=false`, `contract_factors_known=false`, payoff null.
+This does not invent historical contract-factor/tick/lot vintages or account
+cashflows; current metadata is never backdated into those gaps.
+
+Actual resource accounting:1,488GET including all attempts, zero request
+failures/retries;21,423,266charged response bytes (~20.43MiB),1,554.3604wall-s,
+148.526803processCPU-s, peak processRSS186,984KiB (~182.6MiB). Final allocated
+directory205,705,216bytes (~196.18MiB), including raw/pages/journals/evidence.
+Unused112GET/time do NOT renew the one-use authority. No archive/book GET,
+raw deletion, image build, manifest write, permanent updater or user install.
+
+Independent read-only audit completed2.543327s, peakRSS471,812KiB:
+rehashed all1,446parts and checked counts/units/OHLC/heuristic jumps with
+DuckDB1thread/128MB/no spill. Manifest stayed exact185e9d17... before/after.
+It writes no runtime data and makes no GET. Reproduce with the normal slot:
+
+```bash
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 /usr/local/bin/primus-build -- \
+  /home/bobby/pool_alpha/.venv/bin/python -I -B tools/audit_okx_s1_20261112.py
+```
+
+The37catalog responses contain an exact31UTC+8file-date inventory for the
+30UTCdays, not downloaded archive payloads. Module1trades has186files across
+six ETH groups, estimated713.13MB compressed. Module2datedFUTURES/OPTION bars
+adds62files/79.38MB; the four core candle series already captured are reused.
+Module11lists31borrow files/0.31MB; module3lists two funding-family files
+with rounded size0MB, which is NOT proof of empty data. Existing QR rates
+already pass the requested-window audit, so neither is redundantly fetched.
+
+Physical free-space observation during closeout: volume1,255,781,158,912bytes,
+local259,693,883,392bytes. This is observed availability, not a reservation.
+All S1 outputs remain PRIVATE; public QR/R/L, rc10 and16dataset manifest
+are unchanged. H06/H07 is not complete until actual trades/dated bars and
+truthful lifecycle/reference release are qualified. H10/H09 remain separate.
+
 ## 7. H10 source-only fixed-watermark snapshot — implementation card
 
 1. **Status/authority:** source implementation under the approved H06/H10
@@ -230,3 +298,79 @@ fullH06/H07/H10/H09 acceptance, new consumer cutover or automatic continuation.
 - This implementation has NOT processed S1 market payload or published a new
   wheel, manifest, ACL, user environment or permanent service. S1 still uses
   its original frozen sourceZIP; no hot replacement was performed.
+
+## 8. Proposed packet T1 — non-book archive qualification and capture
+
+1. **Status/approval:** PROPOSED, NOT APPROVED and NOT STARTED. S1 completed;
+   its no-archive/no-publication restrictions still apply. Preparing this
+   inventory/tests is not a download grant. No executable runner is enabled.
+2. **Goal:** finish native30day trades and dated-contract candles efficiently
+   from the official non-book archives instead of millions of100row REST pages.
+3. **Scope/non-goals:** module1trades for BETH-ETH/ETH-USDT, ETH-USD/ETH-USDT
+   swaps, ETH-USD delivery/options; module2candles ONLY ETH-USDdelivery/options.
+   UTC05Oct..03Nov2026, exact31UTC+8file dates05Oct..04Nov,248files total.
+   No book/archive-date expansion, BTC, publication, raw pruning, user install,
+   long-lived updater, economic factor invention or old quota reset.
+4. **Inputs:** terminalS1result8cc9e9a1...; frozen37catalog documents; exact
+   logical file inventorySHA256
+   `adfbe58ac7f50c94573436778e9d89d453ab533663cec8f1c33eed7d7159fdeb`.
+   Preserve canonical185e9d17..., QR/R/L and all S1raw/pages/checkpoints.
+   At execution require the same exact active volume/locks/fresh monitor.
+5. **Guide:** unified§§18/20/26/28.7–28.11/44; this guide§§2/5/6;
+   [official historical-market-data catalog](https://www.okx.com/docs-v5/en/#order-book-trading-public-data-get-historical-market-data).
+   Catalog listing/rounded MB is not payload/schema/source-continuity proof.
+6. **Deliverables:** durable charged-response/file ledger, retained raw ZIP,
+   bounded streaming numeric Decimal128/Zstd Parquet, hashes/exact readback,
+   source units/native identity/event-time and observed coverage report;
+   private candidate only. Reuse S1 four core OHLCV and QRrates/index.
+7. **Order:** reviewed source/fixtures and one-use preflight/freeze → qualify
+   ONE file per8groups dated01NovUTC+8 → inspect exact headers/units/EOF,
+   same-ms identities/source overlaps and bounded REST crosschecks → ONLY
+   after ALL8pass process remaining240sequentially. No full ZIP extraction
+   directory or all-history DataFrame. Clamp emitted event time to UTCwindow.
+8. **Tests/acceptance:** source schema changes, bilingual headers, zip safety/
+   corrupt CRC/EOF, decimal precision/contract quantity, same-ms trades,
+   duplicate/revision/overlap and crash-before-cursor gates must pass before
+   executing. Current91source tests PASS/zero skips2.400s include3inventory
+   tests ONLY; these are NOT a completed archive decoder or actual T1audit.
+9. **PROPOSED resources:** one2CPU/2GiB/noSwap worker,5,400wall-s/5,000total
+   processCPU-s; ≤600GET incl retries/catalog refresh/crosschecks,≥1.01s
+   spacing,≤2attempts/file and≤24REST crosscheck attempts WITHIN600.
+   ≤2GiBcharged responses,≤256MiB/file,≤12GiBALLnewoutput including raw/
+   numeric/partials/reports;305GiB volume/105GiB local/100k inode floors and
+   existing single-heavy locks. No increase/reset on stop; proposed, not active.
+10. **Exit:** exact248file outcomes or explicit bounded partial stop, all
+    source/decoder/coverage flags retained. Archive rows need not be uniform
+    in time; absence of trades is not automatically a gap or a fabricated bar.
+    Trades are not book/quote/firm-fill proof; dated native bars are not a
+    reconstructed continuous series or historical factor-vintage certificate.
+11. **Stop/recovery:** any pilot/schema/CRC/unit/guard/ceiling failure stops
+    before expansion. Retain raw, partials, ledgers and cumulative cost; no
+    automatic new attempt/restart/repin, cleanup or silent source substitution.
+12. **Handoff:** owner must approve this NEW finite download envelope before
+    any T1GET. Only after actual acceptance propose an exact OFFLINE S1/T1
+    reference/lifecycle publication that preserves every QRinterval/profile.
+    PermanentH10 and first7dayH09A remain separately bounded gates.
+
+Inventory (provider estimate, **not measured download/Parquet disk**):
+
+| Module | Native group | Files | Estimated compressed MB |
+| --- | --- | ---: | ---: |
+| 1 trades | BETH-ETH spot | 31 | 0.47 |
+| 1 trades | ETH-USDT spot | 31 | 76.81 |
+| 1 trades | ETH-USD swap | 31 | 30.25 |
+| 1 trades | ETH-USDT swap | 31 | 599.00 |
+| 1 trades | ETH-USD delivery | 31 | 3.69 |
+| 1 trades | ETH-USD options | 31 | 2.91 |
+| 2 candles | ETH-USD delivery | 31 | 1.62 |
+| 2 candles | ETH-USD options | 31 | 77.76 |
+| **Total** | **8groups, no orderbook** | **248** | **792.51** |
+
+Read-only plan (no GET/runtime write/run mode; emits hashes, not signed URLs):
+
+```bash
+/usr/bin/python3 -I -B tools/plan_okx_nonbook_t1.py
+```
+
+Local source commits:01a36a0journal,ae02947S1,27f32fbrun evidence,
+de5505dfixed-revision snapshot/bounded reader. No push/merge was performed.

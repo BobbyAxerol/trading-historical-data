@@ -6,8 +6,9 @@ This file is the consolidated implementation tracker for `_get_data` jobs. Detai
 
 1. **Status/approval:** owner requested the full continuation and explicitly
    APPROVED new S1 quota.46source tests PASS/zero skips1.652s; preflight PASS.
-   S1 STARTED once11:12:53VN, deadline11:47:53VN. Matching46tests PASS1.457s.
-   At11:15:49VN RUNNING/noOOM,174GET/17,400durable rows; no final PASS inferred.
+   S1 COMPLETED11:38:48VN12Nov, exit0/noOOM/errors[]. Independent audit PASS.
+   Six series each43,201unique minutes,0missing/duplicate,0invalidknown-time;
+   259,206rows/1,446parts plus2,002option/1delivery lifecycle events.
 2. **Goal:** finish native30day dependencies before longer ETH backfill.
 3. **Scope:** S1 mark2swaps/OHLCV4ETH-BETH/lifecycle/non-book catalog; reuse
    QR index/funding/borrow. No book/archive fetch, publish, prune or user install.
@@ -22,6 +23,9 @@ This file is the consolidated implementation tracker for `_get_data` jobs. Detai
 8. **Tests:**46PASS incl crash/recovery without GET, exact readback/Decimal,
    duplicate/revision separation, source/part tamper, transport budgets,
    UTC+8 boundary buckets and mocked end-to-end negative coverage.
+   Final1,446SHA/exact-source/continuity audit PASS; independent DuckDB2.543s,
+   no nullOHLC/incorrect units. BETH33,377zero-volume minutes are source
+   sparse liquidity, not missing data. Broader source regression91PASS2.400s.
 9. **Resources:** S1only1600GET/2100wall/1200CPU-s/1CPU/1GiB/noSwap,
    256MiB responses/1GiB all output; existing locks/health/mount/reserve gates.
 10. **Exit:** finite source outcome + explicit coverage/errors, not fullH06/
@@ -32,8 +36,10 @@ This file is the consolidated implementation tracker for `_get_data` jobs. Detai
     pending rows, not a live wait. H10 permanent updater/new archive batches
     require their own envelope. BTC/pre2025books deferred; B0 unchanged.
     Sourceae02947/ZIP6124a275...; read-only status command and live evidence in
-    linked guide§6. Public rc10 reuse audit PASS:43,200index,90funding/swap,
-    720borrow/currency; zero requested-window gaps. Canonical185e9d17 unchanged.
+    linked guide§6. Final1,488GET/21,423,266responsebytes/148.526803CPU-s/
+    1,554.3604wall-s/205,705,216allocated outputbytes, RSS186,984KiB.
+    Result8cc9e9a1...; S1 staysPRIVATE/noauto-retry. Public rc10 reuse PASS:
+    43,200index,90funding/swap,720borrow/currency; canonical185e9d17 unchanged.
 
 ## H10 source continuation — fixed-revision snapshots,12Nov2026
 
@@ -61,6 +67,33 @@ This file is the consolidated implementation tracker for `_get_data` jobs. Detai
     resumes, distinct approved ID reconciles without resetting old budgets.
 12. **Handoff:** S1 continues using frozen ae02947 ZIP, not this source HEAD.
     Runtime qualification/publication/permanent updater still need exact gates.
+
+## T1 — PROPOSED finite ETH non-book archives,12Nov2026
+
+1. **Status/approval:** NOT APPROVED/NOT STARTED; no network execution.
+2. **Goal:** finish30daytrades/dated bars without100row REST backfill loops.
+3. **Scope:**248files/31UTC+8dates05Oct..04Nov for UTC05Oct..03Nov2026:
+   six ETH/BETHtrade groups +ETH-USDdelivery/options candles. No book/BTC/
+   new dates/publish/prune/permanent updater/user install or old quota reset.
+4. **Inputs:** terminalS1result8cc9e9a1...,37catalog documents, exact file
+   inventoryadfbe58a...; preserve185e9d17...canonical/QR/R/L/active volume.
+5. **Guide:** [12-field T1 proposal/inventory](OKX_H06_H10_CONTINUATION_20261112.md#8-proposed-packet-t1--non-book-archive-qualification-and-capture),
+   unified§§18/20/26/28.7–28.11/44 and official catalog linked there.
+6. **Artifacts:** proposed retained raw/charged ledger/numeric Parquet/source
+   units+coverage; current deliverable is READ-ONLY plan/tests, not a decoder.
+7. **Order:** qualify8files(one/group01NovUTC+8) first; only ALL8pass permits
+   remaining240within SAMEpacket, streamed per file; reuseS1bars/QRrates/index.
+8. **Tests:**91sourcePASS/zero skips2.400s incl3inventory tests; actual payload
+   safety/schema/CRC/units/same-ms/overlap/crash gates still required pre-run.
+9. **PROPOSED resources:**600GETinclretries/≥1.01s/≤2attemptsperfile/
+   ≤24RESTcrosschecksWITHIN600;5,400wall/5,000CPU-s/2CPU/2GiB/noSwap,
+   2GiBresponses/256MiBperfile/12GiBALLoutput; existing reserves/locks/monitor.
+10. **Exit:** exact248source outcomes or explicit cap/failure, not fill/book/
+    economic-factor proof;792.51MBprovidercompressed estimate is NOT measured.
+11. **Stop:** preserve raw/partials/costs; no auto resume/reset/repin/cleanup.
+12. **Handoff:** NEED NEWOWNERAPPROVAL beforeanyT1GET; no executable worker
+    enabled. Later offline S1/T1release, permanentH10 and first7dayH09A remain
+    separate evidence-bound gates. No increase to S1 or expired pilot quota.
 
 ## QR — owner-requested reference release and native ATM/held preflight,12Nov2026
 
