@@ -1,0 +1,168 @@
+# S1/T1 completion → acceptance → publication → H10/H09A
+
+## Approved execution order —12Nov2026
+
+1. **Status/approval:** owner APPROVED continuing R3, then clean248-file
+   acceptance/benchmark, publication only after PASS, then H10 and finite H09A.
+   This is a sequence approval, NOT permission to reset/extend R3's literal
+   resource/deadline envelope or bypass per-source resource/manifest gates.
+2. **Goal:** finish existing30-day non-book sources with exact amounts, stable
+   consumer semantics and resource-bounded reads before longer ETH history.
+3. **Scope/non-goals:** existing S1 six mark/bar series plus lifecycle evidence;
+   existing T1eight-group248file inventory. Preserve QR/R/L and all other
+   datasets. No new current capture batch, hotpatch, image build/pull, raw prune,
+   consumer install, BTC/pre2025book expansion or other-project work.
+4. **Inputs:** pinned original T1registration763c2d62..., R3registration35af6459...,
+   sourceZIP4ebad161..., amendmentf2125ff6..., original248inventoryadfbe58a...,
+   S1result8cc9e9a1..., canonical185e9d17... and existing volume/policy pins.
+5. **Guide:** [overall remaining objective](OKX_H06_H10_CONTINUATION_20261112.md#4-remaining-end-to-end-objective--not-silently-deferred-by-s1),
+   [precision/R3 card](OKX_T1_PRECISION_RECOVERY_20261112.md),
+   [acceptance/reader source](OKX_S1_T1_ACCEPTANCE_READER_OPERATIONS_20261112.md),
+   unified guide§§18/20/22/26/28.7–28.11/44 and implementation_plan.md H06/H07/H10/H09.
+6. **Artifacts:** metadata-only completion/quota planner, exact candidate
+   acceptance and bounded reader already implemented, truthful consumer schema,
+   final evidence-bound resource proposals. No alternate ingestion pipeline.
+7. **Order:** R3within existing limits → final source/exit/checkpoint pins →
+   finite offline S1/T1acceptance+query/RSS benchmark → source-proof/ACL/installed
+   wheel acceptance → retained-catalogue + manifest-lock/CAS → separately bounded
+   H10operations and H09Afirst7days. No automatic new attempt after a failed gate.
+8. **Tests:**11new tiny stdlib completion fixtures PASS0.285s: running248still
+   waits, partial/OOM/failure never ready, exact ordered inventory, old pins,
+   quota/deadline/manifest drift, bounded reads and sanitized observations.
+   Invalid/boolean/negative cost and capture-count checks included. Existing
+   R3source288PASS; new focused dependency admission result recorded below.
+9. **Resources:** R3unchanged2CPU/2GiB/noSwap,5000TOTALCPU-s,600GET/24REST,
+   2GiBresponses/12GiBALLoutput,deadline20:00:37VN. Planner≤32MiB metadata,
+   zero market-payload reads/GET/runtime writes. Heavy local fixtures use normal
+   primus-build admission. Acceptance/publication need their own finite caps,
+   not an accidental reuse/reset of the capture envelope.
+10. **Exit:**248complete files AND clean exit0/noOOM/no failure, matching final
+    result/checkpoint, source proof and actual acceptance/benchmark. Readiness
+    is NOT acceptance, an accepted private shadow is NOT consumer publication.
+11. **Stop:** R3quota/deadline, partial/unclean exit, precision/CRC/hash/source/
+    mount/health drift: retain checkpoints/raw/partials/costs. No generic retry,
+    silently promoted source or consumer access to private SQLite.
+12. **Handoff:** continue current worker now. The measured quota risk below
+    needs an explicit amendment before any later recovery; do not infer that
+    the approved phase sequence grants that increase.
+
+## Actual metadata-only measurement at18:49:23VN
+
+- R3RUNNING,noOOM/restart/failure. **114/248files,7154805rows,3751parts**;
+  current task remains the existing inventory. Three31-file trade groups are
+  complete; ETH-USDTspot17/31, other swaps/candle groups still mostly pilot-only.
+- CumulativeCPU1841.442129s, **3158.557871CPU-s remaining**. RAM sample783.4MiB
+  of2GiB; no memory increase is justified by this observation.
+- Planner read468686metadata bytes; **0payload bytes,0GET,0runtime writes**.
+  It never scans a current event ledger or live Parquet to derive this status.
+- From committed new rows plus in-flight CPU, observed cost~191CPU-s per
+  million rows. Applying ONE actual pinned pilot day to each remaining group
+  gives a **scenario** of~59.33million remaining rows/~11348CPU-s. This is not
+  a forecast, guaranteed source count, reserved budget or permission to spend.
+  Days differ; in-flight CPU is charged before its rows enter the checkpoint.
+- The scenario exceeds3159remainingCPU-s substantially. **Do not promise R3
+  can finish the248files under its current grant.** Let it retain progress and
+  stop under its existing guards; no hidden increase/hotpatch is performed.
+- Later bounded sample **18:56:34VN**:120/248files,8629997rows,still running,
+  noOOM/restarts0. All-output1857201054bytes. Eight pinned pilot receipts and
+  raw-file stats give a remaining9139897822byte scenario: aggregate10997098876
+  bytes (~10.24GiB),below12GiBcap but NOT a worst-case guarantee. Keep the disk
+  cap rather than expanding it without evidence. No raw/Parquet payload read.
+
+Read-only command, repository cwd as Bobby:
+
+```bash
+/home/bobby/pool_alpha/.venv/bin/python -B -m tools.plan_okx_s1_t1_acceptance
+```
+
+This has no run/resume/publish mode. It reports `WAITING_FOR_CLEAN_SOURCE_COMPLETION`,
+`BLOCKED_TERMINAL_PARTIAL_RETAIN_ALL`, or
+`READY_FOR_BOUNDED_ACCEPTANCE_NOT_YET_ACCEPTED`. It never starts a successor.
+
+## Proposed quota amendment + ONE R4 — NEEDS EXPLICIT OWNER APPROVAL
+
+1. **Status/approval:** proposed ONLY; the phase-sequence approval does not
+   explicitly raise5000CPU-s or grant another retry. R3continues unchanged.
+2. **Goal:** finish the SAME248files without repeating successful downloads
+   or conversions when R3settles on its finite CPU/time limit.
+3. **Scope:** only missing/incomplete file outcomes of existing T1inventory;
+   no S1refetch, new dates/symbols, book capture or raw deletion.
+4. **Inputs:** exact stopped R3CID492b0d2b.../registration/source/amendment pins,
+   newly settled checkpoint/failure/source-cost receipt. Bind their actual
+   final SHAvalues before activation; never pick an arbitrary latest receipt.
+5. **Guide:** this packet, R3preservation/precision card and original T1scope
+   in continuation§8. Original packet, ledger binding and consumed grants stay.
+6. **Artifacts:** one new frozen R4source, exact full-prefix review, durable
+   one-use registration/amendment and new output namespace. Retain all old
+   source/partials/receipts. No implementation/activation has happened yet.
+7. **Order:** R3must stop cleanly on an allowlisted CPU/time guard, noOOM or
+   forced kill → verify exact final evidence/resources → matching regression
+   → verify/reuse ALL complete files → one R4for remaining files. An unrelated
+   schema/CRC/output/monitor/source failure requires diagnosis, not this retry.
+8. **Tests:** full profile/reuse/refusal/ledger accounting/worker tests before
+   launch; preserved raw with CAPTURED state must be reused without GET.
+9. **Proposed resources:** **20000TOTAL processCPU-s across original T1 and all
+   attempts**, subtract ceil(actual final R3cumulative cost), never reset it;
+   ONE R4with **5hours from activation** persisted once as absolute deadline.
+   Keep2CPU/2GiB/noSwap/128PIDs,600TOTALGET/24REST/2GiBresponse/12GiBALLoutput
+   INCLUDING old partials; same five locks/boot/manifest/policy/monitor≤300s
+   hold/305GiBvolume+105GiBlocal/100kinodes. Full completed-prefix hash review
+   ≤16GiBread including receipt rereads, not a raw CSV reparse. No image build/pull.
+10. **Exit:** all248private numeric outcomes or explicit finite retained stop.
+    This does not guarantee finish, waive overflow/size guards, or grant release.
+11. **Stop:** any pin/health/mount/precision/CRC/budget failure retains evidence;
+    no second R4, extra retry, latest-pin refresh or original-receipt overwrite.
+12. **Handoff:** request owner approval for this exact new envelope. Actual
+    acceptance/benchmark/publication remain separate from capture accounting;
+    permanent H10and each H09Adate/file/resource packet must still be bound.
+
+## Acceptance/release checklist prepared, not executed
+
+- Require both complete ordered248inventory and actual clean terminal result;
+  verify all8pilot source/units/native-overlap evidence. Count!=source-proof.
+- Reuse `prepare_release`, `project_snapshot`, fixed revisions and retained
+  snapshot catalogue; no second durable market-data lake or private-state SDK.
+- Audit hashes/schema/units/native precision and raw lexical provenance;
+  reconcile equal duplicates, fail conflicting revisions. Preserve unknown
+  historical rule/factor vintages; do not infer them from today's metadata.
+- Expected1m continuity only for explicitly valid intervals. Trades have no
+  assumed minute cadence; dated listings/expiry and disjoint index intervals
+  stay explicit. Do not fill source gaps or borrow a Binance substitute.
+- Acceptance must pin the amount24V2 output profile and revalidate legacy
+  amounts for14integer/24fractional digit limits. No rounding/float fallback.
+- Measure private reconciliation DB/temp size and two-page-LRU read
+  amplification on interleaved option rows BEFORE assigning real full-period
+  caps. The helper defaults8GiBreads/8GiBsort are not measured guarantees and
+  must not be blindly used for tens of millions of rows.
+- Benchmark actual instrument/time-pruned DuckDB queries and byte-bounded
+  page/cursor reads: wall/CPU, real peak RSS, compressed bytes visited, spill,
+  output-owned bytes, exact values and resume equivalence. Synthetic test
+  success is not the real benchmark; no live-store heavy scan while R3writes.
+- Only after PASS: bind exact prior/proposed manifest, descriptor/index/payload
+  and reviewed reader artifact hashes; validate actual Bobby/Thanhvuong read
+  and write-denial, then existing catalogue+manifest CAS. Preserve all existing
+  accepted datasets/build identities. No auto-install in either user's venv.
+- H10must cover actual incremental source quotas, overlap/revision/gap repair,
+  durable capture-before-cursor, heartbeat/alerts and process resource limits.
+  A finite pilot or source-only helper is not a permanent service acceptance.
+- H09Arequires six-group physical-volume capacity and exact7-day2025catalog/
+  qualification packet. Enough free disk for one batch does not prove that
+  all2025history fits. BTC/pre2025remain deferred; raw pruning is not assumed.
+
+## Verification log
+
+- New completion fixtures11PASS0.285s. Real pinned metadata checkPASS, no
+  payload read or runtime mutation; exact R3configuration sanitized/no env.
+- Normal focused Arrow/reader/snapshot suite admission75: no test started.
+  Bounded180second NORMAL queue expired124 before a result. **Not claimed
+  PASS.** No bypass, consumed test exception or other-session intervention.
+  Existing acceptance/Arrow implementation was not changed by this work;
+  its288matching R3suite remains historical evidence, not a fresh rerun.
+- Before moving HEAD: frozen R3ZIP/registration/amendment/prior receipts and
+  EVERY captured source-file hash still match exactly. New planner is not a
+  runtime input; worker has no mutable checkout/HEAD dependency.
+- Focused local source commit `08b19e3` (inert gate/11fixtures/consumer amount
+  scale correction). This work has not been pushed, installed or published.
+- B0remains `pass_with_accepted_waivers`. No cleanup: active raw/partials,
+  frozen sources and failure receipts remain required and are not authorized
+  disposal targets. No extra image/cache/data copy was created by this work.

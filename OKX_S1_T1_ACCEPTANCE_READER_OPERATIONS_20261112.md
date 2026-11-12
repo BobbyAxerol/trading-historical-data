@@ -1,7 +1,9 @@
 # S1/T1 — acceptance, bounded reader and incremental source
 
-Latest precision continuation: [source diagnosis, explicit profile, checkpoint
-reuse and proposed ONE-r3 card](OKX_T1_PRECISION_RECOVERY_20261112.md). Old 172-test
+Latest sequence approval and measured quota risk:
+[S1/T1 completion packet](OKX_S1_T1_COMPLETION_PACKET_20261112.md).
+Precision continuation: [source diagnosis, explicit profile, checkpoint
+reuse and approved ONE-r3 card](OKX_T1_PRECISION_RECOVERY_20261112.md). Old 172-test
 evidence below belongs to predecessor source, not proof of the new profile.
 
 ## Implementation card — owner-approved source-only continuation

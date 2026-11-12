@@ -1,5 +1,19 @@
 # Historical Market Data — Locked Session Rules
 
+## Owner-approved S1/T1 completion sequence —12Nov2026
+
+- Owner approved R3continue→clean248acceptance/benchmark→publication after
+  PASS→H10→finiteH09A. Respect actual data/source/resource/manifest gates.
+- No new capture batch, running-source hotpatch, grant reuse or quota reset.
+  R3remains2CPU/2GiB/5000TOTALCPU-s/deadline20:00:37VN,one-use consumed.
+- Prepare/test metadata-only readiness/planning and reuse acceptance/reader/
+  retained-snapshot/CAS modules; no live heavy payload audit during R3.
+- Original5000CPU-s may be insufficient at measured row cost. Proposed20000
+  TOTALCPU-s/ONE R4five-hour recovery is NOT granted by sequence approval.
+  Present the exact amendment before execution, debit all settled costs.
+- Card: OKX_S1_T1_COMPLETION_PACKET_20261112.md. No publication/install/prune/
+  permanent service/new H09Afetch until their finite exact gates are satisfied.
+
 ## Owner-approved ONE T1-r3 precision recovery — 12Nov2026
 
 - Owner APPROVED the packet at OKX_T1_PRECISION_RECOVERY_20261112.md, formerly

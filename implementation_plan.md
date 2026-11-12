@@ -1,5 +1,17 @@
 # _get_data Implementation Plan
 
+## Approved S1/T1 completion order and measured quota risk —12Nov2026
+
+Owner APPROVED R3continue→clean248acceptance/benchmark→publish afterPASS→H10→
+finiteH09A. [12-field execution card, measured costs and next exact packet](OKX_S1_T1_COMPLETION_PACKET_20261112.md).
+R3remains unchanged;18:49:23VN114/248files,7154805rows,noOOM/restart/failure,
+1841.44TOTALCPU-s/3158.56remaining. Metadata-only readiness/quota gate11tiny
+fixturesPASS;0payload reads/GET/runtime writes. Pilot-day scenario suggests
+~11348additionalCPU-s,NOT an ETA or granted budget; cannot promise current
+5000TOTALCPU-s completes248. ProposedONE R4/20000TOTALCPU-s/5hfromactivation
+needs explicit owner approval,not silently inferred from the phase sequence.
+Full-data acceptance/benchmark/publication/H10/H09Aare NOT complete yet.
+
 ## T1 exact precision continuation — 12Nov2026
 
 Owner now APPROVED the [ONE-r3 repair/recovery card](OKX_T1_PRECISION_RECOVERY_20261112.md):
