@@ -113,7 +113,8 @@ Same exact Arrow schema as existing history storage, not an OHLCV-only projectio
 | --- | --- |
 | `event_ts_ms`, `observed_at_ms`, `known_from_ms` | UTC milliseconds; source event, capture, modeled availability |
 | `instrument`, `series_kind`, `bar` | concrete instrument and native series/resolution |
-| `price`, `quantity`, `open/high/low/close`, volume fields | Decimal128(38,18); no float coercion or precision truncation |
+| `price`, `open/high/low/close` | Decimal128(38,18); no float coercion or precision truncation |
+| `quantity`, volume fields | Descriptor-pinned amount scale: legacy(38,18), additive non-book V2(38,24); no rounding |
 | `native_quantity_unit` | spot base coin; derivative `CONTRACTS`; mark/index have no quantity |
 | `source_endpoint`, `source_sha256`, `raw_json`, `event_key` | exact provenance; raw archive lineage retained without signed URL |
 | `trade_id`, `aggressor_side`, `mechanism` | native execution fields; unknown mechanism is not labeled CLOB |
