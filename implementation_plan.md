@@ -129,6 +129,11 @@ This file is the consolidated implementation tracker for `_get_data` jobs. Detai
    New amendment3da93e71.../135matching testsPASS9.267s/fresh preflightPASS
    16:14VN; original journal/r1receipts/cumulative costs unchanged. Still ONE
    r2, not another attempt; actual activation/checkpoint recorded in guide.
+   ACTUAL433baa4launcher waited600s for final normal-slot test, then stopped
+   BEFORE registration16:25:48VN. AllR2markers/container absent16:27; one r2
+   remains unconsumed/18:00deadline/old costs unchanged. Proposed narrowly
+   bounded [final-test exception](OKX_H06_H10_CONTINUATION_20261112.md#19-proposed-one-bounded-final-test-exception--not_approvednot_run)
+   is NOT_APPROVED; no bypass or worker has run.
 2. **Goal:** finish30daytrades/dated bars without100row REST backfill loops.
 3. **Scope:**248files/31UTC+8dates05Oct..04Nov for UTC05Oct..03Nov2026:
    six ETH/BETHtrade groups +ETH-USDdelivery/options candles. No book/BTC/

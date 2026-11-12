@@ -1212,3 +1212,52 @@ No r2 runtime artifacts or activation are claimed by this source-only card.
   R1 amendment0baae382... and all prior pins remain unchanged.
 - Source/test/authority commit precedes exclusive one-use activation. No
   worker or full248capture is inferred from this offline/preflight result.
+
+### Actual R2 launcher admission stop — 16:25–16:27VN
+
+- Source/time authority committed433baa4; ONE --run-approved invocation
+  waited for the normal test slot, then exited1 at16:25:48VN with a600s
+  subprocess TimeoutExpired BEFORE test execution/freeze/registration.
+  Previous matching135PASS9.267s/preflightPASS remain valid source evidence,
+  not a claim that the launcher's final test ran or the worker started.
+- At16:27:12VN owner220996/python3 still live,0.1%CPU/24504KiBRSS;
+  its waiting primus-build240424 was gone. No other session was stopped.
+- Independent exact marker check: no R2 amendment/source ZIP/registration/
+  launch/numeric-recovery-v2; exact docker ps --all name filter empty.
+  ONE r2 remains unconsumed.0newGET, same original costs/raw/partials and
+ 18:00deadline. No automatic worker retry or budget/time reset occurred.
+
+## 19. Proposed ONE bounded final-test exception — NOT_APPROVED/NOT_RUN
+
+1. **Status/approval:** PROPOSED ONLY. Owner's18:00time grant does not grant
+   a normal-slot bypass. Explicit new approval required for this exception.
+2. **Goal:** finish the launcher's final matching-source regression under
+   real shared resource limits instead of waiting behind an idle long lease.
+3. **Scope/non-goals:** ONE135fixture suite for exact R2source/test hashes;
+   no other session kill/cap/permission/code change, API, image build/pull,
+   raw deletion, publication, user install or permanent updater.
+4. **Inputs/pins:**433baa4source baseline plus reviewed exception code/tests;
+   exact§18amendment3da93e71.../review91605691.../original scope/pins/costs.
+   Refuse consumed exception marker or any existing R2activation marker.
+5. **Guide:** §§17–18; shared host resource policy. This is a narrow temporary
+   exception to slot serialization, never an aggregate CPU/RAM exemption.
+6. **Artifacts:** one exclusive final-test authority/argv/result receipt under
+   T1root; immutable source/test digests and exit0/full unittest output.
+   Separate final-test failure is retained; never silently reuse a failed run.
+7. **Order:** explicit grant → normal source review → one transient test unit
+   with source hashes before/after →135pass/no skip → exact fresh preflight
+   → consume existing ONEr2 as§18. If any gate fails, no worker activation.
+8. **Tests:** exact suite already135PASS; retain new refusal/consumed/limit/
+   source-drift checks. No forged receipt or skipped tests; timeout/failure
+   cannot return a synthetic pass or start a worker.
+9. **Resources:** ONEtransient unit in primus-build.slice aggregate3CPU/8GiB;
+   at most1CPU/1GiB/noSwap/128PIDs/no-network/120s, read-only repo/venv and
+   private temporary files; captured output≤8MiB. No normal-lock takeover.
+   Same18:00VNdeadline and all worker quotas/limits remain UNCHANGED.
+10. **Exit:** matching-source final-test pass, then only originally approved
+    activation; not248file completion or a new market-data release.
+11. **Stop/recovery:** no automatic second exceptional unit, release-slot
+    hack, other-job stop, quota reset or time extension. Keep all evidence;
+    ordinary slot admission remains the default for all future work.
+12. **Handoff:** exact unit properties/command/digests/output/result and
+    actual worker status if admitted. No exception is executed by this card.
