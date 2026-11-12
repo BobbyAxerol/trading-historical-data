@@ -35,9 +35,27 @@ def review_completed_prefix(root, plan, *, checkpoint_sha256, qualification_sha2
     No fresh CRC/market scan: prior pinned EOF receipts remain the proof.
     Failed partials are deliberately not inspected or adopted here.
     """
-    root = Path(root).absolute()
-    require(root.resolve() == root and type(expected_files) is int and expected_files == 87
+    require(type(expected_files) is int and expected_files == 87
         and type(read_cap) is int and 0 < read_cap <= 512*MIB, 'PRECISION_REVIEW_SCOPE_CAP')
+    return _review_prefix(root, plan, checkpoint_sha256=checkpoint_sha256,
+        qualification_sha256=qualification_sha256, guard=guard, expected_files=expected_files,
+        read_cap=read_cap, checkpoint_name='recovery-r2-checkpoint.json', ignore_reused=False)
+
+
+def review_r4_completed_prefix(root, plan, *, checkpoint_sha256, qualification_sha256,
+                               guard, expected_files, read_cap=16*1024**3):
+    """ONE R4: trusted FINAL R3 checkpoint; no latest/orphan discovery."""
+    require(type(expected_files) is int and 87 <= expected_files < 248
+        and type(read_cap) is int and 0 < read_cap <= 16*1024**3, 'PRECISION_R4_REVIEW_SCOPE_CAP')
+    return _review_prefix(root, plan, checkpoint_sha256=checkpoint_sha256,
+        qualification_sha256=qualification_sha256, guard=guard, expected_files=expected_files,
+        read_cap=read_cap, checkpoint_name='recovery-r3-checkpoint.json', ignore_reused=True)
+
+
+def _review_prefix(root, plan, *, checkpoint_sha256, qualification_sha256, guard,
+                   expected_files, read_cap, checkpoint_name, ignore_reused):
+    root = Path(root).absolute()
+    require(root.resolve() == root, 'PRECISION_REVIEW_PHYSICAL_ROOT')
     used = 0
 
     def source(relative):
@@ -60,14 +78,16 @@ def review_completed_prefix(root, plan, *, checkpoint_sha256, qualification_sha2
         require(hashlib.sha256(raw).hexdigest() == pin, 'PRECISION_RECEIPT_PIN')
         return decode_receipt(raw)
 
-    checkpoint = receipt('recovery-r2-checkpoint.json', checkpoint_sha256)
+    checkpoint = receipt(checkpoint_name, checkpoint_sha256)
     qualified = receipt('recovery-r2-qualification.json', qualification_sha256)
     order = _order(plan)
     refs = checkpoint['files']
     require(checkpoint['status'] == 'PRIVATE_FILES_COMMITTED' and len(refs) == expected_files
         and [r['logical_file_key'] for r in refs] == order[:expected_files], 'PRECISION_EXACT_COMMITTED_PREFIX')
+    def compared(items):
+        return [{k:v for k,v in r.items() if not (ignore_reused and k == 'reused')} for r in items]
     require(qualified['status'] == 'ALL_EIGHT_SCHEMA_UNITS_EOF_NATIVE_OVERLAP_PASS'
-        and qualified['numeric'] == refs[:8] and qualified['consumer_released'] is False
+        and compared(qualified['numeric']) == compared(refs[:8]) and qualified['consumer_released'] is False
         and qualified['raw_deleted'] == 0 and len(qualified['proofs']) == 8
         and [p['logical_file_key'] for p in qualified['proofs']] == order[:8], 'PRECISION_EIGHT_QUALIFIED')
     items = {i['logical_file_key']: i for i in plan['files']}
@@ -110,19 +130,38 @@ def continue_verified_prefix(root, plan, review, ledger, urls, *, opener, guard,
     require(review['status'] == 'VERIFIED_COMPLETE_FILE_PREFIX_NOT_EXECUTION_AUTHORITY'
         and review['execution_approved'] is False and len(review['files']) == 87
         and [r['logical_file_key'] for r in review['files']] == order[:87], 'PRECISION_REVIEW_REQUIRED')
+    return _continue_prefix(root, plan, review, ledger, urls, opener=opener, guard=guard,
+        encoder=encoder, now=now, emit=emit, generation='r3', namespace='numeric-recovery-v3')
+
+
+def continue_r4_verified_prefix(root, plan, review, ledger, urls, *, opener, guard,
+                                encoder=encode_zip, now=time.time, emit=print):
+    """ONE R4 only; every verified complete file is skipped, partials retained."""
+    order = _order(plan);count = len(review['files'])
+    require(review['status'] == 'VERIFIED_COMPLETE_FILE_PREFIX_NOT_EXECUTION_AUTHORITY'
+        and review['execution_approved'] is False and 87 <= count < 248
+        and [r['logical_file_key'] for r in review['files']] == order[:count],
+        'PRECISION_R4_REVIEW_REQUIRED')
+    return _continue_prefix(root, plan, review, ledger, urls, opener=opener, guard=guard,
+        encoder=encoder, now=now, emit=emit, generation='r4', namespace='numeric-recovery-v4')
+
+
+def _continue_prefix(root, plan, review, ledger, urls, *, opener, guard, encoder, now,
+                      emit, generation, namespace):
+    order = _order(plan);root = Path(root)
     items = {i['logical_file_key']: i for i in plan['files']}
     completed = [dict(r, reused=True) for r in review['files']]
-    target = root/'numeric-recovery-v3'
+    count = len(completed);target = root/namespace
     guard(True);target.mkdir(exist_ok=False)
 
     def checkpoint():
-        atomic_json(root/'recovery-r3-checkpoint.json', dict(status='PRIVATE_FILES_COMMITTED',
+        atomic_json(root/('recovery-'+generation+'-checkpoint.json'), dict(status='PRIVATE_FILES_COMMITTED',
             files=completed, **ledger.summary(), prior_checkpoint_sha256=review['checkpoint_sha256'],
             pilot_qualification_sha256=review['qualification_sha256'],
             new_numeric_profile=NONBOOK_NUMERIC_PROFILE))
 
     checkpoint()
-    for key in order[87:]:
+    for key in order[count:]:
         guard(True);item = items[key]
         receipt = ledger.capture(key, urls[key], opener=opener)
         raw = root/'download'/receipt['path']
@@ -137,5 +176,5 @@ def continue_verified_prefix(root, plan, review, ledger, urls, *, opener, guard,
             report_sha256=sha(output/'candidate.json'), rows=report['selected_rows'], parts=len(report['parts']),
             duplicates=report['same_value_duplicate_rows'], conflicting_revisions=report['conflicting_revision_rows'])
         completed.append(ref);checkpoint()
-        emit(dict(status='T1_R3_FILE_NUMERIC_COMMITTED', completed_files=len(completed), **ledger.summary()))
+        emit(dict(status='T1_'+generation.upper()+'_FILE_NUMERIC_COMMITTED', completed_files=len(completed), **ledger.summary()))
     return completed
