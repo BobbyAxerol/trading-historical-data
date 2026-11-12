@@ -313,3 +313,12 @@ deferred. B0 stays `pass_with_accepted_waivers`.
   hashes; prepare/freeze the metered finite worker and included full-pipeline
   measurement,then regression/guards before ONEactivation. No A1launcher or
   automatic post-R4acceptance is installed by this source change.
+
+Focused combined stdlib regression subsequently **25PASS/zero skips0.462s**:
+`python -B -m unittest tests.test_okx_nonbook_completion tests.test_okx_nonbook_a1_gate`.
+These tests use tiny synthetic metadata only,not the heavy slot exception or
+Arrow/DuckDB full regression. Source/docs committed `4b2348f`; unrelated dirty
+backlog preserved. At23:45:16VN actual R4stillrunning165/248,noOOM/restart0,
+6613302029all-output bytes. No A1activation,source acceptance,raw deletion,
+environment/endpoint change or new image. Fixture temp directories cleaned by
+their test lifecycle; protected capture raw/partials/evidence remain intact.
