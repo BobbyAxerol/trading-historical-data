@@ -8,7 +8,8 @@ Latest T1 status14:50:19VN: approved deadline-only16:00VN amendment applied,
  STOPPED/noOOM at monitor gate. Monitor was fresh, but active VN30VNDIRECT1m
  no_data error blocked expected_heartbeats/collector_exit_alert. No repeat
  GET: still14total/8rawfiles;5complete candidates plus retained file6partial.
- No automatic second retry; exact execution/evidence/next gate below§16.
+ No automatic second retry; exact execution/evidence below§16. Later read-only
+ observation confirmed VN/monitor recovered; next narrower PROPOSED packet§17.
 Historical RUNNING measurements below describe their stated times.
 
 ## 1. Phase packet S1 — 12-field execution card
@@ -1009,3 +1010,69 @@ guards while doing NO data writes/GET until real monitor recovery. Persistent
 health failure must stop honestly. Any partial adoption needs independent
 CSV/Parquet/ledger proof; otherwise only raw may be reused, never inferred EOF.
 No VN public probe, service patch/restart or T1-r2 execution was performed.
+
+### Later recovery evidence — observed 14:58VN, no intervention
+
+- Actual VN30 service logs show status=ok/rows_written=11 from14:53:11 onward,
+  including14:57:14/14:58:15, for the SAME14:19–14:45window. These are the
+  collector's reported append/upsert counts, NOT11new unique bars each minute
+  or an independent full-coverage audit. Earlier no_data errors stay recorded.
+- Actual monitor observation: updated14:57:19VN,age54.471s/status=pass,
+  blocked_checks=[],healthy=true/operational pass_with_accepted_waivers.
+  VN heartbeat14:57:14VN status=ok/error=null. Container still started
+  11Nov09:48:08UTC/restart_count0/running=true. No service patch, extra GET,
+  image, fake heartbeat or monitor-policy relaxation was performed by us.
+- This supersedes the proposed need to repair VN FIRST; a transient upstream
+  failure is consistent with the logs, but the underlying provider cause is
+  not proven. R1 remains actually EXITED1 and consumed. Healthy monitoring
+  does not authorize restarting it or creating another attempt.
+
+## 17. Proposed T1-r2 — same remaining packet, no VN service change
+
+1. **Status/approval:** PROPOSED ONLY. Requires explicit separate ONE retry
+   approval; the persistent goal, old r1 grant and monitor recovery do not
+   provide it. No r2 registration/source/container has been created.
+2. **Goal:** finish the exact finite T1 qualification/capture from retained
+   evidence; tolerate bounded transient monitor interruptions without hiding
+   unhealthy state or wasting a live in-memory file unnecessarily.
+3. **Scope/non-goals:** original248files/eight groups/UTC05Oct–03Nov only.
+   No VN source/API/service change, new books/BTC/dates, publication, install,
+   raw/partial deletion, permanent updater, image build/pull or quota increase.
+4. **Inputs/pins:** original five receipts§13 and r1 registration27320e16.../
+   failure d4609aaf.../checkpoint22f88a93.../sourceZIP138f946e...; exact old
+   journal counters/binding,inventoryadfbe58a...,canonical185e9d17.../policy
+   40da865d.../active identity. Fresh healthy monitor and same five free locks.
+5. **Guide:** §§8/12–16, unified source/Decimal128/native units/EOF/CRC/
+   provenance/known-time requirements; no current metadata as historical rules.
+6. **Artifacts:** newly frozen r2 code/tests/review/registration/argv/launch/
+   progress/checkpoint/qualification/result-or-failure; numeric-recovery-v2
+   NEW private output. Never overwrite either old partial directory/receipt.
+7. **Order:** source tests in normal slot → verify all prior pins/charges →
+   explicit one-use freeze → existing image/locks → reuse five complete files/
+   six reviewed REST proofs → file6 from retained raw → qualify7/8 with only
+   their native REST checks → all8pass/no pilot conflicts → remaining240.
+   Existing MonitorGate may wait at most300seconds per outage; NO forward
+   data writes/GET while unhealthy; hard deadline/CPU/disk/authority guards
+   continue during waits. Telemetry alone may record the pause/recovery.
+8. **Tests:** prior matching suite plus r2 cumulative-charge/pin/terminal-state
+   rejection, all8-before-bulk, captured raw no repeat GET, transient monitor
+   recovery/persistent timeout/hard guard interrupt, no partial-as-EOF. Partial
+   reuse requires independent exact CSV/Parquet/ledger verification; otherwise
+   re-encode ONLY from existing raw into NEW output, not overwrite/adopt it.
+9. **Resources:** unchanged2CPU/2GiB/noSwap/128PIDs;5000TOTALworkerCPU-s with
+   conservative prior413 →4587remaining. Same600TOTALGET with14used →586left,
+   6of24RESTchecks used;2GiBTOTALresponses with22,808,391Bcharged;256MiB/file,
+   12GiBALLoutput including BOTH old partials/new metadata/new output. Same
+   absolute16:00VN12Nov2026 deadline,305GiBvolume/105GiBlocal/100k inode floors,
+   4GiBhostMemAvailable at admission, locks and fresh monitor. No quota reset.
+10. **Exit:** exact248private accepted candidates OR truthful bounded stop;
+    do not promise248fits remainingCPU/time before measurement. No consumer
+    publication, full-market completeness, historical factor or fill claim.
+11. **Stop/recovery:** one new activation only; no automatic next retry,
+    restart, extension or repin. Keep ALL receipts/raw/partials/costs. Stop on
+    hard guard, persistent monitor failure, source mismatch or qualification
+    failure. Expired16:00deadline requires a separate explicit time amendment.
+12. **Handoff:** after approval implement/test/commit the exact source, freeze
+    once and report actual checkpoint/GET/CPU/RAM/disk/quality. S1/T1release,
+    permanentH10 and H09A remain separate evidence-bound gates; no engine
+    integration or user venv change. B0 remains pass_with_accepted_waivers.
