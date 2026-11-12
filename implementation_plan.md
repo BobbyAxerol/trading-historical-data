@@ -119,8 +119,10 @@ This file is the consolidated implementation tracker for `_get_data` jobs. Detai
    [terminal execution/evidence](OKX_H06_H10_CONTINUATION_20261112.md#actual-one-r1-execution-and-terminal-stop--145019vn).
    Later VN service/monitor recovered WITHOUT intervention (actual logsok
    from14:53, monitor healthy14:57). No VN patch is currently required by
-   observed health. Next [T1-r2 exact proposed packet](OKX_H06_H10_CONTINUATION_20261112.md#17-proposed-t1-r2--same-remaining-packet-no-vn-service-change)
-   still requires explicit ONE retry authority; no activation/payload changes.
+   observed health. Owner explicitly APPROVED ALL [T1-r2 exact packet](OKX_H06_H10_CONTINUATION_20261112.md#17-t1-r2--same-remaining-packet-no-vn-service-change)
+   15:01VN12Nov; source prepared/actual preflightPASS, matching tests pending
+   normal slot. ONE retry/413priorCPU/4587remaining/SAME16:00VNdeadline;
+   no reset, new image, VN service change, publication or deletion.
 2. **Goal:** finish30daytrades/dated bars without100row REST backfill loops.
 3. **Scope:**248files/31UTC+8dates05Oct..04Nov for UTC05Oct..03Nov2026:
    six ETH/BETHtrade groups +ETH-USDdelivery/options candles. No book/BTC/

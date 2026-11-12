@@ -9,7 +9,8 @@ Latest T1 status14:50:19VN: approved deadline-only16:00VN amendment applied,
  no_data error blocked expected_heartbeats/collector_exit_alert. No repeat
  GET: still14total/8rawfiles;5complete candidates plus retained file6partial.
  No automatic second retry; exact execution/evidence below§16. Later read-only
- observation confirmed VN/monitor recovered; next narrower PROPOSED packet§17.
+ observation confirmed VN/monitor recovered; owner APPROVED narrower R2§17
+ 15:01VN. Source/preflight prepared; activation waits for matching source tests.
 Historical RUNNING measurements below describe their stated times.
 
 ## 1. Phase packet S1 — 12-field execution card
@@ -1027,11 +1028,11 @@ No VN public probe, service patch/restart or T1-r2 execution was performed.
   not proven. R1 remains actually EXITED1 and consumed. Healthy monitoring
   does not authorize restarting it or creating another attempt.
 
-## 17. Proposed T1-r2 — same remaining packet, no VN service change
+## 17. T1-r2 — same remaining packet, no VN service change
 
-1. **Status/approval:** PROPOSED ONLY. Requires explicit separate ONE retry
-   approval; the persistent goal, old r1 grant and monitor recovery do not
-   provide it. No r2 registration/source/container has been created.
+1. **Status/approval:** owner explicitly APPROVED ALL§17 at15:01VN12Nov2026
+   ("Duyệt hết nhé"). ONE r2 only; previous goal/old r1 grant did not provide
+   it. Source prepared; actual matching tests and activation recorded below.
 2. **Goal:** finish the exact finite T1 qualification/capture from retained
    evidence; tolerate bounded transient monitor interruptions without hiding
    unhealthy state or wasting a live in-memory file unnecessarily.
@@ -1072,7 +1073,39 @@ No VN public probe, service patch/restart or T1-r2 execution was performed.
     restart, extension or repin. Keep ALL receipts/raw/partials/costs. Stop on
     hard guard, persistent monitor failure, source mismatch or qualification
     failure. Expired16:00deadline requires a separate explicit time amendment.
-12. **Handoff:** after approval implement/test/commit the exact source, freeze
+12. **Handoff:** implement/test/commit the exact approved source, freeze
     once and report actual checkpoint/GET/CPU/RAM/disk/quality. S1/T1release,
     permanentH10 and H09A remain separate evidence-bound gates; no engine
     integration or user venv change. B0 remains pass_with_accepted_waivers.
+
+### R2 source/preflight — 15:07VN
+
+- Shared pipeline now admits ONLY r1/r2, separate checkpoints/output/status.
+  R1 registration/source/failure/checkpoint and exact terminal Docker command
+  are checked before R2. NEW output is numeric-recovery-v2; no prior partial
+  adoption is implemented, so file6 safely re-encodes from retained raw only.
+- Existing MonitorGate is reused with300s outage cap; hard guards continue,
+  only allowlisted pause/recovery/timeout telemetry is written during waits.
+  No new consumer schema, endpoint, metadata-vintage or unit conversion.
+- Actual --attempt r2 --check PASS0.523s/0GET/0runtime writes:
+  4587CPU-s/586GETremaining; new review signature
+  91605691f36b832c3b07a56695dbef5b3b781b759f523f94e68b014e60e76950.
+  This remains evidence, NOT proof that the worker is running or248complete.
+- Normal test slot initially refused75; no test ran or bypass was used.
+  First bounded180s normal-slot wait ended124 without starting the test.
+  Shared lock holder4050351/python3 confirmed; no inspection of its private
+  project files or interference. A further bounded600s normal-slot wait is
+  in progress within the SAME16:00VN packet deadline. No R2 registration/
+  source ZIP or worker created while source awaits matching tests.
+
+```bash
+cd /home/bobby/historical_market_data
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 \
+  /usr/bin/python3 -I -B tools/resume_okx_nonbook_t1_20261112.py --attempt r2 --check
+PRIMUS_HMD_T1_R2_20261112_APPROVED=approved \
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 \
+  /usr/bin/python3 -I -B tools/resume_okx_nonbook_t1_20261112.py --attempt r2 --run-approved
+```
+
+The last command consumes this ONE r2 even after a partial activation failure.
+Never rerun it as an automatic recovery or treat approval as an open loop.

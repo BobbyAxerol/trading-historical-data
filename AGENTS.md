@@ -1,5 +1,22 @@
 # Historical Market Data — Locked Session Rules
 
+## Owner-approved ONE T1-r2 — 12Nov2026,15:01VN
+
+- Owner explicitly approved ALL of continuation guide§17 ("Duyệt hết nhé").
+  Admit the existing launcher ONLY with --attempt r2 --run-approved and
+  PRIMUS_HMD_T1_R2_20261112_APPROVED=approved; --attempt r2 --check reads only.
+- One NEW frozen r2/source/registration/container/numeric-recovery-v2 only;
+  verify consumed r1 terminal/pins, reuse5complete/sixREST/raw, retain BOTH
+  old partials/receipts. No partial-as-EOF; all8qualified before remaining240.
+- Same5000TOTALCPU-s with conservative413alreadycharged/4587remaining,
+  600TOTALGET with14used/586remaining,2GiBresponses with22,808,391Bcharged,
+  6of24RESTused,12GiBALLoutput incl old partials,2CPU/2GiB/noSwap/128PIDs,
+  SAMEabsolute16:00Asia/Saigon12Nov deadline/locks/floors/fresh monitor.
+- Allow bounded same-process MonitorGate wait≤300s per outage, no forward
+  data writes/GET while unhealthy; continue hard CPU/deadline/disk/pin checks.
+  No automatic next retry/reset/repin/extension, VN service/API change, image
+  build/pull, raw deletion, publication, consumer install or permanent updater.
+
 ## Owner-approved T1-r1 deadline-only amendment — 12Nov2026
 
 - Owner explicitly approved extending ONLY the unconsumed ONE T1-r1 deadline
