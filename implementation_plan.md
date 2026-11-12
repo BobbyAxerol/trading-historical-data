@@ -104,7 +104,10 @@ This file is the consolidated implementation tracker for `_get_data` jobs. Detai
    STOPPED13:11:15VN at file6 ledger cap;5/8numeric/REST complete,NO bulk.
    Compact-ledger source fix79testsPASS, NOT runtime-applied/restarted.
    Read-only recovery review89testsPASS; five complete candidates/six retained
-   REST proofs verified, but no retry worker or execution authority enabled.
+   REST proofs verified. Owner APPROVED ONE r1 error retry13:49VN; source
+   prepared/preflight initially PASS. Original14:27:59VN deadline expired
+   while normal test slot remained busy; R1 NOT REGISTERED/NOT STARTED,
+   new regression NOT RUN. Exact old data/ledger/manifest/policy unchanged.
 2. **Goal:** finish30daytrades/dated bars without100row REST backfill loops.
 3. **Scope:**248files/31UTC+8dates05Oct..04Nov for UTC05Oct..03Nov2026:
    six ETH/BETHtrade groups +ETH-USDdelivery/options candles. No book/BTC/
@@ -146,6 +149,7 @@ This file is the consolidated implementation tracker for `_get_data` jobs. Detai
     [Actual T1 execution/source qualification](OKX_H06_H10_CONTINUATION_20261112.md#12-t1-approved-execution--actual-eight-file-pilot-and-same-packet-continuation).
     [Current stopped status and proposed one-retry recovery](OKX_H06_H10_CONTINUATION_20261112.md#13-t1-ledger-cap-stop--source-fix-and-proposed-recovery).
     [Read-only recovery preflight/evidence, not execution permission](OKX_H06_H10_CONTINUATION_20261112.md#14-t1-recovery-preflight--source-only-no-execution-authority).
+    [Owner-approved ONE r1, unchanged deadline/quota](OKX_H06_H10_CONTINUATION_20261112.md#15-one-owner-approved-t1-r1--original-remaining-quotadeadline).
 
 ## QR — owner-requested reference release and native ATM/held preflight,12Nov2026
 

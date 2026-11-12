@@ -1,5 +1,21 @@
 # Historical Market Data — Locked Session Rules
 
+## Owner-approved ONE T1-r1 error recovery — 12Nov2026
+
+- Owner explicitly approved the recovery in continuation guide§13 at13:49VN.
+  Admit tools/resume_okx_nonbook_t1_20261112.py --run-approved ONLY with
+  PRIMUS_HMD_T1_R1_20261112_APPROVED=approved. --check reads only.
+- One new frozen recovery-r1 source/registration/container; reuse five complete
+  candidates/six newly reviewed REST proofs, keep failed partials, encode file6
+  into NEW numeric-recovery-v1; qualify all8 before remaining240. Same original
+  absolute14:27:59VN12Nov deadline; conservative220CPU-s prior debit, same
+  5000TOTALCPU/600GET/2GiBresponse/12GiBALLoutput/2CPU/2GiB/noSwap/locks/guards.
+  No automatic next retry/reset/repin, image build/pull, raw deletion, shared
+  publication, user installation, permanent updater or new source/date scope.
+- Original deadline is now EXPIRED; r1 was NOT registered/started while the
+  normal test slot stayed busy. A separately approved time amendment is needed
+  before later activation; do not treat this historical approval as renewed.
+
 ## Scope boundary
 
 - This session is dedicated **only** to `/srv/primus/src/historical-market-data`.

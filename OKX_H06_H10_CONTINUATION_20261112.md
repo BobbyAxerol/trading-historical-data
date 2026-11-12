@@ -3,9 +3,10 @@
 Times below are Asia/Saigon unless explicitly UTC. This is a continuation of
 the full owner objective, not a declaration that S1 finishes the whole guide.
 
-Latest T1 status13:41VN: still STOPPED at private comparison-ledger cap,
-not OOM. Five complete files and six retained REST proofs verified read-only;
-89matching source tests PASS. No retry/publication enabled; see §13–14.
+Latest T1 status14:28:34VN: original14:27:59 deadline EXPIRED while normal
+test slot stayed busy. R1 NOT REGISTERED/NOT STARTED; no new GET or quota reset.
+Source prepared but new regression NOT RUN, not reported as test failure/PASS.
+Five complete files/six REST proofs reusable; exact evidence unchanged.§13–15.
 Historical RUNNING measurements below describe their stated times.
 
 ## 1. Phase packet S1 — 12-field execution card
@@ -694,6 +695,8 @@ sudo -n docker logs --tail 20 primus-hmd-okx-nonbook-t1-20261112-v1-capture
 
 ## 13. T1 ledger-cap stop — source fix and proposed recovery
 
+Historical stop/proposal below; subsequent explicit owner approval is §15.
+
 1. **Status/approval:** original capture exited1/noOOM13:11:15VN. T1's
    fail-stop/no-automatic-error-retry rule applies. Offline fix implemented;
    a runtime retry is NOT yet approved or started, no launcher bypass enabled.
@@ -748,6 +751,9 @@ sudo -n docker logs --tail 20 primus-hmd-okx-nonbook-t1-20261112-v1-capture
     correction alone is not a runtime grant. QR/R/L/S1 remain unchanged.
 
 ## 14. T1 recovery preflight — source-only, no execution authority
+
+Historical13:40 review below; the read-only tool never grants execution.
+Subsequent owner approval is recorded separately in §15, not backdated here.
 
 1. **Status/approval:** offline preparation only. Failed capture remains
    terminal exit1/noOOM/restart=no; the separately requested error retry is
@@ -804,3 +810,77 @@ OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 \
   /usr/local/bin/primus-build -- timeout --signal=TERM 30s \
   /usr/bin/python3 -I -B tools/plan_okx_nonbook_recovery.py --check --summary
 ```
+
+## 15. ONE owner-approved T1-r1 — original remaining quota/deadline
+
+1. **Status/approval:** owner explicitly approved §13 recovery13:49VN12Nov.
+   Preflight passed initially; original deadline EXPIRED14:27:59 while normal
+   test slot remained busy. R1 NOT REGISTERED/NOT STARTED, no slot bypass.
+2. **Goal:** finish exact T1 source capture after compact-ledger fix, preserving
+   successful files, original costs and evidence rather than starting over.
+3. **Scope/non-goals:** original248files/UTC05Oct–03Nov only. No extra books,
+   BTC/new dates, publication, consumer install, raw deletion or permanent job.
+4. **Inputs:** §13 five receipt pins, review evidence2403cd43...,
+   canonical185e9d17.../policy40da865d.../exact active identity; old failed
+   container46b3e755... terminal/noOOM/frozen argv. Do not overwrite its source.
+5. **Guide:** §§8/12–14; all unit/header/CRC/EOF/native-overlap and cumulative
+   resource gates preserved. Existing S1/QR/R/L and their quotas stay intact.
+6. **Artifacts:** nonbook_resume.py, new one-use launcher and recovery worker,
+   recovery-r1 frozen source/registration/argv/launch/progress/checkpoint/
+   qualification/result-or-failure; old receipts remain immutable. Status
+   helper distinguishes r1 from original failure, never claims metadata is live.
+7. **Order:** normal-slot matching tests → fresh read-only gates → new immutable
+   registration/source → existing pinned image → five locks + full review again
+   → reuse5/six REST → encode file6 in NEW numeric-recovery-v1 → qualify7/8 →
+   all8/no-conflict gate → remaining240 sequential capture/encode/checkpoint.
+8. **Tests:** new offline fixtures cover five-file/six-proof reuse, all8-before-
+   bulk, encoder/REST fault, conflicting pilot, no overwrite, deadline/cost/
+   evidence drift and r1 status precedence. Actual results will be recorded
+   after execution, not assumed from implementation or old89PASS.
+9. **Resources:** unchanged2CPU/2GiB/noSwap/128PIDs,5000TOTALCPU-s with220
+   prior conservative debit, ORIGINAL absolute14:27:59VN12Nov deadline;
+   14of600GET/22,808,391of2GiBcharged responses consumed,6of24RESTchecks;
+   12GiBALLoutput incl old partials. Same305GiBvolume/105GiBlocal/100k inode
+   floors, fresh passing monitor, locks; no image build/pull/dependency install.
+10. **Exit:** exact248private outcomes OR honest bounded stop. Eight pilot
+    qualification is not full history, factor-vintage or consumer release.
+11. **Stop/recovery:** ONE retry registration consumes authority even on failure;
+    no second retry/repin/reset/extension. Keep new and old partials/receipts.
+    If original deadline expires, stop and request exact time-envelope change.
+12. **Handoff:** exact --check then --run-approved below; approved flag is narrow
+    one-use r1 authority only. After success, audit and propose separate release/
+    H10/H09A gates. B0 stays pass_with_accepted_waivers; not goal completion.
+
+```bash
+cd /home/bobby/historical_market_data
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 \
+  /usr/bin/python3 -I -B tools/resume_okx_nonbook_t1_20261112.py --check
+# Only once, while original deadline and every gate remain valid:
+PRIMUS_HMD_T1_R1_20261112_APPROVED=approved \
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 \
+  /usr/bin/python3 -I -B tools/resume_okx_nonbook_t1_20261112.py --run-approved
+```
+
+### Actual bounded wait outcome — 14:28:34VN
+
+- Normal-slot attempts refused exit75 (no job started). Bounded --wait commands
+  exited124 at their55s/600s/120s ceilings without ever reaching the test
+  command. Holder3715951 remained live under primus-build.slice; no signal,
+  job cancellation, lock unlink or alternate test path was used.
+- New recovery/status fixtures have NOT RUN. Prior89PASS belongs to13c4a5d,
+  not to these new files. Implementation/test changes remain uncommitted
+  pending actual matching-source tests; this is not runtime-ready evidence.
+- Read-only --check now refuses before registration/test/worker/GET because
+  the original time window is closed. Neither recovery-r1-registration.json
+  nor recovery-r1-source.zip exists. ONE retry authority has not been consumed;
+  a time-envelope amendment is now required in addition to passing matching
+  source tests and every original guard, even if the build slot frees.
+- Original failurefd0989ed..., checkpointec4b0452..., journalf96ab5ac...,
+  canonical185e9d17... and policy40da865d... rehashed unchanged. Still14GET/
+  22,808,391charged responseB; five full candidates168,821rows/90parts retained.
+  No raw/partial deletion, image build, environment install or publication.
+- Proposed, NOT APPROVED: extend only absolute deadline to16:00VN12Nov2026
+  through a separately pinned amendment, preserving old registration/deadline,
+  original start, conservative220CPU-s prior debit and ALL network/output/
+  resource/scope gates. No new quota or second retry. Matching regression
+  still requires the normal build slot before any later frozen-source launch.
