@@ -1,8 +1,13 @@
-"""N204 finite venue canary, NOT scheduler commissioning or publication.
+"""WITHDRAWN native N204 runner; retained data checks are not commissioning.
 
 The shared ledger/wire/journal are reused. Only frozen core5 native series
 are fetched; accepted snapshots, private pilot cursors and environments stay
 unchanged. Archive/non-book commissioning remains separately gated.
+
+Completion audit found that the native build scope does NOT implement N2's
+required pinned-image/read-only-root/container-security profile. Neither
+entry point may run again. Keep frozen sources/receipts and captured payloads;
+a future properly isolated runner needs new authority, not a third N2 start.
 """
 from contextlib import ExitStack
 from dataclasses import asdict
@@ -53,6 +58,11 @@ TESTS = ('tests.test_okx_n2_incremental', 'tests.test_okx_overnight_n04_budget',
     'tests.test_okx_overnight_n04_wire', 'tests.test_okx_overnight_n04_plan',
     'tests.test_okx_overnight_n04_cycle', 'tests.test_okx_overnight_n04_liquidity',
     'tests.test_okx_venue_native_rest', 'tests.test_okx_venue_journal')
+
+
+def require_execution_profile():
+    """No environment switch or silent native fallback can qualify this code."""
+    raise n.N2Error('N204_NATIVE_RUNNER_WITHDRAWN_EXECUTION_PROFILE_NOT_QUALIFIED')
 
 
 def policy_sha():
@@ -118,6 +128,7 @@ def compare_overlap(kind, normalized, published):
 
 def main():
     """One finite Bobby process under the ordinary slot, never auto-retry."""
+    require_execution_profile()
     os.umask(0o027); normal_slot()
     n.require(os.environ.get(n.APPROVAL_ENV)==n.OWNER_REPLY and os.getuid()==1000,
         'N204_APPROVED_BOBBY_ONLY')
@@ -282,6 +293,7 @@ def main():
 
 def prepare():
     """Freeze committed source and finite debits; never starts a worker/GET."""
+    require_execution_profile()
     n.require(os.environ.get(n.APPROVAL_ENV)==n.OWNER_REPLY and os.getuid()==1000
         and not OUT.exists() and time.time()<DEADLINE-300,'N204_NEW_SCOPE_AND_FINITE_TIME')
     n.validate_activation(json.loads((n.RUN/'activation.json').read_bytes()),now=time.time())

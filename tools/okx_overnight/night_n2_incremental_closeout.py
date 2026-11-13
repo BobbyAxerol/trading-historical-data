@@ -23,6 +23,8 @@ LIMITS=costs(cpu_millis=60000,wall_millis=600000,read_bytes=128*n.MIB,output_byt
 
 
 def proof():
+    n.require(not (inc.ROOT/'execution-profile-audit.json').exists(),
+        'N204_DATA_CHECKS_NOT_EXECUTION_PROFILE_QUALIFICATION_DO_NOT_RECLOSE')
     n.require(os.getuid()==1000 and os.environ.get(n.APPROVAL_ENV)==n.OWNER_REPLY
         and time.time()<inc.DEADLINE-60,'N204_METADATA_SAME_APPROVAL_AND_CLOCK')
     n.require(sha(inc.OUT/'result.json')==RESULT_SHA

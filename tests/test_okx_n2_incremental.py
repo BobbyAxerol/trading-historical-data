@@ -2,6 +2,7 @@
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from collectors.okx.venue_bars import RATIO_FIELDS
 from tools.okx_overnight.n04_budget import DailyLedger, DAY, read_status
@@ -10,6 +11,13 @@ from tools.okx_overnight import night_n2_incremental as inc
 
 
 class IncrementalTests(unittest.TestCase):
+    def test_withdrawn_native_entrypoints_refuse_before_any_runtime_or_slot(self):
+        with patch.object(inc,'normal_slot') as slot,patch.object(inc.os,'umask') as umask:
+            for entry in (inc.main,inc.prepare):
+                with self.assertRaisesRegex(Exception,'WITHDRAWN_EXECUTION_PROFILE_NOT_QUALIFIED'):
+                    entry()
+            slot.assert_not_called();umask.assert_not_called()
+
     def test_oldest_first_overlap_and_no_jump_to_now(self):
         start,end=inc.window(600000,step=60000,count=300,now_ms=100*DAY)
         self.assertEqual((start,end),(360000,18360000))
