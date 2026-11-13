@@ -403,6 +403,17 @@ These are timestamped observations, not a guarantee of future availability.
   all8query identities/page bounds, denied-write and unknown-cost refusal.
 - Combined N03 stdlib-only suite now **90PASS/zero skips/0.505s**. All38
   frozen N01 source members and its ZIP still match their original pins.
+- The prepared N02 pipeline/controller/benchmark group is now recorded as a
+  focused SOURCE-PREPARATION commit rather than remaining untracked. Its
+  stdlib/meter/authority/IO suite is **73PASS/zero skips/1.557s**; AST syntax
+  review covers the prepared codec modules too. The actual matching codec
+  suite, pilot fit, full data audit and benchmark remain **NOT_RUN** until
+  clean248, and remain mandatory BEFORE any real A1 worker. A local commit
+  does not satisfy that gate. No running source or declared units changed.
+- Fixed prepared N02 controller observation: a Docker-inspect timeout keeps
+  polling the EXACT same CID and retains the ordinary slot, never assumes
+  terminal state or starts another worker. Two new tiny fixtures verify this
+  and refusal after the ORIGINAL deadline, without runtime execution.
 
 ## Stage disposition
 

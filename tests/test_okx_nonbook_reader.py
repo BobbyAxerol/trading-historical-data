@@ -82,3 +82,21 @@ class NonbookReaderTests(unittest.TestCase):
         import inspect
         import loaders.okx_nonbook as module
         self.assertNotIn('from collectors', inspect.getsource(module))
+
+    def test_hash_and_decode_share_one_bounded_physical_read_per_shard(self):
+        import os
+        import pyarrow as pa
+        import pyarrow.parquet as pq
+        from loaders import okx_nonbook_io
+        reader = self.reader();opened=[];decoded=[]
+        real_open=os.open;real_parquet=pq.ParquetFile
+        def opening(path,*args,**kwargs):
+            opened.append(str(path));return real_open(path,*args,**kwargs)
+        def decoding(source,*args,**kwargs):
+            self.assertIsInstance(source,pa.BufferReader)
+            decoded.append(source.size());return real_parquet(source,*args,**kwargs)
+        with patch.object(okx_nonbook_io.os,'open',side_effect=opening),patch.object(pq,'ParquetFile',side_effect=decoding):
+            result=reader.page(kind='bars',instrument='ETH-USDT',bar='1m',start_ms=0,end_ms=180000)
+        self.assertEqual(result['table']['event_ts_ms'].to_pylist(),[0,60000,120000])
+        self.assertEqual(len(opened),len(set(opened)));self.assertEqual(len(opened),len(decoded))
+        self.assertGreater(len(opened),0);self.assertLessEqual(max(decoded),16*1024**2)

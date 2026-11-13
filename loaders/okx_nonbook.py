@@ -15,6 +15,7 @@ import time
 from storage_manifest import assert_loader_compatible
 from .okx_liquidity import _path, _sha, _digest, _require, _integer
 from .okx_nonbook_schema import LEGACY_NUMERIC_PROFILE, schema
+from .okx_nonbook_io import read_verified_shard
 from .okx_snapshot_catalog import select_reference
 
 CONTRACT = 'hmd-okx-nonbook-history-v1'
@@ -115,13 +116,16 @@ class OkxNonbookHistory:
                 charged += length
                 path = _path(self.root, relative)
                 before = tuple(getattr(path.stat(), k) for k in ('st_dev', 'st_ino', 'st_size', 'st_mtime_ns', 'st_ctime_ns'))
-                _require(path.stat().st_size == length and _sha(path, maximum=16*MIB, deadline=deadline) == digest,
-                         'part SHA256/size')
-                with pq.ParquetFile(path) as part:
+                raw = read_verified_shard(path, length=length, sha256=digest, deadline=deadline)
+                # Decode the SAME verified bytes: physical shard IO is charged
+                # once, not hash-read + a second Parquet path read. This stays
+                # one bounded16MiB compressed shard, never a range-sized load.
+                with pq.ParquetFile(pa.BufferReader(raw)) as part:
                     _require(part.schema_arrow.equals(self.output_schema, check_metadata=True)
                         and part.num_row_groups == 1 and part.metadata.num_rows == count <= 4096
                         and part.metadata.row_group(0).total_byte_size <= 8*MIB, 'schema/footer byte cap')
                     table = part.read(use_threads=False)
+                del raw
                 _require(table.get_total_buffer_size() <= 8*MIB, 'decoded part byte cap')
                 for row in table.to_pylist():
                     trade = str(int(row['trade_id'] or '0'))
