@@ -206,6 +206,25 @@ These are timestamped observations, not a guarantee of future availability.
   12778939695all-output bytes; actual Docker live/noOOM/restart. Committed
   lower bounds182attempts/466640726response bytes/174captured. Frozen ZIP
   and all38members remained byte-identical before the next focused commit.
+- Incremental planner/durable assignments committed as`b733bde` after a fresh
+ 20test PASS, including frontier-regression denial across UTC rollover.
+- Prepared N03 pure metadata projection: completion/result/candidate/
+  registration SHA chain, actual A1 terminal clock,248input count, native
+  overlaps/lifecycle, exact duplicate accounting, six real benchmark-window
+  dispositions and two disjoint reference intervals must agree. One-entry
+  initial snapshot catalogue reuses the existing JSONL reader format.
+- Additive manifest projection adds ONLY`okx_nonbook_history_v1`/its loader
+  contract and pinned reader/catalogue references; old entries/build/Git/
+  policies stay unchanged. A synthetic fixture exposed a list-alias mutation
+  when appending a storage contract; fixed by replacing ONLY the storage list,
+  preserving every old dataset even when the input shares Python list objects.
+  Catalogue content is bound to the exact initial snapshot, not just a path.
+- N03 metadata8fixturesPASS; combined N03/N04 **28tiny stdlib testsPASS/0.236s**.
+  These are synthetic/private projections, NOT a wheel build, actual user
+  probe, canonical write, CAS or publication. No N03 clock/worker is started.
+- Metadata observation11:05:34VN:174/248 committed,21721.187617TOTALCPU-s,
+  12965074265all-output bytes; actual Docker live/noOOM/restart. Same frozen
+  N01 worker remains in progress; no new batch, source patch or quota reset.
 
 ## Stage disposition
 
