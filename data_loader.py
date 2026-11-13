@@ -25,6 +25,8 @@ from loaders.okx_adapter import OkxIncrementalAdapter
 from loaders.okx_history import (OkxFundingRates, OkxBorrowRates, HistoricalTrades,
                                 OkxMarketHistory, okx_funding_rates, okx_borrow_rates, historical_trades)
 from loaders.okx_nonbook import OkxNonbookHistory
+from loaders.okx_venue import (CryptoOKX1m, CryptoOKXSpot1m, CryptoOKXDelivery1m,
+                               OKXFuturesMetrics5m, OKXDailyMatrix)
 from loaders.okx_options import (HistoricalInstrumentRules, HistoricalOptionChain, HistoricalOptionEvents,
                                 historical_instrument_rules, historical_option_chain, historical_option_events)
 

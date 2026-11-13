@@ -6,6 +6,11 @@ the namespaced import does not alter loader defaults or return behavior.
 """
 
 from data_loader import (
+    CryptoOKX1m,
+    CryptoOKXSpot1m,
+    CryptoOKXDelivery1m,
+    OKXFuturesMetrics5m,
+    OKXDailyMatrix,
     HistoricalRfqExecutions,
     HistoricalNitroHistory,
     OkxIncrementalAdapter,
@@ -51,6 +56,11 @@ from data_loader import (
 )
 
 __all__ = [
+    "CryptoOKX1m",
+    "CryptoOKXSpot1m",
+    "CryptoOKXDelivery1m",
+    "OKXFuturesMetrics5m",
+    "OKXDailyMatrix",
     "HistoricalRfqExecutions",
     "HistoricalNitroHistory",
     "OkxIncrementalAdapter",
