@@ -11,6 +11,13 @@ other totals unchanged,33400CPU/65GiBread minimum prior/preparation debits.
 Four hours from activation/hard08:00VN14Nov; no downstream clock extension,
 V03 retry, raw deletion or publication. Historical proposals/failures retained.
 
+[B2→A1 source handoff](OKX_B2_TO_A1_HANDOFF_20261113.md): exact known B2
+registration/source/command/clean248/pilot/journal binding, preserve old failures;
+513source regression and36focused fixtures PASS, not A1/data acceptance.
+Fresh matching image and actual clean248 still required. N02 caps/deadline
+unchanged, increased conservative prep debit INSIDE existing totals.
+New automatic coordinator NOT_INSTALLED; separate confirmation requested.
+
 ## B1 IO-stop / source repair13Nov2026
 
 B1 TERMINAL18:57:37VN,183/248, read guard/noOOM/restart0; no auto retry.

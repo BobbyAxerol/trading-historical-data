@@ -37,10 +37,12 @@ TESTS=list(dict.fromkeys([*OLD_TESTS,*['tests.test_okx_'+name for name in (
     'overnight_n02_authority','overnight_n02_contract','overnight_n02_bundle',
     'overnight_n02_tests','overnight_a1_exact','overnight_a1_inventory','overnight_a1_meter',
     'overnight_a1_queries','overnight_a1_pipeline','overnight_a1_benchmark','overnight_n02_readiness',
-    'overnight_status','overnight_n02_worker','overnight_n02_worker_codecs','overnight_n02_control')]]))
+    'overnight_status','overnight_n02_worker','overnight_n02_worker_codecs','overnight_n02_control',
+    'overnight_b2_handoff','nonbook_archive_transaction')]]))
 ROOTS=list(dict.fromkeys([*OLD_VERIFIED,'tools/plan_okx_nonbook_recovery.py',
     'tools/okx_overnight/n02_worker.py','tools/okx_overnight/n02_tests.py','tools/okx_overnight/n02_control.py',
-    *[name.replace('.','/')+'.py' for name in TESTS]]))
+    *[name.replace('.','/')+'.py' for name in TESTS],
+    *['collectors/okx/liquidity_pilot/'+name+'.py' for name in ('liquidity','liquidity_parquet','reader_candidate')]]))
 
 
 def source():return pack(closure(a.REPO,ROOTS))
@@ -219,9 +221,10 @@ def inside(number):
         def flush(self):original_out.flush()
     limited=Limited();sys.stdout=sys.stderr=limited
     try:
-        suite=unittest.defaultTestLoader.loadTestsFromNames(doc['tests']);count=suite.countTestCases()
-        require(count>=400,'N02_TEST_EXPECTED_FULL_SUITE')
-        result=unittest.TextTestRunner(verbosity=1).run(suite)
+        with frozen_fixture_environment():
+            suite=unittest.defaultTestLoader.loadTestsFromNames(doc['tests']);count=suite.countTestCases()
+            require(count>=400,'N02_TEST_EXPECTED_FULL_SUITE')
+            result=unittest.TextTestRunner(verbosity=1).run(suite)
         for name,pin in doc['source_sha256'].items():require(sha(Path('/tmp/source')/name)==pin,'N02_TEST_FROZEN_MEMBER_AFTER')
         import importlib.metadata
         passed=result.wasSuccessful() and not result.skipped and result.testsRun==count and not limited.overflow
@@ -234,3 +237,15 @@ def inside(number):
         original_out.write('\nN02_TEST_RESULT '+json.dumps(measurement,sort_keys=True)+'\n');original_out.flush()
         raise SystemExit(0 if passed else 1)
     finally:sys.stdout,sys.stderr=original_out,original_err;end.set();signal.alarm(0)
+
+
+def frozen_fixture_environment():
+    """Relocate ONLY legacy synthetic inputs, never production authority."""
+    from contextlib import ExitStack
+    from unittest.mock import patch
+    from tools import resume_okx_nonbook_t1_r3_20261112 as r3,resume_okx_nonbook_t1_r4_20261112 as r4
+    root=Path(__file__).resolve().parents[2]
+    stack=ExitStack()
+    stack.enter_context(patch.object(sys,'path',[str(root/'collectors/okx/liquidity_pilot'),*sys.path]))
+    stack.enter_context(patch.object(r3,'REPO',root));stack.enter_context(patch.object(r4,'REPO',root))
+    return stack

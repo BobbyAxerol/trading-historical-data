@@ -97,6 +97,12 @@ def fit_estimate(groups,measurements,*,already_cpu=0,already_reads=0,already_out
 
 
 def check():
+    if (a.RUN/'n01-b2-registration.json').exists():
+        # One explicit known successor, NOT latest/glob/fallback selection.
+        from tools.okx_overnight import n02_b2_handoff as successor
+        activation=json.loads((a.RUN/'activation.json').read_bytes());a.validate_activation(activation,now=time.time())
+        docker=json.loads(subprocess.check_output(['sudo','-n','docker','inspect',successor.CID],text=True,timeout=20))[0]
+        return successor.verify(OUTPUT,a.RUN,docker,image=IMAGE)
     require(not (a.RUN/'n01-a1-failure.json').exists(),'N02_RETAIN_FAILED_N01_NO_ACCEPTANCE')
     activation=json.loads((a.RUN/'activation.json').read_bytes());a.validate_activation(activation,now=time.time())
     reg=json.loads((a.RUN/'n01-a1-registration.json').read_bytes())

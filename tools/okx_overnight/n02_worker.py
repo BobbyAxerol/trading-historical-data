@@ -222,15 +222,23 @@ def main():
         for name,pin in reg['source_sha256'].items():
             require(not Path(name).is_absolute() and '..' not in Path(name).parts
                 and sha(Path('/tmp/source')/name)==pin,'A1_FROZEN_SOURCE_MEMBER')
+        generation=reg['readiness'].get('capture_generation','n01-a1')
+        require(generation in {'n01-a1','n01-b2'},'A1_EXPLICIT_CAPTURE_GENERATION')
         require(sha(root/'registration.json')==PINS['registration.json'] and sha(s1/'result.json')==PINS['s1/result.json']
-            and sha(run/'n01-a1-result.json')==reg['readiness']['result_sha256']
-            and sha(root/'n01-a1-checkpoint.json')==reg['readiness']['checkpoint_sha256']
-            and not (run/'n01-a1-failure.json').exists(),'A1_CLEAN_CAPTURE_PINS')
-        original=json.loads((root/'registration.json').read_bytes());result=json.loads((run/'n01-a1-result.json').read_bytes())
-        checkpoint=json.loads((root/'n01-a1-checkpoint.json').read_bytes());n01_reg=json.loads((run/'n01-a1-registration.json').read_bytes())
-        observed=terminal(reg['n01_docker'],n01_reg,json.loads((run/'n01-a1-launch.json').read_bytes()))
-        ready=completed(result,checkpoint,original,n01_reg,observed)
-        require(ready['status']==reg['readiness']['status'],'A1_EXACT_SETTLED_READINESS')
+            and sha(run/(generation+'-result.json'))==reg['readiness']['result_sha256']
+            and sha(root/(generation+'-checkpoint.json'))==reg['readiness']['checkpoint_sha256']
+            and not (run/(generation+'-failure.json')).exists(),'A1_CLEAN_CAPTURE_PINS')
+        original=json.loads((root/'registration.json').read_bytes());result=json.loads((run/(generation+'-result.json')).read_bytes())
+        if generation=='n01-b2':
+            from tools.okx_overnight.n02_b2_handoff import verify
+            from tools.run_okx_nonbook_t1_20261112 import IMAGE
+            ready=verify(root,run,reg['n01_docker'],image=IMAGE)
+            require(ready==reg['readiness'],'A1_EXACT_B2_HANDOFF_PINS')
+        else:
+            checkpoint=json.loads((root/'n01-a1-checkpoint.json').read_bytes());n01_reg=json.loads((run/'n01-a1-registration.json').read_bytes())
+            observed=terminal(reg['n01_docker'],n01_reg,json.loads((run/'n01-a1-launch.json').read_bytes()))
+            ready=completed(result,checkpoint,original,n01_reg,observed)
+            require(ready['status']==reg['readiness']['status'],'A1_EXACT_SETTLED_READINESS')
         phase_dir.mkdir();guard(True);threading.Thread(target=watch,daemon=True).start()
         with ExitStack() as stack:
             for path in ('/locks/maintenance__single_heavy.lock',*[f'/lease-{i}.lock' for i in range(4)]):
@@ -269,7 +277,7 @@ def main():
             stage='FULL_CAPTURE_HASH_SOURCE_PROOF'
             reviewed=_review_prefix(root,plan,checkpoint_sha256=reg['readiness']['checkpoint_sha256'],
                 qualification_sha256=PINS['recovery-r2-qualification.json'],guard=guard,expected_files=248,
-                read_cap=256*a.GIB-logical,checkpoint_name='n01-a1-checkpoint.json',ignore_reused=True)
+                read_cap=256*a.GIB-logical,checkpoint_name=generation+'-checkpoint.json',ignore_reused=True)
             charge(reviewed['read_charged_bytes']);qualified=json.loads((root/'recovery-r2-qualification.json').read_bytes())
             overlaps=native_overlap(root,original,qualified,guard=guard,charge=charge)
             source_result=json.loads((s1/'result.json').read_bytes());life=lifecycle_audit(s1,source_result,guard=guard,charge=charge)

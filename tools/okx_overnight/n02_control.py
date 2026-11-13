@@ -72,8 +72,8 @@ def activate(activation,ready):
         require(c.BULK.resolve()==c.BULK and c.BULK.stat().st_dev==activation['inputs']['output_device'],'N02_PHYSICAL_BULK_DEVICE')
         # All preparatory stdlib source work plus controller-finalization
         # reserve; test CPU is measured separately, never borrowed from N01.
-        doc=phase_activation(activation,ready,now=time.time(),cpu_debit=180,
-            read_debit=64*MIB,metadata_debit=128*MIB)
+        doc=phase_activation(activation,ready,now=time.time(),cpu_debit=300,
+            read_debit=512*MIB,metadata_debit=128*MIB)
         a.exclusive_json(path,doc)
     ledger=json.loads((a.RUN/'n02-ledger.json').read_bytes())
     if ledger['phase_started_epoch'] is not None:
@@ -86,8 +86,8 @@ def activate(activation,ready):
         and ledger['cpu_seconds_charged']==0 and not list(a.RUN.glob('n02-regression-*-authority.json'))
         and not list(a.RUN.glob('n02-a?-registration.json')),'N02_NEVER_RENEW_EXISTING_PHASE')
     ledger.update(status='AWAITING_FRESH_MATCHING_TESTS',phase_started_epoch=doc['phase_started_epoch'],
-        deadline_epoch=doc['deadline_epoch'],phase_activation_sha256=sha(path),cpu_seconds_charged=180,
-        read_bytes_charged=64*MIB,metadata_output_bytes_debit=128*MIB,fixture_receipts=[])
+        deadline_epoch=doc['deadline_epoch'],phase_activation_sha256=sha(path),cpu_seconds_charged=doc['initial_cpu_seconds_debit'],
+        read_bytes_charged=doc['initial_read_bytes_debit'],metadata_output_bytes_debit=128*MIB,fixture_receipts=[])
     atomic_json(a.RUN/'n02-ledger.json',ledger)
     return doc
 
@@ -185,7 +185,9 @@ def launch(phase,ready,regression):
     ledger=json.loads((a.RUN/'n02-ledger.json').read_bytes());normal=tests.normal_slot()
     with ExitStack() as stack:
         locked(stack)
-        n01_launch=json.loads((a.RUN/'n01-a1-launch.json').read_bytes())
+        generation=ready.get('capture_generation','n01-a1')
+        require(generation in {'n01-a1','n01-b2'},'N02_EXPLICIT_CAPTURE_GENERATION')
+        n01_launch=json.loads((a.RUN/(generation+('-container.json' if generation=='n01-b2' else '-launch.json'))).read_bytes())
         actual=tests.inspect(n01_launch['container_id'])
         reg=dict(status='OWNER_APPROVED_N02_A1_FROZEN',phase='N02',attempt='a1',caps=a.CAPS['N02'],
             activation_sha256=sha(a.RUN/'activation.json'),phase_activation_sha256=sha(a.RUN/'n02-activation.json'),
