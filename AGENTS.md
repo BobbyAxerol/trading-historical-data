@@ -1,5 +1,18 @@
 # Historical Market Data — Locked Session Rules
 
+## Proposed overnight successor N2 — pending owner approval
+
+- OKX_NIGHT_N2_APPROVAL_PACKET_20261114.md defines five twelve-field cards,
+  finite recovery/deadline amendment, no duplicate C worker, publication gates
+  and bounded H10 scheduler policy. This is a PROPOSAL, not runtime authority.
+- Current request is to prepare the packet for approval; no N2 goal, tests
+  exception, worker, GET, manifest write or timer is activated by this entry.
+- After explicit whole-packet approval, record exact proposal hash and owner
+  reply, then autonomously execute ONLY its allowlist/caps/stop rules. Do not
+  ask again for within-scope phase transitions, technical fixes or result pins.
+  C keeps its original frozen source/costs/receipts until verified handoff;
+  do not patch active C or reset consumed N/C/V02/V03 quotas.
+
 ## Owner-approved packet C —13Nov2026
 
 - Bobby replied "DUyệt nhé" to exact packetC atc6f2f9f,

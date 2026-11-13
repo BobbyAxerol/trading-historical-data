@@ -1,5 +1,19 @@
 # _get_data Implementation Plan
 
+## Overnight successor N2 — PROPOSED for one owner approval
+
+[N2 approval packet](OKX_NIGHT_N2_APPROVAL_PACKET_20261114.md): five twelve-field
+cards, [C acceptance](OKX_NIGHT_N2_APPROVAL_PACKET_20261114.md#n201) →
+[daily/metrics audit](OKX_NIGHT_N2_APPROVAL_PACKET_20261114.md#n202) →
+[reader publication](OKX_NIGHT_N2_APPROVAL_PACKET_20261114.md#n203) →
+[incremental](OKX_NIGHT_N2_APPROVAL_PACKET_20261114.md#n204) →
+[one-day 2025 capacity pilot](OKX_NIGHT_N2_APPROVAL_PACKET_20261114.md#n205).
+Proposes finite technical recovery/clock amendment WITHOUT reset of C costs,
+independent data gates, bounded fixture exception, additive publication and
+shared daily/growth policy. New authority NOT ACTIVATED; C unchanged under
+existing approval. After explicit whole-packet approval, execute within its
+limits without requesting each technical correction or derived result hash.
+
 ## Packet C finite queue INSTALLED —23:53VN13Nov2026
 
 [Execution and resource evidence](OKX_PACKET_C_EXECUTION_20261113.md): ordinary
