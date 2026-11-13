@@ -15,6 +15,11 @@ source reader exports, exact Arrow/cursor + bounded pandas/DuckDB, six-feature
 daily/query-time universe; canonical acceptance/wheel/publication remain gated.
 No installed reader, manifest or updater change is implied by source commits.
 
+[Verified progress at17:35VN](OKX_VENUE_PROGRESS_20261113.md):137host+137frozen
+image fixtures PASS; V03 persistent frozen queue active/0GET/waits pinnedR2.
+R2 actually running344384mixed daily/metrics/funding rows/1615pages at17:34:35;
+noOOM/restart, four listing conflicts remain quarantined. Not minute coverage.
+
 ## OKX compatible venue supplement — owner-requested13Nov2026
 
 [Guide/schema/source evidence và năm12-field cards](OKX_OHLCV_METRICS_UNIVERSE_V1_20261113.md):
