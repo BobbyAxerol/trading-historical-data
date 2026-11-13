@@ -284,12 +284,20 @@ These are timestamped observations, not a guarantee of future availability.
 - Metadata observation11:34:27VN: **176/248** committed, same live N01,
   22838.714768TOTALCPU-s,13811367846output bytes; checkpoint network lower
   bounds184attempts/508128389response bytes/176captured. NoOOM/restart.
+- Combined source-only final check: **131tiny stdlib fixturesPASS/1.964s**,
+  no real-codec/full-data run. Read-once reader integration and prepared
+  N02 codec/controller group remain uncommitted until matching codec proof.
+  At11:35:44VN N01 remained176/248/noOOM/restart/failure,22891.320166
+  TOTALCPU-s and13843331598last-sampled output bytes. N02 checker explicitly
+  returns WAIT,0payload read/0runtime writes; no phase clock or new batch.
+  Physicaldf11:31:35VN: volumeavailable1236564033536bytes and localavailable
+  240088834048bytes. No raw/evidence removed; **0bytes reclaimed**.
 
 ## Stage disposition
 
 |Stage|Actual disposition|
 |---|---|
-|N01|Frozen successor running; verified/reused168prefix,175committed at latest checkpoint observation|
+|N01|Frozen successor running; verified/reused168prefix,176committed at latest checkpoint observation|
 |N02|WAIT N01 actual248+clean exit; no acceptance scan/clock yet|
 |N03|WAIT real A1 PASS; no publication/wheel/user-env mutation|
 |N04|WAIT release/canary; no new timer installed or enabled|
