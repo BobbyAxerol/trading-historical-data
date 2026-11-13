@@ -294,7 +294,7 @@ These are timestamped observations, not a guarantee of future availability.
   240088834048bytes. No raw/evidence removed; **0bytes reclaimed**.
 - Prepared executable N03 actual-user probe/argv: switch Linux UID before
   chdir into that user's own pool_alpha, use their existing Python/venv and
-  isolated-B mode, verify the public wheel SHA and import origin. Native
+  isolated `-I -B` mode, verify the public wheel SHA and import origin. Native
   page/cursor checks preserve exact Decimal/text trade IDs and half-open
   bounds. Required denial set includes wheel/descriptor/index/shard/manifest
   and canonical/metadata/snapshot directories; actual EACCES/EPERM only,
@@ -304,6 +304,10 @@ These are timestamped observations, not a guarantee of future availability.
   **13new tiny fixturesPASS; combined N03 helpers39PASS/0.131s**.
   Actual sudo-user/own-venv/installed-wheel/Parquet probes remain NOT_RUN
   until real A1/publication gates; synthetic tests are not user acceptance.
+- Probe fixtures now use a synthetic clock (reproducible after the approved
+  one-night deadline) and explicitly forbid live file reads/mkdir during pure
+  config tests. One test-source syntax error was corrected before rerunning:
+  combined N03 helpers **39PASS/0.140s**, no runtime attempt consumed.
 
 ## Stage disposition
 

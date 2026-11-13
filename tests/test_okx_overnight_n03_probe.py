@@ -43,9 +43,10 @@ class N03ProbeTests(unittest.TestCase):
     def check_page(self,page):return n.page_values(page,self.config()['cases'][0],snapshot_sha256='b'*64)
 
     def test_explicit_endpoint_and_acl_modes_are_configuration_not_runtime_pass(self):
-        self.assertEqual(n.config(self.config(),now=1),Path(self.config()['artifact']))
-        n.config(self.config(mode='acl',cases=[]),now=1)
-        self.assertFalse(Path(PREFIX).exists())
+        with (patch.object(n.Path,'open',side_effect=AssertionError('no live file read')),
+            patch.object(n.Path,'mkdir',side_effect=AssertionError('no activation'))):
+            self.assertEqual(n.config(self.config(),now=1),Path(self.config()['artifact']))
+            n.config(self.config(mode='acl',cases=[]),now=1)
 
     def test_unknown_fields_user_modes_bool_uid_or_weak_pins_refused(self):
         for changes in (dict(extra=True),dict(username='root'),dict(mode='install'),dict(uid=True),
@@ -115,17 +116,19 @@ class N03ProbeTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'EXISTING_FILE'):n.deny_file_write(root/'missing')
 
     def test_wrong_actual_user_stops_before_wheel_open_query_or_environment_change(self):
-        with patch.object(n.os,'getuid',return_value=9999):
+        with patch.object(n.os,'getuid',return_value=9999),patch.object(n.time,'time',return_value=1):
             with self.assertRaisesRegex(ValueError,'OWN_LINUX_USER_POOL_AND_VENV'):n.run(self.config())
 
     def test_frozen_argv_switches_user_before_own_pool_chdir_without_shell_or_login(self):
         params=self.config();source=b'# synthetic probe body, not executed\n'
-        command=n.command(params,source,source_sha256=hashlib.sha256(source).hexdigest())
+        with patch.object(n.time,'time',return_value=1):
+            command=n.command(params,source,source_sha256=hashlib.sha256(source).hexdigest())
         self.assertEqual(command[:6],['sudo','-n','-u','thanhvuong','--','/home/thanhvuong/pool_alpha/.venv/bin/python'])
         self.assertEqual(command[6:9],['-I','-B','-c'])
         self.assertTrue(command[9].startswith("import os;os.chdir('/home/thanhvuong/pool_alpha')"))
         self.assertNotIn('/srv/primus/src',command[9]);self.assertNotIn('bash',command)
-        with self.assertRaisesRegex(ValueError,'FROZEN_SOURCE_PIN'):n.command(params,source,source_sha256='0'*64)
+        with patch.object(n.time,'time',return_value=1):
+            with self.assertRaisesRegex(ValueError,'FROZEN_SOURCE_PIN'):n.command(params,source,source_sha256='0'*64)
 
 
 if __name__=='__main__':unittest.main()
