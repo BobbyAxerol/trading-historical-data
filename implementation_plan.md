@@ -1,5 +1,16 @@
 # _get_data Implementation Plan
 
+## N2 owner approved and goal started — 00:15:56VN14Nov2026
+
+Bobby approved the entire [N2 packet](OKX_NIGHT_N2_APPROVAL_PACKET_20261114.md)
+at e36e5f2/SHA52cc69be... with "Duyệt toàn bộ N2 và bắt đầu goal".
+[Execution](OKX_N2_EXECUTION_20261114.md): fixed goal start1794590156,
+deadline14:15:56VN14Nov; preserve C/A1 costs, observe active C and prepare the
+independent daily/metrics branch. Nine tiny authority fixtures PASS, not data
+acceptance. No N2 worker/publication/updater has started at this source step.
+Within-scope fixes/transitions do not require repeated approval; hard guards
+and all caps remain mandatory. Original proposed wording below is historical.
+
 ## Overnight successor N2 — PROPOSED for one owner approval
 
 [N2 approval packet](OKX_NIGHT_N2_APPROVAL_PACKET_20261114.md): five twelve-field

@@ -1,5 +1,26 @@
 # Historical Market Data — Locked Session Rules
 
+## Owner-approved overnight N2 — 14Nov2026
+
+- Bobby explicitly approved "Duyệt toàn bộ N2 và bắt đầu goal" for the whole
+  OKX_NIGHT_N2_APPROVAL_PACKET_20261114.md at e36e5f2, SHA52cc69becb4896f61d2dc52b816852f97f1e6bd8b942f32c6a46b24837d1d3d3.
+  Supersedes its historical proposed status ONLY. Goal start1794590156;
+  hard finite deadline1794640556 (14:15:56VN14Nov). Never renew phase clocks.
+- Autonomously execute N201–N205 ONLY within the approved allowlist/caps and
+  actual prerequisite gates. Observe live C without hotpatch/restart/duplicate
+  queue; preserve all C/A1 debits and B2 original exit1. Two starts per stage
+  incl any C start, at most one settled technical corrective retry.
+- Six NEW finite fixture exceptions at most, after15min ordinary-slot wait,
+  each1CPU/2GiB/300wall/240CPU/no-network/16MiB within same3CPU/8GiB aggregate;
+  debit the phase, no heavy acceptance/backfill/publication slot bypass.
+- Publication only the four named accepted N2 dataset entries; no venv/kernel
+  install. Incremental six named unit files only after actual canaries, shared
+ 3000GET/8000CPU/64GiBread/4GiBoutput perUTCday and32GiB persistent growth cap.
+  N205 exactly Jan1,2025 six ETH book files; no other book dates/BTC expansion.
+- Keep raw/failed evidence/retained snapshots, five leases, mount/monitor/
+  boot/resource floors and dirty backlog. No push/merge/image build/pull/prune
+  or other-project business changes. Execution: OKX_N2_EXECUTION_20261114.md.
+
 ## Proposed overnight successor N2 — pending owner approval
 
 - OKX_NIGHT_N2_APPROVAL_PACKET_20261114.md defines five twelve-field cards,
