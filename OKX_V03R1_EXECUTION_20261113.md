@@ -62,5 +62,44 @@ Runtime: `/srv/primus/historical-market-data/state/okx_historical/phase_venue_co
 Unit: `primus-hmd-okx-venue-v03r1-20261113.service`.
 Read queue/test/registration/container/heartbeat/progress/coverage/result JSON;
 queue installation alone is not a test PASS, capture or endpoint publication.
-Next actual receipts will be appended here. V04 offline acceptance/benchmark
-still needs its separate numerical envelope after sizes and actual clean exit.
+V04 offline acceptance/benchmark still needs its separate numerical envelope
+after sizes and actual clean exit.
+
+## Actual installation / matching regression / capture
+
+- Approval documentation committed as `d84313e` without changing any frozen
+  source. ONE successor queue installed22:44:24VN, exact approved source
+  `36c60f6c...`; original queue remains stopped and byte-identical.
+- Ordinary shared-slot **214host +214existing-image tests PASS**, zero skips.
+  Host2.509testwall-s/2.982347CPU-s/28,469,797process-rcharB;
+  image1.837testwall-s/3.372574CPU-s/27,233,595process-rcharB. Fixture asserts
+  primus/public namespace/data_loader origins all come from the frozen ZIP.
+  No image built/pulled, consumer wheel installed or test exception used.
+- Actual first capture activated22:46:05VN; deadline23:31:05VN, not extended
+  at Docker startup. Preparation debit190.299593CPU-s (including120prior),
+  299,706,803readB (including128MiBprior), retained-output/log debit13,328,384B.
+  CPU runtime allocation remains within7200TOTAL minus241old minus prep.
+- Actual CID
+  `b750268e61dd93fe62ac8af2c3746f354ad3e2a1e51136071a5448e97a8dafa0`;
+  pinned image,2CPU/2GiB/noSwap/128PIDs/read-only/restart=no verified. At
+  22:47:53VN actual running/noOOM/restart0. ProgressBTC104native pages;
+  cumulative120GET (16old+104new), no unknown/pending reservation in sample.
+- Sample heartbeat103pages:441.203459TOTALCPU-s/1,449,157,570chargedreadB/
+  37,584,896ALLoutputB. This is live acquisition, NOT full coverage/acceptance.
+  Raw/source→Parquet exact readback and SQLite cursor run before each commit.
+- Manifest remains `4210fd8c...`; no dataset publication, raw deletion,
+  consumer change or permanent updater. Freevolume1,140.184GiB/local199.144GiB
+  measured, not a market-data-growth-only figure (shared host may change).
+
+## B2 terminal diagnosis —source-only, no runtime repair
+
+The final result constructor in `tools/okx_overnight/b1_worker.py` expands
+`**ledger.summary()` and then supplies `raw_deleted`, `consumer_released`,
+`prior_budgets_reset` explicitly again. The summary already contains all
+three. Tiny stdlib reproduction raises exactly
+`TypeError: dict() got multiple values for keyword argument 'raw_deleted'`.
+This is a deterministic final-report constructor bug after the248commit
+messages; not evidence of OOM or a failed archive download. It does NOT
+replace full-period schema/hash/source/coverage acceptance or turn the old
+nonzero exit into clean success. No B2 code, checkpoint, result or failure
+receipt was modified, no conversion/download restarted, no A1 gate bypassed.
