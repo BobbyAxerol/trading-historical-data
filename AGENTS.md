@@ -1,5 +1,19 @@
 # Historical Market Data — Locked Session Rules
 
+## Owner-approved ONE venue source proof —13Nov2026
+
+- Bobby approved "Duyệt probe nguồn mới trong giới hạn trên": ONE new private
+ 24publicGET/120s/1CPU/512MiB/8MiBresponse/16MiBoutput source diagnostic.
+ tools.okx_venue_source_probe; no backfill retry or old N/R2/V03 quota reuse.
+- Scope exact5core swap old/recent1m, BTC/ETHspot and4quarantined delivery
+ daily plus3registries; no archive/book download, source/cursor mutation,
+ lifecycle override, manifest/endpoint/env edit, raw deletion or updater.
+- New authority/raw/failure evidence retained; no automatic retries. Missing
+ native base/quote cannot be zero/currentctVal/close×volume; exact CSV price
+ differences cannot be masked by float tolerance or a hybrid candle join.
+- Card/evidence: OKX_VENUE_SOURCE_RECOVERY_20261113.md. Frozen B2/coordinator
+ source stays unchanged; source proof is not full acceptance/publication.
+
 ## Owner-approved ONE finite B2 to A1 coordinator —13Nov2026
 
 - Bobby explicitly approved "Duyệt coordinator hữu hạn trong quota cũ".

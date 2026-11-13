@@ -1,5 +1,17 @@
 # _get_data Implementation Plan
 
+## OKX venue source qualification —13Nov2026
+
+[Twelve-field approved source-proof card](OKX_VENUE_SOURCE_RECOVERY_20261113.md).
+Offline70quarantines source/pending/cursor auditPASS:66spot/4delivery,
+16,843source rows/15,240listing conflicts; integrity is NOT data acceptance.
+Retained V03July2023archive has missing native base/quote and export-price
+artefacts. New exact REST replacement comparison never invents quantities
+or splices volumes into a different-price candle. Separate OWNER_APPROVED
+ONE24GET/120s/1CPU/512MiB/8MiBresponse/16MiBoutput probe, not a V03 retry.
+Source proof→qualified recovery→acceptance→V04 reader/matrix publication→
+V05 incremental remains gated; oldspent clocks/quotas/Nworker unchanged.
+
 ## N01-B2 — OWNER_APPROVED13Nov2026
 
 Bobby approved the exact immutable [B2 card](OKX_B1_IO_RECOVERY_20261113.md)
