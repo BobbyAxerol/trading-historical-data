@@ -92,6 +92,14 @@ These are timestamped observations, not a guarantee of future availability.
   before this PASS; no runtime/codec work was started by those tests.
   Bulk Arrow/DuckDB engine fixtures remain **NOT_RUN / UNDEPLOYED** pending
   clean N01 termination and matching heavy-test admission. No A1 data PASS.
+- Exact checker committed separately as`0d6c090`; all38active frozen source
+  members independently remained byte-identical before moving HEAD.
+- Prepared clean248 metadata inventory + deterministic max16part/65536row
+  measurement binding:5tiny stdlib fixturesPASS, combined19PASS. Synthetic
+  payload placeholders are deliberately NOT read/audited by this metadata
+  test; native CRC/hash/numeric acceptance still belongs to A1. Initial
+  fixture expected16samples although only8existed; corrected expectation,
+  without expanding selection or weakening its16part ceiling.
 
 ## Stage disposition
 
