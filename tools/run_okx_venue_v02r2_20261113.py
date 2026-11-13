@@ -91,7 +91,7 @@ def image_regression(raw):
         script=("import sys,signal,unittest;signal.alarm(110);sys.path.insert(0,'/source.zip');"
             "result=unittest.TextTestRunner(verbosity=1).run(unittest.defaultTestLoader.loadTestsFromNames("+
             repr(TESTS)+"));sys.exit(0 if result.wasSuccessful() and not result.skipped else 1)")
-        argv=['/usr/local/bin/primus-build','--','sudo','-n','docker','run','--rm','--pull','never',
+        argv=['/usr/local/bin/primus-build','--wait','--','sudo','-n','docker','run','--rm','--pull','never',
             '--network','none','--read-only','--cap-drop','ALL','--security-opt','no-new-privileges',
             '--cgroup-parent','primus-build.slice','--cpus','1','--memory','1g','--memory-swap','1g',
             '--pids-limit','128','--user','1000:1000','--ulimit','cpu=20:25',
@@ -117,7 +117,7 @@ def main():
     if args.wait_for_leases:wait_for_leases()
     else:lease_admission()
     require(sources==closure(REPO,ROOTS),'V02R2_QUEUED_SOURCE_DRIFT')
-    command=['/usr/local/bin/primus-build','--','/home/bobby/pool_alpha/.venv/bin/python','-B','-m','unittest',*TESTS]
+    command=['/usr/local/bin/primus-build','--wait','--','/home/bobby/pool_alpha/.venv/bin/python','-B','-m','unittest',*TESTS]
     tested=subprocess.run(command,text=True,capture_output=True,timeout=120)
     print(tested.stdout,end='');print(tested.stderr,end='',file=sys.stderr);tested.check_returncode()
     image_tests=image_regression(raw);require(sources==closure(REPO,ROOTS),'V02R2_TESTED_SOURCE_DRIFT')

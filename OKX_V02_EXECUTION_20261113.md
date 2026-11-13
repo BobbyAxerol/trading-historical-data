@@ -285,3 +285,14 @@ Giữ profile24 cho metrics/funding và mọi worker/source cũ; không sửa V1
   available;root /dev/vda1 621GiB,410GiB used/~211GiB available. Không xoá raw,
   Parquet, checkpoint, image hay bằng chứng lỗi. Canonical manifest/endpoint/
   user venv/kernel không đổi; B0 pass_with_accepted_waivers không đổi.
+
+### Admission tiếp theo —17:08VN13Nov, chưa activation
+
+- VN daily đã nhả single-heavy lock sau cycle398symbols. Launcher chờ trước
+  đó dừng vì ordinary build-slot refusal75: NO TEST STARTED, không registration,
+  container hoặc GET. Không gọi đây là lỗi data/worker hay lượt R2 đã tiêu.
+- Giữ toàn bộ chi phí vào25CPU-s external prep debit/48MiB host read debit;
+  không tăng60prep,1800totalCPU,256MiB audit read hoặc original deadline.
+- Matching host/image fixture dùng primus-build --wait, mỗi subprocess vẫn
+  timeout120s, không bypass slot/stop holder. Source mới được full-test/freeze
+  lại trước ONE registration; không sửa source nào của worker đang chạy.
