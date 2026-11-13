@@ -1,5 +1,23 @@
 # N2 execution và các gate dữ liệu OKX
 
+## Latest actual status —01:57VN14Nov2026
+
+N202 accepted subset và independent core5 V04 PASS. N203 **PUBLISHED**:
+`CryptoOKX1m`, `OKXFuturesMetrics5m`, `OKXDailyMatrix`, reader rc12, cả Bobby và
+Thanhvuong actual-user smoke/ACL PASS. Daily531series/500.452rows;
+metrics7.190joined rows từ28.760native feature rows;1m273.600rows/core5/38days.
+[Consumer coverage, artifact and examples](OKX_N2_VENUE_CONSUMER_GUIDE_20261114.md).
+Manifestc90db937…, completion9de6f01e…; cumulative N203757,814CPU-s/
+56.022.349.116readB/302.104.576outputB; noOOM/restart0, no image build/GET/raw
+deletion/environment install. Same physical hardlinks, no second payload copy.
+[Full retained failures, corrective and actual publication](OKX_N203_VENUE_RELEASE_20261114.md).
+
+N201 non-book A1 remains `A1_PILOT_ESTIMATE_DOES_NOT_FIT_STOP`, not full PASS;
+248 inputs are preserved, not publicly released by N2. N204 is not yet
+commissioned; no N2 updater timers enabled. N205 remains gated, no2025 GET.
+Historical progress below records earlier WAIT/candidate states, not current
+release status. Goal remains incomplete; passing three readers is not all N2.
+
 Bobby duyệt toàn bộ [gói N2](OKX_NIGHT_N2_APPROVAL_PACKET_20261114.md) bằng câu
 **“Duyệt toàn bộ N2 và bắt đầu goal”**. Proposal nguyên bản được giữ tại commit
 `e36e5f2811656933deb00d9139e44936a934d71d`, SHA256

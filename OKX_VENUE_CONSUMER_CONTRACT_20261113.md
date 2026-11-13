@@ -1,10 +1,12 @@
 # OKX venue V04 — consumer contract,13/11/2026
 
-Status: **source implementation / synthetic fixtures; NOT production release**.
-This document does not say that V02 private data or V03 candidates are public.
-The new module is `loaders/okx_venue.py`. The five classes below are not usable
-through an installed legacy import until the reviewed package exports, wheel,
-accepted canonical snapshot and user acceptance have actually been released.
+Current status14Nov2026: **three accepted dataset branches PUBLISHED in rc12**.
+[Exact artifact, actual intervals, quality and both Linux-user examples](OKX_N2_VENUE_CONSUMER_GUIDE_20261114.md).
+Core5 SWAP1m, native5m metrics and the531-series daily subset are public;
+this is NOT publication of all V02/V03 private rows or SPOT/delivery1m history.
+The module is `loaders/okx_venue.py`; old installed wheels are NOT silently
+upgraded. Classes below describe stable interfaces, not coverage of every
+product/example ID. Availability is always gated by the accepted descriptor.
 Do not install arbitrary source, grant access to `state/`, bypass a draft
 manifest or point a researcher at private SQLite to make an example run.
 

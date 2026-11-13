@@ -1,5 +1,14 @@
 # `_get_data` - Market Data Storage & Loader SDK
 
+## N2 native OKX venue release —14Nov2026
+
+**Published rc12:** core5 native SWAP1m, metrics5m and the531-series accepted
+daily subset. Both actual Linux users Bobby/Thanhvuong passed endpoint and
+read-only isolation gates; user venvs/kernels were not upgraded. Binance and
+older OKX releases are unchanged. [Exact wheel, coverage, schema and bounded
+examples](OKX_N2_VENUE_CONSUMER_GUIDE_20261114.md). Non-book248 acceptance still
+FIT_STOP; N2 incremental and2025 pilot are not completed by this publication.
+
 `_get_data` là layer ingest dữ liệu thị trường tập trung cho Pool Alpha. Mục tiêu chính là phục vụ backtest: kéo lịch sử dài nhất có thể, tự resume khi server/container restart, append/dedupe thông minh, audit gap/duplicate, và expose một bộ `data_loader.py` ổn định để các strategy/service khác chỉ cần import rồi gọi.
 
 Hiện storage chính dùng **Parquet**. Sau phase cleanup, `storage/` không còn CSV runtime; CSV chỉ còn được nhắc trong migration docs như legacy/fallback history.

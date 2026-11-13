@@ -1,7 +1,9 @@
 # N203 venue release — execution record
 
-Authority: toàn bộ N2 đã được Bobby duyệt, không xin lại quyền phase. Đây là
-record thực thi, **chưa phải thông báo endpoint đã public**.
+Authority: toàn bộ N2 đã được Bobby duyệt, không xin lại quyền phase.
+**PUBLISHED01:57VN14Nov2026** sau tất cả gate. Các đoạn candidate/chưa-public
+bên dưới giữ lịch sử thực thi, không thay trạng thái hiện tại này.
+[Consumer guide/artifact/coverage](OKX_N2_VENUE_CONSUMER_GUIDE_20261114.md).
 
 ## Phạm vi và đồng hồ
 
@@ -93,3 +95,20 @@ physical inode links; không bypass hash/ACL. Giữ103 native consumer fixtures
 +100s total prep/controller reserve, thêm8GiBread cho toàn lượt finalizer cũ;
 mọi output cũ trong cùng namespace. Nội bộ controller240CPU/250hard vẫn dưới
 phase3600TOTALCPU và1CPU/2GiB aggregate; không tăng phase/deadline.
+
+## Final actual PASS
+
+Same worker2/source4a1aa0c6… actual exit0/noOOM/restart0. Offline103tests và
+consumer-codec24 installed103tests đều PASS. Public same-inode Parquet/index,
+ACL rehash và native UID1000/1001 checks PASS; Thanhvuong có12write denials
+mỗi probe, private state EACCES, own venv không đổi. Exact three-entry CAS giữ
+nguyên16dataset cũ; cả hai user query/page/cursor/15min/features/PIT-refusal PASS.
+
+Manifest `c90db937643c344d084f6cff6f48ab7e0fa1233072f3238385268e3b34727b89`;
+completion `9de6f01e081503678b2c6696804723f3f141ae0c5fef102ad7189cbbc909af1d`.
+Resource cumulative/debit757,814CPU-s/56.022.349.116readB/302.104.576outputB,
+final temp0. Canonical shadow225.943.552allocatedB, hardlinked not copied;
+worker processpeak536.920KiB, sampled cgroup values are not exact kernel peak.
+NoGET/raw deletion/user install/image build/push. Daily500.452rows/531series/
+1.036.421 causal memberships, joined metrics7.190rows, core5 minute273.600rows.
+Non-book chưa released. N204 chưa commissioned, N205 chưa fetch.

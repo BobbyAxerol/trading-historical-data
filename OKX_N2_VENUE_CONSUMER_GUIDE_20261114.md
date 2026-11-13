@@ -2,16 +2,21 @@
 
 ## Release gate
 
-Candidate `0.1.0rc12`; publication is NOT established by this guide alone.
-Only the runtime `n203-v3/completion.json` status
-`N203_THREE_VENUE_DATASETS_PUBLIC_NATIVE_USERS_PASS` proves the release gates
-and actual Bobby/Thanhvuong smoke passed. Until then these three new dataset
-entries remain unavailable. Existing Binance and released OKX book/RFQ/reference
-interfaces are unchanged. No notebook kernel or user environment is upgraded.
+**PUBLISHED at01:57VN14Nov2026**, reader `0.1.0rc12`. Actual
+`n203-v3/completion.json` status is
+`N203_THREE_VENUE_DATASETS_PUBLIC_NATIVE_USERS_PASS`; Bobby and Thanhvuong
+both passed public endpoints/cursors/resampling/features and reader isolation.
+Manifest SHA256:
+`c90db937643c344d084f6cff6f48ab7e0fa1233072f3238385268e3b34727b89`.
+Completion SHA256:
+`9de6f01e081503678b2c6696804723f3f141ae0c5fef102ad7189cbbc909af1d`.
+Existing Binance and released OKX book/RFQ/reference interfaces are unchanged.
+No notebook kernel or user environment is upgraded. Non-book248 acceptance
+remains FIT_STOP; no `okx_nonbook_history_v1` entry was added.
 
 Reader wheel SHA256:
 `fd95ac1de9b0861254d54f0850854f1600bd4e4953b54c928c3fc579dc280c14`.
-After successful publication its public path is:
+Its verified public path is:
 
 ```text
 /srv/primus/historical-market-data/storage/crypto/okx/ohlcv/dataset=okx_ohlcv_1m_v1/snapshot=20261114N2v1/primus_historical_market_data-0.1.0rc12-py3-none-any.whl

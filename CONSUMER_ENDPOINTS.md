@@ -1,5 +1,15 @@
 # Canonical Consumer Endpoints
 
+## N2 native OKX venue release —14Nov2026, published
+
+rc12 publishes `CryptoOKX1m` core5 native SWAP1m (38days/273,600rows),
+`OKXFuturesMetrics5m` (5native IDs/7,190joined5m rows) and `OKXDailyMatrix`
+(531accepted series/500,452daily rows). Native quote/base amounts, exact Arrow
+pages, bounded pandas/resample/cursor and six causal daily presets; strict PIT
+refuses unproved membership. Both real Linux users and Thanhvuong denied-write/
+private-state checks PASS. No environment auto-upgrade, SPOT/delivery1m release
+or full-history claim. [Official artifact, units, ranges and own-user examples](OKX_N2_VENUE_CONSUMER_GUIDE_20261114.md).
+
 This is the source of truth for a strategy or service that **reads** market
 data from Historical Market Data. It covers public loader semantics,
 availability, schemas, and the boundary between released and planned sources.

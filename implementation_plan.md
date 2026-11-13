@@ -1,5 +1,14 @@
 # _get_data Implementation Plan
 
+## N2 actual release milestone —01:57VN14Nov2026
+
+N202 subset and independent V04core5 PASS; N203 three venue datasets PUBLISHED
+in reader rc12 with real Bobby/Thanhvuong endpoint/ACL acceptance. [Evidence,
+costs and remaining gates](OKX_N2_EXECUTION_20261114.md); [official consumer
+guide](OKX_N2_VENUE_CONSUMER_GUIDE_20261114.md). Non-book A1 remains FIT_STOP,
+not full N201 PASS; N204 commissioning and gated N205 are still incomplete.
+No user environment install, raw deletion, image build, push or merge.
+
 ## N2 owner approved and goal started — 00:15:56VN14Nov2026
 
 Bobby approved the entire [N2 packet](OKX_NIGHT_N2_APPROVAL_PACKET_20261114.md)
