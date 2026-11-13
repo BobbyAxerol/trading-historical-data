@@ -1,0 +1,53 @@
+# N203 venue release — execution record
+
+Authority: toàn bộ N2 đã được Bobby duyệt, không xin lại quyền phase. Đây là
+record thực thi, **chưa phải thông báo endpoint đã public**.
+
+## Phạm vi và đồng hồ
+
+Chỉ ba dataset đã có acceptance thật: `okx_ohlcv_1m_v1` core5, native
+`okx_futures_metrics_5m_v1`, `okx_daily_universe_v1` accepted subset. Non-book
+248file vẫn FIT_STOP, không được thêm accepted entry.
+
+Clock N203 dùng lower bound **01:10VN14Nov2026** trước contract review;
+deadline **02:10VN14Nov**, epoch1794597000.1CPU/2GiB,3600TOTALCPU-s,
+128GiBread/1GiBtemp/1GiBALLoutput. Preparation180CPU-s/1GiBread/64MiBoutput
+debit bảo thủ; mọi failed output/retry tiếp tục cùng clock/caps. Source wheel
+candidate `0.1.0rc12` phải chưa có trong accepted manifest. Không cài venv.
+
+## Projection và provenance
+
+Reuse canonical profile `loaders.okx_venue.expected_schema`, không đổi scale:
+daily18, minute/metrics24, prices18. Đổi `volume_unit` sang dimension
+`base_currency`; giữ nguyên native contracts/base/quote và source values.
+Phần candles dùng modeled closed-bar availability đã được contract khai báo.
+
+Metrics outer-join theo native instrument/time; absent vẫn NULL. Common
+`source=okx_native_metric_feature_join_v1` và `source_sha256` address canonical
+lineage object, **không giả là một native response**. Public `provenance.jsonl`
+giữ mọi feature's native response SHA/source/known-time/ingestion/definition
+và availability. Descriptor quality pin cả sidecar. Taker ratio chưa qualified
+luôn NULL. Giữ private/raw evidence; researcher không cần đọc private state.
+
+Daily một long table, không nhân sáu feature stores. Một sorted scan, day-sized
+ranking state tạo sáu preset; previous closed UTC day, `proof_verified=0`.
+Strict PIT phải fail-closed. Giữ toàn bộ70 whole-series quarantine ngoài index.
+
+## Gates bắt buộc
+
+Freeze **committed** source/README/backend lock, không lẫn dirty backlog →
+offline code-only wheel → installed-target regression → exact all-row canonical
+readback/private SDK query → existing Bobby codec24 installed-target regression
+→ physical same-volume links/scoped GID996 ACL/full rehash → actual two-user
+ACL/read/private-state denied → reviewed exact three-entry CAS → both actual
+users' endpoint/cursor/resample/features/PIT-refusal smoke. Chỉ PASS toàn chuỗi
+mới ghi completion. Không rollback/CAS lại để che post-publication smoke fail.
+
+Hai user dùng `/home/<user>/pool_alpha/.venv` của chính mình. Native probes
+import đúng wheel artifact/scratch target, không pip install vào môi trường,
+không dùng Bobby venv cho Thanhvuong. PrivateNetwork và common1CPU/2GiB child
+slice; normal `primus-build` slot giữ suốt heavy preparation và publication.
+
+Runtime evidence: `state/okx_historical/phase_n2_overnight/20261114-N2-v1/n203-v1`.
+Payload candidate/private receipts/source ZIP được giữ nếu gate dừng. Không
+download/build image/prune/raw deletion/timer activation trong N203.
