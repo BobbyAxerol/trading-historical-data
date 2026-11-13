@@ -91,8 +91,12 @@ class JsonWire:
         self.clock_ms=clock_ms;self.guard=guard;self.growth=growth
         self.catalogue=catalogue;self.spreads=spreads;self.transport=transport
 
-    def get(self,path,params):
+    def _validate(self,path,params):
+        """Keep the legacy scope closed; explicit profiles override one hook."""
         validate(path,params,catalogue=self.catalogue,spreads=self.spreads)
+
+    def get(self,path,params):
+        self._validate(path,params)
         self.guard(MAX_RESPONSE+1)
         reservation=self.ledger.reserve(kind='get',cycle=self.cycle,item=digest([path,params]),
             limits=costs(requests=1,response_bytes=MAX_RESPONSE+1),now_ms=self.clock_ms())
@@ -137,7 +141,7 @@ class JsonWire:
         request=checked_json(folder/'request.json',64*1024)
         require(request.get('schema')=='N04_PUBLIC_WIRE_ATTEMPT_V1' and request.get('token')==token
             and request.get('cycle')==self.cycle,'N04_EXACT_WIRE_RECOVERY_BINDING')
-        validate(request['path'],request['params'],catalogue=self.catalogue,spreads=self.spreads)
+        self._validate(request['path'],request['params'])
         record=self.ledger.db.execute('SELECT * FROM reservations WHERE id=?',(token,)).fetchone()
         require(record is not None and record['kind']=='get' and record['cycle']==self.cycle
             and record['item']==digest([request['path'],request['params']])

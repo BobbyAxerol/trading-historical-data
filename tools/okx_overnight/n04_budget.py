@@ -72,14 +72,15 @@ def status(db,*,binding,policy,now_ms):
         network_requests_performed_by_this_module=0,consumer_released=False,permanent_updater=False)
 
 
-def read_status(path,*,binding,now_ms):
+def read_status(path,*,binding,now_ms,policy_digest=None):
     """Operator diagnostics must not activate/create/repair a runtime ledger."""
     path=Path(path)
     require(path.is_absolute() and path.resolve()==path and path.is_file(),'N04_EXISTING_PHYSICAL_LEDGER_ONLY')
     db=sqlite3.connect(path.as_uri()+'?mode=ro',uri=True,timeout=0,isolation_level=None)
     try:
         db.row_factory=sqlite3.Row;db.execute('PRAGMA query_only=ON')
-        return status(db,binding=binding,policy=policy_sha(),now_ms=now_ms)
+        return status(db,binding=binding,
+            policy=policy_sha() if policy_digest is None else identifier(policy_digest),now_ms=now_ms)
     finally:db.close()
 
 
@@ -92,7 +93,7 @@ class DailyLedger:
     private/public links. Persist its highwater; deletion can never renew it.
     Temporary spill is separately guarded by the caller's4GiB peak watchdog.
     """
-    def __init__(self,path,*,binding,now_ms):
+    def __init__(self,path,*,binding,now_ms,policy_digest=None):
         path=Path(path);identifier(binding)
         require(path.is_absolute() and path.resolve()==path and type(now_ms) is int and now_ms>=0,
             'N04_EXPLICIT_PHYSICAL_LEDGER_AND_UTC_CLOCK')
@@ -100,7 +101,10 @@ class DailyLedger:
         self.db.execute('PRAGMA journal_mode=DELETE');self.db.execute('PRAGMA synchronous=FULL')
         self.db.execute('PRAGMA cache_size=-4096');self.db.execute('PRAGMA max_page_count=65536')
         self.db.executescript(DDL)
-        self.binding=binding;self.policy=policy_sha()
+        # A newly approved scope needs a NEW explicit ledger/binding. An
+        # existing ledger still refuses any policy change; legacy defaults
+        # remain byte-for-byte identical and cannot acquire the new scope.
+        self.binding=binding;self.policy=policy_sha() if policy_digest is None else identifier(policy_digest)
         try:
             with self.transaction():
                 self.db.execute('INSERT OR IGNORE INTO meta VALUES(1,?,?,?,?,?,?,?)',
