@@ -60,3 +60,25 @@ Trần 0,25 CPU/256 MiB/no-network, cùng `primus-build.slice`; accounting dành
 trước 20 CPU-giây/8 MiB cho preparation và kiểm soát trần coordinator 120 CPU/
 64 MiB. Mười bốn fixture authority/observer PASS trong 0,002 giây bằng stdlib
 nhẹ; không sử dụng một trong sáu ngoại lệ heavy fixture.
+
+## C terminal và corrective namespace successor
+
+C tự admission lúc 00:32:44 VN14Nov, chạy744 fixtures trong image đã pin.
+Actual container `7f3198232c4f8be16b1d7c5f323536a1f86a342dd595310c6fd8c1a6377eabb6`
+exit1 lúc00:33:52VN, noOOM/restart0. Ba ERROR đều là fixture bundle legacy
+R3/R4 đọc `/srv/primus/src/historical-market-data/collectors/__init__.py` trong
+khi frozen checkout chỉ được giải nén dưới `/tmp/source`. Không có assertion
+failure; F0/A1/V04 chưa start. Giữ toàn bộ log và failure receipt C gốc.
+
+N2 sửa đúng namespace harness: extract cùng frozen code ZIP vào tmpfs8MiB ở
+đường checkout fixture cần, `/tmp/source` trỏ cùng bản frozen đó. Không bind
+checkout host, không đổi collector/normalization/schema hay source C cũ.
+Successor dùng context riêng và cùng unchanged A1 pipeline; tests phải PASS
+trong đúng image trước F0 và acceptance dữ liệu thật.
+
+Clock A1 đã bắt đầu tại epoch1794591164.131486; deadline giữ nguyên
+epoch1794601964.131486 (**03:32:44VN14Nov**), không cấp lại ba giờ. Debit tối
+thiểu730CPU-s trước matching retry gồm430cũ+240reservation test lỗi+60prep
+mới; thêm240CPU-s cho matching retry trước A1, cùng retained read/output debit.
+Đây là reservation bảo thủ, không giả thành measured CPU. Queue mới chỉ được
+đăng ký sau C actual failed terminal; không restart hoặc ghi đè C.
