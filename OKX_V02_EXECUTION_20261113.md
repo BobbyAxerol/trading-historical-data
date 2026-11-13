@@ -242,7 +242,7 @@ Giữ profile24 cho metrics/funding và mọi worker/source cũ; không sửa V1
    1560remaining→runtime<=1500.384GET/5237802B đã dùng→9616GET/263197654B còn.
    **Duyệt thêm128MiB prefix-audit reads**, cumulative cap256MiB gồm98,338,364B
    cũ + diagnostic reads; không reset cap cũ. Không thêm GET/CPU/output/time.
-   Implementation debit bảo thủ100MiB old audit/diagnostic +32MiB new host
+   Implementation debit bảo thủ100MiB old audit/diagnostic +48MiB new host
    pin/preflight reads, đều nằm trong cap256MiB, không cộng ngoài.
 10. **Exit:** private per-series coverage/quarantine/caps; không full/PIT/public
     endpoint certificate. Canonical consolidation/release vẫn là V04 riêng.
@@ -252,3 +252,19 @@ Giữ profile24 cho metrics/funding và mọi worker/source cũ; không sửa V1
     PASS mới tạo ONE registration/launch. Private query adapter safe-cast từng
     daily V1/V2 part trước DuckDB union, reject precision loss; không public
     V04 loader/release. Không resume N, publish, sửa venv hay bật updater.
+
+### Preactivation admission —16:44VN13Nov, chưa tiêu ONE worker run
+
+- Source9f3fef7:101host PASS1.758s và101frozen-image PASS1.282s,0skips.
+  Launcher dừng ở fresh single-heavy lock trước registration/container/GET.
+  VN daily PID2126315 giữ lock,165/398symbols lúc16:45:53VN; không dừng job.
+- Prior full prep command5.092s wall + manual test2.004s; debit bảo thủ25CPU-s
+  cho toàn bộ external prep, nằm TRONG60CPU-s R2prep (không cộng thêm quota).
+  New frozen-image reserve vẫn25CPU-s, controller/host costs được đo/debit;
+  admission cuối vẫn phải prep<55 và60reserve bao trùm, worker<=1500.
+- Host prefix-read debit tăng nội bộ32->48MiB để tính lượt pin-read đã dùng;
+  total prior148MiB nằm trong cumulative256MiB, không reset/read-cap increase.
+- Launcher có finite --wait-for-leases: chờ30s mỗi lượt, không giữ lock hay
+  đọc payload/fetch trong lúc chờ; dừng trước original deadline180s. Freeze
+  source trước chờ, reject drift; khóa rảnh mới full host/image tests và fresh
+  preflight. Không tự retry nếu đã registration/worker hoặc quality stop.

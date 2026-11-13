@@ -12,7 +12,7 @@ PRIOR_CPU=240
 PREP_CPU=60
 RUNTIME_CPU=1500
 OLD_READ_DEBIT=100*MIB  # >=98338364old audit + post-stop diagnosis/candidate reads.
-HOST_READ_DEBIT=32*MIB  # New settled-host pin reads/SQL; inside cumulative cap.
+HOST_READ_DEBIT=48*MIB  # Includes failed admission preflight; NO read-counter reset.
 READ_CAP=256*MIB
 BUDGET=dict(attempts=384,response_bytes=5237802,unknown_reserved_bytes=0)
 BABY='5552dc3ea64dfbfc69623a5019d936702e77d7f28b82c29ec6eca9c7150abe8f'

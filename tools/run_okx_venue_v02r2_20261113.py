@@ -28,6 +28,22 @@ APPROVAL='PRIMUS_HMD_OKX_V02R2_20261113_APPROVED'
 TESTS=[*PRIOR_TESTS,'tests.test_okx_venue_daily_v2']
 ROOTS=['tools/okx_venue_v02r2_worker.py','tools/run_okx_venue_v02r2_20261113.py','tests/__init__.py',
        *[n.replace('.','/')+'.py' for n in TESTS]]
+EXTERNAL_PREP_DEBIT=25  # Covers manual101 fixtures + failed5.1s preactivation (no registration/GET).
+
+
+def lease_admission():
+    with ExitStack() as stack:
+        for path in [RUNTIME/'state/locks/maintenance__single_heavy.lock',*LEASES]:
+            handle=stack.enter_context(open(path,'r+'));fcntl.flock(handle,fcntl.LOCK_EX|fcntl.LOCK_NB)
+
+
+def wait_for_leases(*,probe=lease_admission,clock=time.time,sleep=time.sleep):
+    """Finite admission only, never interrupt the holder or reset worker clocks."""
+    while True:
+        require(clock()<DEADLINE-180 and not ROOT.exists(),'V02R2_ADMISSION_DEADLINE_OR_REGISTERED')
+        try:probe();return
+        except BlockingIOError:
+            print('V02R2_WAIT_SINGLE_HEAVY_NO_WORKER_NO_GET',flush=True);sleep(30)
 
 
 def preflight():
@@ -50,9 +66,7 @@ def preflight():
         st=os.statvfs(path);free=st.f_bavail*st.f_frsize
         require(free>=floor*GIB and st.f_favail>=100000,'V02R2_DISK_INODE_ADMISSION')
         disk[label]=dict(available_bytes=free,free_inodes=st.f_favail)
-    with ExitStack() as stack:
-        for path in [RUNTIME/'state/locks/maintenance__single_heavy.lock',*LEASES]:
-            handle=stack.enter_context(open(path,'r+'));fcntl.flock(handle,fcntl.LOCK_EX|fcntl.LOCK_NB)
+    lease_admission()
     doc=json.loads(subprocess.check_output(['sudo','-n','docker','inspect',PRIOR_NAME],text=True,timeout=20))[0]
     host=doc['HostConfig']
     require(not doc['State']['Running'] and doc['State']['ExitCode']==1 and not doc['State']['OOMKilled']
@@ -92,24 +106,28 @@ def image_regression(raw):
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__);mode=parser.add_mutually_exclusive_group(required=True)
-    mode.add_argument('--check',action='store_true');mode.add_argument('--run-approved',action='store_true');args=parser.parse_args()
+    mode.add_argument('--check',action='store_true');mode.add_argument('--run-approved',action='store_true')
+    parser.add_argument('--wait-for-leases',action='store_true');args=parser.parse_args()
     if args.check:
         print(json.dumps(dict(status='V02R2_PREFLIGHT_NOT_ACTIVATED',facts=preflight(),deadline_epoch=DEADLINE,
             prior_cpu_debit=PRIOR_CPU,new_prep_cpu_debit=PREP_CPU,new_get=0,runtime_writes=0)));return
     require(os.environ.get(APPROVAL)=='approved','V02R2_EXPLICIT_APPROVAL')
     require(not ROOT.exists() and time.time()<DEADLINE-120,'V02R2_ONE_USE_AND_DEADLINE')
     sources=closure(REPO,ROOTS);raw,pins=pack(sources)
+    if args.wait_for_leases:wait_for_leases()
+    else:lease_admission()
+    require(sources==closure(REPO,ROOTS),'V02R2_QUEUED_SOURCE_DRIFT')
     command=['/usr/local/bin/primus-build','--','/home/bobby/pool_alpha/.venv/bin/python','-B','-m','unittest',*TESTS]
     tested=subprocess.run(command,text=True,capture_output=True,timeout=120)
     print(tested.stdout,end='');print(tested.stderr,end='',file=sys.stderr);tested.check_returncode()
     image_tests=image_regression(raw);require(sources==closure(REPO,ROOTS),'V02R2_TESTED_SOURCE_DRIFT')
     own=resource.getrusage(resource.RUSAGE_SELF);children=resource.getrusage(resource.RUSAGE_CHILDREN)
-    prep=own.ru_utime+own.ru_stime+children.ru_utime+children.ru_stime+25+15
+    prep=own.ru_utime+own.ru_stime+children.ru_utime+children.ru_stime+25+EXTERNAL_PREP_DEBIT
     require(prep<PREP_CPU-5,'V02R2_PREP_CPU_RESERVE');facts=preflight()
     os.umask(0o027);ROOT.mkdir(exist_ok=False)
     registration=dict(status='OWNER_APPROVED_ONE_V02R2',caps=CAPS,**facts,deadline_epoch=DEADLINE,
         prior_cpu_debit=PRIOR_CPU,new_prep_cpu_debit=PREP_CPU,prep_conservative_cpu_seconds=prep,
-        external_new_prep_cpu_debit=15,cumulative_audit_read_cap=READ_CAP,
+        external_new_prep_cpu_debit=EXTERNAL_PREP_DEBIT,cumulative_audit_read_cap=READ_CAP,
         activation_ms=int(time.time()*1000),output_device=OLD.stat().st_dev,image=IMAGE,
         source_zip_sha256=hashlib.sha256(raw).hexdigest(),source_sha256=pins,old_input_sha256=PINS,
         guide_sha256=sha(REPO/'OKX_V02_EXECUTION_20261113.md'),

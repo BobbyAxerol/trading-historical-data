@@ -134,6 +134,25 @@ class DailyTests(unittest.TestCase):
 
 
 class AuthorityTests(unittest.TestCase):
+    def test_admission_wait_preserves_deadline_without_provider_calls(self):
+        from tools.run_okx_venue_v02r2_20261113 import wait_for_leases
+        stamps=[];probes=[]
+        def probe():
+            probes.append(1)
+            if len(probes)==1:raise BlockingIOError()
+        wait_for_leases(probe=probe,clock=lambda:0,sleep=stamps.append)
+        self.assertEqual(stamps,[30]);self.assertEqual(len(probes),2)
+    def test_admission_at_deadline_never_calls_probe(self):
+        from tools.run_okx_venue_v02r2_20261113 import wait_for_leases
+        from collectors.okx.venue_r2_state import DEADLINE
+        with self.assertRaises(QualificationError):
+            wait_for_leases(probe=lambda:self.fail('late admission'),clock=lambda:DEADLINE,sleep=lambda _:None)
+    def test_failed_preparation_is_debited_inside_same_sixty_seconds(self):
+        from tools.run_okx_venue_v02r2_20261113 import EXTERNAL_PREP_DEBIT
+        from collectors.okx.venue_r2_state import HOST_READ_DEBIT,OLD_READ_DEBIT
+        self.assertEqual(EXTERNAL_PREP_DEBIT,25)
+        self.assertLess(EXTERNAL_PREP_DEBIT+25,PREP_CPU)
+        self.assertEqual(HOST_READ_DEBIT+OLD_READ_DEBIT,148*1024**2)
     def test_exact_debits_no_reset_and_no_registry(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp);seen=[]
