@@ -81,3 +81,25 @@ Inspect `queue-progress.json`, `test-host.json`, `test-image.json`,
 `registration.json`, `container.json`, `heartbeat.json`, `progress.json`,
 `coverage.json`, `result.json`; failures retained separately. A queue receipt
 does not certify tests passed, a worker started or endpoints were released.
+
+## Actual installation —21:43 VN, 13 November
+
+- Focused source/approval commit: `ab0ecdc` (11 files/hunks; unrelated dirty
+  backlog deliberately excluded). No push/merge.
+- ONE queue installed at epoch1794580993.5547838. Frozen ZIP SHA256
+  `d712db432a9af942df34896ebd0ad3971a604e3765c44a0cf663ba66a2a5a38f`;
+  98 Python members,333,315 compressed B,1,036,354 source B.
+- Actual systemd state active/running; CPUQuota250ms per1s (0.25CPU),
+  MemoryMax536,870,912B,MemorySwapMax0. Receipt
+  `queue-progress.json`: `WAIT_B2_AND_N02_TERMINAL`, `no_get=true`.
+- At21:43VN B2 actual progress240/248, N02 waiter WAIT_B2. No V03-R worker,
+  capture registration or full matching regression yet; these are deliberately
+  deferred until priority terminal, not declared PASS from the6tiny fixtures.
+- Manifest still SHA256
+  `4210fd8c4291b134a312be7135e0501ee9fbf971c3e3692f687d47b1c2b641a8`.
+  No raw deletion, consumer change or permanent updater.
+- Queue is self-contained and can continue after this reply. It does not
+  extend B2/N02 deadlines; if N02 cannot admit A1 before its own cutoff,
+  that remains a distinct stopped gate, not an acceptance PASS. V03-R then
+  still requires actual predecessor/coordination/controller/worker terminal
+  before admission within its separately approved time window.
