@@ -450,6 +450,27 @@ These are timestamped observations, not a guarantee of future availability.
   issued. Report this control-state discrepancy to Bobby for goal resumption;
   the existing finite N01 retains its ORIGINAL guards and checkpoint.
 
+### Explicit goal-N resumption and N04 preparation —13Nov2026
+
+- Bobby explicitly resumed goal N. The goal API still reports its prior
+  blocked status without a reason; this is not a new stop instruction or a
+  stopped collector. Continue the original bounded packet, with NO clock,
+  quota, attempt or checkpoint renewal. No duplicate goal was created.
+- Actual13:29:30VN: same N01 live CID/PID/source,182/248, OOM=false,
+  restart0;27378.754344TOTALCPU-s and last output sample17078649000bytes.
+  These remain lower bounds, not terminal settlement or data acceptance.
+- Prepared a narrow N04 JSON adapter on the shared daily ledger: reserve
+  before GET, exclusive native-response fsync before settlement, two attempts
+  per derived logical request, no retry loop, ETH-only released scope. Unknown
+  responses retain their FULL reservation and block further network work;
+  only complete original raw/receipt hashes permit crash reconciliation.
+  Commissioning still needs its separate phase guard, actual source/canary/
+  publication proofs and admission; this adapter does not activate an updater.
+- Wire7 + existing budget11/planner9 tiny synthetic tests: **27PASS/zero
+  skips/0.384s**. No HTTP, codec import, market-payload scan or runtime action
+  in these fixtures. ALL38frozen N01 members and source ZIP still match.
+  N02–N05 actual gates remain unchanged; no timer/ACL/CAS/user install/prune.
+
 ## Stage disposition
 
 |Stage|Actual disposition|
