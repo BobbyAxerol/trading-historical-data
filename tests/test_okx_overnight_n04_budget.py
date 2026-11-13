@@ -7,6 +7,7 @@ import unittest
 
 from collectors.okx.catalog import QualificationError
 from tools.okx_overnight.n04_budget import DailyLedger,CAPS,GROWTH_CAP,DAY,costs,read_status
+from tools.okx_overnight import n04_plan
 
 BINDING='a'*64
 CYCLE='b'*64
@@ -117,6 +118,36 @@ class N04BudgetTests(unittest.TestCase):
             self.assertEqual(before,(path.stat().st_size,path.stat().st_mtime_ns,path.read_bytes()))
             with self.open(root,now=DAY+11000) as db:
                 self.assertEqual(db.report(now_ms=DAY+11000)['charged']['requests'],1)
+
+    def test_archive_assignment_durable_reopen_complete_and_next_day_no_reset(self):
+        now=20*DAY+10000;frontiers={n04_plan.group_id(group):10*DAY for group in n04_plan.ARCHIVE_SCOPE}
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder)
+            with self.open(root,now=now) as db:
+                first=db.archive_plan(frontiers,now_ms=now)
+                self.assertTrue(first['assignment_durable'])
+                end=first['assignment']['bucket_ms']+DAY
+                complete={key:end for key in frontiers}
+                done=db.archive_plan(complete,now_ms=now+1)
+                self.assertEqual(done['status'],'UTC_DAY_ARCHIVE_ASSIGNMENT_COMPLETE_NO_SECOND_DAY')
+            with self.open(root,now=now+2) as db:
+                again=db.archive_plan(complete,now_ms=now+2)
+                self.assertEqual(again['tasks'],[])
+                self.assertEqual(db.db.execute('SELECT count(*) FROM archive_days').fetchone()[0],1)
+                with self.assertRaisesRegex(QualificationError,'FRONTIER_REGRESSION'):
+                    db.archive_plan(frontiers,now_ms=now+3)
+                with self.assertRaisesRegex(QualificationError,'FRONTIER_REGRESSION'):
+                    db.archive_plan(frontiers,now_ms=now+DAY)
+                following=db.archive_plan(complete,now_ms=now+DAY)
+                self.assertEqual(following['assignment']['bucket_ms'],end)
+                self.assertEqual(db.db.execute('SELECT count(*) FROM archive_days').fetchone()[0],2)
+
+    def test_archive_open_bucket_does_not_consume_assignment_or_pretend_eof(self):
+        now=20*DAY+10000;frontiers={n04_plan.group_id(group):20*DAY for group in n04_plan.ARCHIVE_SCOPE}
+        with tempfile.TemporaryDirectory() as folder,self.open(Path(folder),now=now) as db:
+            result=db.archive_plan(frontiers,now_ms=now)
+            self.assertEqual(result['status'],'SOURCE_DAY_NOT_CLOSED_PENDING_NOT_EOF')
+            self.assertEqual(db.db.execute('SELECT count(*) FROM archive_days').fetchone()[0],0)
 
 
 if __name__=='__main__':unittest.main()

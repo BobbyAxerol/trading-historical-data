@@ -13,6 +13,7 @@ import sqlite3
 
 from collectors.okx.history_ingest import encoded
 from collectors.okx.nonbook_t1 import require
+from tools.okx_overnight import n04_plan
 
 GIB=1024**3
 DAY=86400000
@@ -27,6 +28,8 @@ CREATE TABLE IF NOT EXISTS reservations(id TEXT PRIMARY KEY,day INTEGER,kind TEX
  UNIQUE(kind,cycle,item,ordinal));
 CREATE INDEX IF NOT EXISTS day_costs ON reservations(day);
 CREATE INDEX IF NOT EXISTS pending ON reservations(state,kind);
+CREATE TABLE IF NOT EXISTS archive_days(day INTEGER PRIMARY KEY,bucket_ms INTEGER,
+ first_frontiers TEXT,last_frontiers TEXT,created_ms INTEGER);
 '''
 
 
@@ -45,7 +48,8 @@ def identifier(value):
 
 def policy_sha():
     return hashlib.sha256(encoded(dict(caps=CAPS,growth_cap=GROWTH_CAP,
-        interval_ms=1010,max_gets_per_item_cycle=2,schema='N04_SHARED_DAILY_BUDGET_V1'))).hexdigest()
+        interval_ms=1010,max_gets_per_item_cycle=2,scope_sha256=n04_plan.policy_sha(),
+        schema='N04_SHARED_DAILY_BUDGET_V1'))).hexdigest()
 
 
 def status(db,*,binding,policy,now_ms):
@@ -129,6 +133,34 @@ class DailyLedger:
             value=json.loads(row['actual'] or row['reserved'])
             for key in result:result[key]+=value[key]
         return result
+
+    def archive_plan(self,frontiers,*,now_ms):
+        """Persist one UTC-day assignment BEFORE any catalogue/transfer.
+
+        Only accepted complete-through frontiers may be supplied. Reopening,
+        a smaller plan or completed8groups cannot erase that day's assignment.
+        No HTTP is performed or authorized by the returned work proposal.
+        """
+        with self.transaction():
+            self.clock(now_ms);day=now_ms//DAY
+            row=self.db.execute('SELECT * FROM archive_days WHERE day=?',(day,)).fetchone()
+            assignment=None
+            previous=row or self.db.execute('SELECT * FROM archive_days ORDER BY day DESC LIMIT 1').fetchone()
+            if previous is not None:
+                prior=json.loads(previous['last_frontiers'])
+                require(type(frontiers) is dict and set(frontiers)==set(prior)
+                    and all(type(value) is int and value>=prior[key] for key,value in frontiers.items()),
+                    'N04_ACCEPTED_ARCHIVE_FRONTIER_REGRESSION')
+            if row is not None:assignment=dict(utc_day=day,bucket_ms=row['bucket_ms'])
+            planned=n04_plan.archive_next(frontiers,now_ms=now_ms,assignment=assignment)
+            if planned['status']=='SOURCE_DAY_NOT_CLOSED_PENDING_NOT_EOF':return planned
+            current=encoded(frontiers).decode()
+            if row is None:
+                self.db.execute('INSERT INTO archive_days VALUES(?,?,?,?,?)',
+                    (day,planned['assignment']['bucket_ms'],current,current,now_ms))
+            else:self.db.execute('UPDATE archive_days SET last_frontiers=? WHERE day=?',(current,day))
+        return dict(planned,assignment_durable=True,assignment_day=day,
+            shared_daily_and_growth_budget_still_required=True)
 
     def reserve(self,*,kind,cycle,item,limits,now_ms):
         require(kind in {'get','work'},'N04_EXPLICIT_WORK_OR_GET');identifier(cycle);identifier(item)

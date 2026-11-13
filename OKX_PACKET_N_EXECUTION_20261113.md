@@ -186,12 +186,32 @@ These are timestamped observations, not a guarantee of future availability.
   12523387992all-output bytes; actual Docker live/noOOM/restart. Committed
   network lower bounds181attempts/443472327response bytes/173captured.
   N02 activation remains absent; original phase/global deadlines unchanged.
+- Accounting primitive committed separately as`9bd230c`; fresh source-only
+  combined suite **74PASS/1.510s**. Codec/actual-A1 tests remain NOT_RUN.
+- Prepared N04 pure incremental planner with exact11 ETH REST series and
+ 8non-book archive groups. REST retains five-minute overlap, two-minute closed
+  lag and at most14days/window. Funding/borrow explicitly use event history,
+  not fabricated minute continuity. RFQ/Nitro remain their released native
+  cursor/capability paths, not candle HistoryRequest aliases.
+- Archive planner preserves the incomplete event interval in the boundary
+  UTC+8 file; it does not skip that file because some earlier rows were
+  accepted. Shared SQLite durably assigns at most ONE source bucket per UTC
+  day before GET, retains first/current accepted frontiers, skips already
+  accepted groups and refuses regression. Reopen/completion does not grant
+  another source day; open source days stay pending, not EOF. Policy binding
+  now includes the exact scope descriptor before any N04 activation exists.
+- Planner+accounting **20tiny stdlib testsPASS/0.147s**. No runtime N04
+  ledger, HTTP, scheduler, publication or canary was created by these tests.
+- Metadata observation10:58:41VN:174/248 committed,21466.404286TOTALCPU-s,
+  12778939695all-output bytes; actual Docker live/noOOM/restart. Committed
+  lower bounds182attempts/466640726response bytes/174captured. Frozen ZIP
+  and all38members remained byte-identical before the next focused commit.
 
 ## Stage disposition
 
 |Stage|Actual disposition|
 |---|---|
-|N01|Frozen successor running; verified/reused168prefix,173committed at latest checkpoint observation|
+|N01|Frozen successor running; verified/reused168prefix,174committed at latest checkpoint observation|
 |N02|WAIT N01 actual248+clean exit; no acceptance scan/clock yet|
 |N03|WAIT real A1 PASS; no publication/wheel/user-env mutation|
 |N04|WAIT release/canary; no new timer installed or enabled|
