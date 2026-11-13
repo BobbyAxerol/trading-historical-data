@@ -308,12 +308,47 @@ These are timestamped observations, not a guarantee of future availability.
   one-night deadline) and explicitly forbid live file reads/mkdir during pure
   config tests. One test-source syntax error was corrected before rerunning:
   combined N03 helpers **39PASS/0.140s**, no runtime attempt consumed.
+- Prepared integrated PRIVATE N03 package/staging pipeline, not a runtime
+  launcher or publication: pin the complete N02 hash chain before even making
+  a build directory; bounded AST closure plus ONLY pyproject/README/build-lock
+  assets; include all24dynamic reader modules; forbid hidden build hooks,
+  entrypoints, arbitrary config/secrets/binaries and reused reader versions.
+  Reuse hash-locked local backends, build in private volume scratch, pip only
+  into a NEW private target with no-index/no-deps/no-compile, then run fresh
+  installed-origin regression and eight real bounded native shadow queries.
+  The existing same-mount streaming helper verifies/hash-links every A1 shard;
+  no copy/re-encode, ACL grant, canonical CAS, user install or pruning here.
+  The future N03 controller/phase+cgroup gates and actual both-user probes
+  remain mandatory; this helper does NOT execute or authorize those steps.
+- Packaging children have owned process groups, CPU/file/log/wall guards and
+  non-refundable conservative read reservations BEFORE launch; sampled owned
+  child-tree rchar is explicitly a lower bound, never a complete measurement.
+  Failed logs/partials are kept; missing terminal rchar is UNKNOWN, not zero.
+  The outer phase must still meter all CPU/read/output and retained attempts.
+- N03 package/bundle17new stdlib fixtures plus existing39: **58PASS** after
+  correcting one synthetic exception expectation. Initial host Python3.10
+  could not import stdlib tomllib; these project>=3.12 helpers were then
+  checked with the EXISTING Python3.12.13, without installing anything.
+  Final combined source-only suite: **163PASS/zero skips/1.741s**. This is
+  NOT an installed-wheel build/regression, codec run or data acceptance.
+  In-memory source review:81members/24reader modules/288629compressed bytes,
+  SHA152a81587358d85540f84797c180e904684bd1eef9ea51b343ca2c8efc506547;
+  no bundle persisted or execution authority created. Current checkout version
+  remainsrc10; an actual N03 build must first pin a new unused reader version.
+- Latest12:08:55VN/05:08:55UTC: **178/248**, same live frozen N01,
+  noOOM/restart/failure,24192.42384TOTALCPU-s including all capture history;
+  output14792075133bytes is the last tree sample, NOT final allocation.
+  Checkpoint network lower bounds186attempts/544114656response bytes/178raw.
+  All38N01frozen members remain unchanged. N02 check stays WAIT,0payload
+  reads/0runtime writes; N02–N05 clocks unstarted and exceptions still1/4.
+  Physicaldf12:08:51VN: volumeavailable1235457343488bytes, localavailable
+  240037507072bytes. No raw/evidence cleanup; **0bytes reclaimed**.
 
 ## Stage disposition
 
 |Stage|Actual disposition|
 |---|---|
-|N01|Frozen successor running; verified/reused168prefix,176committed at latest checkpoint observation|
+|N01|Frozen successor running; verified/reused168prefix,178committed at12:08:55VN|
 |N02|WAIT N01 actual248+clean exit; no acceptance scan/clock yet|
 |N03|WAIT real A1 PASS; no publication/wheel/user-env mutation|
 |N04|WAIT release/canary; no new timer installed or enabled|
