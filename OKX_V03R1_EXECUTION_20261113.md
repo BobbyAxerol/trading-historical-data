@@ -103,3 +103,21 @@ messages; not evidence of OOM or a failed archive download. It does NOT
 replace full-period schema/hash/source/coverage acceptance or turn the old
 nonzero exit into clean success. No B2 code, checkpoint, result or failure
 receipt was modified, no conversion/download restarted, no A1 gate bypassed.
+
+## First completed symbol —22:50:09VN
+
+Small `mode=ro`/`query_only` SQLite page/window metadata snapshot (no raw or
+Parquet scan during live writer) shows:
+
+| Native series | Window status | Pages | Written rows | Revisions / unchanged |
+| --- | --- | ---: | ---: | ---: |
+| BTC-USDT-SWAP | REQUEST_BOUNDARY_REACHED |183|54,720|0 /0|
+| ETH-USDT-SWAP | PAGE_COMMITTED_NOT_COMPLETE |48|14,400|0 /0|
+
+BTC source bounds1791158400000–1794441540000 cover every requested aligned
+minute count05Oct00:00–11Nov23:59UTC. Worker still owns final per-ID gap/
+coverage reconciliation; this page snapshot is not separate V04 acceptance.
+Next symbolsSOL/BNB/DOGE remain scheduled within the same one worker/quota,
+not extra activations. Actual container still running/noOOM/restart0.
+Heartbeat charged458.459891TOTALCPU-s/64,593,920ALLoutputB including old
+debits/reserves. Original B2 and expired N02 stay untouched.
