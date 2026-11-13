@@ -580,3 +580,38 @@ These are timestamped observations, not a guarantee of future availability.
 No original raw/failed evidence/canonical data removed;0bytes reclaimed.
 No endpoint or manifest publication, environment install, Docker build/pull,
 Git push/merge or other-project change. B0 remains`pass_with_accepted_waivers`.
+
+## Current source-only B1 handoff —18:10 Vietnam13Nov2026
+
+- Latest owner request: complete batch converter/A1 source, prepare exact183
+  resume; do NOT restart expired N01 or borrow V03 quota. Implemented local
+  commit `add1eaf`, fourteen focused source/test/docs files; no push/merge.
+- Versioned input adapter handles legacy one-group and private batch shards;
+  validates every footer, decodes≤4096rows/8MiB at a time, explicit sample
+  group selectors keep pilot≤16parts/65536rows. Canonical bounds unchanged.
+- New continuation helper hashes/reuses exact183, recovers pinned raw184
+  WITHOUT GET and encodes only65incomplete files into new B1 namespace.
+  No CLI/launcher/grant, runtime registration or new worker was created.
+- Matching source full regression502PASS/zero skips34.173s, normal shared
+  build slot; earlier focused65PASS/10.489s. Initial tuple-vs-JSON fixture
+  comparison failed, then corrected; no schema/precision/quality weakening.
+  New matching-image regression/full184/full248/A1 remain NOT_RUN.
+- Terminal/checkpoint/journal pin review still183/248/102097838rows/52837parts,
+  noOOM/restart0. Journal192GET/687610927responseB/8REST,184raw captured,
+  64pending. Metadata prefix rehash estimate15636977703B is not hash acceptance.
+- Capture/probe allocation18552786944B; volume free1231361937408B, local
+  free222983520256B at this round's metadata observation. No payload pruned,
+  reclaimed0B. All raw/partials/evidence and dirty unrelated backlog retained.
+- [B1 proposal](OKX_N01_BATCH_RESUME_PACKET_20261113.md) keeps60kTOTALCPU/
+  64GiBread/48GiBALLoutput/600GET totals. Proposed conservative new1000CPU/
+  1GiBread preparation debit preserves all30511old CPU and prior read charges.
+  One new4h clock/hard08:00VN14Nov needs approval, not silently activated;
+  this proposal does not extend N02–N05's old global deadline.
+- Frozen ZIP hashes N01d53aecc0…/R2a43dd9d5…/V03550fb0fd… unchanged; manifest
+  4210fd8c…/policy40da865d… unchanged. At18:10:08VN actual R2 running/noOOM/
+  restart0,668715rows/3230committed pages/3303cumulative requests; **70whole
+  series quarantined** for source/registry listing conflicts, not accepted
+  full-history data. R2/V03 source/worker/quota not modified by B1 work.
+  V03 systemd frozen queue active, no worker registration/GET yet. Preserve
+  automatic approved handoff; terminal coverage/gap/source-proof audit before
+  any publication, including every new quarantine rather than only original4.

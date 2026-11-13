@@ -1,5 +1,17 @@
 # _get_data Implementation Plan
 
+## N01 batch/A1 compatibility — source verified13Nov2026
+
+[Exact183-prefix resume card](OKX_N01_BATCH_RESUME_PACKET_20261113.md)
+and [compatibility evidence](OKX_NONBOOK_CONVERTER_OPTIMIZATION_20261113.md#6-version-aware-a1-183-prefix-integration-13nov2026).
+Source commit `add1eaf`: version-aware legacy/batch input, bounded row-group
+pilot/reconciliation, exact raw184 recovery and skip183 continuation helper.
+Normal-slot502testsPASS/0skip/34.173s; host fixtures, not full248/A1 acceptance.
+Old N01 remains STOPPED183/248/expired; no restart or V03 budget transfer.
+One B1 attempt/clock is PROPOSED_ONLY; new frozen controller/registration and
+matching-image tests remain mandatory before capture. R2→V03 stays automatic
+under its existing approval; capture then coverage/gap/source proof, not publish.
+
 ## Independent V03 minute capture — OWNER_APPROVED13Nov2026
 
 [Exact finite execution/guards](OKX_V03_EXECUTION_20261113.md) and
