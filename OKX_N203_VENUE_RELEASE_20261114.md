@@ -82,3 +82,14 @@ không tạo Docker worker, GET, convert hay build nữa. Debit giữ full worke
 measurement +50CPU prep reserve; deadline/caps unchanged. Bốn tiny metadata
 fixtures PASS kiểm no-reset/nonfinite/exhaustion/wrong-terminal refusal.
 Native user/CAS/public smoke vẫn phải PASS trước gọi publication hoàn tất.
+
+Finalizer metadata lần đầu đo allocation ở mỗi chunk1MiB, dẫn tới quét lặp
+hàng trăm shards. Đã dừng sạch bằng Python `KeyboardInterrupt` trước CPU soft
+limit35s; receipt giữ nguyên, systemd terminal không signal/OOM, worker2 vẫn
+exit0. Không worker3. Handoff tiếp chỉ nhận đúng terminal/controller receipt:
+guard nặng tối đa1Hz (deadline/read fence kiểm mọi call), rehash/reuse same
+physical inode links; không bypass hash/ACL. Giữ103 native consumer fixtures
+đã PASS với code SHA khớp; không chạy lại phần đã hoàn tất. Retained worker CPU
++100s total prep/controller reserve, thêm8GiBread cho toàn lượt finalizer cũ;
+mọi output cũ trong cùng namespace. Nội bộ controller240CPU/250hard vẫn dưới
+phase3600TOTALCPU và1CPU/2GiB aggregate; không tăng phase/deadline.

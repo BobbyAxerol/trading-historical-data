@@ -235,7 +235,7 @@ def settled_debit(reg, prepared):
     measured=prepared['resources']['cpu_seconds_charged']
     n.require(n.finite(measured) and reg['cpu_debit']<=measured<3490,
               'N203_FINALIZER_NO_RESET_OR_EXHAUSTED_CPU')
-    return math.ceil(measured)+50
+    return math.ceil(measured)+100
 
 
 def run(*, finalize_only=False):
@@ -243,7 +243,7 @@ def run(*, finalize_only=False):
     own=Path(Path('/proc/self/cgroup').read_text().strip().split('::',1)[1]).name
     subprocess.run(['sudo','-n','systemctl','set-property','--runtime',own,'CPUQuota=25%',
         'MemoryMax=256M','MemorySwapMax=0','TasksMax=64'],check=True,timeout=15)
-    resource.setrlimit(resource.RLIMIT_CPU,(35,40))
+    resource.setrlimit(resource.RLIMIT_CPU,(240,250))
     for command in (['sudo','-n','systemctl','set-property','--runtime',SLICE,'CPUQuota=100%',
         'MemoryHigh=1536M','MemoryMax=2G','MemorySwapMax=0','TasksMax=128'],['sudo','-n','systemctl','start',SLICE]):
         subprocess.run(command,check=True,timeout=20)
@@ -253,11 +253,17 @@ def run(*, finalize_only=False):
         and int((CG.parent/'memory.max').read_text())==8*n.GIB
         and int((CG.parent/'memory.current').read_text())+2*n.GIB<=8*n.GIB,'N203_SHARED_AND_PHASE_CAPS')
     start_cpu=int(dict(line.split() for line in (CG/'cpu.stat').read_text().splitlines())['usage_usec'])/1e6
-    expected_manifest=reg['manifest_sha256'];logical=0;prepared=None;cpu_debit=reg['cpu_debit']
+    continuing=finalize_only and (OUT/'finalizer-admission.json').exists()
+    expected_manifest=reg['manifest_sha256'];logical=8*n.GIB if continuing else 0
+    prepared=None;cpu_debit=reg['cpu_debit'];last_guard=-float('inf')
     if finalize_only:
         prepared=json.loads((OUT/'prepared.json').read_bytes())
         cpu_debit=settled_debit(reg,prepared)
     def guard():
+        nonlocal last_guard
+        n.require(time.time()<DEADLINE-60,'N203_ORIGINAL_DEADLINE_ALWAYS')
+        if prepared:n.require(prepared['resources']['read_bytes_charged']+logical<128*n.GIB-8*n.MIB,'N203_TOTAL_READ_CAP')
+        if time.monotonic()-last_guard<1:return
         normal_slot();host_admission(bulk=OUT,local=n.RUNTIME/'logs',headroom=False)
         n.require(time.time()<DEADLINE-60 and sha(MANIFEST)==expected_manifest
             and Path('/proc/sys/kernel/random/boot_id').read_text().strip()==n.BOOT
@@ -269,7 +275,7 @@ def run(*, finalize_only=False):
             and int(dict(line.split() for line in (CG/'memory.events').read_text().splitlines())['oom_kill'])==0
             and allocation['output_bytes']+reg['output_debit']<n.GIB-8*n.MIB
             and allocation['temp_bytes']<=n.GIB,'N203_PHASE_TOTALS_NO_OOM')
-        if prepared:n.require(prepared['resources']['read_bytes_charged']+logical<128*n.GIB-8*n.MIB,'N203_TOTAL_READ_CAP')
+        last_guard=time.monotonic()
     def charge(count):
         nonlocal logical
         logical+=count;guard()
@@ -286,9 +292,16 @@ def run(*, finalize_only=False):
             actual=inspect(cid);state=worker_identity(actual,reg,cid)
             n.require(state['Status']=='exited' and state['ExitCode']==0,
                 'N203_SAME_WORKER_ACTUAL_CLEAN_TERMINAL_NOT_RETRY')
-            exclusive_json(OUT/'finalizer-admission.json',dict(epoch=time.time(),container_id=cid,
+            if continuing:
+                stopped=json.loads((OUT/'finalizer-stop.json').read_bytes())
+                n.require(stopped['error_type']=='KeyboardInterrupt'
+                    and stopped['manifest_sha256']==reg['manifest_sha256']
+                    and not (OUT/'finalizer-resume-admission.json').exists(),
+                    'N203_ONE_SETTLED_GRACEFUL_METADATA_CONTINUATION_ONLY')
+            exclusive_json(OUT/('finalizer-resume-admission.json' if continuing else 'finalizer-admission.json'),dict(epoch=time.time(),container_id=cid,
                 prepared_sha256=sha(OUT/'prepared.json'),retained_cpu_debit=cpu_debit,
                 retained_read_bytes_charged=prepared['resources']['read_bytes_charged'],
+                retained_finalizer_read_reservation_bytes=8*n.GIB if continuing else 0,
                 source_zip_sha256=reg['source_zip_sha256'],worker_starts_total=2,
                 additional_worker_starts=0,same_deadline_epoch=DEADLINE))
         else:
@@ -299,9 +312,15 @@ def run(*, finalize_only=False):
             actual=inspect(cid);state=worker_identity(actual,reg,cid)
             if not state['Running']:break
             guard();time.sleep(10)
-        exclusive_json(OUT/'actual-terminal.json',actual)
+        if (OUT/'actual-terminal.json').exists():
+            old_terminal=json.loads((OUT/'actual-terminal.json').read_bytes())
+            n.require(old_terminal['Id']==actual['Id'] and old_terminal['State']==actual['State'],
+                'N203_REUSE_SAME_SETTLED_TERMINAL')
+        else:exclusive_json(OUT/'actual-terminal.json',actual)
         logs=subprocess.check_output(['sudo','-n','docker','logs',cid],stderr=subprocess.STDOUT,timeout=20)
-        n.require(len(logs)<=8*n.MIB,'N203_WORKER_LOG_CAP');exclusive_bytes(OUT/'container.log',logs)
+        n.require(len(logs)<=8*n.MIB,'N203_WORKER_LOG_CAP')
+        if (OUT/'container.log').exists():n.require((OUT/'container.log').read_bytes()==logs,'N203_REUSE_SETTLED_LOG')
+        else:exclusive_bytes(OUT/'container.log',logs)
         n.require(state['Status']=='exited' and state['ExitCode']==0,'N203_PRIVATE_WORKER_ACTUAL_EXIT_ZERO')
         prepared=json.loads((OUT/'prepared.json').read_bytes())
         n.require(prepared['status']=='N203_PRIVATE_PREPARATION_PASS_NOT_PUBLICATION'
@@ -309,8 +328,19 @@ def run(*, finalize_only=False):
         guard();probes={}
         # Real installed-target regression with the declared consumer codecs24,
         # using Bobby's existing interpreter without changing his environment.
-        charge(4*n.GIB)
-        probes['fixtures-bobby']=native('bobby','fixtures',fixture_program(PRIOR/'work/installed',OUT/'source.zip','24.0.0'),reg=reg,guard=guard)
+        fixture_code=fixture_program(PRIOR/'work/installed',OUT/'source.zip','24.0.0')
+        if continuing:
+            receipt=json.loads((OUT/'fixtures-bobby-receipt.json').read_bytes())
+            command=json.loads((OUT/'fixtures-bobby-command.json').read_bytes())
+            n.require(command['source_sha256']==hashlib.sha256(fixture_code.encode()).hexdigest()
+                and receipt['failures']==receipt['errors']==receipt['skipped']==0
+                and receipt['tests']==103 and receipt['codec_versions']==
+                    {'duckdb':'1.5.5','pandas':'2.3.3','pyarrow':'24.0.0'},
+                'N203_REUSE_MATCHING_ACTUAL_COMPLETED_CONSUMER_FIXTURES')
+            probes['fixtures-bobby']=receipt
+        else:
+            charge(4*n.GIB)
+            probes['fixtures-bobby']=native('bobby','fixtures',fixture_code,reg=reg,guard=guard)
         with ExitStack() as stack:
             for path in [n.RUNTIME/'state/locks/maintenance__single_heavy.lock',*LEASES]:
                 handle=stack.enter_context(open(path,'r+'));fcntl.flock(handle,fcntl.LOCK_EX|fcntl.LOCK_NB)
@@ -318,14 +348,19 @@ def run(*, finalize_only=False):
             # SAME physical parent mapping; never link across bind-mount IDs.
             for dataset in (data.DAILY_ID,data.METRICS_ID,data.OHLCV_ID):
                 folder=candidate/data.prefix(dataset);target=storage/data.prefix(dataset)
-                n.require(not target.exists(),'N203_NEW_PUBLIC_SNAPSHOT_ONLY')
+                n.require(not target.exists() or continuing and target.is_dir() and not target.is_symlink(),
+                    'N203_NEW_OR_EXACT_UNPUBLISHED_PARTIAL_SNAPSHOT_ONLY')
                 parents=[];node=target
                 while not node.exists():parents.append(node);node=node.parent
                 for node in reversed(parents):node.mkdir(mode=0o750);acl.grant_read(node,guard=guard)
                 for file in sorted(folder.iterdir()):
                     n.require(file.is_file() and not file.is_symlink(),'N203_PUBLIC_IMMUTABLE_REGULAR_FILE')
                     before=file.stat();shadow.content(file,sha(file),before=before,guard=guard,charge=charge)
-                    shadow.link(file,before,target/file.name);acl.grant_read(target/file.name,guard=guard)
+                    if (target/file.name).exists():
+                        n.require(continuing and file.samefile(target/file.name),
+                            'N203_REUSE_EXACT_SAME_INODE_UNPUBLISHED_LINK')
+                    else:shadow.link(file,before,target/file.name)
+                    acl.grant_read(target/file.name,guard=guard)
                     post=(target/file.name).stat();shadow.content(target/file.name,sha(file),before=post,guard=guard,charge=charge)
                 sync_dir(target)
             for name in ('bobby','thanhvuong'):
@@ -354,7 +389,7 @@ def run(*, finalize_only=False):
             output_bytes_charged=allocation['output_bytes']+reg['output_debit'],temp_bytes=allocation['temp_bytes'],
             consumer_released=True,nonbook_released=False,user_environments_changed=False,network_requests=0,raw_deleted=0))
     except BaseException as exc:
-        atomic_json(OUT/('finalizer-stop.json' if finalize_only else 'controller-stop.json'),dict(status='N203_STOPPED_RETAIN_ALL_NO_AUTOMATIC_RETRY_OR_ROLLBACK',
+        atomic_json(OUT/('finalizer-resume-stop.json' if continuing else 'finalizer-stop.json' if finalize_only else 'controller-stop.json'),dict(status='N203_STOPPED_RETAIN_ALL_NO_AUTOMATIC_RETRY_OR_ROLLBACK',
             reason=str(exc)[:240],error_type=type(exc).__name__,epoch=time.time(),manifest_sha256=sha(MANIFEST),
             original_manifest_sha256=reg['manifest_sha256'],network_requests=0,raw_deleted=0));raise
 

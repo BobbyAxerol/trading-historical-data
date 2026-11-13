@@ -11,7 +11,7 @@ class FinalizerDebitTests(unittest.TestCase):
             dict(status=status,resources=dict(cpu_seconds_charged=value)))
 
     def test_rounds_up_preserves_history_and_reserves_finalizer_prep(self):
-        self.assertEqual(self.debit(),698)
+        self.assertEqual(self.debit(),748)
 
     def test_never_resets_or_accepts_nonfinite_cost(self):
         for value in (499, float('nan'), float('inf'), -1):
