@@ -1,5 +1,11 @@
 # V03-R — native core5 minute replacement, 13 November 2026
 
+Latest21:48VN: **metadata queue STOPPED before any test/capture/GET**, after
+detecting a missing frozen public namespace. Old bundle/receipts retained;
+local source repair is ready but NOT DEPLOYED. See the
+[separate source-pin amendment](OKX_V03R_NAMESPACE_AMENDMENT_20261113.md).
+Installation facts below are historical, not a currently running queue.
+
 ## Authority and immutable proposal
 
 Bobby explicitly replied **“Duyệt nhé”** to the exact twelve-field
@@ -103,3 +109,28 @@ does not certify tests passed, a worker started or endpoints were released.
   that remains a distinct stopped gate, not an acceptance PASS. V03-R then
   still requires actual predecessor/coordination/controller/worker terminal
   before admission within its separately approved time window.
+
+## Pre-capture containment —21:48 VN
+
+Read-only ZIP/import resolution found no frozen `primus` package; host would
+resolve an older installed namespace. This packaging error was ours, not a
+market-data fault. Only the private metadata queue was stopped, after proving
+B2 still running and no V03-R registration/container/transport/started tests.
+Actual unit inactive/dead; capture activations0/newGET0. Old ZIP and all
+receipts remain unchanged. Containment SHA
+`fba6d5a9b2708bf86351ed5282fbaa675e0bc4b29ed2f4ab26248b117ff30df0`.
+
+Corrected source explicitly supplies namespace roots and verifies fixture
+import origins.9stdlib fixturesPASS/0.028s;100member corrected candidate ZIP
+only packed in memory, not installed. A separate source-pin amendment is
+needed before any successor queue; no automatic retry or new runtime grant.
+At21:53VN B2 progressed243/248, no intervention. N02 still had its original
+21:54admission cutoff/22:00hard deadline; this repair does NOT extend them.
+
+At21:54:00VN N02 coordinator actually stopped in WAIT_B2 with
+`N02_WAITER_ORIGINAL_N01_DEADLINE`,9.518468process-treeCPU-s/55,106,497readB.
+No N02 activation/A1 worker; do not mistake the spent coordinator for an
+ongoing acceptance job. B2 remains live243/248/noOOM/restart0 at21:54:52VN.
+Measured free space:1,140.57GiBvolume/200.92GiBlocal; no raw reclaimed.
+Corrected source proposal remains unactivated; source commit below records
+code-only repair, not deployment or regression/acceptance PASS.

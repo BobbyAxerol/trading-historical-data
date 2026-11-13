@@ -2,9 +2,11 @@
 from dataclasses import asdict
 import datetime as dt
 import json
+import io
 from pathlib import Path
 import tempfile
 import unittest
+import zipfile
 from unittest.mock import patch
 
 from collectors.okx.catalog import QualificationError
@@ -15,7 +17,8 @@ from collectors.okx.venue_v03r_packet import (CAPS, CORE5, END_MS, HARD_DEADLINE
     NativeTransport, OLD_RESPONSE, START_MS, coverage, validate_native)
 from tests.test_okx_venue_minute_transport import Clock, Opener, Response
 from tools.okx_venue_v03r_worker import capture
-from tools.run_okx_venue_v03r_20261113 import terminal_state, IMAGE, docker_argv
+from tools.run_okx_venue_v03r_20261113 import (terminal_state, IMAGE, docker_argv,
+    fixture_script, frozen_sources, TESTS)
 
 
 def request(symbol=CORE5[0]):
@@ -27,6 +30,50 @@ def candle(stamp):
 
 
 class V03RPureTests(unittest.TestCase):
+    def test_namespace_successor_is_separate_and_charges_old_preparation(self):
+        from tools import run_okx_venue_v03r_20261113 as control
+        fields = ('ROOT', 'UNIT', 'NAME', 'APPROVAL', 'PREP_CPU', 'PRIOR_PREP_CPU', 'PRIOR_PREP_READ', 'NAMESPACE_AMENDMENT')
+        with patch.multiple(control, **{k: getattr(control, k) for k in fields}):
+            control.configure_namespace_amendment()
+            self.assertEqual(control.ROOT.name, '20261113-v03r1-v1')
+            self.assertIn('V03R1', control.APPROVAL)
+            self.assertEqual(control.PRIOR_PREP_CPU+control.PREP_CPU, 180)
+            self.assertEqual(control.PRIOR_PREP_READ, 128*1024**2)
+            self.assertIn('--namespace-amendment-approved', control.command('a'*64, '--observe-approved')[-1])
+            with self.assertRaises(QualificationError):
+                control.configure_namespace_amendment()
+
+    def test_frozen_public_namespaces_are_explicit_not_installed_fallback(self):
+        from tools.okx_overnight.n02_bundle import pack
+        from tools import run_okx_venue_v03r_20261113 as control
+        # Self-contained fixture also works in network-none image with NO repo
+        # mounted. Do not accidentally validate the host checkout instead.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            fixtures = {'tools/run_okx_venue_v03r_20261113.py': 'pass\n',
+                'tools/okx_venue_v03r_worker.py': 'pass\n', 'tests/__init__.py': '',
+                'tests/test_example.py': 'pass\n', 'primus/__init__.py': '',
+                'primus/historical_market_data/__init__.py': 'import data_loader\n',
+                'data_loader.py': 'pass\n'}
+            for name, source in fixtures.items():
+                path = root/name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(source)
+            with patch.object(control, 'REPO', root):
+                sources = frozen_sources(['tests.test_example'])
+            raw, pins = pack(sources)
+            for name in ('primus/__init__.py', 'primus/historical_market_data/__init__.py', 'data_loader.py'):
+                self.assertIn(name, pins)
+                with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+                    self.assertEqual(archive.read(name), sources[name])
+
+    def test_frozen_fixture_verifies_all_reader_origins(self):
+        script = fixture_script(['tests.test_okx_venue_v03r'])
+        compile(script, '<v03r-fixture>', 'exec')
+        self.assertIn("('primus','primus.historical_market_data','data_loader')", script)
+        self.assertIn("p.startswith('SOURCE/')", script)
+        self.assertIn('V03R_FIXTURE_AMBIENT_READER_FORBIDDEN', script)
+
     def test_exact_dates_slots_and_debits(self):
         self.assertEqual(dt.datetime.fromtimestamp(START_MS/1000, dt.timezone.utc).isoformat(), '2026-10-05T00:00:00+00:00')
         self.assertEqual((END_MS-START_MS)//MINUTE, 54720)

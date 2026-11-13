@@ -36,6 +36,41 @@ B2_REG = 'b14532239261c4fe518f0444be5b6e4494cf2c9f6f3ae414e743d345a81695e9'
 WAITER = 'primus-hmd-okx-n02-b2-waiter-20261113.service'
 TESTS = ['tests.'+p.stem for p in sorted((REPO/'tests').glob('test_okx_venue*.py'))] + [
     'tests.test_storage_manifest', 'tests.test_binance_usdm_quarterly']
+NAMESPACE_AMENDMENT = False
+PRIOR_PREP_CPU = 0
+PRIOR_PREP_READ = 0
+PRIOR_QUEUE = BASE/'20261113-v03r-v1'
+PRIOR_QUEUE_SOURCE = 'd712db432a9af942df34896ebd0ad3971a604e3765c44a0cf663ba66a2a5a38f'
+PRIOR_STOP = 'fba6d5a9b2708bf86351ed5282fbaa675e0bc4b29ed2f4ab26248b117ff30df0'
+
+
+def configure_namespace_amendment():
+    """Separate unactivated source amendment; never overwrite/restart old queue."""
+    global ROOT, UNIT, NAME, APPROVAL, PREP_CPU, PRIOR_PREP_CPU, PRIOR_PREP_READ, NAMESPACE_AMENDMENT
+    require(not NAMESPACE_AMENDMENT, 'V03R_NAMESPACE_PROFILE_SELECT_ONCE')
+    ROOT = BASE/'20261113-v03r1-v1'
+    UNIT = 'primus-hmd-okx-venue-v03r1-20261113'
+    NAME = UNIT+'-v1'
+    APPROVAL = 'PRIMUS_HMD_OKX_V03R1_20261113_APPROVED'
+    PREP_CPU, PRIOR_PREP_CPU, PRIOR_PREP_READ = 60, 120, 128*MIB
+    NAMESPACE_AMENDMENT = True
+
+
+def namespace_amendment_inputs():
+    require(sha(PRIOR_QUEUE/'source.zip') == PRIOR_QUEUE_SOURCE
+        and sha(PRIOR_QUEUE/'namespace-preflight-stop.json') == PRIOR_STOP, 'V03R_NAMESPACE_PRIOR_PINS')
+    stop = json.loads((PRIOR_QUEUE/'namespace-preflight-stop.json').read_bytes())
+    require(stop['status'] == 'V03R_METADATA_QUEUE_STOPPED_BEFORE_TEST_OR_CAPTURE'
+        and stop['worker_activations'] == stop['new_get'] == 0
+        and not any((PRIOR_QUEUE/name).exists() for name in
+            ('registration.json', 'container.json', 'transport', 'started.json', 'test-host.json', 'test-image.json')),
+        'V03R_NAMESPACE_NO_PRIOR_ACTIVATION_OR_STARTED_TEST')
+    actual = subprocess.check_output(['sudo', '-n', 'systemctl', 'show',
+        'primus-hmd-okx-venue-v03r-20261113.service', '-p', 'ActiveState', '--value'], text=True, timeout=20).strip()
+    require(actual == 'inactive', 'V03R_NAMESPACE_OLD_QUEUE_MUST_REMAIN_STOPPED')
+    return dict(prior_queue_source_sha256=PRIOR_QUEUE_SOURCE, prior_stop_sha256=PRIOR_STOP,
+        prior_prep_cpu_debit=PRIOR_PREP_CPU, prior_prep_read_debit=PRIOR_PREP_READ,
+        same_first_capture_unused=True)
 
 
 def docker_inspect(name):
@@ -121,17 +156,32 @@ def command(source_sha, mode):
     require(mode == '--observe-approved', 'V03R_ONLY_FROZEN_QUEUE_MODE')
     script = ("import hashlib,sys,runpy;from pathlib import Path;p=Path("+repr(str(ROOT/'source.zip'))+");"
         f"assert hashlib.sha256(p.read_bytes()).hexdigest()=={source_sha!r};sys.path.insert(0,str(p));"
-        f"sys.argv=['v03r',{mode!r}];runpy.run_module('tools.run_okx_venue_v03r_20261113',run_name='__main__')")
+        f"sys.argv={['v03r', mode]+(['--namespace-amendment-approved'] if NAMESPACE_AMENDMENT else [])!r};"
+        "runpy.run_module('tools.run_okx_venue_v03r_20261113',run_name='__main__')")
     return ['/home/bobby/pool_alpha/.venv/bin/python', '-I', '-B', '-c', script]
+
+
+def frozen_sources(tests):
+    """Explicit namespace roots: closure's legacy allowlist excludes primus.
+
+    Do not change the shared closure implementation pinned by the N02 worker.
+    Missing public namespaces must fail preparation, never use an ambient wheel.
+    """
+    sources = closure(REPO, ['tools/run_okx_venue_v03r_20261113.py', 'tools/okx_venue_v03r_worker.py',
+        'tests/__init__.py', 'primus/__init__.py', 'primus/historical_market_data/__init__.py',
+        *[t.replace('.', '/')+'.py' for t in tests]])
+    require({'data_loader.py', 'primus/__init__.py', 'primus/historical_market_data/__init__.py'} <= sources.keys(),
+            'V03R_FROZEN_PUBLIC_NAMESPACE_REQUIRED')
+    return sources
 
 
 def install():
     require(os.environ.get(APPROVAL) == 'approved' and not ROOT.exists(), 'V03R_ONE_OWNER_APPROVED_REGISTRATION')
     require(time.time() < LATEST_ADMISSION-180, 'V03R_QUEUE_ADMISSION_DEADLINE')
     facts = preflight()
+    amendment = namespace_amendment_inputs() if NAMESPACE_AMENDMENT else None
     tests = list(TESTS)
-    sources = closure(REPO, ['tools/run_okx_venue_v03r_20261113.py', 'tools/okx_venue_v03r_worker.py',
-        'tests/__init__.py', *[t.replace('.', '/')+'.py' for t in tests]])
+    sources = frozen_sources(tests)
     raw, pins = pack(sources)
     digest = hashlib.sha256(raw).hexdigest()
     os.umask(0o027)
@@ -139,8 +189,10 @@ def install():
     exclusive_file(ROOT/'source.zip', raw)
     exclusive_file(ROOT/'queue.json', json.dumps(dict(status='OWNER_APPROVED_ONE_V03R_QUEUE_NOT_CAPTURE',
         source_zip_sha256=digest, source_sha256=pins, tests=tests, facts=facts,
-        owner_reply='Duyệt nhé', proposal_commit='bb9a2fc',
-        proposal_file='OKX_VENUE_SOURCE_RECOVERY_20261113.md', no_head_dependency=True,
+        owner_reply='explicit separate namespace amendment grant' if NAMESPACE_AMENDMENT else 'Duyệt nhé',
+        proposal_commit='bb9a2fc', namespace_amendment=amendment,
+        proposal_file='OKX_V03R_NAMESPACE_AMENDMENT_20261113.md' if NAMESPACE_AMENDMENT else
+            'OKX_VENUE_SOURCE_RECOVERY_20261113.md', no_head_dependency=True,
         at_epoch=time.time(), latest_admission_epoch=LATEST_ADMISSION,
         head=subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip(),
         prior_result_sha256=OLD_RESULT_SHA, consumer_released=False), sort_keys=True).encode())
@@ -158,8 +210,11 @@ def install():
 
 
 def fixture_script(tests):
-    return ("import sys,signal,unittest,resource,json;from pathlib import Path;signal.alarm(110);"
+    return ("import sys,signal,unittest,resource,json,importlib;from pathlib import Path;signal.alarm(110);"
         "resource.setrlimit(resource.RLIMIT_CPU,(40,45));sys.path.insert(0,'SOURCE');"
+        "origins={n:importlib.import_module(n).__file__ for n in "
+        "('primus','primus.historical_market_data','data_loader')};"
+        "assert all(p.startswith('SOURCE/') for p in origins.values()),'V03R_FIXTURE_AMBIENT_READER_FORBIDDEN';"
         "r=unittest.TextTestRunner(verbosity=1).run(unittest.defaultTestLoader.loadTestsFromNames("+repr(tests)+"));"
         "u=resource.getrusage(resource.RUSAGE_SELF);"
         "print('V03R_FIXTURE_METER '+json.dumps(dict(cpu=u.ru_utime+u.ru_stime,"
@@ -219,6 +274,8 @@ def observe():
     require(os.environ.get(APPROVAL) == 'approved' and os.getuid() == 1000, 'V03R_OBSERVER_OWNER')
     q = json.loads((ROOT/'queue.json').read_bytes())
     require(sha(ROOT/'source.zip') == q['source_zip_sha256'], 'V03R_QUEUE_SOURCE_PIN')
+    if NAMESPACE_AMENDMENT:
+        require(namespace_amendment_inputs() == q['namespace_amendment'], 'V03R_NAMESPACE_AMENDMENT_BINDING')
     stage = 'WAIT_B2_AND_N02_TERMINAL'
     began_cpu = time.process_time()
     try:
@@ -240,12 +297,15 @@ def observe():
         instruments = [asdict(index[symbol]) for symbol in CORE5]
         usage = allocation(OLD.resolve())
         old_output = max(OLD_OUTPUT, usage['logical_bytes'], usage['allocated_bytes'])
+        if NAMESPACE_AMENDMENT:
+            prior_usage = allocation(PRIOR_QUEUE.resolve())
+            old_output += max(prior_usage['logical_bytes'], prior_usage['allocated_bytes'])
         # Charge actual measured tests plus finite queue/controller/source work;
         # never reset old CPU/read counters. Include retained Docker log reserve.
         own = resource.getrusage(resource.RUSAGE_SELF)
         child = resource.getrusage(resource.RUSAGE_CHILDREN)
-        prep_cpu = max(PREP_CPU, own.ru_utime+own.ru_stime+child.ru_utime+child.ru_stime+sum(m['cpu'] for m in meters)+60)
-        prep_read = max(PREP_READ, process_io()['rchar']+sum(m['rchar'] for m in meters)+64*MIB)
+        prep_cpu = PRIOR_PREP_CPU+max(PREP_CPU, own.ru_utime+own.ru_stime+child.ru_utime+child.ru_stime+sum(m['cpu'] for m in meters)+60)
+        prep_read = PRIOR_PREP_READ+max(PREP_READ, process_io()['rchar']+sum(m['rchar'] for m in meters)+64*MIB)
         require(prep_cpu+241 < CAPS['cpu_seconds']-600, 'V03R_MEASURED_PREP_CPU')
         with ExitStack() as stack:
             for path in [RUNTIME/'state/locks/maintenance__single_heavy.lock', *LEASES]:
@@ -284,7 +344,10 @@ def main():
     modes = parser.add_mutually_exclusive_group(required=True)
     modes.add_argument('--install-approved', action='store_true')
     modes.add_argument('--observe-approved', action='store_true')
+    parser.add_argument('--namespace-amendment-approved', action='store_true')
     args = parser.parse_args()
+    if args.namespace_amendment_approved:
+        configure_namespace_amendment()
     if args.install_approved:
         install()
     else:

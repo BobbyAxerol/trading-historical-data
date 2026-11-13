@@ -1,5 +1,17 @@
 # _get_data Implementation Plan
 
+## V03-R namespace preflight stop —13Nov2026
+
+At21:48VN only metadata queue stopped BEFORE fixture/capture/GET: frozen ZIP
+omitted public primus namespace, creating ambient-wheel fallback. Old source/
+receipts preserved; all171N02 pins unchanged, B2 still running243/248 at21:53.
+Local repair9stdlib fixturesPASS; full host/image matching NOT_RUN. Separate
+[12field source-pin/preparation amendment](OKX_V03R_NAMESPACE_AMENDMENT_20261113.md)
+PROPOSED ONLY: same unused first capture, same total caps/deadline, all old
+costs/output charged. No replacement queue/capture/publication or N02 extension.
+N02 coordinator actually STOPPED21:54VN at its admission cutoff, still WAIT_B2;
+no N02 activation/A1 worker. B2 live243/248/noOOM/restart0; data retained.
+
 ## V03-R native minute slice — OWNER_APPROVED13Nov2026
 
 Bobby approved the exact [twelve-field proposal](OKX_VENUE_SOURCE_RECOVERY_20261113.md#7-v03-r-next-execution-card--proposed-not-owner-approved)
