@@ -173,3 +173,12 @@ measurement/failure/checkpoint/raw. Controller đã dừng; không có full A1 w
 Theo N201card11, core5 V04 được kiểm độc lập bằng đúng frozen worker/source
 đã769tests PASS, firstV04start và budget600CPU/20min riêng; không gọi đây là
 retry A1 hoặc fullN201PASS. Nhánh N202 vẫn đủ điều kiện release độc lập.
+
+Independent V04 đã admission qua normal slot lúc01:19:59VN14Nov, container
+`66e3a7b458c9704e696c5bec4ad153e146f6489bbd7afec028d30df34e005af7`.
+1CPU/2GiB/offline/restartno, stage deadline01:38VN; preparation30CPU/16MiB
+đã debit trong cap600CPU/8GiBread. Receipt theo
+`v04-independent-v1` và `c-successor-v3/v04-*`; chưa gọi running là PASS.
+N203 đang rà contract, chưa tạo wheel/shadow/CAS; N204 chưa commissioned,
+N205 chưa GET. Vda1free209.914.568.704B, volume1224.019.386.368B tại01:18VN.
+Round này raw deleted0; không prune images hoặc dọn dữ liệu đã tải.
