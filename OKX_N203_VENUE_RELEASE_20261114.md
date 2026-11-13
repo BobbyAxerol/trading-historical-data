@@ -51,3 +51,10 @@ slice; normal `primus-build` slot giữ suốt heavy preparation và publication
 Runtime evidence: `state/okx_historical/phase_n2_overnight/20261114-N2-v1/n203-v1`.
 Payload candidate/private receipts/source ZIP được giữ nếu gate dừng. Không
 download/build image/prune/raw deletion/timer activation trong N203.
+
+Bootstrapv1 dừng trước registration/controller: `dict` nhận trùng `version`
+từ bundle metadata; chỉ source ZIP/base manifest đã ghi,0worker/0GET/0CAS.
+GiữsourceSHA `d34b8180bf4baf56f0701ceed85aac01b6c1c969e4c9c95ae17d167cc0a56242`.
+V2 sửa đúng metadata composition, thêm10CPU/32MiBread debit vào cùng cap;
+clock02:10VN không đổi. Runtime tiếp `n203-v2`; không tiêu worker retry vì
+chưa có một worker nào bắt đầu. Actual installed regressions vẫn là gate sau.

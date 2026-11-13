@@ -31,7 +31,7 @@ from tools.okx_overnight.authority import exclusive_json, exclusive_bytes, host_
 from tools.okx_overnight.night_n2_observe import ACTIVATION_SHA
 from tools.run_okx_nonbook_t1_20261112 import IMAGE, IDENTITY, LEASES
 
-OUT = n.RUN/'n203-v1'
+OUT = n.RUN/'n203-v2'
 PREP_STARTED = 1794593400  #18:10UTC lower bound before first N203 contract review.
 DEADLINE = min(PREP_STARTED+3600, n.DEADLINE)
 SLICE = 'primus-build-n2release.slice'
@@ -328,6 +328,13 @@ def install():
         and not OUT.exists() and time.time()<DEADLINE-600,'N203_OWNER_NEW_SCOPE_AND_REMAINING_TIME')
     activation=json.loads((n.RUN/'activation.json').read_bytes());n.validate_activation(activation,now=time.time())
     n.require(sha(n.RUN/'activation.json')==ACTIVATION_SHA and sha(MANIFEST)==n.MANIFEST,'N203_OWNER_MANIFEST_PINS')
+    prior=n.RUN/'n203-v1'
+    n.require(prior.is_dir() and {p.name for p in prior.iterdir()}=={'_scratch','source.zip','manifest-before.json'}
+        and not any((prior/'_scratch').iterdir())
+        and sha(prior/'source.zip')=='d34b8180bf4baf56f0701ceed85aac01b6c1c969e4c9c95ae17d167cc0a56242'
+        and not subprocess.check_output(['sudo','-n','docker','ps','-a','--filter',
+            'name=primus-hmd-okx-n2-20261114-n203','--format','{{.ID}}'],text=True).strip(),
+        'N203_PREVIOUS_METADATA_BOOTSTRAP_STARTED_ZERO_WORKERS')
     evidence=inputs()
     before=MANIFEST.read_bytes();package.new_reader_version(json.loads(before),VERSION)
     subprocess.run(['sudo','-n','/usr/bin/python3','-I','-B','/etc/primus-hmd-volume/guard.py','--require-active'],check=True,timeout=30)
@@ -338,12 +345,16 @@ def install():
     n.require(users['bobby']['uid']==1000 and users['thanhvuong']['uid']==1001
         and 996 in users['thanhvuong']['groups'],'N203_EXISTING_REAL_USERS_ONLY')
     OUT.mkdir(mode=0o750);(OUT/'_scratch').mkdir(mode=0o750)
+    exclusive_json(OUT/'bootstrap-predecessor.json',dict(prior_source_sha256=sha(prior/'source.zip'),
+        prior_worker_starts=0,reason='DUPLICATE_VERSION_KEY_BEFORE_REGISTRATION_OR_CONTROLLER',
+        new_preparation_cpu_debit=10,new_preparation_read_debit=32*n.MIB,
+        prior_output_included_in_existing_64MiB_debit=True,stage_clock_and_caps_not_reset=True))
     exclusive_bytes(OUT/'source.zip',raw);exclusive_bytes(OUT/'manifest-before.json',before)
-    exclusive_json(OUT/'registration.json',dict(stage='N203',version=VERSION,**pins,**evidence,
+    exclusive_json(OUT/'registration.json',dict(stage='N203',**pins,**evidence,
         activation_sha256=ACTIVATION_SHA,source_zip_sha256=sha(OUT/'source.zip'),manifest_sha256=n.MANIFEST,
         identity_sha256=sha(IDENTITY),policy_sha256=sha('/etc/primus-hmd-volume/policy.json'),
         phase_started_epoch=PREP_STARTED,deadline_epoch=DEADLINE,caps=n.CAPS['N203'],
-        cpu_debit=180,read_debit=n.GIB,output_debit=64*n.MIB,users=users,worker_start_ordinal=1,
+        cpu_debit=190,read_debit=n.GIB+32*n.MIB,output_debit=64*n.MIB,users=users,worker_start_ordinal=1,
         consumer_released=False,network_requests=0,raw_deleted=0))
     code=('import hashlib,sys;from pathlib import Path;'+f'p=Path({str(OUT/"source.zip")!r});'
         f'assert hashlib.sha256(p.read_bytes()).hexdigest()=={sha(OUT/"source.zip")!r};'
