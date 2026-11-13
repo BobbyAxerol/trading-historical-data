@@ -55,6 +55,10 @@ def effective_deadline(original_deadline, amendment, *, packet_sha256,
     """Pure validation; caller must durably pin the amendment before any IO."""
     if amendment is None:
         return original_deadline
+    if isinstance(amendment,dict) and amendment.get('schema')=='t1-n01-b1-batch-amendment-v1':
+        from tools.okx_overnight.b1_authority import validate_amendment
+        return validate_amendment(original_deadline,amendment,packet_sha256=packet_sha256,
+            inventory_sha256=inventory_sha256,now=now)
     if isinstance(amendment,dict) and amendment.get('schema')=='t1-n01-completion-amendment-v1':
         from tools.okx_overnight.n01 import validate_amendment
         return validate_amendment(original_deadline,amendment,packet_sha256=packet_sha256,

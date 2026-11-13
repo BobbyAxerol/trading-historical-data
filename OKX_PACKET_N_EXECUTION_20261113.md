@@ -615,3 +615,27 @@ Git push/merge or other-project change. B0 remains`pass_with_accepted_waivers`.
   V03 systemd frozen queue active, no worker registration/GET yet. Preserve
   automatic approved handoff; terminal coverage/gap/source-proof audit before
   any publication, including every new quarantine rather than only original4.
+
+## Owner-approved B1 activation —18:37:52 Vietnam13Nov2026
+
+Bobby approved exact B1 with "Duyệt nhé"; original proposal7c4b628c... unchanged.
+[12-field execution](OKX_N01_B1_EXECUTION_20261113.md) records focused new
+authority/controller/worker source and all retained preparation errors/costs.
+Final510hostPASS33.413s/510frozen-imagePASS32.067s, zero skips, ordinary shared
+slot. No image build/pull. Measured conservative prep upper296.714216CPU-s/
+729059400readB; minimum1000CPU/1GiB still debited, not refunded.
+
+R2 finished actualexit0/private669237rows; V03 automatic handoff did occur,
+then source parser stopped`invalid decimal`,exit1/noOOM/restart0/0committed.
+Both exact settled ZIP/result receipts verified before B1's five leases;
+no retry or mutation of either preceding worker/source/quota.
+
+ONE B1 activated18:37:52.679VN, deadline22:37:52.679VN13Nov, same cumulative
+60000CPU/64GiBread/48GiBALLoutput/network quotas and all old costs preserved.
+CID1623d4176976ac06d612e088699fcd3ae46202900be5d43efcd91bc84e08ce8b;
+ZIP189ba6e63bf79ffa13ad15c9c199e4776a5b45a7119a91df1f6e4a6d9fc256c2.
+Actual2CPU/2GiB/swap0/128PIDs/restart=no/read-only root verified. Worker now
+hashing/reusing exact183, no completed-file GET/conversion. New184uses sealed
+raw recovery before remaining64. Progress is not EOF/full248/clean exit/A1.
+N02--N05 global22:00VN deadline unchanged. No manifest/env/updater/publication/
+push/merge/raw deletion; B0pass_with_accepted_waivers, reclaimed0B.

@@ -1,5 +1,25 @@
 # Historical Market Data — Locked Session Rules
 
+## Owner-approved ONE N01-B1 batch recovery —13Nov2026
+
+- Bobby explicitly approved the exact B1 card with "Duyệt nhé"; historical
+  proposal SHA7c4b628c... remains immutable. One new capture generation only,
+  not another old N01 attempt or an extension of N02--N05's22:00VN deadline.
+- Separate frozen worker/controller/source/registration; hash/reuse exact183,
+  recover sealed raw184 WITHOUT GET, batch only remaining65 into numeric-n01-b1.
+  Preserve old source/partials/failure/journal binding and every spent cost.
+- 2CPU/2GiB/noSwap/128PIDs/restart=no;4hFROMactivation/hard08:00VN14Nov,
+  at least15min admission remaining. SAME60000TOTALCPU/64GiBread/48GiBALL
+  output/600GET/2GiBresponse/24REST;31511CPU/14117779517readB minimum debits,
+  charge greater actual preparation, never reset/borrow R2/V03/A1 quotas.
+- Ordinary primus-build host+existing-image offline regression before freeze;
+  actual R2 AND V03 terminal receipts before five leases/fresh host guards.
+  No hotpatch/stop/priority change. Controller tools.okx_overnight.b1_control
+  --run-approved requires PRIMUS_HMD_N01_B1_20261113_APPROVED=approved.
+- No automatic retry, image build/pull/prune, raw deletion, publication,
+  environment/updater/push/merge or other-project change. Actual248 plus
+  clean exit and mixed-input acceptance required, never synthetic tests alone.
+
 ## Owner-approved independent finite V03 minute backfill —13Nov2026
 
 - Bobby explicitly approved: "Duyệt gói backfill mới trong các giới hạn trên".

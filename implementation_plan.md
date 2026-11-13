@@ -1,5 +1,15 @@
 # _get_data Implementation Plan
 
+## N01-B1 — OWNER_APPROVED13Nov2026
+
+Bobby approved [the immutable exact card](OKX_N01_BATCH_RESUME_PACKET_20261113.md)
+with "Duyệt nhé". This supersedes ONLY the historical PROPOSED status below.
+[Execution/12-field handoff](OKX_N01_B1_EXECUTION_20261113.md) binds a NEW one-use
+capture authority:4hFROMactivation/hard08:00VN14Nov, same cumulative quotas,
+exact183reuse/raw184recovery. R2→V03 priority remains unchanged; both actual
+terminal receipts, matching normal-slot host/image fixtures and five leases
+precede activation. Does not extend N02--N05 or certify full248/A1/publication.
+
 ## N01 batch/A1 compatibility — source verified13Nov2026
 
 [Exact183-prefix resume card](OKX_N01_BATCH_RESUME_PACKET_20261113.md)
