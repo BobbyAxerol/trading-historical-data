@@ -1,0 +1,278 @@
+# OKX venue song song Binance — OHLCV, metrics, delivery và daily universes
+
+13/11/2026. Owner yêu cầu thêm venue, giữ tương thích endpoint/schema Binance,
+kéo lịch sử dài nhất có thể. **Source/probe/audit đã làm; full backfill, public
+loader/wheel/manifest và updater mới CHƯA chạy.** Không diễn giải yêu cầu scope
+thành reset ngân sách N hoặc bỏ exact source/resource/release gates.
+
+Đây là supplement cho [unified OKX guide](QUANTBT_HISTORICAL_DATA_REQUIREMENTS_ARB_EXECUTION_V1_1_OKX_FIRST_VI(1).md)
+§§5,8,9,11,18,20,22,26,28 và H06/H07/H09/H10 trong
+[implementation plan](implementation_plan.md). Không thay scope orderbook,
+option chain, RFQ/Nitro hay quyết định hoãn BTC/pre2025 **orderbook**.
+BTC non-book trong yêu cầu mới này là scope riêng, không phải mở BTC book.
+
+## 1. Nguồn thực tế đã kiểm, không đoán Binance có gì thì OKX cũng có
+
+Probe24publicGET/23.525s,1.01s spacing;2,466,437response bytes. Private source:
+`/srv/primus/historical-market-data/state/okx_historical/phase_venue_compat/20261113-probe-v1`.
+Result SHA `f292409524a14439ae5474554bbaee1d18a28fa6244baa24bb9f1c776c3a169b`.
+Không auth/paid/private/trading API, GET retry, canonical write hay old quota.
+
+| Nguồn/mẫu | Đã thấy thật | Giới hạn kết luận |
+| --- | --- | --- |
+| Current registry crypto, USDT |300SPOT/289SWAP|Không bao gồm proof coin đã delist|
+| Conventional BTC/ETH coin delivery |12current USD contracts|Không đổi thành USDT/quarterly hay continuous alias|
+| Daily ETH/BTC USDT swap |299closed rows mỗi symbol trong mẫu mới;2rows mỗi symbol30–31Dec2020|Không chứng nhận continuity từ2020 tới nay hay earliest EOF|
+| OI5m ETH/BTC USDT swap |100rows mỗi symbol,13Nov06:25–14:40VN|Probe ngàyJan2024 trả rỗng; không coi là EOF hoặc có history5m từ2024|
+| Long/short3routes |100recent rows/route/symbol|Population riêng OKX, không khẳng định giống Binance|
+| Funding ETH/BTC USDT swap |284settlements/symbol,10Aug16UTC–13Nov00UTC|Native REST window, không phải full history|
+| Taker volume |72recent5m rows/currency|Currency/family aggregate, KHÔNG phải per-symbol taker ratio|
+
+Registry còn stocks/commodities và crypto `USD_UM`/`XPERP`. Helper mới chỉ chọn
+`instCategory=1`, conventional native IDs và đúng product/quote; không gom tất
+cả543swap/291FUTURES thành crypto perpetual/dated delivery.
+
+Nguồn chính thức: [OKX API documentation](https://www.okx.com/docs-v5/en/).
+Native candles trả riêng contract/base/quote volumes; history-candles tối đa
+300rows/page. OI history chỉ trả latest1440points theo period, nên1440×5m là
+5ngày, **không phải5m từ2024**. Funding REST gần3tháng; lịch sử cũ phải khảo sát
+archive riêng. Route có ngày bắt đầu triển khai không chứng minh API giữ mọi
+điểm từ ngày đó. Đường miễn phí/retention phải chứng minh cho từng feature.
+
+Read-only audit thực tế đã PASS mọi hash, parse/unit của602closed daily rows,
+200OI và600ratio samples;13stdlib scope/schema/universe tests PASS/0skip/0.004s.
+In-memory typed Parquet/Zstd6 exact roundtrip:602rows,149,918Arrow bytes,
+58,911Parquet bytes. Đây là **mẫu daily hỗn hợp**, không phải1m/all-symbol disk
+forecast. Không ghi602rows thành canonical hay công bố endpoint trong audit.
+
+Tái kiểm, không GET hoặc ghi storage:
+
+```bash
+cd /home/bobby/historical_market_data
+/usr/local/bin/primus-build -- /home/bobby/pool_alpha/.venv/bin/python -B \
+  -m tools.inspect_okx_venue_probe --parquet-measure
+```
+
+## 2. Scope và thứ tự ưu tiên
+
+- Daily: toàn crypto USDT spot và USDT swap đủ điều kiện; BTC/ETH conventional
+  coin delivery có native IDs rõ ràng. Universe là views, không6bản sao wide.
+- Core1m tương đương Binance hiện tại: BTC/ETH/SOL/BNB/DOGE USDT swap. Cả5ID
+  đã thấy trong catalogue. BTC/ETH spot, BTC/ETH coin swap là nhóm bổ sung rõ
+  venue/product; BETH-ETH tái dùng S1 khi accepted, không download lại kho30ngày.
+- Delivery1m: từng ID/expiry, BTC/ETH trước. Reuse historical contract catalogue
+  đang có và khám phá expired IDs từ nguồn lịch sử; current12ID KHÔNG được
+  gọi là tất cả delivery đã từng tồn tại. Không nối roll hay back-adjust tự động.
+- Metrics: OI, global-account/top-account/top-position ratios, funding và giá
+  mark/index/rule/lifecycle có provenance. Taker family aggregate giữ dataset
+  riêng; không tự nhét vào `sum_taker_long_short_vol_ratio` theo từng contract.
+- Historical full là “tối đa nguồn thực sự cung cấp”, có per-series source-
+  unavailable/capped/EOF flags. Không synthesize/forward-fill metrics hay
+  candle để có một date range đẹp. Không auto-fetch1m cho toàn589symbol.
+
+Daily nhẹ về disk; **API/quota không đồng nghĩa nhanh**. Inventory read-only
+cho22current minute IDs (gồm12delivery) và601daily IDs, yêu cầu lý thuyết từ
+01Jan2017 tới13Nov2026 có ceiling7813daily GET và380490minute GET nếu mọi ID
+tồn tại suốt kỳ. Đây là ceiling rất bảo thủ, không ETA/khả năng nguồn/quota:
+phần lớn delivery mới list2026. Phải giảm bằng archive phù hợp và date/contract
+proof; không hứa full1m nhiều năm xong trong vài phút bằng REST300rows/page.
+
+## 3. Contract tương thích — chưa phải public imports đã cài
+
+Không đổi `CryptoBinance*`, `BinanceFuturesMetrics5m` hay `CryptoDailyMatrix`.
+Tách venue/product, không thêm OKX vào default discovery của Binance.
+
+| Loader dự kiến sau acceptance/release | Semantics |
+| --- | --- |
+| `CryptoOKX1m` |Native perpetual IDs, không discover delivery/spot|
+| `CryptoOKXSpot1m` |Native spot IDs|
+| `CryptoOKXDelivery1m` |Concrete dated IDs; expiry riêng; không continuous|
+| `OKXFuturesMetrics5m` |Per-instrument metrics với feature coverage riêng|
+| `OKXDailyMatrix` |Daily6features, symbol/universe/date projection|
+
+**Các tên trên là contract thiết kế, chưa được export trong `data_loader` hay
+wheel hiện tại.** Không chạy ví dụ dưới như thể đã install/release:
+
+```python
+# DỰ KIẾN sau V04, giữ calling style cũ:
+from data_loader import CryptoOKX1m
+data = (
+    CryptoOKX1m()
+    .load_resampled("ETH-USDT-SWAP", timeframe="15min", check_val=True)
+    .sort_values("time")
+    .rename(columns={"time": "datetime"})
+    .set_index("datetime")
+)
+```
+
+Schema chung OHLCV: `time,symbol,open,high,low,close,volume`; time naive UTC ở
+Pandas view, canonical typed UTC; `volume` luôn BASE coin. `columns="full"`
+phải thêm quote_volume, native volume/unit, venue/market/contract_type, expiry,
+source/hash/ingested_at/known-time basis và quality flags. Quote volume lấy từ
+native `volCcyQuote`; giữ native `vol` contracts và `volCcy` base của derivatives.
+Không dùng ctVal HIỆN TẠI để chuyển giá trị lịch sử. Không gộp USD với USDT.
+
+Default pandas view giữ numeric behavior tương thích Binance; canonical và
+typed chunk giữ Decimal lossless. Consumer contract phải nói rõ float view,
+không thay precision của canonical. Resample mở đầu/đóng cuối, max/min và SUM
+cả base/quote volume; không lấy mean volume, không đếm nến rỗng thành giao dịch.
+
+Fields Binance mà OKX không cung cấp (trade count/taker buy sizes) là NULL với
+availability flags, không0. Metrics compatibility `sum_open_interest=oiCcy`,
+`sum_open_interest_value=oiUsd`; giữ `oi` contracts. Các ratio phải có metric
+definition OKX, không cam kết population/timing bằng Binance. Không suy ra
+historical long/short từ hiện tại. OI timestamp khác period alignment bị chặn.
+
+Daily presets: `core5_usdt_swap`, `all_crypto_usdt_swap`, `all_crypto_usdt_spot`,
+`top25_usdt_swap_previous_close`, `top100_usdt_swap_previous_close`,
+`top400_usdt_swap_previous_close`. Ranking theo quote volume ngàyUTC đã đóng
+trước ngày hiệu lực. top400 chỉ trả tối đa số ID có thật, không pad400coin.
+Historical membership proof và causal rank là HAI gate khác nhau; current
+registry không được backdate thành survivorship-free history. Strict PIT
+universe phải fail-closed nếu chưa đủ listing/delisting evidence.
+
+## 4. Lưu trữ/query và điều phối
+
+Đề xuất một canonical long table cho mỗi native resolution, partition rõ:
+
+```text
+storage/crypto/okx/ohlcv/{spot|swap|delivery}/{1m|1d}/symbol=ID/year=YYYY/month=MM/...
+storage/crypto/okx/metrics/{5m|1h|1d}/symbol=ID/year=YYYY/month=MM/...
+storage/crypto/okx/instruments/...       # versioned listing/expiry/rules
+storage/crypto/okx/universe/...          # membership/effective-time, không copy OHLCV
+```
+
+Đây là layout đề xuất CHƯA ghi. Reuse accepted S1/native data qua lineage;
+không rewrite30ngày đang chờ N02, không tạo data song song rồi union trùng.
+Private journal/index/receipts ở `state/okx_historical/phase_venue_compat`, không
+cho reader access state. Dùng immutable shards + later bounded compaction,
+không1file/page mãi mãi hoặc rewrite full month cho mỗi nến.
+
+DuckDB: prune product/symbol/time/projection trước scan; giới hạn threads/RAM/
+temp và output rows. Reader có bounded owned Arrow chunks, cursor pin snapshot,
+row AND byte caps; `.load()`/wide pivot có materialization cap, không âm thầm
+concat toàn historical vào RAM. Không provider fallback trong consumer loader.
+Daily matrix pivot theo feature/universe/date khi query, không đọc nguyên kho.
+
+One heavy HMD job vẫn giữ nguyên. Metadata/source/docs/fixtures nhẹ có thể
+song song; heavy scan/encode phải xếp slot, không chia worker nhân RAM/CPU.
+Public API spacing phải tính tổng IP/client activity, không tự nhân1rps theo
+số tiến trình. Quota venue mới riêng, không tái dùng N/S1/T1/Q/L. No images
+build/pull, consumer venv/kernel edit, canonical publication hay updater tự bật.
+
+## 5. Phase cards — source request không thay numerical runtime approval
+
+<a id="v01"></a>
+### V01 — source/capability/contract baseline
+
+1. **Status/action:** owner-requested; source/probe/audit COMPLETE, no release.
+2. **Mục tiêu:** biết venue có gì, units/retention và universe thực tế.
+3. **Scope:** public metadata/small samples, pure helpers; không full fetch.
+4. **Inputs:**24pinned responses/result ở§1, current canonical unchanged.
+5. **Guide:** unified§§5/8/9/11; contract§3 và source evidence§1.
+6. **Deliverables:** venue_bars/venue_inventory, probe/read-only audit/tests/docs.
+7. **Order:** inspect→official docs→bounded probe→hash/unit audit→contract.
+8. **Tests:**13PASS;602bar/200OI/600ratios native validation + exact typed codec roundtrip.
+9. **Resources:** probe24GET/120s/12CPU-s/256MiBAS/8MiBresponse/16MiBoutput;
+   no retries. Audit read2.47MB, encode602rows in RAM under ordinary build slot.
+10. **Exit:** RETAINED_SAMPLE_SCHEMA_UNIT_HASH_PASS_NOT_RELEASE, full/PITfalse.
+11. **Stop:** changed source/schema/units/source API error retain evidence.
+12. **Next/evidence:** result pin§1; V02 phải có exact new numerical packet.
+
+<a id="v02"></a>
+### V02 — daily broad + giữ metrics trước khi hết retention
+
+1. **Status/action:** scope requested; below numerical envelope PROPOSED, not
+   activated/approved by merely writing this card.
+2. **Mục tiêu:** private daily history rộng + native recent metrics core5,
+   checkpoints/gap/feature availability; ưu tiên dữ liệu có retention ngắn.
+3. **Scope:** current eligible spot/swap daily, ETH/BTC coin delivery IDs có
+   chứng cứ; core5USDTswap metrics/funding + existingETHcoin references reuse.
+4. **Inputs:** reviewed V01 pins/retired-ID catalogue/public docs, exact interval
+   targets và new own authority ledger; not mutable latest registry as PIT proof.
+5. **Guide:**§§1–4; unified§§5/9/11/18/22/26; existing HistoryJournal/snapshot reuse.
+6. **Deliverables:** exact CLI/service/source packet còn phải implement/review;
+   private numeric Parquet, raw reservations, cursor, revisions, coverage report.
+7. **Order:** matching fixtures/preflight→fresh inventory→finite daily/metrics
+   pages→fsync/readback→cursor→audit. Required retention source trước broad daily.
+8. **Tests:** crash/recover pending page without GET; strictly older cursor,
+   empty≠EOF, confirmed-only/units/duplicate/revision/expiry/PIT/calendar.
+9. **Resources proposed:**1CPU/1GiB/swap0,4h/1800CPU-s,≤10000GET inclusive
+   retries at≤1rps,256MiB responses/1GiB ALL output; volume/local floors giữ.
+10. **Exit:** declared per-series boundaries/caps, exact native validation;
+    partial/source unavailable được report, không full/PIT certificate giả.
+11. **Stop:** cap/deadline/quality/health/lock/resource failure giữ mọi checkpoint;
+    scope approval không phải implicit numerical extension hoặc arbitrary retry.
+12. **Next/evidence:** actual pins/cost/coverage mới trình V03/V04; không publish
+    manifest, install wheel, fetch books hoặc bật permanent updater ở V02.
+
+<a id="v03"></a>
+### V03 — core1m + lịch sử từng delivery, dài nhất có nguồn
+
+1. **Status/action:** SOURCE_PLAN; chưa có full-history execution packet.
+2. **Mục tiêu:** khớp coverage theo core/product, không gọi minute full bằng
+   hàng trăm nghìn REST request nếu có archive phù hợp.
+3. **Scope:** core5perp/2spot/2inverse + BETH reuse và ETH/BTC concrete delivery.
+4. **Inputs:** V02 availability/cost, historical IDs/expiry, archive schema proof;
+   quote/base volumes phải native hoặc có historical conversion evidence.
+5. **Guide:**§§2–4; unified§§5/8/9/22/26 và existing archive CSV profiles.
+6. **Deliverables:** inventory/month/day tasks, exact header/unit profile,
+   source-before-cursor checkpoint, typed Parquet và boundary/overlap audits.
+7. **Order:** bounded archive/REST overlap qualification→measured fit→finite
+   exact batch review→fetch/convert→reuse complete→source-qualified tail.
+8. **Tests:** daily UTC vs archiveUTC+8, expiry,8-vs9column schema, native quote
+   volume, completed reuse/no reset, source gaps/revisions/cross-file dedupe.
+9. **Resources:** chưa cấp; derive per-batch GET/CPU/read/output/deadline từ
+   V02/pilot thật. Không lấy10000GET của V02 hoặc quota N để chạy V03.
+10. **Exit:** từng actual interval và error/gap ledger có evidence; không hứa
+    coverage Binance=OKX hoặc historical expired source luôn còn truy vấn được.
+11. **Stop:** thiếu quote/base native không đoán ctVal; giữ unsupported field
+    NULL/blocked strict capability. Failed candidate/raw không tự xóa.
+12. **Next/evidence:** actual candidate/inventory hashes và resource report cho V04.
+
+<a id="v04"></a>
+### V04 — acceptance, compatible readers và public release
+
+1. **Status/action:** contract/design; reader implementation/publication NOT_RUN.
+2. **Mục tiêu:** endpoint§3 dùng được thật, giữ endpoints Binance và N unchanged.
+3. **Scope:** accepted OKX datasets only; no QuantBT/Portal integration code.
+4. **Inputs:** clean writer exit, exact candidate/source/index/schema/coverage/
+   wheel pins; review manifest diff, current accepted snapshot identity.
+5. **Guide:**§§3–4; unified§§11/22/26; reuse snapshots/manifest CAS/user probes.
+6. **Deliverables:** additive SDK exports/typed chunks/cursors, schema/API docs,
+   code-only wheel, public immutable index, migration note cho từng user.
+7. **Order:** tests→full candidate audit→bounded real query benchmark→wheel
+   installed tests→shadow+both-user ACL→CAS→public smoke; no earlier cutover.
+8. **Tests:** resampled quote volume SUM, no mixed-product discovery, timezone,
+   checksum/cursor/old snapshot, native decimals/materialization caps, old loaders.
+9. **Resources:** finite offline budget phải chốt theo sizes thật; normal build
+   slot, original resource floors; không blanket approval full-store scan.
+10. **Exit:** actual Bobby và Thanhvuong own-env import/read pass/denied writes,
+    accepted coverage manifest; only then examples§3 are runnable.
+11. **Stop:** no dataset/PIT proof means fail-closed; no private state shortcuts,
+    silent DATA_ROOT bypass, install user env, CAS rollback hay paid source.
+12. **Next/evidence:** exact release+wheel hashes/actual queries cho V05; không
+    gọi SOURCE_PLAN hoặc sample roundtrip là public endpoint READY.
+
+<a id="v05"></a>
+### V05 — incremental, gap/revision và mở rộng có kiểm soát
+
+1. **Status/action:** operations design, NOT_ACTIVATED.
+2. **Mục tiêu:** giữ metrics retention ngắn, daily/1m latest và lifecycle cập nhật.
+3. **Scope:** only accepted venues/IDs/presets; no broad1m/default book expansion.
+4. **Inputs:** V04 real release/canary, exact named service/argv and own quotas.
+5. **Guide:** unifiedH10/§26 và N04 existing operations patterns, not its grant.
+6. **Deliverables:** bounded overlap jobs/heartbeat/monitor/gap/revision ledgers,
+   source-retention/known-time docs, per-day resource/growth ceilings.
+7. **Order:** finite canary→revision audit→acceptance→explicit schedule gate→
+   incremental; historical backfill chunks retain separate authority/deadline.
+8. **Tests:** outage429/backoff/jitter, stale response, crash-safe cursor,
+   retained snapshots/no duplicate, fresh/denied consumer ACL, cap refusal.
+9. **Resources:** separate commissioning/day/rolling growth limits must be
+   reviewed; no permanent updater from V01 probe or V02 finite approval.
+10. **Exit:** installed real heartbeat/canary/alerts + measured daily costs;
+    no “fully automated” claim before actual runtime evidence.
+11. **Stop:** unsafe mount/health/quota/source changes stop forward work,
+    preserve checkpoint/evidence; no deletion to fit forecast.
+12. **Evidence/next:** report real disk reclaimed/growth, coverage by feature,
+    remaining historic source gaps; expansion only explicit reviewed scope.

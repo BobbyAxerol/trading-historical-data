@@ -1,5 +1,25 @@
 # _get_data Implementation Plan
 
+## OKX compatible venue supplement — owner-requested13Nov2026
+
+[Guide/schema/source evidence và năm12-field cards](OKX_OHLCV_METRICS_UNIVERSE_V1_20261113.md):
+[V01 capability/audit](OKX_OHLCV_METRICS_UNIVERSE_V1_20261113.md#v01) →
+[V02 broad daily/recent metrics](OKX_OHLCV_METRICS_UNIVERSE_V1_20261113.md#v02) →
+[V03 core1m/concrete delivery](OKX_OHLCV_METRICS_UNIVERSE_V1_20261113.md#v03) →
+[V04 compatible reader/release](OKX_OHLCV_METRICS_UNIVERSE_V1_20261113.md#v04) →
+[V05 bounded incremental](OKX_OHLCV_METRICS_UNIVERSE_V1_20261113.md#v05).
+Actual24publicGET,13source testsPASS;602daily/200OI/600ratios hash/unit audit and
+typed Zstd samplePASS. Current crypto universe300USDTspot/289USDTswap,
+12BTC/ETH conventional USDdelivery; historical membership/full history not
+proved. Binance semantics/installed artifacts unchanged; new full backfill,
+public imports/manifest/updater NOT_ACTIVATED. Source scope requested;
+numerical runtime packets remain explicit, not borrowed from N.
+
+N01 is now STOPPED183/248 on PART_CAP, not a running background wait.
+[Converter prefix benchmark and required compatibility/recovery gate](OKX_NONBOOK_CONVERTER_OPTIMIZATION_20261113.md):
+32768rows exact,17→1files,1.270× sample wall speedup; prototype NOT_DEPLOYED.
+No N01/N02 pin, deadline, grant or endpoint change implied by this supplement.
+
 ## Overnight packet N — OWNER_APPROVED / goal active13Nov2026
 
 [Gói đêm năm chặng, đủ12mục/card và conditional auto-advance](OKX_OVERNIGHT_AUTONOMY_PACKET_20261113.md):
