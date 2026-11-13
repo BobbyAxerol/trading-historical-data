@@ -151,3 +151,25 @@ chờ đúng unchanged current+full4GiB guard; không trừ cache, tăng parent/
 chạy worker ngoài normal slot. Generationv3 giữ03:32:44VN A1deadline và cộng
 60CPU/64MiBread preparation vào debit cũ (790CPU trước matching retry), không
 reset clock/quota hoặc cấp thêm worker start.
+
+## N201 matching regression và F0 PASS; A1 dừng fit gate
+
+Generationv3 sourceSHA `9e1373bcde2e18f89e0317eb4a589a86437996c6c4e27eccd7b281401e102723`:
+769 matching tests PASS/0skip trong70,98s; measured43,706CPU-s/143.978.544readB.
+F0 actual exit0, noOOM/restart0;248files/144.853.961rows qualified metadata,
+giữ B2exit1 gốc. F010,319CPU-s/9.880.242readB, không đọc payload.
+
+A1 container `23296f33c974baa2719131500f1d59bf25a0fd7e62b275f62d6a32ad2ff00d09`
+chạy01:16:52–01:17:09VN14Nov rồi exit1/noOOM/restart0 do
+`A1_PILOT_ESTIMATE_DOES_NOT_FIT_STOP`. Eight-group pilot28.956rows/16parts
+dự báo94.171,8CPU-s/1.092.864.006.234readB/83.918.188.110tempB, vượt cap
+15.000CPU/256GiBread/64GiBtemp. Đây là projection bảo thủ2×, không phải
+chi phí đã tiêu hoặc bằng chứng data corruption. Full acceptance KHÔNG PASS,
+không retry/tăng quota/gỡ fit gate để chạy toàn kỳ.
+
+Actual charged A1 gồm debit:1.045,792CPU-s/1.700.795.412readB/
+138.039.296outputB/9.797.632tempB; processpeak244.640KiB. Giữ tất cả pilot,
+measurement/failure/checkpoint/raw. Controller đã dừng; không có full A1 writer.
+Theo N201card11, core5 V04 được kiểm độc lập bằng đúng frozen worker/source
+đã769tests PASS, firstV04start và budget600CPU/20min riêng; không gọi đây là
+retry A1 hoặc fullN201PASS. Nhánh N202 vẫn đủ điều kiện release độc lập.
