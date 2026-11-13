@@ -1,5 +1,15 @@
 # _get_data Implementation Plan
 
+## B2 report fix and retained248 reconciliation —13Nov2026
+
+[Source repair, exact retained pins and proposed acceptance recovery](OKX_B2_CLOSEOUT_AND_ACCEPTANCE_RECOVERY_20261113.md).
+59normal-slot regression PASS; no runtime hotpatch/restart. All248candidate JSON
+hashes/order/counts reconcile to144,853,961selected rows/54,187parts (metadata
+only,14,126,007readB; no payload audit). Original B2 exit1/failure preserved,
+N02 expired/unactivated; not A1 PASS. V03-R1 continues unchanged in background.
+PacketC closeout/finite A1 window/core5 V04 audit is PROPOSED_ONLY; no deadline
+extension, acceptance worker, publication, fetch or raw deletion activated.
+
 ## V03-R1 namespace amendment — OWNER_APPROVED13Nov2026
 
 Bobby approved "Duyệt hết nhé" for the exact [12field source/preparation

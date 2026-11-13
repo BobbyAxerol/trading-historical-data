@@ -20,6 +20,21 @@ from tools.okx_overnight import b1_authority as b, n01_batch
 from tools.okx_overnight.a1_meter import allocation, own_cgroup, process_io
 
 
+def completion_result(summary, **facts):
+    """Compose a private receipt without duplicating transport-owned fields.
+
+    This does not attest a process exit or grant acceptance/recovery authority.
+    Keep transport costs and safety flags unchanged; a new field collision is
+    an explicit failure rather than a silent overwrite.
+    """
+    require(not set(summary).intersection(facts), 'B1_COMPLETION_FIELD_COLLISION')
+    require(summary['raw_deleted'] == 0 and summary['consumer_released'] is False
+        and summary['prior_budgets_reset'] is False, 'B1_COMPLETION_PRIVATE_TRANSPORT')
+    require(summary['captured_files'] == len(facts['files']) == 248,
+        'B1_EXACT248_REQUIRED')
+    return dict(summary, **facts)
+
+
 def main(*, authority=b, generation='n01-b1', pilot_factory=None):
     b = authority
     os.umask(0o027)
@@ -172,14 +187,14 @@ def main(*, authority=b, generation='n01-b1', pilot_factory=None):
                     emit=emit, encoder=encoder, **options)
                 guard(True)
                 require(len(refs) == ledger.summary()['captured_files'] == 248, 'B1_EXACT248_REQUIRED')
-                result = dict(status=generation.upper()+'_ALL248_PRIVATE_REQUIRES_ACTUAL_CLEAN_EXIT', files=refs,
-                    **ledger.summary(), total_cpu_seconds_charged=cpu(), read_bytes_charged=reads(),
+                result = completion_result(ledger.summary(),
+                    status=generation.upper()+'_ALL248_PRIVATE_REQUIRES_ACTUAL_CLEAN_EXIT', files=refs,
+                    total_cpu_seconds_charged=cpu(), read_bytes_charged=reads(),
                     all_output_bytes=size(), wall_seconds_this_attempt=time.monotonic()-started,
                     checkpoint_sha256=sha(root/(generation+'-checkpoint.json')),
                     registration_sha256=sha(run/(generation+'-registration.json')),
                     prefix_review_sha256=sha(run/(generation+'-prefix-review.json')),
-                    a1_executed=False, later_n_deadline_extended=False,
-                    raw_deleted=0, consumer_released=False, manifest_unchanged=True, prior_budgets_reset=False)
+                    a1_executed=False, later_n_deadline_extended=False, manifest_unchanged=True)
                 exclusive_file(run/(generation+'-result.json'), encoded(result))
                 print(json.dumps(dict(status=result['status'], completed_files=248)), flush=True)
     except Exception as exc:
