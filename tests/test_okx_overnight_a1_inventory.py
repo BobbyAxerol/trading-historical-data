@@ -72,6 +72,19 @@ class A1InventoryTests(unittest.TestCase):
             with self.assertRaisesRegex(QualificationError,'RECEIPT_PIN'):
                 inventory.bind(root,original,result,ready,guard=lambda:None)
 
+    def test_legacy_receipt_without_optional_numeric_profile_keeps_exact_legacy_contract(self):
+        from collectors.okx.history_storage import LEGACY_NUMERIC_PROFILE
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder);original,result,ready=self.fixture(root);ref=result['files'][0]
+            path=root/ref['candidate_relative']/'candidate.json'
+            report=json.loads(path.read_bytes());report.pop('numeric_profile')
+            body=json.dumps(report).encode();path.write_bytes(body)
+            ref['report_sha256']=hashlib.sha256(body).hexdigest()
+            bound=inventory.bind(root,original,result,ready,guard=lambda:None)
+            self.assertEqual(bound['parquet_rows'],496)
+            self.assertFalse(bound['source_accepted'])
+            self.assertEqual(inventory.LEGACY_NUMERIC_PROFILE,LEGACY_NUMERIC_PROFILE)
+
     def test_remaining_slots_weight_larger_group_with_same16part_ceiling(self):
         with tempfile.TemporaryDirectory() as folder:
             root=Path(folder);original,result,ready=self.fixture(root);ref=result['files'][0]

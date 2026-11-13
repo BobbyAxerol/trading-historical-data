@@ -83,7 +83,7 @@ def process_measurement():
         process_peak_rss_kib=own.ru_maxrss,process_io=process_io())
 
 
-def fence(facts,*,now,deadline_epoch,cpu_debit=0,read_debit=0,logical_reads=0):
+def fence(facts,*,now,deadline_epoch,cpu_debit=0,read_debit=0,logical_reads=0,hard_deadline=None):
     """Pure guard arithmetic; both estimated logical and actual syscall reads.
 
     Caller MUST supply measured allocations from the whole A1 namespace, not
@@ -98,7 +98,9 @@ def fence(facts,*,now,deadline_epoch,cpu_debit=0,read_debit=0,logical_reads=0):
         'A1_METER_FINITE_NONNEGATIVE')
     cpu=cpu_debit+max(facts['process_tree_cpu_seconds'],facts['cgroup_cpu_seconds'])
     reads=read_debit+max(logical_reads,facts['process_io']['rchar'])
-    require(now<min(deadline_epoch,DEADLINE)-60,'A1_WALL_FINALIZATION_RESERVE')
+    limit=DEADLINE if hard_deadline is None else hard_deadline
+    require(type(limit) in (int,float) and 0<limit<float('inf'),'A1_FINITE_HARD_DEADLINE')
+    require(now<min(deadline_epoch,limit)-60,'A1_WALL_FINALIZATION_RESERVE')
     require(cpu<caps['cpu_seconds']-60,'A1_CPU_FINALIZATION_RESERVE')
     require(reads<=caps['read_bytes'],'A1_ALL_READ_CAP')
     require(facts['temp_bytes']<=caps['temp_bytes'],'A1_ALL_TEMP_CAP')

@@ -1,5 +1,27 @@
 # Historical Market Data — Locked Session Rules
 
+## Owner-approved packet C —13Nov2026
+
+- Bobby replied "DUyệt nhé" to exact packetC atc6f2f9f,
+  OKX_B2_CLOSEOUT_AND_ACCEPTANCE_RECOVERY_20261113.md,
+  SHA3169224267c4d7fbe86a68027e6df3f9a074ada428e2322f0ca67a72db0d0737.
+  Supersedes ONLY its proposed status; original N02 deadline/receipts unchanged.
+- ONE additive F0 metadata closeout1CPU/1GiB/10min/120CPU-s/64MiBread+output;
+  exact248 nonOOM TypeError B2 only, preserve old exit1/failure/source. Its
+  own actual clean exit may admit retained inputs to ONE A1, never publication.
+- A1 same2CPU/4GiB/3h/15000TOTALCPU/256GiBread/64GiBtemp/24GiBoutput;
+  debit300oldCPU+10observerCPU+>=120new prep,512MiBoldread+55106497observerB+
+  >=512MiBnew prep; charge greater actual. Included eight-group pilot/fit gate.
+- Then ONE V04core5 offline audit1CPU/2GiB/20min/600CPU-s/8GiBread/1GiBtemp/
+  256MiBoutput. Separate F0/V04 quotas, no borrowed capture or reset costs.
+- All no-network/noSwap/restart=no/128PIDs, existing pinned image only,
+  ordinary primus-build slot and five leases; serialize heavy jobs. New finite
+  window hard08:00VN14Nov/latest A1admission05:00VN, no automatic retry.
+- Exact pins/fresh health/active volume/identity/policy/boot/305GiBvolume/
+  105GiBroot/100kinodes; A1reserve full88GiB. No GET/build/pull/raw deletion,
+  publication/venv/updater/push/merge or other-project changes. Execution:
+  OKX_PACKET_C_EXECUTION_20261113.md.
+
 ## Owner-approved V03-R1 namespace source amendment —13Nov2026
 
 - Bobby approved "Duyệt hết nhé" after the exact12field namespace amendment

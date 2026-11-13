@@ -135,16 +135,18 @@ def reference_probe(root,*,guard,charge):
         new_reference_capture=False)
 
 
-def main():
+def main(*, context=None):
     os.umask(0o027);run=Path('/n');bulk=Path('/a1');root=Path('/t1');s1=Path('/s1')
     attempt=os.environ.get('PRIMUS_N02_ATTEMPT','a1')
     require(attempt in {'a1','a2'},'A1_TWO_BOUNDED_GENERATIONS_ONLY')
     registration=run/f'n02-{attempt}-registration.json';reg=json.loads(registration.read_bytes());reg_pin=sha(registration)
     activation=json.loads((run/'activation.json').read_bytes());deadline=reg['deadline_epoch'];debit=reg['cpu_seconds_debit']
     phase=json.loads((run/'n02-activation.json').read_bytes())
-    validate_registration(reg,phase,activation,reg['readiness'],now=time.time())
+    validate=(validate_registration if context is None else context.validate_registration)
+    validate(reg,phase,activation,reg['readiness'],now=time.time())
     require(reg['phase']=='N02' and reg['caps']==a.CAPS['N02'] and reg['attempt']==attempt
-        and deadline==min(reg['phase_started_epoch']+10800,a.DEADLINE)
+        and deadline==(min(reg['phase_started_epoch']+10800,a.DEADLINE)
+            if context is None else context.a1_deadline(reg))
         and reg['phase_started_epoch']>=reg['readiness']['observed']['finished_epoch']
         and 0<=debit<14940 and reg['regression']['passed'] is True
         and reg['regression']['skipped']==0,'A1_EXACT_CONDITIONAL_AUTHORITY')
@@ -157,7 +159,7 @@ def main():
     signal.signal(signal.SIGALRM,expired);signal.signal(signal.SIGXCPU,expired);signal.signal(signal.SIGUSR1,watchdog_stop)
     signal.alarm(max(1,int(deadline-time.time()-60)))
     def fixed():
-        a.validate_activation(activation,now=time.time())
+        (a.validate_activation if context is None else context.validate_activation)(activation,now=time.time())
         require(sha(registration)==reg_pin and sha(run/'activation.json')==reg['activation_sha256']
             and sha(run/'n02-activation.json')==reg['phase_activation_sha256']
             and sha('/storage/_primus_metadata/release_manifest.json')==reg['manifest_sha256']
@@ -176,7 +178,8 @@ def main():
         nonlocal last,latest
         interrupts.check()
         measured=facts();latest=meter.fence(measured,now=time.time(),deadline_epoch=deadline,
-            cpu_debit=debit,read_debit=reg['read_bytes_debit'],logical_reads=logical)
+            cpu_debit=debit,read_debit=reg['read_bytes_debit'],logical_reads=logical,
+            hard_deadline=None if context is None else context.DEADLINE)
         if pilot_start is not None:
             require(time.monotonic()-pilot_start<600 and measured['process_tree_cpu_seconds']-pilot_cpu<600
                 and max(logical-pilot_read,measured['process_io']['rchar']-pilot_rchar)<=4*a.GIB,
@@ -201,7 +204,8 @@ def main():
                 fixed();measured=dict(alloc,**meter.process_measurement(),**meter.cgroup_measurement(),
                     output_bytes=alloc['output_bytes']+reg['metadata_output_bytes_debit'])
                 meter.fence(measured,now=time.time(),deadline_epoch=deadline,
-                    cpu_debit=debit,read_debit=reg['read_bytes_debit'],logical_reads=logical)
+                    cpu_debit=debit,read_debit=reg['read_bytes_debit'],logical_reads=logical,
+                    hard_deadline=None if context is None else context.DEADLINE)
                 if not monitor_health(Path('/monitor/discord_monitor.json'),time.time())['healthy']:
                     # Between bounded row groups RecoveryMonitor can pause and
                     # resume. Native SQL cannot be safely suspended: abort the
@@ -224,17 +228,22 @@ def main():
                 and sha(Path('/tmp/source')/name)==pin,'A1_FROZEN_SOURCE_MEMBER')
         generation=reg['readiness'].get('capture_generation','n01-a1')
         require(generation in {'n01-a1','n01-b2'},'A1_EXPLICIT_CAPTURE_GENERATION')
-        require(sha(root/'registration.json')==PINS['registration.json'] and sha(s1/'result.json')==PINS['s1/result.json']
+        if context is not None:
+            ready,result=context.verify_capture(root,run,reg)
+            require(ready==reg['readiness'],'A1_PACKET_C_EXACT_CLOSEOUT')
+            original=json.loads((root/'registration.json').read_bytes())
+        else:
+            require(sha(root/'registration.json')==PINS['registration.json'] and sha(s1/'result.json')==PINS['s1/result.json']
             and sha(run/(generation+'-result.json'))==reg['readiness']['result_sha256']
             and sha(root/(generation+'-checkpoint.json'))==reg['readiness']['checkpoint_sha256']
             and not (run/(generation+'-failure.json')).exists(),'A1_CLEAN_CAPTURE_PINS')
-        original=json.loads((root/'registration.json').read_bytes());result=json.loads((run/(generation+'-result.json')).read_bytes())
-        if generation=='n01-b2':
+            original=json.loads((root/'registration.json').read_bytes());result=json.loads((run/(generation+'-result.json')).read_bytes())
+        if context is None and generation=='n01-b2':
             from tools.okx_overnight.n02_b2_handoff import verify
             from tools.run_okx_nonbook_t1_20261112 import IMAGE
             ready=verify(root,run,reg['n01_docker'],image=IMAGE)
             require(ready==reg['readiness'],'A1_EXACT_B2_HANDOFF_PINS')
-        else:
+        elif context is None:
             checkpoint=json.loads((root/'n01-a1-checkpoint.json').read_bytes());n01_reg=json.loads((run/'n01-a1-registration.json').read_bytes())
             observed=terminal(reg['n01_docker'],n01_reg,json.loads((run/'n01-a1-launch.json').read_bytes()))
             ready=completed(result,checkpoint,original,n01_reg,observed)

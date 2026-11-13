@@ -77,7 +77,7 @@ def bind(root,original,result,readiness,*,guard,metadata_cap=1024**3):
             and report['all_source_rows_validated'] is True and report['members']
             and all(x['crc_eof_checked'] is True for x in report['members'])
             and report['window']==dict(start_ms=START,end_ms=END)
-            and report['numeric_profile'] in (LEGACY_NUMERIC_PROFILE,NONBOOK_NUMERIC_PROFILE)
+            and report.get('numeric_profile',LEGACY_NUMERIC_PROFILE) in (LEGACY_NUMERIC_PROFILE,NONBOOK_NUMERIC_PROFILE)
             and report['consumer_released'] is False and report['raw_deleted']==0,
             'A1_INVENTORY_AUTHENTIC_SOURCE_PROFILE_EOF')
         require(ref['rows']==report['selected_rows'] and ref['parts']==len(report['parts'])

@@ -1,5 +1,13 @@
 # _get_data Implementation Plan
 
+## PacketC — OWNER_APPROVED13Nov2026
+
+Bobby approved "DUyệt nhé" after exact [packetC](OKX_B2_CLOSEOUT_AND_ACCEPTANCE_RECOVERY_20261113.md)
+atc6f2f9f/SHA31692242...: ONE F0additive B2 closeout → ONE A1pilot/fit/full
+acceptance → ONE V04core5 audit, no automatic retry/publication/fetch/prune.
+New finite deadline08:00VN14Nov/latest A1admission05:00; original N02 remains
+expired, old failure/exit1/costs untouched. [Execution](OKX_PACKET_C_EXECUTION_20261113.md).
+
 ## V03-R1 native core5 capture COMPLETE —23:03VN13Nov2026
 
 [Actual terminal evidence](OKX_V03R1_EXECUTION_20261113.md): exit0/noOOM/restart0,

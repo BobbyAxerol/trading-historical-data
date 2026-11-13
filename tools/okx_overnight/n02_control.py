@@ -92,9 +92,9 @@ def activate(activation,ready):
     return doc
 
 
-def settled_report(reg,launch,actual,result):
+def settled_report(reg,launch,actual,result,*,terminal_checker=None):
     """Pure final reconciliation; neither an exit0 nor a candidate alone passes."""
-    observed=c.terminal(actual,reg,launch)
+    observed=(c.terminal if terminal_checker is None else terminal_checker)(actual,reg,launch)
     require(observed['status']=='A1_CLEAN_EXIT_REQUIRES_RESULT_AND_COST_RECONCILIATION','N02_ACTUAL_SETTLED_TERMINAL')
     require(result['status']=='A1_FULL_ACCEPTANCE_AND_BENCHMARK_PASS' and result['phase']=='N02'
         and result['attempt']==reg['attempt'] and result['source_proof_verified'] is True
