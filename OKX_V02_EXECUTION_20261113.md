@@ -268,3 +268,20 @@ Giữ profile24 cho metrics/funding và mọi worker/source cũ; không sửa V1
   đọc payload/fetch trong lúc chờ; dừng trước original deadline180s. Freeze
   source trước chờ, reject drift; khóa rảnh mới full host/image tests và fresh
   preflight. Không tự retry nếu đã registration/worker hoặc quality stop.
+
+### Handoff chờ admission —16:48:38VN13Nov
+
+- Commits199fccb approval,9f3fef7 precision/recovery,1a9fe96 finite admission/
+  prep accounting,40e841f cumulative read debit. Chỉ local commit, chưa push.
+- Ba fixture admission/deadline/debit mới PASS0.020s qua ordinary primus-build;
+  matching full104host +104frozen-image sẽ chạy sau khi khóa rảnh, trước launch.
+- Launcher --run-approved --wait-for-leases đang sống, thông báo
+  V02R2_WAIT_SINGLE_HEAVY_NO_WORKER_NO_GET. Vẫn KHÔNG có recovery-r2
+  registration/container; V02 journal giữ376pages/40763rows,384GET đã dùng.
+  Không coi queued launcher là data worker đang chạy hay acceptance PASS.
+- VN daily heartbeat16:47:53VN:195/398symbols, statusok; không can thiệp job.
+  Launcher dừng admission chậm nhất19:40:40.707VN, không gia hạn19:43:40.707VN.
+- Disk đo physical/bind backing:volume /dev/sda1.4TiB,128GiB used/~1.2TiB
+  available;root /dev/vda1 621GiB,410GiB used/~211GiB available. Không xoá raw,
+  Parquet, checkpoint, image hay bằng chứng lỗi. Canonical manifest/endpoint/
+  user venv/kernel không đổi; B0 pass_with_accepted_waivers không đổi.
