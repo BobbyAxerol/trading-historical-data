@@ -58,3 +58,18 @@ GiữsourceSHA `d34b8180bf4baf56f0701ceed85aac01b6c1c969e4c9c95ae17d167cc0a56242
 V2 sửa đúng metadata composition, thêm10CPU/32MiBread debit vào cùng cap;
 clock02:10VN không đổi. Runtime tiếp `n203-v2`; không tiêu worker retry vì
 chưa có một worker nào bắt đầu. Actual installed regressions vẫn là gate sau.
+
+## Worker1 và corrective cuối — cùng deadline, không reset
+
+Worker1 `5558d2c0…` exit1/noOOM/restart0 trước projection: harness kiểm
+pandas2.3.3 trong image collector2.2.3. Wheel rc12/build/install đã hoàn tất,
+giữ nguyên để tái dùng. Native consumer24/pandas2.3.3 sau đó chạy84test:
+83PASS,1importERROR do namespace fixture ZIP; chưa phải regression PASS.
+
+Corrective duy nhất dùng `n203-v3`, worker ordinal2, khai báo rõ namespace
+fixture và các module import động; không bỏ test. Giữ v1/v2/logs, source pin
+92ad939f…, terminal thật và mọi debit. Conservative cumulative prep/history
+500CPU-s/20GiBread/64MiB+allocated predecessor output, bao gồm các child read
+reservations và native preflight; không hoàn trả reservation khi fail sớm.
+Không rebuild/reinstall wheel đã hoàn tất; hash từng installed reader module
+và audit wheel cũ trước dùng. Cùng02:10VN hard deadline, không có worker3.

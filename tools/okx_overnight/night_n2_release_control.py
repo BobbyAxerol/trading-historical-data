@@ -31,7 +31,8 @@ from tools.okx_overnight.authority import exclusive_json, exclusive_bytes, host_
 from tools.okx_overnight.night_n2_observe import ACTIVATION_SHA
 from tools.run_okx_nonbook_t1_20261112 import IMAGE, IDENTITY, LEASES
 
-OUT = n.RUN/'n203-v2'
+PRIOR = n.RUN/'n203-v2'
+OUT = n.RUN/'n203-v3'
 PREP_STARTED = 1794593400  #18:10UTC lower bound before first N203 contract review.
 DEADLINE = min(PREP_STARTED+3600, n.DEADLINE)
 SLICE = 'primus-build-n2release.slice'
@@ -41,7 +42,7 @@ WHEELHOUSE = n.RUNTIME/'releases/okx-core30/20261109T055910Z/wheelhouse'
 MINUTE = n.RUNTIME/'state/okx_historical/phase_venue_compat/20261113-v03r1-v1'
 ACCEPTED = n.RUN/'n202-v2'
 VERSION = '0.1.0rc12'
-NAME = 'primus-hmd-okx-n2-20261114-n203-a1'
+NAME = 'primus-hmd-okx-n2-20261114-n203-a2'
 MANIFEST = n.RUNTIME/'storage/_primus_metadata/release_manifest.json'
 
 
@@ -49,6 +50,9 @@ def source():
     _, draft = bundle.source(n.REPO, version=VERSION, extra_roots=(
         'tools/okx_overnight/night_n2_release_control.py',
         'tools/okx_overnight/night_n2_release_worker.py',
+        'tests/liquidity_pilot/__init__.py',
+        'collectors/okx/liquidity_pilot/liquidity_parquet.py',
+        'collectors/okx/liquidity_pilot/reader_candidate.py',
         *[name.replace('.', '/')+'.py' for name in TESTS]))
     names = sorted(draft['source_sha256'])
     # Read ONLY these committed code assets in one local Git operation. Dirty
@@ -91,7 +95,7 @@ def inputs():
 def mounts():
     return ((PHYSICAL,str(n.RUNTIME),False),(n.RUNTIME/'state/monitoring','/monitor',True),
         (n.RUNTIME/'state/locks','/locks',False),(n.RUNTIME/'logs','/local-check',True),
-        (OUT,'/out',False),(OUT/'source.zip','/source.zip',True),
+        (OUT,'/out',False),(OUT/'source.zip','/source.zip',True),(PRIOR/'work','/previous-work',True),
         (n.RUN/'activation.json','/activation.json',True),(OUT/'manifest-before.json','/storage-before.json',True),
         (ACCEPTED,'/r2accepted',True),(MINUTE,'/minute',True),(WHEELHOUSE,'/wheelhouse',True),
         (IDENTITY,'/identity.json',True),(Path('/etc/primus-hmd-volume/policy.json'),'/policy.json',True),
@@ -274,7 +278,7 @@ def run():
         # Real installed-target regression with the declared consumer codecs24,
         # using Bobby's existing interpreter without changing his environment.
         charge(4*n.GIB)
-        probes['fixtures-bobby']=native('bobby','fixtures',fixture_program(OUT/'work/installed',OUT/'source.zip','24.0.0'),reg=reg,guard=guard)
+        probes['fixtures-bobby']=native('bobby','fixtures',fixture_program(PRIOR/'work/installed',OUT/'source.zip','24.0.0'),reg=reg,guard=guard)
         with ExitStack() as stack:
             for path in [n.RUNTIME/'state/locks/maintenance__single_heavy.lock',*LEASES]:
                 handle=stack.enter_context(open(path,'r+'));fcntl.flock(handle,fcntl.LOCK_EX|fcntl.LOCK_NB)
@@ -328,38 +332,51 @@ def install():
         and not OUT.exists() and time.time()<DEADLINE-600,'N203_OWNER_NEW_SCOPE_AND_REMAINING_TIME')
     activation=json.loads((n.RUN/'activation.json').read_bytes());n.validate_activation(activation,now=time.time())
     n.require(sha(n.RUN/'activation.json')==ACTIVATION_SHA and sha(MANIFEST)==n.MANIFEST,'N203_OWNER_MANIFEST_PINS')
-    prior=n.RUN/'n203-v1'
-    n.require(prior.is_dir() and {p.name for p in prior.iterdir()}=={'_scratch','source.zip','manifest-before.json'}
-        and not any((prior/'_scratch').iterdir())
-        and sha(prior/'source.zip')=='d34b8180bf4baf56f0701ceed85aac01b6c1c969e4c9c95ae17d167cc0a56242'
-        and not subprocess.check_output(['sudo','-n','docker','ps','-a','--filter',
-            'name=primus-hmd-okx-n2-20261114-n203','--format','{{.ID}}'],text=True).strip(),
-        'N203_PREVIOUS_METADATA_BOOTSTRAP_STARTED_ZERO_WORKERS')
+    previous=json.loads((PRIOR/'registration.json').read_bytes())
+    launch=json.loads((PRIOR/'launch.json').read_bytes());actual=inspect(launch['container_id'])
+    failure=json.loads((PRIOR/'failure.json').read_bytes())
+    n.require(actual['Id']=='5558d2c0eed81e92b37dae5c4b002cb50d3bf25769ed0bd6460380ba90a2ca05'
+        and actual['State']['Status']=='exited' and actual['State']['ExitCode']==1
+        and not actual['State']['OOMKilled'] and actual['RestartCount']==0
+        and previous['worker_start_ordinal']==1 and not (PRIOR/'prepared.json').exists()
+        and sha(PRIOR/'source.zip')=='92ad939f8a065aff01bdfc390eb78e16af438dbc19b37dc9e1e716f54c695a7f'
+        and failure['reason']=='N03_PACKAGE_CHILD_FAILED_RETAIN_LOG',
+        'N203_ONE_SETTLED_TECHNICAL_CORRECTIVE_ONLY')
     evidence=inputs()
     before=MANIFEST.read_bytes();package.new_reader_version(json.loads(before),VERSION)
     subprocess.run(['sudo','-n','/usr/bin/python3','-I','-B','/etc/primus-hmd-volume/guard.py','--require-active'],check=True,timeout=30)
     host_admission(bulk=n.RUN,local=n.RUNTIME/'logs',headroom=True)
     raw,pins=source();users={}
+    n.require(pins['reader_sha256']==previous['reader_sha256'],'N203_REUSE_EXACT_COMPLETED_READER_CODE')
+    wheel=PRIOR/'work/wheel'/f'primus_historical_market_data-{VERSION}-py3-none-any.whl'
+    for relative,pin in pins['reader_sha256'].items():
+        n.require(sha(PRIOR/'work/installed'/relative)==pin,'N203_COMPLETED_INSTALLED_TARGET_PIN')
     for name in ('bobby','thanhvuong'):
         user=pwd.getpwnam(name);users[name]=dict(uid=user.pw_uid,gid=user.pw_gid,groups=sorted(os.getgrouplist(name,user.pw_gid)))
     n.require(users['bobby']['uid']==1000 and users['thanhvuong']['uid']==1001
         and 996 in users['thanhvuong']['groups'],'N203_EXISTING_REAL_USERS_ONLY')
     OUT.mkdir(mode=0o750);(OUT/'_scratch').mkdir(mode=0o750)
-    exclusive_json(OUT/'bootstrap-predecessor.json',dict(prior_source_sha256=sha(prior/'source.zip'),
-        prior_worker_starts=0,reason='DUPLICATE_VERSION_KEY_BEFORE_REGISTRATION_OR_CONTROLLER',
-        new_preparation_cpu_debit=10,new_preparation_read_debit=32*n.MIB,
-        prior_output_included_in_existing_64MiB_debit=True,stage_clock_and_caps_not_reset=True))
+    exclusive_json(OUT/'bootstrap-predecessor.json',dict(prior_source_sha256=sha(PRIOR/'source.zip'),
+        prior_worker_starts=1,reason='COLLECTOR_CODEC_ASSERTION_AND_ZIP_FIXTURE_NAMESPACE',
+        previous_terminal=actual['State'],previous_failure=failure,
+        native_pretest=dict(tests=84,failures=0,errors=1,skips=0,cpu_seconds=2.608,
+            error='ZIP_FIXTURE_NAMESPACE_NOT_PACKAGED',read_reservation_bytes=4*n.GIB),
+        retained_cpu_plus_new_preparation_debit=500,
+        retained_read_plus_new_preparation_debit=20*n.GIB,
+        completed_wheel_reused_without_rebuild=True,stage_clock_and_caps_not_reset=True))
     exclusive_bytes(OUT/'source.zip',raw);exclusive_bytes(OUT/'manifest-before.json',before)
     exclusive_json(OUT/'registration.json',dict(stage='N203',**pins,**evidence,
         activation_sha256=ACTIVATION_SHA,source_zip_sha256=sha(OUT/'source.zip'),manifest_sha256=n.MANIFEST,
         identity_sha256=sha(IDENTITY),policy_sha256=sha('/etc/primus-hmd-volume/policy.json'),
         phase_started_epoch=PREP_STARTED,deadline_epoch=DEADLINE,caps=n.CAPS['N203'],
-        cpu_debit=190,read_debit=n.GIB+32*n.MIB,output_debit=64*n.MIB,users=users,worker_start_ordinal=1,
+        cpu_debit=500,read_debit=20*n.GIB,
+        output_debit=64*n.MIB+meter.allocation(PRIOR)['output_bytes'],
+        users=users,worker_start_ordinal=2,reuse_wheel_sha256=sha(wheel),
         consumer_released=False,network_requests=0,raw_deleted=0))
     code=('import hashlib,sys;from pathlib import Path;'+f'p=Path({str(OUT/"source.zip")!r});'
         f'assert hashlib.sha256(p.read_bytes()).hexdigest()=={sha(OUT/"source.zip")!r};'
         'sys.path.insert(0,str(p));from tools.okx_overnight.night_n2_release_control import run;run()')
-    command=['sudo','-n','systemd-run','--unit=primus-hmd-okx-n2-n203-20261114.service','--uid=bobby','--gid=bobby',
+    command=['sudo','-n','systemd-run','--unit=primus-hmd-okx-n2-n203-20261114-a2.service','--uid=bobby','--gid=bobby',
         '--slice=primus-build.slice','--property=CPUQuota=25%','--property=MemoryMax=256M','--property=MemorySwapMax=0',
         '--property=TasksMax=64','--property=Restart=no','--property=RuntimeMaxSec='+str(int(DEADLINE-time.time()+30)),
         '--property=WorkingDirectory='+str(n.REPO),'/usr/local/bin/primus-build','--',

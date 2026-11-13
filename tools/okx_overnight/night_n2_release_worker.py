@@ -28,19 +28,19 @@ TESTS = ('tests.test_storage_manifest', 'tests.test_package_namespace', 'tests.t
     'tests.test_okx_overnight_n03_acl')
 
 
-def fixture_program(installed, source, arrow_version):
+def fixture_program(installed, source, arrow_version, pandas_version='2.3.3'):
     return '''import sys,json,unittest,importlib.metadata
 sys.path[:0]=%r
 import data_loader,storage_manifest,loaders.okx_venue
 for module in (data_loader,storage_manifest,loaders.okx_venue):
  assert module.__file__.startswith(%r),'installed wheel origin required'
 versions={k:importlib.metadata.version(k) for k in ('duckdb','pandas','pyarrow')}
-assert versions=={'duckdb':'1.5.5','pandas':'2.3.3','pyarrow':%r}
+assert versions=={'duckdb':'1.5.5','pandas':%r,'pyarrow':%r},versions
 result=unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.loadTestsFromNames(%r))
 print(json.dumps(dict(status='INSTALLED_N2_WHEEL_REGRESSION_RESULT',tests=result.testsRun,
  failures=len(result.failures),errors=len(result.errors),skipped=len(result.skipped),codec_versions=versions)))
 sys.exit(0 if result.wasSuccessful() and not result.skipped and result.testsRun>=80 else 1)
-''' % ([str(installed), str(source)], str(installed)+'/', arrow_version, TESTS)
+''' % ([str(installed), str(source)], str(installed)+'/', pandas_version, arrow_version, TESTS)
 
 
 def metadata(shadow, reports, reg, wheel):
@@ -138,22 +138,18 @@ def main():
             for path in ['/locks/maintenance__single_heavy.lock',*[f'/lease-{i}.lock' for i in range(4)]]:
                 h=stack.enter_context(open(path,'r+'));fcntl.flock(h,fcntl.LOCK_EX|fcntl.LOCK_NB)
             work=out/'work';work.mkdir(mode=0o750);scratch=out/'_scratch';scratch.mkdir(exist_ok=True,mode=0o750)
-            source=Path('/tmp/source');build=work/'build-source';build.mkdir(mode=0o750)
-            for name in ('pyproject.toml','README.md','requirements-build.lock',*reg['reader_sha256']):
-                package.write_new(build/name,(source/name).read_bytes())
-            backend=artifact.extract_backend(Path('/wheelhouse'),(source/'requirements-build.lock').read_bytes(),
-                work/'backend',guard=guard,charge=charge)
-            wheels=work/'wheel';wheels.mkdir(mode=0o750)
-            code='import sys;sys.path.insert(0,'+repr(str(work/'backend'))+');import setuptools.build_meta as b;print(b.build_wheel('+repr(str(wheels))+'))'
-            package.child([sys.executable,'-I','-S','-B','-c',code],work/'build.log',cwd=build,tmp=scratch,
-                guard=guard,charge=charge,timeout=120,read_reserve=512*n.MIB)
-            wheel=wheels/f'primus_historical_market_data-{reg["version"]}-py3-none-any.whl'
+            source=Path('/tmp/source');build=source
+            n.require(reg['worker_start_ordinal']==2,'N203_ONLY_SETTLED_CORRECTIVE')
+            wheel=Path('/previous-work/wheel')/f'primus_historical_market_data-{reg["version"]}-py3-none-any.whl'
+            n.require(sha(wheel)==reg['reuse_wheel_sha256'],'N203_COMPLETED_WHEEL_REUSE_PIN')
             audited=artifact.audit_wheel(wheel,reader_pins=reg['reader_sha256'],version=reg['version'],guard=guard,charge=charge)
-            installed=work/'installed'
-            package.child([sys.executable,'-I','-B','-m','pip','install','--no-index','--no-deps','--no-compile',
-                '--target',str(installed),str(wheel)],work/'install.log',cwd=build,tmp=scratch,
-                guard=guard,charge=charge,timeout=120,read_reserve=512*n.MIB)
-            package.child([sys.executable,'-I','-B','-c',fixture_program(installed,source,'20.0.0')],work/'fixtures.log',
+            installed=Path('/previous-work/installed')
+            for relative,pin in reg['reader_sha256'].items():
+                charge((installed/relative).stat().st_size)
+                n.require(sha(installed/relative)==pin,'N203_REUSED_INSTALLED_SOURCE_PIN')
+            backend=dict(status='REUSED_COMPLETED_OFFLINE_WHEEL_NO_REBUILD_OR_INSTALL',
+                previous_wheel_sha256=reg['reuse_wheel_sha256'])
+            package.child([sys.executable,'-I','-B','-c',fixture_program(installed,source,'20.0.0','2.2.3')],work/'fixtures.log',
                 cwd=source,tmp=scratch,guard=guard,charge=charge,read_reserve=4*n.GIB)
             tests=package.last_json(work/'fixtures.log',guard=guard,charge=charge)
             n.require(tests['failures']==tests['errors']==tests['skipped']==0,'N203_INSTALLED_REGRESSION_PASS')
