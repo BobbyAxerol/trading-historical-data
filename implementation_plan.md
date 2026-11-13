@@ -1,6 +1,6 @@
 # _get_data Implementation Plan
 
-## Overnight packet N — PROPOSED, pending owner approval13Nov2026
+## Overnight packet N — OWNER_APPROVED / goal active13Nov2026
 
 [Gói đêm năm chặng, đủ12mục/card và conditional auto-advance](OKX_OVERNIGHT_AUTONOMY_PACKET_20261113.md):
 [N01 complete248](OKX_OVERNIGHT_AUTONOMY_PACKET_20261113.md#n01) →
@@ -8,12 +8,15 @@
 [N03 additive consumer release](OKX_OVERNIGHT_AUTONOMY_PACKET_20261113.md#n03) →
 [N04 H10 bounded incremental/operations](OKX_OVERNIGHT_AUTONOMY_PACKET_20261113.md#n04) →
 [N05 six-group capacity/one-day2025seed](OKX_OVERNIGHT_AUTONOMY_PACKET_20261113.md#n05).
-Owner asked to prepare ONE approval packet, not execute it yet. New capture
-60kTOTALCPU/48GiB, bounded retries/test exceptions, publication and H10 daily/
-growth policy are proposals ONLY. A1old caps stay approved/unactivated;
-running R4source/clock/costs unchanged. No new goal/runtime/manifest/timer/env
-action in this proposal. Broader H10/full2025book/BTC/pre2025 remain outside
-declared overnight completion. All future activation requires packet approval.
+Owner explicitly approved the entire packet and requested starting the goal.
+Approved bytes remain immutable a9ddfde/SHA9e36d3da...; execution record and
+superseding status: [packet N execution](OKX_PACKET_N_EXECUTION_20261113.md).
+Actual start08:24:33VN13Nov/global deadline22:00VN; N01 deadline16:24:33VN,
+not reset at launch. R4 settled168/248 on wall guard, noOOM/restart; raw169
+retained,16480CPU-s conservative prior debit. New N01 total60kCPU/48GiB,
+bounded exceptions/retries/publication/H10 daily-growth policy now approved
+ONLY under their exact gates. N02 waits248clean; no endpoint/timer/env changes
+yet. Broader H10/full2025book/BTC/pre2025 remain outside declared completion.
 
 ## R4-S SQLite cap repair/resume — OWNER_APPROVED12Nov2026
 

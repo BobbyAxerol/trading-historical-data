@@ -171,7 +171,8 @@ def encode_zip(path, item, output, profile, *, start_ms, end_ms, observed_ms, gu
                max_compressed=256*MIB, max_expanded=2*1024**3, max_records=10000000,
                max_line_bytes=65536, max_members=4096, max_parts=4096,
                group_rows=4096, output_cap=1024**3, fault=lambda point: None,
-               numeric_profile=LEGACY_NUMERIC_PROFILE, ledger_cap_bytes=None):
+               numeric_profile=LEGACY_NUMERIC_PROFILE, ledger_cap_bytes=None,
+               ledger_profile=None, sqlite_cache_kib=2048):
     """New PRIVATE per-file candidate. A file cursor commits ONLY at the end.
 
     Partial shards/ledger are preserved on error; a caller cannot retry into
@@ -203,9 +204,14 @@ def encode_zip(path, item, output, profile, *, start_ms, end_ms, observed_ms, gu
     # Legacy/default sizing is unchanged. Recovery callers must separately
     # authorize a larger explicit cap; DB + rollback journal are reserved
     # INSIDE the same per-file output cap, never extra space or RAM.
-    require(ledger_cap_bytes is None or (type(ledger_cap_bytes) is int
-        and 16384 <= ledger_cap_bytes <= 512*MIB and ledger_cap_bytes % 4096 == 0),
-        'NONBOOK_EXPLICIT_LEDGER_CAP')
+    n01 = ledger_profile == 'OWNER_APPROVED_N01_20261113'
+    require(ledger_profile is None or n01, 'NONBOOK_LEDGER_AUTHORITY_PROFILE')
+    require(type(sqlite_cache_kib) is int and
+        (sqlite_cache_kib == 2048 or (n01 and sqlite_cache_kib == 32768)), 'NONBOOK_SQLITE_CACHE_CAP')
+    require((not n01 and (ledger_cap_bytes is None or (type(ledger_cap_bytes) is int
+        and 16384 <= ledger_cap_bytes <= 512*MIB and ledger_cap_bytes % 4096 == 0)))
+        or (n01 and type(ledger_cap_bytes) is int and ledger_cap_bytes == 1024*MIB
+            and output_cap <= 4096*MIB), 'NONBOOK_EXPLICIT_LEDGER_CAP')
     reserve, db_limit = 4*MIB, (min(output_cap//8, 256*MIB)
         if ledger_cap_bytes is None else ledger_cap_bytes)
     require(db_limit >= 16384 and output_cap > reserve + 2*db_limit + MIB, 'NONBOOK_OUTPUT_TOO_SMALL')
@@ -221,7 +227,7 @@ def encode_zip(path, item, output, profile, *, start_ms, end_ms, observed_ms, gu
         csv.field_size_limit(max_line_bytes)
         with closing(sqlite3.connect(database)) as db:
             db.executescript(f"""PRAGMA page_size=4096; PRAGMA max_page_count={db_limit//4096};
-                PRAGMA journal_mode=DELETE; PRAGMA synchronous=FULL; PRAGMA cache_size=-2048;
+                PRAGMA journal_mode=DELETE; PRAGMA synchronous=FULL; PRAGMA cache_size=-{sqlite_cache_kib};
                 PRAGMA temp_store=FILE;
                 CREATE TABLE events(event_key BLOB PRIMARY KEY,digest BLOB NOT NULL,ordinal INTEGER) WITHOUT ROWID;
                 CREATE TABLE revisions(event_key BLOB,old_digest BLOB,new_digest BLOB,ordinal INTEGER);
@@ -338,6 +344,9 @@ def encode_zip(path, item, output, profile, *, start_ms, end_ms, observed_ms, gu
                 historical_contract_factors_known=False, economic_conversion=False,
                 observed_publication_latency_known=False, consumer_released=False,
                 raw_deleted=0, network_requests=0, private_checkpoint_is_not_consumer_endpoint=True)
+            if n01:
+                report['private_ledger_authority_profile'] = ledger_profile
+                report['private_sqlite_cache_kib'] = sqlite_cache_kib
             report_bytes = len(json.dumps(report, indent=2, sort_keys=True).encode())
             require(sum(p.stat().st_size for p in target.iterdir() if p.is_file()) + report_bytes < output_cap,
                     'NONBOOK_ALL_OUTPUT_CAP')

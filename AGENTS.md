@@ -1,15 +1,33 @@
 # Historical Market Data — Locked Session Rules
 
-## Overnight packet N — PROPOSAL ONLY,13Nov2026
+## Overnight packet N — OWNER APPROVED / goal active,13Nov2026
 
-- Owner requested one five-stage approval packet, not execution yet:
-  OKX_OVERNIGHT_AUTONOMY_PACKET_20261113.md (N01–N05,12fields each).
-- New capture caps/retries/test exceptions/publication/H10 timer policy remain
-  PENDING_OWNER_APPROVAL. This paragraph grants no new runtime/goal authority.
-- Current frozen R4 and separately approved A1 keep their existing gates,
-  accounting and caps. Do not amend/restart R4 or auto-activate a successor.
-- A later explicit whole-packet approval may delegate the named conditional
-  transitions only; record that approval and activation before execution.
+- Bobby explicitly approved the WHOLE packet and requested starting the goal:
+  "Duyệt toàn bộ gói N và bắt đầu goal; tự thực hiện trong phạm vi, quota và
+  điều kiện dừng đã ghi." Conditional N01→N05 transitions/retries/test exceptions
+  and exact H10 daily/growth scheduler policy are approved, not blanket access.
+- Approved proposal is immutable commit a9ddfde, SHA9e36d3da...; historical
+  PROPOSED wording inside it records the proposal, superseded by this approval.
+  Actual activation1794533073(08:24:33VN13Nov); global deadline22:00VN,
+  N01 deadline16:24:33VN. Never renew clocks/costs at worker launch or retry.
+- R4 exited1 on its WALL guard168/248, noOOM/restart, raw169 retained.
+  Debit16480CPU-s conservatively before N01 preparation/tests/controller costs.
+  N01 successor requires matching tests/five locks/frozen source and full
+  168-prefix hash/reuse. Same original transport journal/scope/network quotas;
+  ONLY approved N01 total60000CPU/48GiB output/per-file sizing may change.
+- tools.okx_overnight.control --check is read-only. Mutating modes require
+  PRIMUS_HMD_N_20261113_APPROVED=approved and exclusive runtime receipts under
+  phase_n_overnight/20261113-N-v1. No consumed old launcher/exception reuse.
+- Up to FOUR new finite test units only when the normal slot remains busy,
+  each1CPU/2GiB/noSwap/no-network/300wall/240CPU/16MiB within aggregate
+  primus-build.slice3CPU/8GiB; meter/debit respective phase, never stop holder.
+- N02 only after248 AND actual clean writer exit; N03 only after real A1 PASS;
+  N04 only after release, canaries/tests; N05 only approved one Jan2025 day.
+  Hard quality/OOM/unclean/accounting/authority/resource/cap failure STOPS.
+- Preserve raw/failed evidence/current endpoints/user environments/dirty
+  backlog. No image build/pull/prune, push/merge, other-project business edit,
+  full2025/BTC/pre2025book or private/paid/trading API. Actual execution log:
+  OKX_PACKET_N_EXECUTION_20261113.md. Goal COMPLETE only after all five PASS.
 
 ## Owner-approved ONE R4-S SQLite amendment —12Nov2026
 
