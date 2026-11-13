@@ -82,6 +82,16 @@ These are timestamped observations, not a guarantee of future availability.
  worker progress:`n01-a1-progress.json`. Network counters in status are marked
  LAST_COMMITTED_CHECKPOINT_LOWER_BOUND while writer is active, not claimed
  as final settled transport usage. No new retry/phase launch by this checker.
+- 09:19:35VN metadata observation:168/248, file169 still converting,
+  total17745.134823CPU-s and10022419210all-output bytes; actual Docker running,
+  noOOM/restart/failure. Output and CPU continue advancing; no extra batch.
+- A1 immutable native-row checker prepared separately from active frozen N01:
+  profile/hash once per authentic artifact, original normalizer/equality for
+  EVERY row. Tiny stdlib parity/negative fixtures6PASS; combined readiness/
+  status suite14PASS. One initial fixture mock-target typo was corrected
+  before this PASS; no runtime/codec work was started by those tests.
+  Bulk Arrow/DuckDB engine fixtures remain **NOT_RUN / UNDEPLOYED** pending
+  clean N01 termination and matching heavy-test admission. No A1 data PASS.
 
 ## Stage disposition
 
