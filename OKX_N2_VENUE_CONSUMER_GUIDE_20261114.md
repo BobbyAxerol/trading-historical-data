@@ -69,6 +69,12 @@ BNB23Dec2022. Always obtain per-ID coverage and quality instead of assuming
 the overall bounds apply to every series. Dates beyond the immutable snapshot
 require a separately commissioned accepted incremental snapshot.
 
+Accepted daily breakdown:289SWAP/277,472rows,234SPOT/222,398rows and8dated
+FUTURES/582rows. Their public indexed observed spans have0internal missing
+daily slots; that does not certify complete requested/earliest source history
+or historical universe membership.1,036,421 causal preset membership records
+are an index over this one long table, not1M duplicated OHLCV rows.
+
 ## Existing-style pandas calls
 
 ```python

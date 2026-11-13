@@ -1,5 +1,22 @@
 # Historical Market Data — Locked Session Rules
 
+## N2 release checkpoint —01:57VN14Nov2026
+
+- N203 PUBLISHED exactly3 venue datasets in rc12; actual Bobby/Thanhvuong
+  endpoint/ACL PASS. Current manifestc90db937643c344d084f6cff6f48ab7e0fa1233072f3238385268e3b34727b89,
+  completion9de6f01e081503678b2c6696804723f3f141ae0c5fef102ad7189cbbc909af1d.
+  Derive future read pins from this own accepted predecessor; never replace
+  original activation pin or rollback manifest to satisfy old code.
+- N201 non-book A1 FIT_STOP remains blocked/not released; retain248 inputs.
+  No third N203 worker: first failed harness, second actual exit0. Metadata
+  handoffs reused its wheel/Parquet/source; original failure receipts retained.
+- No N2 timers commissioned yet. Relevant published branches may proceed to
+  N204 within its own caps/canary gates; N205 still requires N201–N204 exits.
+  Do not call publication an environment upgrade or enable unproven timers.
+- Current artifact/coverage/own-Linux-user instructions:
+  OKX_N2_VENUE_CONSUMER_GUIDE_20261114.md; full evidence in
+  OKX_N203_VENUE_RELEASE_20261114.md and OKX_N2_EXECUTION_20261114.md.
+
 ## Owner-approved overnight N2 — 14Nov2026
 
 - Bobby explicitly approved "Duyệt toàn bộ N2 và bắt đầu goal" for the whole

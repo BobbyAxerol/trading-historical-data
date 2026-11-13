@@ -18,6 +18,15 @@ commissioned; no N2 updater timers enabled. N205 remains gated, no2025 GET.
 Historical progress below records earlier WAIT/candidate states, not current
 release status. Goal remains incomplete; passing three readers is not all N2.
 
+Physical observation after N203: N2 runtime323.858.432unique-inode bytes;
+canonical shadow225.943.552allocated bytes is hardlinked into public storage,
+not copied again. Vda1free209.856.557.056B, volume1223.782.559.744B. Worker and
+native probe processes exited, no resident batch RAM; no host-cache drop.
+Reclaimed0B because failed evidence/raw/pilot/checkpoints stay referenced or
+retained by policy. Three N2 timers are all actual `not-found/inactive`.
+Next in-scope work is N204 source/canary preparation for already published
+branches; non-book archive commissioning and N205 retain their own gates.
+
 Bobby duyệt toàn bộ [gói N2](OKX_NIGHT_N2_APPROVAL_PACKET_20261114.md) bằng câu
 **“Duyệt toàn bộ N2 và bắt đầu goal”**. Proposal nguyên bản được giữ tại commit
 `e36e5f2811656933deb00d9139e44936a934d71d`, SHA256
