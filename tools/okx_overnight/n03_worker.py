@@ -192,6 +192,8 @@ def main():
         nonlocal last_check,last_allocation,allocation,latest
         with mutex:
             require(not fault,'N03_STICKY_WATCHDOG_STOP')
+            require(not (run/f'n03-{attempt}-controller-stop.json').exists(),
+                'N03_OWN_CONTROLLER_REQUESTED_CLEAN_STOP_RETAIN_EVIDENCE')
             now=time.monotonic()
             if not force and now-last_check<.25:return
             last_check=now
@@ -280,6 +282,7 @@ def main():
             with mutex:
                 guard(True)
                 write_release_manifest(a.RUNTIME/'storage',proposed);published=True
+                sync_dir(a.RUNTIME/'storage/_primus_metadata')
                 expected_manifest=sha(a.RUNTIME/'storage/_primus_metadata/release_manifest.json')
                 require(expected_manifest==prepared['proposed_manifest_sha256'],'N03_EXACT_PROPOSED_MANIFEST_READBACK')
             atomic_json(run/f'n03-{attempt}-publication.json',dict(status='PUBLISHED_PENDING_NATIVE_ENDPOINT_SMOKE',

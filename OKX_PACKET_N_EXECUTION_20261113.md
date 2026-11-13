@@ -414,12 +414,36 @@ These are timestamped observations, not a guarantee of future availability.
   polling the EXACT same CID and retains the ordinary slot, never assumes
   terminal state or starts another worker. Two new tiny fixtures verify this
   and refusal after the ORIGINAL deadline, without runtime execution.
+- Prepared the N03 host controller with actual settled N02 inspect/hash-chain
+  gate, one clock BEFORE normal-slot queue, runtime-only owned child-slice
+  setup and exact frozen-source launch. Four native Linux-user handshakes
+  execute ONLY the pinned inline source as each actual user/full group set,
+  inside that SAME aggregate phase slice; separate bounded stdout/stderr,
+  real exit, source/request/result/log pins and final four-way reconciliation.
+  No command in this paragraph has been run on actual publication state.
+- A probe/controller error requests a clean stop through the OWN worker's
+  pinned-state guard and keeps observing the SAME container while retaining
+  the ordinary slot. No positive receipt is forged, no other job is signalled,
+  no hidden retry or rollback. Canonical CAS also fsyncs its metadata parent.
+  Unknown terminal accounting conservatively consumes the phase ceilings,
+  explicitly UNKNOWN rather than measured zero; it never grants a retry.
+- N03 controller8new tiny fixtures; combined N03 suite **98PASS/zero skips/
+  0.440s**. A synthetic prefix mismatch was corrected before that passing run.
+  Actual read-only `n03_control --check` returns WAIT_REAL_A1_AND_CLEAN_EXIT,
+  **0payload reads/0runtime writes**. Native units/slice, wheel build, ACL/CAS
+  and user-environment changes remain NOT_RUN. An in-memory-only source review
+  includes115members/24reader modules; no execution ZIP/authority was persisted.
+- Actual N01 at13:02:53VN: **181/248**, same CID/PID/source, noOOM/restart;
+  26336.919902TOTALCPU-s and last output sample16393537373bytes. Committed
+  network lower bounds189attempts/598284691chargedresponse bytes/181raw.
+  ALL38frozen source members remain unchanged. N02–N05 clocks unstarted,
+  exceptions still1/4; no raw/evidence deletion or disk cleanup performed.
 
 ## Stage disposition
 
 |Stage|Actual disposition|
 |---|---|
-|N01|Frozen successor running; verified/reused168prefix,180committed at12:52:04VN|
+|N01|Frozen successor running; verified/reused168prefix,181committed at13:02:53VN|
 |N02|WAIT N01 actual248+clean exit; no acceptance scan/clock yet|
 |N03|WAIT real A1 PASS; no publication/wheel/user-env mutation|
 |N04|WAIT release/canary; no new timer installed or enabled|
