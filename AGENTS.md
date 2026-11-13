@@ -1,5 +1,23 @@
 # Historical Market Data — Locked Session Rules
 
+## Owner-approved ONE V02 venue capture —13Nov2026
+
+- Owner continued after the explicit V02 numerical proposal: "Tiếp tục làm
+  và báo cáo tôi nhé". ONE new private broad daily/recent core5 metrics run,
+  quota separate from N/S1/T1/Q/L; not permission to repair/resume N.
+- tools.run_okx_venue_v02_20261113 --run-approved requires the separate
+  PRIMUS_HMD_OKX_V02_20261113_APPROVED=approved flag, fresh guards and matching
+  ordinary-slot tests. Exclusive20261113-v02-v1 registration; no second start.
+- 1CPU/1GiB/noSwap/128PIDs/restart=no;4h FROM activation,1800CPU-s INCLUDING
+  conservative60prep/test debit;10000publicGET including failures at<=1rps,
+  256MiB responses/1GiB ALL output. Existing image only,no build/pull.
+- Exact frozen source, five heavy leases, active volume/identity/policy/boot/
+  manifest pins, fresh monitor,305GiB volume/105GiB vda1/100k inode floors.
+  Preserve raw/failed evidence/cursors. Empty != EOF/current IDs != PIT proof.
+- No orderbook,1m-wide V03fetch,publication,consumer environment change,
+  permanent updater,quota/deadline reset,push/merge or other-project changes.
+  Scope/card: OKX_OHLCV_METRICS_UNIVERSE_V1_20261113.md#v02.
+
 ## Overnight packet N — OWNER APPROVED / goal active,13Nov2026
 
 - Bobby explicitly approved the WHOLE packet and requested starting the goal:

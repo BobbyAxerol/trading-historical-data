@@ -15,6 +15,12 @@ proved. Binance semantics/installed artifacts unchanged; new full backfill,
 public imports/manifest/updater NOT_ACTIVATED. Source scope requested;
 numerical runtime packets remain explicit, not borrowed from N.
 
+V02 numeric packet now OWNER_APPROVED by continuation: one finite private run,
+1CPU/1GiB/noSwap,4h/1800CPU-s,10000GET<=1rps,256MiB response/1GiB ALL output.
+Matching tests/preflight first; own durable registration/checkpoints/frozen code;
+metrics retention first then broad daily round-robin. No publication, user
+environment changes or permanent updater. V03/V04/V05 not implicitly activated.
+
 N01 is now STOPPED183/248 on PART_CAP, not a running background wait.
 [Converter prefix benchmark and required compatibility/recovery gate](OKX_NONBOOK_CONVERTER_OPTIMIZATION_20261113.md):
 32768rows exact,17→1files,1.270× sample wall speedup; prototype NOT_DEPLOYED.

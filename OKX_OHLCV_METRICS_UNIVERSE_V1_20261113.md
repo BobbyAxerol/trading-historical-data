@@ -182,8 +182,9 @@ build/pull, consumer venv/kernel edit, canonical publication hay updater tự b�
 <a id="v02"></a>
 ### V02 — daily broad + giữ metrics trước khi hết retention
 
-1. **Status/action:** scope requested; below numerical envelope PROPOSED, not
-   activated/approved by merely writing this card.
+1. **Status/action:** OWNER_APPROVED13Nov2026 by continuation after the explicit
+   numerical proposal. Activation only after matching tests/fresh preflight;
+   one new namespace, not a reused N/S1/T1/Q/L authority.
 2. **Mục tiêu:** private daily history rộng + native recent metrics core5,
    checkpoints/gap/feature availability; ưu tiên dữ liệu có retention ngắn.
 3. **Scope:** current eligible spot/swap daily, ETH/BTC coin delivery IDs có
@@ -191,13 +192,14 @@ build/pull, consumer venv/kernel edit, canonical publication hay updater tự b�
 4. **Inputs:** reviewed V01 pins/retired-ID catalogue/public docs, exact interval
    targets và new own authority ledger; not mutable latest registry as PIT proof.
 5. **Guide:**§§1–4; unified§§5/9/11/18/22/26; existing HistoryJournal/snapshot reuse.
-6. **Deliverables:** exact CLI/service/source packet còn phải implement/review;
+6. **Deliverables:** `tools.run_okx_venue_v02_20261113 --check` / `--run-approved`,
+   separate `PRIMUS_HMD_OKX_V02_20261113_APPROVED=approved`; frozen source/image;
    private numeric Parquet, raw reservations, cursor, revisions, coverage report.
 7. **Order:** matching fixtures/preflight→fresh inventory→finite daily/metrics
    pages→fsync/readback→cursor→audit. Required retention source trước broad daily.
 8. **Tests:** crash/recover pending page without GET; strictly older cursor,
    empty≠EOF, confirmed-only/units/duplicate/revision/expiry/PIT/calendar.
-9. **Resources proposed:**1CPU/1GiB/swap0,4h/1800CPU-s,≤10000GET inclusive
+9. **Resources approved:**1CPU/1GiB/swap0,4h/1800CPU-s,≤10000GET inclusive
    retries at≤1rps,256MiB responses/1GiB ALL output; volume/local floors giữ.
 10. **Exit:** declared per-series boundaries/caps, exact native validation;
     partial/source unavailable được report, không full/PIT certificate giả.
@@ -205,6 +207,17 @@ build/pull, consumer venv/kernel edit, canonical publication hay updater tự b�
     scope approval không phải implicit numerical extension hoặc arbitrary retry.
 12. **Next/evidence:** actual pins/cost/coverage mới trình V03/V04; không publish
     manifest, install wheel, fetch books hoặc bật permanent updater ở V02.
+
+Implementation: `collectors/okx/venue_journal.py` extends only the storage/lock
+primitive of HistoryJournal; no changes to frozen old request/normalizer modules.
+New private versioned schema uses Decimal128(price18/amount24), Zstd6, one bounded
+page/row-group, exact source/native-unit readback before cursor. This is journal
+staging, NOT final canonical partition layout/publication. V04 must perform
+coverage/revision/continuity and immutable-index/release gates before imports.
+Actual response envelopes remain under private responses/ and journal/. No
+current metadata ctVal conversion, fake taker ratio, zero-filled unknown fields
+or survivorship-free claim. The source taker-contract endpoint found in official
+docs is a future qualification item, not silently substituted in this run.
 
 <a id="v03"></a>
 ### V03 — core1m + lịch sử từng delivery, dài nhất có nguồn
