@@ -72,6 +72,21 @@ class A1InventoryTests(unittest.TestCase):
             with self.assertRaisesRegex(QualificationError,'RECEIPT_PIN'):
                 inventory.bind(root,original,result,ready,guard=lambda:None)
 
+    def test_remaining_slots_weight_larger_group_with_same16part_ceiling(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder);original,result,ready=self.fixture(root);ref=result['files'][0]
+            base=root/ref['candidate_relative'];report=json.loads((base/'candidate.json').read_bytes())
+            for ordinal in range(1,10):
+                name=f'part-{ordinal:05d}.parquet';(base/name).write_bytes(b'pqt')
+                report['parts'].append(dict(path=name,rows=100,bytes=3,sha256='a'*64))
+            report['selected_rows']=902;body=json.dumps(report).encode();(base/'candidate.json').write_bytes(body)
+            ref.update(rows=902,parts=10,report_sha256=hashlib.sha256(body).hexdigest())
+            actual=inventory.bind(root,original,result,ready,guard=lambda:None)
+            counts=sorted(len(entry['parts']) for entry in actual['measurement'].values())
+            self.assertEqual(counts,[1,1,1,1,1,1,1,9])
+            self.assertEqual(actual['measurement_parts'],16)
+            self.assertLessEqual(actual['measurement_rows'],65536)
+
     def test_changed_part_size_or_symlink_refused(self):
         with tempfile.TemporaryDirectory() as folder:
             root=Path(folder);original,result,ready=self.fixture(root)

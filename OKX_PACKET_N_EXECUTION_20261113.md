@@ -113,6 +113,21 @@ These are timestamped observations, not a guarantee of future availability.
   10390236321all-output bytes. 09:41:56VN still converting170,18589.682446
   TOTALCPU-s/10645564278bytes. NoOOM/restart/failure; raw169 reused. These
   observations do not certify all248 or public consumer availability.
+- Meter committed as`14bdb51`; preparing A1 continues without changing the
+  active N01 ZIP or running a parallel heavy job.
+- A1 metadata measurement selection now keeps>=1whole authentic part/group
+  and assigns remaining slots to higher row-extrapolation factors. Same
+ 16part/65536row total; weighted-allocation fixturePASS. Prepared conditional
+  N02 authority binds ONE exclusive phase activation/hash/3hclock for both
+  permitted generations, with no cost reset/future clock/late deadline.
+  Combined tiny stdlib suite **31PASS**; these are not market-data acceptance.
+- Prepared bulk DuckDB reconciliation, clearly private reader benchmark and
+  offline A1 worker reuse full-prefix hashing,8retained native REST proofs,
+  S1fixed-revision snapshots/lifecycle and accepted disjoint QR references.
+  These drafts are **UNCOMMITTED / codec-and-worker-tests NOT_RUN**; only AST
+  checks have passed. No real N02 activation or launcher execution exists.
+- N01 at09:56:09VN:170/248 committed, processing171,19140.534672TOTALCPU-s,
+  11050415909all-output bytes; Docker still live, noOOM/restart/failure.
 
 ## Stage disposition
 

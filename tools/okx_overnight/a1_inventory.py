@@ -103,18 +103,27 @@ def bind(root,original,result,readiness,*,guard,metadata_cap=1024**3):
         artifacts.append(artifact);facts=groups[group];facts['files']+=1
         facts['rows']+=ref['rows'];facts['parts']+=ref['parts'];facts['raw_bytes']+=report['raw_bytes']
         facts['private_ledger_bytes']+=report['private_ledger_bytes']
-        # Sample two full shards of the largest real file of each group,
-        # deterministic tie-break; no fake partial-file receipt is constructed.
+        # Keep <=9 ranked candidates from the largest real file per group.
+        # One per group is mandatory; remaining8measurement slots are assigned
+        # to the highest row-extrapolation factors, not tiny groups equally.
         rank=(ref['rows'],ref['parts'],key)
         if report['parts'] and (group not in selection or rank>selection[group]['rank']):
             ordered=sorted(report['parts'],key=lambda p:(p['rows'],p['bytes'],p['path']),reverse=True)
-            selected=ordered[:2]
-            selection[group]=dict(rank=rank,artifact=dict(artifact),parts=[dict(p) for p in selected])
+            selection[group]=dict(rank=rank,artifact=dict(artifact),candidates=[dict(p) for p in ordered[:9]])
     require(set(selection)==GROUPS and all(groups[k]['files']==31 for k in GROUPS),
         'A1_INVENTORY_31DAYS_ALL_EIGHT_GROUPS')
+    for entry in selection.values():entry['parts']=[entry['candidates'][0]]
+    while sum(len(x['parts']) for x in selection.values())<16:
+        eligible=[key for key,entry in selection.items() if len(entry['parts'])<len(entry['candidates'])]
+        if not eligible:break
+        def score(key):
+            entry=selection[key];count=len(entry['parts'])
+            return groups[key]['rows']/(sum(p['rows'] for p in entry['parts'])+entry['candidates'][count]['rows']),key
+        chosen=selection[max(eligible,key=score)]
+        chosen['parts'].append(chosen['candidates'][len(chosen['parts'])])
     count=sum(len(x['parts']) for x in selection.values());rows=sum(p['rows'] for x in selection.values() for p in x['parts'])
     require(count<=16 and rows<=65536,'A1_INVENTORY_PILOT_SUBCAP')
-    for entry in selection.values():entry.pop('rank')
+    for entry in selection.values():entry.pop('rank');entry.pop('candidates')
     return dict(status='AUTHENTIC_FINAL248_METADATA_ONLY_NOT_ACCEPTANCE',artifacts=artifacts,
         groups=groups,measurement=selection,measurement_parts=count,measurement_rows=rows,
         metadata_read_bytes=used,parquet_rows=sum(x['rows'] for x in groups.values()),
