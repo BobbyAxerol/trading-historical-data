@@ -1,5 +1,28 @@
 # Historical Market Data — Locked Session Rules
 
+## Owner-approved independent finite V03 minute backfill —13Nov2026
+
+- Bobby explicitly approved: "Duyệt gói backfill mới trong các giới hạn trên".
+  Exact card OKX_V03_EXECUTION_20261113.md; independent quota, not N/R2 resume.
+- One frozen queue/worker only, after actual pinned R2 exit/noOOM/terminal
+  receipt and five leases free. Never stop another worker or bypass build slot.
+  Normal primus-build --wait fixtures, matching existing-image offline tests.
+- 2CPU/2GiB/noSwap/128PIDs/restart=no;4hFROMactivation/7200TOTALCPU-s incl
+  conservative240prep debit;600GET<=1rps/4GiBresponse/12GiB ALL output/
+  16GiBread+decode incl1GiBconservativeprep read debit. No budget reset.
+- Prioritize native BTC/ETH/SOL/BNB/DOGE USDTperpetual1m, then BTC/ETHspot/
+  explicit delivery within caps. Requested archive July2023..11Nov2026 is
+  not coverage proof. Preserve unresolved earlier history and expired IDs.
+  Carry R2 listing-conflict exclusions, never weaken listing/expiry checks.
+- Stream ZIP->bounded exact Parquet; CRC/EOF/all-group readback, REST proof
+  for every selected instrument before file checkpoint; retain raw/failures.
+- Exact old image/volume/policy/identity/boot/manifest and fresh health/floors.
+  No orderbook, image build/pull/prune, manifest/publication/env mutation,
+  permanent updater, raw deletion, push/merge or unrelated-project change.
+- Launcher tools.run_okx_venue_v03_20261113 --run-approved --wait-for-r2
+  requires PRIMUS_HMD_OKX_V03_20261113_APPROVED=approved; queue is not capture.
+  Compatible reader/views source is additive, not an installed/released API.
+
 ## Owner-approved ONE V02-R2 precision recovery —13Nov2026
 
 - Bobby explicitly approved exact section9/anchor v02-r2 in

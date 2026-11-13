@@ -1,5 +1,20 @@
 # _get_data Implementation Plan
 
+## Independent V03 minute capture — OWNER_APPROVED13Nov2026
+
+[Exact finite execution/guards](OKX_V03_EXECUTION_20261113.md) and
+[source/planner/converter 12-field card](OKX_V03_SOURCE_AND_BACKFILL_20261113.md).
+2CPU/2GiB/noSwap,4hFROMactivation,7200TOTALCPU incl240prep;600GET<=1rps,
+4GiBresponse/12GiB ALL output/16GiBread+decode incl1GiBprep debit.
+Core5 native USDTperpetual1m first, then BTC/ETHspot/concrete delivery.
+Requested July2023..11Nov2026 archive calendar is not accepted source coverage.
+One frozen queue after fixtures; worker only after pinned R2actualexit and
+five leases free. Same raw/failed/checkpoint retention, no N quota or retry.
+[Additive consumer contract](OKX_VENUE_CONSUMER_CONTRACT_20261113.md): five
+source reader exports, exact Arrow/cursor + bounded pandas/DuckDB, six-feature
+daily/query-time universe; canonical acceptance/wheel/publication remain gated.
+No installed reader, manifest or updater change is implied by source commits.
+
 ## OKX compatible venue supplement — owner-requested13Nov2026
 
 [Guide/schema/source evidence và năm12-field cards](OKX_OHLCV_METRICS_UNIVERSE_V1_20261113.md):
