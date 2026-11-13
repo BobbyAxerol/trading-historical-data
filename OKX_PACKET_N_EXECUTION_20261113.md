@@ -548,12 +548,31 @@ These are timestamped observations, not a guarantee of future availability.
   and global22:00VN remain unchanged. No raw/evidence/scratch deletion;
   0bytes reclaimed. Shared normal slot is still busy, no holder disturbed.
 
+## Actual N01 stop + bounded converter optimization —13Nov2026
+
+- Supersedes prior RUNNING/wait wording: actual N01 stopped14:17:49VN,
+  183/248, `NONBOOK_PART_CAP` on file184 (4096intermediate parts). Exit1,
+  noOOM/restart/forced stop; all raw/checkpoints/failed partials retained.
+- N02 coordinator stopped `N02_CLEAN_WRITER_EXIT_REQUIRED`, no actual A1
+  activation or full scan. Do not describe it as a still-running background wait.
+- Owner-requested separate converter prototype and authentic32768row prefix
+  differential completed: all fields + SQLite events/revisions exact. New
+  layout17→1parts, wall4.048→3.187s (1.270× sample); Parquet2,047,616→2,071,164B,
+  not a compression saving or full-file/whole-market acceptance.
+- Full375testsPASS/0skip; final focused12PASS/0skip. Four failed harness/probe
+  units retained and conservatively debited300CPU-s each, final74CPU-s;
+  N01 now30511/60000TOTAL CPU-s, original clocks/output/network caps unchanged.
+- All probes used normal build-slot admission. Only original test-exception1
+  was consumed. No frozen N01/N02 source, manifest, image or environments
+  changed. New batched transport deliberately NOT old-A1-compatible; no
+  capture recovery/deployment is claimed. [Detailed results/next gate](OKX_NONBOOK_CONVERTER_OPTIMIZATION_20261113.md).
+
 ## Stage disposition
 
 |Stage|Actual disposition|
 |---|---|
-|N01|Frozen successor running; verified/reused168prefix,183committed at13:59:42VN|
-|N02|Finite coordinator waiting N01 actual248+clean exit; no acceptance scan/clock yet|
+|N01|STOPPED183/248 on PART_CAP; checkpoint/raw retained; optimization prefix PASS, not deployed|
+|N02|Coordinator STOPPED because writer did not exit clean248; no acceptance scan/clock|
 |N03|WAIT real A1 PASS; no publication/wheel/user-env mutation|
 |N04|WAIT release/canary; no new timer installed or enabled|
 |N05|WAIT commissioning; no Jan2025 archive capture|
