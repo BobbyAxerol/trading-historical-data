@@ -511,6 +511,21 @@ These are timestamped observations, not a guarantee of future availability.
   pass; combined N04 stdlib suite43PASS. Actual drain/capture/publication
   remain NOT_RUN; no old quota was renewed or private state exposed.
 
+- Prepared finite N01->N02 coordinator, with seven fresh tiny stdlib
+  clock/guard/admission fixtures PASS (combined with N04:50PASS/0.471s).
+  It observes the SAME actual N01 CID, never restarts it; only real clean248
+  may activate the existing ONE A1 clock. Source pins are frozen and checked
+  at actual normal-slot entry. Bounded ordinary queue<=15min; refusal75 is
+  the only retriable no-start result, never a test/worker failure or kill.
+- The normal-slot FD/cgroup survive exec into existing n02_control
+  --run-approved, which requires fresh matching codec fixtures before real
+  A1 and holds admission until actual worker terminal. NO exception bypass,
+  old grant/phase renewal, new image, publication or N03 auto-PASS. Full
+  source/checkpoint review occurs once after actual clean exit, not on every
+  live status poll. Observer/prep costs remain in existing N02 initial debits.
+- Coordinator source is prepared/tested here, NOT yet activated in this
+  source commit. Any actual registration/session/result is recorded separately.
+
 ## Stage disposition
 
 |Stage|Actual disposition|
