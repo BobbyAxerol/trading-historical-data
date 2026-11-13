@@ -128,6 +128,24 @@ These are timestamped observations, not a guarantee of future availability.
   checks have passed. No real N02 activation or launcher execution exists.
 - N01 at09:56:09VN:170/248 committed, processing171,19140.534672TOTALCPU-s,
   11050415909all-output bytes; Docker still live, noOOM/restart/failure.
+- Weighted inventory/ONE A1 clock committed as`ece3533`. Subsequent source-only
+  work prepared a thread-safe sticky native-SQL interruption registry and pure
+  A1 invocation/terminal contract. The actual controller must keep the NORMAL
+  build slot for the entire offline2CPU/4GiB worker lifecycle; fixture exception
+  authority cannot be used to bypass that requirement for real acceptance.
+  Tests verify no-network/no-swap/shared3CPU8GiB parent, read-only T1/S1/storage,
+  frozen ZIP, exact actual terminal/noOOM/restart and original phase clock.
+- Fresh tiny stdlib suite **41PASS/1.388s**, including10new query/contract
+  fixtures. Initial synthetic timestamp fixture used`+00:00` instead of Docker's
+  required`Z`; corrected the fixture, not the production parser, then full
+  stdlib rerunPASS. No codec test, real acceptance, extra test exception or
+  payload audit was run. Bulk pipeline/benchmark/worker integration remains
+  **UNCOMMITTED / matching codec-and-worker-tests NOT_RUN**.
+- Metadata observation10:11:45VN:172/248 committed,19726.243360TOTALCPU-s,
+  11518766863all-output bytes;180committed network attempts/421458710charged
+  response bytes/172captured. Docker live/noOOM/restart; checkpoint counters
+  are LOWER BOUNDS while active. Bounded runtime heartbeat updated, no new
+  batch or N02 activation; no canonical/raw/evidence deletion or publication.
 
 ## Stage disposition
 
