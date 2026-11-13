@@ -1,5 +1,28 @@
 # Historical Market Data — Locked Session Rules
 
+## Owner-approved ONE V02-R listing-conflict recovery —13Nov2026
+
+- Bobby explicitly approved ALL of OKX_V02_EXECUTION_20261113.md section6:
+  "Duyệt hết nhé". Original proposal remains commit13cb744, not rewritten
+  runtime authority. This supersedes ONLY its proposed/not-activated status.
+- ONE new recovery-r registration/source/worker, never rerun the consumed
+  original launcher. Pin exact336GET/3968850responseB/332pages/30234rows,
+  terminal result/source/inventory/SQLite and retained failed pending hashes.
+- Verify/reuse committed prefix ONCE <=128MiB including conservative32MiB
+  previous pin-read debit. Quarantine WHOLE pre-listing-conflict series with
+  exact retained source refs; preserve raw/pending/cursor. Other quality,
+  schema/precision/expiry/identity/cursor errors remain fatal; no filtered PASS.
+- Same626frozen windows; no fresh registry, source interval or complete-window
+  GET. 1CPU/1GiB/noSwap/128PIDs/five leases/same image and fresh guards.
+  SAME absolute19:43:40.707VN13Nov deadline;1800TOTALCPU-s minus120old debit
+  minus60new prep/test/diagnostic reserve leaves1620runtime.9664GET remaining
+  <=1rps,264466606responseB remaining,1GiB ALL old+new output. No budget reset.
+- Exact launcher tools.run_okx_venue_v02r_20261113 --run-approved requires
+  PRIMUS_HMD_OKX_V02R_20261113_APPROVED=approved, full matching host+frozen-image
+  ordinary-slot tests and immutable one-use source/registration. No second
+  resume, automatic deadline extension, image build/pull, raw deletion,
+  publication, user environment change, updater, push/merge or N recovery.
+
 ## Owner-approved ONE V02 venue capture —13Nov2026
 
 - Owner continued after the explicit V02 numerical proposal: "Tiếp tục làm

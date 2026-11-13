@@ -24,7 +24,10 @@ environment changes or permanent updater. V03/V04/V05 not implicitly activated.
 [V02 actual execution](OKX_V02_EXECUTION_20261113.md):60host+60image fixturesPASS,
 15:43:40→15:49:40VN,30,234rows/332pages captured, then PRE_LISTING_ROW quality
 stop on native delivery history vs registry listing conflict. NoOOM/restart,
-raw/checkpoints preserved; proposed ONE V02-R needs explicit review, no reset.
+raw/checkpoints preserved. Owner now APPROVED exact ONE V02-R recovery card:
+same626windows/deadline/cumulative caps; verify332-page prefix, quarantine whole
+pre-listing-conflict series without advancing cursor, continue others. Source/
+regression underway; no recovery activation/publication claimed before evidence.
 
 N01 is now STOPPED183/248 on PART_CAP, not a running background wait.
 [Converter prefix benchmark and required compatibility/recovery gate](OKX_NONBOOK_CONVERTER_OPTIMIZATION_20261113.md):
