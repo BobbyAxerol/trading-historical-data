@@ -15,7 +15,7 @@
   5237802responseB already charged;10000GET/256MiB response/1GiB ALL old+new
   output remain absolute. Same19:43:40.707VN deadline,1CPU/1GiB/noSwap/128PIDs.
 - ONLY cumulative prefix-audit read cap increases128->256MiB, no reset;
-  conservative100MiB old audit/diagnostic and32MiB new host preflight debits
+  conservative100MiB old audit/diagnostic and48MiB new host preflight debits
   included. Full matching ordinary-slot host/frozen-image fixtures, five
   leases, exact settled pins/fresh guards required before activation.
 - Launcher tools.run_okx_venue_v02r2_20261113 --run-approved requires
