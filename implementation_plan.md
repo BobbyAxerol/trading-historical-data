@@ -1,5 +1,15 @@
 # _get_data Implementation Plan
 
+## V03-R1 native core5 capture COMPLETE —23:03VN13Nov2026
+
+[Actual terminal evidence](OKX_V03R1_EXECUTION_20261113.md): exit0/noOOM/restart0,
+BTC/ETH/SOL/BNB/DOGE each54,720unique minute slots05Oct–11NovUTC38days;
+273,600total/zero reported missing slots.931cumulativeGET/643.763535CPU-s,
+all original costs/caps retained. Physical run179,412,992B on volume; no raw
+deleted, no manifest/endpoint/venv/updater change. Capture is not full historical
+or V04 acceptance. [PacketC closeout+A1+V04](OKX_B2_CLOSEOUT_AND_ACCEPTANCE_RECOVERY_20261113.md)
+is PROPOSED_ONLY; expired N02 was not restarted or silently extended.
+
 ## B2 report fix and retained248 reconciliation —13Nov2026
 
 [Source repair, exact retained pins and proposed acceptance recovery](OKX_B2_CLOSEOUT_AND_ACCEPTANCE_RECOVERY_20261113.md).

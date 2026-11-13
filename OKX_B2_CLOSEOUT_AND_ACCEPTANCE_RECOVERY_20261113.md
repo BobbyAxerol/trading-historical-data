@@ -85,9 +85,14 @@ No raw/ledger/partial was deleted or storage reclaimed.
    core5 native 38-day window only. Offline/no-network. No capture retry,
    orderbook, new dates/symbols, raw deletion, public manifest/endpoint change,
    consumer install, updater, image build/pull, push/merge or other-project work.
-4. **Inputs:** exact pins above and the original S1/T1 inventory. For V03-R1,
-   bind its actual final result/coverage/checkpoint/container after clean exit;
-   do not invent these future hashes or select mutable-latest inputs. Current
+4. **Inputs:** exact pins above and the original S1/T1 inventory. V03-R1 now
+   actually exited0/noOOM/restart0 at23:03:05VN13Nov; bind registration
+   `8138786634ffae5b047c20f73ceef862a87b1e9b84b9c5826187a5bd0878baec`,
+   final result `fd428992c65ad43c0b3773259ada57f8a8e8741b476c8a78961ddc623d9bf572`,
+   coverage `23efaddad77c17b729f51994e1007812645da1fe571469bb1c28a0ceb2dbaef7`
+   and exact CID `b750268e61dd93fe62ac8af2c3746f354ad3e2a1e51136071a5448e97a8dafa0`.
+   All273,600requested slots reported present; payload acceptance still pending.
+   Revalidate these exact identities, never select mutable-latest inputs. Current
    source ZIP `36c60f6c08d13c1c62063504418c9397700d8f4ffbeaec48ad3a4bdaf8049f33`.
 5. **Plan/guide:** [B2 handoff](OKX_B2_TO_A1_HANDOFF_20261113.md),
    [A1 exact checks and caps](OKX_S1_T1_ACCEPTANCE_BENCHMARK_PACKET_20261112.md),

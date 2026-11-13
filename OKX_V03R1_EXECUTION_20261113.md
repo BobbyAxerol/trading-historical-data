@@ -121,3 +121,35 @@ Next symbolsSOL/BNB/DOGE remain scheduled within the same one worker/quota,
 not extra activations. Actual container still running/noOOM/restart0.
 Heartbeat charged458.459891TOTALCPU-s/64,593,920ALLoutputB including old
 debits/reserves. Original B2 and expired N02 stay untouched.
+
+## Capture completed —23:03:05VN13Nov2026
+
+Actual pinned container exited **0**, no OOM/restart, at
+`2026-11-13T16:03:05.82422669Z`. No new capture or automatic retry started.
+All five native perpetual IDs BTC/ETH/SOL/BNB/DOGE-USDT-SWAP reached the
+requested boundary: **54,720 unique minute slots per ID /273,600 total**,
+zero missing slots and empty gap intervals in each worker coverage report.
+UTC bounds05Oct2026 00:00–11Nov2026 23:59 inclusive (38days, not full history).
+Each ID used183pages;915newGET,931cumulative including the16old attempts.
+
+- RegistrationSHA `8138786634ffae5b047c20f73ceef862a87b1e9b84b9c5826187a5bd0878baec`.
+- CoverageSHA `23efaddad77c17b729f51994e1007812645da1fe571469bb1c28a0ceb2dbaef7`.
+- ResultSHA `fd428992c65ad43c0b3773259ada57f8a8e8741b476c8a78961ddc623d9bf572`.
+- Settled cumulative643.763535CPU-s/1,799,189,144read+decodedB/
+  28,080,321responseB/192,544,768ALLoutputB, including old costs/debits.
+  Budget pending=null/reserved0; every ceiling retained, no refund/reset.
+- Physical `du -s -B1` on the real volume V03-R1 directory:179,412,992B
+  (~171.1MiB). This differs from cumulative ALLoutput because that also
+  includes old retained output/reserves. Physical free:volume1,224,108,253,184B
+  (~1140.0GiB),vda1212,019,257,344B(~197.5GiB), measured after exit.
+- All100local/frozen source pins still exact, no HEAD dependency. Manifest
+  remains4210fd8c...; no wheel install, public endpoint or permanent updater.
+  Capture result explicitly keeps full_history_verified=false and
+  consumer_released=false. V04 independent payload/schema/query acceptance
+  is still required; finite slot coverage is not that release gate.
+
+Source-only B2 report constructor fix and59regressionPASS committed3d9a9e7;
+all248candidate metadata hashes/counts reconcile, without claiming a repaired
+old exit or full payload acceptance. [Next finite packetC](OKX_B2_CLOSEOUT_AND_ACCEPTANCE_RECOVERY_20261113.md)
+is PROPOSED_ONLY because N02 expired and V04 has no numerical execution grant.
+No raw/ledger/partial deleted: these remain acceptance inputs, not safe trash.
