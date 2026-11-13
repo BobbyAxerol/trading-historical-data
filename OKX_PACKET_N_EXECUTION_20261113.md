@@ -257,6 +257,14 @@ These are timestamped observations, not a guarantee of future availability.
   13412423250all-output bytes; Docker live/noOOM/restart. Committed network
   lower bounds183attempts/487099417response bytes/175captured. Old phase/
   global clocks and frozen N01 source remain unchanged.
+- Status settlement correction: while running, CPU/checkpoint/output are
+  explicitly last-reported lower bounds, not final accounting. After a real
+  terminal, use max(final receipt,progress)+ceil/2s finalization reserve;
+  missing/invalid/OOM accounting is UNKNOWN with the full ceiling charged,
+  not invented measured usage or an automatic retry grant. No capture code
+  changed. Status9 + readiness5 tiny stdlib fixtures **14PASS/0.003s**.
+  At11:27:36VN the same live worker remained175/248/noOOM/restart, with
+  22564.650801TOTALCPU-s; frozen ZIP/all38members still unchanged.
 
 ## Stage disposition
 
