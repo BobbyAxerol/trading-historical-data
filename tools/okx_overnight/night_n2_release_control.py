@@ -9,6 +9,7 @@ import fcntl
 import hashlib
 import io
 import json
+import math
 import os
 from pathlib import Path
 import pwd
@@ -50,6 +51,7 @@ def source():
     _, draft = bundle.source(n.REPO, version=VERSION, extra_roots=(
         'tools/okx_overnight/night_n2_release_control.py',
         'tools/okx_overnight/night_n2_release_worker.py',
+        'tests/test_okx_n2_release_finalizer.py',
         'tests/liquidity_pilot/__init__.py',
         'collectors/okx/liquidity_pilot/liquidity_parquet.py',
         'collectors/okx/liquidity_pilot/reader_candidate.py',
@@ -225,7 +227,18 @@ def native(name,mode,code,*,reg,guard):
     exclusive_json(OUT/(mode+'-'+name+'-receipt.json'),result);return result
 
 
-def run():
+def settled_debit(reg, prepared):
+    """Controller handoff keeps all worker cost, including conservative reserves."""
+    n.require(reg['worker_start_ordinal']==2
+        and prepared['status']=='N203_PRIVATE_PREPARATION_PASS_NOT_PUBLICATION',
+        'N203_FINALIZER_ACTUAL_PREPARATION_REQUIRED')
+    measured=prepared['resources']['cpu_seconds_charged']
+    n.require(n.finite(measured) and reg['cpu_debit']<=measured<3490,
+              'N203_FINALIZER_NO_RESET_OR_EXHAUSTED_CPU')
+    return math.ceil(measured)+50
+
+
+def run(*, finalize_only=False):
     normal_slot();reg=json.loads((OUT/'registration.json').read_bytes());n.validate_activation(json.loads((n.RUN/'activation.json').read_bytes()),now=time.time())
     own=Path(Path('/proc/self/cgroup').read_text().strip().split('::',1)[1]).name
     subprocess.run(['sudo','-n','systemctl','set-property','--runtime',own,'CPUQuota=25%',
@@ -240,7 +253,10 @@ def run():
         and int((CG.parent/'memory.max').read_text())==8*n.GIB
         and int((CG.parent/'memory.current').read_text())+2*n.GIB<=8*n.GIB,'N203_SHARED_AND_PHASE_CAPS')
     start_cpu=int(dict(line.split() for line in (CG/'cpu.stat').read_text().splitlines())['usage_usec'])/1e6
-    expected_manifest=reg['manifest_sha256'];logical=0;prepared=None
+    expected_manifest=reg['manifest_sha256'];logical=0;prepared=None;cpu_debit=reg['cpu_debit']
+    if finalize_only:
+        prepared=json.loads((OUT/'prepared.json').read_bytes())
+        cpu_debit=settled_debit(reg,prepared)
     def guard():
         normal_slot();host_admission(bulk=OUT,local=n.RUNTIME/'logs',headroom=False)
         n.require(time.time()<DEADLINE-60 and sha(MANIFEST)==expected_manifest
@@ -249,7 +265,7 @@ def run():
             and monitor_health(n.RUNTIME/'state/monitoring/discord_monitor.json',time.time())['healthy'],'N203_FRESH_CONTROLLER_GUARDS')
         stats=dict(line.split() for line in (CG/'cpu.stat').read_text().splitlines())
         allocation=meter.allocation(OUT)
-        n.require(reg['cpu_debit']+int(stats['usage_usec'])/1e6-start_cpu<3540
+        n.require(cpu_debit+int(stats['usage_usec'])/1e6-start_cpu<3540
             and int(dict(line.split() for line in (CG/'memory.events').read_text().splitlines())['oom_kill'])==0
             and allocation['output_bytes']+reg['output_debit']<n.GIB-8*n.MIB
             and allocation['temp_bytes']<=n.GIB,'N203_PHASE_TOTALS_NO_OOM')
@@ -260,9 +276,25 @@ def run():
     try:
         guard();n.require(inputs()=={k:reg[k] for k in ('n202_result_sha256','core5_result_sha256',
             'private_index_sha256','minute_journal_sha256','excluded_ids')},'N203_FRESH_SETTLED_PINS')
-        command=argv(reg['source_zip_sha256']);exclusive_json(OUT/'worker-command.json',dict(argv=command))
-        cid=subprocess.check_output(command,text=True,timeout=45).strip()
-        exclusive_json(OUT/'launch.json',dict(container_id=cid,launched_epoch=time.time()))
+        if finalize_only:
+            previous=json.loads((OUT/'controller-stop.json').read_bytes())
+            n.require(previous['reason']=='A1_METER_IMMUTABLE_FILE_DISAPPEARED'
+                and previous['manifest_sha256']==reg['manifest_sha256']
+                and sha(OUT/'source.zip')==reg['source_zip_sha256']
+                and not (OUT/'cas-receipt.json').exists(),'N203_EXACT_PRE_PUBLIC_CONTROLLER_HANDOFF')
+            cid=json.loads((OUT/'launch.json').read_bytes())['container_id']
+            actual=inspect(cid);state=worker_identity(actual,reg,cid)
+            n.require(state['Status']=='exited' and state['ExitCode']==0,
+                'N203_SAME_WORKER_ACTUAL_CLEAN_TERMINAL_NOT_RETRY')
+            exclusive_json(OUT/'finalizer-admission.json',dict(epoch=time.time(),container_id=cid,
+                prepared_sha256=sha(OUT/'prepared.json'),retained_cpu_debit=cpu_debit,
+                retained_read_bytes_charged=prepared['resources']['read_bytes_charged'],
+                source_zip_sha256=reg['source_zip_sha256'],worker_starts_total=2,
+                additional_worker_starts=0,same_deadline_epoch=DEADLINE))
+        else:
+            command=argv(reg['source_zip_sha256']);exclusive_json(OUT/'worker-command.json',dict(argv=command))
+            cid=subprocess.check_output(command,text=True,timeout=45).strip()
+            exclusive_json(OUT/'launch.json',dict(container_id=cid,launched_epoch=time.time()))
         while True:
             actual=inspect(cid);state=worker_identity(actual,reg,cid)
             if not state['Running']:break
@@ -317,12 +349,12 @@ def run():
         exclusive_json(OUT/'completion.json',dict(status='N203_THREE_VENUE_DATASETS_PUBLIC_NATIVE_USERS_PASS',
             manifest_sha256=expected_manifest,previous_manifest_sha256=reg['manifest_sha256'],
             entries=prepared['entries'],wheel=prepared['wheel'],probes=probes,
-            cpu_seconds_charged=reg['cpu_debit']+int(dict(line.split() for line in (CG/'cpu.stat').read_text().splitlines())['usage_usec'])/1e6-start_cpu,
+            cpu_seconds_charged=cpu_debit+int(dict(line.split() for line in (CG/'cpu.stat').read_text().splitlines())['usage_usec'])/1e6-start_cpu,
             read_bytes_charged=prepared['resources']['read_bytes_charged']+logical,
             output_bytes_charged=allocation['output_bytes']+reg['output_debit'],temp_bytes=allocation['temp_bytes'],
             consumer_released=True,nonbook_released=False,user_environments_changed=False,network_requests=0,raw_deleted=0))
     except BaseException as exc:
-        atomic_json(OUT/'controller-stop.json',dict(status='N203_STOPPED_RETAIN_ALL_NO_AUTOMATIC_RETRY_OR_ROLLBACK',
+        atomic_json(OUT/('finalizer-stop.json' if finalize_only else 'controller-stop.json'),dict(status='N203_STOPPED_RETAIN_ALL_NO_AUTOMATIC_RETRY_OR_ROLLBACK',
             reason=str(exc)[:240],error_type=type(exc).__name__,epoch=time.time(),manifest_sha256=sha(MANIFEST),
             original_manifest_sha256=reg['manifest_sha256'],network_requests=0,raw_deleted=0));raise
 

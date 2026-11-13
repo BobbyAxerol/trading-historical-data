@@ -73,3 +73,12 @@ fixture và các module import động; không bỏ test. Giữ v1/v2/logs, sour
 reservations và native preflight; không hoàn trả reservation khi fail sớm.
 Không rebuild/reinstall wheel đã hoàn tất; hash từng installed reader module
 và audit wheel cũ trước dùng. Cùng02:10VN hard deadline, không có worker3.
+
+Worker2 actual **exit0/noOOM/restart0 lúc01:50:29VN**, hoàn tất private canonical
+projection và real SDK queries. Controller trước đó stop ở metadata allocation
+race (`A1_METER_IMMUTABLE_FILE_DISAPPEARED`); nguyên lỗi/receipt được giữ.
+Controller handoff chỉ sau actual terminal0: reuse prepared/source/index/wheel,
+không tạo Docker worker, GET, convert hay build nữa. Debit giữ full worker
+measurement +50CPU prep reserve; deadline/caps unchanged. Bốn tiny metadata
+fixtures PASS kiểm no-reset/nonfinite/exhaustion/wrong-terminal refusal.
+Native user/CAS/public smoke vẫn phải PASS trước gọi publication hoàn tất.
