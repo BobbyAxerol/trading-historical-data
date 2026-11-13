@@ -208,16 +208,33 @@ def wait_for_slot():
         if child.poll() is None and not (c.RUN/'controller-started.json').exists():child.terminate()
 
 
-def install():
+def install(*,complete_unstarted_bootstrap=False):
     """Finite metadata queue ONLY; no test, payload audit or worker here."""
     require(os.environ.get(c.APPROVAL)=='approved','C_EXPLICIT_OWNER_APPROVAL')
     facts=preflight(reserve=True)
     require(time.time()+900<c.LATEST_A1,'C_QUEUE_MUST_LEAVE_ADMISSION_PREPARATION_TIME')
-    require(not any(p.exists() for p in (c.RUN,c.BULK,c.V04)),'C_ONE_NEW_NAMESPACE_NO_RETRY')
+    if complete_unstarted_bootstrap:
+        # This is ONLY completion of the exact empty mkdir interruption;
+        # never restart an installed queue, a fixture unit or a data worker.
+        require(c.RUN.resolve()==c.RUN and c.RUN.is_dir() and not list(c.RUN.iterdir())
+            and not c.BULK.exists() and not c.V04.exists(),'C_EXACT_EMPTY_UNSTARTED_BOOTSTRAP_ONLY')
+        require(subprocess.check_output(['sudo','-n','docker','ps','-aq',
+            '--filter','name=^/'+contract.NAME],text=True,timeout=20).strip()=='',
+            'C_ZERO_EXISTING_FIXTURE_OR_WORKER_HANDLES')
+        load=subprocess.check_output(['sudo','-n','systemctl','show','primus-hmd-okx-c-20261113.service',
+            '-p','LoadState','--value'],text=True,timeout=20).strip()
+        require(load=='not-found','C_NO_PREVIOUS_QUEUE_UNIT')
+        c.old.exclusive_json(c.RUN/'bootstrap-interruption.json',dict(
+            status='PRE_ACTIVATION_MKDIR_INTERRUPTION_NOT_A_STARTED_STAGE',
+            observed_error='FileNotFoundError: phase_h06_acceptance parent did not exist',
+            source_commit='fefaccf',test_starts=0,worker_starts=0,source_zip_previously_written=False,
+            costs_included_in_new_a1_preparation=True,prior_costs_refunded=False,at_epoch=time.time()))
+    else:require(not any(p.exists() for p in (c.RUN,c.BULK,c.V04)),'C_ONE_NEW_NAMESPACE_NO_RETRY')
     raw,pins=source();pin=hashlib.sha256(raw).hexdigest()
     activation=c.activation(time.time(),boot=facts['clock_domain'],identity=facts['identity_sha256'],device=facts['output_device'])
     for path in (c.RUN,c.BULK,c.V04):
-        path.mkdir(mode=0o750);require(path.resolve()==path and path.stat().st_dev==facts['output_device'],'C_NEW_VOLUME_NAMESPACE')
+        path.mkdir(mode=0o750,parents=True,exist_ok=complete_unstarted_bootstrap and path==c.RUN)
+        require(path.resolve()==path and path.stat().st_dev==facts['output_device'],'C_NEW_VOLUME_NAMESPACE')
     (c.BULK/'fixtures').mkdir(mode=0o750)
     c.old.exclusive_json(c.RUN/'activation.json',activation)
     c.old.exclusive_bytes(c.RUN/'source.zip',raw)
@@ -249,4 +266,7 @@ def install():
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__);modes=parser.add_mutually_exclusive_group(required=True)
     modes.add_argument('--run-approved',action='store_true');modes.add_argument('--install-approved',action='store_true')
-    args=parser.parse_args();install() if args.install_approved else run()
+    parser.add_argument('--complete-unstarted-bootstrap',action='store_true')
+    args=parser.parse_args()
+    require(not args.complete_unstarted_bootstrap or args.install_approved,'C_BOOTSTRAP_COMPLETION_INSTALL_ONLY')
+    install(complete_unstarted_bootstrap=args.complete_unstarted_bootstrap) if args.install_approved else run()

@@ -55,4 +55,17 @@ Fresh shared-memory headroom must also fit each stage's full configured limit.
 One frozen source ZIP feeds controller, fixtures and workers; source drift,
 any started-stage failure or any cap/fit failure stops without automatic retry.
 
-Status: SOURCE_READY_FOR_FINITE_QUEUE; no packetC worker launched yet.
+### Pre-activation layout correction
+
+The first metadata installer stopped on a missing `phase_h06_acceptance`
+parent after creating only the empty control directory. No activation/source
+ZIP/registration, systemd unit, fixture unit or data worker existed. Preserve
+that directory and record the interruption. The narrow bootstrap-completion
+mode requires it to be empty, both bulk/output roots absent, no exact-prefix
+Docker handles and no controller unit; it cannot restart any installed or
+started stage. Create only the approved runtime parents, then finish the SAME
+unused queue. All preparation costs remain inside the new A1 debit, no refund
+or new stage grant. Fix: use explicit approved parent creation, not deletion or
+namespace replacement. Any started test/worker failure still stops permanently.
+
+Status: PRE_ACTIVATION_LAYOUT_CORRECTED; no packetC worker launched yet.
