@@ -10,6 +10,7 @@ import time
 
 ROOT=Path('/srv/primus/historical-market-data/state/okx_historical/phase_venue_compat/20261113-v02-v1')
 NAME='primus-hmd-okx-venue-v02-20261113-v1'
+RECOVERY_NAME='primus-hmd-okx-venue-v02r-20261113-v1'
 
 
 def disposition(*,heartbeat,result,now):
@@ -25,6 +26,29 @@ def document(root,name,optional=False):
     return json.loads(path.read_bytes())
 
 
+def recovery_status(root,now):
+    recovery=root/'recovery-r'
+    if not (recovery/'registration.json').exists():return None
+    if recovery.is_symlink():raise ValueError('unsafe recovery folder')
+    registration=document(recovery,'registration.json')
+    heartbeat=document(recovery,'heartbeat.json',True);result=document(recovery,'result.json',True)
+    quarantine=recovery/'quarantine'
+    blocked=[]
+    if quarantine.exists():
+        if quarantine.is_symlink():raise ValueError('unsafe quarantine folder')
+        paths=sorted(quarantine.glob('*.json'))
+        if len(paths)>626:raise ValueError('quarantine metadata cap')
+        for path in paths:
+            entry=document(quarantine,path.name)
+            blocked.append({key:entry[key] for key in ('binding','series','conflicting_rows',
+                'cursor_unchanged','consumer_released')})
+    return dict(status=disposition(heartbeat=heartbeat,result=result,now=now),result=result,
+        heartbeat=heartbeat,budget=document(recovery,'budget.json',True),
+        progress=document(recovery,'progress.json',True),prefix_audit=document(recovery,'prefix-audit.json',True),
+        quarantined=blocked,deadline_epoch=registration['deadline_epoch'],
+        source_zip_sha256=registration['source_zip_sha256'],runtime_writes=0,new_get=0)
+
+
 def check(root=ROOT,*,now=None,docker=False):
     now=time.time() if now is None else now
     registration=document(root,'registration.json');budget=document(root,'budget.json',True)
@@ -37,6 +61,11 @@ def check(root=ROOT,*,now=None,docker=False):
         source_zip_sha256=registration['source_zip_sha256'],
         selected_instruments={k:v['selected'] for k,v in inventory['registries'].items()} if inventory else None,
         history_complete=False,historical_pit_proved=False,consumer_released=False,runtime_writes=0,new_get=0)
+    recovery=recovery_status(root,now)
+    if recovery is not None:
+        report['original_terminal_status']=report['status']
+        report['recovery']=recovery;report['status']=recovery['status']
+        report['journal_metadata_basis']='CURRENT_SHARED_JOURNAL_NOT_ORIGINAL_TERMINAL_COUNTS'
     database=root/'journal/journal.sqlite'
     if database.exists():
         if database.is_symlink():raise ValueError('unsafe journal database')
@@ -75,6 +104,12 @@ def check(root=ROOT,*,now=None,docker=False):
             oom_killed=doc['State']['OOMKilled'],restart_count=doc['RestartCount'],
             cpus=doc['HostConfig']['NanoCpus']/1e9,memory_bytes=doc['HostConfig']['Memory'],
             memory_swap_bytes=doc['HostConfig']['MemorySwap'])
+        if recovery is not None:
+            doc=json.loads(subprocess.check_output(['sudo','-n','docker','inspect',RECOVERY_NAME],text=True,timeout=10))[0]
+            report['recovery']['container']=dict(running=doc['State']['Running'],exit_code=doc['State']['ExitCode'],
+                oom_killed=doc['State']['OOMKilled'],restart_count=doc['RestartCount'],
+                cpus=doc['HostConfig']['NanoCpus']/1e9,memory_bytes=doc['HostConfig']['Memory'],
+                memory_swap_bytes=doc['HostConfig']['MemorySwap'])
     return report
 
 
