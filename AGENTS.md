@@ -1,5 +1,25 @@
 # Historical Market Data — Locked Session Rules
 
+## Owner-approved ONE N01-B2 IO recovery —13Nov2026
+
+- Bobby approved "Duyệt nhé" for immutable proposal SHA8eeb657a60b7de3b3a616b5b0bb736401e57469920e2a640a0edbf14d27f9c6,
+  OKX_B1_IO_RECOVERY_20261113.md. Supersedes proposed status ONLY, never B1 receipts.
+- ONE frozen B2 generation: rehash/reuse exact183, recover sealed184 without GET;
+  full184 archive_eof pilot BEFORE checkpoint184. Only PASS/remaining-fit permits
+  same-worker64 continuation. Preserve every old partial/raw/failure/journal.
+- 2CPU/2GiB/noSwap/128PIDs/restart=no;4h activation/hard08:00VN14Nov,15min admission.
+  TOTAL60000CPU/128GiBread/48GiB ALL output/600GET<=1rps/2GiBresponse/24REST;
+  minimum33400CPU/65GiBread debits incl1000CPU/1GiBnew prep, charge greater actual.
+- Pilot included30min/1800CPU/8GiBread/4GiB ALL output; actual process rchar
+  <=8x expanded+256MiB, full CRC/EOF/hash/exact all-group readback/no conflicts.
+- Normal primus-build matching host/existing-image fixtures; pinned B1/R2/V03
+  terminal evidence, five leases and fresh mount/monitor/floors before activation.
+  tools.okx_overnight.b2_control --run-approved requires
+  PRIMUS_HMD_N01_B2_20261113_APPROVED=approved. No auto retry or budget reset.
+- No V03 retry, image build/pull, prune/raw deletion, publication, venv/updater,
+  push/merge or unrelated changes. N02--N05 deadline22:00VN13Nov unchanged;
+  successful248 generation and actual clean exit must be bound before A1.
+
 ## Owner-approved ONE N01-B1 batch recovery —13Nov2026
 
 - Bobby explicitly approved the exact B1 card with "Duyệt nhé"; historical

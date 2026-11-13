@@ -1,5 +1,16 @@
 # _get_data Implementation Plan
 
+## N01-B2 — OWNER_APPROVED13Nov2026
+
+Bobby approved the exact immutable [B2 card](OKX_B1_IO_RECOVERY_20261113.md)
+SHA8eeb657a60b7de3b3a616b5b0bb736401e57469920e2a640a0edbf14d27f9c6.
+[New execution record](OKX_N01_B2_EXECUTION_20261113.md). ONE frozen generation;
+183 reuse, sealed184 full-file archive_eof pilot and remaining-fit BEFORE
+checkpoint184/conditional64 in SAME worker. Cumulative128GiBread NEW; all
+other totals unchanged,33400CPU/65GiBread minimum prior/preparation debits.
+Four hours from activation/hard08:00VN14Nov; no downstream clock extension,
+V03 retry, raw deletion or publication. Historical proposals/failures retained.
+
 ## B1 IO-stop / source repair13Nov2026
 
 B1 TERMINAL18:57:37VN,183/248, read guard/noOOM/restart0; no auto retry.

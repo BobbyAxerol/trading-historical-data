@@ -101,7 +101,7 @@ def bootstrap(module, source='/n/n01-b1-source.zip', target='/tmp/source'):
         f"runpy.run_module({module!r},run_name='__main__')")
 
 
-def fixture_main():
+def fixture_main(tests=None, label='B1'):
     import unittest
     import signal
     from tools.okx_overnight.a1_meter import process_io
@@ -118,12 +118,12 @@ def fixture_main():
     resource.setrlimit(resource.RLIMIT_CPU, (200, 210))
     with patch.object(r3, 'REPO', Path(__file__).resolve().parents[2]), \
             patch.object(r4, 'REPO', Path(__file__).resolve().parents[2]):
-        result = unittest.TextTestRunner(verbosity=1).run(unittest.defaultTestLoader.loadTestsFromNames(TESTS))
+        result = unittest.TextTestRunner(verbosity=1).run(unittest.defaultTestLoader.loadTestsFromNames(TESTS if tests is None else tests))
     usage = resource.getrusage(resource.RUSAGE_SELF)
-    summary = dict(status='B1_FIXTURES', tests=result.testsRun, failures=len(result.failures),
+    summary = dict(status=label+'_FIXTURES', tests=result.testsRun, failures=len(result.failures),
         errors=len(result.errors), skipped=len(result.skipped), cpu_seconds=usage.ru_utime+usage.ru_stime,
         rchar=process_io()['rchar'], peak_rss_kib=usage.ru_maxrss)
-    print('B1_FIXTURE_MEASUREMENT '+json.dumps(summary), flush=True)
+    print(label+'_FIXTURE_MEASUREMENT '+json.dumps(summary), flush=True)
     require(summary['rchar'] <= b.GIB and summary['cpu_seconds'] < 200, 'B1_PREP_TEST_RESOURCE_CAP')
     sys.exit(0 if result.wasSuccessful() and not result.skipped else 1)
 
