@@ -498,6 +498,19 @@ These are timestamped observations, not a guarantee of future availability.
   27820.325415TOTALCPU-s, last sampled output17446288932bytes; committed
   network lower bounds191attempts/637420717chargedresponse bytes/183raw.
 
+- Prepared the liquidity offline-drain adapter using EXISTING compact_once,
+  restricted to the rechecked stopped pilot's<=217pending rows and frozen
+  maximum row ID. Every batch must reduce pending while preserving original
+  packet identity, request/network counters, raw and records watermarks.
+  Actual activation must still verify the old writer stopped/source hash and
+  complete typed/source readback; no real pilot DB was opened here.
+- New incremental liquidity Store disables the consumed legacy Client's
+  reserve/charge/settle methods: all NEW GETs must use the shared N04 ledger.
+  Bounded touched-key revision checks include prior public variants rather
+  than silently choosing last-write-wins. Six new synthetic SQLite fixtures
+  pass; combined N04 stdlib suite43PASS. Actual drain/capture/publication
+  remain NOT_RUN; no old quota was renewed or private state exposed.
+
 ## Stage disposition
 
 |Stage|Actual disposition|
