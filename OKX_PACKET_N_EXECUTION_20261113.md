@@ -146,12 +146,36 @@ These are timestamped observations, not a guarantee of future availability.
   response bytes/172captured. Docker live/noOOM/restart; checkpoint counters
   are LOWER BOUNDS while active. Bounded runtime heartbeat updated, no new
   batch or N02 activation; no canonical/raw/evidence deletion or publication.
+- Query/security contracts committed as`b2003bb`. New deterministic stdlib
+  dependency closure freezes local Python source/tests without importing them;
+  rejects symlink/escape/missing explicit roots and caps expanded code4MiB.
+  Four synthetic closure/ZIP fixturesPASS; no market payload enters this ZIP.
+- Prepared fresh N02 fixture runner/controller use that SAME source ZIP and
+  existing image for matching codecs, account tests within ONE A1 clock, and
+  retain the NORMAL build slot for real A1. Planned tests1CPU2GiB/noSwap/
+  no-network/300wall240CPU/16MiB logs; fresh exceptions still consume the
+  shared remaining3of4 grant and are tests-only. Neither runner has executed.
+  Source-only controller`--check` reports WAIT/0payload bytes/0runtime writes.
+- Fresh **61tiny stdlib testsPASS/1.185s**, including synthetic8proof body
+  re-evaluation, native precision/request tamper, separate index interval/gap
+  denial, actual-terminal-vs-progress and ONE-phase-clock/cost reconciliation.
+  Prepared actual lifecycle2codec fixtures plus pipeline4/benchmark2 fixtures
+  remain **NOT_RUN** until clean248. Bulk pipeline/benchmark/worker/controller
+  and their integration tests remain **UNCOMMITTED / UNDEPLOYED**. Initial
+  development syntax typos were fixed before the successful stdlib run;
+  no runtime/test-exception/worker authority was consumed by those checks.
+- Physical disk observation10:32:20VN: volume`/dev/sda`1237758488576bytes
+  available; local`/dev/vda1`242256285696bytes available. N01 Docker live,
+  20460.234011TOTALCPU-s/12023099016all-output bytes, noOOM/restart/failure.
+  Subsequent bounded checkpoint metadata:173committed/67997551rows; last
+  ETH-USDT-SWAP trades2026-10-19:3828116rows/1979parts. These committed
+  capture rows are PRIVATE candidates, not full248 acceptance/publication.
 
 ## Stage disposition
 
 |Stage|Actual disposition|
 |---|---|
-|N01|Frozen successor running; verified/reused168prefix, processing169|
+|N01|Frozen successor running; verified/reused168prefix,173committed at latest checkpoint observation|
 |N02|WAIT N01 actual248+clean exit; no acceptance scan/clock yet|
 |N03|WAIT real A1 PASS; no publication/wheel/user-env mutation|
 |N04|WAIT release/canary; no new timer installed or enabled|
