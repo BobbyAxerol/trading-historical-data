@@ -145,3 +145,29 @@ full source regression:527PASS,0failures/errors/skips;48.397testwall seconds,
 41.725944process CPU-s/136369192process-rcharB/228168KiB peak RSS. Source-only
 synthetic evidence, not matching-image A1 or actual archive acceptance. This
 preparation is included in the existing conservative300CPU/512MiBread debit.
+
+### Installed/verified —19:56:34 to19:57:01VN13Nov
+
+ONE unit `primus-hmd-okx-n02-b2-waiter-20261113.service` is actually active,
+PID3764512, launched as Bobby from commit `42ee7fb`. Registration SHA
+`7349c8031eb1f797a837488c5c9db40c248d49ec1aeb91c432c8adf778c12401`;
+source ZIP remains the tested `69a71838…`, all171members matched commit exactly.
+Actual systemd caps: CPUQuota250ms/second,MemoryMax536870912,MemorySwapMax0,
+TasksMax128,Restart=no,Sliceprimus-build.slice;RuntimeMax2h3m25s at launch,
+therefore no later than22:00VN. Measured observer17.4MiB/343ms CPU at first
+verification, not a build slot holder. WAIT_B2 metadata receipt confirms zero
+forward work; `n02-activation.json` remains ABSENT, no A1/test worker launched.
+
+B2 actual185/248/running/noOOM/restart0, no failure. Latest charged totals:
+35274.069362CPU-s/90572736453readB/20939591680ALLoutputB. Pilot/checkpoints
+and all old evidence retained; successful pilot is NOT A1 acceptance.
+Frozen B2 ZIP unchanged `e877c8b0…`; canonical manifest unchanged
+`4210fd8c4291b134a312be7135e0501ee9fbf971c3e3692f687d47b1c2b641a8`.
+Actual filesystem availability: volume1228933091328B(1144.53GiB),
+vda1/logs218003308544B(203.03GiB). No raw deleted or consumer root changed.
+
+The coordinator stops observing by21:54VN to leave at least the existing
+six-minute admission floor. If clean248 arrives later, a slot is unavailable,
+pins drift or any quality/resource gate fails, it retains evidence and STOPS;
+it cannot renew N02 or use B2's later23:23 clock as an A1 extension. This is
+installed conditional automation, not a declaration that248 or A1 passed.

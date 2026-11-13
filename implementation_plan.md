@@ -18,7 +18,8 @@ Fresh matching image and actual clean248 still required. N02 caps/deadline
 unchanged, increased conservative prep debit INSIDE existing totals.
 New automatic coordinator separately OWNER_APPROVED by "Duyệt coordinator hữu
 hạn trong quota cũ": one metadata0.25CPU/512MiB,30CPU-s/64MiBread/hard22:00VN.
-Preparing/fresh regression before install; costs inside N02, no retry or reset.
+Installed19:56:34VN,527fresh frozen-source testsPASS, source commit42ee7fb;
+unit active WAIT_B2/185of248, no N02 clock yet. Costs inside N02, no retry/reset.
 
 ## B1 IO-stop / source repair13Nov2026
 
