@@ -24,7 +24,8 @@ from .nonbook_t1_capture import PROFILES
 from .numeric_archive import atomic_json, sha, sync_dir
 from .venue_bars import Instrument, MINUTE, require
 from .venue_journal import encoded, schema as prior_schema
-from .venue_minute_plan import _file_interval, minute_scope, normalize_archive_minute
+from .venue_minute_plan import (_file_interval, archive_native_amounts, minute_scope,
+                               normalize_archive_minute)
 
 MIB=1024**2
 
@@ -108,7 +109,7 @@ def _check_generic(values, item, file_start, file_end, observed_ms):
             and stamp+MINUTE<=observed_ms and row['confirm']=='1', 'V03_CLOSED_FILE_MINUTE')
     o,h,l,c=[exact_decimal(row[k],positive=True) for k in ('open','high','low','close')]
     require(l<=min(o,c)<=max(o,c)<=h, 'V03_ARCHIVE_INVALID_OHLC')
-    amounts=[exact_decimal(row[k]) for k in ('vol','vol_ccy','vol_quote')]
+    amounts=archive_native_amounts(row)
     require(min(amounts)>=0, 'V03_ARCHIVE_NEGATIVE_NATIVE_VOLUME')
     return identity,stamp
 

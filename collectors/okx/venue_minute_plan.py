@@ -277,6 +277,21 @@ def plan_backfill(instruments, *, start_ms, end_ms, catalog_documents=(),
     return body
 
 
+def archive_native_amounts(row):
+    """Reject absent historical native quantities explicitly, never invent them.
+
+    Observed July2023 archive has literal None for vol_ccy/vol_quote. That
+    archive cannot satisfy the full native base/quote contract by replacing
+    either value with zero, today's ctVal or close times contract volume.
+    This is a typed rejection, NOT permission to skip a file or advance it.
+    """
+    fields = ('vol', 'vol_ccy', 'vol_quote')
+    missing = [key for key in fields if row[key].strip().casefold() in {'', 'none', 'null'}]
+    require(not missing, 'V03_ARCHIVE_NATIVE_VOLUME_UNAVAILABLE:'+','.join(missing))
+    from .catalog import exact_decimal
+    return [exact_decimal(row[key]) for key in fields]
+
+
 def normalize_archive_minute(values, header, instrument, *, observed_ms,
                              source_sha256, file_start_ms, file_end_ms):
     """Reuse observed T1 exact header + native REST unit contract, NO ctVal.
@@ -298,6 +313,7 @@ def normalize_archive_minute(values, header, instrument, *, observed_ms,
             and file_start_ms <= int(row['open_time']) < file_end_ms,
             'V03_ARCHIVE_TIME_OUTSIDE_FILE_BUCKET')
     require(row['confirm'] == '1', 'V03_ARCHIVE_UNCLOSED_BAR')
+    archive_native_amounts(row)
     result = normalize_candle(native, instrument, interval='1m', observed_ms=observed_ms,
                               source_sha256=source_sha256)
     result.update(source='okx_archive_module2', archive_schema_profile=PROFILES['2'].profile_id)

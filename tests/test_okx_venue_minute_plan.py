@@ -154,6 +154,35 @@ class VenueMinutePlanTests(unittest.TestCase):
         self.assertEqual(row['volume'],Decimal(7))
         self.assertEqual(row['quote_volume'],Decimal('18.4'))
 
+    def test_observed_july2023_missing_quantities_are_not_zero_or_derived(self):
+        # The retained V03 ZIP's first row, exact text; no source float parse.
+        stamp=1688140800000
+        values=['BTC-USDT-SWAP','30066.400000000001455192','30069',
+            '30022.099999999998544808','30028.799999999999272404',
+            '22959','None','None',str(stamp),'1']
+        inst=Instrument('BTC-USDT-SWAP','SWAP','BTC','USDT')
+        message='V03_ARCHIVE_NATIVE_VOLUME_UNAVAILABLE:vol_ccy,vol_quote'
+        with self.assertRaisesRegex(QualificationError,message):
+            normalize_archive_minute(values,HEADER,inst,observed_ms=END,
+                source_sha256='c'*64,file_start_ms=stamp,file_end_ms=stamp+DAY)
+        from collectors.okx.venue_minute_capture import _check_generic
+        with self.assertRaisesRegex(QualificationError,message):
+            _check_generic(values,dict(inst_type='SWAP',scope='BTC-USDT'),stamp,stamp+DAY,END)
+        self.assertEqual(values[6:8],['None','None'])
+
+    def test_missing_amount_sentinels_still_fail_but_native_zero_is_valid(self):
+        for absent in ('', 'None', 'null', ' NULL '):
+            values=['ETH-USDT-SWAP','2','3','1','2.5','0',absent,'0',str(START),'1']
+            with self.subTest(absent=absent),self.assertRaisesRegex(QualificationError,
+                    'V03_ARCHIVE_NATIVE_VOLUME_UNAVAILABLE:vol_ccy'):
+                normalize_archive_minute(values,HEADER,SWAP,observed_ms=END,
+                    source_sha256='c'*64,file_start_ms=START,file_end_ms=START+DAY)
+        values=['ETH-USDT-SWAP','2','3','1','2.5','0','0','0',str(START),'1']
+        row=normalize_archive_minute(values,HEADER,SWAP,observed_ms=END,
+            source_sha256='c'*64,file_start_ms=START,file_end_ms=START+DAY)
+        self.assertEqual((row['volume_native'],row['volume'],row['quote_volume']),
+                         (Decimal(0),Decimal(0),Decimal(0)))
+
     def test_schema_unconfirmed_time_identity_and_expiry_fail_closed(self):
         values=['ETH-USDT-SWAP','2','3','1','2.5','17','0.17','0.42',str(START),'1']
         variants=[(values,HEADER[:-1]),(values[:-1]+['0'],HEADER),
