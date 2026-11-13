@@ -92,3 +92,23 @@ Frozen bootstrap generation tiếp nằm `c-successor-v2`, cùng clock và730CPU
 debit. Trong prep60CPU/128MiBread đã debit, dành10CPU/64MiB cho lỗi bootstrap;
 không reset/cấp lại quota.25fixture nhẹ PASS1,862s; fixture lỗi ban đầu do
 chính test kế thừa hard15 cũng đã sửa để kiểm giảm limit dưới hard ceiling.
+
+## Admission RAM và nhánh N202 độc lập
+
+Bootstrap r1 admission thành công nhưng dừng ở `N2_C_SHARED_MEMORY_HEADROOM`
+trước Docker launch; không có N2 test/data container. Parent build lúc00:52VN
+giữ5.765.328.896byte, chủ yếu5.106.356.224byte file cache và657.970.880byte
+reclaimable slab; anon0. Host MemAvailable22.839.726.080byte. Đây là admission
+refusal, **không phải OOM mới**. Không tăng8GiB parent, không drop host cache,
+không launch bất chấp gate hoặc đổi quota. R1 receipts/source giữ nguyên.
+
+N202 độc lập được chuẩn bị với2CPU/2GiB, normal slot và actual shared headroom;
+full tests/audit/benchmark chỉ chạy nếu gate PASS. Clock dùng lower bound
+epoch1794591164.131486 có trước source/fixture N202, deadline01:17:44VN14Nov;
+không lấy thời điểm launch để cấp lại45phút. Prep60CPU/128MiBread đã trừ vào
+N202. Source audit replay mọi committed raw field, checked sparse normalized
+digest, schema daily18/amount24, row ownership, pending70 frozen, duplicate,
+revision và bounds; staging private long-table/index, không nhân lake universe.
+Benchmark DuckDB gồm native metrics5m/1h/24h, cursor512rows/8MiB và6features×
+6daily presets; strict PIT phải từ chối. Chưa có production N202 PASS ở bước
+chuẩn bị này, chưa publication hoặc updater.
