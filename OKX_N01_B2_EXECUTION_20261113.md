@@ -127,3 +127,14 @@ Next trust boundary: full184 pilot+fit → conditional64 → actual clean248 →
 explicit successful-generation A1 binding. N02--N05 global22:00VN13Nov is
 unchanged; do not run old N02 against retained failed N01 or call launch PASS
 an acceptance/publication. Preserve B1's frozen source and all failed evidence.
+
+### Prefix verified / full184 pilot running —19:28VN
+
+All183 original raw/ledger/Parquet hashes revalidated and reused ONCE;
+prefix review charged15637070455readB. Full184 conversion started from
+sealed raw, checkpoint still183 by design until full pilot+fit PASS.
+At19:28:14VN total33586.072868CPU-s/86059440703readB/19300712448ALLoutputB;
+Docker sample100.32%CPU/271.5MiB RAM/3PIDs under2CPU/2GiB. No failure,
+OOM, restart, pilot PASS or complete248 claimed. Source ZIP and canonical
+manifest rehashed unchanged. Worker remains background after this handoff;
+do not invoke the one-use launcher again.
