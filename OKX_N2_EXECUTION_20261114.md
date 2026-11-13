@@ -82,3 +82,13 @@ thiểu730CPU-s trước matching retry gồm430cũ+240reservation test lỗi+60
 mới; thêm240CPU-s cho matching retry trước A1, cùng retained read/output debit.
 Đây là reservation bảo thủ, không giả thành measured CPU. Queue mới chỉ được
 đăng ký sau C actual failed terminal; không restart hoặc ghi đè C.
+
+Bootstrap coordinator đầu tiên dừng00:45:41VN trước `controller-started.json`:
+child kế thừa RLIMIT_CPU hard35 rồi cố nâng lên100, bị Linux từ chối. Read-only
+proof xác nhận **0 N2 worker container, 0 registration, 0 launch**; fixtures,
+A1 và V04 đều chưa có payload. Do đó không tiêu thêm một worker start. Giữ
+nguyên `c-successor-v1`; source sửa chỉ hạ child limit25/30, không tăng caps.
+Frozen bootstrap generation tiếp nằm `c-successor-v2`, cùng clock và730CPU-s
+debit. Trong prep60CPU/128MiBread đã debit, dành10CPU/64MiB cho lỗi bootstrap;
+không reset/cấp lại quota.25fixture nhẹ PASS1,862s; fixture lỗi ban đầu do
+chính test kế thừa hard15 cũng đã sửa để kiểm giảm limit dưới hard ceiling.

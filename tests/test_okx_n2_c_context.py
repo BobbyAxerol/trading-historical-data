@@ -71,6 +71,16 @@ class SuccessorContextTests(unittest.TestCase):
         self.assertTrue(set(r3.SOURCES) <= set(pins))
         self.assertTrue(set(r4.SOURCES) <= set(pins))
 
+    def test_inherited_cpu_hard_limit_is_never_raised_by_child(self):
+        import subprocess
+        import sys
+        child = subprocess.run([sys.executable, '-I', '-B', '-c',
+            # Also works inside this tiny suite's own hard15 CPU envelope.
+            'import resource;resource.setrlimit(resource.RLIMIT_CPU,(10,12));'
+            'resource.setrlimit(resource.RLIMIT_CPU,(5,8));'
+            'assert resource.getrlimit(resource.RLIMIT_CPU)==(5,8)'], timeout=5)
+        self.assertEqual(child.returncode, 0)
+
 
 if __name__ == '__main__':
     unittest.main()

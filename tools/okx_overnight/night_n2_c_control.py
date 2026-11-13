@@ -23,7 +23,7 @@ from tools.okx_overnight.n02_tests import inspect, normal_slot
 from tools.okx_overnight.night_n2_observe import observed_state, ACTIVATION_SHA
 
 TESTS = [*previous.TESTS, 'tests.test_okx_n2_authority', 'tests.test_okx_n2_c_context']
-UNIT = 'primus-hmd-okx-n2-c-successor-20261114.service'
+UNIT = 'primus-hmd-okx-n2-c-bootstrap-r1-20261114.service'
 
 
 def source():
@@ -130,7 +130,9 @@ def run():
     n.require(all((own/key).read_text().strip() == value for key, value in
         {'cpu.max': '25000 100000', 'memory.max': str(256*n.MIB),
          'memory.swap.max': '0', 'pids.max': '64'}.items()), 'N2_C_CONTROLLER_EXACT_RUNTIME_CAPS')
-    resource.setrlimit(resource.RLIMIT_CPU, (95, 100))
+    # The metadata waiter already set hard35. A non-root descendant may
+    # lower that ceiling, never raise it. This changes no stage budget.
+    resource.setrlimit(resource.RLIMIT_CPU, (25, 30))
     activation = c.bounded(c.RUN/'activation.json'); n.validate_activation(activation, now=time.time())
     retained = c.bounded(c.RUN/'handoff.json'); fresh = handoff()
     n.require(fresh['old_registration_sha256'] == retained['old_registration_sha256']
@@ -236,13 +238,34 @@ def install():
         and sha(original.RUN/'activation.json') == activation['inputs']['c_activation']['sha256'],
         'N2_C_EXACT_N2_AND_RETAINED_C_ACTIVATIONS')
     facts = previous.preflight(reserve=True); inherited = handoff()
-    n.require(not c.RUN.exists() and not c.BULK.exists() and not c.V04.exists(), 'N2_C_ONE_SUCCESSOR_NAMESPACE')
+    prior = n.RUN/'c-successor-v1'
+    n.require(not c.RUN.exists() and prior.is_dir()
+        and {p.name for p in prior.iterdir()} == {'activation.json', 'handoff.json',
+            'queue-command.json', 'source-members.json', 'source.zip'}
+        and sha(prior/'source.zip') == '3de4d6de206d4e916da33e446b50ce6f3b27841d8458b174016c37cba6c0410f'
+        and c.BULK.is_dir() and {p.name for p in c.BULK.iterdir()} == {'fixtures'}
+        and not any((c.BULK/'fixtures').iterdir()) and c.V04.is_dir() and not any(c.V04.iterdir()),
+        'N2_C_ZERO_WORKER_BOOTSTRAP_REPAIR_ONLY')
+    prior_state = dict(line.split('=', 1) for line in subprocess.check_output([
+        'systemctl', 'show', 'primus-hmd-okx-n2-c-successor-20261114.service',
+        '-p', 'ActiveState', '-p', 'SubState', '-p', 'ExecMainStatus', '-p', 'CPUUsageNSec'],
+        text=True, timeout=15).splitlines())
+    n.require(prior_state['ActiveState'] == prior_state['SubState'] == 'failed'
+              and prior_state['ExecMainStatus'] == '1', 'N2_C_OLD_BOOTSTRAP_ACTUAL_TERMINAL')
+    worker_names = subprocess.check_output(['sudo', '-n', 'docker', 'ps', '-a',
+        '--filter', 'name=primus-hmd-okx-n2-20261114-c-', '--format', '{{.ID}}'], text=True, timeout=20)
+    n.require(not worker_names.strip(), 'N2_C_PREVIOUS_BOOTSTRAP_STARTED_ZERO_WORKERS')
     raw, pins = source()
     for name, digest in pins.items():
         n.require(hashlib.sha256(subprocess.check_output(['git', 'show', 'HEAD:'+name])).hexdigest() == digest,
                   'N2_C_FROZEN_SOURCE_COMMITTED:'+name)
-    c.RUN.mkdir(mode=0o750); c.BULK.mkdir(mode=0o750); c.V04.mkdir(mode=0o750)
-    (c.BULK/'fixtures').mkdir(mode=0o750)
+    c.RUN.mkdir(mode=0o750)
+    c.old.exclusive_json(c.RUN/'bootstrap-predecessor.json', dict(prior_state,
+        prior_source_sha256=sha(prior/'source.zip'), prior_worker_starts=0,
+        cause='RLIMIT_HARD35_REFUSED_RAISE_TO100_BEFORE_WORKER_REGISTRATION',
+        reserved_cpu_seconds_within_existing_prep60=10,
+        reserved_read_bytes_within_existing_prep128MiB=64*n.MIB,
+        stage_debits_not_reset=True, old_clock_retained=True, old_receipts_retained=True))
     c.old.exclusive_json(c.RUN/'handoff.json', inherited)
     c.old.exclusive_json(c.RUN/'activation.json', activation)
     c.old.exclusive_bytes(c.RUN/'source.zip', raw)
