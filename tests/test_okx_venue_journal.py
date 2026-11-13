@@ -146,7 +146,8 @@ class JournalTests(unittest.TestCase):
 
 class TransportTests(unittest.TestCase):
     def test_worker_launch_limits_and_no_mutable_checkout(self):
-        from tools.run_okx_venue_v02_20261113 import docker_argv,IMAGE
+        from tools.run_okx_venue_v02_20261113 import docker_argv,IMAGE,ROOTS
+        self.assertIn('tests/__init__.py',ROOTS)
         argv=docker_argv()
         for flag,expected in [('--cpus','1'),('--memory','1g'),('--memory-swap','1g'),
                               ('--restart','no'),('--pull','never'),('--user','1000:1000')]:

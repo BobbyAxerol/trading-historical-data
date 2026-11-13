@@ -25,7 +25,7 @@ GUIDE='OKX_OHLCV_METRICS_UNIVERSE_V1_20261113.md'
 APPROVAL='PRIMUS_HMD_OKX_V02_20261113_APPROVED'
 TESTS=['tests.test_okx_venue_journal','tests.test_okx_venue_bars','tests.test_okx_venue_inventory',
        'tests.test_okx_history_ingest','tests.test_okx_core_history']
-ROOTS=['tools/okx_venue_v02_worker.py',__file__.split(str(REPO)+'/')[-1],
+ROOTS=['tools/okx_venue_v02_worker.py','tests/__init__.py',__file__.split(str(REPO)+'/')[-1],
        *[n.replace('.','/')+'.py' for n in TESTS]]
 
 
