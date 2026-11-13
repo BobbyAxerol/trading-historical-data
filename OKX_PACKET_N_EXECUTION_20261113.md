@@ -526,12 +526,34 @@ These are timestamped observations, not a guarantee of future availability.
 - Coordinator source is prepared/tested here, NOT yet activated in this
   source commit. Any actual registration/session/result is recorded separately.
 
+### Actual coordinator activation —13:58:02VN13Nov2026
+
+- One N02 preparatory coordinator is now ACTUALLY running as Bobby,
+  PID2134059, terminal session62268. Source HEAD54a04af, frozen coordinator
+  SHA26ceae740ef31a093ae69d83bd3f2e071e5364d29a8d32eaf3ac2d9035373413;
+  exclusive registration SHA859766bdfcbf156fe84df67d22baf670a44a67cc67d0d67f20b08beec7151f20.
+  All153N01/N02/coordinator source/test member pins match on recheck. This
+  starts NO new capture attempt and has not activated the A1 clock.
+- Actual coordinator status WAIT_SAME_N01_ACTUAL_CLEAN248,forward_work=false.
+  It will not treat an inspect timeout/progress count as terminal, bypass the
+  ordinary slot, repeat a failed fixture/worker, or continue after old deadlines.
+  Its current authority is ONLY N01->N02 within packet N, not an autonomous
+  N03/N04/N05 launcher or a representation that all phases are complete.
+- Operator progress/log/registration/result are under
+  state/okx_historical/phase_n_overnight/20261113-N-v1/n02-autowaiter-*;
+  actual N02 test/worker receipts remain the existing independent gates.
+- Actual13:59:42VN: N01 still183/248, same live CID, noOOM/restart;
+  28543.282230TOTALCPU-s,last sampled output17922409011bytes. No new errors
+  in committed receipts; full acceptance is NOT_RUN. N01 deadline16:24:33VN
+  and global22:00VN remain unchanged. No raw/evidence/scratch deletion;
+  0bytes reclaimed. Shared normal slot is still busy, no holder disturbed.
+
 ## Stage disposition
 
 |Stage|Actual disposition|
 |---|---|
-|N01|Frozen successor running; verified/reused168prefix,183committed at13:40:52VN|
-|N02|WAIT N01 actual248+clean exit; no acceptance scan/clock yet|
+|N01|Frozen successor running; verified/reused168prefix,183committed at13:59:42VN|
+|N02|Finite coordinator waiting N01 actual248+clean exit; no acceptance scan/clock yet|
 |N03|WAIT real A1 PASS; no publication/wheel/user-env mutation|
 |N04|WAIT release/canary; no new timer installed or enabled|
 |N05|WAIT commissioning; no Jan2025 archive capture|
