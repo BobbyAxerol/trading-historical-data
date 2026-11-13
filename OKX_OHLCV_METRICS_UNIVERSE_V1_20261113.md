@@ -11,6 +11,14 @@ thành reset ngân sách N hoặc bỏ exact source/resource/release gates.
 option chain, RFQ/Nitro hay quyết định hoãn BTC/pre2025 **orderbook**.
 BTC non-book trong yêu cầu mới này là scope riêng, không phải mở BTC book.
 
+**Update21:27VN13Nov:** [source-proof/audit và card tiếp nối](OKX_VENUE_SOURCE_RECOVERY_20261113.md).
+R2 đã dừng sạch; V03 archive đã dừng vì thiếu volume, không còn chờ queue.
+24GET probe mới PASS: REST có native base/quote ở mẫu core5 cũ/mới;70daily
+quarantines đã audit nguồn/cursor, vẫn chưa accepted.189venue testsPASS.
+Source exports đã có trong checkout, nhưng wheel/publication/updater chưa mở.
+Các status SOURCE_PLAN/NOT_RUN trong card gốc bên dưới là checkpoint thiết kế;
+trạng thái thực thi mới nhất nằm trong link trên, không phải quyền retry cũ.
+
 ## 1. Nguồn thực tế đã kiểm, không đoán Binance có gì thì OKX cũng có
 
 Probe24publicGET/23.525s,1.01s spacing;2,466,437response bytes. Private source:
@@ -90,8 +98,8 @@ Tách venue/product, không thêm OKX vào default discovery của Binance.
 | `OKXFuturesMetrics5m` |Per-instrument metrics với feature coverage riêng|
 | `OKXDailyMatrix` |Daily6features, symbol/universe/date projection|
 
-**Các tên trên là contract thiết kế, chưa được export trong `data_loader` hay
-wheel hiện tại.** Không chạy ví dụ dưới như thể đã install/release:
+**Các tên trên đã có additive source exports trong checkout; chưa được công
+bố trong wheel/manifest venue.** Không chạy ví dụ dưới như thể đã install/release:
 
 ```python
 # DỰ KIẾN sau V04, giữ calling style cũ:

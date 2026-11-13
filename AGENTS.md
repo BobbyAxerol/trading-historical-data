@@ -13,6 +13,8 @@
  differences cannot be masked by float tolerance or a hybrid candle join.
 - Card/evidence: OKX_VENUE_SOURCE_RECOVERY_20261113.md. Frozen B2/coordinator
  source stays unchanged; source proof is not full acceptance/publication.
+- Probe CONSUMED21:14:56–21:15:20VN:24GET PASS; no second activation.
+ V03-R38day/1000cumulativeGET is a proposal ONLY, no runtime authority yet.
 
 ## Owner-approved ONE finite B2 to A1 coordinator —13Nov2026
 

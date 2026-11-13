@@ -12,6 +12,13 @@ ONE24GET/120s/1CPU/512MiB/8MiBresponse/16MiBoutput probe, not a V03 retry.
 Source proof→qualified recovery→acceptance→V04 reader/matrix publication→
 V05 incremental remains gated; oldspent clocks/quotas/Nworker unchanged.
 
+[Actual21:27VN source proof](OKX_VENUE_SOURCE_RECOVERY_20261113.md#6-actual-source-proof-and-implementation-2127vn13nov2026):
+24GET/23.499s PASS; native volumes present in old/recent core5 samples and BTC
+Jan2020. Whole native1m journal reuses existing durable implementation;
+189venue regressionPASS and33real-sample exact codecPASS. No runtime1m
+backfill/publication. [V03-R12field proposal](OKX_VENUE_SOURCE_RECOVERY_20261113.md#7-v03-r-next-execution-card--proposed-not-owner-approved)
+seeks one38day replacement slice/1000cumulativeGET, not approved or launched.
+
 ## N01-B2 — OWNER_APPROVED13Nov2026
 
 Bobby approved the exact immutable [B2 card](OKX_B1_IO_RECOVERY_20261113.md)

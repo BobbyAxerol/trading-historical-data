@@ -91,3 +91,97 @@ acceptance/benchmark, installed reader/wheel/public matrix and updater are NOT
 claimed complete. Old manifests/consumer environments and allraw remain.
 This document records source qualification, not new numerical authority for
 capture, public CAS or a permanent scheduler.
+
+## 6. Actual source proof and implementation —21:27VN13Nov2026
+
+ONE approved probe is now **CONSUMED/PASS**,21:14:56–21:15:20VN.
+24GET,23.499s,0.480CPU-s,35,672KiB peakRSS,2,243,220response bytes;
+no unknown reservations, retry, backfill restart, manifest write or deletion.
+Private root `phase_venue_compat/20261113-source-proof-v1`.
+Result SHA `21adc016d0a6e97031c720bbf4695b36cee3fe49c0660f35f8e27e2217830ade`.
+Offline70 audit artifact SHA
+`be6561cc85fbcd1bb3132015db5518f770e973cb9dbc217c698c17be01656d36`.
+Raw probe+metadata2,294,593B;70audit68,769B. These are retained, not pruned.
+
+| Observation | Exact evidence / limitation |
+| --- | --- |
+| Core5 native1m,30Jun2023 16:00UTC |3bars/ID; all5 have native contract/base/quote quantities |
+| Core5 native1m,10Nov2026 00:00UTC |3bars/ID; all5 native quantities present |
+| BTC native1m,01Jan2020 00:00UTC |3bars with native quantities; not earliest/continuity proof |
+| BTC/ETHspot pre-listTime daily |6bars reproduce the metadata/history contradiction |
+| Four delivery IDs before listTime |12bars reproduce the contradiction; remain quarantined |
+| Same4delivery after listTime |12bars pass structural/native-unit checks; NOT whole-series release |
+
+BTC first native bar:contracts22959,base229.59BTC,quote6,897,061.685USDT.
+Native open30066.4 differs exactly from CSV30066.400000000001455192.
+Preserve WHOLE native bars; the comparison is NOT a tolerance-based CSV repair.
+
+Added `NativeMinuteJournal/MinuteRequest` reusing existing VenueJournal's raw
+fsync→exactParquet/readback→SQLite FULL cursor/dedupe/revision flow. Only request
+factory is extensible; old daily/metrics/funding default remains `Request`.
+No provider fallback in consumer reader, new capture authority or auto launcher.
+Fixtures cover exact units, crash adoption without GET, empty≠EOF, missing
+volume/listing refusal, overlap dedupe/revision and profile isolation.
+
+Full normal-slot venue regression: **189PASS/0skip/3.122s**. Actual retained
+source audit:24response hashes and33native1m barsPASS; in-memory Arrow23,357B
+→Zstd6Parquet18,289B→exact readbackPASS. No runtime candidate/publication
+written by that codec measurement; tiny sample is not a full-history forecast.
+All171N02 waiter source pins remain byte-identical; no B2/controller hotpatch.
+
+Captured R2 rows outside whole-series quarantine:500,452daily+28,760metrics+
+1,425funding. Another138,600committeddaily rows belong to the66blocked spot
+series and are NOT counted as accepted. The4blockeddelivery have no committed
+rows. Never report all639,052daily rows as releasable just because they exist.
+
+## 7. V03-R next execution card — PROPOSED, NOT OWNER APPROVED
+
+The general completion request and consumed source probe do not authorize a
+second V03 worker. This card explicitly changes source transport and GET count;
+no execution or acceptance clock starts until a separate reply approves it.
+
+1. **Status/action:** proposal for ONE new frozen native-REST worker/generation;
+   normal-slot matching host/existing-image tests and immutable registration.
+2. **Objective:** first measurable, queryable core5 candidate before scheduling
+   many-year REST history; keep the full historical backlog, not declare it done.
+3. **Scope:** BTC/ETH/SOL/BNB/DOGE USDTswap1m, half-open UTC05Oct2026–12Nov2026
+   (38days,273,600expected slots). No spot/delivery/orderbook expansion in this
+   first replacement slice. Original357archive tasks/raw remain unchanged.
+4. **Inputs:** spent V03result SHA
+   `b1343f82fcaa3d9bed04d8a41e48c4543ffbd4b542e50ebcffb086e6e70562a6`,
+   approved source-proof result§6, native metadata/units and exact new windows.
+5. **Guide:** §§2–6; venueV03→V04; reuse native journal, manifest/snapshot/ACL
+   patterns. Old archive fields are not converted, rounded or patched in place.
+6. **Deliverables:** native source envelopes, private exact Parquet, per-ID
+   coverage/gaps/duplicates/revisions/source hashes and durable resume cursors.
+7. **Order:** FIRST let B2→N02 coordinator/worker settle (including terminal
+   waiter); do not race A1 for writer leases. Then matching tests, fresh health/
+   mount/floors/pins, five exclusive leases and ONE finite capture. Stop on any
+   hard failure; no consumed launcher restart, retry or invented checkpoint.
+8. **Tests:** full venue regressions+frozen image; reuse complete/pending raw
+   before GET, strict older cursor/native volumes, every-row-group readback,
+   gap/revision/expiry/provenance. Clean writer exit required for acceptance.
+9. **Resources proposed:**2CPU/2GiB/noSwap/128PIDs/restart=no;ONE45min from
+   activation, hard08:00VN14Nov (latest admission07:15). Increase cumulative
+   V03GET600→1000<=1rps; retain16oldGET/3,036,747old responseB, max984newGET.
+   SAME cumulative7200CPU-s/4GiBresponse/12GiB ALLoutput/16GiBread+decode.
+   Debit at least241oldCPU+120newprepCPU=361,6839runtimeCPU remaining;
+   retain1,091,232,983oldreadB plus64MiBnewprep debit,4,579,328oldoutputB,
+   charge greater actual. New independent probe costs stay in its own ledger,
+   never reset/borrow N/R2. Fresh305GiBvolume/105GiBlocal/100kinode and RAM
+   floors. No image build/pull, prune or consumer environment change.
+10. **Exit:** exact observed coverage, quality and actual terminal receipt;
+    at least915pages of up to300rows are needed optimistically (about15min request
+    start spacing alone), not an ETA or a promise of full venue history.
+11. **Stop:** unknown failed reservations, cap/health/lock/source/precision/
+    lifecycle/conflicting revision failure; keep all raw/pending/failed output.
+    No auto retry, source-qualified-empty-as-EOF, schedule or publication.
+12. **Next:** full bounded offline V04acceptance/benchmark with its OWN numerical
+    card after final sizes/clean exit. Audit70 remains evidence, not permission
+    to release contradicted series. PASS then exact reader/matrix publication;
+    permanent incremental remains a separate commissioning/day/growth gate.
+
+Long-history implication: evenJuly2023–Nov2026core5 is roughly30,000REST pages
+at300bars/page, before earlier-than-archive years/spot/delivery. At1GET/s the
+start spacing alone is about8hours. Measure the first slice's actual rows,
+CPU/SQLite read amplification/disk before promising that longer run fits.

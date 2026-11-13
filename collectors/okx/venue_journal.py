@@ -102,8 +102,11 @@ class Request:
 
 class VenueJournal(HistoryJournal):
     """Own schema/requests; inherits FULL-sync SQLite, writer lock and tables."""
+    REQUEST_TYPE=Request
+
     def window(self,request,*,capture_id=None):
         require(capture_id is None,'VENUE_SINGLE_CAPTURE_NO_BUDGET_RESET')
+        require(type(request) is self.REQUEST_TYPE,'VENUE_EXPLICIT_REQUEST_PROFILE')
         request.params();raw=encoded(asdict(request)).decode()
         binding=hashlib.sha256(raw.encode()).hexdigest()
         series=encoded([request.kind,request.instrument['inst_id']]).decode()
@@ -117,7 +120,7 @@ class VenueJournal(HistoryJournal):
     def next_params(self,binding):
         require(not self.pending_path(binding).exists(),'DURABLE_RESPONSE_PENDING_RECOVERY_NO_NEW_GET')
         state=self.state(binding)
-        return None if state['status'] in TERMINAL else Request(**json.loads(state['request'])).params(state['cursor'])
+        return None if state['status'] in TERMINAL else self.REQUEST_TYPE(**json.loads(state['request'])).params(state['cursor'])
 
     def ingest(self,binding,raw,*,observed_ms):
         """Actual original envelope, not a parsed/re-encoded substitute."""
@@ -138,7 +141,7 @@ class VenueJournal(HistoryJournal):
 
     def recover(self,binding):
         from .client import decode_envelope
-        self.guard();state=self.state(binding);request=Request(**json.loads(state['request']))
+        self.guard();state=self.state(binding);request=self.REQUEST_TYPE(**json.loads(state['request']))
         raw_path=self.pending_path(binding)
         require(not raw_path.is_symlink() and raw_path.stat().st_size<=4*1024**2,'VENUE_SAFE_PENDING')
         raw=raw_path.read_bytes();pending=self.db.execute('SELECT * FROM pending WHERE binding=?',(binding,)).fetchone()
@@ -213,7 +216,7 @@ class VenueJournal(HistoryJournal):
         """Bounded page-by-page audit; original envelope -> every exact field."""
         import pyarrow as pa
         import pyarrow.parquet as pq
-        request=Request(**json.loads(self.state(binding)['request']));total=0
+        request=self.REQUEST_TYPE(**json.loads(self.state(binding)['request']));total=0
         for page in self.db.execute('SELECT * FROM pages WHERE binding=? ORDER BY ordinal',(binding,)):
             self.guard();raw=self.root/page['raw_path']
             require(not raw.is_symlink() and sha(raw)==page['raw_sha'],'VENUE_COMMITTED_RAW_MUTATION')
