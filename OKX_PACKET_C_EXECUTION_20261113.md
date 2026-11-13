@@ -68,4 +68,42 @@ unused queue. All preparation costs remain inside the new A1 debit, no refund
 or new stage grant. Fix: use explicit approved parent creation, not deletion or
 namespace replacement. Any started test/worker failure still stops permanently.
 
-Status: PRE_ACTIVATION_LAYOUT_CORRECTED; no packetC worker launched yet.
+## Installed finite queue —16:50:50UTC13Nov2026
+
+Status at16:53UTC/23:53VN: `C_FINITE_NORMAL_SLOT_QUEUE_INSTALLED`, systemd
+unit `primus-hmd-okx-c-20261113.service` active/running, waiting only on the
+ordinary build slot. No `controller-started.json`, fixture handle or F0/A1/V04
+worker yet; this is NOT acceptance PASS. Waiting unit measured22,077,440B RAM
+and0.398058CPU-s at16:50:50UTC. No exception/bypass or current-holder signal.
+
+- Frozen ZIP SHA256:
+  `a936fe249c2e68f7ced176212a2baa4227f455c67d58f8843c73875b23f3a894`.
+- Activation SHA256:
+  `254f40df0c57508e482f32a96ad9f71707a8a8be11c9e2385d4dc415561913c7`.
+- Source HEAD `ffb527dd2647fbbd6cbf73c09320c6f958b3dfc3`; all220frozen
+  Python members clean against that HEAD and still hash-matching. Unrelated
+  worktree backlog remains untouched; HEAD is provenance, not a live pin.
+- Queue cutoff04:45VN14Nov(epoch1794606300); latest A1admission05:00VN;
+  hard08:00VN. Only the waiting wrapper may be cancelled at queue cutoff.
+  Once admitted, the SAME A1 three-hour clock includes its fixtures and F0.
+- Input B2 failure/exit1 and V03-R1 exit0 retained. Canonical manifest unchanged
+  at4210fd8c...; no GET, raw deletion, publication, install or image build/pull.
+
+Physical `du -sx -B1` on the REAL `/mnt/primus_market_data_01/primus/`
+paths, not a symlink-only measurement: control815,104B +A1fixture-root8,192B
++V04root4,096B =827,392B (~0.79MiB). This is preparatory disk only, not an
+estimate of future acceptance output. At16:53UTC filesystem available:
+volume1,224,107,401,216B (~1140GiB), root211,754,651,648B (~197GiB).
+Shared-host changes are not attributed to packet C.
+
+Observe without starting a second invocation:
+
+```bash
+sudo -n journalctl -u primus-hmd-okx-c-20261113.service -f
+```
+
+The private control directory is
+`/srv/primus/historical-market-data/state/okx_historical/phase_n_overnight/20261113-B2-closeout-v1`.
+Later `tests-result.json`, `f0-result.json`, `n02-a1-progress.json`,
+`a1-completion.json` and the V04 report are produced only by their actual
+stage. Any failure produces retained stop/failure evidence, never a new grant.

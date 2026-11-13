@@ -1,5 +1,14 @@
 # _get_data Implementation Plan
 
+## Packet C finite queue INSTALLED —23:53VN13Nov2026
+
+[Execution and resource evidence](OKX_PACKET_C_EXECUTION_20261113.md): ordinary
+primus-build slot still busy; no matching fixture/F0/A1/V04 started yet.
+Frozen220member sourcea936fe24...; no source drift, no new GET/raw deletion or
+publication. Finite background unit will run tests→F0→one A1pilot/fit/full if
+safe→one V04, without automatic retry. Queue cutoff04:45VN14Nov, hard08:00VN;
+preserve all prior clocks/costs/receipts. This queue is NOT acceptance PASS.
+
 ## PacketC — OWNER_APPROVED13Nov2026
 
 Bobby approved "DUyệt nhé" after exact [packetC](OKX_B2_CLOSEOUT_AND_ACCEPTANCE_RECOVERY_20261113.md)
