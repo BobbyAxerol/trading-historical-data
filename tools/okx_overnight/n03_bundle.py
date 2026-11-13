@@ -23,7 +23,8 @@ TESTS=('tests.test_storage_manifest','tests.test_package_namespace','tests.test_
     'tests.test_okx_overnight_n03_artifact','tests.test_okx_overnight_n03_shadow',
     'tests.test_okx_overnight_n03_probe','tests.test_okx_overnight_n03_bundle',
     'tests.test_okx_overnight_n03_package','tests.test_okx_overnight_n03_authority',
-    'tests.test_okx_overnight_n03_contract')
+    'tests.test_okx_overnight_n03_contract','tests.test_okx_overnight_n03_acl',
+    'tests.test_okx_overnight_n03_worker')
 
 
 def validate_project(raw,*,version):

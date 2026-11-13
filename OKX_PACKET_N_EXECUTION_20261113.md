@@ -378,11 +378,37 @@ These are timestamped observations, not a guarantee of future availability.
   179captured raw. FrozenZIP and ALL38members unchanged. N02 remains WAIT,
   0payload reads/0runtime writes; N02–N05 unactivated, exceptions still1/4.
 
+- Prepared the finite N03 worker source, NOT executed: complete private
+  wheel/installed regression/shadow query before scoped new-node reader ACL;
+  post-ACL full shard hash/counts, pre-CAS actual native-user ACL handshakes,
+  additive manifest CAS under the existing lock, then both-user endpoint
+  handshakes. A final result still requires an independent actual clean Docker
+  exit; neither this source nor an exit0 alone declares N03 PASS. The host
+  handshake/controller admission remains to be completed before execution.
+- All heavy worker and native-user CPU is charged from the SAME future
+  1CPU/2GiB phase slice. Fixed disjoint-process IO accounting to ADD parent
+  rchar and non-refundable child/probe reservations, not max them. This is a
+  conservative double charge for overlapping own IO, never an undercount.
+  A mutex prevents the watchdog from mistaking the deliberate manifest CAS
+  and immediate expected-pin update for external drift. No real CAS ran.
+- New access-ACL helper uses one verified open inode FD for get/set/readback;
+  it preserves every other principal's effective permissions before widening
+  the ACL mask, grants only GID996 read/traverse on exact NEW public nodes,
+  and checks payload bytes/mtime/owner/inode unchanged. Native xattr calls in
+  its FD fixture are mocked; no real ACL/account/group/home change was made.
+- New worker10 and ACL6 tiny synthetic fixtures: **16PASS/0.033s**, no
+  codec, market-payload scan, Docker, runtime activation or heavy-slot bypass.
+  They cover caps/nonfinite/reset, disjoint reads, exact accepted hardlink
+  exclusions, multiple transient symlinks, native full groups/security/codecs,
+  all8query identities/page bounds, denied-write and unknown-cost refusal.
+- Combined N03 stdlib-only suite now **90PASS/zero skips/0.505s**. All38
+  frozen N01 source members and its ZIP still match their original pins.
+
 ## Stage disposition
 
 |Stage|Actual disposition|
 |---|---|
-|N01|Frozen successor running; verified/reused168prefix,179committed at12:31:10VN|
+|N01|Frozen successor running; verified/reused168prefix,180committed at12:52:04VN|
 |N02|WAIT N01 actual248+clean exit; no acceptance scan/clock yet|
 |N03|WAIT real A1 PASS; no publication/wheel/user-env mutation|
 |N04|WAIT release/canary; no new timer installed or enabled|
