@@ -3,7 +3,7 @@
 ## 1. Approval / status
 
 Bobby's latest **Duyệt nhé** approves exact proposal
-`8eeb657a60b7de3b3a616b5b0bb736401e57469920e2a640a0edbf14d27f9c6` in
+`8beeb657a60b7de3b3a616b5b0bb736401e57469920e2a640a0edbf14d27f9c6` in
 [immutable B2 card](OKX_B1_IO_RECOVERY_20261113.md). Its historical proposed
 wording is retained, superseded only by this approval. SOURCE_PREPARING;
 no runtime start or completion claimed in this initial record.
@@ -78,3 +78,9 @@ Last settled T1+N allocated footprint19259674624B (~17.94GiB); B2 minimum
 output debit19261771776B including2MiB log allowance, actual greater wins.
 Final source/test/start/deadline/pilot/checkpoint/free-space facts follow
 below after measurement. No bytes reclaimed; future prune remains gated.
+
+Initial preflight refused before preparation/registration/GET because the
+copied proposal digest omitted its second hexadecimal character `b` (63chars).
+Actual immutable file and committed910d328 bytes both hash to the64char
+digest above. Corrected the transcription, NOT the proposal or approval scope;
+no worker/clock/GET was consumed. Added64-hex pin-shape regression.

@@ -2,7 +2,7 @@
 
 ## Owner-approved ONE N01-B2 IO recovery —13Nov2026
 
-- Bobby approved "Duyệt nhé" for immutable proposal SHA8eeb657a60b7de3b3a616b5b0bb736401e57469920e2a640a0edbf14d27f9c6,
+- Bobby approved "Duyệt nhé" for immutable proposal SHA8beeb657a60b7de3b3a616b5b0bb736401e57469920e2a640a0edbf14d27f9c6,
   OKX_B1_IO_RECOVERY_20261113.md. Supersedes proposed status ONLY, never B1 receipts.
 - ONE frozen B2 generation: rehash/reuse exact183, recover sealed184 without GET;
   full184 archive_eof pilot BEFORE checkpoint184. Only PASS/remaining-fit permits

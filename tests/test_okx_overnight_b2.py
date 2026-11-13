@@ -23,6 +23,8 @@ class B2Tests(unittest.TestCase):
             inventory_sha256=INVENTORY,now=self.now)
 
     def test_distinct_amendment_preserves_old_costs_and_downstream_clock(self):
+        for value in [b.PROPOSAL,b.MANIFEST,b.IDENTITY_SHA,b.ORIGINAL,*b.B1_PINS.values(),*b.T1_PINS.values()]:
+            self.assertRegex(value,r'^[0-9a-f]{64}$')
         self.assertEqual(self.validate(self.amended),self.now+14400)
         self.assertEqual(self.amended['prior_cpu_seconds_charged'],33400)
         self.assertEqual(self.amended['prior_read_bytes_charged'],65*b.GIB)
