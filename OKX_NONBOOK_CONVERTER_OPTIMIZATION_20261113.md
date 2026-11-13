@@ -1,6 +1,7 @@
 # OKX non-book — tối ưu converter, 13/11/2026
 
-Trạng thái: **SOURCE + AUTHENTIC_PREFIX_DIFFERENTIAL_PASS / NOT_DEPLOYED**.
+Trạng thái hiện tại: BATCH_V1 đã dùng trong B1 và dừng183/248 do read guard;
+ARCHIVE_EOF_MODE mới là **SOURCE_ONLY / NOT_DEPLOYED**, xem§7.
 Owner đã yêu cầu tối ưu trên mẫu hữu hạn, giữ checkpoint/precision/provenance.
 Đây không phải bằng chứng đủ248file hoặc quyền bỏ gate A1.
 

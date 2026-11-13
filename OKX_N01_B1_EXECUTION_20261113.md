@@ -2,6 +2,9 @@
 
 ## 1. Status / owner approval
 
+CURRENT: B1 TERMINAL_FAILED_RETAINED18:57:37VN,183/248/read guard/noOOM.
+The activation observations below are historical; terminal evidence is in§12.
+
 OWNER_APPROVED by Bobby's exact reply "Duyệt nhé" to the B1 proposal. Its
 original bytes/SHA`7c4b628c295c9d46a66728c4141078d6c37f120bd5c3d8389d3004b2e49e3963`
 remain unchanged. Matching510host+510existing-image fixtures PASS/zero skips;
@@ -143,3 +146,13 @@ commit`05b9715`; all164bundled modules match that commit exactly, despite
 unrelated dirty checkout changes. Source-origin receipt preserves this fact.
 Disk observation18:40:47VN: volume free1231309828096B, local221330280448B;
 host-wide free space includes other workloads, not a B1-only disk delta.
+
+TERMINAL update18:57:37VN: B1 exited1/noOOM/restart0 with
+`B1_ALL_READ_RESERVE`, still183/248. Cumulative32398.434111CPU-s/
+68660906906readB; peak process RSS230440KiB. FailureSHA
+`4111d15ac098cfe77937da0bfddf128b28bda01033e3124dbee8337464701dc6`.
+No automatic retry; original183, sealed raw184 and both partial generations
+remain. Full248/A1/publication not achieved. Source-only archive transaction
+repair `24a4b81` leaves B1 ZIP unchanged; final111fixturesPASS, not full-file
+performance. [Exact status, disk and proposed B2](OKX_B1_IO_RECOVERY_20261113.md).
+B2 remains NOT_OWNER_APPROVED; original N02--N05 clocks are not extended.

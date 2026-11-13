@@ -645,3 +645,20 @@ new B1 namespace/checkpoint exists, processing sealed184 without GET.
 Committed count still183pending184EOF, no failure/new release. Source commit
 05b9715 and all164bundled module bytes match exactly; source-origin receipt
 recorded separately. This does not assert a clean whole checkout/tag.
+
+## B1 terminal IO stop / source-only correction —18:57:37VN13Nov2026
+
+Actual B1 exited1/noOOM/restart0 on `B1_ALL_READ_RESERVE`,183/248 retained.
+FailureSHA4111d15ac098cfe77937da0bfddf128b28bda01033e3124dbee8337464701dc6;
+32398.434111cumulativeCPU-s/68660906906readB. Same source ZIP189ba6e6…;
+manifest4210fd8c… and both checkpoints unchanged after terminal. No retry,
+A1 activation, data deletion or environment mutation. Goal N is NOT COMPLETE.
+
+Focused source commits24a4b81 (archive ledger transaction, old default intact)
+and02cbec4 (explicit V03 missing native quantities) prepared;111fresh normal-slot
+host fixtures PASS/zero skips7.236s. No fresh image/full184 conversion yet.
+Real retained T1+N roots19259674624B (~17.94GiB), ~0.66GiB over admission
+baseline; volume free~1.12TiB/local~206.1GiB. No claim that read64GiB means
+new disk64GiB. [12-field proposed B2](OKX_B1_IO_RECOVERY_20261113.md) requires
+new approval for ONE recovery/read128GiB/4h, not reuse of spent B1. Original
+22:00VN N02--N05 boundary stays; V03 source gap remains unresolved, no retry.

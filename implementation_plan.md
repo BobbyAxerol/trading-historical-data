@@ -1,5 +1,13 @@
 # _get_data Implementation Plan
 
+## B1 IO-stop / source repair13Nov2026
+
+B1 TERMINAL18:57:37VN,183/248, read guard/noOOM/restart0; no auto retry.
+[Exact evidence +12-field B2 proposal](OKX_B1_IO_RECOVERY_20261113.md).
+Source24a4b81/02cbec4,111normal-slot fixturesPASS; not deployed/full184/A1.
+B2/read128GiB/new4h is NOT_OWNER_APPROVED; N02--N05 clocks unchanged.
+Keep183/raw/partials/manifest/user environments; no V03 retry or publication.
+
 ## N01-B1 — OWNER_APPROVED13Nov2026
 
 Bobby approved [the immutable exact card](OKX_N01_BATCH_RESUME_PACKET_20261113.md)
