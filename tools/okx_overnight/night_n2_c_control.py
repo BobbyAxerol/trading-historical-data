@@ -23,7 +23,7 @@ from tools.okx_overnight.n02_tests import inspect, normal_slot
 from tools.okx_overnight.night_n2_observe import observed_state, ACTIVATION_SHA
 
 TESTS = [*previous.TESTS, 'tests.test_okx_n2_authority', 'tests.test_okx_n2_c_context']
-UNIT = 'primus-hmd-okx-n2-c-bootstrap-r1-20261114.service'
+UNIT = 'primus-hmd-okx-n2-c-admission-r2-20261114.service'
 
 
 def source():
@@ -70,9 +70,9 @@ def handoff():
         old_actual_terminal=actual, old_tests=lines[0], old_clock=clock,
         old_registration_sha256=sha(original.RUN/'tests-registration.json'),
         old_log_sha256=hashlib.sha256(log).hexdigest(),
-        cpu_seconds_debit=730, read_bytes_debit=1024*n.MIB+55106497+128*n.MIB,
+        cpu_seconds_debit=790, read_bytes_debit=1024*n.MIB+55106497+192*n.MIB,
         old_test_cpu_reservation=240, new_source_prep_cpu_debit=60,
-        debit_basis='OLD430_PLUS_FAILED_TEST_FULL240_PLUS_NEW_PREP60_NO_REFUND',
+        debit_basis='OLD430_PLUS_FAILED_TEST_FULL240_PLUS_PREP120_NO_REFUND',
         correction='FROZEN_CHECKOUT_AT_EXACT_HARNESS_PATH_NO_AMBIENT_BIND',
         prior_budgets_reset=False, old_receipts_mutated=False)
 
@@ -218,6 +218,16 @@ def wait():
     # Only75 means no command started; every other return ends this queue.
     resource.setrlimit(resource.RLIMIT_CPU, (30, 35))
     while time.time() < deadline:
+        # Ordinary admission remains mandatory. Wait without allocating a
+        # worker while the SAME current+full-cap guard would refuse it; do
+        # not drop cache, change the parent, or subtract reclaimable bytes.
+        memory = int(Path('/sys/fs/cgroup/primus.slice/primus-build.slice/memory.current').read_text())
+        if memory+c.CAPS['A1']['memory'] > 8*n.GIB:
+            atomic_json(c.RUN/'queue-progress.json', dict(status='N2_C_WAIT_SHARED_MEMORY_NO_WORKER',
+                epoch=time.time(), cutoff_epoch=deadline, parent_memory_current_bytes=memory,
+                required_worker_memory_bytes=c.CAPS['A1']['memory']))
+            time.sleep(min(60, max(1, deadline-time.time())))
+            continue
         result = subprocess.run(['/usr/local/bin/primus-build', '--',
             '/usr/bin/python3', '-I', '-B', '-c', code], check=False)
         if result.returncode != 75:
@@ -238,16 +248,18 @@ def install():
         and sha(original.RUN/'activation.json') == activation['inputs']['c_activation']['sha256'],
         'N2_C_EXACT_N2_AND_RETAINED_C_ACTIVATIONS')
     facts = previous.preflight(reserve=True); inherited = handoff()
-    prior = n.RUN/'c-successor-v1'
+    prior = n.RUN/'c-successor-v2'
     n.require(not c.RUN.exists() and prior.is_dir()
-        and {p.name for p in prior.iterdir()} == {'activation.json', 'handoff.json',
-            'queue-command.json', 'source-members.json', 'source.zip'}
-        and sha(prior/'source.zip') == '3de4d6de206d4e916da33e446b50ce6f3b27841d8458b174016c37cba6c0410f'
+        and (prior/'tests-registration.json').is_file()
+        and not any((prior/name).exists() for name in ('tests-command.json', 'tests-launch.json',
+            'f0-registration.json', 'n02-a1-registration.json', 'v04-registration.json'))
+        and c.bounded(prior/'controller-stop.json')['reason'] == 'N2_C_SHARED_MEMORY_HEADROOM'
+        and sha(prior/'source.zip') == 'cff83176af607e468f450cfa87c8a8d34c0410776fcdbec8023cdc9833495e59'
         and c.BULK.is_dir() and {p.name for p in c.BULK.iterdir()} == {'fixtures'}
         and not any((c.BULK/'fixtures').iterdir()) and c.V04.is_dir() and not any(c.V04.iterdir()),
         'N2_C_ZERO_WORKER_BOOTSTRAP_REPAIR_ONLY')
     prior_state = dict(line.split('=', 1) for line in subprocess.check_output([
-        'systemctl', 'show', 'primus-hmd-okx-n2-c-successor-20261114.service',
+        'systemctl', 'show', 'primus-hmd-okx-n2-c-bootstrap-r1-20261114.service',
         '-p', 'ActiveState', '-p', 'SubState', '-p', 'ExecMainStatus', '-p', 'CPUUsageNSec'],
         text=True, timeout=15).splitlines())
     n.require(prior_state['ActiveState'] == prior_state['SubState'] == 'failed'
@@ -262,9 +274,9 @@ def install():
     c.RUN.mkdir(mode=0o750)
     c.old.exclusive_json(c.RUN/'bootstrap-predecessor.json', dict(prior_state,
         prior_source_sha256=sha(prior/'source.zip'), prior_worker_starts=0,
-        cause='RLIMIT_HARD35_REFUSED_RAISE_TO100_BEFORE_WORKER_REGISTRATION',
-        reserved_cpu_seconds_within_existing_prep60=10,
-        reserved_read_bytes_within_existing_prep128MiB=64*n.MIB,
+        cause='ORDINARY_SHARED_MEMORY_REFUSAL_BEFORE_DOCKER_COMMAND_OR_LAUNCH',
+        new_preparation_cpu_seconds_debit=60,
+        new_preparation_read_bytes_debit=64*n.MIB,
         stage_debits_not_reset=True, old_clock_retained=True, old_receipts_retained=True))
     c.old.exclusive_json(c.RUN/'handoff.json', inherited)
     c.old.exclusive_json(c.RUN/'activation.json', activation)

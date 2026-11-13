@@ -81,6 +81,20 @@ class SuccessorContextTests(unittest.TestCase):
             'assert resource.getrlimit(resource.RLIMIT_CPU)==(5,8)'], timeout=5)
         self.assertEqual(child.returncode, 0)
 
+    def test_kernel_without_peak_reports_absence_not_failure_or_fabrication(self):
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        from tools.okx_overnight.night_n2_c_worker import memory_observation
+        with TemporaryDirectory() as directory:
+            group = Path(directory)
+            (group/'memory.current').write_text('1234')
+            actual = memory_observation(group)
+            self.assertIsNone(actual['cgroup_memory_peak_bytes'])
+            self.assertEqual(actual['cgroup_memory_current_bytes'], 1234)
+            self.assertEqual(actual['cgroup_memory_peak_status'], 'UNAVAILABLE_NOT_INVENTED')
+            (group/'memory.peak').write_text('2345')
+            self.assertEqual(memory_observation(group)['cgroup_memory_peak_bytes'], 2345)
+
 
 if __name__ == '__main__':
     unittest.main()

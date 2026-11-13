@@ -14,6 +14,13 @@ from collectors.okx.numeric_archive import atomic_json, sha
 from tools.okx_overnight import night_n2 as n, night_n2_c as c, a1_meter as meter
 
 
+def memory_observation(group):
+    peak = group/'memory.peak'
+    return dict(cgroup_memory_current_bytes=int((group/'memory.current').read_text()),
+        cgroup_memory_peak_bytes=int(peak.read_text()) if peak.exists() else None,
+        cgroup_memory_peak_status='KERNEL_MEASURED' if peak.exists() else 'UNAVAILABLE_NOT_INVENTED')
+
+
 def main(stage):
     os.umask(0o027)
     if stage == 'a1':
@@ -54,7 +61,7 @@ def main(stage):
         last = time.monotonic()
         latest = dict(cpu_seconds_charged=cpu, read_bytes_charged=reads, **allocation,
             process_peak_rss_kib=own['process_peak_rss_kib'],
-            cgroup_memory_peak_bytes=int((group/'memory.peak').read_text()))
+            **memory_observation(group))
         atomic_json(out/(stage+'-progress.json'), dict(status='N2_C_RUNNING_PRIVATE', epoch=time.time(), **latest))
     def charge(count):
         nonlocal logical

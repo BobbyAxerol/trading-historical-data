@@ -5,7 +5,7 @@ can freeze this new context; the old A1 budget start is never renewed.
 """
 from tools.okx_overnight import night_n2 as n, packet_c as original
 
-RUN = n.RUN/'c-successor-v2'
+RUN = n.RUN/'c-successor-v3'
 BULK = n.RUN/'a1'
 V04 = n.RUN/'v04'
 DEADLINE = n.DEADLINE

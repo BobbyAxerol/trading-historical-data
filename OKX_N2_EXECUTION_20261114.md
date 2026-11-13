@@ -125,3 +125,29 @@ retained output/temp tính cộng vào lượt mới. Kernel peak nếu thiếu 
 `UNAVAILABLE_NOT_INVENTED`, báo process ru_maxrss và sampled cgroup highwater
 riêng, không gọi sampled là exact peak. Hai fixture meter và năm fixture math
 PASS0,002s. Không thêm lượt retry N202 nếu worker thứ2 thất bại.
+
+## N202 acceptance và benchmark thực tế PASS
+
+N202 worker thứ2 `38d6e2498e512e77d9ccd132d6ba3f60a59225aeca0814eb019f9957e83efe13`
+actual exit0 lúc **01:08:05VN14Nov**, noOOM/restart0.113 matching regression
+PASS, không skip. Full audit3.267 trang/669.237 dòng giữ nguyên mask70:
+500.452 daily +28.760 metrics +1.425 funding được chấp nhận,138.600 dòng
+committed thuộc66 blocked spot bị loại toàn series;4 delivery vẫn quarantine.
+Không khẳng định EOF/full history/PIT-complete và không sửa cursor bị chặn.
+
+Result SHA `23b07e88e7b4f13e33f7e0cc56767e157b9d43458b61cef5a8c94e7a07242aac`,
+private index SHA `d327674c10a5fda7d8b082c06cfbfe61ecc1d32cfa1e5c77c4ea0ec0a506e26c`.
+Status `ACCEPTED_SUBSET_WITH_DECLARED_EXCLUSIONS`, chưa consumer release.
+DuckDB thật: daily6features×6presets4,996s, strictPIT từ chối đúng; metrics
+5m/1h/24h lần lượt0,041/0,044/0,265s,24h1152native rows/3cursor pages,
+owned512rows/437.624byte peak. Không drop cache hoặc nhân bản lake theo preset.
+Meter gồm debit:281,541CPU-s/1.433.890.995readB/69.840.896outputB/temp0;
+process ru_maxrss440.620KiB, sampled cgroup highwater659.873.792B; kernel peak
+không có, không gọi sampled là exact. Manifest nguyên pin, raw deleted0.
+
+N201 preparation tiếp giữ nguyên refused generationv2 và bằng chứng zeroN2
+workers. Sửa meter optional `memory.peak` trước F0/V04 và cho metadata waiter
+chờ đúng unchanged current+full4GiB guard; không trừ cache, tăng parent/cap hay
+chạy worker ngoài normal slot. Generationv3 giữ03:32:44VN A1deadline và cộng
+60CPU/64MiBread preparation vào debit cũ (790CPU trước matching retry), không
+reset clock/quota hoặc cấp thêm worker start.
