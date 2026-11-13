@@ -28,9 +28,12 @@ raw/checkpoints preserved. Owner now APPROVED exact ONE V02-R recovery card:
 same626windows/deadline/cumulative caps. V02-R now CONSUMED16:17:52→16:18:51VN:
 84host+84imagePASS,332old pages exact audit/reusePASS; four listing series
 quarantined/cursor unchanged.376pages/40763rows retained, then BABYDOGE native
-volume overflowed fixed amount24 precision. NoOOM/restart/publication. Proposed
+volume overflowed fixed amount24 precision. NoOOM/restart/publication. Exact
 [R2 precision recovery](OKX_V02_EXECUTION_20261113.md#v02-r2)
-needs new ONE-run authority; no silent rounding/schema change/retry.
+now OWNER_APPROVED: one new private daily amount18 profile,376prefix reused,
+BABYDOGE pending recovered before GET; metrics amount24 unchanged. Same old
+deadline/cumulative CPU/GET/response/output caps, only cumulative audit reads
+128->256MiB. Preparing matching regression; not yet activated or published.
 
 N01 is now STOPPED183/248 on PART_CAP, not a running background wait.
 [Converter prefix benchmark and required compatibility/recovery gate](OKX_NONBOOK_CONVERTER_OPTIMIZATION_20261113.md):

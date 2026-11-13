@@ -1,5 +1,29 @@
 # Historical Market Data — Locked Session Rules
 
+## Owner-approved ONE V02-R2 precision recovery —13Nov2026
+
+- Bobby explicitly approved exact section9/anchor v02-r2 in
+  OKX_V02_EXECUTION_20261113.md: "Duyệt nhé". Proposal preserved at fd408be.
+  This supersedes ONLY its NOT_APPROVED status, not N or other grants.
+- ONE new recovery-r2 registration/source/container, same626 frozen windows.
+  Daily additive private V2 amount18/price18; metrics/funding V1 amount24,
+  old modules/parts/receipts unchanged. Reject >18 fraction/>20 integer;
+  NEVER float/round. Audit mixed V1/V2; no public schema/endpoint mutation.
+- Pin/reuse all376pages/40763rows, carry four whole-series quarantines with
+  unchanged pending/cursors; recover exact retained BABYDOGE300 BEFORE GET.
+- Same1800TOTALCPU-s:240prior debit+60new prep+<=1500runtime.384GET and
+  5237802responseB already charged;10000GET/256MiB response/1GiB ALL old+new
+  output remain absolute. Same19:43:40.707VN deadline,1CPU/1GiB/noSwap/128PIDs.
+- ONLY cumulative prefix-audit read cap increases128->256MiB, no reset;
+  conservative100MiB old audit/diagnostic and32MiB new host preflight debits
+  included. Full matching ordinary-slot host/frozen-image fixtures, five
+  leases, exact settled pins/fresh guards required before activation.
+- Launcher tools.run_okx_venue_v02r2_20261113 --run-approved requires
+  PRIMUS_HMD_OKX_V02R2_20261113_APPROVED=approved. Any hard failure stops,
+  preserves all evidence. No second R2, automatic deadline extension,
+  N resume, image build/pull, raw deletion, publication, env change,
+  permanent updater, push/merge or unrelated-project change.
+
 ## Owner-approved ONE V02-R listing-conflict recovery —13Nov2026
 
 - Bobby explicitly approved ALL of OKX_V02_EXECUTION_20261113.md section6:
@@ -10,7 +34,7 @@
   charged incl32MiB prior debit), reused. Stopped on BABYDOGE daily volume
   overflow in Decimal128(38,24), not OOM;376pages/40763rows retained. Four
   listing series isolated without cursor advancement. ONE resume is spent;
-  no second V02-R start. Proposed R2 precision profile/card is NOT_APPROVED.
+  no second V02-R start. R2 separately approved under the rule above.
 - ONE new recovery-r registration/source/worker, never rerun the consumed
   original launcher. Pin exact336GET/3968850responseB/332pages/30234rows,
   terminal result/source/inventory/SQLite and retained failed pending hashes.

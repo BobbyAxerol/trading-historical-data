@@ -213,10 +213,11 @@ Giữ profile24 cho metrics/funding và mọi worker/source cũ; không sửa V1
 
 <a id="v02-r2"></a>
 
-## 9. V02-R2 — precision recovery PROPOSED/NOT_APPROVED
+## 9. V02-R2 — precision recovery OWNER_APPROVED / preparing
 
-1. **Status/action:** đề xuất ONE new R2, chưa source/registration/container.
-   Approval V02-R vừa dùng không tự cho phép retry/schema amendment này.
+1. **Status/action:** Bobby duyệt exact card này: "Duyệt nhé". Original proposal
+   preserved commitfd408be; chỉ supersede NOT_APPROVED status. ONE new R2 source
+   đang chuẩn bị/test, chưa registration/container; không dùng lại consumed R1.
 2. **Mục tiêu:** sửa integer capacity của daily amounts, không mất precision;
    tiếp frozen scope thay vì bỏ BABYDOGE hay làm tròn dữ liệu.
 3. **Scope:**626requests gốc; tái dùng4listing quarantines, exact pending BABYDOGE.
@@ -235,15 +236,19 @@ Giữ profile24 cho metrics/funding và mọi worker/source cũ; không sửa V1
 8. **Tests:** exact rejected300row/Zstd/DuckDB, old V1 read/audit unchanged;
    amount >18fraction or >20integer still hard-stop (NEVER round), crash/cursor/
    revision/quarantine/terminal-skip tests; schema pin rõ, no fake EOF/PIT PASS.
-9. **Resources proposed:** giữ1CPU/1GiB/noSwap/128PIDs, original19:43:40.707VN
+9. **Resources approved:** giữ1CPU/1GiB/noSwap/128PIDs, original19:43:40.707VN
    deadline,1800TOTALCPU/10000GET/256MiB responses/1GiB ALL output. Debit
    **240CPU-s** bảo thủ toàn bộ cũ + diagnostics candidate;60newR2prep nằm trong
    1560remaining→runtime<=1500.384GET/5237802B đã dùng→9616GET/263197654B còn.
-   **Chỉ xin thêm128MiB prefix-audit reads**, cumulative cap256MiB gồm98,338,364B
+   **Duyệt thêm128MiB prefix-audit reads**, cumulative cap256MiB gồm98,338,364B
    cũ + diagnostic reads; không reset cap cũ. Không thêm GET/CPU/output/time.
+   Implementation debit bảo thủ100MiB old audit/diagnostic +32MiB new host
+   pin/preflight reads, đều nằm trong cap256MiB, không cộng ngoài.
 10. **Exit:** private per-series coverage/quarantine/caps; không full/PIT/public
     endpoint certificate. Canonical consolidation/release vẫn là V04 riêng.
 11. **Stop:** schema/precision/source/authority/health/cursor/disk/CPU/read cap/
     OOM/unclean/deadline failures giữ mọi raw/part/pending; no second R2.
-12. **Next/evidence:** cần Bobby duyệt exact R2/profile/read-cap trước mutation/
-    registration. Không dùng đề xuất này để resume N, publish hay bật updater.
+12. **Next/evidence:** full matching host/frozen-image fixtures và fresh guards
+    PASS mới tạo ONE registration/launch. Private query adapter safe-cast từng
+    daily V1/V2 part trước DuckDB union, reject precision loss; không public
+    V04 loader/release. Không resume N, publish, sửa venv hay bật updater.
