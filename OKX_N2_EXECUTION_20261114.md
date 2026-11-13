@@ -43,3 +43,20 @@ N2 activation khi thành công sẽ nằm trong
 `/srv/primus/historical-market-data/state/okx_historical/phase_n2_overnight/20261114-N2-v1`.
 Mỗi stage phải có actual registration/terminal/result và cost receipt trước
 khi trạng thái ở bảng trên được nâng thành PASS.
+
+## Activation thực tế và điều phối chỉ đọc
+
+Activation đã ghi thành công sau commit `24535fc`, SHA256
+`06b404476efd189d3f7831f3674c64d533f3bfdabb290c0f0edf946f83b9ccc1`.
+R2 actual exit0/noOOM/restart0, original B2 failure/checkpoint, final R2 inputs,
+mask 70, L/QR references, volume guard và monitor đều được đóng băng trong
+activation. Dispatch lúc ghi là `OBSERVE_C_QUEUE`; không có GET/worker mới.
+
+Observer N2 là controller metadata riêng, **không phải queue heavy thứ hai**.
+Nó chỉ quan sát systemd C và receipt names mỗi năm phút, ghi heartbeat rồi dừng
+khi C terminal để review kết quả/costs. Nó không start/stop C, không tự gọi
+acceptance, không chiếm build slot hoặc kết luận data PASS từ systemd exit.
+Trần 0,25 CPU/256 MiB/no-network, cùng `primus-build.slice`; accounting dành
+trước 20 CPU-giây/8 MiB cho preparation và kiểm soát trần coordinator 120 CPU/
+64 MiB. Mười bốn fixture authority/observer PASS trong 0,002 giây bằng stdlib
+nhẹ; không sử dụng một trong sáu ngoại lệ heavy fixture.
