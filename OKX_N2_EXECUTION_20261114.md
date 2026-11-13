@@ -182,3 +182,11 @@ Independent V04 đã admission qua normal slot lúc01:19:59VN14Nov, container
 N203 đang rà contract, chưa tạo wheel/shadow/CAS; N204 chưa commissioned,
 N205 chưa GET. Vda1free209.914.568.704B, volume1224.019.386.368B tại01:18VN.
 Round này raw deleted0; không prune images hoặc dọn dữ liệu đã tải.
+
+V04 hoàn tất **01:20:43VN14Nov**, actual exit0/noOOM/restart0;273.600 nến
+core5 native38ngày, mỗi mã54.720slots,0missing/0gap. Full native source/value
+audit và real DuckDB5m/1h/24h +5m/15m resample PASS. ResultSHA
+`f6eb476875831706196a452df3aa0f2b35f32e881143d2a887401303efbde8c2`.
+Measured/debit meter72,715CPU-s/315.701.453readB/processpeak178.128KiB,
+output4KiB trước final result; terminal completion giữ riêng. Core5 cùng
+N202daily/metrics đủ điều kiện N203, KHÔNG có nghĩa endpoint đã public.
