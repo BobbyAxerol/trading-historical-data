@@ -140,7 +140,10 @@ class AuthorityTests(unittest.TestCase):
         def probe():
             probes.append(1)
             if len(probes)==1:raise BlockingIOError()
-        wait_for_leases(probe=probe,clock=lambda:0,sleep=stamps.append)
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as tmp, patch(
+            'tools.run_okx_venue_v02r2_20261113.ROOT',Path(tmp)/'unregistered'):
+            wait_for_leases(probe=probe,clock=lambda:0,sleep=stamps.append)
         self.assertEqual(stamps,[30]);self.assertEqual(len(probes),2)
     def test_admission_at_deadline_never_calls_probe(self):
         from tools.run_okx_venue_v02r2_20261113 import wait_for_leases
