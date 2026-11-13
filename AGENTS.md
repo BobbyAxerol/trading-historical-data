@@ -1,5 +1,25 @@
 # Historical Market Data — Locked Session Rules
 
+## Owner-approved V03-R1 namespace source amendment —13Nov2026
+
+- Bobby approved "Duyệt hết nhé" after the exact12field namespace amendment
+  at58d5353:OKX_V03R_NAMESPACE_AMENDMENT_20261113.md. Supersedes historical
+  PROPOSED status ONLY. Corrected frozen source36c60f6c...; preserve old ZIP,
+  stopped metadata queue and zero-worker/GET receipt. No consumed queue restart.
+- ONE successor metadata queue20261113-v03r1-v1, SAME unused first capture;
+  no extra batch/retry. Explicit namespace files and fixture import origins,
+  normal-slot matching host/image tests after B2/N02 actual terminal required.
+- SAME2CPU/2GiB/45minactivation/hard08:00VN14Nov/latest07:15;1000TOTALGET
+  incl16spent,7200TOTALCPU/4GiBresponse/12GiBALLoutput/16GiBread+decode.
+  Charge241oldCPU+120spentRprep+>=60newprep;old1091232983readB+128MiBprior
+  prep+>=64MiBnewprep, all old source/output plus new. Greater actual costs
+  charged, no N/R2 quota/reset/deadline extension or raw deletion.
+- Separate PRIMUS_HMD_OKX_V03R1_20261113_APPROVED=approved plus controller
+  --install-approved --namespace-amendment-approved. No old-source overwrite,
+  build/pull/venv/publication/updater/push/merge or N02/B2 restart. B2 terminal
+  failure may settle priority, NEVER masquerades as clean248/data acceptance.
+  Actual execution: OKX_V03R1_EXECUTION_20261113.md.
+
 ## Owner-approved ONE native minute V03-R replacement —13Nov2026
 
 - Bobby approved "Duyệt nhé" after exact twelve-field V03-R proposal at

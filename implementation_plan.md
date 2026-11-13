@@ -1,5 +1,15 @@
 # _get_data Implementation Plan
 
+## V03-R1 namespace amendment — OWNER_APPROVED13Nov2026
+
+Bobby approved "Duyệt hết nhé" for the exact [12field source/preparation
+amendment](OKX_V03R_NAMESPACE_AMENDMENT_20261113.md) preserved at58d5353.
+Corrected100member source36c60f6c...; ONE successor metadata queue, SAME unused
+first38day core5 capture. All prior costs retained; total caps/deadline unchanged.
+[Execution record](OKX_V03R1_EXECUTION_20261113.md). Fresh matching normal-slot
+tests then guards/leases/capture only after priority actually terminal. No N02
+extension, B2 retry, publication, env/image change, updater or raw deletion.
+
 ## V03-R namespace preflight stop —13Nov2026
 
 At21:48VN only metadata queue stopped BEFORE fixture/capture/GET: frozen ZIP
