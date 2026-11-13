@@ -219,6 +219,11 @@ current metadata ctVal conversion, fake taker ratio, zero-filled unknown fields
 or survivorship-free claim. The source taker-contract endpoint found in official
 docs is a future qualification item, not silently substituted in this run.
 
+Actual execution: [V02 evidence/status và V02-R recovery proposal](OKX_V02_EXECUTION_20261113.md).
+60host+60frozen-image testsPASS; captured30,234rows, then quality STOP on source
+history/listTime conflict. NoOOM/restart; complete prefix/raw pending retained.
+Private capture is NOT a released compatible reader or full historical proof.
+
 <a id="v03"></a>
 ### V03 — core1m + lịch sử từng delivery, dài nhất có nguồn
 

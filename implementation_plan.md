@@ -21,6 +21,11 @@ Matching tests/preflight first; own durable registration/checkpoints/frozen code
 metrics retention first then broad daily round-robin. No publication, user
 environment changes or permanent updater. V03/V04/V05 not implicitly activated.
 
+[V02 actual execution](OKX_V02_EXECUTION_20261113.md):60host+60image fixturesPASS,
+15:43:40→15:49:40VN,30,234rows/332pages captured, then PRE_LISTING_ROW quality
+stop on native delivery history vs registry listing conflict. NoOOM/restart,
+raw/checkpoints preserved; proposed ONE V02-R needs explicit review, no reset.
+
 N01 is now STOPPED183/248 on PART_CAP, not a running background wait.
 [Converter prefix benchmark and required compatibility/recovery gate](OKX_NONBOOK_CONVERTER_OPTIMIZATION_20261113.md):
 32768rows exact,17→1files,1.270× sample wall speedup; prototype NOT_DEPLOYED.
