@@ -1,7 +1,7 @@
 # V02 — daily/metrics OKX, 13/11/2026
 
-Original V02 **STOPPED_RETAIN_ALL**. V02-R đã được duyệt, đang chuẩn bị/test,
-chưa registration/start. [Card/contract V02](OKX_OHLCV_METRICS_UNIVERSE_V1_20261113.md#v02).
+Original V02 và ONE V02-R đều **STOPPED_RETAIN_ALL**; hiện không chạy background.
+Recovery đã dùng hết quyền một lượt. [Card/contract V02](OKX_OHLCV_METRICS_UNIVERSE_V1_20261113.md#v02).
 Phạm vi số cụ thể đã được Bobby duyệt bằng yêu cầu tiếp tục. Không vay quota N.
 
 ## 1. Thực thi và kiểm tra
@@ -103,7 +103,7 @@ Owner duyệt toàn bộ bằng “Duyệt hết nhé”. Proposal nguyên văn 
 approval chỉ thay trạng thái, không mở quota/phạm vi/deadline. Các kết quả cũ
 ở§§1–4 giữ nguyên, không sửa runtime evidence cũ.
 
-1. **Status/action:** OWNER_APPROVED/NOT_ACTIVATED; chỉ một resume mới, không rerun
+1. **Status/action:** OWNER_APPROVED/CONSUMED (kết quả§8); chỉ một resume mới, không rerun
    old launcher/đổi result cũ. Hiện V02 đã tiêu thụ quyền ONE run ban đầu.
 2. **Mục tiêu:** không để một series metadata-conflict chặn daily của series khác.
 3. **Scope:** chỉ626series đã frozen; quarantine riêng series có pre-listing
@@ -152,3 +152,98 @@ N vẫn STOPPED183/248 tại PART_CAP;183prefix + raw/partial184 nguyên vẹn.
 Batch prototype có differential PASS, nhưng cần version-aware A1 adapter và
 [gate recovery](OKX_NONBOOK_CONVERTER_OPTIMIZATION_20261113.md#5-card-tiếp-nối--phải-đạt-trước-runtime-recovery).
 Không tự resume/đổi pin/deadline N, không dùng V02 làm quyền mở heavy job thứ hai.
+
+## 8. Kết quả V02-R — stopped tại precision, giữ toàn bộ
+
+- Commit4c637b9 ghi approval; a8b5a6a implementation/tests. Final matching
+  **84host PASS1.532s +84frozen-image PASS1.333s**, zero skips, ordinary shared
+  slot; không bypass, build/pull hay mới cài thư viện.
+- Start16:17:52.282→stop16:18:51.603 ngày13/11/2026 giờ Việt Nam.
+  CID140d1a12d94706fc398934c47f9e6db0367f7950e26c644bcade5b577b93f2b9;
+  1CPU/1GiB/noSwap/128PIDs/restart=no/rootfsRO/user1000; exit1/noOOM/restart0.
+- Source ZIP5d27725ccaa558feb832159e83a31f6eff0e496afb8ef53f3603c2a2a066c6cc,
+  registration614b7d60ff16a634eecd1683832b3cbfedb248f134728046d4579afa9afaa926,
+  result7b24d36fe72a34a1a4a3f266c3fad88bb1919efad8ee4f443ce1ced642e35486.
+  Frozen HEADa8b5a6a, không bind mutable checkout; docs commit sau không đổi worker.
+- **332old pages/30234rows audit PASS** source SHA/schema/every-field exact,
+  SQL metadata chain/cursor/integrity và frozen626requests. Internal5m gaps0
+  trong prefix có sẵn, không phải full historical retention/PIT certificate.
+  Audit charged max98,338,364B/128MiB, trong đó32MiB conservative prior reads;
+  logical67,943,077B. Audit SHA dcb725a76f42f33d697c24a7d3dad937bdc3efe14229470e708723e549eaf658.
+  Old prefix không GET/re-encode; original SQLite snapshot retained trước append.
+- Bốn whole daily series bị quarantine: BTC-USD-261225/ETH-USD-261225
+  (83conflicting rows/series), BTC-USD-270326/ETH-USD-270326 (181/series).
+  Mỗi raw300row vẫn pending, ordinal0/cursorNULL/pages0; không filtered PASS.
+-48newGET,44newcommitted pages và10,529newrows. Tổng **384GET/5,237,802responseB,
+  376pages/40,763rows**; recorded revisions0/unchanged0. Trong đó daily10,578rows,
+  metrics/funding giữ30,185rows. New page readback khi ghi đã PASS; không nói
+  cả376pages đã được một vòng independent post-stop acceptance.
+- GET384 BABYDOGE-USDT daily300rows bị chặn ở
+  `ArrowInvalid: Rescaling Decimal128 value would cause data loss`.
+  Đây là giới hạn **schema của mình**, không đủ lý do gắn nhãn source price sai.
+  Giá source tối đa12fraction digits; native volume tối đa16integer digits.
+  Decimal128(38,24) chỉ có14integer digits;275native-volume values vượt phần
+  nguyên. Ví dụ220602984059620; maximum1720715375230781. Source hash
+  c2d3500f28fb252598f427b40f9b043935afc16cfbd194a3d347bb2d8d2e2841;
+  pending binding5552dc3ea64dfbfc69623a5019d936702e77d7f28b82c29ec6eca9c7150abe8f,
+  raw SHA a20a925916858686b7489bfa3c54d274b1255e079377bcaa7963291545f83fc5.
+  Page0 chưa commit/cursorNULL. Không làm tròn, cast float, xoá hoặc GET lại.
+- CPU charged191.956686s =120old +60newprep +11.956686runtime/cgroup conservative
+  max. Controller prep bound42.539271s nằm trong60reserved (gồm25s image-test
+  ceiling và15s external diagnostic/source-test reserve); không cộng ngoài1800.
+  RAM sample78.07MiB/CPU13.15%, **không peak**; memory.peak unavailable/null.
+- Sau close:42,164,224B allocated files (~40.21MiB), tăng17,014,784B (~16.23MiB)
+  so với old25,149,440B. Result44,797,952B dùng basis max(logical,allocated)
+  gồm directory/terminal allocation, không thay bản terminal. Volume free
+  1,231,776,710,656B (~1147GiB); local227,461,419,008B (~211.84GiB).
+  Không raw/part/evidence/image nào bị xoá; fixture --rm/temp source tự thu hồi.
+  Original-journal snapshot9.2MB giữ làm bằng chứng, không phải cache bỏ được.
+- Canonical manifest vẫn pin4210fd8c...; không endpoint/venv/kernel/updater change.
+  B0 vẫn pass_with_accepted_waivers. V03/V04 và N recovery chưa kích hoạt.
+
+### Diagnostic số học — candidate, không deployed
+
+Ordinary primus-build, read-only45,041B response đã có, không GET/runtime writes:
+300confirmed rows normalize cùng original source/observed time; candidate daily
+Decimal128(38,18) cho amounts, giá vẫn18. In-memory Zstd6 exact roundtrip PASS
+(48,005B), DuckDB1thread/128MB/no spill COUNT/MAX/SUM exact PASS. Tổng native
+base volume83455550341703210, không float/rounding. Đây chỉ là chứng minh sửa
+được trang bị chặn; không chứng minh mọi token/amount đều fit18fraction digits.
+Giữ profile24 cho metrics/funding và mọi worker/source cũ; không sửa V1 tại chỗ.
+
+<a id="v02-r2"></a>
+
+## 9. V02-R2 — precision recovery PROPOSED/NOT_APPROVED
+
+1. **Status/action:** đề xuất ONE new R2, chưa source/registration/container.
+   Approval V02-R vừa dùng không tự cho phép retry/schema amendment này.
+2. **Mục tiêu:** sửa integer capacity của daily amounts, không mất precision;
+   tiếp frozen scope thay vì bỏ BABYDOGE hay làm tròn dữ liệu.
+3. **Scope:**626requests gốc; tái dùng4listing quarantines, exact pending BABYDOGE.
+   Chỉ additive private daily profileV2 Decimal128(38,18) cho amounts, price18;
+   metrics/fundingV1 giữ24. Không schema/public loader thay ngầm.
+4. **Inputs:** exact R2 predecessor registration/result/source/audit hashes§8;
+   settle journal376pages/40763rows +384GET/5237802B, pin mọi pending/quarantine.
+5. **Guide:**§6/§8 và V02/unified§§9/11/18/22/26; exact native source/readback,
+   bounded Parquet/DuckDB, disk-before-cursor; V04 phải hiểu cả private profiles.
+6. **Deliverables:** versioned daily journal/schema adapter, mixed-V1/V2 audit
+   fixtures/explicit metadata, finite frozen launcher, per-series coverage/cost.
+   Không mutate original V1 schema/modules/oldparts/old receipts.
+7. **Order:** source+fixtures→normal-slot host/image regression→fresh guards/
+   fixed settled pins→hash/audit/reuse376prefix→recover BABYDOGE WITHOUT GET→
+   round-robin remaining windows→report. Một resume, không tự retry tiếp.
+8. **Tests:** exact rejected300row/Zstd/DuckDB, old V1 read/audit unchanged;
+   amount >18fraction or >20integer still hard-stop (NEVER round), crash/cursor/
+   revision/quarantine/terminal-skip tests; schema pin rõ, no fake EOF/PIT PASS.
+9. **Resources proposed:** giữ1CPU/1GiB/noSwap/128PIDs, original19:43:40.707VN
+   deadline,1800TOTALCPU/10000GET/256MiB responses/1GiB ALL output. Debit
+   **240CPU-s** bảo thủ toàn bộ cũ + diagnostics candidate;60newR2prep nằm trong
+   1560remaining→runtime<=1500.384GET/5237802B đã dùng→9616GET/263197654B còn.
+   **Chỉ xin thêm128MiB prefix-audit reads**, cumulative cap256MiB gồm98,338,364B
+   cũ + diagnostic reads; không reset cap cũ. Không thêm GET/CPU/output/time.
+10. **Exit:** private per-series coverage/quarantine/caps; không full/PIT/public
+    endpoint certificate. Canonical consolidation/release vẫn là V04 riêng.
+11. **Stop:** schema/precision/source/authority/health/cursor/disk/CPU/read cap/
+    OOM/unclean/deadline failures giữ mọi raw/part/pending; no second R2.
+12. **Next/evidence:** cần Bobby duyệt exact R2/profile/read-cap trước mutation/
+    registration. Không dùng đề xuất này để resume N, publish hay bật updater.

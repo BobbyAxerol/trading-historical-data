@@ -5,6 +5,12 @@
 - Bobby explicitly approved ALL of OKX_V02_EXECUTION_20261113.md section6:
   "Duyệt hết nhé". Original proposal remains commit13cb744, not rewritten
   runtime authority. This supersedes ONLY its proposed/not-activated status.
+- CONSUMED16:17:52→16:18:51VN13Nov.84host+84frozen-image tests PASS;
+  all332old pages/30234rows hash/schema/source audited once (98338364readB
+  charged incl32MiB prior debit), reused. Stopped on BABYDOGE daily volume
+  overflow in Decimal128(38,24), not OOM;376pages/40763rows retained. Four
+  listing series isolated without cursor advancement. ONE resume is spent;
+  no second V02-R start. Proposed R2 precision profile/card is NOT_APPROVED.
 - ONE new recovery-r registration/source/worker, never rerun the consumed
   original launcher. Pin exact336GET/3968850responseB/332pages/30234rows,
   terminal result/source/inventory/SQLite and retained failed pending hashes.
