@@ -61,13 +61,33 @@ These are timestamped observations, not a guarantee of future availability.
  debit24CPU-s. Actual1CPU/2GiB/noSwap/no-network within shared3CPU/8GiB.
  Optional memory.peak is unavailable; do not report an invented observed RAM
  peak. Mandatory cgroup resource/security checks passed. Exceptions used1/4.
-- Frozen ZIP and actual worker launch: **PENDING** until factual evidence below.
+- Source commit **043724b**; existing image reused without build/pull.
+ Frozen ZIP SHA`d53aecc0c61faf02d7e22ede803683a653a0e8f4dea1f6521d5770667ae700f8`.
+ Actual worker started08:51:15VN, CID
+ `2fe2f35b5472f5e4332e13afd5f3230c54b5b1a2419dbc9c67d25d3c961d199e`.
+ Prior debit16685CPU-s includes16480old +120conservative preparation +
+ ceil(all test attempts CPU)=25 +60conservative launch/controller reserve.
+- All168complete raw/ledger/Parquet hashes verified/reused ONCE:
+ **7675328573charged read bytes**. Raw169 reused; no complete-prefix GET.
+- Latest08:57:54VN:RUNNING168/248,16925.631781TOTALCPU-s,
+ 9431965472all-output bytes, noOOM/restart/failure. File169 is in progress;
+ private partials are not counted as complete. This is not full acceptance.
+- Prepared N02 metadata-only clean-exit/248/fit gate:5tiny stdlib fixturesPASS;
+ actual check returns`WAIT_248_AND_ACTUAL_CLEAN_EXIT`,0payload read/write.
+ This is not the full A1 launcher/pilot/audit. Readiness rejects OOM/nonzero
+ exit/source drift and a measured full-pipeline estimate exceeding A1 caps.
+- Metadata heartbeat/status:3tiny stdlib fixturesPASS. Operator command:
+ `PRIMUS_HMD_N_20261113_APPROVED=approved /usr/bin/python3 -B -m tools.okx_overnight.status --write-approved`.
+ Latest report:`phase_n_overnight/20261113-N-v1/latest-status.json`;
+ worker progress:`n01-a1-progress.json`. Network counters in status are marked
+ LAST_COMMITTED_CHECKPOINT_LOWER_BOUND while writer is active, not claimed
+ as final settled transport usage. No new retry/phase launch by this checker.
 
 ## Stage disposition
 
 |Stage|Actual disposition|
 |---|---|
-|N01|Activated; frozen successor being tested; still168/248|
+|N01|Frozen successor running; verified/reused168prefix, processing169|
 |N02|WAIT N01 actual248+clean exit; no acceptance scan/clock yet|
 |N03|WAIT real A1 PASS; no publication/wheel/user-env mutation|
 |N04|WAIT release/canary; no new timer installed or enabled|
