@@ -438,12 +438,23 @@ These are timestamped observations, not a guarantee of future availability.
   network lower bounds189attempts/598284691chargedresponse bytes/181raw.
   ALL38frozen source members remain unchanged. N02–N05 clocks unstarted,
   exceptions still1/4; no raw/evidence deletion or disk cleanup performed.
+- Latest actual13:16:52VN: N01 **182/248**, same live container, noOOM/restart;
+  26897.668037TOTALCPU-s and last output sample16771774997bytes. Committed
+  network lower bounds190attempts/612297051response bytes/182raw. These are
+  live lower bounds, not final settlement or acceptance. No new batch ran.
+- The goal-state API independently reports **blocked** (updated13:04:33VN),
+  despite this actual progressing N01. This turn did not request that state;
+  the returned object supplies no blocking reason. No other live agent exists.
+  Do not confuse product goal status with a stopped collector or completed
+  phase. No goal-complete, resume, quota/deadline renewal or worker restart was
+  issued. Report this control-state discrepancy to Bobby for goal resumption;
+  the existing finite N01 retains its ORIGINAL guards and checkpoint.
 
 ## Stage disposition
 
 |Stage|Actual disposition|
 |---|---|
-|N01|Frozen successor running; verified/reused168prefix,181committed at13:02:53VN|
+|N01|Frozen successor running; verified/reused168prefix,182committed at13:16:52VN|
 |N02|WAIT N01 actual248+clean exit; no acceptance scan/clock yet|
 |N03|WAIT real A1 PASS; no publication/wheel/user-env mutation|
 |N04|WAIT release/canary; no new timer installed or enabled|
