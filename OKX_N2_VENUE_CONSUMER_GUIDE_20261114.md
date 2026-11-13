@@ -1,5 +1,9 @@
 # OKX native venue reader — N2 consumer guide
 
+N204 update02:21VN: private core5 incremental canary PASS, **not a new public
+snapshot**. The coverage/artifact below remain unchanged; no updater timer is
+enabled. See [exact canary windows and outstanding gates](OKX_N204_CANARY_STATUS_20261114.md).
+
 ## Release gate
 
 **PUBLISHED at01:57VN14Nov2026**, reader `0.1.0rc12`. Actual

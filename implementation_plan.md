@@ -1,5 +1,14 @@
 # _get_data Implementation Plan
 
+## N204 finite canary milestone —02:21VN14Nov2026
+
+[Private core5 venue canary PASS](OKX_N204_CANARY_STATUS_20261114.md):74 tests,
+25GET,3500native rows,45 exact public overlap rows; no new gap/revision in
+the finite windows. NOT commissioning or accepted incremental publication.
+Keep N203 manifest/readers unchanged; three timers remain not-found/inactive.
+N201 non-book FIT_STOP and N205 gates remain; N201/N204 consumed corrective
+rights cannot become a third worker or a renewed budget without new authority.
+
 ## N2 actual release milestone —01:57VN14Nov2026
 
 N202 subset and independent V04core5 PASS; N203 three venue datasets PUBLISHED

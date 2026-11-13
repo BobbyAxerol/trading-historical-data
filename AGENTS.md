@@ -1,5 +1,21 @@
 # Historical Market Data — Locked Session Rules
 
+## N204 finite canary checkpoint —02:21VN14Nov2026
+
+- Native core5 private canary PASS:74 matching tests,25GET/236401responseB,
+  3500native rows,45 exact public overlaps; actual exec exit0, noOOM guard.
+  Result e3107695db95571e5b837d74d0ebe3ebadd695f704ed448878aaf54115dd62d0.
+- Two N204 starts consumed, including the retained pre-GET namespace failure.
+  Keep original preparation clock1794596716/deadline1794599416 and shared
+  daily ledger under N2 runtime/incremental; do not grant a third worker or
+  reset costs. Metadata finalization reuses the same completed canary only.
+- NOT full N204 commissioning: no accepted incremental CAS or enabled timer;
+  public manifest remains c90db937… and N203 readers remain available. N201
+  A1 FIT_STOP still blocks non-book release/archive canary and N205. Stop
+  exhausted stages and report remaining per N2; no new2025 fetch or fake PASS.
+- Official evidence/remaining: OKX_N204_CANARY_STATUS_20261114.md. Do not delete
+  raw, failed evidence, dedupe journals or checkpoints to reclaim this round.
+
 ## N2 release checkpoint —01:57VN14Nov2026
 
 - N203 PUBLISHED exactly3 venue datasets in rc12; actual Bobby/Thanhvuong

@@ -1,5 +1,18 @@
 # N2 execution và các gate dữ liệu OKX
 
+## N204 actual update —02:21VN14Nov2026
+
+Private native venue canary PASS: 74 regression tests, 25 GET/236.401 response
+bytes, 3.500 native rows và45 overlap rows khớp snapshot public. Exact native
+Decimal/Parquet readback và full grid trong cửa sổ canary PASS; actual exec
+exit0, noOOM guard, 1CPU/2GiB qua normal build slot. Lượt namespace failure
+đầu tiên0GET được giữ; đây là corrective cuối, không thêm worker thứ ba.
+
+**Không phải hoàn tất N204**: chưa accepted incremental revisions hay enabled
+timers; manifestc90db937… và ba reader N203 giữ nguyên. N201 non-book A1 vẫn
+FIT_STOP, N205 không fetch. Không tăng quota/deadline, image build, venv
+install hay xoá raw/evidence. [Coverage, costs, pins và remaining chính xác](OKX_N204_CANARY_STATUS_20261114.md).
+
 ## Latest actual status —01:57VN14Nov2026
 
 N202 accepted subset và independent core5 V04 PASS. N203 **PUBLISHED**:
