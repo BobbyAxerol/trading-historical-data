@@ -112,3 +112,16 @@ revision và bounds; staging private long-table/index, không nhân lake univers
 Benchmark DuckDB gồm native metrics5m/1h/24h, cursor512rows/8MiB và6features×
 6daily presets; strict PIT phải từ chối. Chưa có production N202 PASS ở bước
 chuẩn bị này, chưa publication hoặc updater.
+
+N202 first normal admission trả75, không start job; lần admission sau chạy
+container `c14e438f71fad3a1ab6f1b1fe726ea324b82998de56cb9bd28febe55ec57f36e`.
+Actual exit1/noOOM/restart0 trong0,391s: kernel không có `memory.peak`, lỗi meter
+namespace trước tests/payload. Process0,29379CPU-s,5.462.327rchar, RSS29.112KiB;
+không có private index/long table. Giữ nguyên `n202-v1` và toàn bộ receipt.
+
+Corrective retry N202 là worker thứ2, cùng deadline01:17:44VN; debit74CPU/
+176MiBread gồm60/128MiB cũ,4CPU/16MiB cho lượt lỗi và10CPU/32MiB prep mới;
+retained output/temp tính cộng vào lượt mới. Kernel peak nếu thiếu ghi null/
+`UNAVAILABLE_NOT_INVENTED`, báo process ru_maxrss và sampled cgroup highwater
+riêng, không gọi sampled là exact peak. Hai fixture meter và năm fixture math
+PASS0,002s. Không thêm lượt retry N202 nếu worker thứ2 thất bại.

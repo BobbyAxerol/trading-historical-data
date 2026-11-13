@@ -15,16 +15,16 @@ from tools.okx_overnight.n02_tests import normal_slot, inspect
 from tools.okx_overnight.night_n2_observe import ACTIVATION_SHA
 from tools.run_okx_nonbook_t1_20261112 import IMAGE, IDENTITY, LEASES
 
-OUT = n.RUN/'n202-v1'
+OUT = n.RUN/'n202-v2'
 R2 = n.RUNTIME/'state/okx_historical/phase_venue_compat/20261113-v02-v1'
 # Conservative lower bound BEFORE N202 source/fixture preparation, not a new
 # clock at launch. C's first fixture timestamp precedes all N202 work.
 PREP_STARTED = 1794591164.131486
 DEADLINE = min(PREP_STARTED+2700, n.DEADLINE)
-NAME = 'primus-hmd-okx-n2-20261114-n202'
+NAME = 'primus-hmd-okx-n2-20261114-n202-r1'
 TESTS = ['tests.test_okx_'+name for name in ('venue_journal', 'venue_bars', 'venue_inventory',
     'venue_daily_v2', 'venue_source_audit', 'venue_views', 'history_ingest',
-    'n2_venue_math', 'n2_venue_audit')]
+    'n2_venue_math', 'n2_venue_audit', 'n2_venue_memory')]
 
 
 def source():
@@ -67,7 +67,7 @@ def argv(pin):
     return command+['--entrypoint', 'python', IMAGE, *bootstrap(pin)]
 
 
-def actual_guard(actual, reg, cid):
+def actual_guard(actual, reg, cid, *, bindings=None):
     state, h = actual['State'], actual['HostConfig']
     n.require(actual['Id'] == cid and actual['Image'] == IMAGE and actual['RestartCount'] == 0
         and h['NanoCpus'] == 2*10**9 and h['Memory'] == h['MemorySwap'] == 2*n.GIB
@@ -77,7 +77,8 @@ def actual_guard(actual, reg, cid):
         and actual['Config']['User'] == '1000:1000'
         and actual['Config']['Cmd'] == bootstrap(reg['source_zip_sha256'])
         and {(m['Source'], m['Destination'], not m['RW']) for m in actual['Mounts'] if m['Type'] == 'bind'}
-            == {(str(p), target, ro) for p, target, ro in mounts()}, 'N202_EXACT_ACTUAL_WORKER')
+            == {(str(p), target, ro) for p, target, ro in (mounts() if bindings is None else bindings)},
+        'N202_EXACT_ACTUAL_WORKER')
     n.require(not any(state[k] for k in ('OOMKilled', 'Dead', 'Paused', 'Restarting', 'Error')),
               'N202_UNCLEAN_STOP_HARD_STOP')
     return state
@@ -130,23 +131,51 @@ def install():
     n.require(sha(n.RUN/'activation.json') == ACTIVATION_SHA and not OUT.exists()
               and time.time() < DEADLINE-180, 'N202_NEW_NAMESPACE_RETAINED_CLOCK')
     previous.preflight(reserve=True)
+    prior = n.RUN/'n202-v1'
+    old_reg = json.loads((prior/'registration.json').read_bytes())
+    old_launch = json.loads((prior/'launch.json').read_bytes())
+    actual = inspect(old_launch['container_id'])
+    old_bindings = tuple((prior/p.relative_to(OUT) if p.is_relative_to(OUT) else p, target, ro)
+                         for p, target, ro in mounts())
+    actual_guard(actual, old_reg, old_launch['container_id'], bindings=old_bindings)
+    failed = json.loads((prior/'failure.json').read_bytes())
+    n.require(not actual['State']['Running'] and actual['State']['Status'] == 'exited'
+        and actual['State']['ExitCode'] == 1 and sha(prior/'source.zip') ==
+            '60053e5d98f98db751f03fcdc4b37a236959c3bf3b7223005bc45ea8043b1db6'
+        and failed['error_type'] == 'FileNotFoundError'
+        and failed['reason'] == "[Errno 2] No such file or directory: '/sys/fs/cgroup/memory.peak'"
+        and failed['process_measurement']['process_tree_cpu_seconds'] < 4
+        and failed['process_measurement']['process_io']['rchar'] < 16*n.MIB
+        and not (prior/'private-index.sqlite').exists() and not (prior/'long').exists()
+        and not (prior/'tests-result.json').exists(), 'N202_ONLY_SETTLED_METER_NAMESPACE_RETRY')
+    from tools.okx_overnight.a1_meter import allocation
+    retained = allocation(prior)
+    n.retry_allowed('N202', starts=1, terminal=True, costs_settled=True,
+        reason='HARNESS_NAMESPACE', now=time.time(), clock=dict(deadline_epoch=DEADLINE))
     raw, pins = source()
     for name, pin in pins.items():
         n.require(hashlib.sha256(subprocess.check_output(['git', 'show', 'HEAD:'+name])).hexdigest() == pin,
                   'N202_SOURCE_CLEAN_COMMITTED:'+name)
     OUT.mkdir(mode=0o750); (OUT/'_scratch').mkdir(mode=0o750); (OUT/'_scratch/fixtures').mkdir(mode=0o750)
     exclusive_bytes(OUT/'source.zip', raw)
+    exclusive_json(OUT/'predecessor.json', dict(prior_container_id=actual['Id'], prior_exit_code=1,
+        prior_registration_sha256=sha(prior/'registration.json'), prior_failure_sha256=sha(prior/'failure.json'),
+        old_clock_retained=True, prior_worker_starts=1, new_worker_start_ordinal=2,
+        prior_process_measurement=failed['process_measurement'], retained_allocation=retained,
+        old_cpu_debit=old_reg['cpu_debit'], old_read_debit=old_reg['read_debit'],
+        corrective_reason='OPTIONAL_CGROUP_MEMORY_PEAK_NAMESPACE_UNAVAILABLE'))
     exclusive_json(OUT/'registration.json', dict(stage='N202', caps=n.CAPS['N202'], tests=TESTS,
         activation_sha256=ACTIVATION_SHA, source_zip_sha256=hashlib.sha256(raw).hexdigest(), source_sha256=pins,
         budget_started_epoch=PREP_STARTED, deadline_epoch=DEADLINE,
-        cpu_debit=60, read_debit=128*n.MIB, output_device=OUT.stat().st_dev,
-        host_netns=os.readlink('/proc/self/ns/net'), worker_starts=0,
+        cpu_debit=74, read_debit=176*n.MIB, output_device=OUT.stat().st_dev,
+        retained_output_debit=retained['output_bytes'], retained_temp_debit=retained['temp_bytes'],
+        host_netns=os.readlink('/proc/self/ns/net'), worker_starts=1,
         clock_basis='CONSERVATIVE_LOWER_BOUND_PRECEDES_N202_PREPARATION',
         consumer_released=False, network_requests=0, raw_deleted=0))
     code = ('import hashlib,sys;from pathlib import Path;'+f'p=Path({str(OUT/"source.zip")!r});'
         f'assert hashlib.sha256(p.read_bytes()).hexdigest()=={sha(OUT/"source.zip")!r};'
         'sys.path.insert(0,str(p));from tools.okx_overnight.night_n2_venue_control import run;run()')
-    command = ['sudo', '-n', 'systemd-run', '--unit=primus-hmd-okx-n2-n202-20261114.service',
+    command = ['sudo', '-n', 'systemd-run', '--unit=primus-hmd-okx-n2-n202-r1-20261114.service',
         '--uid=bobby', '--gid=bobby', '--slice=primus-build.slice', '--property=CPUQuota=25%',
         '--property=MemoryMax=256M', '--property=MemorySwapMax=0', '--property=TasksMax=64',
         '--property=Restart=no', '--property=RuntimeMaxSec='+str(int(DEADLINE-time.time()+30)),
