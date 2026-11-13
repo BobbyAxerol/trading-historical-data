@@ -100,6 +100,19 @@ These are timestamped observations, not a guarantee of future availability.
   test; native CRC/hash/numeric acceptance still belongs to A1. Initial
   fixture expected16samples although only8existed; corrected expectation,
   without expanding selection or weakening its16part ceiling.
+- Inventory committed as`5dcf8aa`; N01 frozen ZIP/38members still unchanged.
+- Prepared A1 resource meter/fences:6tiny stdlib fixturesPASS, combined25PASS.
+  Counts unique inodes/all retained pilot+failed scratch; caps use the larger
+  of logical/block bytes and the larger of charged/actual syscall reads.
+  All prior tests/controller/attempt CPU stays debited;60s/60CPU/8MiB terminal
+  reserves remain. Optional memory.peak stays explicitly UNKNOWN if absent.
+  An initial misplaced test-fixture line was fixed before PASS. Actual new
+  A1 cgroup/pilot/full scan/benchmark remain **NOT_RUN**, not certified by
+  these arithmetic/synthetic-filesystem tests.
+- 09:31:52VN N01 committed169/248 and started170;18218.474569TOTALCPU-s,
+  10390236321all-output bytes. 09:41:56VN still converting170,18589.682446
+  TOTALCPU-s/10645564278bytes. NoOOM/restart/failure; raw169 reused. These
+  observations do not certify all248 or public consumer availability.
 
 ## Stage disposition
 
