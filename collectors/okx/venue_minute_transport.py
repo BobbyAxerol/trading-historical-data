@@ -72,12 +72,14 @@ class BudgetedTransport:
     in addition for unknown/failed attempts. Body caps leave one reserved byte
     for an overrun/EOF witness rather than reading outside the reservation.
     """
+    CEILINGS = CEILINGS
+
     def __init__(self, root, guard, caps=None, *, clock=time.monotonic, sleep=time.sleep,
                  opener=None, wallclock=time.time):
         supplied = {} if caps is None else caps
-        require(isinstance(supplied, dict) and not set(supplied)-set(CEILINGS), 'V03_TRANSPORT_CAP_KEYS')
-        self.caps = CEILINGS | supplied
-        require(all(type(value) is int and 0 < value <= CEILINGS[key]
+        require(isinstance(supplied, dict) and not set(supplied)-set(self.CEILINGS), 'V03_TRANSPORT_CAP_KEYS')
+        self.caps = self.CEILINGS | supplied
+        require(all(type(value) is int and 0 < value <= self.CEILINGS[key]
                     for key, value in self.caps.items()) and
                 min(self.caps['page_response_bytes'], self.caps['archive_response_bytes']) > 1,
                 'V03_TRANSPORT_CAPS')

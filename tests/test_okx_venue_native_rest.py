@@ -49,6 +49,14 @@ class NativeMinuteTests(unittest.TestCase):
             self.assertEqual(actual['quote_volume'], Decimal('6897061.685'))
             self.assertEqual(actual['series_kind'], 'minute')
 
+    def test_full_three_hundred_row_native_page(self):
+        with self.journal() as journal:
+            binding = journal.window(request(end=STAMP + 301 * MINUTE))
+            result = journal.ingest(binding, encoded(dict(code='0', data=[
+                row(STAMP + i * MINUTE) for i in range(300)])), observed_ms=STAMP + 400 * MINUTE)
+            self.assertEqual(result['written'], 300)
+            self.assertEqual(journal.audit(binding)['rows'], 300)
+
     def test_pending_recovery_reuses_raw_after_crash_without_get(self):
         def fault(point):
             if point == 'after_part_fsync':

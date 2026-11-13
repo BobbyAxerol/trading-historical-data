@@ -49,3 +49,4 @@ class MinuteRequest:
 class NativeMinuteJournal(VenueJournal):
     """Private native minute schema; original V02 request profiles unchanged."""
     REQUEST_TYPE = MinuteRequest
+    PAGE_LIMITS = {'minute': 300}

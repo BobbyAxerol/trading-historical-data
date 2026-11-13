@@ -1,5 +1,28 @@
 # Historical Market Data — Locked Session Rules
 
+## Owner-approved ONE native minute V03-R replacement —13Nov2026
+
+- Bobby approved "Duyệt nhé" after exact twelve-field V03-R proposal at
+  bb9a2fc:OKX_VENUE_SOURCE_RECOVERY_20261113.md§7. Supersedes ONLY historical
+  proposed status. ONE new frozen queue/worker; old V03/probe remain consumed.
+- EXACT BTC/ETH/SOL/BNB/DOGE-USDT-SWAP1m, UTC05Oct–12Nov2026 half-open38days.
+  Native whole bars, no archive-volume splice, lifecycle override or rounding.
+  Wait for actual B2 AND N02/coordinator terminal before ordinary-slot matching
+  host/existing-image tests, fresh guards/five leases and one capture.
+- 2CPU/2GiB/noSwap/128PIDs/restart=no;ONE45minFROMactivation/hard08:00VN14Nov,
+  latest07:15 admission. CUMULATIVE1000GET<=1rps:retain16GET/3036747responseB,
+  max984newGET. SAME7200CPU/4GiBresponse/12GiB ALLoutput/16GiBread+decode.
+  Debit241oldCPU plus>=120newprep,1091232983oldreadB plus>=64MiBnewprep,
+  >=4579328oldoutputB; charge greater actual; no borrowed/reset N/R2 quota.
+- tools.run_okx_venue_v03r_20261113 --install-approved requires separate
+  PRIMUS_HMD_OKX_V03R_20261113_APPROVED=approved. Finite queue is NOT capture;
+  no retry after started-test/worker failure, no stealing locks/slot bypass.
+  Durable raw/pending/Parquet/cursors plus per-ID unique-minute/gap/revision
+  evidence. Empty source != EOF, clean exit != acceptance/publication.
+- No build/pull/prune/raw deletion/publication/venv/updater/push/merge or
+  other-project changes. V04 still needs OWN numerical acceptance packet.
+  Approval/execution record: OKX_V03R_EXECUTION_20261113.md.
+
 ## Owner-approved ONE venue source proof —13Nov2026
 
 - Bobby approved "Duyệt probe nguồn mới trong giới hạn trên": ONE new private

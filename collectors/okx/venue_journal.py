@@ -103,6 +103,7 @@ class Request:
 class VenueJournal(HistoryJournal):
     """Own schema/requests; inherits FULL-sync SQLite, writer lock and tables."""
     REQUEST_TYPE=Request
+    PAGE_LIMITS={'daily':300,'funding':400}
 
     def window(self,request,*,capture_id=None):
         require(capture_id is None,'VENUE_SINGLE_CAPTURE_NO_BUDGET_RESET')
@@ -151,7 +152,7 @@ class VenueJournal(HistoryJournal):
         require(document['binding']==binding and document['cursor']==state['cursor'],'VENUE_PENDING_REQUEST')
         response=document['response'].encode();source=hashlib.sha256(response).hexdigest()
         data=decode_envelope(response)
-        require(len(data)<=(300 if request.kind=='daily' else 400 if request.kind=='funding' else 100),
+        require(len(data)<=self.PAGE_LIMITS.get(request.kind,100),
             'VENUE_SOURCE_PAGE_ROW_CAP')
         rows=[];stamps=[]
         for original in data:

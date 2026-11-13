@@ -1,5 +1,16 @@
 # _get_data Implementation Plan
 
+## V03-R native minute slice — OWNER_APPROVED13Nov2026
+
+Bobby approved the exact [twelve-field proposal](OKX_VENUE_SOURCE_RECOVERY_20261113.md#7-v03-r-next-execution-card--proposed-not-owner-approved)
+preserved at bb9a2fc; [approval/execution record](OKX_V03R_EXECUTION_20261113.md).
+ONE frozen native-REST replacement, EXACT core5 USDTswap1m38days05Oct–12NovUTC;
+first B2/N02 actual terminal, then ordinary-slot matching tests/five leases.
+Cumulative1000GET/7200CPU/4GiBresponse/12GiBALLoutput/16GiBread+decode; old
+16GET/all costs retained,>=120CPU/64MiBread new prep charged. ONE45min from
+activation/hard08:00VN14Nov/latest07:15 admission. No publication/updater,
+raw deletion, image build, environment mutation or retry. V04 separate.
+
 ## OKX venue source qualification —13Nov2026
 
 [Twelve-field approved source-proof card](OKX_VENUE_SOURCE_RECOVERY_20261113.md).
