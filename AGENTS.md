@@ -1,5 +1,19 @@
 # Historical Market Data — Locked Session Rules
 
+## N2 execution-profile correction —02:39VN14Nov2026
+
+- N204 native scope data checks passed, but NOT the packet's required pinned
+  container/read-only-root/cap-drop/no-new-privileges execution profile.
+  Socket mocks do not prove kernel no-network. Prior canary PASS wording is
+  DATA-CHECK-ONLY, NOT commissioning qualification; do not reuse it as a gate.
+- Both native launcher entry points are withdrawn before any side effect;
+  withdrawal regression passed. Keep frozen sources, original result/
+  completion and all payload/ledger evidence; additive profile audit and
+  completion-audit.json correct current progress without rewriting history.
+- Still no third N201/N204 worker, timer/CAS, quota/deadline reset or N205
+  fetch. N203's three public venue branches stay unchanged. Full N2 remains
+  incomplete; see OKX_N2_COMPLETION_AUDIT_20261114.md for each card/gate.
+
 ## N204 finite canary checkpoint —02:21VN14Nov2026
 
 - Native core5 private canary PASS:74 matching tests,25GET/236401responseB,

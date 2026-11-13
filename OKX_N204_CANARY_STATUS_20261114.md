@@ -1,8 +1,30 @@
-# N204 — native venue canary, chưa commissioning updater
+# N204 — data checks PASS, execution profile chưa qualified
+
+## Audit correction — 02:33 giờ Việt Nam, 14/11/2026
+
+Mình đã dùng Python native trong build scope thay vì container image đã pin.
+Đây là sai lệch triển khai so với N2 §4/§6: CPU/RAM/noSwap/PIDs đúng không
+thay thế read-only root, cap-drop ALL, no-new-privileges và image identity.
+Fixture chặn `socket.connect` cũng không chứng minh kernel no-network.
+Vì vậy **rút nhãn canary đạt gate**: chỉ giữ kết quả kiểm dữ liệu private,
+**không dùng làm bằng chứng commissioning**. Launcher native đã khóa cả hai
+entry point trước mọi side effect. Không chạy worker thứ ba để sửa sai lệch.
+
+Receipt bổ sung `incremental/execution-profile-audit.json` ghi rõ qualification
+FAIL, giữ nguyên SHA/result/completion gốc bên dưới. N203 không phụ thuộc
+worker này; manifest, public data và quyền hai user không đổi. Không tuyên bố
+dữ liệu bị hỏng chỉ vì execution profile chưa đạt.
+
+Audit metadata đã settle lúc02:39VN trong cùng cap/clock: tổng charged mới
+**304,693 CPU-giây/376.363.808 byte read/71.999.488 byte output**, 25 GET và
+236.401 byte response giữ nguyên, pending0. Phần tăng là reservation audit
+bảo thủ; không phải worker, GET hay ngân sách mới. Receipt
+`../completion-audit.json` và progress hiện trỏ qualification NOT_QUALIFIED;
+không sửa result/completion cũ để che sai lệch.
 
 ## Kết quả thực tế — 02:21 giờ Việt Nam, 14/11/2026
 
-**PASS canary private; không phải PASS toàn N204.** Không thay manifest hoặc
+**PASS kiểm dữ liệu private; không PASS canary gate hay toàn N204.** Không thay manifest hoặc
 snapshot đang phục vụ consumer. Ba endpoint N203 vẫn dùng release rc12 đã
 công bố; hướng dẫn tại [consumer guide](OKX_N2_VENUE_CONSUMER_GUIDE_20261114.md).
 
@@ -14,9 +36,10 @@ công bố; hướng dẫn tại [consumer guide](OKX_N2_VENUE_CONSUMER_GUIDE_20
 | REST | 25 GET, 236.401 byte response; spacing tối thiểu 1,02 giây |
 | Overlap | 45 dòng khớp giá trị và đơn vị với snapshot public |
 | Coverage trong cửa sổ canary | đủ grid, không duplicate, gap hay revision |
-| Regression trên frozen source | 74 tests PASS, 0 failure/error/skip; network bị chặn trong fixture |
+| Regression trên frozen source | 74 tests PASS, 0 failure/error/skip; mock socket, chưa chứng minh no-network namespace |
 | Tiến trình | actual exec exit 0; guard cuối xác nhận `oom_kill=0` |
 | Kernel envelope | scope riêng 1 CPU/2 GiB, swap 0, 128 PIDs; normal build slot |
+| Execution profile N2 | **NOT QUALIFIED**: native worker, không phải required pinned container |
 | Peak RSS tiến trình | 174.256 KiB; không gọi sample memory.current là peak cgroup |
 | Snapshot/timer | manifest không đổi; cả ba timer N2 `not-found/inactive` |
 
@@ -43,7 +66,7 @@ dùng **một** ledger; policy mới có binding riêng, không reset ledger pil
 
 Raw/part/journal/source/failed evidence được giữ dưới:
 `/srv/primus/historical-market-data/state/okx_historical/phase_n2_overnight/20261114-N2-v1/incremental`.
-Canary thành công ở `canary-r2/`; đây không phải đường import của researcher.
+Kết quả data checks ở `canary-r2/`; đây không phải đường import của researcher.
 
 Clock bắt đầu từ preparation **02:05:16 VN**, deadline cứng **02:50:16 VN**.
 Trước closeout: 184,693 CPU-giây charged (gồm debit preparation bảo thủ 180),
@@ -93,7 +116,7 @@ các file hiện còn phục vụ checkpoint/audit; bộ nhớ batch đã trả 
    accepted REST/non-book branches, BETH-trade archive canary, accepted revision
    projection/CAS, full daily/funding scope, backlog/rate simulation, actual
    alert + hai-user smoke của cycle và enabled-state. Canary core5 này không
-   thay thế các gate đó. Không bật timer vì chỉ có một nhánh canary PASS.
+   thay thế các gate đó. Không bật timer; execution profile của canary chưa đạt.
 3. **N205 chưa bắt đầu:** yêu cầu N201–N204 declared-scope PASS; không GET
    catalogue hoặc sáu book files 01/01/2025 khi prerequisites chưa đạt.
 4. N201/N204 đã tiêu quyền corrective tương ứng. Theo packet N2, dừng stage

@@ -1,8 +1,9 @@
 # OKX native venue reader — N2 consumer guide
 
-N204 update02:21VN: private core5 incremental canary PASS, **not a new public
-snapshot**. The coverage/artifact below remain unchanged; no updater timer is
-enabled. See [exact canary windows and outstanding gates](OKX_N204_CANARY_STATUS_20261114.md).
+N204 audit02:33VN: private core5 data checks passed, but its native execution
+profile is **not qualified for commissioning**. No new public snapshot or
+updater timer; the coverage/artifact below remain unchanged. See [correction,
+exact data windows and outstanding gates](OKX_N204_CANARY_STATUS_20261114.md).
 
 ## Release gate
 

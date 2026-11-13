@@ -1,5 +1,15 @@
 # N2 execution và các gate dữ liệu OKX
 
+## Completion audit correction —02:33VN14Nov2026
+
+N204 giữ 74 tests/25GET/3500native rows như **data-check evidence only**.
+Native build scope không phải pinned image/read-only-root/container-security
+profile mà N2 yêu cầu; socket mock không là kernel no-network proof. Không
+dùng receipt PASS gốc để qualify commissioning. Đã khóa native launcher,
+ghi additive execution-profile audit; không sửa receipt/raw/checkpoint cũ,
+không thêm worker/GET/CAS/timer. Ba dataset N203 vẫn public không đổi.
+[Audit toàn scope và các gate chưa đạt](OKX_N2_COMPLETION_AUDIT_20261114.md).
+
 ## N204 actual update —02:21VN14Nov2026
 
 Private native venue canary PASS: 74 regression tests, 25 GET/236.401 response

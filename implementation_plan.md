@@ -1,5 +1,14 @@
 # _get_data Implementation Plan
 
+## N2 completion audit correction —02:39VN14Nov2026
+
+[Requirement-by-requirement audit](OKX_N2_COMPLETION_AUDIT_20261114.md): N201
+non-book fit STOP; N202 accepted subset; N203 three of four branches public;
+N204 native data checks do NOT qualify the required container execution
+profile, launcher withdrawn; N205 not started. Immutable evidence/costs stay.
+No third worker, updater activation or implicit budget renewal. N2 is NOT
+complete; existing three public readers remain available unchanged.
+
 ## N204 finite canary milestone —02:21VN14Nov2026
 
 [Private core5 venue canary PASS](OKX_N204_CANARY_STATUS_20261114.md):74 tests,
