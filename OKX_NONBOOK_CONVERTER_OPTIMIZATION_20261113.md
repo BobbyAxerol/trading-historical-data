@@ -154,3 +154,51 @@ policy40da865d… không đổi. Không fetch mới, capture resume, activation 
 publication, cài môi trường, raw prune hay thu hồi payload; reclaimed0B.
 Gói runtime tiếp nối được mô tả riêng trong
 [N01-B1 resume packet](OKX_N01_BATCH_RESUME_PACKET_20261113.md).
+
+## 7. Large-file IO regression / explicit archive transaction —13Nov2026
+
+B1 actually stopped18:57:37VN with `B1_ALL_READ_RESERVE`, exit1/noOOM/
+restart0, still183/248. FailureSHA
+`4111d15ac098cfe77937da0bfddf128b28bda01033e3124dbee8337464701dc6`.
+Cumulative32398.434111CPU-s/68660906906readB, peak process RSS230440KiB;
+not a claim of whole-cgroup peak. The read charge includes previous work,
+prefix hashing and repeated process reads, NOT64GiB of new stored data.
+
+The earlier32768-row benchmark produced a2.65MB ledger, below32MiB SQLite
+cache. It did NOT exercise the cache-pressure/rollback-journal regime of the
+real large archive. Its1.27x result cannot certify whole-file performance.
+Source inspection shows random SHA-key updates,32MiB cache and a FULL ledger
+commit per shard. At11:50UTC process rchar33.8GB/wchar26.6GB versus a much
+smaller retained ledger/Parquet footprint support SQLite read/write
+amplification as the bottleneck; this is not a block-device trace attributing
+every byte. EXPLAIN on the same empty schema confirms scan incoming + PK
+lookup events, not an accidental full events-table scan per incoming batch.
+
+Additive SOURCE_ONLY/NOT_DEPLOYED option:
+`encode_zip(..., ledger_commit_mode='archive_eof')`. Default remains `part`;
+neither the running/final B1 ZIP nor any old registration is changed.
+
+- Reuse identical parser/numeric schema/key/digest/BatchLedger semantics.
+- Bound SQLite cache at512MiB, still requiring a separately admitted2GiB
+  worker; no mmap, journal OFF, synchronous downgrade or telemetry exemption.
+- Keep each shard's fsync, exact EVERY-group readback, rename/directory fsync
+  and hash. Only ledger COMMIT moves to full archive CRC/EOF + final raw hash.
+- Keep one FULL-synchronous archive transaction. A crash before its commit
+  rolls it back; shards/raw remain private and are never adopted as a file
+  checkpoint. A crash after commit but before candidate also cannot advance.
+- New private receipt explicitly records ledger mode/cache/EOF commits;
+  public schema, memory/chunk bounds and endpoints remain unchanged.
+
+Final normal-slot source regression across batch/V03/B1 modules:111PASS,
+zero skips/7.236s test-runner;7.403291s measured enclosing wall,7.196937CPU-s,
+process peak RSS204132KiB, process rchar delta44572540B/write_bytes34775040B.
+48 tests in that suite cover batch/input/prefix/new transaction; new fixtures
+exercise cross-shard A→B→A, exact values, rollback/no candidate/no adoption,
+native option/spot/inverse swap/delivery and zero bars. Earlier source-only
+runs47PASS and55PASS are retained as separate measurements, not additional
+market acceptance. No new live-store conversion, full-file benchmark or fresh
+matching-image recovery test has been executed for archive mode.
+
+Next measurement MUST complete original file184, not another cache-fitting
+32768-row prefix, under a separately approved finite envelope before any
+bulk continuation. See [IO recovery card](OKX_B1_IO_RECOVERY_20261113.md).

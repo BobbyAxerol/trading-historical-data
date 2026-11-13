@@ -23,6 +23,8 @@ from .nonbook_input import BATCH_TRANSPORT, BATCH_STATUS
 
 MIB = 1024**2
 TRANSPORT = BATCH_TRANSPORT
+ARCHIVE_LEDGER_MODE = 'archive_eof'
+ARCHIVE_LEDGER_CACHE_KIB = 512*1024
 
 
 class BatchLedger:
@@ -83,16 +85,19 @@ class PackedSink:
 
     Retain bounded expected Arrow tables until the file closes, then compare
     EVERY row group exactly. Do not materialize a full file for readback.
-    Per-file fsync/rename/hash/ledger commit replaces per-group fsync, while
-    the archive/file cursor is still committed ONLY after original ZIP EOF.
+    Each shard retains fsync/rename/hash/exact readback. The explicit optional
+    archive transaction defers ONLY ledger commit to source EOF; intermediate
+    shards are never adopted after a failure. Default per-shard mode is intact.
     """
     def __init__(self, root, db, *, guard, output_cap, ledger_cap, max_parts=4096,
-                 shard_rows=65536, fault=lambda point: None):
+                 shard_rows=65536, commit_ledger=True, fault=lambda point: None):
         require(type(max_parts) is int and 0 < max_parts <= 4096
-            and type(shard_rows) is int and 1 <= shard_rows <= 65536, 'BATCH_PACK_LIMITS')
+            and type(shard_rows) is int and 1 <= shard_rows <= 65536
+            and type(commit_ledger) is bool, 'BATCH_PACK_LIMITS')
         self.root, self.db, self.guard = Path(root), db, guard
         self.cap, self.ledger_cap, self.max_parts = output_cap, ledger_cap, max_parts
         self.shard_rows, self.fault = shard_rows, fault
+        self.commit_ledger = commit_ledger
         self.writer = self.handle = self.sink = None
         self.tables, self.parts = [], []
         self.retained = self.rows = self.written = self.peak_retained = self.commits = 0
@@ -144,7 +149,8 @@ class PackedSink:
                     check_metadata=True), 'BATCH_EXACT_NUMERIC_READBACK')
         final = self.pending.with_suffix('.parquet')
         os.rename(self.pending, final); sync_dir(self.root)
-        self.db.commit(); self.commits += 1
+        if self.commit_ledger:
+            self.db.commit(); self.commits += 1
         size = final.stat().st_size
         self.written += size
         self.parts.append(dict(path=final.name, sha256=sha(final), bytes=size,
@@ -167,10 +173,16 @@ class PackedSink:
 def encode_zip(path, item, output, profile, *, start_ms, end_ms, observed_ms, guard,
                output_cap, ledger_cap_bytes, group_rows=4096, shard_rows=65536,
                max_records=10000000, max_expanded=2*1024**3, max_parts=4096,
-               fault=lambda point: None):
+               fault=lambda point: None, ledger_commit_mode='part'):
     """Versioned PRIVATE V2 candidate; no GET, old-cursor edit or publication."""
     import pyarrow as pa
     profile.validate()
+    # Explicit opt-in only. Frozen workers and default callers keep their old
+    # behaviour. Intermediate shards are NEVER a resumable file checkpoint:
+    # archive mode can roll back the ledger while retaining those private files.
+    require(ledger_commit_mode in ('part', ARCHIVE_LEDGER_MODE), 'BATCH_LEDGER_COMMIT_MODE')
+    archive_ledger = ledger_commit_mode == ARCHIVE_LEDGER_MODE
+    ledger_cache_kib = ARCHIVE_LEDGER_CACHE_KIB if archive_ledger else 32768
     require(item['module'] == profile.module and (item['inst_type'], item['scope']) in SCOPES[profile.module],
         'BATCH_SCOPE')
     require(all(type(n) is int and n > 0 for n in (start_ms, end_ms, observed_ms,
@@ -204,10 +216,11 @@ def encode_zip(path, item, output, profile, *, start_ms, end_ms, observed_ms, gu
         with closing(sqlite3.connect(database)) as db:
             db.executescript(f'''PRAGMA page_size=4096;
                 PRAGMA max_page_count={ledger_cap_bytes//4096}; PRAGMA journal_mode=DELETE;
-                PRAGMA synchronous=FULL; PRAGMA cache_size=-32768; PRAGMA temp_store=FILE;''')
+                PRAGMA synchronous=FULL; PRAGMA cache_size=-{ledger_cache_kib}; PRAGMA temp_store=FILE;''')
             ledger = BatchLedger(db)
             sink = PackedSink(target, db, guard=guard, output_cap=output_cap,
-                ledger_cap=ledger_cap_bytes, max_parts=max_parts, shard_rows=shard_rows, fault=fault)
+                ledger_cap=ledger_cap_bytes, max_parts=max_parts, shard_rows=shard_rows,
+                commit_ledger=not archive_ledger, fault=fault)
             weight = 0
             def flush():
                 nonlocal weight
@@ -272,8 +285,13 @@ def encode_zip(path, item, output, profile, *, start_ms, end_ms, observed_ms, gu
                                 flush()
                     members.append(dict(name=info.filename, declared_expanded_bytes=info.file_size, crc_eof_checked=True))
             require(counts['source_rows'] > 0, 'BATCH_EMPTY_SOURCE_NOT_COVERAGE_PROOF')
-            flush(); sink.finish(); db.commit()
+            flush(); sink.finish()
             require(signature() == before and sha(source) == item['content_sha256'], 'BATCH_SOURCE_CHANGED')
+            # One FULL-synchronous ledger commit only after all ZIP members
+            # reached CRC/EOF, exact Parquet readback and final raw rehash.
+            # No candidate/checkpoint exists before this durable transaction.
+            fault('before_archive_ledger_commit')
+            db.commit()
             fault('after_eof_before_file_commit'); guard()
             report = dict(status=BATCH_STATUS,
                 transport_profile=TRANSPORT, numeric_profile=NONBOOK_NUMERIC_PROFILE,
@@ -285,6 +303,8 @@ def encode_zip(path, item, output, profile, *, start_ms, end_ms, observed_ms, gu
                 private_ledger_sha256=sha(database), private_ledger_bytes=database.stat().st_size,
                 private_ledger_cap_bytes=ledger_cap_bytes, ledger_batches=ledger.batches,
                 durable_part_commits=sink.commits, peak_retained_arrow_bytes=sink.peak_retained,
+                ledger_commit_mode=ledger_commit_mode, ledger_cache_kib=ledger_cache_kib,
+                ledger_eof_commits=int(archive_ledger),
                 all_source_rows_validated=True, global_order_qualified=False, source_proof_verified=False,
                 historical_contract_factors_known=False, economic_conversion=False,
                 coverage_basis='SOURCE_FILE_EOF_NOT_ENTIRE_MARKET_OR_MINUTE_PROOF',
