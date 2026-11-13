@@ -265,6 +265,14 @@ These are timestamped observations, not a guarantee of future availability.
   changed. Status9 + readiness5 tiny stdlib fixtures **14PASS/0.003s**.
   At11:27:36VN the same live worker remained175/248/noOOM/restart, with
   22564.650801TOTALCPU-s; frozen ZIP/all38members still unchanged.
+- Prepared standalone non-book IO helper: one physical shard open, chunks
+  at most1MiB, compressed payload at most16MiB, SHA/size/EOF and descriptor/
+  pathname inode/time identity before/after. It returns only verified bytes,
+  imports no codec and performs no write/discovery/network. This will allow
+  hash+decode from the same buffer rather than two physical payload reads.
+  **7tiny stdlib fixturesPASS/0.021s**, including replacement/growth/deadline/
+  symlink/size/hash denials. Reader integration/codec proof remains NOT_RUN;
+  no published endpoint/wheel/environment was changed.
 
 ## Stage disposition
 
