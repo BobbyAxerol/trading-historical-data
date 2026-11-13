@@ -105,5 +105,22 @@ class A1InventoryTests(unittest.TestCase):
             with self.assertRaisesRegex(QualificationError,'ORDERED248'):
                 inventory.bind(root,original,result,ready,guard=lambda:None)
 
+    def test_mixed_batch_measurement_selects_group_not_whole65536_shard(self):
+        from collectors.okx.nonbook_input import BATCH_STATUS,BATCH_TRANSPORT,measurement_key
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder);original,result,ready=self.fixture(root);ref=result['files'][0]
+            base=root/ref['candidate_relative'];report=json.loads((base/'candidate.json').read_bytes())
+            report.update(status=BATCH_STATUS,transport_profile=BATCH_TRANSPORT,selected_rows=65536)
+            report['parts'][0].update(rows=65536,row_groups=16,row_group_rows=[4096]*16)
+            body=json.dumps(report).encode();(base/'candidate.json').write_bytes(body)
+            ref.update(rows=65536,report_sha256=hashlib.sha256(body).hexdigest())
+            actual=inventory.bind(root,original,result,ready,guard=lambda:None)
+            self.assertEqual(actual['measurement_rows'],4096+7*2)
+            entries=[entry for entry in actual['measurement'].values() if entry['artifact']['report_sha256']==ref['report_sha256']]
+            chosen=entries[0]['parts'][0]
+            self.assertEqual(measurement_key(ref['report_sha256'],chosen),
+                (ref['report_sha256'],chosen['path'],0))
+            self.assertEqual(actual['payload_read_bytes'],0)
+
 
 if __name__=='__main__':unittest.main()

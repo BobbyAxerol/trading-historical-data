@@ -17,6 +17,7 @@ import sqlite3
 from collectors.okx.history_storage import LEGACY_NUMERIC_PROFILE,NONBOOK_NUMERIC_PROFILE,numeric_row,schema
 from collectors.okx.nonbook_acceptance import CONTRACT,DATASET_ID
 from collectors.okx.nonbook_archive import BoundedSink,market_digest
+from collectors.okx.nonbook_input import groups, layout
 from collectors.okx.nonbook_t1 import require
 from collectors.okx.numeric_archive import atomic_json,sha,sync_dir
 from collectors.okx.history_snapshot import safe
@@ -48,8 +49,9 @@ def build(artifacts,output,*,prefix,guard,expected=(),read_cap=8*1024**3,
           max_rows=100000000,max_parts=100000,measurement_parts=None,interrupts=None):
     """Private-only full pipeline or explicitly labelled ≤16part pilot.
 
-    measurement_parts is an exact set of (authentic reportSHA,part relative
-    path). Original complete-file receipts are NEVER rewritten for sampling.
+    measurement_parts is an exact set of (reportSHA,path), or (reportSHA,path,
+    row_group) for a bounded batch-shard pilot. Never mix whole/group selectors
+    for one part. Original receipts are NEVER rewritten for sampling.
     No measurement output gets candidate.json or an accepted/source-proof flag.
     Caller owns clean writer, immutable artifact list, phase accounting and
     source/overlap proof. This function cannot publish or activate itself.
@@ -62,6 +64,9 @@ def build(artifacts,output,*,prefix,guard,expected=(),read_cap=8*1024**3,
     sample=measurement_parts is not None
     require(not sample or (isinstance(measurement_parts,set) and 1<=len(measurement_parts)<=16),
         'A1_MEASUREMENT16_PARTS')
+    require(not sample or all(isinstance(key,tuple) and len(key) in (2,3)
+        and (len(key)==2 or type(key[2]) is int and key[2]>=0) for key in measurement_parts),
+        'A1_MEASUREMENT_SELECTOR')
     require(isinstance(prefix,str) and prefix==str(PurePosixPath(prefix))
         and not PurePosixPath(prefix).is_absolute() and '..' not in PurePosixPath(prefix).parts
         and '\\' not in prefix and prefix not in ('','.','..'),'A1_PUBLIC_RELATIVE_PREFIX')
@@ -113,10 +118,14 @@ def build(artifacts,output,*,prefix,guard,expected=(),read_cap=8*1024**3,
             count=0
             for ref in report['parts']:
                 identity=(artifact['report_sha256'],ref['path'])
-                if sample and identity not in measurement_parts:continue
+                selectors=sorted((key for key in measurement_parts if key[:2]==identity),key=len) if sample else []
+                if sample and not selectors:continue
+                require(not sample or len(selectors)==1,'A1_AMBIGUOUS_PART_SELECTION')
+                selector=selectors[0] if sample else identity
+                selected_group=selector[2] if len(selector)==3 else None
                 physical=(str(root),*identity)
                 require(physical not in physical_inputs,'A1_DUPLICATE_INPUT_PART_REFERENCE')
-                physical_inputs.add(physical);selected.add(identity)
+                physical_inputs.add(physical);selected.add(selector)
                 source_parts+=1;require(source_parts<=max_parts
                     and (not sample or source_parts<=len(measurement_parts)),'A1_PART_COUNT_CAP');budget(32*MIB)
                 path=safe(root,ref['path']);size=path.stat().st_size
@@ -124,33 +133,28 @@ def build(artifacts,output,*,prefix,guard,expected=(),read_cap=8*1024**3,
                 before=tuple(getattr(path.stat(),key) for key in ('st_dev','st_ino','st_size','st_mtime_ns','st_ctime_ns'))
                 require(sha(path)==ref['sha256'],'A1_PART_HASH')
                 with pq.ParquetFile(path) as part:
-                    require(part.schema_arrow.equals(schema(source_profile),check_metadata=True)
-                        and part.num_row_groups==1 and part.metadata.num_rows==ref['rows']<=4096
-                        and part.metadata.row_group(0).total_byte_size<=8*MIB,'A1_PART_SCHEMA')
-                    table=part.read(use_threads=False)
-                require(table.get_total_buffer_size()<=8*MIB,'A1_ARROW_GROUP_CAP')
-                values=table.to_pylist();digests=[]
-                for ordinal,row in enumerate(values):
-                    if ordinal%256==0:guard()
-                    check(row);digests.append(market_digest(row))
+                    for table in groups(report,part,ref,numeric_profile=source_profile,selected=selected_group):
+                        values=table.to_pylist();digests=[]
+                        for ordinal,row in enumerate(values):
+                            if ordinal%256==0:guard()
+                            check(row);digests.append(market_digest(row))
+                        # Legacy -> V2 promotion is exact, before DuckDB.
+                        promoted=pa.Table.from_pylist([numeric_row(row,numeric_profile=NONBOOK_NUMERIC_PROFILE)
+                            for row in values],schema=schema(NONBOOK_NUMERIC_PROFILE))
+                        promoted=promoted.append_column('_market_digest',pa.array(digests,pa.string()))
+                        promoted=promoted.append_column('_ingest_ordinal',pa.array(range(source_rows,source_rows+len(values)),pa.int64()))
+                        promoted=promoted.append_column('_trade_digits',pa.array([str(int(row['trade_id'] or '0')) for row in values],pa.string()))
+                        promoted=promoted.append_column('_trade_len',pa.array([len(str(int(row['trade_id'] or '0'))) for row in values],pa.int32()))
+                        db.register('_incoming',promoted)
+                        if not created:db.execute('CREATE TABLE events AS SELECT * FROM _incoming');created=True
+                        else:db.execute('INSERT INTO events SELECT * FROM _incoming')
+                        db.unregister('_incoming');source_rows+=len(values);count+=len(values)
+                        require(source_rows<=max_rows and (not sample or source_rows<=65536),'A1_ROW_CAP')
+                        del promoted,values;budget()
                 require(before==tuple(getattr(path.stat(),key) for key in
                     ('st_dev','st_ino','st_size','st_mtime_ns','st_ctime_ns')),'A1_SOURCE_CHANGED')
-                # numeric_row explicitly refuses loss/overflow when promoting
-                # legacy amounts into the additive V2 precision, before DuckDB.
-                promoted=pa.Table.from_pylist([numeric_row(row,numeric_profile=NONBOOK_NUMERIC_PROFILE)
-                    for row in values],schema=schema(NONBOOK_NUMERIC_PROFILE))
-                promoted=promoted.append_column('_market_digest',pa.array(digests,pa.string()))
-                promoted=promoted.append_column('_ingest_ordinal',pa.array(range(source_rows,source_rows+len(values)),pa.int64()))
-                promoted=promoted.append_column('_trade_digits',pa.array([str(int(row['trade_id'] or '0')) for row in values],pa.string()))
-                promoted=promoted.append_column('_trade_len',pa.array([len(str(int(row['trade_id'] or '0'))) for row in values],pa.int32()))
-                db.register('_incoming',promoted)
-                if not created:db.execute('CREATE TABLE events AS SELECT * FROM _incoming');created=True
-                else:db.execute('INSERT INTO events SELECT * FROM _incoming')
-                db.unregister('_incoming');source_rows+=len(values);count+=len(values)
-                require(source_rows<=max_rows and (not sample or source_rows<=65536),'A1_ROW_CAP')
-                del table,promoted,values;budget()
             if not sample:
-                require(count==report['selected_rows' if report['status'].startswith('ZIP_') else 'rows'],'A1_AUTHENTIC_FILE_ROW_COUNT')
+                require(count==report[layout(report)[2]],'A1_AUTHENTIC_FILE_ROW_COUNT')
             require(sha(receipt)==artifact['report_sha256'],'A1_RECEIPT_CHANGED')
         require(created and source_rows>0 and (not sample or selected==measurement_parts),'A1_EXACT_INPUT_SELECTION')
         db.execute('CHECKPOINT');budget()

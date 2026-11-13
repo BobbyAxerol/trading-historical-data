@@ -119,3 +119,38 @@ Runtime root:
     amendment, không chạy lại old launcher hoặc force checkpoint.
 12. **Evidence/next:** [execution log hiện tại](OKX_PACKET_N_EXECUTION_20261113.md).
     New OHLCV/metrics venue là scope riêng, không sửa các điều kiện trên.
+
+## 6. Version-aware A1 +183-prefix integration —13Nov2026
+
+Owner yêu cầu hoàn thiện source và chốt gói resume; **không cấp lại lượt N01
+đã hết hạn**. Source mới vẫn UNDEPLOYED, không sửa các frozen ZIP/receipts cũ.
+
+- `collectors/okx/nonbook_input.py` phân biệt legacy/API/batched PRIVATE
+  transport rõ version; không đổi status batch thành legacy để lách gate.
+  Shard batch≤65536rows/128groups/16MiB, từng group≤4096rows/8MiB. Kiểm
+  toàn bộ footer trước allocation, đọc từng group, không đọc cả shard vào RAM.
+- Converter ghi `row_group_rows` và roll ở128groups; A1 exact checker,
+  inventory, prefix hash verifier và DuckDB reconciler nhận cả hai version.
+  Canonical output/reader vẫn≤4096rows/part; không nâng public memory bounds.
+- Pilot chọn đúng group của shard lớn qua `(receipt_sha,path,row_group)`,
+  giữ tổng≤16physical parts/65536rows. Không rewrite original EOF receipt.
+- `tools/okx_overnight/n01_batch.py` là helper **không CLI/launcher/grant**:
+  hash/reuse đúng183, recover sealed raw184 bằng pin cụ thể không GET, chỉ
+  encode65file còn lại vào namespace/checkpoint mới. Kiểm output trước IO,
+  EOF/conflict trước advance; lỗi giữ checkpoint183/partials, không retry.
+- Normal-slot source regression: focused65PASS/0skip/10.489s; toàn bộ
+  matching502PASS/0skip/33.396s, chốt sau siết raw/output guard:
+  **502PASS/0skip/34.173s**. Các JSON gap/status trong stdout là fixture giả,
+  không phải báo cáo gap của dữ liệu thật. Một test mới ban đầu so report
+  tuple với JSON list bị FAIL; sửa phép so JSON tương đương, không nới codec.
+- Đây là host-codec fixture PASS, không phải full183 payload rehash, full184
+  conversion, matching-image regression mới hay A1 toàn kỳ. Exact frozen-image
+  test/registration vẫn là prerequisite của recovery mới, không tái dùng375
+  test lịch sử làm bằng chứng matching mới.
+
+Đã recheck N01/R2/V03 frozen ZIP lần lượt `d53aecc0…`/`a43dd9d5…`/`550fb0fd…`
+không đổi; R2 đang chạy/noOOM/restart0, V03 queue active. Manifest4210fd8c…,
+policy40da865d… không đổi. Không fetch mới, capture resume, activation A1,
+publication, cài môi trường, raw prune hay thu hồi payload; reclaimed0B.
+Gói runtime tiếp nối được mô tả riêng trong
+[N01-B1 resume packet](OKX_N01_BATCH_RESUME_PACKET_20261113.md).

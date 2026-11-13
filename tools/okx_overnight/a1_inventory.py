@@ -10,6 +10,7 @@ from pathlib import Path, PurePosixPath
 
 from collectors.okx.history_storage import LEGACY_NUMERIC_PROFILE, NONBOOK_NUMERIC_PROFILE
 from collectors.okx.nonbook_archive import CsvProfile
+from collectors.okx.nonbook_input import API_STATUS, layout, validate_ref
 from collectors.okx.nonbook_t1 import require
 from collectors.okx.nonbook_t1_capture import PROFILES
 from collectors.okx.supplement_plan import START, END
@@ -67,11 +68,12 @@ def bind(root,original,result,readiness,*,guard,metadata_cap=1024**3):
         require(relative not in inputs,'A1_INVENTORY_DUPLICATE_ARTIFACT');inputs.add(relative)
         report,pin,stamp=read(receipt)
         require(pin==ref['report_sha256'],'A1_INVENTORY_RECEIPT_PIN')
+        layout(report)
         source=dict({k:task[k] for k in ('logical_file_key','filename','module','inst_type','scope','bucket_ms')},
             content_sha256=report['raw_sha256'])
         profile=CsvProfile(**dict(report['profile'],header=tuple(report['profile']['header']),columns=tuple(report['profile']['columns'])))
         require(report['source']==source and profile==PROFILES[task['module']]
-            and profile.sha256==report['profile_sha256'] and report['status']=='ZIP_EOF_EXACT_NUMERIC_PRIVATE_CANDIDATE'
+            and profile.sha256==report['profile_sha256'] and report['status']!=API_STATUS
             and report['all_source_rows_validated'] is True and report['members']
             and all(x['crc_eof_checked'] is True for x in report['members'])
             and report['window']==dict(start_ms=START,end_ms=END)
@@ -87,9 +89,8 @@ def bind(root,original,result,readiness,*,guard,metadata_cap=1024**3):
             raw_sha256=report['raw_sha256'],profile_sha256=report['profile_sha256'])
         total=0;paths=set()
         for part in report['parts']:
-            require(type(part['rows']) is int and 1<=part['rows']<=4096
-                and type(part['bytes']) is int and 0<part['bytes']<=16*MIB
-                and part['path'] not in paths,'A1_INVENTORY_PART_BOUNDS_DUPLICATE')
+            validate_ref(report,part)
+            require(part['path'] not in paths,'A1_INVENTORY_PART_BOUNDS_DUPLICATE')
             paths.add(part['path']);path=local(root,relative+'/'+part['path']);before=signature(path)
             require(before[2]==part['bytes'] and before[0]==stamp[0],'A1_INVENTORY_PART_SIZE_DEVICE')
             total+=part['rows'];groups[group]['parquet_bytes']+=part['bytes']
@@ -109,7 +110,13 @@ def bind(root,original,result,readiness,*,guard,metadata_cap=1024**3):
         rank=(ref['rows'],ref['parts'],key)
         if report['parts'] and (group not in selection or rank>selection[group]['rank']):
             ordered=sorted(report['parts'],key=lambda p:(p['rows'],p['bytes'],p['path']),reverse=True)
-            selection[group]=dict(rank=rank,artifact=dict(artifact),candidates=[dict(p) for p in ordered[:9]])
+            candidates=[]
+            for part in ordered[:9]:
+                pick=dict(part)
+                if 'row_group_rows' in part:
+                    pick.update(row_group=0,sample_rows=part['row_group_rows'][0])
+                candidates.append(pick)
+            selection[group]=dict(rank=rank,artifact=dict(artifact),candidates=candidates)
     require(set(selection)==GROUPS and all(groups[k]['files']==31 for k in GROUPS),
         'A1_INVENTORY_31DAYS_ALL_EIGHT_GROUPS')
     for entry in selection.values():entry['parts']=[entry['candidates'][0]]
@@ -118,10 +125,12 @@ def bind(root,original,result,readiness,*,guard,metadata_cap=1024**3):
         if not eligible:break
         def score(key):
             entry=selection[key];count=len(entry['parts'])
-            return groups[key]['rows']/(sum(p['rows'] for p in entry['parts'])+entry['candidates'][count]['rows']),key
+            return groups[key]['rows']/(sum(p.get('sample_rows',p['rows']) for p in entry['parts'])
+                +entry['candidates'][count].get('sample_rows',entry['candidates'][count]['rows'])),key
         chosen=selection[max(eligible,key=score)]
         chosen['parts'].append(chosen['candidates'][len(chosen['parts'])])
-    count=sum(len(x['parts']) for x in selection.values());rows=sum(p['rows'] for x in selection.values() for p in x['parts'])
+    count=sum(len(x['parts']) for x in selection.values())
+    rows=sum(p.get('sample_rows',p['rows']) for x in selection.values() for p in x['parts'])
     require(count<=16 and rows<=65536,'A1_INVENTORY_PILOT_SUBCAP')
     for entry in selection.values():entry.pop('rank');entry.pop('candidates')
     return dict(status='AUTHENTIC_FINAL248_METADATA_ONLY_NOT_ACCEPTANCE',artifacts=artifacts,

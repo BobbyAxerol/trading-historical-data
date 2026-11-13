@@ -27,6 +27,7 @@ from collectors.okx.nonbook_precision_resume import _review_prefix
 from collectors.okx.nonbook_r2 import RecoveryMonitor
 from collectors.okx.nonbook_t1 import inventory,INVENTORY,require
 from collectors.okx.nonbook_t1_capture import compare_overlap,crosscheck_params
+from collectors.okx.nonbook_input import measurement_key
 from collectors.okx.numeric_archive import atomic_json,sha
 from collectors.okx.supplement_plan import START,END,supplement_plan
 from tools.okx_overnight import authority as a,a1_meter as meter,a1_inventory
@@ -244,7 +245,7 @@ def main():
                 guard(True);before=facts(True);begun=time.monotonic();cpu_before=meter.process_measurement()['process_tree_cpu_seconds']
                 sample=build([item['artifact']],phase_dir/'pilot'/f'group-{ordinal}',prefix='measurement',guard=guard,
                     interrupts=interrupts,
-                    measurement_parts={(item['artifact']['report_sha256'],p['path']) for p in item['parts']},
+                    measurement_parts={measurement_key(item['artifact']['report_sha256'],p) for p in item['parts']},
                     read_cap=4*a.GIB-(logical-pilot_read),temp_cap=512*MIB-before['temp_bytes'],
                     payload_cap=256*MIB-before['output_bytes'],index_cap=4*MIB,max_rows=65536,max_parts=65536)
                 charge(sample['read_charged_bytes']);after=facts(True);guard(True)

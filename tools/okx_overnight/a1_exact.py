@@ -9,16 +9,17 @@ import json
 from collectors.okx.core_history import HistoryRequest, normalize
 from collectors.okx.history_storage import LEGACY_NUMERIC_PROFILE, numeric_row
 from collectors.okx.nonbook_archive import CsvProfile, normalize_record
+from collectors.okx.nonbook_input import API_STATUS, layout
 from collectors.okx.nonbook_t1 import require
 
 
 def exact_checker(report):
-    api = report['status'] == 'PRIVATE_FIXED_REVISION_SNAPSHOT_NOT_RELEASED'
+    layout(report)
+    api = report['status'] == API_STATUS
     if api:
         request = HistoryRequest(**report['request'])
     else:
-        require(report['status'] == 'ZIP_EOF_EXACT_NUMERIC_PRIVATE_CANDIDATE'
-            and report['all_source_rows_validated'] is True and report['members']
+        require(report['all_source_rows_validated'] is True and report['members']
             and all(m['crc_eof_checked'] is True for m in report['members']),
             'A1_AUTHENTIC_EOF_RECEIPT')
         profile = CsvProfile(**dict(report['profile'], header=tuple(report['profile']['header']),

@@ -378,11 +378,13 @@ def verify_completed(output, path, *, expected_report_sha256, guard, read_cap=2*
     require(not output.is_symlink() and not receipt.is_symlink() and receipt.stat().st_size <= 4*MIB
         and sha(receipt) == expected_report_sha256, 'NONBOOK_COMPLETE_RECEIPT_PIN')
     report = json.loads(receipt.read_bytes())
+    from .nonbook_input import API_STATUS, layout, validate_ref
+    layout(report)
     require(report.get('numeric_profile', LEGACY_NUMERIC_PROFILE) in
         (LEGACY_NUMERIC_PROFILE, NONBOOK_NUMERIC_PROFILE), 'NONBOOK_NUMERIC_PROFILE')
     profile = CsvProfile(**dict(report['profile'], header=tuple(report['profile']['header']),
                                columns=tuple(report['profile']['columns'])))
-    require(report['status'] == 'ZIP_EOF_EXACT_NUMERIC_PRIVATE_CANDIDATE'
+    require(report['status'] != API_STATUS
         and profile.sha256 == report['profile_sha256'] and report['consumer_released'] is False
         and report['raw_deleted'] == 0 and report['members']
         and all(m['crc_eof_checked'] is True for m in report['members']), 'NONBOOK_COMPLETE_STATE')
@@ -395,6 +397,7 @@ def verify_completed(output, path, *, expected_report_sha256, guard, read_cap=2*
     rows = 0
     for part in report['parts']:
         guard()
+        validate_ref(report, part)
         relative = Path(part['path'])
         candidate = output/relative
         used += part['bytes']

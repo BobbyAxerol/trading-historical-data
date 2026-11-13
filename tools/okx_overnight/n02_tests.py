@@ -33,7 +33,8 @@ CAP=16*1024**2
 SLICE=Path('/sys/fs/cgroup/primus.slice/primus-build.slice')
 TESTS=list(dict.fromkeys([*OLD_TESTS,*['tests.test_okx_'+name for name in (
     'history_snapshot','supplement_plan','supplement_s1','lifecycle','nonbook_contract','nonbook_acceptance',
-    'nonbook_reader','nonbook_io','overnight_n02_authority','overnight_n02_contract','overnight_n02_bundle',
+    'nonbook_reader','nonbook_io','nonbook_batch','nonbook_input','overnight_n01_batch',
+    'overnight_n02_authority','overnight_n02_contract','overnight_n02_bundle',
     'overnight_n02_tests','overnight_a1_exact','overnight_a1_inventory','overnight_a1_meter',
     'overnight_a1_queries','overnight_a1_pipeline','overnight_a1_benchmark','overnight_n02_readiness',
     'overnight_status','overnight_n02_worker','overnight_n02_worker_codecs','overnight_n02_control')]]))

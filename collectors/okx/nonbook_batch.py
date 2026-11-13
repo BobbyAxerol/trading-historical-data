@@ -19,9 +19,10 @@ from .history_storage import NONBOOK_NUMERIC_PROFILE, schema
 from .nonbook_archive import BoundedSink, market_digest, normalize_record, require
 from .nonbook_archive_plan import SCOPES
 from .numeric_archive import atomic_json, sha, sync_dir
+from .nonbook_input import BATCH_TRANSPORT, BATCH_STATUS
 
 MIB = 1024**2
-TRANSPORT = 'HMD_NONBOOK_BATCHED_PRIVATE_V1'
+TRANSPORT = BATCH_TRANSPORT
 
 
 class BatchLedger:
@@ -103,7 +104,8 @@ class PackedSink:
         require(0 < table.num_rows <= min(4096, self.shard_rows) and size <= 8*MIB,
             'BATCH_ARROW_GROUP_CAP')
         if self.tables and (self.retained+size > 32*MIB or
-                self.rows+table.num_rows > self.shard_rows or self.sink.tell() >= 4*MIB):
+                self.rows+table.num_rows > self.shard_rows or len(self.tables) >= 128
+                or self.sink.tell() >= 4*MIB):
             self.finish()
         if self.writer is None:
             require(len(self.parts) < self.max_parts, 'BATCH_PART_CAP')
@@ -146,7 +148,8 @@ class PackedSink:
         size = final.stat().st_size
         self.written += size
         self.parts.append(dict(path=final.name, sha256=sha(final), bytes=size,
-            rows=self.rows, row_groups=len(self.tables), min_ms=self.first, max_ms=self.last))
+            rows=self.rows, row_groups=len(self.tables),
+            row_group_rows=[table.num_rows for table in self.tables], min_ms=self.first, max_ms=self.last))
         self.tables.clear(); self.retained = self.rows = 0
         self.sink = None; self.first = self.last = None
         self.fault('after_part_before_archive_eof')
@@ -165,7 +168,7 @@ def encode_zip(path, item, output, profile, *, start_ms, end_ms, observed_ms, gu
                output_cap, ledger_cap_bytes, group_rows=4096, shard_rows=65536,
                max_records=10000000, max_expanded=2*1024**3, max_parts=4096,
                fault=lambda point: None):
-    """Undeployed PRIVATE V2 candidate; no GET, old-cursor edit or publication."""
+    """Versioned PRIVATE V2 candidate; no GET, old-cursor edit or publication."""
     import pyarrow as pa
     profile.validate()
     require(item['module'] == profile.module and (item['inst_type'], item['scope']) in SCOPES[profile.module],
@@ -272,7 +275,7 @@ def encode_zip(path, item, output, profile, *, start_ms, end_ms, observed_ms, gu
             flush(); sink.finish(); db.commit()
             require(signature() == before and sha(source) == item['content_sha256'], 'BATCH_SOURCE_CHANGED')
             fault('after_eof_before_file_commit'); guard()
-            report = dict(status='BATCHED_ZIP_EOF_PRIVATE_CANDIDATE_NOT_OLD_A1_COMPATIBLE',
+            report = dict(status=BATCH_STATUS,
                 transport_profile=TRANSPORT, numeric_profile=NONBOOK_NUMERIC_PROFILE,
                 source={k:item[k] for k in ('logical_file_key','filename','module','inst_type','scope','bucket_ms','content_sha256')},
                 profile=asdict(profile), profile_sha256=profile.sha256, members=members, parts=sink.parts,
