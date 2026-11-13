@@ -16,7 +16,9 @@ registration/source/command/clean248/pilot/journal binding, preserve old failure
 513source regression and36focused fixtures PASS, not A1/data acceptance.
 Fresh matching image and actual clean248 still required. N02 caps/deadline
 unchanged, increased conservative prep debit INSIDE existing totals.
-New automatic coordinator NOT_INSTALLED; separate confirmation requested.
+New automatic coordinator separately OWNER_APPROVED by "Duyệt coordinator hữu
+hạn trong quota cũ": one metadata0.25CPU/512MiB,30CPU-s/64MiBread/hard22:00VN.
+Preparing/fresh regression before install; costs inside N02, no retry or reset.
 
 ## B1 IO-stop / source repair13Nov2026
 

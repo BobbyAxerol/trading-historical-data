@@ -38,9 +38,10 @@ TESTS=list(dict.fromkeys([*OLD_TESTS,*['tests.test_okx_'+name for name in (
     'overnight_n02_tests','overnight_a1_exact','overnight_a1_inventory','overnight_a1_meter',
     'overnight_a1_queries','overnight_a1_pipeline','overnight_a1_benchmark','overnight_n02_readiness',
     'overnight_status','overnight_n02_worker','overnight_n02_worker_codecs','overnight_n02_control',
-    'overnight_b2_handoff','nonbook_archive_transaction')]]))
+    'overnight_b2_handoff','overnight_n02_waiter','overnight_b2_waiter','nonbook_archive_transaction')]]))
 ROOTS=list(dict.fromkeys([*OLD_VERIFIED,'tools/plan_okx_nonbook_recovery.py',
     'tools/okx_overnight/n02_worker.py','tools/okx_overnight/n02_tests.py','tools/okx_overnight/n02_control.py',
+    'tools/okx_overnight/n02_b2_waiter.py',
     *[name.replace('.','/')+'.py' for name in TESTS],
     *['collectors/okx/liquidity_pilot/'+name+'.py' for name in ('liquidity','liquidity_parquet','reader_candidate')]]))
 

@@ -110,3 +110,38 @@ max15min ordinary admission, refusal75 means no job started/no bypass.
 No B2/A1 retry, GET, publication, image build/pull, raw deletion, user-env
 change or clock/quota reset. Await Bobby's separate confirmation; source
 binding alone is not permission to install future execution automation.
+
+### Owner approval received — supersedes pending status above
+
+Bobby replied **"Duyệt coordinator hữu hạn trong quota cũ"**. This approves
+ONE new metadata observer and the conditional first N02 activation/normal-slot
+matching tests/A1 sequence exactly above, not a retry of the old coordinator.
+Source `tools/okx_overnight/n02_b2_waiter.py` freezes its full dependency/test
+closure, records the exact known B2 registration, checks source pins again
+before activation and ordinary admission, and cannot extend the22:00 deadline.
+Its private 0.25CPU/512MiB observer does not hold the build slot while waiting;
+the installed launcher moves admitted tests/controller into the normal bounded
+build scope. No competing job is stopped. Still no runtime unit installed at
+this source-preparation checkpoint; install/actual status will be appended.
+
+### Actual B2 pilot —19:49:17VN13Nov
+
+Full184 pilot PASS before checkpoint184:1311.506769CPU-s/1342.362630wall-s,
+4480265245actual process-rcharB, below the archive-specific limit. Full EOF,
+CRC/header/native units/hash and exact readback passed. Remaining64 estimated
+fit within unchanged B2 caps; that estimate is not full-period acceptance.
+Measured pilot receipt SHA
+`3cc1d0e6e6d2dc49f9b666881d77ba3c34e505fb3663a6946b90c2a2bee3f30e`.
+At19:51:37VN:184/248,34957.950105totalCPU-s/90081228664chargedreadB/
+20625547264ALLoutputB, no failure; A1 remains unactivated until actual clean248.
+
+### Fresh matching source regression before coordinator installation
+
+24focused fixtures PASS/0.120s. Full dependency closure frozen as171members,
+577987ZIP bytes, SHA
+`69a71838e49a9040bf63d1c7a07d38986f18bac740fafa69da1aea4693ba94bd`.
+Fresh isolated Python process extracted this ZIP, then normal primus-build
+full source regression:527PASS,0failures/errors/skips;48.397testwall seconds,
+41.725944process CPU-s/136369192process-rcharB/228168KiB peak RSS. Source-only
+synthetic evidence, not matching-image A1 or actual archive acceptance. This
+preparation is included in the existing conservative300CPU/512MiBread debit.

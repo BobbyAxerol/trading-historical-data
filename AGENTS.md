@@ -1,5 +1,20 @@
 # Historical Market Data — Locked Session Rules
 
+## Owner-approved ONE finite B2 to A1 coordinator —13Nov2026
+
+- Bobby explicitly approved "Duyệt coordinator hữu hạn trong quota cũ".
+  ONE new tools.okx_overnight.n02_b2_waiter registration/frozen metadata unit;
+  never restart the consumed old waiter.0.25CPU/512MiB/noSwap/restart=no,
+  30CPU-s/64MiBread preparation, hard22:00VN13Nov. Costs included in N02.
+- Exact B2 CID/registration/source only.248 AND actual exit0/noOOM/restart0
+  BEFORE one N02 activation, ordinary primus-build slot, fresh matching tests
+  and first A1. Busy75 retries admission only, never worker/test failures.
+- Same N02 TOTAL15000CPU/256GiBread/64GiBtemp/24GiBoutput,2CPU/4GiB,
+  max3h/hard22:00; initial conservative300CPU/512MiBread prep debit included.
+  No B2/A1 retry, fetch, publish, image build/pull, raw deletion, env change,
+  budget/clock reset, slot bypass or automatic N03. Execution evidence:
+  OKX_B2_TO_A1_HANDOFF_20261113.md. Existing B2 worker remains untouched.
+
 ## Owner-approved ONE N01-B2 IO recovery —13Nov2026
 
 - Bobby approved "Duyệt nhé" for immutable proposal SHA8beeb657a60b7de3b3a616b5b0bb736401e57469920e2a640a0edbf14d27f9c6,
