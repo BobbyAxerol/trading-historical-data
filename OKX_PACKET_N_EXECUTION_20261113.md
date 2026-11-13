@@ -471,11 +471,38 @@ These are timestamped observations, not a guarantee of future availability.
   in these fixtures. ALL38frozen N01 members and source ZIP still match.
   N02–N05 actual gates remain unchanged; no timer/ACL/CAS/user install/prune.
 
+- Further SOURCE preparation: minute capture reuses HistoryJournal/capture_cycle
+  with explicit request/rate/deadline binding. Native revisions, including a
+  recovered page, durably pause ONLY that series before a positive watermark
+  or another GET. A timed-out unknown response cannot be downgraded into the
+  older primitive's routine deferred retry. Funding/borrow remain event
+  histories; empty/page-cap does not establish EOF/calendar continuity.
+- Prepared exactly FOUR service/timer descriptors, not installed: REST15min,
+  archive03UTC, no failed restart loop. Root Unix-socket-only controller and
+  Docker worker must share each owned runtime-only capped child slice within
+  the unchanged shared envelope. Reapply child caps after reboot; no fifth
+  persistent .slice file or existing policy/unit change. Actual accepted frozen
+  controller, canaries, host admission and shared daily ledger still required.
+  `systemd-analyze calendar` confirms both schedule expressions; no unit started.
+- Kept the already declared amount24 V2 profile for future BETH minute tails
+  in a NEW explicit IncrementalNonbookJournal. Legacy HistoryJournal/defaults
+  and every running N01 member remain unchanged. Profile-marker binding and
+  exact page readback refuse silent in-place journal upgrade or rounding.
+  Four actual-codec fixtures are prepared but **NOT_RUN** while capture is
+  active; AST-only validation is not codec PASS and cannot unlock N04.
+- Combined N04 source-only stdlib fixtures: **37PASS/zero skips/0.512s**;
+  no codec import/network/runtime mutation. N04 full acceptance, cross-public
+  overlap reconciliation, actual canaries, frozen controller and installation
+  remain NOT_RUN. Source preparation is not commissioning completion.
+- Actual13:40:52VN: N01 **183/248**, same live container, noOOM/restart;
+  27820.325415TOTALCPU-s, last sampled output17446288932bytes; committed
+  network lower bounds191attempts/637420717chargedresponse bytes/183raw.
+
 ## Stage disposition
 
 |Stage|Actual disposition|
 |---|---|
-|N01|Frozen successor running; verified/reused168prefix,182committed at13:16:52VN|
+|N01|Frozen successor running; verified/reused168prefix,183committed at13:40:52VN|
 |N02|WAIT N01 actual248+clean exit; no acceptance scan/clock yet|
 |N03|WAIT real A1 PASS; no publication/wheel/user-env mutation|
 |N04|WAIT release/canary; no new timer installed or enabled|
