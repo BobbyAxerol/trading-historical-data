@@ -9,6 +9,7 @@ if permissions are unexpectedly broad, then fail. Never create probe files.
 from decimal import Decimal
 import errno
 import hashlib
+import importlib.metadata
 import json
 import math
 import os
@@ -25,6 +26,7 @@ MIB=1024**2
 STORAGE=Path('/srv/primus/historical-market-data/storage')
 PRIVATE=Path('/srv/primus/historical-market-data/state/okx_historical/phase_n_overnight/20261113-N-v1/activation.json')
 DEADLINE=1794582000
+PHASE_CGROUP='/primus.slice/primus-build.slice/primus-build-n03.slice'
 NUMERIC=('native_rate','predicted_rate_retrospective','lending_rate','open','high','low','close',
     'volume','volume_ccy','volume_quote','price','quantity')
 
@@ -143,6 +145,40 @@ def command(params,source_bytes,*,source_sha256):
 def io_read():return int(Path('/proc/self/io').read_text().split('rchar:')[1].split()[0])
 
 
+def security(params,*,relative,status,interfaces,own,phase,parent):
+    """Actual caller observations, never a substitute synthetic user PASS."""
+    name=r'primus-hmd-okx-n-20261113-n03-(a1|a2)-'+params['mode']+'-'+params['username']+r'\.service'
+    require(re.fullmatch(re.escape(PHASE_CGROUP)+'/'+name,relative) is not None,
+        'N03_PROBE_ACTUAL_FINITE_PHASE_UNIT_CGROUP')
+    require(status.get('NoNewPrivs')=='1'
+        and all(status.get(key)=='0000000000000000' for key in ('CapEff','CapPrm','CapBnd','CapAmb')),
+        'N03_PROBE_REAL_NO_NEW_PRIVILEGES_AND_ALL_CAPS_DROPPED')
+    require(interfaces=={'lo'},'N03_PROBE_ACTUAL_NETWORK_NAMESPACE_OFFLINE')
+    limits={'cpu.max':'100000 100000','memory.max':str(2*1024**3),'memory.swap.max':'0','pids.max':'128'}
+    require(own==phase==limits and parent=={'cpu.max':'300000 100000','memory.max':str(8*1024**3)},
+        'N03_PROBE_ONE_CPU_TWO_GIB_AGGREGATE_NO_MULTIPLIED_UNITS')
+    return dict(status='ACTUAL_NATIVE_UNIT_AND_AGGREGATE_SECURITY_VERIFIED',unit=relative.rsplit('/',1)[1],
+        phase_cgroup=PHASE_CGROUP,aggregate_cpus=1,aggregate_memory_bytes=2*1024**3,
+        swap_bytes=0,network_interfaces=['lo'],no_new_privileges=True,all_capabilities_dropped=True)
+
+
+def observe_security(params):
+    text=Path('/proc/self/cgroup').read_text().splitlines()
+    require(len(text)==1 and text[0].startswith('0::'+PHASE_CGROUP+'/'),
+        'N03_PROBE_ACTUAL_PHASE_CGROUP_REQUIRED')
+    relative=text[0].split('::',1)[1]
+    require(re.fullmatch(re.escape(PHASE_CGROUP)+r'/primus-hmd-okx-n-20261113-n03-(a1|a2)-'
+        +params['mode']+'-'+params['username']+r'\.service',relative) is not None,'N03_PROBE_EXACT_OWN_UNIT_PATH')
+    root=Path('/sys/fs/cgroup')
+    def limits(path,keys):return {key:(path/key).read_text().strip() for key in keys}
+    status={key:value.strip() for key,value in (line.split(':',1) for line in Path('/proc/self/status').read_text().splitlines())}
+    interfaces={line.split(':',1)[0].strip() for line in Path('/proc/self/net/dev').read_text().splitlines()[2:] if ':' in line}
+    keys=('cpu.max','memory.max','memory.swap.max','pids.max')
+    return security(params,relative=relative,status=status,interfaces=interfaces,
+        own=limits(root/relative.lstrip('/'),keys),phase=limits(root/PHASE_CGROUP.lstrip('/'),keys),
+        parent=limits(root/Path(PHASE_CGROUP).parent.as_posix().lstrip('/'),('cpu.max','memory.max')))
+
+
 def run(params):
     started=time.monotonic();cpu_started=time.process_time();reads_started=io_read()
     artifact=config(params,now=time.time());user=params['username'];pool=Path('/home')/user/'pool_alpha'
@@ -150,6 +186,9 @@ def run(params):
         and Path.cwd().resolve()==pool and Path(sys.prefix)==pool/'.venv',
         'N03_PROBE_OWN_LINUX_USER_POOL_AND_VENV')
     if user=='thanhvuong':require(996 in {*os.getgroups(),os.getgid()},'N03_PROBE_EXISTING_READER_GROUP_REQUIRED')
+    isolation=observe_security(params)
+    versions={name:importlib.metadata.version(name) for name in ('duckdb','pandas','pyarrow')}
+    require(versions=={'duckdb':'1.5.5','pandas':'2.3.3','pyarrow':'24.0.0'},'N03_PROBE_EXISTING_USER_DEPENDENCIES_MATCH_CONTRACT')
     def guard():
         require(time.time()<params['deadline_epoch']-60 and time.monotonic()-started<110
             and time.process_time()-cpu_started<100,'N03_PROBE_FINITE_PHASE_CPU_WALL')
@@ -199,6 +238,7 @@ def run(params):
                 coverage_rows=coverage['rows'],page_rows=first['rows'],page_bytes=first['bytes'],cursor_resumed=resumed))
     guard()
     return dict(status='ACTUAL_USER_PROBE_PASS_NOT_N03_COMPLETION',mode=params['mode'],username=user,uid=os.getuid(),
+        gid=os.getgid(),groups=sorted({*os.getgroups(),os.getgid()}),security=isolation,codec_versions=versions,
         own_pool=str(pool),own_venv=sys.prefix,module=module,queries=results,
         reader_snapshot_sha256=params['snapshot_sha256'],artifact_sha256=params['artifact_sha256'],
         native_write_and_private_denials_tested=user=='thanhvuong',wall_seconds=time.monotonic()-started,

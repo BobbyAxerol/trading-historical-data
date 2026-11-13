@@ -35,6 +35,34 @@ class N03ProbeTests(unittest.TestCase):
             known_from_ms=1,capacity_observed=False,trade_id=trade,event_key=hashlib.sha256(trade.encode()).hexdigest(),
             price=Decimal('2000.123456789012345678'),quantity=Decimal('0.0060349999999999996'))
 
+    def security(self):
+        own={'cpu.max':'100000 100000','memory.max':str(2*1024**3),'memory.swap.max':'0','pids.max':'128'}
+        return dict(relative=n.PHASE_CGROUP+'/primus-hmd-okx-n-20261113-n03-a1-endpoint-thanhvuong.service',
+            status=dict(NoNewPrivs='1',**{key:'0000000000000000' for key in ('CapEff','CapPrm','CapBnd','CapAmb')}),
+            interfaces={'lo'},own=own,phase=dict(own),parent={'cpu.max':'300000 100000','memory.max':str(8*1024**3)})
+
+    def test_user_probe_requires_actual_finite_offline_unit_and_shared_phase_limits(self):
+        result=n.security(self.config(),**self.security())
+        self.assertEqual(result['aggregate_cpus'],1);self.assertEqual(result['aggregate_memory_bytes'],2*1024**3)
+        self.assertTrue(result['all_capabilities_dropped']);self.assertEqual(result['network_interfaces'],['lo'])
+
+    def test_env_claims_or_another_user_unit_do_not_substitute_for_actual_cgroup(self):
+        for relative in ('/',n.PHASE_CGROUP+'/other.service',
+            n.PHASE_CGROUP+'/primus-hmd-okx-n-20261113-n03-a1-endpoint-bobby.service'):
+            args=self.security();args['relative']=relative
+            with self.assertRaisesRegex(ValueError,'ACTUAL_FINITE_PHASE_UNIT_CGROUP'):n.security(self.config(),**args)
+
+    def test_capability_network_swap_or_aggregate_limit_drift_refused(self):
+        variants=[]
+        for key in ('NoNewPrivs','CapEff','CapPrm','CapBnd','CapAmb'):
+            args=self.security();args['status'][key]='0' if key=='NoNewPrivs' else '0000000000000001';variants.append(args)
+        args=self.security();args['interfaces']={'lo','eth0'};variants.append(args)
+        for scope,key,value in [('phase','memory.max',str(4*1024**3)),('own','memory.swap.max',str(1024**3)),
+            ('parent','cpu.max','400000 100000')]:
+            args=self.security();args[scope][key]=value;variants.append(args)
+        for args in variants:
+            with self.assertRaises(ValueError):n.security(self.config(),**args)
+
     def page(self,values=None,**overrides):
         table=Table(values if values is not None else [self.row('9'),self.row('10')])
         result=dict(snapshot_id='b'*64,rows=table.num_rows,bytes=table.owned,table=table,cursor='not used here')

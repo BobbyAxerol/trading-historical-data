@@ -343,12 +343,46 @@ These are timestamped observations, not a guarantee of future availability.
   reads/0runtime writes; N02–N05 clocks unstarted and exceptions still1/4.
   Physicaldf12:08:51VN: volumeavailable1235457343488bytes, localavailable
   240037507072bytes. No raw/evidence cleanup; **0bytes reclaimed**.
+- Prepared pure N03 one-clock authority: exact canonical N02 completion,
+  result/registration/candidate hash chain and settled predecessor time;
+  one30-minute clock clamped to the original global deadline, no debit reset.
+  A corrective retry must be settled, accounted, allowlisted and BEFORE CAS.
+  This is not actual N03 activation, runtime admission or retry execution.
+- Prepared N03 finite runtime contract: one project child slice aggregates
+  worker AND native Linux-user probe units to1CPU/2GiB/noSwap/128tasks inside
+  the unchanged shared3CPU/8GiB parent. Runtime-only commands target ONLY
+  that child, not a persistent unit/global policy/other job. The frozen Docker
+  invocation uses one physical HMD root for same-mount links, explicit
+  read-only monitor/backend/identity/policy and phase-cgroup telemetry binds;
+  no checkout/home/Docker socket bind. These commands have NOT been executed.
+- Native probe source now requires actual kernel observations: its exact
+  finite phase-unit cgroup, aggregate and own limits, offline namespace,
+  no-new-privileges and ALL capability sets empty. It reports effective GID/
+  supplementary groups and verifies existing dependency versions, so future
+  controller checks cannot confuse a simulated RO mount or env flag with
+  native user/resource/ACL evidence. Own pool_alpha/venv stays unchanged.
+- Fixed prepared N02 admission ordering: a metadata-only --activate-approved
+  mode binds the one A1 clock BEFORE queueing for the ordinary build slot;
+  it starts no fixture/payload scan/worker and still rejects a live N01.
+  The mode has NOT been run on real state; A1 clock remains unstarted.
+  Its2new synthetic gates PASS; N02 source/codec group remains uncommitted
+  pending the required fresh codec suite after actual clean248.
+- New pure N03 authority/contract13fixtures + native-security3 + N02queue2;
+  combined stdlib-only suite now **181PASS/zero skips/1.925s**. An initial
+  completion-whitespace fixture led to explicit canonical completion bytes;
+  imported fixture classes were replaced with module aliases to avoid duplicate
+  test discovery. No native unit, slice, ACL, real wheel or data audit ran.
+- Latest12:31:10VN/05:31:10UTC: same actual live N01 **179/248**,
+  noOOM/restart,25077.421733TOTALCPU-s; last output sample15463933018bytes.
+  Committed network lower bounds187attempts/556968193chargedresponse bytes/
+  179captured raw. FrozenZIP and ALL38members unchanged. N02 remains WAIT,
+  0payload reads/0runtime writes; N02–N05 unactivated, exceptions still1/4.
 
 ## Stage disposition
 
 |Stage|Actual disposition|
 |---|---|
-|N01|Frozen successor running; verified/reused168prefix,178committed at12:08:55VN|
+|N01|Frozen successor running; verified/reused168prefix,179committed at12:31:10VN|
 |N02|WAIT N01 actual248+clean exit; no acceptance scan/clock yet|
 |N03|WAIT real A1 PASS; no publication/wheel/user-env mutation|
 |N04|WAIT release/canary; no new timer installed or enabled|
