@@ -171,3 +171,25 @@ six-minute admission floor. If clean248 arrives later, a slot is unavailable,
 pins drift or any quality/resource gate fails, it retains evidence and STOPS;
 it cannot renew N02 or use B2's later23:23 clock as an A1 extension. This is
 installed conditional automation, not a declaration that248 or A1 passed.
+
+### Continuation/pre-release check —20:50 to20:54VN13Nov
+
+B2 advanced to226/248. The22remaining catalogue entries are ETH-USD option
+chain candles, beginning13Oct2026; this is metadata inventory, not accepted
+coverage. Actual fixed container still running/noOOM/restart0; observer active,
+about17.5MiB/4.973CPU-s at20:50. No B2 failure, N02 activation or A1 receipt.
+At20:53:57:38621.689921TOTALCPU-s/93825377372chargedreadB/
+22955696128ALLoutputB. Volume available1142.66GiB/local203.04GiB; no prune.
+
+N03 source-only admission check found the current rc10 version already used
+by the public reference dataset. Existing uniqueness guard correctly refused
+it. Prepared pyproject rc11, which is not yet in the canonical manifest.
+19tiny normal-slot package/bundle fixtures PASS/0.257s; source packaging
+preflight PASS,124code/asset members/25reader members/461309ZIP bytes,
+prospective SHA `9e995853848c562bb1157640e8dcb2438ba2a9b417ecd47b73fb4e5a4ddc3a90`.
+No wheel was built/installed/published and no N03 clock/budget was activated.
+These small preparatory costs stay inside N03's existing180CPU/64MiBread
+initial debit when that conditional phase activates; no new quota is created.
+N02 frozen closure rechecked EXACTLY `69a71838…`, B2 worker not patched;
+manifest remains `4210fd8c…`. N03 real build/regression/ACL/CAS/user probes
+still require actual A1 PASS and remaining hard22:00VN execution time.

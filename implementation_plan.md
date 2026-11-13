@@ -21,6 +21,11 @@ hạn trong quota cũ": one metadata0.25CPU/512MiB,30CPU-s/64MiBread/hard22:00VN
 Installed19:56:34VN,527fresh frozen-source testsPASS, source commit42ee7fb;
 unit active WAIT_B2/185of248, no N02 clock yet. Costs inside N02, no retry/reset.
 
+[20:54VN continuation/source-only N03 preflight](OKX_B2_TO_A1_HANDOFF_20261113.md):
+B2 actual226/248/noOOM/restart0;22ETH option-chain candle files remain.
+Prepared unique reader rc11 (rc10 already public),19packaging fixturesPASS;
+no wheel build/install/publication, N02 frozen pins and manifest unchanged.
+
 ## B1 IO-stop / source repair13Nov2026
 
 B1 TERMINAL18:57:37VN,183/248, read guard/noOOM/restart0; no auto retry.
