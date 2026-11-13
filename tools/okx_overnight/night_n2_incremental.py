@@ -41,7 +41,8 @@ from tools.okx_overnight.night_n2_observe import ACTIVATION_SHA
 
 STARTED = 1794596716  # First N204 preparation, not a renewable worker clock.
 DEADLINE = min(STARTED + 2700, n.DEADLINE)
-OUT = n.RUN/'incremental'
+ROOT = n.RUN/'incremental'
+OUT = ROOT/'canary-r2'
 PHYSICAL = Path('/mnt/primus_market_data_01/primus/historical-market-data')
 MANIFEST_SHA = 'c90db937643c344d084f6cff6f48ab7e0fa1233072f3238385268e3b34727b89'
 N203_SHA = '9de6f01e081503678b2c6696804723f3f141ae0c5fef102ad7189cbbc909af1d'
@@ -130,7 +131,7 @@ def main():
     expected={'cpu.max':'100000 100000','memory.max':str(2*n.GIB),'memory.swap.max':'0','pids.max':'128'}
     n.require(all((own/k).read_text().strip()==v for k,v in expected.items()),'N204_KERNEL_FINITE_ENVELOPE')
     exclusive_json(OUT/'started.json',dict(epoch=time.time(),source_sha256=reg['source_zip_sha256'],
-        scope=unit,ordinal=1,worker_kind='FINITE_NATIVE_CANARY_NOT_DAEMON'))
+        scope=unit,ordinal=2,worker_kind='FINITE_NATIVE_CANARY_NOT_DAEMON'))
     cpu0=int(dict(l.split() for l in (own/'cpu.stat').read_text().splitlines())['usage_usec'])/1e6
     latest={}; last=-float('inf'); stop=threading.Event(); ledger=None; reservation=None
     def fixed():
@@ -157,7 +158,7 @@ def main():
                 and report['charged']['response_bytes']+response_reserve<=128*n.MIB,
                 'N204_FINITE_NETWORK_CAP_IN_ADDITION_TO_DAILY')
         if time.monotonic()-last<1:return
-        fixed(); observed=meter.process_measurement(); allocation=meter.allocation(OUT.resolve())
+        fixed(); observed=meter.process_measurement(); allocation=meter.allocation(ROOT.resolve())
         cpu=reg['prep_cpu_debit']+max(observed['process_tree_cpu_seconds'],
             int(dict(l.split() for l in (own/'cpu.stat').read_text().splitlines())['usage_usec'])/1e6-cpu0)
         reads=reg['prep_read_debit']+observed['process_io']['rchar']
@@ -195,7 +196,7 @@ def main():
             n.require(result.wasSuccessful() and not result.skipped,'N204_FULL_MATCHING_FIXTURES_PASS')
             guard()
             clock=lambda:int(time.time()*1000)
-            ledger=stack.enter_context(DailyLedger((OUT/'shared-daily.sqlite').resolve(),
+            ledger=stack.enter_context(DailyLedger((ROOT/'shared-daily.sqlite').resolve(),
                 binding=digest([n.PROPOSAL_SHA,ACTIVATION_SHA,'N204_SHARED']),now_ms=clock(),policy_digest=policy_sha()))
             reservation=ledger.reserve(kind='work',cycle=digest(['N204','venue-canary-v1']),
                 item=digest(['N204','finite-commissioning']),limits=costs(cpu_millis=1800000,
@@ -217,7 +218,7 @@ def main():
                 published_manifest_sha256=MANIFEST_SHA,policy_sha256=policy_sha(),permanent_updater=False))
             wire=VenueWire(requests=[r for r,_,_,_ in plans],ledger=ledger,root=(OUT/'wire').resolve(),
                 cycle=digest(['N204','venue-canary-v1']),clock_ms=clock,guard=guard,
-                growth=lambda:meter.allocation(OUT.resolve())['output_bytes'])
+                growth=lambda:meter.allocation(ROOT.resolve())['output_bytes'])
             minute=stack.enter_context(NativeMinuteJournal((OUT/'minute').resolve(),guard=guard))
             metrics=stack.enter_context(VenueJournal((OUT/'metrics').resolve(),guard=guard))
             reports=[];last_get=-float('inf')
@@ -288,12 +289,25 @@ def prepare():
         and sha(n.RUN/'n203-v3/completion.json')==N203_SHA
         and sha(n.RUNTIME/'storage/_primus_metadata/release_manifest.json')==MANIFEST_SHA,
         'N204_ACTUAL_OWN_N203_PUBLICATION_PINS')
+    failed=json.loads((ROOT/'failure.json').read_bytes())
+    tests=json.loads((ROOT/'tests.json').read_bytes())
+    prior=json.loads((ROOT/'started.json').read_bytes())
+    scope_state=subprocess.check_output(['systemctl','show',prior['scope'],
+        '-p','LoadState','-p','ActiveState'],text=True,timeout=15)
+    n.require(failed['reason']=='N204_FULL_MATCHING_FIXTURES_PASS'
+        and failed['unresolved_work_reservation'] is None and tests==dict(tests=8,
+            failures=0,errors=8,skipped=0,fixture_network='DENIED')
+        and 'ActiveState=inactive' in scope_state and not (ROOT/'shared-daily.sqlite').exists()
+        and not (ROOT/'plan.json').exists(), 'N204_SETTLED_PRE_GET_NAMESPACE_FAILURE_ONLY')
+    n.retry_allowed('N204',starts=1,terminal=True,costs_settled=True,
+        reason='HARNESS_NAMESPACE',now=time.time(),clock=dict(deadline_epoch=DEADLINE))
     subprocess.run(['sudo','-n','/usr/bin/python3','-I','-B',
         '/etc/primus-hmd-volume/guard.py','--require-active'],check=True,timeout=30)
     host_admission(bulk=n.RUN,local=n.RUNTIME/'logs',headroom=True)
     n.require(subprocess.check_output(['git','branch','--show-current'],cwd=n.REPO,text=True).strip()
         =='feat/option-ingestion','N204_EXACT_PROJECT_BRANCH')
-    roots=['tools/okx_overnight/night_n2_incremental.py',*[m.replace('.','/')+'.py' for m in TESTS],
+    roots=['tools/okx_overnight/night_n2_incremental.py','tests/__init__.py',
+        *[m.replace('.','/')+'.py' for m in TESTS],
         'tests/liquidity_pilot/__init__.py','collectors/okx/liquidity_pilot/__init__.py']
     draft=closure(n.REPO,roots);files={}
     with tarfile.open(fileobj=io.BytesIO(subprocess.check_output(
@@ -311,8 +325,11 @@ def prepare():
     exclusive_json(OUT/'registration.json',dict(stage='N204',started_epoch=STARTED,deadline_epoch=DEADLINE,
         source_zip_sha256=sha(OUT/'source.zip'),source_sha256=pins,activation_sha256=ACTIVATION_SHA,
         relevant_n203_completion_sha256=N203_SHA,manifest_sha256=MANIFEST_SHA,
-        prep_cpu_debit=120,prep_read_debit=64*n.MIB,prep_output_debit=16*n.MIB,
-        caps=n.CAPS['N204'],policy_sha256=policy_sha(),worker_starts=0,
+        prep_cpu_debit=180,prep_read_debit=128*n.MIB,prep_output_debit=16*n.MIB,
+        retained_failed_source_sha256=sha(ROOT/'source.zip'),retained_prior_tests=tests,
+        previous_exec_exit_code=1,previous_exec_wall_seconds_upper_bound=2,
+        technical_corrective_reason='HARNESS_NAMESPACE',previous_scope_state=scope_state,
+        caps=n.CAPS['N204'],policy_sha256=policy_sha(),worker_starts=1,
         timers_enabled=False,raw_deleted=0,scope='VENUE_REST_CANARY_ONLY_NOT_FULL_N204_ACCEPTANCE'))
     print(json.dumps(dict(status='N204_FROZEN_NOT_STARTED',source_zip_sha256=sha(OUT/'source.zip'),
         members=len(pins),deadline_epoch=DEADLINE)))
