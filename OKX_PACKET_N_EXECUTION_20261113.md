@@ -273,6 +273,17 @@ These are timestamped observations, not a guarantee of future availability.
   **7tiny stdlib fixturesPASS/0.021s**, including replacement/growth/deadline/
   symlink/size/hash denials. Reader integration/codec proof remains NOT_RUN;
   no published endpoint/wheel/environment was changed.
+- Prepared N03 private shadow helper: stream shard-only index rows, verify
+  complete count/row/byte inventory and every SHA, hardlink exact inodes on
+  the same physical filesystem, fsync new directories. No payload copy/
+  re-encode/ACL/CAS, no EXDEV copy fallback, no failed-shadow deletion.
+  Synthetic byte/SQLite8fixtures + artifact10 + projection8:
+  **26tiny stdlib testsPASS/0.121s**; this is NOT actual Parquet acceptance or
+  a runtime shadow. Reader read-once integration is now prepared but its real
+  Arrow/Parquet fixture remains NOT_RUN until clean248 and fresh N02 tests.
+- Metadata observation11:34:27VN: **176/248** committed, same live N01,
+  22838.714768TOTALCPU-s,13811367846output bytes; checkpoint network lower
+  bounds184attempts/508128389response bytes/176captured. NoOOM/restart.
 
 ## Stage disposition
 
