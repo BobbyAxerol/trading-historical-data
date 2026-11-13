@@ -240,12 +240,29 @@ These are timestamped observations, not a guarantee of future availability.
 - Metadata observation11:10:13VN:174/248 committed,21891.779833TOTALCPU-s,
   13084582018all-output bytes; Docker live/noOOM/restart. Frozen ZIP/38members
   still match. N02 actual acceptance remains gated on clean complete248.
+- Prepared bounded N03 artifact helper: exact three local build-backend
+  hashes AND distribution versions, safe ZIP/header/member/expansion limits,
+  extraction only into a NEW private directory. Reader-wheel audit checks
+  every source-module SHA, exact dependency/Python/version/pure-wheel metadata,
+  complete module inventory and no private collector/tools, pth, binary or
+  console-entrypoint payload. It does not execute/import wheel code.
+- Artifact10synthetic ZIP fixtures + metadata projection8fixtures:
+  **18tiny stdlib testsPASS/0.048s**. Actual code-only wheel build, installed
+  regression and Bobby/Thanhvuong endpoint/deny probes remain NOT_RUN.
+- Read-only REAL local backend review PASS:3wheels/506members,
+  4247993expanded bytes in headers,1237274charged compressed+metadata read
+  bytes, actual distribution versions/hash-lock match; no extraction/build/
+  install/output directory. This validates build inputs, NOT market data.
+- Metadata observation11:20:41VN:175/248 committed,22303.363521TOTALCPU-s,
+  13412423250all-output bytes; Docker live/noOOM/restart. Committed network
+  lower bounds183attempts/487099417response bytes/175captured. Old phase/
+  global clocks and frozen N01 source remain unchanged.
 
 ## Stage disposition
 
 |Stage|Actual disposition|
 |---|---|
-|N01|Frozen successor running; verified/reused168prefix,174committed at latest checkpoint observation|
+|N01|Frozen successor running; verified/reused168prefix,175committed at latest checkpoint observation|
 |N02|WAIT N01 actual248+clean exit; no acceptance scan/clock yet|
 |N03|WAIT real A1 PASS; no publication/wheel/user-env mutation|
 |N04|WAIT release/canary; no new timer installed or enabled|
