@@ -1,0 +1,192 @@
+"""Prepared shared N04 UTC-day/growth ledger; no scheduler/HTTP/release grant.
+
+The future N04 controller must first prove N03/canaries/authority and provide
+measured costs/allocation. This module never discovers files or fetches data.
+All REST/archive cycles share ONE ledger. Reservation precedes work/GET; a
+missing settlement stays fully charged and blocks another unsafe cycle.
+"""
+from contextlib import contextmanager
+import hashlib
+import json
+from pathlib import Path
+import sqlite3
+
+from collectors.okx.history_ingest import encoded
+from collectors.okx.nonbook_t1 import require
+
+GIB=1024**3
+DAY=86400000
+CAPS=dict(requests=3000,response_bytes=GIB,cpu_millis=8000000,wall_millis=14400000,
+    read_bytes=64*GIB,output_bytes=4*GIB)
+GROWTH_CAP=32*GIB
+DDL='''
+CREATE TABLE IF NOT EXISTS meta(id INTEGER PRIMARY KEY CHECK(id=1),binding TEXT,policy TEXT,
+ last_ms INTEGER,latest_day INTEGER,last_get_ms INTEGER,growth_highwater INTEGER,stop_reason TEXT);
+CREATE TABLE IF NOT EXISTS reservations(id TEXT PRIMARY KEY,day INTEGER,kind TEXT,cycle TEXT,item TEXT,
+ ordinal INTEGER,started_ms INTEGER,deadline_ms INTEGER,reserved TEXT,actual TEXT,state TEXT,
+ UNIQUE(kind,cycle,item,ordinal));
+CREATE INDEX IF NOT EXISTS day_costs ON reservations(day);
+CREATE INDEX IF NOT EXISTS pending ON reservations(state,kind);
+'''
+
+
+def costs(**values):
+    require(set(values)<=set(CAPS),'N04_KNOWN_COST_FIELDS_ONLY')
+    result={key:values.get(key,0) for key in CAPS}
+    require(all(type(value) is int and 0<=value<=2**63-1 for value in result.values()),'N04_EXACT_NONNEGATIVE_COSTS')
+    return result
+
+
+def identifier(value):
+    require(isinstance(value,str) and len(value)==64 and all(c in '0123456789abcdef' for c in value),
+        'N04_HASHED_SCOPE_ID_NOT_URL_OR_SECRET')
+    return value
+
+
+def policy_sha():
+    return hashlib.sha256(encoded(dict(caps=CAPS,growth_cap=GROWTH_CAP,
+        interval_ms=1010,max_gets_per_item_cycle=2,schema='N04_SHARED_DAILY_BUDGET_V1'))).hexdigest()
+
+
+def status(db,*,binding,policy,now_ms):
+    """Read one consistent SQLite snapshot, including a stopped ledger."""
+    require(type(now_ms) is int and now_ms>=0,'N04_EXACT_UTC_CLOCK');identifier(binding)
+    db.execute('BEGIN')
+    try:
+        meta=db.execute('SELECT * FROM meta WHERE id=1').fetchone()
+        require(meta['binding']==binding and meta['policy']==policy,'N04_IMMUTABLE_BINDING_AND_CAPS')
+        require(now_ms>=meta['last_ms'],'N04_NO_BACKDATED_DAY_OR_CLOCK_RESET')
+        totals=costs()
+        for row in db.execute('SELECT reserved,actual FROM reservations WHERE day=?',(now_ms//DAY,)):
+            value=json.loads(row['actual'] or row['reserved'])
+            for key in totals:totals[key]+=value[key]
+        pending=db.execute('SELECT count(*) FROM reservations WHERE state=?',('PENDING',)).fetchone()[0]
+    finally:db.execute('ROLLBACK')  # read transaction; never advances ledger clocks
+    return dict(status='STOPPED_RETAINED_ACCOUNTING' if meta['stop_reason'] else 'BUDGET_ONLY_NOT_UPDATER_ACCEPTANCE',
+        stop_reason=meta['stop_reason'] or None,day=now_ms//DAY,charged=totals,caps=dict(CAPS),
+        pending_reservations=pending,growth_highwater_bytes=meta['growth_highwater'],growth_cap_bytes=GROWTH_CAP,
+        network_requests_performed_by_this_module=0,consumer_released=False,permanent_updater=False)
+
+
+def read_status(path,*,binding,now_ms):
+    """Operator diagnostics must not activate/create/repair a runtime ledger."""
+    path=Path(path)
+    require(path.is_absolute() and path.resolve()==path and path.is_file(),'N04_EXISTING_PHYSICAL_LEDGER_ONLY')
+    db=sqlite3.connect(path.as_uri()+'?mode=ro',uri=True,timeout=0,isolation_level=None)
+    try:
+        db.row_factory=sqlite3.Row;db.execute('PRAGMA query_only=ON')
+        return status(db,binding=binding,policy=policy_sha(),now_ms=now_ms)
+    finally:db.close()
+
+
+class DailyLedger:
+    """Explicit path/binding supplied by an approved caller, never defaults.
+
+    output_bytes means NEW retained allocation, not bytes written repeatedly
+    to an existing file. growth_bytes supplied at settlement is the measured
+    retained allocation above immutable N04 baseline, deduped by inode across
+    private/public links. Persist its highwater; deletion can never renew it.
+    Temporary spill is separately guarded by the caller's4GiB peak watchdog.
+    """
+    def __init__(self,path,*,binding,now_ms):
+        path=Path(path);identifier(binding)
+        require(path.is_absolute() and path.resolve()==path and type(now_ms) is int and now_ms>=0,
+            'N04_EXPLICIT_PHYSICAL_LEDGER_AND_UTC_CLOCK')
+        self.db=sqlite3.connect(path,timeout=0,isolation_level=None);self.db.row_factory=sqlite3.Row
+        self.db.execute('PRAGMA journal_mode=DELETE');self.db.execute('PRAGMA synchronous=FULL')
+        self.db.execute('PRAGMA cache_size=-4096');self.db.execute('PRAGMA max_page_count=65536')
+        self.db.executescript(DDL)
+        self.binding=binding;self.policy=policy_sha()
+        try:
+            with self.transaction():
+                self.db.execute('INSERT OR IGNORE INTO meta VALUES(1,?,?,?,?,?,?,?)',
+                    (binding,self.policy,now_ms,now_ms//DAY,-1010,0,''))
+                self.clock(now_ms)
+        except BaseException:self.db.close();raise
+
+    def __enter__(self):return self
+    def __exit__(self,*args):self.db.close()
+
+    @contextmanager
+    def transaction(self):
+        self.db.execute('BEGIN IMMEDIATE')
+        try:yield
+        except BaseException:self.db.execute('ROLLBACK');raise
+        else:self.db.execute('COMMIT')
+
+    def clock(self,now_ms):
+        require(type(now_ms) is int and now_ms>=0,'N04_EXACT_UTC_CLOCK')
+        meta=self.db.execute('SELECT * FROM meta WHERE id=1').fetchone()
+        require(meta['binding']==self.binding and meta['policy']==self.policy,'N04_IMMUTABLE_BINDING_AND_CAPS')
+        require(not meta['stop_reason'],'N04_STOPPED_LEDGER_RETAIN_ACCOUNTING')
+        require(now_ms>=meta['last_ms'] and now_ms//DAY>=meta['latest_day'],'N04_NO_BACKDATED_DAY_OR_CLOCK_RESET')
+        self.db.execute('UPDATE meta SET last_ms=?,latest_day=? WHERE id=1',(now_ms,now_ms//DAY))
+        return meta
+
+    def totals(self,day):
+        result=costs()
+        for row in self.db.execute('SELECT reserved,actual FROM reservations WHERE day=?',(day,)):
+            value=json.loads(row['actual'] or row['reserved'])
+            for key in result:result[key]+=value[key]
+        return result
+
+    def reserve(self,*,kind,cycle,item,limits,now_ms):
+        require(kind in {'get','work'},'N04_EXPLICIT_WORK_OR_GET');identifier(cycle);identifier(item)
+        limits=costs(**limits)
+        require((kind=='get' and limits['requests']==1 and 0<limits['response_bytes']<=GIB
+            and all(limits[key]==0 for key in ('cpu_millis','wall_millis','read_bytes','output_bytes')))
+            or (kind=='work' and limits['requests']==limits['response_bytes']==0
+                and limits['wall_millis']>60000),'N04_SEPARATE_NETWORK_AND_WORK_RESERVATIONS')
+        with self.transaction():
+            meta=self.clock(now_ms);day=now_ms//DAY;end=(day+1)*DAY
+            require(now_ms<end-60000,'N04_DAY_FINALIZATION_RESERVE_WAIT_NEXT_UTC_DAY')
+            pending=self.db.execute('SELECT 1 FROM reservations WHERE kind=? AND state=? LIMIT 1',(kind,'PENDING')).fetchone()
+            require(pending is None,'N04_PENDING_RESERVATION_RECOVER_BEFORE_NEW_WORK_OR_GET')
+            prior=self.db.execute('SELECT count(*) FROM reservations WHERE kind=? AND cycle=? AND item=?',
+                (kind,cycle,item)).fetchone()[0]
+            require(prior<(2 if kind=='get' else 1),'N04_TWO_GET_ATTEMPTS_MAX_OR_WORK_ALREADY_USED')
+            if kind=='get':require(now_ms>=meta['last_get_ms']+1010,'N04_RATE_NOT_READY_NO_BUSY_RETRY')
+            total=self.totals(day)
+            require(all(total[key]+limits[key]<=CAPS[key] for key in CAPS),'N04_SHARED_DAILY_QUOTA_NO_EXTRA_ARCHIVE_POOL')
+            outstanding=sum(json.loads(row[0])['output_bytes'] for row in
+                self.db.execute('SELECT reserved FROM reservations WHERE state=?',('PENDING',)))
+            require(meta['growth_highwater']+outstanding+limits['output_bytes']<=GROWTH_CAP,'N04_CUMULATIVE32GIB_GROWTH_STOP')
+            token=hashlib.sha256(encoded([self.binding,kind,cycle,item,prior])).hexdigest()
+            deadline=end-60000 if kind=='get' else min(end,now_ms+limits['wall_millis'])-60000
+            self.db.execute('INSERT INTO reservations VALUES(?,?,?,?,?,?,?,?,?,NULL,?)',
+                (token,day,kind,cycle,item,prior,now_ms,deadline,encoded(limits).decode(),'PENDING'))
+            if kind=='get':self.db.execute('UPDATE meta SET last_get_ms=? WHERE id=1',(now_ms,))
+        return dict(token=token,day=day,deadline_ms=deadline,limits=limits,
+            status='RESERVED_DURABLY_NOT_PERMISSION_TO_FETCH',consumer_released=False)
+
+    def settle(self,token,*,actual,growth_bytes,now_ms):
+        identifier(token);actual=costs(**actual)
+        require(type(growth_bytes) is int and 0<=growth_bytes<=2**63-1,'N04_MEASURED_ALLOCATION_REQUIRED')
+        blocked=None
+        with self.transaction():
+            meta=self.clock(now_ms);row=self.db.execute('SELECT * FROM reservations WHERE id=?',(token,)).fetchone()
+            require(row is not None,'N04_UNKNOWN_RESERVATION_NO_COUNTER_RESET')
+            limits=json.loads(row['reserved'])
+            if row['actual'] is not None:
+                require(json.loads(row['actual'])==actual,'N04_SETTLEMENT_MUST_NOT_CHANGE')
+                return dict(status='ALREADY_SETTLED_NOT_NEW_CREDIT',day=row['day'])
+            if row['kind']=='get':
+                require(actual['requests']==1 and all(actual[key]==0 for key in
+                    ('cpu_millis','wall_millis','read_bytes','output_bytes')),'N04_GET_ACCOUNTING_FIELDS')
+            else:
+                require(actual['requests']==actual['response_bytes']==0,'N04_WORK_ACCOUNTING_FIELDS')
+                actual['wall_millis']=max(actual['wall_millis'],now_ms-row['started_ms'])
+            if any(actual[key]>limits[key] for key in CAPS):blocked='N04_ACTUAL_COST_EXCEEDS_DURABLE_RESERVATION'
+            if row['kind']=='work' and now_ms>(row['day']+1)*DAY:blocked='N04_WORK_CROSSED_UTC_DAY_ACCOUNTING_STOP'
+            highwater=max(meta['growth_highwater'],growth_bytes)
+            if highwater>GROWTH_CAP:blocked='N04_ACTUAL_CUMULATIVE_GROWTH_EXCEEDED'
+            self.db.execute('UPDATE reservations SET actual=?,state=? WHERE id=?',
+                (encoded(actual).decode(),'OVERRUN_STOP' if blocked else 'SETTLED',token))
+            self.db.execute('UPDATE meta SET growth_highwater=?,stop_reason=? WHERE id=1',(highwater,blocked or ''))
+        # Commit the real overrun costs BEFORE reporting failure; rolling back
+        # would erase evidence and wrongly restore budget for the next job.
+        require(blocked is None,blocked or 'N04_SETTLEMENT')
+        return dict(status='SETTLED_ORIGINAL_DAY_NO_CARRY_CREDIT',day=row['day'],growth_highwater_bytes=highwater)
+
+    def report(self,*,now_ms):
+        return status(self.db,binding=self.binding,policy=self.policy,now_ms=now_ms)

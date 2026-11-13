@@ -1,0 +1,122 @@
+"""Tiny synthetic SQLite ledger fixtures; never activate N04 or contact OKX."""
+import json
+from pathlib import Path
+import sqlite3
+import tempfile
+import unittest
+
+from collectors.okx.catalog import QualificationError
+from tools.okx_overnight.n04_budget import DailyLedger,CAPS,GROWTH_CAP,DAY,costs,read_status
+
+BINDING='a'*64
+CYCLE='b'*64
+ITEM='c'*64
+
+
+class N04BudgetTests(unittest.TestCase):
+    def open(self,root,now=DAY+10000):return DailyLedger(root/'budget.sqlite',binding=BINDING,now_ms=now)
+    def get(self,db,now=DAY+10000,cycle=CYCLE,**limits):
+        return db.reserve(kind='get',cycle=cycle,item=ITEM,limits=costs(requests=1,response_bytes=100,**limits),now_ms=now)
+
+    def test_reservation_durable_before_io_and_unknown_response_fully_charged(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder)
+            with self.open(root) as db:
+                receipt=self.get(db);self.assertEqual(receipt['status'],'RESERVED_DURABLY_NOT_PERMISSION_TO_FETCH')
+                with sqlite3.connect(root/'budget.sqlite') as independent:
+                    self.assertEqual(independent.execute('SELECT state FROM reservations').fetchone()[0],'PENDING')
+                report=db.report(now_ms=DAY+10000);self.assertEqual(report['charged']['response_bytes'],100)
+                with self.assertRaisesRegex(QualificationError,'PENDING_RESERVATION'):
+                    self.get(db,now=DAY+12000)
+
+    def test_settle_refunds_only_unused_same_origin_reservation_and_attempts_not_reset(self):
+        with tempfile.TemporaryDirectory() as folder,self.open(Path(folder)) as db:
+            first=self.get(db);db.settle(first['token'],actual=costs(requests=1,response_bytes=21),growth_bytes=4096,now_ms=DAY+10001)
+            with self.assertRaisesRegex(QualificationError,'RATE_NOT_READY'):self.get(db,now=DAY+10500)
+            second=self.get(db,now=DAY+11010);db.settle(second['token'],actual=costs(requests=1,response_bytes=22),
+                growth_bytes=8192,now_ms=DAY+11011)
+            with self.assertRaisesRegex(QualificationError,'TWO_GET_ATTEMPTS'):self.get(db,now=DAY+13000)
+            self.assertEqual(db.report(now_ms=DAY+13000)['charged']['response_bytes'],43)
+
+    def test_utc_rollover_keeps_old_pending_and_prior_origin_costs(self):
+        with tempfile.TemporaryDirectory() as folder,self.open(Path(folder)) as db:
+            receipt=self.get(db)
+            with self.assertRaisesRegex(QualificationError,'PENDING_RESERVATION'):
+                self.get(db,now=2*DAY+10000,cycle='d'*64)
+            db.settle(receipt['token'],actual=costs(requests=1,response_bytes=23),growth_bytes=4096,now_ms=2*DAY+10001)
+            self.assertEqual(db.totals(1)['response_bytes'],23)
+            self.assertEqual(db.report(now_ms=2*DAY+10002)['charged']['requests'],0)
+            self.get(db,now=2*DAY+10003,cycle='d'*64)
+            with self.assertRaisesRegex(QualificationError,'BACKDATED'):db.report(now_ms=DAY+20000)
+
+    def test_rest_and_archive_share_same_cpu_response_and_output_quota(self):
+        with tempfile.TemporaryDirectory() as folder,self.open(Path(folder)) as db:
+            reservation=db.reserve(kind='work',cycle=CYCLE,item=ITEM,
+                limits=costs(cpu_millis=CAPS['cpu_millis'],wall_millis=120000,output_bytes=4096),now_ms=DAY+10000)
+            db.settle(reservation['token'],actual=costs(cpu_millis=CAPS['cpu_millis'],wall_millis=1000,output_bytes=4096),
+                growth_bytes=4096,now_ms=DAY+11000)
+            with self.assertRaisesRegex(QualificationError,'SHARED_DAILY_QUOTA'):
+                db.reserve(kind='work',cycle='d'*64,item=ITEM,limits=costs(cpu_millis=1,wall_millis=120000),now_ms=DAY+12000)
+
+    def test_growth_highwater_is_not_renewed_by_new_day_reopen_or_smaller_allocation(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder)
+            with self.open(root) as db:
+                first=self.get(db);db.settle(first['token'],actual=costs(requests=1,response_bytes=20),
+                    growth_bytes=GROWTH_CAP-4096,now_ms=DAY+10001)
+            with self.open(root,now=2*DAY+10000) as db:
+                next_get=self.get(db,now=2*DAY+10000,cycle='d'*64)
+                db.settle(next_get['token'],actual=costs(requests=1,response_bytes=20),growth_bytes=0,now_ms=2*DAY+10001)
+                self.assertEqual(db.report(now_ms=2*DAY+10002)['growth_highwater_bytes'],GROWTH_CAP-4096)
+                with self.assertRaisesRegex(QualificationError,'CUMULATIVE32GIB_GROWTH'):
+                    db.reserve(kind='work',cycle='e'*64,item=ITEM,limits=costs(wall_millis=120000,output_bytes=8192),
+                        now_ms=2*DAY+12000)
+
+    def test_overrun_persists_actual_costs_and_stops_instead_of_refunding_budget(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder)
+            with self.open(root) as db:
+                first=self.get(db)
+                with self.assertRaisesRegex(QualificationError,'EXCEEDS_DURABLE_RESERVATION'):
+                    db.settle(first['token'],actual=costs(requests=1,response_bytes=101),growth_bytes=4096,now_ms=DAY+10001)
+            with sqlite3.connect(root/'budget.sqlite') as raw:
+                self.assertEqual(json.loads(raw.execute('SELECT actual FROM reservations').fetchone()[0])['response_bytes'],101)
+                self.assertTrue(raw.execute('SELECT stop_reason FROM meta').fetchone()[0])
+            self.assertEqual(read_status(root/'budget.sqlite',binding=BINDING,now_ms=2*DAY)['status'],
+                'STOPPED_RETAINED_ACCOUNTING')
+            with self.assertRaisesRegex(QualificationError,'STOPPED_LEDGER'):
+                with self.open(root,now=2*DAY+10000):pass
+
+    def test_work_cannot_spill_into_new_utc_day_and_borrow_new_allowance(self):
+        with tempfile.TemporaryDirectory() as folder,self.open(Path(folder)) as db:
+            reservation=db.reserve(kind='work',cycle=CYCLE,item=ITEM,limits=costs(wall_millis=120000),now_ms=DAY+10000)
+            with self.assertRaisesRegex(QualificationError,'CROSSED_UTC_DAY'):
+                db.settle(reservation['token'],actual=costs(wall_millis=1000),growth_bytes=0,now_ms=2*DAY+1)
+
+    def test_unknown_negative_float_bool_changed_binding_and_late_day_refused(self):
+        for values in (dict(requests=True),dict(cpu_millis=-1),dict(wall_millis=1.0),dict(unknown=1)):
+            with self.assertRaises(QualificationError):costs(**values)
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder)
+            with self.open(root) as db:
+                with self.assertRaisesRegex(QualificationError,'DAY_FINALIZATION'):
+                    self.get(db,now=2*DAY-59000)
+            with self.assertRaisesRegex(QualificationError,'IMMUTABLE_BINDING'):
+                with DailyLedger(root/'budget.sqlite',binding='f'*64,now_ms=DAY+20000):pass
+
+    def test_status_is_read_only_and_cannot_create_missing_runtime_state(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder);path=root/'budget.sqlite'
+            with self.assertRaisesRegex(QualificationError,'EXISTING_PHYSICAL_LEDGER'):
+                read_status(path,binding=BINDING,now_ms=DAY)
+            self.assertFalse(path.exists())
+            with self.open(root) as db:self.get(db)
+            before=(path.stat().st_size,path.stat().st_mtime_ns,path.read_bytes())
+            report=read_status(path,binding=BINDING,now_ms=3*DAY)
+            self.assertEqual(report['pending_reservations'],1)
+            self.assertEqual(before,(path.stat().st_size,path.stat().st_mtime_ns,path.read_bytes()))
+            with self.open(root,now=DAY+11000) as db:
+                self.assertEqual(db.report(now_ms=DAY+11000)['charged']['requests'],1)
+
+
+if __name__=='__main__':unittest.main()

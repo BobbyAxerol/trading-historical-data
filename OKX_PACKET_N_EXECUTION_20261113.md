@@ -170,6 +170,22 @@ These are timestamped observations, not a guarantee of future availability.
   Subsequent bounded checkpoint metadata:173committed/67997551rows; last
   ETH-USDT-SWAP trades2026-10-19:3828116rows/1979parts. These committed
   capture rows are PRIVATE candidates, not full248 acceptance/publication.
+- Prepared a separate N04 shared UTC-day/growth budget primitive, without
+  creating a runtime ledger, making GETs or installing/enabling timers.
+  REST and archive use the SAME durable reservations/counters; missing
+  settlements stay charged, UTC rollover retains original-day charges,
+  retries remain at most2/item/cycle, and the32GiB growth highwater never
+  renews after reopening, a new day or a smaller retained allocation.
+  Actual overrun costs are committed BEFORE the ledger reports STOP.
+- N04 primitive: **9tiny stdlib SQLite testsPASS/0.202s**; fresh combined
+  N02 terminal-accounting/N04 rerun **19PASS/0.161s**. These synthetic tests
+  do not certify a deployed updater, actual canaries or data acceptance.
+  The N02 terminal-accounting changes remain uncommitted with the other
+  N02 drafts pending full matching codec/integration regression.
+- Metadata observation10:50:37VN:173/248 committed,21148.620045TOTALCPU-s,
+  12523387992all-output bytes; actual Docker live/noOOM/restart. Committed
+  network lower bounds181attempts/443472327response bytes/173captured.
+  N02 activation remains absent; original phase/global deadlines unchanged.
 
 ## Stage disposition
 
