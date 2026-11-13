@@ -639,3 +639,9 @@ hashing/reusing exact183, no completed-file GET/conversion. New184uses sealed
 raw recovery before remaining64. Progress is not EOF/full248/clean exit/A1.
 N02--N05 global22:00VN deadline unchanged. No manifest/env/updater/publication/
 push/merge/raw deletion; B0pass_with_accepted_waivers, reclaimed0B.
+
+18:41:41VN follow-up: ALL183prefix hashes PASS/reused15637070455readB;
+new B1 namespace/checkpoint exists, processing sealed184 without GET.
+Committed count still183pending184EOF, no failure/new release. Source commit
+05b9715 and all164bundled module bytes match exactly; source-origin receipt
+recorded separately. This does not assert a clean whole checkout/tag.

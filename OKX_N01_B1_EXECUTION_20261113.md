@@ -5,7 +5,7 @@
 OWNER_APPROVED by Bobby's exact reply "Duyệt nhé" to the B1 proposal. Its
 original bytes/SHA`7c4b628c295c9d46a66728c4141078d6c37f120bd5c3d8389d3004b2e49e3963`
 remain unchanged. Matching510host+510existing-image fixtures PASS/zero skips;
-ONE B1 activated18:37:52VN, now RUNNING183-prefix verification. This is not
+ONE B1 activated18:37:52VN, exact183-prefix hashes now PASS/reused. This is not
 full248 capture, A1 acceptance or publication.
 
 ## 2. Measurable objective
@@ -121,16 +121,25 @@ Actual B1 activated18:37:52.679VN with4h deadline22:37:52.679VN13Nov;
 controller unit exited0 AFTER launch, not a capture completion receipt.
 Container`1623d4176976ac06d612e088699fcd3ae46202900be5d43efcd91bc84e08ce8b`,
 source ZIP`189ba6e63bf79ffa13ad15c9c199e4776a5b45a7119a91df1f6e4a6d9fc256c2`.
-All164module bytes individually pinned and rechecked unchanged. The closure
-also contains pre-existing dirty source; focused B1 commits do NOT certify
-the entire ZIP as a clean tagged release or commit unrelated backlog.
+All164module bytes individually pinned and rechecked unchanged. Source was
+frozen from a dirty checkout; focused B1 commits do NOT certify the entire
+checkout as a clean tagged release or commit unrelated backlog. The separate
+source-origin receipt records the exact bundled-module dirty subset, not an
+assumption based on the checkout's overall status.
 Actual Docker image/2CPU/2GiB/swap0/128PIDs/read-only/cap-dropALL/
 no-new-privileges/restart=no verified. Both predecessor terminal receipts
 bound, five leases acquired, boot/volume/monitor/read pins fresh. No R2/V03
 restart or hotpatch; no source mutable checkout bind. New journal amendment
 retains original192GET/687610927responseB and8REST, initial31511CPU/
-14117779517readB charges. Full-prefix verification is in progress, not yet
-claimed PASS. Operator progress/result/failure are durable`n01-b1-*` JSON
+14117779517readB charges. At18:41:41VN full183-prefix hashes PASS/reused,
+15637070455charged prefix bytes; candidate count remains183 until184EOF.
+First184 now uses original sealed raw in the new namespace, not a GET or
+old-partial adoption. No failure/result receipt at that observation. Operator
+progress/result/failure are durable`n01-b1-*` JSON
 under`state/okx_historical/phase_n_overnight/20261113-N-v1`; new committed
-checkpoint will be under original T1 runtime. Next gate: verified183→recover184
-→remaining65→actual248clean; full A1 remains separate/unactivated.
+checkpoint is under original T1 runtime. Next gate:184EOF→remaining64→actual
+248clean; full A1 remains separate/unactivated. New source implementation
+commit`05b9715`; all164bundled modules match that commit exactly, despite
+unrelated dirty checkout changes. Source-origin receipt preserves this fact.
+Disk observation18:40:47VN: volume free1231309828096B, local221330280448B;
+host-wide free space includes other workloads, not a B1-only disk delta.
