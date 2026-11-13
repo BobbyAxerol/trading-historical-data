@@ -225,6 +225,21 @@ These are timestamped observations, not a guarantee of future availability.
 - Metadata observation11:05:34VN:174/248 committed,21721.187617TOTALCPU-s,
   12965074265all-output bytes; actual Docker live/noOOM/restart. Same frozen
   N01 worker remains in progress; no new batch, source patch or quota reset.
+- N03 metadata projection committed as`fa814bf`. Prepared N05 source-only
+  catalogue plan reuses existing H02`decode_catalog`/`raw_batch.plan` module4
+  native L400 grammar, public locator/UTC checks and exact six ETH groups.
+  Only six retained metadata responses/42slots01–07Jan2025 are accepted;
+  capture selection is ONLY the six01Jan files. No URL is guessed, no BTC/
+  module switch or missing/ambiguous source is treated as confirmed empty.
+- N05 sensitivity arithmetic retains both raw and Parquet and explicitly
+  does NOT certify full2025 fit, pruning or another fetch batch. The actual
+  six-file replay/CRC/numeric acceptance and existing30day capacity comparison
+  are still required. Synthetic fixtures are not measured source sizes.
+- N05 **7tiny stdlib testsPASS**; combined N03/N04/N05 **35PASS/0.253s**.
+  No catalogue GET, Jan2025 capture, new N05 clock/worker or source acceptance.
+- Metadata observation11:10:13VN:174/248 committed,21891.779833TOTALCPU-s,
+  13084582018all-output bytes; Docker live/noOOM/restart. Frozen ZIP/38members
+  still match. N02 actual acceptance remains gated on clean complete248.
 
 ## Stage disposition
 
