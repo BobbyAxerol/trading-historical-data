@@ -304,7 +304,8 @@ def open_inventory(root, pin, *, kind, guard, terminal_guard, charge):
         os.close(directory_fd)
 
 
-def audit_committed_windows(inventory, *, audit, consume, report, reconcile_current=False):
+def audit_committed_windows(inventory, *, audit, consume, report, reconcile_current=False,
+                            reconcile_coverage=False):
     """Wire the actual inventory to existing page/window auditors, streaming.
 
     audit must be the separately admitted physical page auditor. No callback,
@@ -314,10 +315,15 @@ def audit_committed_windows(inventory, *, audit, consume, report, reconcile_curr
     using one bounded indexed lookup per page, plus exact global cardinality
     and an empty revision table. No history-sized current-event collection.
     Pending source evidence stays unresolved/blocking, never discarded or
-    accepted by a committed-table consistency proof.
+    accepted by a committed-table consistency proof. reconcile_coverage needs
+    current reconciliation and counts native1m/5m grids during that SAME
+    newest-first page scan. Counts are per REQUESTED window, not the deduped
+    whole-plan union; missing unregistered windows/lifecycle/accepted overlap
+    still require independent plan/coverage qualification.
     """
     require(isinstance(inventory, _Inventory) and all(callable(c) for c in
-        (audit, consume, report)) and type(reconcile_current) is bool,
+        (audit, consume, report)) and type(reconcile_current) is bool
+        and type(reconcile_coverage) is bool and (not reconcile_coverage or reconcile_current),
         'V06_INVENTORY_EXPLICIT_STREAM_CONNECTION')
     counts = None
     pending = 0
@@ -330,6 +336,7 @@ def audit_committed_windows(inventory, *, audit, consume, report, reconcile_curr
         require(pending == counts['pending'], 'V06_INVENTORY_GLOBAL_PENDING_COUNT_MISMATCH')
     windows = pages = selected = written = revisions = 0
     current_rows = 0
+    grid_points = grid_missing = complete_grids = 0
     for state, request in inventory.windows():
         def audit_connected(page, bound_request):
             nonlocal current_rows
@@ -340,7 +347,12 @@ def audit_committed_windows(inventory, *, audit, consume, report, reconcile_curr
                 current_rows += checked['selected_source_rows_checked']
             return proof
         result = audit_window(state, request, inventory.pages(state, request), audit=audit_connected,
-            consume=lambda rows: consume(state, request, rows))
+            consume=lambda rows: consume(state, request, rows), reconcile_grid=reconcile_coverage)
+        if reconcile_coverage:
+            coverage = result['grid_coverage']
+            grid_points += coverage['unique_grid_points']
+            grid_missing += coverage['missing_grid_points']
+            complete_grids += coverage['requested_grid_complete']
         report(result)
         windows += 1; pages += result['pages_audited']
         selected += result['selected_source_rows']; written += result['written_rows']
@@ -361,5 +373,9 @@ def audit_committed_windows(inventory, *, audit, consume, report, reconcile_curr
         global_revision_table_empty=reconcile_current, global_counts=counts,
         unresolved_pending_rows=pending if reconcile_current else None,
         pending_evidence_blocks_release=pending > 0 if reconcile_current else None,
+        requested_window_grid_counting_enabled=reconcile_coverage,
+        requested_window_unique_grid_points=grid_points if reconcile_coverage else None,
+        requested_window_missing_grid_points=grid_missing if reconcile_coverage else None,
+        requested_windows_with_complete_grid=complete_grids if reconcile_coverage else None,
         source_history_complete=False, data_accepted=False, consumer_released=False,
         runtime_writes=0, raw_deleted=0)

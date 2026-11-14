@@ -380,3 +380,65 @@ changed. Both frozen workers remain independently active.
     moving HEAD. Generated fixtures self-clean; no runtime raw/evidence,
     Parquet, user environment, image, manifest or timer changed. B0 remains
     historical pass_with_accepted_waivers, not freshly revalidated here.
+
+## 17. One-pass requested-window grid coverage —14Nov2026
+
+1. **Status/authority:** SOURCE_IMPLEMENTED_TINY_FIXTURES_PASS under the
+   ordered auto-approved H06/H07/H10 goal. Actual V06 original-store acceptance
+   remains NOT_RUN while its writer is live. No new scan/runtime grant.
+2. **Objective:** count leading/internal/trailing gaps across original page
+   boundaries during the EXISTING immutable audit, not a second payload pass,
+   whole-history timestamp set or additional DuckDB sort just for coverage.
+3. **Scope/non-goals:** V06 native1m candles and four native5m metric families;
+   no interpolation, interval substitution, listing-mask change, source EOF,
+   historical-PIT assertion, compaction or consumer publication.
+4. **Inputs/prerequisites:** original page/window proofs and current-event
+   reconciliation from sections13–16, actual clean/settled writer and exact
+   frozen plan/accounting pins before any future admitted original-store scan.
+   A callback or synthetic fixture does not prove those runtime prerequisites.
+5. **Guide/reuse:** implementation_plan H06/H07/H10 and this card; reuse
+   exact native request/page/current auditors. The existing ascending minute
+   coverage checker remains unchanged and is used for parity fixtures.
+6. **Deliverables:** optional grid accumulator in venue_window_acceptance.py;
+   opt-in reconcile_coverage in venue_readonly_inventory.py; twenty generated
+   grid/SQLite tests in tests/test_okx_venue_grid_coverage.py. Default window
+   API retains its prior result and no new completeness certificate.
+7. **Ordered work:** reconcile source/current digests first; traverse each
+   already sorted <=300minute/100metric page backwards as pagination advances
+   to older times. One frontier/previous key counts missing grid points and
+   adjacent overlap without double-counting. Keep1m/5m separate; enforce the
+   half-open native grid and effective expiry bound. Store at most8gap
+   witnesses plus exact total gap/point counts. Verify unique+missing equals
+   the expected requested-window grid and all forwarded row counts agree.
+   Empty, partial and unstarted windows stay incomplete; boundary alone does
+   not make a sparse grid complete. Inventory opt-in REQUIRES current-event
+   reconciliation, so identical timestamps cannot hide a changed digest.
+8. **Tests/results:**143tiny stdlib/source/SQLite fixtures PASS/zero skips
+   in1.177s;1.361320s including imports,0.755244CPU-s,33776KiB peakRSS.
+   Includes all64six-point sparse grids, source overlap, leading/internal/tail
+   gaps, native5m metrics, partial/empty/unstarted windows, expiry, bounded
+   witnesses/page sizes, wrong grid/order/types, changed digest refusal and
+   unchanged original fixture DB hash. The integrated3page SQLite fixture
+   retains exactly6COUNTs+3indexed current lookups and one source audit/page;
+   these are generated fixtures, NOT a measured full-V06 speedup or acceptance.
+9. **Resources:** tiny tests bounded to1CPU affinity/512MiB AS/15CPU-s/
+   30wall-s; no normal heavy-slot bypass. Coverage retains one bounded page,
+   constant counters and8witnesses per current window; it does not collect
+   whole-window/history timestamps. Actual full-process CPU/rchar/RAM/temp/
+   output accounting and finite scan admission remain mandatory.
+10. **Exit criteria:** future admitted actual run may report requested-window
+    grid counts only after full original page/current checks. Sum of per-window
+    points is NOT a deduped whole-plan union. Exact frozen-plan membership,
+    missing/unregistered windows, historical listing/expiry, accepted38day
+    overlap, pending/quarantine disposition, compaction/index and actual
+    reader/cursor/RAM benchmark still require their own checks. All final
+    data_accepted/source_history_complete/consumer_released flags remain false.
+11. **Stop/recovery:** wrong page/grid/order/row count, current digest or
+    locator mismatch, live/unstable source, budget/identity refusal STOP;
+    no source rewrite, cursor advancement, retry, deletion or gap filling.
+    Changed native values are never accepted merely because a grid is full.
+12. **Handoff/cleanup:** focused source/test/docs commit; verify both frozen
+    worker closures/ZIPs and7DR3startup pins before moving HEAD. No running
+    worker, original DB/Parquet, manifest, timer, user environment or raw
+    evidence is changed. Generated fixtures self-clean. B0 remains historical
+    pass_with_accepted_waivers; actual V06 full scan is the next separate gate.

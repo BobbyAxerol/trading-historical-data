@@ -1,5 +1,16 @@
 # _get_data Implementation Plan
 
+## V06 native-grid gaps count during the existing audit —14Nov2026
+
+[One-pass requested-window coverage](OKX_V06_READ_ONLY_ACCEPTANCE_PREPARATION_20261114.md#17-one-pass-requested-window-grid-coverage-14nov2026):
+optional1m/5m gaps/adjacent-overlap/expiry checks in the SAME page audit;
+inventory requires current-event reconciliation first. No extra payload pass,
+SQL query or whole-history sort just for these per-window counts.143tiny
+fixtures PASS/0skip1.177s,33776KiB RSS, not actual V06 full-store acceptance
+or measured full-data speedup. Frozen workers/caps/manifest unchanged. Still
+need exact plan membership/lifecycle/accepted overlap/pending disposition,
+compaction/index and actual reader/cursor/RAM benchmark after clean stop.
+
 ## H09A six-group actual capacity refreshed —14Nov17:27UTC
 
 [Actual same-volume stat and finite-pilot implications](OKX_H09_SIX_GROUP_CAPACITY_RECHECK_20261114.md):

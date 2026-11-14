@@ -1,5 +1,16 @@
 # Historical Market Data — Locked Session Rules
 
+## V06 one-pass requested-window coverage source —14Nov2026
+
+- Optional native1m/5m grid counting is integrated into the SAME original
+  page/window audit, requires current-event reconciliation in inventory,
+  retains one bounded page/eight witnesses and no whole-history timestamp set.
+- Per-request gap counts are not full-plan/history/lifecycle/reader acceptance;
+  empty/partial/pending/quarantine and changed digest remain blockers.
+-143tiny fixtures PASS/0skip; no actual V06 scan or measured full-data speedup,
+  live closure/runtime/CAS/timer/env/cleanup/push change. Guide:
+  OKX_V06_READ_ONLY_ACCEPTANCE_PREPARATION_20261114.md§17.
+
 ## V06 global committed-table reconciliation source —14Nov2026
 
 - Opt-in source/current page audit now verifies six fixed native COUNTs,
