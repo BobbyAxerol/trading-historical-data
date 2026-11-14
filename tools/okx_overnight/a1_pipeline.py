@@ -13,6 +13,7 @@ import json
 import os
 from pathlib import Path,PurePosixPath
 import sqlite3
+import time
 
 from collectors.okx.history_storage import LEGACY_NUMERIC_PROFILE,NONBOOK_NUMERIC_PROFILE,schema
 from collectors.okx.nonbook_acceptance import CONTRACT,DATASET_ID
@@ -62,7 +63,7 @@ def promote_checked_table(table, source_profile):
 
 def build(artifacts,output,*,prefix,guard,expected=(),read_cap=8*1024**3,
           temp_cap=8*1024**3,payload_cap=8*1024**3,index_cap=256*MIB,
-          max_rows=100000000,max_parts=100000,measurement_parts=None,interrupts=None):
+          max_rows=100000000,max_parts=100000,measurement_parts=None,interrupts=None,recovery=None):
     """Private-only full pipeline or explicitly labelled ≤16part pilot.
 
     measurement_parts is an exact set of (reportSHA,path), or (reportSHA,path,
@@ -78,6 +79,7 @@ def build(artifacts,output,*,prefix,guard,expected=(),read_cap=8*1024**3,
     require(all(type(n) is int and n>0 for n in (read_cap,temp_cap,payload_cap,index_cap,max_rows,max_parts))
         and index_cap<=256*MIB and temp_cap>=MIB and payload_cap>index_cap+8*MIB,'A1_FINITE_PIPELINE_CAPS')
     sample=measurement_parts is not None
+    require(recovery is None or not sample,'A1_RECOVERY_NOT_MEASUREMENT')
     require(not sample or (isinstance(measurement_parts,set) and 1<=len(measurement_parts)<=16),
         'A1_MEASUREMENT16_PARTS')
     require(not sample or all(isinstance(key,tuple) and len(key) in (2,3)
@@ -93,6 +95,7 @@ def build(artifacts,output,*,prefix,guard,expected=(),read_cap=8*1024**3,
     used=source_rows=source_parts=artifact_count=0;selected=set();physical_inputs=set();temp_peak=0
     source_part_read_bytes=0
     read_start=process_io()['rchar']
+    cpu_start=time.process_time()
     # This ADDITIVE A1 engine targets V2. Legacy endpoint/default schemas are
     # untouched; every legacy input must promote losslessly or stop explicitly.
     column_names=schema(NONBOOK_NUMERIC_PROFILE).names
@@ -117,12 +120,14 @@ def build(artifacts,output,*,prefix,guard,expected=(),read_cap=8*1024**3,
         require(size+reserve<=temp_cap,'A1_TEMP_CAP')
     def sql_text(value):return "'"+str(value).replace("'","''")+"'"
     with ExitStack() as stack:
+        if recovery is not None:recovery.prepare(scratch)
         db=stack.enter_context(duckdb.connect(str(scratch/'reconciliation.duckdb')))
         if interrupts is not None:stack.enter_context(interrupts.connection(db))
         db.execute('SET threads=2');db.execute("SET memory_limit='1GB'")
         db.execute('SET temp_directory='+sql_text(spill))
         db.execute('SET max_temp_directory_size='+sql_text(str(temp_cap//2)+'B'))
-        created=False
+        created=recovery is not None
+        if recovery is not None:recovery.open(db,stack,interrupts)
         for artifact in artifacts:
             artifact_count+=1;require(artifact_count<=8192,'A1_ARTIFACT_CAP')
             root=Path(artifact['root'])
@@ -163,10 +168,13 @@ def build(artifacts,output,*,prefix,guard,expected=(),read_cap=8*1024**3,
                         promoted=promoted.append_column('_ingest_ordinal',pa.array(range(source_rows,source_rows+len(values)),pa.int64()))
                         promoted=promoted.append_column('_trade_digits',pa.array([str(int(row['trade_id'] or '0')) for row in values],pa.string()))
                         promoted=promoted.append_column('_trade_len',pa.array([len(str(int(row['trade_id'] or '0'))) for row in values],pa.int32()))
-                        db.register('_incoming',promoted)
-                        if not created:db.execute('CREATE TABLE events AS SELECT * FROM _incoming');created=True
-                        else:db.execute('INSERT INTO events SELECT * FROM _incoming')
-                        db.unregister('_incoming');source_rows+=len(values);count+=len(values)
+                        retained=recovery is not None and recovery.consume(db,promoted,source_rows)
+                        if not retained:
+                            db.register('_incoming',promoted)
+                            if not created:db.execute('CREATE TABLE events AS SELECT * FROM _incoming');created=True
+                            else:db.execute('INSERT INTO events SELECT * FROM _incoming')
+                            db.unregister('_incoming')
+                        source_rows+=len(values);count+=len(values)
                         require(source_rows<=max_rows and (not sample or source_rows<=65536),'A1_ROW_CAP')
                         del promoted,values;budget()
                 require(before==tuple(getattr(path.stat(),key) for key in
@@ -175,7 +183,10 @@ def build(artifacts,output,*,prefix,guard,expected=(),read_cap=8*1024**3,
                 require(count==report[layout(report)[2]],'A1_AUTHENTIC_FILE_ROW_COUNT')
             require(sha(receipt)==artifact['report_sha256'],'A1_RECEIPT_CHANGED')
         require(created and source_rows>0 and (not sample or selected==measurement_parts),'A1_EXACT_INPUT_SELECTION')
+        if recovery is not None:recovery.finish()
         db.execute('CHECKPOINT');budget()
+        ingest_cpu=time.process_time()-cpu_start
+        ingest_reads=max(used,process_io()['rchar']-read_start)
         # Reserve one whole private DB read and meter actual syscall bytes
         # throughout. Do not invent a10-pass multiplier that inflates the fit
         # model; repeated SQL reads are captured by actual rchar/phase watchdog.
@@ -264,6 +275,9 @@ def build(artifacts,output,*,prefix,guard,expected=(),read_cap=8*1024**3,
         expected_intervals_complete=bool(expected_by_key) and missing==0,
         source_proof_verified=False,consumer_released=False,raw_deleted=0,network_requests=0,
         read_charged_bytes=used,source_part_read_bytes=source_part_read_bytes,
+        ingest_cpu_seconds=ingest_cpu,finalize_cpu_seconds=max(0,time.process_time()-cpu_start-ingest_cpu),
+        ingest_read_bytes=ingest_reads,finalize_read_bytes=max(0,used-ingest_reads),
+        recovered_prefix_rows=0 if recovery is None else recovery.count,
         canonical_payload_bytes=written,temp_peak_bytes=temp_peak,
         public_index_granularity='ONE_RECORD_PER_SORTED_SHARD_NOT_PER_EVENT',numeric_profile=final_profile,
         pipeline='A1_EXACT_PYTHON_NORMALIZE_ARROW_REUSE_DUCKDB_SORT_V2',
