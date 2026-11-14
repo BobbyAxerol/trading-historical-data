@@ -443,17 +443,24 @@ def _ack_journal_delivery(transport, journal, binding, journal_kind):
 
 
 def run_capture(root, plan, *, transport, guard, progress=lambda value: None,
-                journal_factories=None, max_pages=None):
+                journal_factories=None, max_pages=None, recover_settled_sources=False):
     """Capture metrics first, then newest native months across all approved IDs.
 
     A boundary/empty window is not earliest available history certification.
     Precision/schema/lifecycle/no-progress errors stop, retaining pending data;
     quota/health stops are likewise never translated to empty/EOF. Re-entry
     needs caller's separately granted start and SAME immutable plan/clock/caps.
+    Opt-in settled-source isolation validates retained exact-ID50047 evidence;
+    it never grants a new start or changes any failed market-data cursor.
     """
     guard(); root = Path(root); plan_sha = bind_capture_plan(root, plan)
     require(transport.state['authority_sha256'] == plan['authority_sha256'], 'V06_PLAN_TRANSPORT_AUTHORITY')
     require(max_pages is None or type(max_pages) is int and max_pages > 0, 'V06_OPTIONAL_CALLER_PAGE_CAP')
+    require(type(recover_settled_sources) is bool, 'V06_EXPLICIT_SOURCE_RECOVERY_OPTION')
+    recovery = None
+    if recover_settled_sources:
+        from .venue_source_recovery import SettledSourceRecovery
+        recovery = SettledSourceRecovery(root, plan, transport, guard)
     factories = {'minute': NativeMinuteJournal, 'metrics': VenueJournal} if journal_factories is None else journal_factories
     require(set(factories) == {'minute', 'metrics'}, 'V06_JOURNAL_FACTORY_KEYS')
     minute_tasks = sorted(plan['minute']['tasks'], key=lambda t: (-t['end_ms'], -t['start_ms'], t['symbol']))
@@ -469,6 +476,7 @@ def run_capture(root, plan, *, transport, guard, progress=lambda value: None,
         selected = matches[0]
         ordered = [selected]+[(kind, req) for kind, req in ordered if (kind, req) != selected]
     pages, rows, unchanged, revisions, completed, unresolved = 0, 0, 0, 0, 0, 0
+    unavailable_tasks = 0
     quarantine_path = root/'quarantines.json'
     require(not quarantine_path.is_symlink(), 'V06_QUARANTINE_SYMLINK')
     quarantines = json.loads(quarantine_path.read_bytes()) if quarantine_path.exists() else {}
@@ -497,6 +505,8 @@ def run_capture(root, plan, *, transport, guard, progress=lambda value: None,
             rows_written_this_start=rows, unchanged_this_start=unchanged, revisions_this_start=revisions,
             tasks_boundary_reached=completed, tasks_empty_unresolved=unresolved, tasks_total=len(ordered),
             source_history_complete=False, consumer_released=False,
+            tasks_source_unavailable_this_start=unavailable_tasks,
+            source_recovery=recovery.summary() if recovery is not None else None,
             quarantine_records=len(quarantines), resources=transport.resources(), **extra)
     def ingest_page(journal, binding, kind, raw=None, observed=None):
         path = journal.pending_path(binding)
@@ -536,10 +546,19 @@ def run_capture(root, plan, *, transport, guard, progress=lambda value: None,
             transport.account_journal_page(journal, path, decode_bytes=source_bytes*4)
     with ExitStack() as stack:
         journals = {kind: stack.enter_context(factory(root/kind, guard=guard)) for kind, factory in factories.items()}
+        if recovery is not None:
+            recovery.restore(journals)
         progress(status())
         for kind, request in ordered:
             guard(); journal = journals[kind]
             binding_hint = _hash(asdict(request))
+            if recovery is not None and recovery.excluded(request):
+                old = journal.db.execute('SELECT status FROM windows WHERE binding=?', (binding_hint,)).fetchone()
+                if old is None or old['status'] not in TERMINAL:
+                    unavailable_tasks += 1
+                    progress(status(active_journal=kind, active_symbol=request.instrument['inst_id'],
+                        active_kind=request.kind, active_source_status='SOURCE_UNAVAILABLE_FOR_EXACT_ID'))
+                    continue
             existing_quarantine = quarantines.get('symbol:'+request.instrument['inst_id']) or quarantines.get('binding:'+binding_hint)
             if existing_quarantine is not None:
                 delivery = transport.delivery
@@ -568,7 +587,16 @@ def run_capture(root, plan, *, transport, guard, progress=lambda value: None,
                     progress(report); return report
                 state = journal.state(binding); params = journal.next_params(binding)
                 point = dict(journal=kind, binding=binding, page=state['pages'])
-                raw, observed = transport.json(request.path, params, checkpoint=point)
+                try:
+                    raw, observed = transport.json(request.path, params, checkpoint=point)
+                except QualificationError as exc:
+                    if recovery is None:
+                        raise
+                    recovery.handle(exc, kind=kind, request=request, binding=binding, journals=journals)
+                    unavailable_tasks += 1
+                    progress(status(active_journal=kind, active_symbol=request.instrument['inst_id'],
+                        active_kind=request.kind, active_source_status='SOURCE_UNAVAILABLE_FOR_EXACT_ID'))
+                    break
                 guard()
                 result = ingest_page(journal, binding, kind, raw, observed)
                 if result is None:
