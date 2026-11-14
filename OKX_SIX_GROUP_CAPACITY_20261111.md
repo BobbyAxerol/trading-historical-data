@@ -1,5 +1,44 @@
 # H09 capacity — actual six-group 30-day measurement
 
+## Latest actual stat —14November2026 12:50:44UTC
+
+[Machine-readable measurement](OKX_H09_CAPACITY_INVENTORY_20261114.json)
+reuses the existing six-group measurement script below. One read-only stdlib
+process,30s wall/20CPU-s/256MiB address-space limits; command exit0 in0.470s.
+It stats180raw and180Parquet candidate files, checks declared lengths and
+unique device/inode identities. No raw/Parquet payload hash, codec/query test,
+new API request, database open, runtime write, raw deletion or fetch authority.
+The original11November measurement is retained below, not overwritten.
+
+- The30-day physical file totals remain31,063,854,968raw bytes plus
+  38,295,054,125Parquet bytes across ALL SIX full-chain groups.
+- Current volume available1,163,766,743,040bytes(1083.84GiB); unchanged
+  305GiB reserve leaves836,275,486,720bytes(778.84GiB) for planning. Active
+  DR1 temporary allocations and V06 capture make this a time-specific reading,
+  not a promise of the same free space at the next batch admission.
+-2025-01-01 through2026-11-13 leaves652days outside the accepted30-day sample.
+  Same-mean remaining raw+Parquet projection1,507,400,290,955bytes(1403.88GiB)
+  DOES NOT fit. Available planning space corresponds to about361such days.
+- A hypothetical Parquet-only projection is832,279,176,317bytes(775.12GiB),
+  leaving just3.72GiB above the already reserved floor. That is NOT a safe
+  full-history fit: source activity/universe can change and ingestion still
+  needs raw, partials, conversion/temp, metadata and accepted revision costs.
+  Raw retirement is not approved or assumed by this measurement.
+- A finite7-day/six-group pilot has a2x observed combined-mean planning
+  allowance of30.15GiB; it fits the CURRENT space envelope only. It remains
+  conditional on completed acceptance/publication/operations, actual dated
+  source/reference qualification and a frozen finite batch/counter packet.
+  Do not turn this estimate into42download starts or an unbounded loop.
+
+Full-chain existing30days remain preserved; no ATM duplicate lake or silent
+downsampling. Before larger backfill, compare early causal ATM selection and
+eligible rolling raw retirement on a bounded sample with reader equivalence;
+until those gates pass, retain full-chain/raw costs in the forecast. BTC and
+pre2025 books remain deferred. Payload/query/RAM acceptance is still separate
+from this stat-only capacity evidence; no consumer capability was promoted.
+
+## Original measurement —11November2026
+
 Measured19:47:43Asia/Saigon11November2026, using inventory + accepted part
 receipts + actual file stat.180raw inputs and180canonical candidate Parquet
 parts; unique device/inode checks prevent counting public hardlinks twice.
