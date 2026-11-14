@@ -1,5 +1,16 @@
 # _get_data Implementation Plan
 
+## H07 native ATM oracle and bounded public comparison —14Nov2026
+
+[Exact M1 card](OKX_H07_NATIVE_POLICY_DIAGNOSTIC_20261114.md): existing causal
+window planner now compares reference-minute windows and four production
+native selector views, with explicit held inventory flags/expiry limitations.
+Generated fixture PASS is not actual30-day/user/payload acceptance. One NEW
+tiny six-minute public-reader diagnostic, fixed20:40UTC14Nov,180TOTALCPU/
+512MiBread/2MiB receipt budget,1CPU1GiBAS/45CPU/120wall; source/config must be
+committed before the one exclusive start. No book payload, GET, live source,
+manifest/endpoint/env/timer/raw cleanup change. Full H07 remains pending.
+
 ## Actual V06-SA1 R1 queued; DR3 publication interlock qualified —14Nov2026
 
 [Audit R1 evidence](OKX_V06_ORIGINAL_SOURCE_AUDIT_20261114.md#r1-actual-committed-registration--1923utc14nov):

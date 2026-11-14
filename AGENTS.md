@@ -1,5 +1,18 @@
 # Historical Market Data — Locked Session Rules
 
+## H07 policy oracle and six-minute public diagnostic M1 —14Nov2026
+
+- Reuse existing OptionPrefilter/native selector; no duplicate ATM lake or
+  actual-data/user/executable claim from generated fixtures. Full H07 remains
+  pending. Exact12-field card: OKX_H07_NATIVE_POLICY_DIAGNOSTIC_20261114.md.
+- ONE new tiny public diagnostic only, no refused heavy-command bypass:
+  six index minutes/four metadata selections, zero option-book payload/GET.
+  Fixed19:30–20:40UTC14Nov,180TOTALCPU/512MiBread/2MiB receipts; before Arrow
+  imports1CPU/1GiBAS/45CPU/120wall. Source then separate config committed first.
+- Exclusive M1 registration/zero retry, source+public-wheel origins/pins,
+  fresh monitor/exact volume/floors required. No frozen DR3/R1 source/runtime,
+  manifest/env/timer/image/raw cleanup/push change. Full audit uses normal slot.
+
 ## DR3 publication interlock includes V06-SA1 R1 —14Nov2026
 
 - Four earlier exact container holders are NOT the complete pin registry:
