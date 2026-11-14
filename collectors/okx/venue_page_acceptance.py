@@ -26,19 +26,24 @@ COLUMNS = frozenset((*INTS, *NUMERIC, *TEXT, 'quality_flags'))
 KINDS = frozenset(('open_interest', *RATIO_FIELDS))
 
 
-def header(page, request):
-    """Validate the exact bounded request/page binding before any file access."""
+def request_binding(request):
+    """Reuse the frozen request profile, including empty-window validation."""
     require(type(request) in (MinuteRequest, Request), 'V06_PAGE_EXPLICIT_REQUEST')
     request.params()
     require(type(request) is MinuteRequest or (request.kind in KINDS
         and request.instrument['inst_id'] in {s+'-USDT-SWAP' for s in CORE5}),
         'V06_PAGE_ONLY_CAPTURED_MINUTE_OR_CORE5_METRICS')
     binding = hashlib.sha256(encoded(asdict(request))).hexdigest()
+    return binding, 300 if type(request) is MinuteRequest else 100
+
+
+def header(page, request):
+    """Validate the exact bounded request/page binding before any file access."""
+    binding, limit = request_binding(request)
     require(isinstance(page, dict) and page.get('binding') == binding
         and all(type(page.get(k)) is int and 0 <= page[k] <= 150000
             for k in ('ordinal', 'selected', 'written', 'unchanged', 'revisions')),
         'V06_PAGE_EXACT_BINDING_AND_COUNTS')
-    limit = 300 if type(request) is MinuteRequest else 100
     require(page['selected'] <= limit and page['written']+page['unchanged'] == page['selected']
         and page['revisions'] <= page['written'], 'V06_PAGE_COUNTS_RECONCILE')
     prefix = binding+'/page-'+format(page['ordinal'], '06d')
@@ -110,7 +115,8 @@ def audit_page(raw, part_rows, page, request):
     disposition = ('SOURCE_EMPTY_UNRESOLVED' if not stamps else
         'REQUEST_BOUNDARY_REACHED' if next_cursor <= request.start_ms else 'PAGE_COMMITTED_NOT_COMPLETE')
     return dict(status='EXACT_PAGE_PROJECTION_PASS_NOT_GLOBAL_ACCEPTANCE', binding=binding,
-        ordinal=page['ordinal'], source_sha256=source_sha, next_cursor=next_cursor,
+        ordinal=page['ordinal'], source_sha256=source_sha, source_cursor=cursor,
+        next_cursor=next_cursor,
         source_disposition=disposition, source_rows=len(original), written_rows=len(part_rows),
         unchanged_rows_require_global_reconciliation=page['unchanged'],
         revision_rows=page['revisions'], revision_blocks_clean_candidate=page['revisions'] > 0,

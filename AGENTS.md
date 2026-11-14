@@ -2,9 +2,9 @@
 
 ## V06 read-only page auditor prepared —14Nov2026
 
-- Additive venue_page_acceptance reuses exact native requests/schema and keeps
+- Additive page/window auditors reuse exact native requests/schema and keep
   raw/part IO read-only, one bounded page at a time; no writable journal ctor.
--49tiny source tests PASS;4actual Arrow fixtures NOT_RUN, normal slot busy75.
+-67tiny source tests and4Arrow24 host fixtures PASS via ordinary build slot.
   Neither synthetic guard callbacks nor page PASS certify actual V06/source
   history/global reconciliation. Frozen DR1/V06/P1 sources remain unchanged.
 - Full scan/controller/benchmark needs actual terminal, settled accounting,

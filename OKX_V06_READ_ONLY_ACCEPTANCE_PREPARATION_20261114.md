@@ -2,7 +2,7 @@
 
 ## 1. Status and authority
 
-SOURCE_IMPLEMENTED_STDLIB_PASS / ACTUAL_CODEC_NOT_RUN. Within the ordered
+SOURCE_IMPLEMENTED_STDLIB_AND_ARROW24_HOST_FIXTURES_PASS. Within the ordered
 auto-approved goal and V06 acceptance source preparation, not another capture
 grant. Both frozen DR1/V06 workers and their existing costs/starts stay intact.
 
@@ -43,7 +43,9 @@ reader isolation remain independent gates.
   bounded raw projection; physical file/Arrow read-only auditor.
 - tests/test_okx_venue_page_acceptance.py:21tiny generated source fixtures.
 - tests/test_okx_venue_page_acceptance_codec.py:4actual Arrow fixtures,
-  prepared but NOT_RUN because the normal build slot is occupied.
+  now PASS through the ordinary build slot after its earlier busy refusal.
+- collectors/okx/venue_window_acceptance.py and18tiny fixtures: exact committed
+  ordinal/cursor chain and final checkpoint checks, bounded overlap forwarding.
 - Existing venue_acceptance_preparation.audit_ordered_minutes remains the
   owner of ordered gap/duplicate/revision reconciliation, not rewritten here.
 
@@ -65,7 +67,8 @@ revision blockers. Recheck physical identities after parsing. No SQLite or
 writer lock is opened by this helper.
 
 Still required in the eventual full acceptance controller: read-only stable
-journal inventory; per-window cursor-chain continuity; unchanged-source/current
+journal inventory; wire and execute the prepared window-chain audit on actual
+committed pages; unchanged-source/current
 event reconciliation; cross-file ordered minute/metric completeness; source
 listing/expiry qualification; independent accepted38-day overlap; compacted
 candidate/index/footer/hash audit; actual reader/cursor/RAM benchmark. A page
@@ -84,11 +87,29 @@ those cases and a directory swap after decoding, even with the same leaf
 inode. One initial mutation fixture was corrected to really change bytes;
 the final suite passes. No live data or runtime receipts were modified.
 
-Actual Arrow fixture command through Bobby's normal primus-build returned
-exit75, `Build slot busy; ... No job started.` No bypass or retry. Therefore
-physical codec/schema/decode execution is NOT_RUN, not skipped-as-PASS.
-Run these4fixtures in the future matching pinned container/normal slot before
-actual payload acceptance; host dependency success alone is not that profile.
+The initial Arrow fixture command through Bobby's normal primus-build returned
+exit75, `Build slot busy; ... No job started.` No bypass occurred. After DR1
+became actually terminal and the slot became free, the SAME finite45s command
+ran through primus-build as Bobby:4tests PASS/0skip in0.423s. The first sandboxed
+launcher observation could not use its internal sudo; the authorized normal
+launcher was then run outside that sandbox, not with a sudo prefix or bypass.
+These are generated Arrow24 host fixtures, not actual V06 journal acceptance
+or qualification of a future pinned worker's Arrow20/container profile.
+
+### Window-chain continuation
+
+The18new stdlib fixtures, together with the earlier49, PASS67/0skip in0.062s.
+The page proof now includes the ORIGINAL incoming raw cursor. The window audit
+checks exact request/series/binding, contiguous ordinals, strict older progress,
+no page after terminal/empty, final cursor/pages/status equality and per-page
+counts. It forwards ALL normalized overlap rows one page at a time. Tests
+include missing/duplicate/reversed/extra pages, individually valid cursor jumps,
+partial/empty/unstarted windows, metric requests, revision blockers and lazy
+stream consumption. Callback errors propagate once, without retry.
+
+This completes the SOURCE of the window chain, not current_events/digest or
+global continuity/coverage reconciliation. No source-history/full acceptance
+claim follows from a locally exact page or window checkpoint.
 
 ## 9. Resource and write gates
 
@@ -101,8 +122,9 @@ as authority for an acceptance run. Existing DR1 owns the normal heavy slot.
 
 ## 10. Exit criteria
 
-Source preparation passed its stated pure fixtures. Actual codec plus complete
-V06 acceptance/benchmark remain pending. No accepted interval/frontier or
+Source preparation passed67tiny and4actual Arrow24 host fixtures. Matching
+container qualification plus complete V06 acceptance/benchmark remain pending.
+No accepted interval/frontier or
 consumer capability advances merely because the module imports or a page
 projection passes. Terminal V06 alone is not data acceptance.
 

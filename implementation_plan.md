@@ -3,9 +3,9 @@
 ## V06 exact read-only page acceptance prepared —14Nov2026
 
 [Source preparation and actual limits](OKX_V06_READ_ONLY_ACCEPTANCE_PREPARATION_20261114.md):
-49tiny source regressions PASS/0skip;4actual Arrow fixtures NOT_RUN because
-ordinary build slot refused75, no bypass/job start. Reuse raw/request/schema,
-one bounded read per file, preserve overlap/revision and immutable identity;
+67tiny source regressions plus4actual Arrow24 host fixtures PASS/0skip;
+ordinary slot used, no bypass. Page/window chain reuses raw/request/schema,
+one bounded read per file, preserves overlap/revision and immutable identity;
 never instantiate a writable journal to audit retained V06 source. Actual
 terminal/accounting/inventory/global reconciliation/benchmark still required.
 No frozen DR1/V06/P1 source, manifest, runtime clock/start or quota change.
