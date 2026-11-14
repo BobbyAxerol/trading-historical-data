@@ -1,5 +1,15 @@
 # QR — Q reference release, disjoint intervals and native ATM/held preflight
 
+## Current rc12 limitation —14Nov2026
+
+Native `select_asof` ATM/held preflight has an ACTUALLY CONFIRMED UTC-midnight
+presence reset:06Oct00:00 returns0 despite392 past-known, unexpired, in-band
+IDs; an otherwise inventory-coverable held ID is rejected. Do not treat this
+preset as full-period H07 acceptance. This does not revoke the historical
+reference release or the separate explicit-ID payload/quote APIs, which still
+enforce their actual coverage/bootstrap/hash/freshness rules. No public wheel
+or environment was changed. [Evidence, limitations and correction gate](OKX_H07_MIDNIGHT_PRESENCE_DEFECT_20261114.md).
+
 Status: reference PUBLISHED10:30:44VN12Nov2026; actual Bobby/Thanhvuong
 acceptance PASS. Receipt-only closeout10:35:11VN records the worker's retained
 POST-ACCEPTANCE telemetry exit1 (kernel lacks memory.peak), not a data/ACL
