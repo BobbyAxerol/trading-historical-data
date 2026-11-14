@@ -73,5 +73,48 @@
 
 ## Actual execution
 
-Preparation in progress. No new GET or capture has been claimed. Append
-source/test/runtime receipts after they actually exist.
+**CAPTURE_ADMITTED_PRIVATE_BACKGROUND,14Nov2026 06:57:50UTC.** This is an
+actual new capture, not a queued promise. Source commit `a6cff2a`; immutable
+ZIP SHA256 `649b7d944771556439c1c610ad2dc8966c0b24da6a5c31c34d046bbd8c901e4c`.
+Canonical manifest remains
+`dfdf36ca6679109f7f6ebe87bdaeab3d0fb81b8c1d21974dc28a332ca9038ef8`.
+
+- Container: `primus-hmd-okx-venue-v06-20261114-capture-1`, ID
+  `cc20fbfbad8c4339565038a0535db8f0cd87b6e7aa380335419234904cdef938`.
+  Real Docker and in-container kernel gates PASS:0.5CPU/1GiB/swap0/128PIDs,
+  parent `primus-build.slice`, read-only root/capdropALL/no-new-privileges,
+  only private generation writable, restart=no. OOM=false/restarts0.
+- Frozen plan:13 explicit instruments,1533 missing month windows and20
+  recent-metric tasks. Seven core IDs plus six proved expired ETH delivery
+  IDs; not an invented complete historical delivery universe. Accepted273600
+  public minutes are excluded. At most150000GET and all other fences still
+  apply; this does not assert the whole requested range fits the quota.
+- Matching focused fixtures:43PASS/0skips,0.747s in final pre-commit run;
+  repeated successfully at activation. One actual synthetic native/Arrow
+  page roundtrip PASS in0.618CPU-s before any GET, preserving native/base/
+  quote quantities exactly. Three broader Arrow integration tests and legacy
+  heavy regression remain NOT_RUN: normal primus-build refused busy75. No
+  equivalent heavy command was run outside its slot.
+- At06:58:47UTC:107GET,523995response bytes; last progress104committed pages/
+  9434native metric feature rows,0revisions/0quarantines. Six task windows
+  had source-empty unresolved tails; these are NOT certified historical EOF
+  or proof of gapless coverage. Recent metrics run first; minute capture
+  follows independently. Counts are provisional, not joined published rows.
+- Runtime sample:72.89MiB RAM,10.96%CPU,2PIDs. Hard maximum remains1GiB/
+  0.5CPU. Before/early-after free disk: volume1137.53GiB, local194.18GiB;
+  current capture is only MiB-scale. A1 remains active with no child worker,
+  waiting its ordinary shared slot; its source/budget/data are unchanged.
+
+Private operator receipts are under
+`/srv/primus/historical-market-data/state/okx_historical/phase_venue_compat/20261114-v06-v1/`:
+`registration.json`, `host-profile.json`, `startup-diagnostic.json`,
+`progress.json`, `heartbeat.json`, `transport/budget.json`, and finally
+`result.json` on stop. Atomic JSON updates are on host disk; do not mistake
+quiet Docker stdout for no progress. Neither researchers nor public readers
+should query this private generation.
+
+Do not re-run the launcher or start a second job to check progress. The
+detached capture continues under the original absolute deadline17Nov06:20UTC
+(13:20Vietnam). A later stop preserves all checkpoint/raw/cost evidence.
+Acceptance and publication remain separate gates; endpoints, user venvs,
+raw retention, images, timers and other projects were not changed this round.
