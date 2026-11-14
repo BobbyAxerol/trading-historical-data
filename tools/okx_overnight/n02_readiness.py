@@ -74,6 +74,9 @@ def fit_estimate(groups,measurements,*,already_cpu=0,already_reads=0,already_out
     """
     require(set(groups)==set(measurements) and len(groups)==8,'A1_MEASURE_ALL_EIGHT_GROUPS')
     cpu=read=temporary=payload=0
+    split_reads=all('source_part_read_bytes' in sample for sample in measurements.values())
+    require(split_reads or all('source_part_read_bytes' not in sample
+        for sample in measurements.values()),'A1_NO_MIXED_READ_MEASUREMENT_PROFILES')
     for key,facts in groups.items():
         sample=measurements[key]
         require(sample['scope']=='FULL_PIPELINE_MEASUREMENT_ONLY_NOT_ACCEPTANCE'
@@ -83,7 +86,20 @@ def fit_estimate(groups,measurements,*,already_cpu=0,already_reads=0,already_out
             'A1_REAL_PIPELINE_MEASUREMENT_REQUIRED')
         scale=max(facts['rows']/sample['rows'],facts['parts']/sample['parts'])
         cpu+=2*scale*sample['cpu_seconds']
-        read+=math.ceil(2*scale*sample['read_bytes'])
+        if split_reads:
+            # A row-group pilot hashes the WHOLE source shard. That fixed
+            # charge must scale with full shard bytes, not selected-row count.
+            # Preserve multiplier2 and every actual debit; the residual covers
+            # decoding, metadata, DB, sorted output and exact readback.
+            fixed=sample['source_part_read_bytes']
+            require(type(fixed) is int and 0<fixed<=sample['read_bytes']
+                and type(facts.get('parquet_bytes')) is int
+                and fixed<=3*facts['parquet_bytes'],
+                'A1_MEASURED_SOURCE_PART_READ_COMPONENT')
+            read+=math.ceil(2*(3*facts['parquet_bytes']+scale*(sample['read_bytes']-fixed)))
+        else:
+            # Retained old measurements keep their old conservative model.
+            read+=math.ceil(2*scale*sample['read_bytes'])
         temporary+=math.ceil(2*scale*sample['temp_bytes'])
         payload+=math.ceil(2*scale*sample['output_bytes'])
     totals=dict(cpu_seconds=math.ceil(cpu)+already_cpu+600,
@@ -93,6 +109,7 @@ def fit_estimate(groups,measurements,*,already_cpu=0,already_reads=0,already_out
     blockers=[key for key in ('cpu_seconds','read_bytes','temp_bytes','output_bytes') if totals[key]>caps[key]]
     return dict(status='FIT_FOR_FULL_A1_WITHIN_CAPS_NOT_ACCEPTANCE' if not blockers else 'STOP_A1_ESTIMATE_EXCEEDS_CAP',
         estimated_totals=totals,blocking_resources=blockers,multiplier=2,
+        read_model='WHOLE_SHARD_BYTES_PLUS_SCALED_PIPELINE_RESIDUAL_V2' if split_reads else 'LEGACY_MAX_ROW_PART_SCALE_V1',
         phase_caps_unchanged=True,source_accepted=False,execution_approved=False)
 
 

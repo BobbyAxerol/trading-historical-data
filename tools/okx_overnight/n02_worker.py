@@ -269,6 +269,7 @@ def main(*, context=None):
                 measurements[group]=dict(scope='FULL_PIPELINE_MEASUREMENT_ONLY_NOT_ACCEPTANCE',rows=sample['source_rows'],
                     parts=sample['source_parts'],cpu_seconds=meter.process_measurement()['process_tree_cpu_seconds']-cpu_before,
                     wall_seconds=time.monotonic()-begun,read_bytes=sample['read_charged_bytes'],
+                    source_part_read_bytes=sample['source_part_read_bytes'],
                     temp_bytes=max(1,after['temp_bytes']-before['temp_bytes']),
                     output_bytes=max(1,after['output_bytes']-before['output_bytes']))
             guard(True);pilot_start=None;stage='FIT_GATE';current=facts(True)

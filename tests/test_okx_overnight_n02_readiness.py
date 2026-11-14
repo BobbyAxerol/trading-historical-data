@@ -57,5 +57,55 @@ class N02ReadinessTests(unittest.TestCase):
         pilot.pop('7')
         with self.assertRaises(QualificationError):gate.fit_estimate(groups,pilot)
 
+    def split_measured(self):
+        groups,pilot=self.measured()
+        for key in groups:
+            groups[key]['parquet_bytes']=10000
+            pilot[key].update(read_bytes=3100,source_part_read_bytes=3000)
+        return groups,pilot
+
+    def test_whole_shard_hash_scales_by_shard_bytes_not_sampled_rows(self):
+        groups,pilot=self.split_measured()
+        result=gate.fit_estimate(groups,pilot,already_reads=12345)
+        # Per group: 2 * (3*10000 source bytes + 100*100 residual).
+        self.assertEqual(result['estimated_totals']['read_bytes'],
+            8*80000+12345+4*a.GIB)
+        self.assertEqual(result['read_model'],
+            'WHOLE_SHARD_BYTES_PLUS_SCALED_PIPELINE_RESIDUAL_V2')
+        self.assertEqual(result['multiplier'],2)
+        self.assertFalse(result['execution_approved'])
+        self.assertFalse(result['source_accepted'])
+
+    def test_split_model_keeps_all_prior_cpu_io_and_output_debits(self):
+        groups,pilot=self.split_measured()
+        base=gate.fit_estimate(groups,pilot)
+        debited=gate.fit_estimate(groups,pilot,already_cpu=77,already_reads=1234,already_output=4567)
+        for key,delta in (('cpu_seconds',77),('read_bytes',1234),('output_bytes',4567)):
+            self.assertEqual(debited['estimated_totals'][key]-base['estimated_totals'][key],delta)
+
+    def test_old_measurements_stay_legacy_and_are_not_reinterpreted(self):
+        groups,pilot=self.measured()
+        result=gate.fit_estimate(groups,pilot)
+        self.assertEqual(result['read_model'],'LEGACY_MAX_ROW_PART_SCALE_V1')
+        self.assertEqual(result['estimated_totals']['read_bytes'],8*2*100*1000+4*a.GIB)
+
+    def test_partial_impossible_or_noninteger_read_components_refused(self):
+        for bad in (-1,0,True,3000.0,3101,30001):
+            groups,pilot=self.split_measured();pilot['0']['source_part_read_bytes']=bad
+            with self.subTest(bad=bad),self.assertRaises(QualificationError):
+                gate.fit_estimate(groups,pilot)
+        groups,pilot=self.split_measured();pilot['0'].pop('source_part_read_bytes')
+        with self.assertRaisesRegex(QualificationError,'MIXED_READ'):
+            gate.fit_estimate(groups,pilot)
+        groups,pilot=self.split_measured();groups['0']['parquet_bytes']=999
+        with self.assertRaisesRegex(QualificationError,'READ_COMPONENT'):
+            gate.fit_estimate(groups,pilot)
+
+    def test_residual_pipeline_reads_still_block_fit_when_large(self):
+        groups,pilot=self.split_measured();pilot['0']['read_bytes']=2*a.GIB
+        result=gate.fit_estimate(groups,pilot)
+        self.assertIn('read_bytes',result['blocking_resources'])
+        self.assertEqual(result['status'],'STOP_A1_ESTIMATE_EXCEEDS_CAP')
+
 
 if __name__=='__main__':unittest.main()

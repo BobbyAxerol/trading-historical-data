@@ -7,12 +7,42 @@ import unittest
 
 from collectors.okx.catalog import QualificationError
 from collectors.okx.nonbook_acceptance import prepare_release,_exact
-from collectors.okx.history_storage import NONBOOK_NUMERIC_PROFILE
+from collectors.okx.history_storage import LEGACY_NUMERIC_PROFILE,NONBOOK_NUMERIC_PROFILE,numeric_row,schema
 from collectors.okx.numeric_archive import sha
-from tools.okx_overnight.a1_pipeline import build,exact_checker
+from tools.okx_overnight.a1_pipeline import build,exact_checker,promote_checked_table
 
 
 class A1PipelineTests(unittest.TestCase):
+    def test_checked_v2_promotion_reuses_arrow_buffers_without_decimal_reconstruction(self):
+        import pyarrow as pa
+        from tests.test_okx_overnight_a1_exact import A1ExactTests
+        report,row=A1ExactTests().fixture();exact_checker(report)(row)
+        table=pa.Table.from_pylist([row],schema=schema(NONBOOK_NUMERIC_PROFILE))
+        promoted=promote_checked_table(table,NONBOOK_NUMERIC_PROFILE)
+        self.assertIs(promoted,table)
+        self.assertEqual(promoted.to_pylist(),[row])
+
+    def test_checked_legacy_promotion_is_lossless_and_refuses_amount_overflow(self):
+        import pyarrow as pa
+        from tests.test_okx_overnight_a1_exact import A1ExactTests
+        _,row=A1ExactTests().fixture()
+        row['quantity']=Decimal('0.006035')
+        table=pa.Table.from_pylist([numeric_row(row)],schema=schema())
+        expected=pa.Table.from_pylist([numeric_row(row,numeric_profile=NONBOOK_NUMERIC_PROFILE)],
+            schema=schema(NONBOOK_NUMERIC_PROFILE))
+        self.assertTrue(promote_checked_table(table,LEGACY_NUMERIC_PROFILE).equals(expected,check_metadata=True))
+        row['quantity']=Decimal('100000000000000')
+        overflow=pa.Table.from_pylist([numeric_row(row)],schema=schema())
+        with self.assertRaises(pa.ArrowInvalid):promote_checked_table(overflow,LEGACY_NUMERIC_PROFILE)
+
+    def test_promotion_rejects_wrong_profile_metadata_and_unknown_schema(self):
+        import pyarrow as pa
+        table=pa.Table.from_pylist([],schema=schema(NONBOOK_NUMERIC_PROFILE))
+        for changed,profile in ((table,'unknown'),(table,LEGACY_NUMERIC_PROFILE),
+                (table.replace_schema_metadata({}),NONBOOK_NUMERIC_PROFILE)):
+            with self.subTest(profile=profile),self.assertRaisesRegex(QualificationError,'PROMOTION_SOURCE_SCHEMA'):
+                promote_checked_table(changed,profile)
+
     def artifact(self,root,name,rows):
         from tests.test_okx_nonbook_archive import NonbookArchiveTests
         helper=NonbookArchiveTests();folder=root/name;folder.mkdir()
@@ -50,6 +80,24 @@ class A1PipelineTests(unittest.TestCase):
                 build([first,second],root/'bad',prefix='r',guard=lambda:None)
             self.assertFalse((root/'bad/r/candidate.json').exists())
 
+    def test_arrow_reuse_still_revalidates_every_original_row(self):
+        from unittest.mock import patch
+        from tests.test_okx_nonbook_archive import NonbookArchiveTests
+        helper=NonbookArchiveTests()
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder);artifact,_=self.artifact(root,'one',
+                [helper.trade(trade=str(n+1)) for n in range(5)])
+            checked=[]
+            def factory(report):
+                native=exact_checker(report)
+                def check(row):
+                    checked.append(row['trade_id']);native(row)
+                return check
+            with patch('tools.okx_overnight.a1_pipeline.exact_checker',side_effect=factory):
+                result=build([artifact],root/'new',prefix='r',guard=lambda:None)
+            self.assertEqual(checked,['1','2','3','4','5'])
+            self.assertEqual(result['source_rows'],5)
+
     def test_pilot_keeps_original_receipt_and_never_writes_candidate(self):
         from tests.test_okx_nonbook_archive import NonbookArchiveTests
         helper=NonbookArchiveTests()
@@ -58,6 +106,8 @@ class A1PipelineTests(unittest.TestCase):
             result=build([artifact],root/'pilot',prefix='r',guard=lambda:None,
                 measurement_parts={(artifact['report_sha256'],report['parts'][0]['path'])})
             self.assertEqual(result['status'],'MEASUREMENT_ONLY_NOT_ACCEPTANCE')
+            self.assertEqual(result['source_part_read_bytes'],3*report['parts'][0]['bytes'])
+            self.assertGreaterEqual(result['read_charged_bytes'],result['source_part_read_bytes'])
             self.assertEqual(result['rows'],2);self.assertFalse((root/'pilot/r/candidate.json').exists())
             self.assertEqual(sha(artifact['root']/'candidate.json'),artifact['report_sha256'])
             self.assertFalse(result['source_proof_verified']);self.assertFalse(result['consumer_released'])

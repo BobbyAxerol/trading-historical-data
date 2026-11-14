@@ -14,7 +14,7 @@ import os
 from pathlib import Path,PurePosixPath
 import sqlite3
 
-from collectors.okx.history_storage import LEGACY_NUMERIC_PROFILE,NONBOOK_NUMERIC_PROFILE,numeric_row,schema
+from collectors.okx.history_storage import LEGACY_NUMERIC_PROFILE,NONBOOK_NUMERIC_PROFILE,schema
 from collectors.okx.nonbook_acceptance import CONTRACT,DATASET_ID
 from collectors.okx.nonbook_archive import BoundedSink,market_digest
 from collectors.okx.nonbook_input import groups, layout
@@ -42,6 +42,22 @@ def allocated_bytes(root):
         require(not any((Path(directory)/name).is_symlink() for name in folders+files),'A1_TEMP_SYMLINK')
         total+=sum((Path(directory)/name).stat().st_size for name in files)
     return total
+
+
+def promote_checked_table(table, source_profile):
+    """Promote an already row-checked Arrow group without rebuilding Python rows.
+
+    This does NOT replace exact_checker: build calls it for every original row
+    before reaching here. V2 can share its original buffers. Legacy decimal18
+    amounts use Arrow's safe decimal24 cast, which refuses overflow/truncation.
+    Unknown profiles or metadata are never a permissive cast fallback.
+    """
+    require(source_profile in {LEGACY_NUMERIC_PROFILE, NONBOOK_NUMERIC_PROFILE}
+        and table.schema.equals(schema(source_profile), check_metadata=True),
+        'A1_EXACT_PROMOTION_SOURCE_SCHEMA')
+    if source_profile == NONBOOK_NUMERIC_PROFILE:
+        return table
+    return table.cast(schema(NONBOOK_NUMERIC_PROFILE), safe=True)
 
 
 def build(artifacts,output,*,prefix,guard,expected=(),read_cap=8*1024**3,
@@ -75,6 +91,7 @@ def build(artifacts,output,*,prefix,guard,expected=(),read_cap=8*1024**3,
     guard();target.mkdir(parents=True);scratch=target/'_scratch';scratch.mkdir()
     spill=scratch/'spill';spill.mkdir();destination=target/prefix;destination.mkdir(parents=True)
     used=source_rows=source_parts=artifact_count=0;selected=set();physical_inputs=set();temp_peak=0
+    source_part_read_bytes=0
     read_start=process_io()['rchar']
     # This ADDITIVE A1 engine targets V2. Legacy endpoint/default schemas are
     # untouched; every legacy input must promote losslessly or stop explicitly.
@@ -130,6 +147,7 @@ def build(artifacts,output,*,prefix,guard,expected=(),read_cap=8*1024**3,
                     and (not sample or source_parts<=len(measurement_parts)),'A1_PART_COUNT_CAP');budget(32*MIB)
                 path=safe(root,ref['path']);size=path.stat().st_size
                 require(0<size<=16*MIB and size==ref['bytes'],'A1_PART_SIZE');charge(3*size)
+                source_part_read_bytes+=3*size
                 before=tuple(getattr(path.stat(),key) for key in ('st_dev','st_ino','st_size','st_mtime_ns','st_ctime_ns'))
                 require(sha(path)==ref['sha256'],'A1_PART_HASH')
                 with pq.ParquetFile(path) as part:
@@ -138,9 +156,9 @@ def build(artifacts,output,*,prefix,guard,expected=(),read_cap=8*1024**3,
                         for ordinal,row in enumerate(values):
                             if ordinal%256==0:guard()
                             check(row);digests.append(market_digest(row))
-                        # Legacy -> V2 promotion is exact, before DuckDB.
-                        promoted=pa.Table.from_pylist([numeric_row(row,numeric_profile=NONBOOK_NUMERIC_PROFILE)
-                            for row in values],schema=schema(NONBOOK_NUMERIC_PROFILE))
+                        # All original rows were checked above. Reuse V2
+                        # buffers, or safe-cast legacy amounts, before DuckDB.
+                        promoted=promote_checked_table(table,source_profile)
                         promoted=promoted.append_column('_market_digest',pa.array(digests,pa.string()))
                         promoted=promoted.append_column('_ingest_ordinal',pa.array(range(source_rows,source_rows+len(values)),pa.int64()))
                         promoted=promoted.append_column('_trade_digits',pa.array([str(int(row['trade_id'] or '0')) for row in values],pa.string()))
@@ -245,9 +263,10 @@ def build(artifacts,output,*,prefix,guard,expected=(),read_cap=8*1024**3,
         expected_intervals=sum(len(x) for x in expected_by_key.values()),
         expected_intervals_complete=bool(expected_by_key) and missing==0,
         source_proof_verified=False,consumer_released=False,raw_deleted=0,network_requests=0,
-        read_charged_bytes=used,canonical_payload_bytes=written,temp_peak_bytes=temp_peak,
+        read_charged_bytes=used,source_part_read_bytes=source_part_read_bytes,
+        canonical_payload_bytes=written,temp_peak_bytes=temp_peak,
         public_index_granularity='ONE_RECORD_PER_SORTED_SHARD_NOT_PER_EVENT',numeric_profile=final_profile,
-        pipeline='A1_EXACT_PYTHON_NORMALIZE_BOUNDED_ARROW_DUCKDB_SORT_V1',
+        pipeline='A1_EXACT_PYTHON_NORMALIZE_ARROW_REUSE_DUCKDB_SORT_V2',
         quality=['MODELED_KNOWN_TIME_NOT_OBSERVED_PUBLICATION','NATIVE_UNITS_NO_HISTORICAL_FACTOR_CONVERSION',
             'NO_IMPLIED_TRADE_MINUTE_CONTINUITY','SOURCE_OVERLAP_AND_COMPLETE_INVENTORY_PROOF_REQUIRED'])
     atomic_json(destination/('measurement.json' if sample else 'candidate.json'),report);sync_dir(destination);guard()
