@@ -469,3 +469,29 @@ attributed to this source-only work.
 12. **Handoff:** actual source/registration/CID/kernel/monitor/disk evidence,
     cumulative costs/reused pages/new rows and pending gates. Keep A1 queued
     on its own grant; capture3 authority never permits full A1 or publication.
+
+<a id="v06-r-approved-execution"></a>
+
+### V06-R approved execution —14Nov2026
+
+Owner replied **"Duyệt nhé"** to the exact above proposal preserved at
+`2653db788d7eca7ae300e0795090cc0f8872c626`, whole-document SHA256
+`4395f5aa54ea0ecf0bfa51938cacf9cf521e13ffaf0e2d9098cd33e9086ece1d`.
+This supersedes ONLY historical PROPOSED_ONLY/NOT_IMPLEMENTED status; all
+original costs/checkpoints/deadline remain. ExactlyONE additional start3,
+0retry/no fourth start. Old registration/source ZIPs remain immutable.
+
+Implementation: `tools/recover_okx_v06_20261114.py` plus pure recovery grant,
+strict opt-in worker/actual-profile validation and separate `attempt-3/`.
+Read-only `--check` PASS at08:18UTC: predecessor actually exited1/noOOM/
+restart0, exact3950 witness, settled budget, healthy monitor/active volume;
+no GET or new runtime control yet. Expected minimum start CPU1141seconds,
+prep read2483027968B plus prior process read1543834685B; transport decoding/
+output counters remain cumulative. Hash reuse limited to2GiB, not a lake audit.
+
+137 matching tiny stdlib fixtures PASS/0skip in1.671s. Normal
+`primus-build -- ... FullCaptureCodecTests` refused busy slot (exit75), no
+test/container started and no bypass. Only the original bounded one-page
+actual codec startup is admitted inside capture3; full acceptance stays
+separate after writer clean stop. Runtime launch/status will be appended
+after actual registration/profile/diagnostic evidence, not inferred here.

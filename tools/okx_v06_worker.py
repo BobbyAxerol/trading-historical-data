@@ -31,10 +31,12 @@ APPROVED_CAPS = dict(cpus=0.5, memory_bytes=GIB, wall_seconds=72*3600,
 METADATA_RESERVE = 16*MIB
 
 
-def control_path(root, attempt):
-    """Exactly two approved starts; keep all first-start control evidence."""
-    require(isinstance(attempt, str) and attempt in {'1', '2'}, 'V06_ONLY_TWO_CAPTURE_STARTS')
-    return Path(root) if attempt == '1' else Path(root)/'attempt-2'
+def control_path(root, attempt, *, settled_recovery=False):
+    """Legacy two starts, or the separate explicitly approved third start."""
+    require(type(settled_recovery) is bool and isinstance(attempt, str)
+        and (attempt in {'1', '2'} or attempt == '3' and settled_recovery),
+        'V06_ONLY_APPROVED_CAPTURE_STARTS')
+    return Path(root) if attempt == '1' else Path(root)/('attempt-'+attempt)
 
 
 def validate_registration(reg, *, now, attempt=1):
@@ -58,7 +60,7 @@ def validate_registration(reg, *, now, attempt=1):
     require(isinstance(reg.get('pins'), dict) and reg['pins'], 'V06_FROZEN_SOURCE_MEMBERS')
     require(type(reg.get('output_device')) is int and isinstance(reg.get('boot_id'), str)
         and reg['boot_id'], 'V06_EXPLICIT_BOOT_AND_OUTPUT_DEVICE')
-    require(type(attempt) is int and attempt in {1, 2}
+    require(type(attempt) is int and attempt in {1, 2, 3}
         and type(reg.get('capture_start_number', 1)) is int
         and reg.get('capture_start_number', 1) == attempt, 'V06_REGISTRATION_START_BINDING')
     prior_cpu = reg.get('prior_attempt_cpu_debit', 0)
@@ -76,6 +78,9 @@ def validate_registration(reg, *, now, attempt=1):
             and all(c in '0123456789abcdef' for c in previous)
             and 'prior_attempt_cpu_debit' in reg and 'prior_attempt_read_debit' in reg,
             'V06_CORRECTIVE_START_REQUIRES_PRIOR_SOURCE_AND_COSTS')
+    if attempt == 3:
+        from tools.okx_v06_recovery_contract import validate_grant
+        validate_grant(reg)
 
 
 def finite_costs(reg, *, now, kernel_cpu, process_cpu, actual_rchar,
@@ -162,12 +167,25 @@ def run():
     from collectors.okx.venue_full_capture import FullCaptureTransport, run_capture
     os.umask(0o027)
     attempt_text = os.environ.get('PRIMUS_HMD_V06_ATTEMPT', '1')
-    control = control_path(ROOT, attempt_text)
+    recovery = os.environ.get('PRIMUS_HMD_V06_SETTLED_RECOVERY') == 'approved'
+    require(not recovery or attempt_text == '3', 'V06_R_SEPARATE_THIRD_START_ONLY')
+    control = control_path(ROOT, attempt_text, settled_recovery=recovery)
     attempt = int(attempt_text)
     require(control.is_dir() and not control.is_symlink(), 'V06_EXISTING_CONTROL_DIRECTORY_REQUIRED')
     reg = json.loads((control/'registration.json').read_bytes())
     registration_pin = sha(control/'registration.json')
     validate_registration(reg, now=time.time(), attempt=attempt)
+    if recovery:
+        from tools.okx_v06_recovery_contract import carry_costs
+        previous = ROOT/'attempt-2'
+        require(sha(previous/'registration.json') == reg['predecessor_registration_sha256']
+            and sha(previous/'result.json') == reg['predecessor_result_sha256']
+            and sha(ROOT/'transport/budget.json') == reg['retained_transport_budget_sha256'],
+            'V06_R_IMMUTABLE_PREDECESSOR_AND_SETTLED_BUDGET')
+        expected = carry_costs(json.loads((previous/'registration.json').read_bytes()),
+            json.loads((previous/'result.json').read_bytes()), now=time.time())
+        require(all(reg.get(k) == v for k, v in expected.items()),
+            'V06_R_ALL_PREVIOUS_COSTS_AND_GRANT_EXACT')
     require(sha('/source.zip') == reg['source_zip_sha256']
         and sha(ROOT/'plan.json') == reg['plan_sha256'], 'V06_FROZEN_SOURCE_AND_PLAN')
     with zipfile.ZipFile('/source.zip') as archive:
@@ -278,7 +296,8 @@ def run():
             transport = FullCaptureTransport(ROOT/'transport', guard,
                 authority_sha256=reg['authority_sha256'])
             capture_plan = {key: plan[key] for key in ('minute', 'metrics', 'authority_sha256')}
-            capture = run_capture(ROOT/'capture', capture_plan, transport=transport, guard=guard, progress=emit)
+            capture = run_capture(ROOT/'capture', capture_plan, transport=transport, guard=guard,
+                progress=emit, recover_settled_sources=recovery)
             latest = measurement()
             immutable()
     except BaseException as exc:

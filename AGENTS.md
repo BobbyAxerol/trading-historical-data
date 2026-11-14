@@ -1,5 +1,24 @@
 # Historical Market Data — Locked Session Rules
 
+## Owner-approved V06-R one additional start —14Nov2026
+
+- Bobby replied "Duyệt nhé" to the V06-R proposal preserved at2653db7,
+  OKX_V06_EXECUTION_20261114.md#v06-r-one-start-proposal. Supersede ONLY its
+  proposed status: exactlyONE additional capture3,0retry/no fourth start.
+- Keep frozen13IDs/1533minute+20metric tasks, original prep-inclusive72h
+  deadline17Nov06:20UTC,50000CPU/150000GET/16GiBresponse/512GiBread+decode/
+  64GiBALLoutput/8GiBtemp;0.5CPU/1GiB/noSwap/128PIDs and shared3CPU/8GiB.
+  Debit ALL prior costs plus>=180prepCPU/>=2GiBprep/read; no counter reset.
+- Verify stopped predecessor/pins and committed prefix ONCE<=2GiB, freeze
+  committed source into separate attempt-3 control, actual host+kernel+one-page
+  codec PASS before GET. Seed retained3950 without re-fetch/cursor advance;
+  isolate only proved exact-ID50047, never follow replacement suggestions.
+- Existing image only; no A1 hotpatch/slot takeover, heavy-test bypass,
+  publication/manifest/venv/timer/raw deletion/push/merge/otherproject change.
+  Launcher tools.recover_okx_v06_20261114 --run-approved-recovery requires
+  PRIMUS_HMD_OKX_V06_R_20261114_APPROVED=approved. Full acceptance remains
+  separate after writer clean stop; exit0 is never full-history certification.
+
 ## Owner-requested V06 settled-source recovery preparation —14Nov2026
 
 - Bobby requested handling the observed50047 failure while preserving all

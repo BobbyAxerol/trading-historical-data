@@ -96,8 +96,10 @@ def mounts(control=None):
         (c.RUNTIME/'logs', '/local-check', False)]
 
 
-def command(pin, *, control=None, name=None, attempt=1):
-    require(attempt in (1, 2), 'V06_AT_MOST_TWO_CAPTURE_STARTS')
+def command(pin, *, control=None, name=None, attempt=1, settled_recovery=False):
+    require(type(settled_recovery) is bool and
+        (attempt in (1, 2) and not settled_recovery or attempt == 3 and settled_recovery),
+        'V06_EXPLICIT_APPROVED_START_ONLY')
     argv = ['sudo', '-n', 'docker', 'run', '-d', '--pull', 'never', '--name', name or c.NAME,
         '--restart', 'no', '--read-only', '--network', 'bridge',
         '--cgroup-parent', 'primus-build.slice', '--cap-drop', 'ALL',
@@ -106,15 +108,19 @@ def command(pin, *, control=None, name=None, attempt=1):
         '--tmpfs', '/tmp:rw,nosuid,size=128m', '--log-opt', 'max-size=1m',
         '--log-opt', 'max-file=1', '-e', 'PYTHONDONTWRITEBYTECODE=1',
         '-e', 'OMP_NUM_THREADS=1', '-e', 'OPENBLAS_NUM_THREADS=1']
-    if attempt == 2:
-        argv += ['-e', 'PRIMUS_HMD_V06_ATTEMPT=2']
+    if attempt in (2, 3):
+        argv += ['-e', 'PRIMUS_HMD_V06_ATTEMPT='+str(attempt)]
+    if settled_recovery:
+        argv += ['-e', 'PRIMUS_HMD_V06_SETTLED_RECOVERY=approved']
     for source, target, writable in mounts(control):
         argv += ['--mount', f'type=bind,src={source.resolve()},dst={target}'
             + ('' if writable else ',readonly')]
     return argv+['--entrypoint', 'python', c.IMAGE, *bootstrap(pin)]
 
 
-def verify_profile(actual, pin, *, control=None, attempt=1):
+def verify_profile(actual, pin, *, control=None, attempt=1, settled_recovery=False):
+    require(attempt in (1, 2) and not settled_recovery or attempt == 3 and settled_recovery is True,
+        'V06_PROFILE_EXPLICIT_APPROVED_START_ONLY')
     h, state, config = actual['HostConfig'], actual['State'], actual['Config']
     require(actual['Image'] == c.IMAGE and config['User'] == '1000:1000'
         and config['Entrypoint'] == ['python'] and config['Cmd'] == bootstrap(pin)
@@ -125,7 +131,9 @@ def verify_profile(actual, pin, *, control=None, attempt=1):
         and 'no-new-privileges' in h['SecurityOpt'] and actual['RestartCount'] == 0
         and not state['OOMKilled'] and not state['Error'], 'V06_ACTUAL_DOCKER_PROFILE')
     attempt_env = [v for v in config['Env'] if v.startswith('PRIMUS_HMD_V06_ATTEMPT=')]
-    require(attempt_env == (['PRIMUS_HMD_V06_ATTEMPT=2'] if attempt == 2 else []),
+    require(attempt_env == (['PRIMUS_HMD_V06_ATTEMPT='+str(attempt)] if attempt in (2, 3) else [])
+        and [v for v in config['Env'] if v.startswith('PRIMUS_HMD_V06_SETTLED_RECOVERY=')]
+            == (['PRIMUS_HMD_V06_SETTLED_RECOVERY=approved'] if settled_recovery else []),
         'V06_EXACT_CAPTURE_ATTEMPT')
     expected = {target: (str(source.resolve()), writable) for source, target, writable in mounts(control)}
     observed = {v['Destination']: (v['Source'], v['RW']) for v in actual['Mounts'] if v['Type'] == 'bind'}

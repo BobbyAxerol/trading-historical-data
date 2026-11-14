@@ -1,5 +1,15 @@
 # _get_data Implementation Plan
 
+## V06-R APPROVED —14Nov2026, one additional recovery start
+
+Owner reply "Duyệt nhé" approves the exact2653db7 V06-R proposal, superseding
+only its historical proposed status. Implement/test/freeze a distinct one-use
+third-start launcher; hash/reuse committed prefix<=2GiB and retained3950 error
+without GET, then resume other original IDs. Same original deadline/caps and
+all old costs plus>=180CPU/>=2GiB new preparation debits. No fourth start,
+publication/timer/venv/image change/raw deletion or A1 interference.
+[Approved packet and actual execution](OKX_V06_EXECUTION_20261114.md#v06-r-one-start-proposal).
+
 ## V06 settled-source recovery preparation —14Nov2026
 
 Owner requested recovery of exact-ID50047 without losing checkpoints. Source
