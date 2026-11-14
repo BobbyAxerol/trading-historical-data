@@ -1,5 +1,20 @@
 # Historical Market Data — Locked Session Rules
 
+## Finite prefix-normalization measurement NORM1 —14Nov2026
+
+- Owner-auto-approved ordered H06/H07 goal admits NEW NORM1, not old retry.
+  Fixed15:10–15:50UTC,one offline worker/zero retry,1CPU2GiB/noSwap/netnone;
+ 600TOTALCPU/1GiBread/128MiBtemp/16MiBout, including preparation/controller.
+- Actual same eight WHOLE CAL1 parts/77089rows; no measurement DB INSERT or
+  sort. Same exact checker/digests/Arrow/ordinal fields, seven proof semantic
+  modules unchanged.52host codec fixtures PASS/0skip6.283s; actual pinned
+  Arrow20 measurements still required. Ordinary slot/five leases/guards.
+- Source93f6033/99memberZIP689c7419... registered in config before start.
+  Debit full600CPU/1GiBread/128MiBtemp/16MiBout in future, preserve all old
+  costs and S1 audit debit. No old cap inflation/cleanup/fetch/publication/
+  timer/env/push or V06 frozen-source/runtime change. Card:
+  OKX_A1_NORMALIZATION_MEASUREMENT_20261114.md.
+
 ## S1 projection reuse qualification —14Nov15:00UTC
 
 - ONE finite read-only audit now CONSUMED: exact stopped DR2 receipts/profile

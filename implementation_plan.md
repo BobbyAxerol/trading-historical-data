@@ -1,5 +1,16 @@
 # _get_data Implementation Plan
 
+## H06/H07 incoming-prefix normalization measurement —14Nov2026
+
+[Finite NORM1 card](OKX_A1_NORMALIZATION_MEASUREMENT_20261114.md): distinguish
+required per-row normalization from already-done DB inserts. SAME eight whole
+CAL1 parts/77089rows, pinned offline image after actual kernel/mount/profile
+and matching fixtures; source93f6033/99memberZIP689c7419... precommitted.
+52host codec/parity/finite tests PASS/0skip6.283s, not real payload measurement.
+Fixed15:10–15:50UTC/one start/zero retry,600TOTALCPU/1GiBread/128MiBtemp/
+16MiBout; full conservative debit retained within110000CPU total. No DB or
+canonical writes/publication/new GET/timer/cleanup/V06 change. NOT_STARTED.
+
 ## H06/H07 S1 projection reuse qualified —14Nov15:00UTC
 
 [Finite hash audit and next successor](OKX_S1_PROJECTION_REUSE_AUDIT_20261114.md):
