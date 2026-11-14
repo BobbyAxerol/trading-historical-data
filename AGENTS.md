@@ -1,5 +1,18 @@
 # Historical Market Data — Locked Session Rules
 
+## Owner-approved N2-R1 finite offline measurement —14Nov2026
+
+- Exact owner reply: "Duyệt N2-R1 trong đúng các giới hạn trên" to proposal
+  OKX_N2_RECOVERY_MEASUREMENT_PROPOSAL_20261114.md at b72b19f. Supersedes only
+  proposed runtime status, never old receipts/debits or withdrawn launchers.
+- New clock1794626746/deadline1794629446 (10:25:46–11:10:46VN), at most2starts:
+  one pinned offline fixture, then same16selectors/8groups measurement only.
+  Total1200CPU/16GiBread/2GiBtemp/1GiBalloutput; max2CPU/4GiB, no retries.
+- Standard Bobby primus-build slot/five leases/volume/monitor/resource guards;
+  actual Docker AND kernel profile proof. No GET/fullA1/CAS/timer/raw deletion,
+  image build/pull, environment install, push/merge or other-project changes.
+  Source and execution: OKX_N2_R1_EXECUTION_20261114.md.
+
 ## N2-R1 source preparation —14Nov2026, no new runtime grant
 
 - Owner asked to continue fixing blockers. Prepare lossless Arrow-buffer reuse

@@ -31,6 +31,14 @@ class OfflineProfileTests(unittest.TestCase):
         _,inside,expected=self.fixture()
         with self.assertRaises(n.N2Error):validate(dict(scope='primus-build-test.scope'),inside,**expected)
 
+    def test_measurement_profile_requires_explicit_actual_2cpu_4gib_not_rewritten_inspect(self):
+        doc,inside,expected=self.fixture()
+        with self.assertRaises(n.N2Error):validate(doc,inside,**expected,resource_profile=(2,4*n.GIB))
+        doc['HostConfig'].update(NanoCpus=2000000000,Memory=4*n.GIB,MemorySwap=4*n.GIB)
+        self.assertFalse(validate(doc,inside,**expected,resource_profile=(2,4*n.GIB))['data_accepted'])
+        with self.assertRaises(n.N2Error):validate(doc,inside,**expected)
+        with self.assertRaises(n.N2Error):validate(doc,inside,**expected,resource_profile=(4,8*n.GIB))
+
     def test_every_missing_security_resource_or_network_setting_refuses(self):
         bad=dict(NanoCpus=2000000000,Memory=n.GIB,MemorySwap=4*n.GIB,
             PidsLimit=256,ReadonlyRootfs=False,CapDrop=[],CapAdd=['NET_ADMIN'],

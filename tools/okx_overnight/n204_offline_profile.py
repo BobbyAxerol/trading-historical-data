@@ -23,13 +23,16 @@ def kernel_facts():
         capabilities_bounding=status['CapBnd'].strip())
 
 
-def validate(document,inside,*,container_id,command,host_netns):
+def validate(document,inside,*,container_id,command,host_netns,resource_profile=(1,2*1024**3)):
     """Require the explicit 1CPU/2GiB offline fixture profile, not data PASS.
 
     Controller must obtain document by exact-ID docker inspect and inside from
     the matching frozen worker report. Source/receipt hashes, mounts, deadlines,
     caps/accounting and terminal exit remain separate mandatory caller gates.
     """
+    n.require(resource_profile in ((1,2*n.GIB),(2,4*n.GIB)),
+        'N204_OFFLINE_EXPLICIT_RESOURCE_PROFILE')
+    cpus,memory=resource_profile
     host=document.get('HostConfig',{});config=document.get('Config',{})
     n.require(isinstance(container_id,str) and len(container_id)==64
         and all(c in '0123456789abcdef' for c in container_id)
@@ -39,8 +42,8 @@ def validate(document,inside,*,container_id,command,host_netns):
     n.require(document.get('Id')==container_id
         and document.get('Image')=='sha256:3ebae59378b6808c001cc051eea7a90f8d63d81ae61338546bd25982dc307f45'
         and document.get('RestartCount')==0
-        and host.get('NanoCpus')==1000000000
-        and host.get('Memory')==host.get('MemorySwap')==2*n.GIB
+        and host.get('NanoCpus')==cpus*1000000000
+        and host.get('Memory')==host.get('MemorySwap')==memory
         and host.get('PidsLimit')==128 and host.get('ReadonlyRootfs') is True
         and host.get('CapDrop')==['ALL'] and not host.get('CapAdd')
         and host.get('SecurityOpt')==['no-new-privileges']
