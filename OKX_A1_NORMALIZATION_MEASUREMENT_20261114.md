@@ -50,3 +50,9 @@ not the verifier. Charge the FULL120CPU/128MiBread preparation reserve in
 addition to the new preparation, within unchanged600CPU/1GiBread totals.
 No container start was consumed or retried. Fixed deadline remains15:50UTC;
 new source pin must be separately committed before the unused first worker.
+
+Corrected caller9acdd0a:53host fixtures PASS/zero skips5.994s. Real native
+metadata preflight authenticates actual DR2 stopped profile and exact raw-byte
+receipt chain successfully;100member ZIP0bd994e8... registered separately in
+configs/okx_a1_norm1_prestart_fix_20261114.json. Original failed-unit/source
+packet retained. No old clock/budget/start reset or verifier waiver.

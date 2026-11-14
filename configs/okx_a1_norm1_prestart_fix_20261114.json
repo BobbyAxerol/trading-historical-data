@@ -1,0 +1,16 @@
+{
+  "packet": "A1-NORM1-20261114",
+  "started_epoch": 1794669000,
+  "deadline_epoch": 1794671400,
+  "caps": {
+    "cpu_seconds": 600,
+    "read_bytes": 1073741824,
+    "temp_bytes": 134217728,
+    "output_bytes": 16777216
+  },
+  "source_zip_sha256": "0bd994e8931efd44d30ddc366104752d954dd1f4d6785546fc288ee092b659d4",
+  "members": 100,
+  "max_starts": 1,
+  "retries": 0,
+  "prior_budgets_reset": false
+}
