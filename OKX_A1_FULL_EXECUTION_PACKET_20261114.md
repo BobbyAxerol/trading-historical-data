@@ -1,8 +1,28 @@
-# Full A1 — báo cáo tổng thể và gói thực thi offline cần duyệt
+# Full A1 — gói thực thi offline đã duyệt và trạng thái thực tế
 
 ## Trạng thái hiện tại
 
-**OWNER_APPROVED / SOURCE_PREPARATION. Chưa khởi chạy full A1.**
+**OWNER_APPROVED / BACKGROUND_WAITING_FOR_SHARED_BUILD_SLOT. Chưa khởi chạy fixture/full A1.**
+
+Kiểm chứng lúc **12:50:40 VN 14/11/2026**: source đã commit `63d46f7`,
+32 tiny tests PASS/0 skip. Controller hữu hạn
+`primus-hmd-okx-a1-full-20261114.service` được khởi chạy **12:45:55 VN** bằng
+Bobby qua `/usr/local/bin/primus-build --wait -- ...`; PID3955964 còn chờ
+shared build slot do PID3826729 giữ. Không dừng/chỉnh phiên đang giữ slot,
+không bypass wrapper. Runtime generation chưa được tạo và **0/2 container
+starts đã dùng**; service `active` ở đây KHÔNG có nghĩa full A1 đã bắt đầu.
+
+Khi lấy được slot, controller tự kiểm live admission/pins/năm leases, chạy
+actual-codec fixture rồi chỉ khi PASS mới khởi chạy full worker. Không cần
+duyệt lại chuyển bước; clock preparation/deadline và toàn bộ prior debits giữ
+nguyên. Nếu gate fail thì giữ evidence và không tự retry. Progress/result
+khi thực sự chạy nằm ở volume vật lý:
+`/mnt/primus_market_data_01/primus/historical-market-data/state/okx_historical/phase_h06_acceptance/20261114-A1-full-v1/`.
+
+Theo dõi controller: `sudo journalctl -u primus-hmd-okx-a1-full-20261114.service -n 50 --no-pager`.
+Các marker `fixture-launch.json`, `full-launch.json`,
+`n02-a1-progress.json`, `completion.json` mới là bằng chứng chuyển bước;
+không suy diễn acceptance PASS từ launcher/service đang Up.
 
 Bobby đã duyệt nguyên gói tại commit `f8e2b75`, proposal SHA
 `78133d55ac6c273be6fb003aafb335d88fae5b1201cb419897cde4f3459c3cfd`, với câu
@@ -81,7 +101,7 @@ Kiểm đọc mới ngày 14/11/2026, không mở payload hoặc chạy containe
 
 ## 3. Thẻ thực thi đủ 12 trường — chỉ sau approval ngân sách cụ thể
 
-1. **Status:** OWNER_APPROVED / SOURCE_PREPARATION; không phải extension ngầm của N2/R2.
+1. **Status:** OWNER_APPROVED / BACKGROUND_WAITING_FOR_SHARED_BUILD_SLOT; không phải extension ngầm của N2/R2.
 2. **Goal:** full S1/T1 acceptance và benchmark; báo PASS/FAIL có bằng chứng.
 3. **Scope:** đúng 248 retained T1 candidates, sáu S1 fixed-revision 1m
    projections, lifecycle/overlap/reference hiện có. Tối đa **145.113.167

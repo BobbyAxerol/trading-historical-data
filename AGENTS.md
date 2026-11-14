@@ -13,6 +13,11 @@
   Reuse R2 only with identical pipeline/input pins; no new pilot or fake PASS.
 - Zero GET/publish/raw deletion/endpoint change/timer/image build/pull/install/
   push/merge/otherproject change. Full A1 PASS is not full N2 completion.
+- Source63d46f7:32 tiny tests PASS/0skip. Finite service
+  primus-hmd-okx-a1-full-20261114 launched12:45:55VN via normal Bobby
+  primus-build --wait; at12:50:40VN still waiting for shared slot,0/2container
+  starts used. Do not duplicate controller/bypass slot/stop another session;
+  active service is NOT full A1 running. See full-A1 card for actual receipts.
 
 ## Full A1 finish request —14Nov2026, no implicit numerical quota increase
 
