@@ -1,5 +1,13 @@
 # _get_data Implementation Plan
 
+## N2-R2 approved —11:28VN14Nov2026
+
+[Exact finite R2 card](OKX_N2_R2_EXECUTION_20261114.md): corrected offline
+fixture, then only on actual PASS same8groups/16selectors A1 measurement.
+New45min clock includes prep/tests;1200CPU/16GiBread/2GiBtemp/1GiBoutput,
+max2CPU/4GiB/max2starts/no retry. Preserve full R1 debit/receipts and old A1
+caps. No full acceptance, GET, publication, updater or deletion authority.
+
 ## N2-R1 approved; first fixture stopped —10:36VN14Nov2026
 
 [R1 actual execution](OKX_N2_R1_EXECUTION_20261114.md): Bobby approved the exact

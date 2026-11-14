@@ -51,10 +51,11 @@ TESTS = ['tests.test_okx_'+name for name in (
 PREP_CPU, PREP_READ, PREP_OUT = 120, 64*MIB, 8*MIB
 
 
-def fence(*, now, cpu, reads, output, temporary):
+def fence(*, now, cpu, reads, output, temporary, context=None):
+    ctx = context or sys.modules[__name__]
     require(all(type(x) in (int, float) and math.isfinite(x) and x >= 0
                 for x in (now, cpu, reads, output, temporary)), 'R1_FINITE_ACCOUNTING')
-    require(STARTED <= now < DEADLINE-60, 'R1_FIXED_CLOCK_FINALIZATION_RESERVE')
+    require(ctx.STARTED <= now < ctx.DEADLINE-60, 'R1_FIXED_CLOCK_FINALIZATION_RESERVE')
     require(cpu < 1140 and reads <= 16*GIB and output < GIB-8*MIB
             and temporary <= 2*GIB, 'R1_CUMULATIVE_LIMIT_FINALIZATION_RESERVE')
 
@@ -73,9 +74,10 @@ def resource_sample(cgroup):
         process_peak_rss_kib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)
 
 
-def source():
-    names = sorted(closure(n.REPO, [__file__.split(str(n.REPO)+'/')[-1],
-        *[x.replace('.', '/')+'.py' for x in TESTS]]))
+def source(*, context=None):
+    ctx = context or sys.modules[__name__]
+    names = sorted(closure(n.REPO, [getattr(ctx,'SOURCE_ROOT','tools/okx_overnight/n2_r1.py'),
+        *[x.replace('.', '/')+'.py' for x in ctx.TESTS]]))
     raw = subprocess.check_output(['git', 'archive', '--format=tar', 'HEAD', '--', *names])
     files = {}
     with tarfile.open(fileobj=io.BytesIO(raw)) as archive:
@@ -88,7 +90,10 @@ def source():
     return pack(files)
 
 
-def bootstrap(pin, mode):
+def bootstrap(pin, mode, *, context=None):
+    ctx = context or sys.modules[__name__]
+    entrypoint = getattr(ctx,'ENTRYPOINT','tools.okx_overnight.n2_r1')
+    require(entrypoint in ('tools.okx_overnight.n2_r1','tools.okx_overnight.n2_r2'), 'R1_NAMED_SOURCE_ENTRYPOINT')
     require(mode in ('fixture', 'measurement') and len(pin) == 64
             and all(c in '0123456789abcdef' for c in pin), 'R1_EXACT_BOOTSTRAP')
     return ['-I', '-B', '-c',
@@ -98,11 +103,12 @@ def bootstrap(pin, mode):
         "assert all(not Path(n).is_absolute() and '..' not in Path(n).parts and '\\\\' not in n for n in ns);"
         "assert sum(i.file_size for i in z.infolist())<=4194304;"
         "z.extractall('/tmp/source');os.chdir('/tmp/source');sys.path.insert(0,'/tmp/source');"
-        "from tools.okx_overnight.n2_r1 import inside;"+f"inside({mode!r})"]
+        f"from {entrypoint} import inside;"+f"inside({mode!r})"]
 
 
-def common_host(*, admission=False):
-    require(time.time() < DEADLINE-60 and sha(MANIFEST) == MANIFEST_PIN
+def common_host(*, admission=False, context=None):
+    ctx = context or sys.modules[__name__]
+    require(time.time() < ctx.DEADLINE-60 and sha(MANIFEST) == MANIFEST_PIN
             and sha('/etc/primus-hmd-volume/policy.json') == POLICY
             and sha(IDENTITY) == '66ea640e5ed5d24a611fec1997b2191f9ef375066f3e6edc1db3296eb50edfbc'
             and Path('/proc/sys/kernel/random/boot_id').read_text().strip() == n.BOOT,
@@ -116,15 +122,17 @@ def common_host(*, admission=False):
         bulk=n.RUNTIME/'state/okx_historical', local=n.RUNTIME/'logs', headroom=admission))
 
 
-def inside(mode):
+def inside(mode, *, context=None):
     """Runs only from committed, hash-checked ZIP in the pinned offline image."""
     from collectors.okx.nonbook_input import measurement_key
+    ctx = context or sys.modules[__name__]
+    STARTED, DEADLINE, TESTS = ctx.STARTED, ctx.DEADLINE, ctx.TESTS
     os.umask(0o027)
     out = Path('/out'); reg = json.loads(Path('/registration.json').read_bytes())
     activation = json.loads(Path('/activation.json').read_bytes())
     require(reg['mode'] == mode and activation['started_epoch'] == STARTED
             and activation['deadline_epoch'] == DEADLINE and activation['owner_reply'] ==
-            'Duyệt N2-R1 trong đúng các giới hạn trên', 'R1_EXACT_APPROVED_ACTIVATION')
+            getattr(ctx,'OWNER_REPLY','Duyệt N2-R1 trong đúng các giới hạn trên'), 'R1_EXACT_APPROVED_ACTIVATION')
     for name, pin in reg['source_sha256'].items():
         require(sha(Path('/tmp/source')/name) == pin, 'R1_FROZEN_MEMBER')
     cg = meter.own_cgroup(); cpus, memory = (1, 2*GIB) if mode == 'fixture' else (2, 4*GIB)
@@ -146,7 +154,8 @@ def inside(mode):
             **alloc, **resource_sample(cg))
         fence(now=time.time(), cpu=reg['cpu_debit']+latest['cpu_seconds'],
             reads=reg['read_debit']+latest['read_bytes'],
-            output=reg['output_debit']+latest['output_bytes'], temporary=latest['temp_bytes']+64*MIB)
+            output=reg['output_debit']+latest['output_bytes'], temporary=latest['temp_bytes']+64*MIB,
+            context=context)
         require(cpu() < reg['worker_cpu_cap']-60, 'R1_STAGE_CPU_RESERVE')
         require(sha('/manifest.json') == MANIFEST_PIN and sha('/identity.json') == activation['identity_sha256']
             and sha('/policy.json') == POLICY and Path('/proc/sys/kernel/random/boot_id').read_text().strip() == n.BOOT,
@@ -231,7 +240,8 @@ def inside(mode):
     finally:
         end.set(); signal.alarm(0)
         import importlib.metadata
-        final = dict(report, passed=passed, mode=mode, kernel=kernel,
+        if context is not None: report['status'] = report['status'].replace('R1_','R2_',1)
+        final = dict(report, passed=passed, mode=mode, packet=getattr(ctx,'PACKET_ID','N2-R1'), kernel=kernel,
             accounting=dict(cpu_seconds=cpu(), read_bytes=max(logical, meter.process_io()['rchar']),
                 **meter.allocation(out), **resource_sample(cg)),
             wall_seconds=time.monotonic()-started, codecs={k:importlib.metadata.version(k) for k in ('pyarrow','duckdb')},
@@ -242,12 +252,19 @@ def inside(mode):
     raise SystemExit(0 if passed else 1)
 
 
-def control():
+def control(*, context=None):
     """Bobby ordinary-slot controller; no retry after any start is registered."""
     from tools.okx_overnight.n02_tests import normal_slot, inspect
+    ctx = context or sys.modules[__name__]
+    RUN, STARTED, DEADLINE = ctx.RUN, ctx.STARTED, ctx.DEADLINE
+    packet = getattr(ctx,'PACKET_ID','N2-R1')
+    def frozen_source(): return source(context=context)
+    def host_check(**kwargs): return common_host(context=context,**kwargs)
+    def command_bootstrap(pin,mode): return bootstrap(pin,mode,context=context)
     require(os.getuid() == 1000 and Path.cwd().resolve() == n.REPO
-            and os.environ.get('PRIMUS_HMD_N2_R1_APPROVED') == 'approved', 'R1_BOBBY_APPROVAL_PROJECT')
-    slot = normal_slot(); facts = common_host(admission=True)
+            and os.environ.get(getattr(ctx,'APPROVAL_ENV','PRIMUS_HMD_N2_R1_APPROVED')) == 'approved',
+            'R1_BOBBY_APPROVAL_PROJECT')
+    slot = normal_slot(); facts = host_check(admission=True)
     scope = meter.own_cgroup().name
     require(scope.startswith('primus-build-') and scope.endswith('.scope'), 'R1_OWN_BUILD_SCOPE')
     subprocess.run(['sudo','-n','systemctl','set-property','--runtime',scope,
@@ -259,17 +276,24 @@ def control():
     require(sha(old_manifest) == 'c90db937643c344d084f6cff6f48ab7e0fa1233072f3238385268e3b34727b89',
             'R1_ACCEPTED_PREDECESSOR_MANIFEST')
     projection = a.manifest_projection(json.loads(old_manifest.read_bytes()), json.loads(MANIFEST.read_bytes()))
-    frozen, pins = source(); pin = hashlib.sha256(frozen).hexdigest()
+    frozen, pins = frozen_source(); pin = hashlib.sha256(frozen).hexdigest()
     RUN.mkdir(parents=True, mode=0o750)
     old_failure = json.loads(OLD_FAILURE.read_bytes())
     prior = old_failure['charged_resources']
-    activation = dict(status='OWNER_APPROVED_N2_R1_OFFLINE_ONLY',
-        owner_reply='Duyệt N2-R1 trong đúng các giới hạn trên', proposal_sha256=sha(n.REPO/PROPOSAL),
-        proposal_commit='b72b19f', started_epoch=STARTED, registered_epoch=time.time(), deadline_epoch=DEADLINE,
+    old_debits = dict(cpu_seconds=prior['cpu_seconds_charged'],read_bytes=prior['read_bytes_charged'],
+        output_bytes=prior['output_bytes'],temp_bytes=prior['temp_bytes'])
+    predecessor = None
+    if context is not None:
+        predecessor = ctx.predecessor()
+        for key in old_debits: old_debits[key] += predecessor['debits'][key]
+    activation = dict(status='OWNER_APPROVED_'+packet.replace('-','_')+'_OFFLINE_ONLY',
+        owner_reply=getattr(ctx,'OWNER_REPLY','Duyệt N2-R1 trong đúng các giới hạn trên'),
+        proposal_sha256=sha(n.REPO/getattr(ctx,'PROPOSAL',PROPOSAL)),
+        proposal_commit=getattr(ctx,'PROPOSAL_COMMIT','b72b19f'),
+        started_epoch=STARTED, registered_epoch=time.time(), deadline_epoch=DEADLINE,
         caps=dict(cpu_seconds=1200, read_bytes=16*GIB, temp_bytes=2*GIB, output_bytes=GIB, max_starts=2),
         input_inventory_sha256=sha(INVENTORY), old_measurement_sha256=OLD_MEASUREMENT_PIN,
-        old_failure_sha256=OLD_FAILURE_PIN, old_a1_debits=dict(cpu_seconds=prior['cpu_seconds_charged'],
-            read_bytes=prior['read_bytes_charged'], output_bytes=prior['output_bytes'], temp_bytes=prior['temp_bytes']),
+        old_failure_sha256=OLD_FAILURE_PIN, old_a1_debits=old_debits, retained_predecessor=predecessor,
         manifest_sha256=MANIFEST_PIN, manifest_read_projection=projection, identity_sha256=sha(IDENTITY),
         source_commit=subprocess.check_output(['git','rev-parse','HEAD'], text=True).strip(),
         source_zip_sha256=pin, source_sha256=pins, admission=facts,
@@ -284,11 +308,11 @@ def control():
             for path in locks:
                 handle = stack.enter_context(path.open('r+')); fcntl.flock(handle, fcntl.LOCK_EX|fcntl.LOCK_NB)
             for mode in ('fixture', 'measurement'):
-                normal_slot(); common_host(admission=True)
-                require(source()[1] == pins, 'R1_SOURCE_STILL_TESTED_COMMITTED')
+                normal_slot(); host_check(admission=True)
+                require(frozen_source()[1] == pins, 'R1_SOURCE_STILL_TESTED_COMMITTED')
                 alloc = meter.allocation(RUN)
                 fence(now=time.time(), cpu=cpu_debit, reads=read_debit, output=alloc['output_bytes']+PREP_OUT,
-                      temporary=alloc['temp_bytes']+64*MIB)
+                      temporary=alloc['temp_bytes']+64*MIB,context=context)
                 destination = RUN/mode; destination.mkdir(); (destination/'_tmp').mkdir()
                 cpus, memory = (1, 2*GIB) if mode == 'fixture' else (2, 4*GIB)
                 require(int(Path('/sys/fs/cgroup/primus.slice/primus-build.slice/memory.current').read_text())
@@ -304,7 +328,7 @@ def control():
                     (IDENTITY,'/identity.json',False),(Path('/etc/primus-hmd-volume/policy.json'),'/policy.json',False),
                     (n.RUNTIME/'state/monitoring','/monitor',False),(n.RUNTIME/'logs','/local-check',False)]
                 if mode == 'measurement': mounts += [(OUTPUT,'/t1',False),(INVENTORY,'/inventory.json',False)]
-                command = ['sudo','-n','docker','run','-d','--pull','never','--name',f'primus-hmd-okx-n2-r1-{mode}',
+                command = ['sudo','-n','docker','run','-d','--pull','never','--name',f'primus-hmd-okx-{packet.lower()}-{mode}',
                     '--restart','no','--read-only','--network','none','--cgroup-parent','primus-build.slice',
                     '--cap-drop','ALL','--security-opt','no-new-privileges','--cpus',str(cpus),
                     '--memory',str(memory),'--memory-swap',str(memory),'--pids-limit','128','--user','1000:1000',
@@ -313,7 +337,7 @@ def control():
                     '-e','OPENBLAS_NUM_THREADS=1']
                 for src, dst, writable in mounts:
                     command += ['--mount', f'type=bind,src={src.resolve()},dst={dst}'+('' if writable else ',readonly')]
-                command += ['--entrypoint','python',IMAGE,*bootstrap(pin,mode)]
+                command += ['--entrypoint','python',IMAGE,*command_bootstrap(pin,mode)]
                 a.exclusive_json(RUN/f'{mode}-start.json', dict(command=command, mounts=[
                     dict(source=str(src.resolve()),destination=dst,writable=rw) for src,dst,rw in mounts],
                     started_epoch=time.time(), no_retry=True))
@@ -324,13 +348,13 @@ def control():
                     while True:
                         actual = inspect(cid)
                         if not actual['State']['Running']: break
-                        common_host(); alloc = meter.allocation(RUN)
+                        host_check(); alloc = meter.allocation(RUN)
                         progress = destination/'progress.json'
                         if progress.exists():
                             measured = json.loads(progress.read_bytes())['measured']
                             fence(now=time.time(), cpu=cpu_debit+measured['cpu_seconds'],
                                 reads=read_debit+measured['read_bytes'], output=alloc['output_bytes']+PREP_OUT,
-                                temporary=alloc['temp_bytes']+64*MIB)
+                                temporary=alloc['temp_bytes']+64*MIB,context=context)
                         else: require(time.monotonic()-stage_started < 60, 'R1_BOOTSTRAP_PROGRESS_REQUIRED')
                         time.sleep(5)
                 except BaseException:
@@ -356,16 +380,16 @@ def control():
                     and actual['RestartCount']==0, 'R1_ACTUAL_CLEAN_TERMINAL')
                 if mode == 'fixture':
                     qualification = validate(actual,result['kernel'],container_id=cid,
-                        command=bootstrap(pin,mode),host_netns=reg['host_netns'])
+                        command=command_bootstrap(pin,mode),host_netns=reg['host_netns'])
                 else:
                     qualification = validate(actual,result['kernel'],container_id=cid,
-                        command=bootstrap(pin,mode),host_netns=reg['host_netns'],resource_profile=(2,4*GIB))
+                        command=command_bootstrap(pin,mode),host_netns=reg['host_netns'],resource_profile=(2,4*GIB))
                     qualification['actual_resource_profile']='2CPU_4GiB_VERIFIED_SEPARATELY'
                 observed = {x['Destination']:(x['Source'],x['RW']) for x in actual['Mounts'] if x['Type']=='bind'}
                 expected = {dst:(str(src.resolve()),rw) for src,dst,rw in mounts}
                 require(observed == expected and result['passed'] is True and result['source_zip_sha256']==pin,
                         'R1_EXACT_MOUNTS_MATCHING_RESULT')
-                require(source()[1] == pins, 'R1_SAME_SOURCE_AFTER_WORKER')
+                require(frozen_source()[1] == pins, 'R1_SAME_SOURCE_AFTER_WORKER')
                 a.exclusive_json(RUN/f'{mode}-qualification.json', dict(qualification,
                     result_sha256=sha(destination/'result.json'),container_id=cid,
                     cpu_seconds_charged=cpu_debit,read_bytes_charged=read_debit))
@@ -390,8 +414,9 @@ def control():
         # tree costs conservatively as well rather than refunding this allowance.
         charged_cpu = cpu_debit+own['process_tree_cpu_seconds']
         charged_read = read_debit+own['process_io']['rchar']
-        completion = dict(status='R1_COMPLETE_MEASUREMENT_ONLY' if failure is None else 'R1_STOP_NO_RETRY',
-            failure=failure, container_ids=children, cpu_seconds_charged=charged_cpu,
+        label=packet.split('-')[-1]
+        completion = dict(status=label+('_COMPLETE_MEASUREMENT_ONLY' if failure is None else '_STOP_NO_RETRY'),
+            packet=packet, failure=failure, container_ids=children, cpu_seconds_charged=charged_cpu,
             read_bytes_charged=charged_read, **alloc, output_allowance_bytes=PREP_OUT,
             elapsed_since_activation_seconds=time.time()-STARTED, source_zip_sha256=pin,
             within_new_caps=charged_cpu<=1200 and charged_read<=16*GIB and

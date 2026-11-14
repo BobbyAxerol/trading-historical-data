@@ -1,5 +1,16 @@
 # Historical Market Data — Locked Session Rules
 
+## Owner-approved N2-R2 finite offline replacement —14Nov2026
+
+- Owner explicitly approved exact fixture→8groups/16selectors measurement
+  scope,2CPU/4GiB,45min INCLUDINGprep/test,1200CPU/16GiBread/2GiBtemp/1GiBout,
+  max2starts/0retry. New clock1794630528/deadline1794633228 (11:28:48–12:13:48VN).
+- New private R2 generation, standard Bobby primus-build/five leases/guards;
+  committed source ZIP, actual pinned offline Docker+kernel proof, zero skips.
+  Preserve R1 costs/receipts; only PASSfixture permits measurement, never fullA1.
+- No GET/CAS/timer/raw deletion/build/pull/install/push/merge/otherproject edit.
+  Details and actual status: OKX_N2_R2_EXECUTION_20261114.md.
+
 ## Owner-approved N2-R1 finite offline measurement —14Nov2026
 
 - Exact owner reply: "Duyệt N2-R1 trong đúng các giới hạn trên" to proposal
