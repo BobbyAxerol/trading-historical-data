@@ -53,3 +53,40 @@ Missing optional memory.peak is explicitly unavailable, never invented.
 No GET, build/pull/prune, publication, updater, raw deletion, venv/kernel
 install, push/merge or other-project changes. Both old/public manifests and
 all248 complete input receipts remain intact. Stop after measurement report.
+
+## Fixture actual PASS and unused-stage admission correction
+
+At11:33:33–11:33:43VN, fixture CID5995d7471962… ran **76tests/zero skips PASS**,
+actual exit0/noOOM/restart0. DuckDB1.5.5/Arrow20.0.0, process peak RSS188652KiB;
+cgroup peak explicitly unavailable on kernel5.15, not invented. Actual Docker
+AND kernel namespace/readonly/cap-drop/nnp profile verified. This is NOT a
+live-canary commissioning claim.
+
+Frozen source ZIP `2b80709e3b7b95c61613fba396e752aadcb39016f1ae968f0268f959b83e0075`;
+fixture result `edda94b2223af8c1706a62bca0474834cdcad8855536fbbd1ab32f12b371d5fe`.
+
+Controller then refused measurement BEFORE its registration/start: shared
+memory.current≈5.20GB consisted of≈4.54GB file cache plus≈0.66GB slab; no
+other live process. Its current+worker-max check treated clean reclaimable
+cache as a permanent reservation. Original STOP/completion stays immutable.
+**Only1of2containerstarts consumed**, no measurement start, no worker retry.
+
+The still-approved unused second stage uses a separately committed metadata
+handoff: same exact qualified ZIP/worker/source pins, original clock/deadline,
+remaining quota MINUS original131.743137CPU-s/132769917readB and conservative
+additional30CPU-s/16MiBread prep. Ordinary primus-build admission remains
+mandatory; no refusal bypass, fixture rerun or source/normalizer hotpatch.
+
+Corrected local memory planning subtracts ONLY clean unmapped file cache,
+keeping dirty/writeback/shmem/mapped cache and ALL slab charged; refuses any
+descendant memory.min/low protection. It requires nonreclaimable bytes plus
+full4GiB worker+256MiB controller+EXTRA1GiB safety <= unchanged8GiB parent.
+Actual kernel limits remain3CPU/8GiB aggregate and2CPU/4GiB worker. No host
+drop_caches, pressure helper, eviction command, global policy, killed job or
+new resource grant. Five leases/host RAM and all existing guards still apply.
+
+`tools/okx_overnight/n2_r2_measurement.py` can create exactly the unstarted
+measurement registration/start once; it cannot start another fixture or
+retry a measurement. Additive completion records cumulative R2 costs without
+rewriting the first controller STOP or any old R1 receipt. This continuation
+is within the original approved fixture→measurement flow, not a new batch.
