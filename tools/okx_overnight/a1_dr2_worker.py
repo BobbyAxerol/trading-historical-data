@@ -29,7 +29,8 @@ from tools.okx_overnight.n02_worker import PREFIX, native_overlap, lifecycle_aud
 from tools.okx_overnight.n204_offline_profile import kernel_facts
 
 
-def inside():
+def inside(*, context=None):
+    d = context or globals()['d']
     os.umask(0o027); out = Path('/out')
     reg = json.loads(Path('/registration.json').read_bytes()); reg_pin = sha('/registration.json')
     activation = json.loads(Path('/activation.json').read_bytes())
@@ -76,7 +77,7 @@ def inside():
             charged = meter.fence(measured, now=time.time(), deadline_epoch=d.DEADLINE,
                 cpu_debit=cpu_floor, read_debit=read_floor, logical_reads=logical,
                 hard_deadline=d.DEADLINE, caps=d.CAPS)
-            atomic_json(out/'progress.json', dict(status='DR2_RUNNING_PRIVATE', stage=stage,
+            atomic_json(out/'progress.json', dict(status=getattr(d,'PROGRESS_STATUS','DR2_RUNNING_PRIVATE'), stage=stage,
                 updated_epoch=time.time(), **charged, process_peak_rss_kib=measured['process_peak_rss_kib']))
             last = time.monotonic()
     def charge(count):
@@ -85,7 +86,7 @@ def inside():
         with mutex: logical += count
         guard()
     def stop(*_):
-        interrupts.stop('DR2_SIGNAL_OR_HARD_GUARD'); raise TimeoutError(interrupts.reason)
+        interrupts.stop(getattr(d,'SIGNAL_STOP_REASON','DR2_SIGNAL_OR_HARD_GUARD')); raise TimeoutError(interrupts.reason)
     for sig in (signal.SIGTERM, signal.SIGALRM, signal.SIGXCPU, signal.SIGUSR1): signal.signal(sig, stop)
     signal.alarm(max(1, int(d.DEADLINE-time.time()-60)))
     resource.setrlimit(resource.RLIMIT_CPU,
@@ -121,13 +122,16 @@ def inside():
                 == activation['retained']['database_stats'][key]['signature'], 'DR2_CAL_DATABASE_STAT_PIN')
         def fitted(prefix=0, proof_done=False):
             current = sample(True)
-            value = fit(bound, samples, db_sizes,
+            fit_call = getattr(d, 'remaining_fit', fit)
+            extra = dict(normalization=activation['retained']['normalization'],
+                pending_prefix_rows=0 if proof_done else 27876073) if hasattr(d,'remaining_fit') else {}
+            value = fit_call(bound, samples, db_sizes,
                 already_cpu=cpu_floor+max(current['process_tree_cpu_seconds'], current['cgroup_cpu_seconds']),
                 already_reads=d.PREP_READ+max(logical, current['process_io']['rchar']),
                 allocated=current, clone_bytes=0 if proof_done else activation['clone_bytes'],
                 verification_reads=0 if proof_done else activation['verification_reads'],
                 controller_read_reserve=d.CONTROL_READ, pipeline_temp_cap=d.PIPELINE_TEMP_CAP,
-                caps=d.CAPS, prefix_rows=prefix)
+                caps=d.CAPS, prefix_rows=prefix, **extra)
             atomic_json(out/('prefix-fit.json' if prefix else 'initial-fit.json'), value)
             require(not value['blocking_resources'], 'DR2_ACTUAL_REMAINING_FIT_STOP')
         fitted()
@@ -147,16 +151,21 @@ def inside():
         overlaps = native_overlap(Path('/t1'), original,
             json.loads(Path('/t1/recovery-r2-qualification.json').read_bytes()), guard=guard, charge=charge)
         life = lifecycle_audit(Path('/s1'), json.loads(Path('/s1/result.json').read_bytes()), guard=guard, charge=charge)
-        artifacts = list(bound['artifacts']); expected = []; (out/'api').mkdir()
-        for item in supplement_plan()['histories']:
-            request = HistoryRequest(**item['request']); location = out/'api'/item['name']
-            projected = project_snapshot(Path('/s1/history'), location, request, guard=guard,
-                read_cap=2*d.GIB, output_cap=512*d.MIB)
-            charge(projected['read_charged_bytes'])
-            require(projected['rows'] == item['expected_closed_minutes'] == 43201, 'DR2_S1_EXACT_ROWS')
-            artifacts.append(dict(root=str(location), report_sha256=sha(location/'candidate.json')))
-            expected.append(dict(kind=request.kind, instrument=request.identity, bar='1m',
-                start_ms=request.start_ms, end_ms=request.end_ms))
+        artifacts = list(bound['artifacts']); expected = []
+        if hasattr(d,'reuse_projections'):
+            projections,expected,reuse = d.reuse_projections(activation,guard=guard,charge=charge)
+            artifacts.extend(projections); atomic_json(out/'projection-reuse-proof.json',reuse)
+        else:
+            (out/'api').mkdir()
+            for item in supplement_plan()['histories']:
+                request = HistoryRequest(**item['request']); location = out/'api'/item['name']
+                projected = project_snapshot(Path('/s1/history'), location, request, guard=guard,
+                    read_cap=2*d.GIB, output_cap=512*d.MIB)
+                charge(projected['read_charged_bytes'])
+                require(projected['rows'] == item['expected_closed_minutes'] == 43201, 'DR2_S1_EXACT_ROWS')
+                artifacts.append(dict(root=str(location), report_sha256=sha(location/'candidate.json')))
+                expected.append(dict(kind=request.kind, instrument=request.identity, bar='1m',
+                    start_ms=request.start_ms, end_ms=request.end_ms))
         stage = 'AUTHENTIC_PREFIX_REUSE_THEN_FORWARD'; guard(True)
         def gate(proof):
             nonlocal stage
@@ -192,7 +201,7 @@ def inside():
         failure = dict(type=type(exc).__name__, reason=interrupts.reason or str(exc)[:240], stage=stage)
     finally:
         end.set(); signal.alarm(0); measured = sample(True)
-        terminal = dict(status='DR2_STOP_RETAINED_NO_RETRY' if failure else 'DR2_FULL_ACCEPTANCE_AND_BENCHMARK_PASS',
+        terminal = dict(status=getattr(d,'WORKER_STOP','DR2_STOP_RETAINED_NO_RETRY') if failure else getattr(d,'WORKER_SUCCESS','DR2_FULL_ACCEPTANCE_AND_BENCHMARK_PASS'),
             failure=failure, result=report, observed_resources=measured, logical_read_bytes=logical,
             cpu_seconds_charged=cpu_floor+max(measured['cgroup_cpu_seconds'],measured['process_tree_cpu_seconds']),
             read_bytes_charged=read_floor+max(logical,measured['process_io']['rchar']),

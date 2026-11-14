@@ -56,3 +56,15 @@ metadata preflight authenticates actual DR2 stopped profile and exact raw-byte
 receipt chain successfully;100member ZIP0bd994e8... registered separately in
 configs/okx_a1_norm1_prestart_fix_20261114.json. Original failed-unit/source
 packet retained. No old clock/budget/start reset or verifier waiver.
+
+Actual first container44776192925a862a719aa0058a34956dbb09ec442a1417335dd589c5fd5e25b8
+completed15:19:41UTC,exit0/noOOM/restart0;53actual pinned-image fixtures PASS,
+8whole physical parts/77089rows measured.21.682744workerCPU,381.682744charged
+CPU including prior failed preparation;484712596readB,RSSpeak189244KiB.
+Controller2.925678CPU/33418894rcharB stayed within separate reserves. Source
+ZIP0bd994e8... and actual Docker/kernel/RO-mount qualification retained.
+Single container start CONSUMED; no NORM1 retry. Carry FULL600CPU/1GiBread/
+128MiBtemp/16MiBout to new successor, not only the lower measured consumption.
+Actual measurement/terminal/completion SHA256 recorded in DR3 guide. This is
+not full acceptance; new model includes4125.86CPU of unavoidable prefix
+normalization BEFORE2x margin, not a false zero-cost skip of27.9M rows.

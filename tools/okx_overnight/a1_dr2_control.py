@@ -46,7 +46,7 @@ def preparation_limits():
     return dict(cgroup=str(root), enforced=expected, applied_before_heavy_imports=True)
 
 
-def run():
+def run(*, context=None):
     prep_profile = preparation_limits()
     # Heavy/local dependency imports and source closure generation are bounded
     # separately from the later256MiB lightweight supervisor, not hidden in it.
@@ -61,6 +61,12 @@ def run():
     from tools.okx_overnight.n2_r2_measurement import actual_memory
     from tools.okx_overnight.n204_offline_profile import validate
     from tools.run_okx_nonbook_t1_20261112 import IMAGE, OUTPUT, S1, IDENTITY, POLICY, LEASES
+    if isinstance(context, str):
+        import importlib
+        require(context == 'tools.okx_overnight.a1_dr3', 'DR2_EXPLICIT_SUCCESSOR_CONTEXT')
+        context = importlib.import_module(context)
+    d = context or d
+    worker_bootstrap = getattr(d, 'bootstrap', bootstrap)
     os.umask(0o027)
     require(os.environ.get(d.APPROVAL_ENV) == 'approved' and d.STARTED <= time.time() < d.STARTED+5400
         and not d.RUN.exists(), 'DR2_ONE_FINITE_ACTIVATION_PREP_CLOCK')
@@ -78,11 +84,15 @@ def run():
     clone_bytes = sum(p['bytes'] for p in documents['out/prefix-proof.json']['originals'])
     verification_reads = sum(g['raw_bytes']+g['private_ledger_bytes']+g['parquet_bytes']
         for g in inventory['groups'].values())
-    preview = fit(inventory, retained['samples'], {k:v['bytes'] for k,v in retained['database_stats'].items()},
+    fit_call = getattr(d, 'remaining_fit', fit)
+    extra_fit = dict(normalization=retained['normalization']) if hasattr(d, 'remaining_fit') else {}
+    preview_allocation = dict(retained['allocations'])
+    preview_allocation['temp_bytes'] += getattr(d, 'PREVIEW_TEMP_RESERVE', 0)
+    preview = fit_call(inventory, retained['samples'], {k:v['bytes'] for k,v in retained['database_stats'].items()},
         already_cpu=retained['cpu_seconds_debit']+d.PREP_CPU+d.CONTROL_CPU,
-        already_reads=d.PREP_READ, allocated=retained['allocations'], clone_bytes=clone_bytes,
+        already_reads=d.PREP_READ, allocated=preview_allocation, clone_bytes=clone_bytes,
         verification_reads=verification_reads, controller_read_reserve=d.CONTROL_READ,
-        pipeline_temp_cap=d.PIPELINE_TEMP_CAP, caps=d.CAPS)
+        pipeline_temp_cap=d.PIPELINE_TEMP_CAP, caps=d.CAPS, **extra_fit)
     require(not preview['blocking_resources'], 'DR2_PRESTART_REMAINING_FIT')
     source, pins = engine.source(context=d); pin = hashlib.sha256(source).hexdigest()
     require(d.SOURCE_PACKET.stat().st_size <= 65536, 'DR2_SMALL_REGISTERED_PACKET')
@@ -135,7 +145,8 @@ def run():
         (engine.MANIFEST,'/manifest.json',False),(d.old.old.n.RUNTIME/'storage','/storage',False),
         (IDENTITY,'/identity.json',False),(Path('/etc/primus-hmd-volume/policy.json'),'/policy.json',False),
         (d.old.old.n.RUNTIME/'state/monitoring','/monitor',False),(d.old.old.n.RUNTIME/'logs','/local-check',False)]
-    command = ['sudo','-n','docker','run','-d','--pull','never','--name','primus-hmd-okx-a1-dr2-20261114',
+    mounts += getattr(d, 'ADDITIONAL_RO_MOUNTS', [])
+    command = ['sudo','-n','docker','run','-d','--pull','never','--name',getattr(d,'CONTAINER_NAME','primus-hmd-okx-a1-dr2-20261114'),
         '--restart','no','--read-only','--network','none','--cgroup-parent','primus-build.slice',
         '--cap-drop','ALL','--security-opt','no-new-privileges','--cpus','2','--memory',str(4*d.GIB),
         '--memory-swap',str(4*d.GIB),'--pids-limit','128','--user','1000:1000',
@@ -143,7 +154,7 @@ def run():
         '-e','TMPDIR=/worker-tmp','-e','PYTHONDONTWRITEBYTECODE=1','-e','OMP_NUM_THREADS=1','-e','OPENBLAS_NUM_THREADS=1']
     for src,dst,rw in mounts:
         command += ['--mount', f'type=bind,src={src.resolve()},dst={dst}'+('' if rw else ',readonly')]
-    command += ['--entrypoint','python',IMAGE,*bootstrap(pin)]
+    command += ['--entrypoint','python',IMAGE,*worker_bootstrap(pin)]
     cid = None; failure = None; terminal = None; consumed = qualified = False; last_host = 0
     def stop(*_): raise TimeoutError('DR2_CONTROLLER_SIGNAL')
     signal.signal(signal.SIGTERM,stop); signal.signal(signal.SIGALRM,stop)
@@ -164,7 +175,7 @@ def run():
             d.old.old.old.exclusive_json(d.RUN/'start.json',dict(start_number=1,retries=0,command=command))
             consumed = True; cid = subprocess.check_output(command,text=True,timeout=30).strip()
             d.old.old.old.exclusive_json(d.RUN/'launch.json',dict(container_id=cid)); begun = time.monotonic()
-            print(json.dumps(dict(status='DR2_STARTED',container_id=cid)),flush=True)
+            print(json.dumps(dict(status=getattr(d,'START_STATUS','DR2_STARTED'),container_id=cid)),flush=True)
             while True:
                 actual = inspect(cid)
                 if not actual['State']['Running']: break
@@ -177,7 +188,7 @@ def run():
                     engine.common_host(context=d); last_host=time.monotonic()
                 if (d.RUN/'out/kernel.json').exists() and not qualified:
                     kernel = json.loads((d.RUN/'out/kernel.json').read_bytes())
-                    checked = validate(actual,kernel,container_id=cid,command=bootstrap(pin),
+                    checked = validate(actual,kernel,container_id=cid,command=worker_bootstrap(pin),
                         host_netns=reg['host_netns'],resource_profile=(2,4*d.GIB))
                     require({v['Destination']:(v['Source'],v['RW']) for v in actual['Mounts'] if v['Type']=='bind'}
                         == {dst:(str(src.resolve()),rw) for src,dst,rw in mounts}, 'DR2_EXACT_RO_MOUNTS')
@@ -209,7 +220,7 @@ def run():
         if failure is None and not (final_cpu is not None and final_cpu<=d.CAPS['cpu_seconds']
                 and final_read<=d.CAPS['read_bytes'] and time.time()<=d.DEADLINE):
             failure=dict(reason='DR2_SETTLED_FINAL_CAPS')
-        atomic_json(d.RUN/'completion.json',dict(status='DR2_COMPLETE_PRIVATE_NOT_PUBLISHED' if failure is None else 'DR2_STOP_RETAINED_NO_RETRY',
+        atomic_json(d.RUN/'completion.json',dict(status=getattr(d,'CONTROL_SUCCESS','DR2_COMPLETE_PRIVATE_NOT_PUBLISHED') if failure is None else getattr(d,'WORKER_STOP','DR2_STOP_RETAINED_NO_RETRY'),
             failure=failure,container_id=cid,start_consumed=consumed,worker_terminal=terminal,
             controller=own,preparation_profile=prep_profile,controller_profile=controller_profile,
             final_cpu_seconds_charged=final_cpu,final_read_bytes_charged=final_read,
