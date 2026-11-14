@@ -15,7 +15,7 @@ from collectors.okx.history_ingest import encoded,MAX_PAGE_BYTES
 from collectors.okx.history_storage import NONBOOK_NUMERIC_PROFILE
 from collectors.okx.history_operations import capture_cycle
 from collectors.okx.nonbook_t1 import require
-from tools.okx_overnight.n04_budget import identifier
+from tools.okx_overnight.n04_budget import identifier,SharedBackoff
 from tools.okx_overnight.n04_plan import REST_SCOPE,DAY,MINUTE
 
 
@@ -82,6 +82,9 @@ def stage(journal,request,*,cycle_id,limits,wire,guard,emit,now_ms,sleep=time.sl
             pending=wire.ledger.db.execute('SELECT count(*) FROM reservations WHERE kind=? AND state=?',
                 ('get','PENDING')).fetchone()[0]
             require(pending==0,'N04_UNKNOWN_RESPONSE_RETAINED_ACCOUNTING_STOP')
+            if isinstance(exc,SharedBackoff):
+                deferred.append(max(1000,exc.until_ms-now_ms()))
+                raise TimeoutError('N04_DURABLE_SHARED_BACKOFF_DEFERRED_NO_GET') from None
             if not isinstance(exc,SourceError) or not exc.retryable:raise
             deferred.append(max(1000,int(exc.retry_after*1000)))
             raise TimeoutError('N04_KNOWN_CHARGED_SOURCE_BACKOFF') from None

@@ -13,6 +13,7 @@ import sqlite3
 
 from collectors.okx.history_ingest import encoded
 from collectors.okx.nonbook_t1 import require
+from collectors.okx.catalog import QualificationError
 from tools.okx_overnight import n04_plan
 
 GIB=1024**3
@@ -30,7 +31,17 @@ CREATE INDEX IF NOT EXISTS day_costs ON reservations(day);
 CREATE INDEX IF NOT EXISTS pending ON reservations(state,kind);
 CREATE TABLE IF NOT EXISTS archive_days(day INTEGER PRIMARY KEY,bucket_ms INTEGER,
  first_frontiers TEXT,last_frontiers TEXT,created_ms INTEGER);
+CREATE TABLE IF NOT EXISTS network_backoff(token TEXT PRIMARY KEY,observed_ms INTEGER,
+ until_ms INTEGER,reason TEXT);
 '''
+BACKOFF_REASONS=frozenset(('HTTP_429','HTTP_5XX','BUSINESS_50011','BUSINESS_50040'))
+
+
+class SharedBackoff(QualificationError):
+    """A durable network admission deferral, not another GET or a retry loop."""
+    def __init__(self,until_ms):
+        super().__init__('N04_SHARED_NETWORK_BACKOFF_NOT_READY')
+        self.until_ms=until_ms
 
 
 def costs(**values):
@@ -49,7 +60,9 @@ def identifier(value):
 def policy_sha():
     return hashlib.sha256(encoded(dict(caps=CAPS,growth_cap=GROWTH_CAP,
         interval_ms=1010,max_gets_per_item_cycle=2,scope_sha256=n04_plan.policy_sha(),
-        schema='N04_SHARED_DAILY_BUDGET_V1'))).hexdigest()
+        schema='N04_SHARED_DAILY_BUDGET_V2',
+        durable_global_backoff=dict(minimum_ms=1000,maximum_ms=DAY,
+            reasons=sorted(BACKOFF_REASONS),recovery_uses_original_observed_ms=True)))).hexdigest()
 
 
 def status(db,*,binding,policy,now_ms):
@@ -65,10 +78,14 @@ def status(db,*,binding,policy,now_ms):
             value=json.loads(row['actual'] or row['reserved'])
             for key in totals:totals[key]+=value[key]
         pending=db.execute('SELECT count(*) FROM reservations WHERE state=?',('PENDING',)).fetchone()[0]
+        has_backoff=db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='network_backoff'").fetchone()
+        retry=db.execute('SELECT coalesce(max(until_ms),0) FROM network_backoff').fetchone()[0] if has_backoff else None
     finally:db.execute('ROLLBACK')  # read transaction; never advances ledger clocks
     return dict(status='STOPPED_RETAINED_ACCOUNTING' if meta['stop_reason'] else 'BUDGET_ONLY_NOT_UPDATER_ACCEPTANCE',
         stop_reason=meta['stop_reason'] or None,day=now_ms//DAY,charged=totals,caps=dict(CAPS),
         pending_reservations=pending,growth_highwater_bytes=meta['growth_highwater'],growth_cap_bytes=GROWTH_CAP,
+        network_retry_not_before_ms=retry,network_backoff_active=retry is not None and now_ms<retry,
+        network_backoff_evidence='DURABLE_SHARED_LEDGER' if has_backoff else 'LEGACY_LEDGER_NOT_COMMISSIONABLE',
         network_requests_performed_by_this_module=0,consumer_released=False,permanent_updater=False)
 
 
@@ -97,15 +114,26 @@ class DailyLedger:
         path=Path(path);identifier(binding)
         require(path.is_absolute() and path.resolve()==path and type(now_ms) is int and now_ms>=0,
             'N04_EXPLICIT_PHYSICAL_LEDGER_AND_UTC_CLOCK')
-        self.db=sqlite3.connect(path,timeout=0,isolation_level=None);self.db.row_factory=sqlite3.Row
-        self.db.execute('PRAGMA journal_mode=DELETE');self.db.execute('PRAGMA synchronous=FULL')
-        self.db.execute('PRAGMA cache_size=-4096');self.db.execute('PRAGMA max_page_count=65536')
-        self.db.executescript(DDL)
         # A newly approved scope needs a NEW explicit ledger/binding. An
         # existing ledger still refuses any policy change; legacy defaults
         # remain byte-for-byte identical and cannot acquire the new scope.
         self.binding=binding;self.policy=policy_sha() if policy_digest is None else identifier(policy_digest)
+        self.db=sqlite3.connect(path,timeout=0,isolation_level=None);self.db.row_factory=sqlite3.Row
         try:
+            # Refuse a legacy/different binding BEFORE schema or journal-mode
+            # writes. A new source policy is not authority to migrate/reset an
+            # old consumed runtime ledger or remove its reservations/costs.
+            tables={row[0] for row in self.db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+            if tables:
+                require('meta' in tables,'N04_EXISTING_LEDGER_SCHEMA_REQUIRED')
+                old=self.db.execute('SELECT * FROM meta WHERE id=1').fetchone()
+                require(old is not None and old['binding']==binding and old['policy']==self.policy,
+                    'N04_IMMUTABLE_BINDING_AND_CAPS')
+                require(not old['stop_reason'],'N04_STOPPED_LEDGER_RETAIN_ACCOUNTING')
+                require('network_backoff' in tables,'N04_LEGACY_LEDGER_NO_AUTOMATIC_SCHEMA_MIGRATION')
+            self.db.execute('PRAGMA journal_mode=DELETE');self.db.execute('PRAGMA synchronous=FULL')
+            self.db.execute('PRAGMA cache_size=-4096');self.db.execute('PRAGMA max_page_count=65536')
+            self.db.executescript(DDL)
             with self.transaction():
                 self.db.execute('INSERT OR IGNORE INTO meta VALUES(1,?,?,?,?,?,?,?)',
                     (binding,self.policy,now_ms,now_ms//DAY,-1010,0,''))
@@ -178,6 +206,9 @@ class DailyLedger:
             require(now_ms<end-60000,'N04_DAY_FINALIZATION_RESERVE_WAIT_NEXT_UTC_DAY')
             pending=self.db.execute('SELECT 1 FROM reservations WHERE kind=? AND state=? LIMIT 1',(kind,'PENDING')).fetchone()
             require(pending is None,'N04_PENDING_RESERVATION_RECOVER_BEFORE_NEW_WORK_OR_GET')
+            if kind=='get':
+                retry=self.db.execute('SELECT coalesce(max(until_ms),0) FROM network_backoff').fetchone()[0]
+                if now_ms<retry:raise SharedBackoff(retry)
             prior=self.db.execute('SELECT count(*) FROM reservations WHERE kind=? AND cycle=? AND item=?',
                 (kind,cycle,item)).fetchone()[0]
             require(prior<(2 if kind=='get' else 1),'N04_TWO_GET_ATTEMPTS_MAX_OR_WORK_ALREADY_USED')
@@ -194,6 +225,30 @@ class DailyLedger:
             if kind=='get':self.db.execute('UPDATE meta SET last_get_ms=? WHERE id=1',(now_ms,))
         return dict(token=token,day=day,deadline_ms=deadline,limits=limits,
             status='RESERVED_DURABLY_NOT_PERMISSION_TO_FETCH',consumer_released=False)
+
+    def defer_get(self,token,*,observed_ms,until_ms,reason,now_ms):
+        """Persist a received response's hold BEFORE settling its pending GET.
+
+        The wire must independently verify fsynced request/response/receipt.
+        Repeated recovery uses the SAME observation/deadline, never now+delay.
+        This does not settle/refund the request or change any series cursor.
+        """
+        identifier(token)
+        require(all(type(v) is int and v>=0 for v in (observed_ms,until_ms,now_ms))
+            and observed_ms<=now_ms and 1000<=until_ms-observed_ms<=DAY
+            and reason in BACKOFF_REASONS,'N04_BOUNDED_ORIGINAL_RESPONSE_BACKOFF')
+        with self.transaction():
+            self.clock(now_ms)
+            row=self.db.execute('SELECT * FROM reservations WHERE id=?',(token,)).fetchone()
+            require(row is not None and row['kind']=='get' and row['started_ms']<=observed_ms,
+                'N04_BACKOFF_REQUIRES_ORIGINAL_GET_RESERVATION')
+            old=self.db.execute('SELECT * FROM network_backoff WHERE token=?',(token,)).fetchone()
+            if old is not None:
+                require((old['observed_ms'],old['until_ms'],old['reason'])==(observed_ms,until_ms,reason),
+                    'N04_BACKOFF_RECOVERY_CANNOT_CHANGE_OR_REARM')
+            else:self.db.execute('INSERT INTO network_backoff VALUES(?,?,?,?)',(token,observed_ms,until_ms,reason))
+        return dict(status='ORIGINAL_RESPONSE_SHARED_BACKOFF_DURABLE',until_ms=until_ms,
+            requests_performed=0,frontier_advanced=False)
 
     def settle(self,token,*,actual,growth_bytes,now_ms):
         identifier(token);actual=costs(**actual)

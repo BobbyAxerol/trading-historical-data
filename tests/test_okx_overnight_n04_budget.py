@@ -6,7 +6,7 @@ import tempfile
 import unittest
 
 from collectors.okx.catalog import QualificationError
-from tools.okx_overnight.n04_budget import DailyLedger,CAPS,GROWTH_CAP,DAY,costs,read_status
+from tools.okx_overnight.n04_budget import DailyLedger,CAPS,GROWTH_CAP,DAY,costs,read_status,SharedBackoff
 from tools.okx_overnight import n04_plan
 
 BINDING='a'*64
@@ -148,6 +148,97 @@ class N04BudgetTests(unittest.TestCase):
             result=db.archive_plan(frontiers,now_ms=now)
             self.assertEqual(result['status'],'SOURCE_DAY_NOT_CLOSED_PENDING_NOT_EOF')
             self.assertEqual(db.db.execute('SELECT count(*) FROM archive_days').fetchone()[0],0)
+
+    def test_global_backoff_survives_reopen_and_blocks_new_cycle_without_get_charge(self):
+        now=DAY+10000
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder)
+            with self.open(root,now=now) as db:
+                receipt=self.get(db,now=now)
+                db.defer_get(receipt['token'],observed_ms=now,until_ms=now+3000,reason='HTTP_429',now_ms=now)
+                db.settle(receipt['token'],actual=costs(requests=1,response_bytes=20),growth_bytes=4096,now_ms=now)
+            with self.open(root,now=now+1010) as db:
+                with self.assertRaises(SharedBackoff) as caught:self.get(db,now=now+1010,cycle='d'*64)
+                self.assertEqual(caught.exception.until_ms,now+3000)
+                status=db.report(now_ms=now+1010)
+                self.assertTrue(status['network_backoff_active']);self.assertEqual(status['charged']['requests'],1)
+                self.assertEqual(status['pending_reservations'],0)
+                self.get(db,now=now+3000,cycle='d'*64)
+
+    def test_backoff_recovery_cannot_extend_or_shorten_original_deadline(self):
+        now=DAY+10000
+        with tempfile.TemporaryDirectory() as folder,self.open(Path(folder)) as db:
+            receipt=self.get(db);args=dict(observed_ms=now,until_ms=now+3000,reason='HTTP_429')
+            db.defer_get(receipt['token'],**args,now_ms=now)
+            db.defer_get(receipt['token'],**args,now_ms=now+2000)
+            for changed in (dict(until_ms=now+4000),dict(until_ms=now+2000),dict(reason='HTTP_5XX')):
+                with self.assertRaisesRegex(QualificationError,'CANNOT_CHANGE_OR_REARM'):
+                    db.defer_get(receipt['token'],**dict(args,**changed),now_ms=now+2001)
+            self.assertEqual(db.report(now_ms=now+2001)['network_retry_not_before_ms'],now+3000)
+            self.assertEqual(db.report(now_ms=now+2001)['pending_reservations'],1)
+
+    def test_backoff_crosses_utc_without_resetting_old_day_costs(self):
+        now=2*DAY-61001
+        with tempfile.TemporaryDirectory() as folder,self.open(Path(folder),now=now) as db:
+            receipt=self.get(db,now=now)
+            db.defer_get(receipt['token'],observed_ms=now,until_ms=now+120000,reason='HTTP_429',now_ms=now)
+            db.settle(receipt['token'],actual=costs(requests=1,response_bytes=20),growth_bytes=4096,now_ms=now)
+            with self.assertRaises(SharedBackoff):self.get(db,now=2*DAY+10000,cycle='d'*64)
+            self.assertEqual(db.totals(1)['requests'],1);self.assertEqual(db.totals(2)['requests'],0)
+            self.get(db,now=now+120000,cycle='d'*64)
+
+    def test_network_hold_does_not_invent_gets_or_forbid_bounded_offline_work(self):
+        now=DAY+10000
+        with tempfile.TemporaryDirectory() as folder,self.open(Path(folder)) as db:
+            receipt=self.get(db)
+            db.defer_get(receipt['token'],observed_ms=now,until_ms=now+3000,reason='HTTP_429',now_ms=now)
+            db.settle(receipt['token'],actual=costs(requests=1,response_bytes=20),growth_bytes=0,now_ms=now)
+            work=db.reserve(kind='work',cycle='d'*64,item=ITEM,limits=costs(wall_millis=120000),now_ms=now+1010)
+            self.assertEqual(work['status'],'RESERVED_DURABLY_NOT_PERMISSION_TO_FETCH')
+            self.assertTrue(db.report(now_ms=now+1010)['network_backoff_active'])
+            self.assertEqual(db.report(now_ms=now+1010)['charged']['requests'],1)
+
+    def test_backoff_requires_bounded_original_get_and_never_settles_pending_itself(self):
+        now=DAY+10000
+        with tempfile.TemporaryDirectory() as folder,self.open(Path(folder)) as db:
+            receipt=self.get(db)
+            for changed in (dict(token='e'*64),dict(observed_ms=now-1),dict(observed_ms=True),
+                    dict(until_ms=now+DAY+1),dict(reason='arbitrary source error text')):
+                args=dict(token=receipt['token'],observed_ms=now,until_ms=now+1000,reason='HTTP_429',now_ms=now)
+                with self.assertRaises(QualificationError):db.defer_get(**dict(args,**changed))
+            self.assertEqual(db.report(now_ms=now)['pending_reservations'],1)
+            self.assertEqual(db.db.execute('SELECT count(*) FROM network_backoff').fetchone()[0],0)
+
+    def test_legacy_policy_or_schema_is_refused_before_any_database_mutation(self):
+        for kind in ('policy','schema'):
+            with self.subTest(kind=kind),tempfile.TemporaryDirectory() as folder:
+                root=Path(folder);path=root/'budget.sqlite'
+                with self.open(root) as db:
+                    self.get(db)
+                    if kind=='policy':db.db.execute("UPDATE meta SET policy=? WHERE id=1",('f'*64,))
+                    else:db.db.execute('DROP TABLE network_backoff')
+                before=(path.read_bytes(),path.stat().st_mtime_ns,path.stat().st_size)
+                with self.assertRaisesRegex(QualificationError,'IMMUTABLE_BINDING|NO_AUTOMATIC_SCHEMA_MIGRATION'):
+                    with self.open(root,now=DAY+11000):pass
+                self.assertEqual(before,(path.read_bytes(),path.stat().st_mtime_ns,path.stat().st_size))
+
+    def test_durable_backoff_is_a_new_immutable_policy_not_silent_old_authority(self):
+        import hashlib
+        from collectors.okx.history_ingest import encoded
+        from tools.okx_overnight.n04_budget import policy_sha
+        legacy=hashlib.sha256(encoded(dict(caps=CAPS,growth_cap=GROWTH_CAP,
+            interval_ms=1010,max_gets_per_item_cycle=2,scope_sha256=n04_plan.policy_sha(),
+            schema='N04_SHARED_DAILY_BUDGET_V1'))).hexdigest()
+        self.assertNotEqual(legacy,policy_sha())
+
+    def test_legacy_ledger_diagnostic_labels_missing_backoff_as_unqualified_not_zero(self):
+        from tools.okx_overnight.n04_budget import policy_sha
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder)
+            with self.open(root) as db:db.db.execute('DROP TABLE network_backoff')
+            result=read_status(root/'budget.sqlite',binding=BINDING,now_ms=DAY+10001,policy_digest=policy_sha())
+            self.assertIsNone(result['network_retry_not_before_ms'])
+            self.assertEqual(result['network_backoff_evidence'],'LEGACY_LEDGER_NOT_COMMISSIONABLE')
 
 
 if __name__=='__main__':unittest.main()

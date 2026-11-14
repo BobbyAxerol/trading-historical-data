@@ -92,5 +92,25 @@ class CycleTests(unittest.TestCase):
             with patch.object(c,'capture_cycle',side_effect=capture):
                 with self.assertRaisesRegex(QualificationError,'PAGE_REQUEST_SCOPE'):self.stage()
 
+    def test_shared_backoff_defers_cycle_without_transport_or_public_frontier(self):
+        with tempfile.TemporaryDirectory() as folder:
+            self.fixture(Path(folder));start=self.now
+            self.wire.transport=lambda *args:(b'{}',dict(http_status=429,retry_after=3))
+            with self.assertRaises(SourceError):self.wire.get(c.PATHS[REQ.kind],REQ.params())
+            self.now+=1010
+            def no_transport(*args):self.fail('global cooldown must prevent transport')
+            self.wire.transport=no_transport
+            self.journal.db.execute('CREATE TABLE operation_cycles(cycle_id TEXT PRIMARY KEY,retry_ms INTEGER)')
+            self.journal.db.execute('INSERT INTO operation_cycles VALUES(?,0)',(CYCLE,))
+            def capture(*args,**kw):
+                try:kw['fetch'](REQ.params())
+                except TimeoutError:return dict(status='RETRY_DEFERRED_NO_AUTOMATIC_RETRY',complete_through_ms=None)
+                self.fail('must defer')
+            with patch.object(c,'capture_cycle',side_effect=capture):result=self.stage()
+            self.assertIsNone(result['complete_through_ms']);self.assertFalse(result['public_frontier_advanced'])
+            retry=self.journal.db.execute('SELECT retry_ms FROM operation_cycles').fetchone()[0]
+            self.assertEqual(retry,start+3000)
+            self.assertEqual(self.ledger.report(now_ms=self.now)['charged']['requests'],1)
+
 
 if __name__=='__main__':unittest.main()

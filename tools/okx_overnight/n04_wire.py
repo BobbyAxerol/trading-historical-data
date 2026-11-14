@@ -7,6 +7,7 @@ Unknown responses remain fully reserved and block subsequent network work.
 The caller must recover its HistoryJournal pending page BEFORE invoking get.
 """
 import hashlib
+from decimal import Decimal,ROUND_CEILING
 import math
 import os
 from pathlib import Path
@@ -73,6 +74,26 @@ def checked_json(path,maximum):
     require(path.resolve()==path and not path.is_symlink() and path.is_file()
         and 0<path.stat().st_size<=maximum,'N04_BOUNDED_PHYSICAL_WIRE_EVIDENCE')
     return strict_json(path.read_bytes())
+
+
+def response_backoff(received,raw):
+    """Sanitized bounded cooldown evidence; no sleep/retry or financial parsing."""
+    status=received.get('http_status');retry=received.get('retry_after_seconds')
+    require(type(status) is int and 100<=status<=599 and type(retry) in (int,float,Decimal)
+        and len(str(retry))<=128,'N04_RECOVERY_HTTP_STATUS_AND_RETRY_AFTER')
+    delay=Decimal(str(retry))
+    require(delay.is_finite() and 0<=delay<=86400,'N04_RECOVERY_HTTP_STATUS_AND_RETRY_AFTER')
+    reason='HTTP_429' if status==429 else 'HTTP_5XX' if status>=500 else None
+    if status==200:
+        try:body=strict_json(raw)
+        except (ValueError,UnicodeError):body=None
+        if isinstance(body,dict) and isinstance(body.get('code'),str) and body['code'] in {'50011','50040'}:
+            reason='BUSINESS_'+body['code']
+    if reason is None:return None
+    require(type(received.get('observed_at_ms')) is int,'N04_BACKOFF_EXACT_OBSERVATION')
+    milliseconds=max(1000,int((delay*1000).to_integral_value(rounding=ROUND_CEILING)))
+    return dict(observed_ms=received['observed_at_ms'],until_ms=received['observed_at_ms']+milliseconds,
+        reason=reason)
 
 
 class JsonWire:
@@ -158,5 +179,8 @@ class JsonWire:
             and type(received['observed_at_ms']) is int
             and record['started_ms']<=received['observed_at_ms']<=self.clock_ms(),
             'N04_RECOVERY_RAW_AND_RECEIPT_HASH')
+        backoff=response_backoff(received,raw)
+        if backoff is not None:
+            self.ledger.defer_get(token,**backoff,now_ms=self.clock_ms())
         return self.ledger.settle(token,actual=costs(requests=1,response_bytes=len(raw)),
             growth_bytes=self.growth(),now_ms=self.clock_ms())
