@@ -495,3 +495,52 @@ test/container started and no bypass. Only the original bounded one-page
 actual codec startup is admitted inside capture3; full acceptance stays
 separate after writer clean stop. Runtime launch/status will be appended
 after actual registration/profile/diagnostic evidence, not inferred here.
+
+#### Actual background admission and early progress —08:22:35UTC14Nov2026
+
+- Committed source: `6fe7c97`; immutable ZIP SHA256
+  `b5285c84bc436a130ac9ef14e284774cb89b8703f23222f82da18120d8109b98`
+  (43members; no predecessor members removed, only3 allowlisted changes).
+  Registration SHA256
+  `4d26ea1da35f57e378fc1a98ed9a554ace002658973b98ce7cd9b246a7098650`.
+- EXACT third/last capture started08:21:28UTC/15:21:28VN, container
+  `primus-hmd-okx-venue-v06-20261114-capture-3`, CID
+  `796b13d9c13c54e97d0b7d34295f42d41ed9a18e2dec9533561363ff474a4bff`.
+  Launcher admitted background after matching host+kernel profile and actual
+  one-page exact native/base/quote Parquet readback PASS (0.5853CPU-s).
+  Its72matching tiny fixtures PASS/0skip, in addition to137host regressions.
+- Stopped committed prefix: **3949pages/1115056written rows**, every retained
+  raw/part hash verified ONCE, SQLite quick checks PASS. Read upper bound
+  **841696164B (~802.7MiB)** <=2GiB. No prefix download or conversion repeated.
+- At08:22:35UTC: **RUNNING**, noOOM/restart0, heartbeat6.1seconds old, monitor
+  PASS;206new pages/**61740new rows**,0revisions/0quarantine. ActiveBTC-USDT;
+ 37tasks reached request boundary,20source-empty unresolved,2unavailable
+  exact dated IDs out of1553tasks. Counts are private capture, not acceptance.
+- Existing3950 witness seeded without another GET. New3951 returned50047
+  for `ETH-USD-260814`; it and `ETH-USD-260821` recorded separately under
+  `capture/source-unavailable-v1.json`, cursor unchanged/no replacement ID,
+  source_eof=false. Other original instruments continued immediately.
+- Actual sample:30.92% of oneCPU,97.88MiB/1GiB RAM,2PIDs. Kernel caps exactly
+ 50000/100000cpu.max,1GiB memory.max,swap0,pids128; read-only root/cap0/
+  no-new-privileges. Shared3CPU/8GiB parent unchanged; no new image/pull/build.
+- Heartbeat cumulative chargedCPU1157.283852s (includes1141start debit),
+  read+decode4545761048B; all-output upper803768585B including old data and
+ 16MiBmetadata reserve. All original3950GET/response/decoding/output remain
+  charged; moving HTTP reservation observed during running is normal, not
+  permission to reset or start another worker.
+- Host volume free1190070185984B (~1.08TiB), root207412998144B (~193.2GiB),
+  guards PASS. Other writers share these disks: free-space delta is NOT solely
+  V06 growth. Original attempt2 registration/result hashes unchanged; public
+  manifest remains `dfdf36ca6679109f7f6ebe87bdaeab3d0fb81b8c1d21974dc28a332ca9038ef8`.
+- A1 service stillactive/MainPID3955964, no childworker; normal build-slot wait
+  continues independently. No A1 stop/hotpatch/duplicate or slot bypass.
+
+Evidence lives in original V06 generation, separate `attempt-3/` registration,
+source/host-profile/kernel/startup-diagnostic/retained-checkpoint-check and
+rotating heartbeat/progress; original sources/results/failed receipts retained.
+Do NOT rerun recovery CLI. This start is consumed, no fourth start/retry.
+Hard deadline stays17Nov06:20UTC/13:20VN; full historical coverage is still
+unverified. B0 remains historical `pass_with_accepted_waivers`. Next allowed
+gate: observe this finite capture, then separately budgeted full acceptance/
+coverage/gap/precision/reader audit after writer clean stop; no publication or
+updater activation is granted by this recovery.

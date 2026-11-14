@@ -10,6 +10,12 @@ all old costs plus>=180CPU/>=2GiB new preparation debits. No fourth start,
 publication/timer/venv/image change/raw deletion or A1 interference.
 [Approved packet and actual execution](OKX_V06_EXECUTION_20261114.md#v06-r-one-start-proposal).
 
+Actual: source6fe7c97,137host+72launcher tiny fixtures PASS/0skip; actual
+kernel/one-page codec PASS, capture3 admitted08:21:28UTC. Hash/reused3949pages/
+1115056rows,841696164B<=2GiB;08:22:35UTC running/noOOM/restart0,+61740rows.
+Two exact-ID50047 unavailable dispositions retained, not EOF. No fourth start;
+manifest unchanged, A1 stillnormal-slot waiting. Full acceptance pending.
+
 ## V06 settled-source recovery preparation —14Nov2026
 
 Owner requested recovery of exact-ID50047 without losing checkpoints. Source

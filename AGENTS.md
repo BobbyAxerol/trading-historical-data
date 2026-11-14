@@ -18,6 +18,10 @@
   Launcher tools.recover_okx_v06_20261114 --run-approved-recovery requires
   PRIMUS_HMD_OKX_V06_R_20261114_APPROVED=approved. Full acceptance remains
   separate after writer clean stop; exit0 is never full-history certification.
+- Third start CONSUMED08:21:28UTC, source6fe7c97/ZIPb5285c84..., CID796b13d9...
+  Actual host/kernel/codec PASS;3949pages/1115056rows hash-reused<=2GiB.
+  Running at08:22:35UTC,+61740rows/noOOM/restart0. Do NOT rerun launcher;
+  no fourth start, publication or timer. Exact evidence in V06 execution guide.
 
 ## Owner-requested V06 settled-source recovery preparation —14Nov2026
 
