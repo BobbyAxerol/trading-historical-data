@@ -12,13 +12,20 @@ PACKET = 'A1-NORM1-20261114'
 STARTED, DEADLINE = 1794669000, 1794671400  # fixed15:10--15:50UTC
 RUN = Path('/srv/primus/historical-market-data/state/okx_historical/phase_h06_acceptance/20261114-A1-NORM1-v1').resolve()
 SOURCE_ROOT = 'tools/okx_overnight/a1_norm_pilot.py'
-SOURCE_PACKET = Path('/srv/primus/src/historical-market-data/configs/okx_a1_norm1_source_20261114.json')
+SOURCE_PACKET = Path('/srv/primus/src/historical-market-data/configs/okx_a1_norm1_prestart_fix_20261114.json')
 APPROVAL_ENV = 'PRIMUS_HMD_OKX_A1_NORM1_20261114_APPROVED'
 TESTS = ['tests.test_okx_overnight_a1_exact', 'tests.test_okx_overnight_a1_pipeline',
-    'tests.test_okx_nonbook_input', 'tests.test_okx_a1_normalization']
+    'tests.test_okx_nonbook_input', 'tests.test_okx_a1_normalization', 'tests.test_okx_a1_norm_pilot']
 CAPS = dict(cpu_seconds=600, read_bytes=GIB, temp_bytes=128*MIB, output_bytes=16*MIB)
-PREP_CPU = CONTROL_CPU = 120
-PREP_READ = CONTROL_READ = 128*MIB
+# Failed native pre-start qualification consumed its FULL preparation reserve.
+# No runtime directory or container/start was created. Keep that cost too.
+PREP_CPU, CONTROL_CPU = 240, 120
+PREP_READ, CONTROL_READ = 256*MIB, 128*MIB
+
+
+def receipt_bytes(root, names):
+    """Verifier authenticates original byte strings, not decoded JSON objects."""
+    return {name:(Path(root)/name).read_bytes() for name in names}
 
 
 def bootstrap(pin):
@@ -78,7 +85,7 @@ def inside():
         require(type(n) is int and n >= 0, 'NORM1_NONNEGATIVE_READ'); logical += n; guard()
     def stop(*_): raise TimeoutError('NORM1_SIGNAL_OR_FINITE_DEADLINE')
     for sig in (signal.SIGTERM,signal.SIGALRM,signal.SIGXCPU): signal.signal(sig,stop)
-    resource.setrlimit(resource.RLIMIT_CPU,(330,350)); signal.alarm(max(1,int(end-time.time()-10)))
+    resource.setrlimit(resource.RLIMIT_CPU,(210,230)); signal.alarm(max(1,int(end-time.time()-10)))
     try:
         guard(); suite = unittest.defaultTestLoader.loadTestsFromNames(TESTS)
         count = suite.countTestCases(); result = unittest.TextTestRunner(verbosity=1).run(suite)
@@ -123,7 +130,7 @@ def run():
     require(os.environ.get(APPROVAL_ENV) == 'approved' and STARTED <= time.time() < DEADLINE-600
         and not RUN.exists(), 'NORM1_NEW_FINITE_ACTIVATION_NO_RETRY')
     engine.common_host(admission=True,context=sys.modules[__name__]); actual_memory()
-    documents = {name:json.loads((prior.d.RUN/name).read_bytes()) for name in RECEIPT_PINS}
+    documents = receipt_bytes(prior.d.RUN, RECEIPT_PINS)
     retained = qualified_predecessor(documents,inspect(prior.CONTAINER_ID))['retained_debits']
     require(retained['cpu_seconds']+60+CAPS['cpu_seconds'] <= 110000, 'NORM1_PRESERVE110000_TOTALCPU')
     source,pins=engine.source(context=sys.modules[__name__]); pin=hashlib.sha256(source).hexdigest()
@@ -136,7 +143,7 @@ def run():
     require(sha(inventory) == cal.prior.OLD_INVENTORY, 'NORM1_INVENTORY_PIN')
     selected=cal.select_whole_parts(json.loads(inventory.read_bytes()))
     own=meter.process_measurement()
-    require(own['process_tree_cpu_seconds'] < PREP_CPU and own['process_io']['rchar'] <= PREP_READ, 'NORM1_PREP_COST')
+    require(own['process_tree_cpu_seconds'] < 120 and own['process_io']['rchar'] <= 128*MIB, 'NORM1_PREP_COST')
     subprocess.run(['sudo','-n','systemctl','set-property','--runtime',meter.own_cgroup().name,
         'CPUQuota=25%','MemoryHigh=192M','MemoryMax=256M','MemorySwapMax=0','TasksMax=64'],check=True,timeout=15)
     cg=meter.own_cgroup()

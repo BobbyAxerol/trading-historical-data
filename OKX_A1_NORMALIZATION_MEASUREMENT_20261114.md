@@ -25,7 +25,7 @@
    worker1CPU/2GiB/noSwap/128PIDs/networknone/ROroot/capdropALL/NNP,≤600wall-s.
    Prep2CPU/1GiB BEFORE heavy imports, controller0.25CPU/256MiB BEFORE worker;
    ordinary primus-build slot/five leases inside unchanged3CPU/8GiB aggregate.
-   TOTAL600CPU-s (120prep+120controller reserves included),1GiBread,
+   TOTAL600CPU-s (120failed-prep+120new-prep+120controller included),1GiBread,
    128MiBtemp/16MiB ALLoutput. Controller must finish before fixed deadline.
    Debit FULL conservative600CPU/1GiBread/128MiBtemp/16MiBout to successor,
    alongside old32768.852766CPU and S1 audit60CPU/512MiBread/1MiBout. No refund
@@ -42,4 +42,11 @@
 
 ## Execution
 
-Not started. Source packet must be committed before the one actual worker.
+Native preparation at15:16:08UTC STOPPED before any runtime directory,
+registration or container start: controller passed decoded JSON objects to
+the original-bytes authentication verifier. Exact PID2651754/unit terminal1;
+source93f6033/ZIP689c7419... and original packet retained. Correct the caller,
+not the verifier. Charge the FULL120CPU/128MiBread preparation reserve in
+addition to the new preparation, within unchanged600CPU/1GiBread totals.
+No container start was consumed or retried. Fixed deadline remains15:50UTC;
+new source pin must be separately committed before the unused first worker.
