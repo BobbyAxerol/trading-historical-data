@@ -206,10 +206,11 @@ class BatchInventoryTests(unittest.TestCase):
                     audit=lambda page,request:audit_page(*parts[page['ordinal']]),
                     consume=lambda state,request,rows:consumed.append([r['time'] for r in rows]),
                     report=reports.append)
-                self.assertEqual(sum('FROM current_events' in q for q in queries), 3)
+                self.assertEqual(sum('FROM current_events' in q and 'event_key IN (' in q
+                                     for q in queries), 3)
             self.assertEqual(result['page_current_rows_checked'], 4)
             self.assertTrue(result['page_current_reconciliation_enabled'])
-            self.assertFalse(result['current_events_reconciled']); self.assertFalse(result['data_accepted'])
+            self.assertTrue(result['current_events_reconciled']); self.assertFalse(result['data_accepted'])
             self.assertEqual([len(rows) for rows in consumed], [1, 2, 1])
             self.assertEqual(db_pin(root), before)
 

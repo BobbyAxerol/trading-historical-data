@@ -118,14 +118,42 @@ class _Inventory:
             require(_pin(value['binding']) and _pin(value['raw_sha'])
                 and type(value['ordinal']) is int and 0 <= value['ordinal'] <= MAX_PAGES,
                 'V06_INVENTORY_EXACT_PENDING_ROW')
+            windows = list(self._rows('SELECT * FROM windows WHERE binding=?',
+                (value['binding'],), maximum=1))
+            require(len(windows) == 1, 'V06_INVENTORY_PENDING_ORPHAN_WINDOW')
+            _state(windows[0], self.kind)
+            require(value['ordinal'] == windows[0]['pages'],
+                'V06_INVENTORY_PENDING_NEXT_UNCOMMITTED_ORDINAL')
+            require(windows[0]['status'] not in {'REQUEST_BOUNDARY_REACHED', 'SOURCE_EMPTY_UNRESOLVED'},
+                'V06_INVENTORY_PENDING_TERMINAL_WINDOW')
             yield value
+
+    def counts(self):
+        """Fixed six native COUNTs, never a Python materialization of events.
+
+        COUNT IO is not covered by the explicit original-DB hash charge.
+        Actual outer process-rchar/CPU/RSS/whole scan caps remain mandatory.
+        No general SQL function or arbitrary table name is admitted.
+        """
+        limit = 300 if self.kind == 'minute' else 100
+        bounds = dict(windows=MAX_WINDOWS, pages=MAX_PAGES,
+            revisions=MAX_PAGES*limit, pending=MAX_WINDOWS, capture_scopes=MAX_WINDOWS,
+            current_events=MAX_PAGES*limit)
+        result = {}
+        for name, bound in bounds.items():
+            values = list(self._rows('SELECT COUNT(*) AS n FROM '+name, maximum=1))
+            require(len(values) == 1 and set(values[0]) == {'n'}
+                and type(values[0]['n']) is int and 0 <= values[0]['n'] <= bound,
+                'V06_INVENTORY_BOUNDED_GLOBAL_COUNT')
+            result[name] = values[0]['n']
+        return result
 
     def current(self, state, request, event_ms):
         """Compatibility point lookup; acceptance should use current_batch.
 
         Returning a row is not a digest comparison or full-store proof. The
-        existing source digest, complete overlap/revision reconciliation and
-        total current-event count still belong to the acceptance controller.
+        batch/window connection owns source digests and committed-table
+        cardinality; lifecycle/coverage/reader acceptance stays separate.
         """
         return self.current_batch(state, request, [event_ms]).get(event_ms)
 
@@ -243,11 +271,14 @@ def open_inventory(root, pin, *, kind, guard, terminal_guard, charge):
                          if row['pk'])
             require(tuple(row['name'] for row in actual) == columns
                 and keys == PRIMARY_KEYS[name], 'V06_INVENTORY_SCHEMA_COLUMNS_OR_PRIMARY_KEY')
-        # A malformed schema cannot smuggle writes, ATTACH, a function or a
-        # PRAGMA into later fixed SELECTs. This is additional to kernel RO.
+        # Fixed native COUNT(*) is the only admitted function. No scalar/UDF,
+        # extension, write, ATTACH or PRAGMA after setup; additional to kernel RO.
         db.set_authorizer(lambda action, _one, _two, database, source:
-            sqlite3.SQLITE_OK if action in {sqlite3.SQLITE_SELECT, sqlite3.SQLITE_READ}
-            and database in {None, 'main'} and source is None else sqlite3.SQLITE_DENY)
+            sqlite3.SQLITE_OK if source is None and (
+                action in {sqlite3.SQLITE_SELECT, sqlite3.SQLITE_READ}
+                and database in {None, 'main'} or action == sqlite3.SQLITE_FUNCTION
+                and _one is None and _two == 'count' and database is None)
+            else sqlite3.SQLITE_DENY)
         failure = []
         def progress():
             try:
@@ -280,12 +311,23 @@ def audit_committed_windows(inventory, *, audit, consume, report, reconcile_curr
     local cursor match or summary here certifies global source completeness,
     reader benchmark, quarantine recovery or publication. reconcile_current
     additionally checks each selected source digest and every written locator
-    using one bounded indexed lookup per page. Global count/revision-table
-    checks remain separate; no history-sized current-event collection.
+    using one bounded indexed lookup per page, plus exact global cardinality
+    and an empty revision table. No history-sized current-event collection.
+    Pending source evidence stays unresolved/blocking, never discarded or
+    accepted by a committed-table consistency proof.
     """
     require(isinstance(inventory, _Inventory) and all(callable(c) for c in
         (audit, consume, report)) and type(reconcile_current) is bool,
         'V06_INVENTORY_EXPLICIT_STREAM_CONNECTION')
+    counts = None
+    pending = 0
+    if reconcile_current:
+        counts = inventory.counts()
+        require(counts['revisions'] == 0 and counts['capture_scopes'] == 0,
+            'V06_INVENTORY_GLOBAL_REVISION_OR_CAPTURE_SCOPE_BLOCKS')
+        for _ in inventory.pending():
+            pending += 1
+        require(pending == counts['pending'], 'V06_INVENTORY_GLOBAL_PENDING_COUNT_MISMATCH')
     windows = pages = selected = written = revisions = 0
     current_rows = 0
     for state, request in inventory.windows():
@@ -303,9 +345,21 @@ def audit_committed_windows(inventory, *, audit, consume, report, reconcile_curr
         windows += 1; pages += result['pages_audited']
         selected += result['selected_source_rows']; written += result['written_rows']
         revisions += result['revision_rows']
+    if reconcile_current:
+        # Every written source row owns its distinct exact current locator.
+        # Equality with the TOTAL current count therefore excludes extra or
+        # orphan current keys, including keys from unknown/unvisited series.
+        require(counts['windows'] == windows and counts['pages'] == pages
+            and counts['current_events'] == written and current_rows == selected
+            and revisions == 0, 'V06_INVENTORY_GLOBAL_COMMITTED_CARDINALITY_MISMATCH')
     return dict(status='READONLY_COMMITTED_WINDOW_CHAINS_AUDITED_NOT_GLOBAL_ACCEPTANCE',
         windows=windows, pages=pages, selected_source_rows=selected, written_rows=written,
         revision_rows=revisions, page_current_rows_checked=current_rows,
-        page_current_reconciliation_enabled=reconcile_current, current_events_reconciled=False,
+        page_current_reconciliation_enabled=reconcile_current,
+        current_events_reconciled=reconcile_current,
+        global_current_cardinality_verified=reconcile_current,
+        global_revision_table_empty=reconcile_current, global_counts=counts,
+        unresolved_pending_rows=pending if reconcile_current else None,
+        pending_evidence_blocks_release=pending > 0 if reconcile_current else None,
         source_history_complete=False, data_accepted=False, consumer_released=False,
         runtime_writes=0, raw_deleted=0)

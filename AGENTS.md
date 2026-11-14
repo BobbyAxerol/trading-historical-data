@@ -1,5 +1,18 @@
 # Historical Market Data — Locked Session Rules
 
+## V06 global committed-table reconciliation source —14Nov2026
+
+- Opt-in source/current page audit now verifies six fixed native COUNTs,
+  total scanned window/page/current cardinality and empty revision/capture_scope
+  tables. Every written source key must own its exact locator; equal total
+  current count then excludes orphan/extra keys without a full Python map.
+- Pending must reference a nonterminal window's NEXT uncommitted ordinal;
+  retained pending remains unresolved/release-blocking, not silently discarded.
+  Committed-table consistency is not lifecycle/coverage/reader acceptance.
+-114tiny fixtures PASS/0skip; only native COUNT added to SQL authorizer,
+  other functions/writes denied. No live scan/new runtime/CAS/timer/env/cleanup
+  or push. Guide: OKX_V06_READ_ONLY_ACCEPTANCE_PREPARATION_20261114.md§16.
+
 ## V06 bounded source/current-event reconciliation —14Nov2026
 
 - One indexed current_events lookup per <=300minute/100metric page; frozen

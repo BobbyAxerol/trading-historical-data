@@ -253,7 +253,9 @@ class InventoryTests(unittest.TestCase):
 
     def test_pending_rows_do_not_advance_window_or_become_committed(self):
         with tempfile.TemporaryDirectory() as folder:
-            root = Path(folder); parts, state, _ = create(root)
+            root = Path(folder); parts = chain()[:1]
+            state = state_for(parts, status='PAGE_COMMITTED_NOT_COMPLETE')
+            create(root, parts=parts, state=state)
             pending = (state['binding'], state['pages'], 'e'*64)
             with sqlite3.connect(root/'journal.sqlite') as db:
                 db.execute('INSERT INTO pending VALUES(?,?,?)', pending)

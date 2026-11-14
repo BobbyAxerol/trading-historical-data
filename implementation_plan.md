@@ -1,5 +1,16 @@
 # _get_data Implementation Plan
 
+## V06 global committed-table consistency source connected —14Nov2026
+
+[Exact count/revision/pending reconciliation](OKX_V06_READ_ONLY_ACCEPTANCE_PREPARATION_20261114.md#16-global-committed-table-cardinality-and-unresolved-pending-14nov2026):
+all six bounded native counts, every audited window/page/current key, empty
+revision/capture_scope tables and valid nonterminal pending next-ordinal references.
+Pending evidence stays retained/unresolved/release-blocking.114tiny source
+fixtures PASS/0skip in1.091s,34000KiB RSS; no actual original-store audit,
+accepted history/publication/commissioning claim or live worker change.
+Next V06 gates remain actual stopped/pinned full scan, lifecycle/coverage,
+accepted overlap, compaction/index and reader/RAM benchmark.
+
 ## V06 source/current-events page reconciliation connected —14Nov2026
 
 [Bounded lookup, exact sparse digests and remaining global gates](OKX_V06_READ_ONLY_ACCEPTANCE_PREPARATION_20261114.md#15-batched-sourcecurrent-event-reconciliation-14nov2026):

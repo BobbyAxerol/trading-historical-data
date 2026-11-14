@@ -315,3 +315,68 @@ changed. Both frozen workers remain independently active.
     no original raw/Parquet/state deleted, no image/wheel/environment build or
     install, CAS, updater or push. B0 remains historical
     `pass_with_accepted_waivers`, not a newly executed B0 acceptance.
+
+## 16. Global committed-table cardinality and unresolved pending —14Nov2026
+
+1. **Status/authority:** SOURCE_IMPLEMENTED_STDLIB_SQLITE_FIXTURES_PASS under
+   the ordered owner-auto-approved goal. Actual V06 scan is NOT_RUN; no
+   original journal/payload opened, new runtime clock/start or grant consumed.
+2. **Objective:** close the source/current consistency gap after section15:
+   passing individual page lookups alone cannot exclude extra current keys,
+   orphan pages or revision rows omitted by per-page counters.
+3. **Scope/non-goals:** committed native minute/metric journal integrity only.
+   Not complete source history, lifecycle qualification, accepted intervals,
+   a reader benchmark, publication, incremental commissioning or a retry.
+4. **Prerequisites:** all section13/15 actual terminal/accounting/pin/physical
+   IO/admission gates still apply. Actual process-rchar/CPU/RSS/whole packet
+   accounting is REQUIRED for COUNT scans as for original hash/page reads.
+5. **Guide/reuse:** sections7/13/15, original six-table/primary-key schema,
+   writer digest and page/window audits. The original VenueJournal override
+   never creates capture_scopes entries; do not substitute its parent's
+   different capture-ID semantics or a new writer constructor.
+6. **Deliverables:** fixed `inventory.counts()` and stronger pending-reference
+   checks; global assertions in the existing opt-in committed-window pipeline;
+   eleven new generated SQLite regressions, existing source tests preserved.
+7. **Ordered work:** before payload audits, read six fixed native COUNT(*)
+   aggregates under the pinned immutable DB/guard. Reject nonempty revisions
+   or capture_scopes. Stream pending records, validate each exact parent
+   nonterminal request/window and NEXT uncommitted ordinal; retain all pending
+   evidence. Terminal windows cannot legitimately have another pending page.
+   Audit every committed page and every selected source/current digest using
+   the existing bounded batch path. Match scanned window/page totals and
+   written-row count to whole-table counts. All written rows already proved
+   distinct exact current ownership; equality with TOTAL current rows excludes
+   extra keys, including an unknown/unvisited series. No history-sized set
+   or Python iteration over every current-event row is needed.
+8. **Tests/results:**114tiny source/SQLite tests PASS/0skips in1.091s;
+   1.280516s including imports,0.775814processCPU-s,34000KiB peakRSS. Tests
+   include actual generated SQLite native COUNT results, only6COUNT queries
+   plus3page lookups for the three-page fixture, unknown-series extra keys,
+   orphan pages, hidden revisions, unexpected capture scopes, pending ordinal/
+   parent/terminal-state drift, native-count-only authorizer, bounded-count/guard failure,
+   preserved DB hashes and pending evidence. No actual V06/full-data/runtime
+   or native-user acceptance follows from these generated fixtures.
+9. **Resources:** same tiny-test1CPU affinity/512MiB AS/30CPU-s/60wall-s limits;
+   no heavy-slot bypass. Six scalar aggregates,32-row metadata cursors and
+   <=300/100-key page maps, same4MiB SQLite cache/no mmap. The16GiB DB/
+   150000pages/16039windows constants are structural refusal bounds, NOT a
+   new actual scan quota. COUNT IO is not covered by DB-hash byte charges.
+10. **Exit criteria:** an eventual ACTUAL admitted run may report global
+    committed current-event consistency only after all these checks. The
+    source summary now sets current_events_reconciled/global cardinality
+    true on that path, NOT data_accepted/source_history_complete/released.
+    Nonzero unresolved_pending_rows explicitly blocks release. Pending raw
+    values/quarantine disposition, listing/expiry, continuous coverage,
+    independent accepted overlap, compacted index and actual reader/RAM
+    benchmark remain separate required gates. A locally green count is not
+    a full-store acceptance certificate.
+11. **Stop/recovery:** hidden revision/scope, orphan/missing/extra row, pending
+    parent/ordinal mismatch, changed hash/identity, live writer or budget
+    refusal STOP without retries/checkpoint repair/row deletion/refund. Only
+    native SQL count is added; other scalar/UDF/extension functions and all
+    writes/ATTACH/temp/PRAGMA remain denied after read-only setup.
+12. **Handoff/cleanup:** focused reviewed local source/tests/docs commit;
+    verify both frozen ZIP/source closures and DR3 startup receipts before
+    moving HEAD. Generated fixtures self-clean; no runtime raw/evidence,
+    Parquet, user environment, image, manifest or timer changed. B0 remains
+    historical pass_with_accepted_waivers, not freshly revalidated here.
