@@ -19,12 +19,15 @@ PACKET='A1-DR3-20261114'
 STARTED,DEADLINE=1794669600,previous.DEADLINE  #15:20UTC; SAME02:11:37UTC final cap
 RUN=previous.RUN.parent/'20261114-A1-DR3-v1'
 SOURCE_ROOT='tools/okx_overnight/a1_dr3_entry.py'
-SOURCE_PACKET=old.old.n.REPO/'configs/okx_a1_dr3_source_20261114.json'
+SOURCE_PACKET=old.old.n.REPO/'configs/okx_a1_dr3_prestart_signature_fix_20261114.json'
 APPROVAL_ENV='PRIMUS_HMD_OKX_A1_DR3_20261114_APPROVED'
 CONTAINER_NAME='primus-hmd-okx-a1-dr3-20261114'
 CAPS=dict(previous.CAPS)
 PIPELINE_TEMP_CAP=99*GIB
-PREP_CPU,PREP_READ,PREP_OUTPUT=180,128*MIB,16*MIB
+# Retain FULL first native preparation, which stopped before RUN/start creation.
+# A JavaScript JSON intermediate rounded nanosecond stat integers. The new
+# packet is emitted as original Python JSON BYTES, never decoded through JS.
+PREP_CPU,PREP_READ,PREP_OUTPUT=360,256*MIB,32*MIB
 CONTROL_CPU,CONTROL_READ=900,8*GIB
 PREVIEW_TEMP_RESERVE=64*MIB
 SEMANTICS=previous.SEMANTICS

@@ -20,6 +20,15 @@ class DR3Tests(unittest.TestCase):
         self.assertEqual(d.DEADLINE,d.previous.DEADLINE)
         self.assertEqual(d.PIPELINE_TEMP_CAP,99*d.GIB)
         self.assertEqual(d.ADDITIONAL_RO_MOUNTS,[(d.previous.RUN,'/dr2',False)])
+        self.assertEqual(d.PREP_CPU,360)
+        self.assertEqual(d.PREP_READ,256*d.MIB)
+
+    def test_nanosecond_signatures_require_exact_integer_serialization(self):
+        import json
+        value=1794664447521125598
+        self.assertEqual(json.loads(json.dumps({'signature':[2048,30279378,798720,value,value]}))['signature'][-1],value)
+        self.assertNotEqual(int(float(value)),value)
+        self.assertIn('prestart_signature_fix',d.SOURCE_PACKET.name)
 
     def test_old_result_not_masquerading_as_new_actual_success(self):
         a=actual(); a['Id']='a'*64

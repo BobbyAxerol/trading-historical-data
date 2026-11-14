@@ -71,3 +71,15 @@ database stats.126member ZIPe5188cf5dfffe519eb68fb31084a0994b20430eeddde005650bd
 registered in configs/okx_a1_dr3_source_20261114.json. Settled oldCPU floor
 33428.852766/temp23830142976B/output495390720B before new prep/controller.
 Seven original semantic modules unchanged. No actual worker launched yet.
+
+### Pre-start signature serialization fix
+
+First native unit/PID2709724 STOPPED before runtime/start/container creation:
+original source packet's nanosecond stat integers were rounded by a JavaScript
+JSON intermediate. Verifier correctly refused mismatched signatures. Retain
+that unit/config/source pin. Emit new packet as original Python JSON text
+through apply_patch without JavaScript parsing/re-encoding. New focused test
+guards unsafe float conversion. Preserve FULL first180CPU/128MiBread/16MiBout
+prep reserve in addition to the new one, inside unchanged aggregate ceilings.
+New360CPU/256MiBread/32MiBout prep, same900CPU controller and fixed deadline.
+No worker start consumed or retried; old DR2/NORM1 evidence untouched.
