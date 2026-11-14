@@ -1,5 +1,15 @@
 # _get_data Implementation Plan
 
+## H10 actual kernel-report collection prepared —14Nov2026, no runtime
+
+[In-worker facts source/evidence](OKX_H10_KERNEL_FACTS_PREPARATION_20261114.md):
+ec15b8e adds bounded source/proc/cgroup collector feeding the existing execution
+validator;37tiny fixtures PASS/0skip including intended live worker profiles.
+No actual container/canary or commissioning claim. Existing126DR3/128R1 bytes
+and194member P1 ZIP MATCH; no source pin, manifest, environment or timer change.
+Actual relevant publication and new finite registered commissioning still gate
+runtime use; old native N204 remains withdrawn and cannot be silently retried.
+
 ## H10 DR3-P1 source/config committed —14Nov2026, runtime not activated
 
 [Publication card](OKX_DR3_PUBLICATION_CONTROLLER_PREPARATION_20261114.md#committed-source-config-and-actual-code-only-wheel-audit-14nov2026):

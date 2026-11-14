@@ -1,5 +1,16 @@
 # Historical Market Data — Locked Session Rules
 
+## H10 in-worker kernel collector source —14Nov2026, not commissioned
+
+- Source ec15b8e collects bounded self-proc/cgroup/source-hash facts before
+  native imports; reuse commissioning_readiness validator, not a new profile.
+ 37tiny generated tests PASS/0skip; no actual worker/profile/canary evidence.
+- Exact integer-ns identity retained, no PID1/env/secret/payload access or
+  requested-limit/zero-OOM defaults. Native N204 stays withdrawn; new actual
+  finite pinned-container packet/normal slot and relevant release still needed.
+- All126DR3/128R1 bytes and P1 ZIPbe9bd2e8... MATCH; no worker/clock/GET/
+  manifest/venv/timer/cleanup/push. Card: OKX_H10_KERNEL_FACTS_PREPARATION_20261114.md.
+
 ## DR3-P1 source/config pinned —14Nov2026, not activated
 
 - Config c3fe8b0 pins 194 committed modules/25 reader modules, ZIP be9bd2e8...
