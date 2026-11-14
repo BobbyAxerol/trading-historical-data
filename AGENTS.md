@@ -1,5 +1,23 @@
 # Historical Market Data — Locked Session Rules
 
+## Owner-approved three-agent source preparation —14Nov2026
+
+- Bobby explicitly requested subagents for V06 acceptance preparation,
+  OKX/RFQ/Nitro incremental commissioning preparation, and remediation
+  planning/regression for the70daily quarantines. All three are SOURCE ONLY.
+- Separate additive modules/tests; reuse existing normalization, readers,
+  journal, profile and quality contracts. Do not edit frozen V06/A1 closures,
+  hotpatch workers, reopen withdrawn launchers or silently remove quarantine.
+- Bounded retained metadata is allowed; no live-payload/full-store scan,
+  new GET/capture start, timer, publication, venv/image/install, raw deletion,
+  counter/deadline renewal or other-project changes. Existing jobs continue.
+- Tiny stdlib fixtures are allowed; heavy tests use ordinary primus-build,
+  with no busy-slot bypass or expired test-exception reuse. Source preparation
+  and fixture PASS never mean actual acceptance, release or commissioning.
+- Main agent reviews and commits only these functional groups and their
+  scoped docs; preserve unrelated dirty work. Execution/status/next gates:
+  OKX_V06_EXECUTION_20261114.md#parallel-source-preparation.
+
 ## Owner-approved independent V06 parallel capture —14Nov2026
 
 - Bobby explicitly approved V06's numerical envelope and packet-only private

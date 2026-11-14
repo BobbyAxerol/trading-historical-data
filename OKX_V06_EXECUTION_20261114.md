@@ -167,3 +167,46 @@ root-level result deliberately remains the stopped-attempt1 evidence; do not
 interpret that retained old receipt as current retry status. Both attempts
 share the original `transport/budget.json` cumulative GET ledger. Never start
 a third container or renew the packet by re-running either launcher.
+
+<a id="parallel-source-preparation"></a>
+
+## Three-agent parallel source preparation —owner approved14Nov2026
+
+1. **Status/authority:** SOURCE_IN_PROGRESS. Owner explicitly requested
+   subagents for the three workstreams below. This admits source/fixture/docs
+   preparation, not a new runtime grant or renewal of N2/N204/V06/A1 caps.
+2. **Objective:** remove avoidable source/test delays before V06 acceptance,
+   future incremental commissioning and evidence-bound daily remediation.
+3. **Scope:** A=minute acceptance/reader spot-delivery readiness;
+   B=OKX/RFQ/Nitro execution-profile/overlap/checkpoint/heartbeat preparation;
+   C=66spot+4delivery quarantine evidence requirements/regression. No GET,
+   public promotion, timer, raw pruning, environment or other-project work.
+4. **Prerequisites:** current frozen V06/A1 source/inputs remain byte-identical;
+   retained proof metadata only. Do not audit payload currently being written.
+   Old N204 data checks do not qualify its native execution profile.
+5. **Guide:** unified OKX guide §§8/9/22/24.8/26/28.7/28.8/28.11/28.13;
+   V06 original packet, N2 completion audit §N204 and venue source recovery §6.
+6. **Deliverables/reuse:** three additive module/test pairs only:
+   `venue_acceptance_preparation`, `commissioning_readiness`,
+   `venue_quarantine_resolution`. Reuse existing normalizers/journals/readers/
+   profile requirements; shared docs/commits remain main-agent owned.
+7. **Order:** independent context/source review → bounded implementation →
+   tiny synthetic fixtures → main-agent cross-review → focused functional
+   commits. Capture and queued A1 remain untouched throughout.
+8. **Tests:** exact per-group commands/counts/PASS/FAIL/NOT_RUN will be recorded
+   after execution. No source-only fixture is real-store acceptance, actual
+   Docker/kernel commissioning, reader publication or proof for all70series.
+9. **Resources/write scope:** no new background jobs or runtime quotas. Tiny
+   stdlib fixtures only outside the heavy slot; any heavy regression needs
+   normal Bobby primus-build admission. Busy75 is not permission to bypass.
+   No competing heavy audit, build/image/pull/install or user-venv mutation.
+10. **Exit:** reviewed additive primitives, focused fixture results, concrete
+    retained-evidence dispositions and explicit remaining production gates.
+    This does not complete H06/H07/H10/N2 or make withheld series public.
+11. **Stop/recovery:** preserve unrelated dirty files, frozen source and every
+    raw/checkpoint/cost receipt. Fail closed for missing or inconsistent proof;
+    do not repair by deleting contradictory rows or inventing listing times.
+12. **Evidence/handoff:** source commits/tests and bounded metadata summary
+    below. Actual full V06 acceptance waits for clean writer stop; incremental
+    execution/publication require their own valid runtime gates. B0 recorded
+    historical status remains pass_with_accepted_waivers, not a fresh rerun.
