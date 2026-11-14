@@ -185,3 +185,55 @@ read cap cũ là chi phí thực đã đo. Owner cần chấp nhận việc gi�
 payload còn chịu original caps. Không có hành động nào trong§6 được thực thi
 bởi metadata audit vừa xong; chỉ owner approval mới cho phép chốt source và
 activation packet DR1 theo đúng những giới hạn này.
+
+## 7. DR1 approved execution
+
+Owner reply **"Duyệt hết nhé, bạn làm tiếp"** approves the exact§6 proposal
+as committed at3b46b0d. Its historical CHƯA DUYỆT wording is preserved as the
+approval target, not a current blocker. No further approval is needed for
+in-scope source fixes/tests/pre-start validation. One extra worker only;
+after it starts there is no corrective retry authority.
+
+Implementation uses additive `a1_db_prefix` and a separately frozen DR1
+controller/worker. Original DB/WAL are read-only bind mounts; a new scratch
+copy is hashed while copying and rehashed on both sides. WAL replay only on
+the copy. All retained canonical fields, provenance, native exact Decimal,
+market digest and ingest ordinal must match the original ordered source
+stream. A count or matching stat alone cannot authorize skipping inserts.
+Prefix must end at an atomic source row-group boundary. A durable proof and
+remaining-fit receipt precede the first forward INSERT. No full rebuild path.
+
+Old full-worker CPU is bounded using exact Docker StartedAt/FinishedAt times2
+CPUs plus two cgroup-period allowances, not its stale progress CPU sample.
+Old read lower-bound/UNKNOWN terminal tail is retained separately from the
+new256GiB grant. Conservative prep/test and controller reservations count
+against the unchanged CPU/temp/output totals. Fresh bounded codec/pipeline
+measurement is required because the new recovery path changes the pipeline;
+R2 is evidence, not a substitute for new matching qualification.
+
+Actual test/start/result receipts are appended after verification, never
+pre-labelled PASS. Acceptance stays private, no manifest/endpoint promotion.
+
+Pre-start verification14Nov10:41UTC:
+
+- Ordinary-slot stdlib regression **89PASS/0skip** (2.546s).
+- Existing host libraries DuckDB1.5.5/Arrow24.0.0:13prefix/pipeline fixtures
+  PASS (3.167s), then complete **121PASS/0skip** (10.883s), each codec run
+  capped2CPU/4GiB/<=120CPU-s. No venv change. Host Arrow24 is NOT the image's
+  Arrow20 qualification; the sole worker still repeats all121tests on pinned
+  DuckDB1.5.5/Arrow20.0.0 before reading real retained DB.
+- Pre-start failures retained in conversation: timestamp nanosecond parsing/
+  polling fit caught and fixed by stdlib tests; one host test invocation used
+  wrong argv0 and could not find venv libraries, fixed without installation.
+  These are preparation, no extra container starts.
+- Scratch crash/WAL replay, source-field/ordinal/schema/boundary mismatches,
+  no-forward-insert after fit failure, immutable original hashes all covered.
+- DR1 uses conservative non-refundable prep reserve1200CPU-s/1GiBread plus
+  post-old-audit120CPU-s. Stopped worker lifetime bound15140CPU-s, not the
+  stale10843CPU sample. Old registration3350CPU already includes its original
+  controller reservation. New controller1200CPU/8GiBread inside total caps.
+- Six small S1 API projections are re-proved against pinned journal/raw to
+  avoid trusting unpinned orphan snapshot receipts; no GET/T1 re-conversion.
+- Controller30s inspect/60s host admission; worker hard watchdog10s and bounded
+  main-thread2s guards unchanged. Measured transport read-fit must pass before
+  any activation/start; actual read/CPU still fenced throughout.

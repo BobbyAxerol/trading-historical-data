@@ -1,5 +1,16 @@
 # _get_data Implementation Plan
 
+## DR1 approved —14Nov2026
+
+Owner's latest "Duyệt hết nhé, bạn làm tiếp" approves the exact DR1 proposal
+at3b46b0d. Independent256GiB recovery read envelope replaces the impossible
+old-read settlement gate, NOT historical costs or UNKNOWN tail. Preserve
+110000TOTAL CPU/2CPU/4GiB/128GiBtemp/24GiB output/original deadline, one extra
+worker only, no retry/rebuild fallback. Matching fixtures -> hash-copy original
+RO DB/WAL -> complete exact source-prefix proof -> measured remaining-fit ->
+conditional full acceptance+benchmark. No publication/fetch/V06 changes.
+[Authority, execution and actual gates](OKX_A1_RECOVERY_PREFLIGHT_20261114.md#7-dr1-approved-execution).
+
 ## Conditional A1 recovery approved —14Nov2026
 
 Owner "Duyệt hết, bạn làm tiếp nhé" approves checkpoint/DB verification and

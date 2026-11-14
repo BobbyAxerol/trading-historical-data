@@ -1,5 +1,24 @@
 # Historical Market Data — Locked Session Rules
 
+## Owner-approved DR1 read-envelope amendment —14Nov2026
+
+- Latest reply "Duyệt hết nhé, bạn làm tiếp" approves DR1 exactly as proposed
+  at3b46b0d:OKX_A1_RECOVERY_PREFLIGHT_20261114.md§6. Historical proposed wording
+  below is preserved, superseded ONLY for this named amendment.
+- New independent256GiB logical+rchar READ includes preparation/tests/copy/
+  forensic/resume/controller; old read remains known lower-bound+UNKNOWN tail,
+  never zero/reset/refunded. Keep110000TOTAL CPU,2CPU/4GiB,128GiBtemp/24GiB ALL
+  output and original deadline1794763840. Debit stopped worker full lifetime
+  times2CPU+period margin, all old costs and conservative new prep costs.
+- ExactlyONE extra container start: matching offline codec fixtures in that
+  worker, hash-copy original RO DB/WAL, prove exact ordered source prefix,
+  durable proof+measured remaining-fit, conditional acceptance/benchmark.
+  Invalid prefix/fit fails STOP; no fallback rebuild or retry. Controller
+  <=0.25CPU/256MiB, reserve1200CPU/8GiB inside totals; polling must fit first.
+- Ordinary slot/five leases/healthy monitor/mount/floors/pinned image required.
+  No V06 closure/runtime change, GET/build/install, publication/manifest/venv,
+  raw deletion, socket/broker change, push/merge or other-project mutation.
+
 ## Owner-approved conditional A1 recovery —14Nov2026
 
 - Latest owner reply "Duyệt hết, bạn làm tiếp nhé" approves verification of
