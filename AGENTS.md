@@ -1,5 +1,18 @@
 # Historical Market Data — Locked Session Rules
 
+## DR3 publication interlock includes V06-SA1 R1 —14Nov2026
+
+- Four earlier exact container holders are NOT the complete pin registry:
+  also inspect source-r1 registration97c7bb9b.../ZIPd9d92b79..., its exact unit
+  and worker name/ID, plus preserved old zero-start queue terminal evidence.
+  Actual R1 hostPID3886077 waits ordinary flock;0worker starts. Never race CAS.
+- A real pending unit blocks before publication clock/start, after leases and
+  immediately before CAS; do not invent a container ID for a waiting queue.
+  Observation timeout/unknown handle fails closed. Failed terminal audit can
+  be quiescent but NEVER data acceptance. Original DR3 startup/closure unchanged.
+- Source/tests/read-only --check only; no publisher activated or manifest/env/
+  timer/image/GET/raw cleanup/push change. See publication preparation card.
+
 ## V06-SA1 zero-worker queue recovery R1 —14Nov2026
 
 - Supersede ONLY the old queue's source registration, not any cap/deadline:

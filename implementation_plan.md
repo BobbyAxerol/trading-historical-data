@@ -1,5 +1,18 @@
 # _get_data Implementation Plan
 
+## Actual V06-SA1 R1 queued; DR3 publication interlock qualified —14Nov2026
+
+[Audit R1 evidence](OKX_V06_ORIGINAL_SOURCE_AUDIT_20261114.md#r1-actual-committed-registration--1923utc14nov):
+sourcec8710d1/configdca7b0f preceded actual19:22:59UTC registration97c7bb9b...,
+128memberZIPd9d92b79.... HostPID3886077 verified ordinary flock wait under
+0.25CPU512MiB/noSwap64tasks; no audit worker/launch/DB access. Same caps/clock
+and all prior costs conserved. This is a pending manifest holder, not acceptance.
+[Publisher interlock source](OKX_DR3_PUBLICATION_CONTROLLER_PREPARATION_20261114.md#pending-v06-sa1-r1-manifest-interlock-14nov2026)
+now checks the real queue/worker AND all four earlier exact IDs before clock,
+after leases and immediately before CAS.107tiny source fixtures PASS/0skip;
+actual bounded --check returns WAIT with DR3 running and the R1 pending unit.
+No publication clock/source-config/unit/CAS/user-env/timer/GET/cleanup activated.
+
 ## V06-SA1 zero-worker queue recovery R1 —14Nov2026
 
 [Exact source-audit recovery](OKX_V06_ORIGINAL_SOURCE_AUDIT_20261114.md#r1-zero-worker-queue-recovery-14nov2026):

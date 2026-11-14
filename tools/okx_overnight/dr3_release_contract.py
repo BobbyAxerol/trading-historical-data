@@ -36,7 +36,8 @@ PRIVATE_STATUS='PRIVATE_DR3_WHEEL_LINKS_QUERY_PASS_NOT_PUBLICATION'
 COMPLETE_STATUS='DR3_P1_PUBLISHED_ACTUAL_BOTH_USERS_PASS'
 SOURCE_ROOTS=('tools/okx_overnight/dr3_release_entry.py',
     'tools/okx_overnight/dr1_release_control.py','tools/okx_overnight/dr1_release_worker.py',
-    'tests/test_okx_dr1_release_control.py','tests/test_okx_dr3_release_control.py')
+    'tests/test_okx_dr1_release_control.py','tests/test_okx_dr3_release_control.py',
+    'tests/test_okx_dr3_manifest_interlock.py')
 physical=shared.physical
 source_packet=partial(shared.source_packet,context='DR3')
 activate=partial(shared.activate,context='DR3')

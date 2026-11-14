@@ -34,7 +34,8 @@ IMAGE_CODECS = {'duckdb': '1.5.5', 'pandas': '2.2.3', 'pyarrow': '20.0.0'}
 TESTS = (*bundle.TESTS, 'tests.test_okx_dr1_release_handoff',
     'tests.test_okx_dr1_release_package','tests.test_okx_dr1_release_control')
 DR3_TESTS = (*TESTS, 'tests.test_okx_dr3_release_handoff',
-    'tests.test_okx_dr3_release_package','tests.test_okx_dr3_release_control')
+    'tests.test_okx_dr3_release_package','tests.test_okx_dr3_release_control',
+    'tests.test_okx_dr3_manifest_interlock')
 
 
 def source_bundle(root,*,extra_roots=()):

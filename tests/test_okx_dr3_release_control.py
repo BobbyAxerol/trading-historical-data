@@ -189,12 +189,32 @@ class DR3ReleaseControlTests(unittest.TestCase):
                 n03_worker.probe_report(changed,request,registration_sha256='c'*64,execution_profile=c.PROFILE)
 
     def test_exact_four_id_inspection_is_not_old_two_worker_observation(self):
+        from tools.okx_overnight import dr3_manifest_interlock as extra
         raw=json.dumps(self.holders()).encode()
-        with patch.object(control.subprocess,'check_output',return_value=raw) as inspect:
+        observed=dict(status='V06_SOURCE_STAGE_QUIESCENT_NOT_DATA_ACCEPTANCE',
+            pending_manifest_stages=[],running_container_ids=[])
+        with patch.object(control.subprocess,'check_output',return_value=raw) as inspect, \
+                patch.object(extra,'observe',return_value=observed) as additional:
             actuals,result=control.actual_holders(context='DR3')
         self.assertEqual(actuals,self.holders())
         self.assertEqual(inspect.call_args.args[0],['sudo','-n','docker','inspect',*c.handoff.PIN_HOLDERS])
         self.assertFalse(result['manifest_write_allowed'])
+        additional.assert_called_once_with()
+
+    def test_real_pending_queue_blocks_release_before_predecessor_or_clock(self):
+        observed=dict(status='WAIT_V06_SOURCE_AUDIT_MANIFEST_PIN',
+            pending_manifest_stages=['registered-audit.service'],running_container_ids=[])
+        from tools.okx_overnight import dr3_manifest_interlock as extra
+        holders=extra.combine(c.handoff.manifest_pin_holders(self.holders()),observed)
+        self.assertFalse(control.holders_quiescent(holders))
+        output=io.StringIO()
+        with patch.object(control,'actual_holders',return_value=(self.holders(),holders)), \
+                patch.object(control,'predecessor') as predecessor,patch.object(control,'run') as run, \
+                patch('sys.argv',['dr3','--check']),patch('sys.stdout',output):
+            control.main(context='DR3')
+        self.assertFalse(predecessor.called);self.assertFalse(run.called)
+        self.assertEqual(json.loads(output.getvalue())['pending_manifest_stages'],
+            ['registered-audit.service'])
 
     def test_live_pin_interlock_stops_before_metadata_or_clock_or_worker(self):
         holders=self.holders((c.handoff.CONTAINER_ID,))

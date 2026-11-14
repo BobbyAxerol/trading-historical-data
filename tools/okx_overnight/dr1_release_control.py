@@ -61,7 +61,15 @@ def actual_holders(*,context=None):
     raw=subprocess.check_output(['sudo','-n','docker','inspect',
         *identifiers],timeout=20)
     require(0<len(raw)<=c.MIB,'P1_EXACT_TWO_INSPECT_BOUND')
-    values=json.loads(raw);return values,handoff.manifest_pin_holders(values)
+    values=json.loads(raw);holders=handoff.manifest_pin_holders(values)
+    if context=='DR3':
+        from tools.okx_overnight import dr3_manifest_interlock as additional
+        holders=additional.combine(holders,additional.observe())
+    return values,holders
+
+
+def holders_quiescent(holders):
+    return not holders['running_container_ids'] and not holders.get('pending_manifest_stages',[])
 
 
 def predecessor(actuals,*,context=None):
@@ -127,7 +135,7 @@ def run(*,context=None,started_epoch=None,preparation=None):
             and 0<started_epoch<=time.time() and preparation is not None,
             'P1_DR3_BOUNDED_PREPARATION_ENTRY_REQUIRED')
     normal_slot();actuals,holders=actual_holders(context=context)
-    require(not holders['running_container_ids'],'P1_WAIT_WITHOUT_START_OR_CLOCK')
+    require(holders_quiescent(holders),'P1_WAIT_WITHOUT_START_OR_CLOCK')
     documents,ready=predecessor(actuals,context=context)
     require(not c.RUN.exists() and not c.physical(c.RUN).exists(),'P1_ONE_ACTIVATION_NO_AUTOMATIC_RETRY')
     previous_raw=bounded(MANIFEST.resolve(),4*c.MIB);admitted=admission(context=context);identities=users()
@@ -190,7 +198,7 @@ def run(*,context=None,started_epoch=None,preparation=None):
     with ExitStack() as stack:
         for path in (c.old.RUNTIME/'state/locks/maintenance__single_heavy.lock',*LEASES):
             handle=stack.enter_context(path.open('r+'));fcntl.flock(handle,fcntl.LOCK_EX|fcntl.LOCK_NB)
-        require(sha(MANIFEST)==expected and not actual_holders(context=context)[1]['running_container_ids'],
+        require(sha(MANIFEST)==expected and holders_quiescent(actual_holders(context=context)[1]),
             'P1_FRESH_PINS_AND_BOTH_QUIESCENT_AFTER_LEASES')
         run_path.mkdir(parents=True,mode=0o750)
         require(run_path.samefile(c.RUN),'P1_PHYSICAL_AND_LOGICAL_RUN_ALIAS_IDENTITY')
@@ -294,7 +302,7 @@ def run(*,context=None,started_epoch=None,preparation=None):
                 n03_worker.probe_report(receipt,request,registration_sha256=sha(run_path/'registration.json'),execution_profile=c.PROFILE)
                 exclusive.exclusive_json(run_path/(name+'-receipt.json'),receipt);return report
             for user in ('bobby','thanhvuong'):probes['acl-'+user]=native('acl',user)
-            require(not actual_holders(context=context)[1]['running_container_ids'],'P1_BOTH_PIN_HOLDERS_STILL_TERMINAL_BEFORE_CAS')
+            require(holders_quiescent(actual_holders(context=context)[1]),'P1_BOTH_PIN_HOLDERS_STILL_TERMINAL_BEFORE_CAS')
             proposed=json.loads(bounded(run_path/'out/work/proposed-manifest.json',4*c.MIB))
             before=json.loads(bounded(MANIFEST.resolve(),4*c.MIB))
             target=package.projection.additive_manifest(before,snapshot_reference=prepared['snapshot_reference'],
@@ -327,7 +335,7 @@ def main(*,context=None,started_epoch=None,preparation=None):
     args=parser.parse_args()
     if args.check:
         actuals,holders=actual_holders(context=context)
-        if holders['running_container_ids']:
+        if not holders_quiescent(holders):
             print(json.dumps(dict(holders,publication_status='WAIT_BOTH_FROZEN_PIN_HOLDERS',
                 worker_started=False,manifest_changed=False)));return
         _,ready=predecessor(actuals,context=context)

@@ -1,5 +1,9 @@
 # DR3 publication controller — source preparation, 14 November 2026
 
+**Current scope override:** all four original holders PLUS the registered
+V06-SA1 R1 queue/worker must be quiescent; see the interlock evidence below.
+The old zero-start queue must remain demonstrably stopped. Publisher not active.
+
 1. **Status / authority:** SOURCE_ONLY under Bobby's auto-approved ordered
    H06/H07 → H10 completion goal. This card does not activate a publisher,
    create a clock, register a runtime source packet or consume a child start.
@@ -92,3 +96,59 @@ At 16:24 UTC, both exact DR3/V06 IDs remain running/no OOM/restart 0;
 both live ZIP hashes and canonical manifest `dfdf36ca…` independently MATCH.
 DR3 is still `AUTHENTIC_PREFIX_REUSE_THEN_FORWARD`, acceptance false;
 the outstanding full-data, native-user and publication gates are unchanged.
+
+## Pending V06-SA1 R1 manifest interlock,14Nov2026
+
+### Scope / actual registration
+
+Audit successor R1 was committed/registered before this change: registration
+97c7bb9b.../ZIPd9d92b79..., exact unit
+`primus-hmd-okx-v06-source-audit-20261114-r1.service`, hostPID3886077. It waits
+ordinary flock and has no container/launch/worker-registration. A queue is a
+real future manifest reader even though no Docker ID exists. All four older
+container holders remain tracked, without synthetic ID replacement.
+
+### Implementation / gates
+
+`dr3_manifest_interlock.py` validates authentic bounded registration/ZIP,
+preserved predecessor zero-start terminal/pins/costs, exact actual unit and
+exact Docker name/ID. Once started, require original worker-registration
+projection, actual image/user/entrypoint/bootstrap/mounts and terminal state.
+Fractional control epochs stay numeric; exact integer signatures unchanged.
+The frozen worker takes two adjacent clock samples, so the observer tolerates
+less than1s sampling skew, NEVER extends its fixed hard deadline or grants work.
+
+Shared DR1 controller adds this check ONLY in explicit DR3 context, preserving
+legacy behavior. Check before clock/start, after leases and immediately before
+CAS. A pending unit blocks without inventing container IDs. A controller crash
+does not make a live worker terminal; observation errors and missing recorded
+handles fail closed. A failed/OOM terminal may be quiescent, never accepted data.
+Original audit acceptance remains independent of DR3 release qualification.
+
+### Source tests / measurements
+
+107 tiny source/stdlib fixtures PASS/0skip across explicit DR1/DR3 controller,
+package/handoff and new interlock suites. New fixtures cover real pending-unit
+gate, fractional lineage, actual running ID, controller failure, failed terminal,
+missing handle, pin/mount/command drift and observation timeout. Simulated facts
+are not actual user/data/codec acceptance; future matching tests remain required.
+
+First diagnostic reported ru_maxrss629120KiB, origin not established; do not
+use it to certify a512MiB peak. An explicit /proc-based bounded repeat passed107/0skip,
+4.833882wall/4.852433CPU, VmHWM41740KiB/VmPeak63936KiB/VmSize62252KiB, with
+RLIMIT_AS536870912 still enforced. Preserve both observations; no claimed
+host/container memory-profile certification follows from source tests.
+
+### Actual read-only observer / remaining work
+
+Correct existing Python3.12 bounded --check observed DR3 CIDed0f49a5... running
+and R1 service active/hostPID3886077, running auditIDs empty, pending stage set
+to its exact service, manifest_write_allowed/publication_authorized/worker_started/
+manifest_changed false. It returned WAIT before predecessor metadata, payload
+reads, clock or package/user start. SystemPython lacked tomllib at import; that
+diagnostic failed before observation/mutation and was not a worker/start retry.
+
+These edits are outside all three frozen closures. No publication source config,
+activation clock, child unit, ACL/CAS, venv/timer/GET/image/raw cleanup or push.
+Full DR3 acceptance/settlement, actual audit-stage quiescence, separately committed
+fresh publication source/config and real Bobby/Thanhvuong checks still required.

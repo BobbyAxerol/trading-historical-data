@@ -322,3 +322,22 @@ preserves all540CPU/768MiBread/16MiBout, temp0,499712allocatedB/three files.
 All126DR3/43V06 frozen members, both ZIPs, seven actual DR3 startup receipts and
 the canonical manifest independently MATCH after these edits. R1 queue/start
 remain NOT_RUN until separate source/config commits.
+
+### R1 actual committed registration —19:23UTC14Nov
+
+Sourcec8710d1 and separate configdca7b0f preceded actual registration at
+epoch1794684179.8060043 (19:22:59UTC), SHA256
+`97c7bb9b627be0ddd6242bc85237f1b0c4beeff66e235633e5cab9e8630db438`.
+Frozen128memberZIP SHA256
+`d9d92b79daa43e667e311e712855eb80ced52693c44ed3153c125cf3ba24a26a`;
+source-packetSHAe7647c87379722fc4ada4e4f918c4252fc3d54f2da908467cbc30adf5776d4da.
+Registration retains prior540CPU/768MiBread/16MiBout/temp0; combinedCPUfloor1080,
+readdebit1610612736B/outputreserve33554432B. Original cap/clock unchanged.
+
+Actual service `primus-hmd-okx-v06-source-audit-20261114-r1.service` active,
+MainPID3886077; host namespace independently shows primus-build waiting
+locks_lock_inode_wait. Actual cgroup under primus-build.slice, CPUQuota250ms/s,
+MemoryMax536870912/MemorySwapMax0/TasksMax64. Exact named Docker query empty,
+launch/worker-registration absent:0/1audit starts, no original DB opened.
+Old queue remains stopped/zero-start and retains all three files/499712B.
+DR3 actual CID remains running/noOOM/restart0. No GET/CAS/timer/env/raw cleanup.
