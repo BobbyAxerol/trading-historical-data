@@ -39,6 +39,7 @@ RUN = prior.RUN.parent/'20261114-A1-CAL1-v1'
 SOURCE_ROOT = 'tools/okx_overnight/a1_calibration.py'
 TESTS = prior.TESTS + ['tests.test_okx_a1_calibration']
 APPROVAL_ENV = 'PRIMUS_HMD_OKX_A1_CAL1_20261114_APPROVED'
+SOURCE_PACKET = old.n.REPO/'configs/okx_a1_cal1_source_20261114.json'
 CAPS = dict(cpu_seconds=1200, read_bytes=8*GIB, temp_bytes=2*GIB, output_bytes=GIB)
 PREP_CPU, PREP_READ, PREP_OUT = 120, 64*MIB, 16*MIB
 CONTROL_CPU, CONTROL_READ, CONTROL_OUT = 120, 256*MIB, 16*MIB
@@ -164,6 +165,16 @@ def profile(actual, kernel, pin, netns):
     return checked
 
 
+def registered_source(packet, pin, members):
+    require(packet['packet'] == PACKET and packet['source_zip_sha256'] == pin
+        and packet['members'] == members and packet['manifest_sha256'] == old.MANIFEST
+        and packet['started_epoch'] == STARTED and packet['deadline_epoch'] == DEADLINE
+        and packet['caps'] == CAPS and packet['max_starts'] == 1 and packet['retries'] == 0
+        and packet['retained_receipts'] == RECEIPTS and packet['prior_budgets_reset'] is False,
+        'CAL1_PRECOMMITTED_SOURCE_PACKET')
+    return True
+
+
 def inside():
     os.umask(0o027)
     out = Path('/out'); reg = json.loads(Path('/registration.json').read_bytes())
@@ -286,6 +297,11 @@ def run():
     bound = json.loads((old.RUN/'bulk/a1/input-inventory.json').read_bytes())
     selected = select_whole_parts(bound)
     source, pins = engine.source(context=sys.modules[__name__]); pin = hashlib.sha256(source).hexdigest()
+    require(SOURCE_PACKET.stat().st_size <= 64*1024, 'CAL1_BOUNDED_REGISTERED_PACKET')
+    source_packet = json.loads(SOURCE_PACKET.read_bytes())
+    registered_source(source_packet, pin, len(pins))
+    require(subprocess.check_output(['git', 'show', 'HEAD:configs/'+SOURCE_PACKET.name])
+        == SOURCE_PACKET.read_bytes(), 'CAL1_SOURCE_PACKET_COMMITTED_UNCHANGED')
     scope = meter.own_cgroup().name
     require(scope.startswith('primus-build-') and scope.endswith('.scope'), 'CAL1_ORDINARY_OWN_SCOPE')
     subprocess.run(['sudo', '-n', 'systemctl', 'set-property', '--runtime', scope, 'CPUQuota=25%',
@@ -295,6 +311,7 @@ def run():
         authority='OWNER_AUTO_APPROVED_ORDERED_COMPLETION_GOAL', max_starts=1, retries=0,
         prior_budgets_reset=False, predecessor_receipts=RECEIPTS, retained_cpu_debit=debit,
         selected=selected, source_zip_sha256=pin, source_sha256=pins,
+        source_packet_sha256=sha(SOURCE_PACKET),
         source_commit=subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip(), admission=admission)
     old.old.exclusive_json(RUN/'activation.json', activation); old.old.exclusive_bytes(RUN/'source.zip', source)
     reg = dict(packet=PACKET, caps=CAPS, deadline_epoch=DEADLINE, max_starts=1,

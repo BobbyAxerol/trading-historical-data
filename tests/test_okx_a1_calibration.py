@@ -145,6 +145,18 @@ class RetainedStop(unittest.TestCase):
 
 
 class Isolation(unittest.TestCase):
+    def test_source_packet_is_exact_not_new_clock(self):
+        packet = dict(packet=c.PACKET, source_zip_sha256='a'*64, members=103,
+            manifest_sha256=c.old.MANIFEST, started_epoch=c.STARTED, deadline_epoch=c.DEADLINE,
+            caps=c.CAPS, max_starts=1, retries=0, retained_receipts=c.RECEIPTS,
+            prior_budgets_reset=False)
+        self.assertTrue(c.registered_source(packet, 'a'*64, 103))
+        for key, value in (('source_zip_sha256', 'b'*64), ('deadline_epoch', c.DEADLINE+1),
+                ('max_starts', 2), ('prior_budgets_reset', True)):
+            with self.subTest(key=key):
+                changed = dict(packet, **{key: value})
+                with self.assertRaises(Exception): c.registered_source(changed, 'a'*64, 103)
+
     def test_only_own_output_writable(self):
         self.assertEqual([dst for _, dst, rw in c.mounts() if rw], ['/out', '/worker-tmp'])
         self.assertNotIn('/old', [dst for _, dst, _ in c.mounts()])
