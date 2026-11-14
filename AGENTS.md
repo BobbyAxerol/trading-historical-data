@@ -1,5 +1,21 @@
 # Historical Market Data — Locked Session Rules
 
+## H07 actual midnight defect; no false full-period PASS —14Nov2026
+
+- Public rc12 actually returns0 at06Oct00:00 despite392 past-known unexpired
+  ATM IDs; held preflight also rejects a past-bootstrap inventory witness.
+  First-day M1 PASS remains narrow/consumed, never full30-day certification.
+- Independent compact prefix oracle must carry known IDs, exclude future
+  first presence and preserve missing-day/expiry/bootstrap/freshness limits.
+  Prepared W1 MUST refuse known-broken rc12; no config/clock/unit activated.
+- Direct reader edit was safety-rejected/not applied. Await audit quiescence,
+  separately qualified fixed reader/wheel and finite release; no hotpatch,
+  cost reset, consumed retry, env/timer/CAS/raw cleanup/push change.
+  Exact evidence: OKX_H07_MIDNIGHT_PRESENCE_DEFECT_20261114.md.
+- Source1b808c4 preserves actual oracle bytes; full-period preparationc5e37bd
+  has84tiny fixture PASS/0skip, not actual native/full30/two-user acceptance.
+  All126DR3/128R1 frozen bytes still match. No W1 runtime is registered.
+
 ## H07 policy oracle and six-minute public diagnostic M1 —14Nov2026
 
 - Actual M1 source177270c/config63fb349 completed exit0, UID1000, six index

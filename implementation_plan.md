@@ -1,5 +1,20 @@
 # _get_data Implementation Plan
 
+## H07 actual UTC-midnight defect and independent prefix oracle —14Nov2026
+
+[Actual evidence and correction gate](OKX_H07_MIDNIGHT_PRESENCE_DEFECT_20261114.md):
+real public rc12 at06Oct00:00 selects0 versus392 accepted past-known/unexpired
+ATM IDs; held inventory also wrongly rejects a previous-day seed. Independent
+prefix oracle rejects this behavior using exact public index/day hashes. First
+day M1 PASS is preserved, not generalized. Source-only full-period/held/replay/
+native-user preparation is NOT runtime-ready and refuses known-broken rc12.
+Direct reader fix was safety-rejected/not applied; corrected reader/wheel and
+finite publication require audit quiescence and actual regressions/user gates.
+DR3/R1 continue unchanged; no worker/quota/manifest/env/timer/cleanup change.
+Actual oracle evidence committed1b808c4; full-period source preparationc5e37bd,
+84generated source fixtures PASS/0skip,1.08wall/1.03CPU-s. Both live frozen
+closures match. [Prepared gate, not execution](OKX_H07_FULL_PERIOD_PREPARATION_20261114.md).
+
 ## H07 native ATM oracle and bounded public comparison —14Nov2026
 
 [Exact M1 card](OKX_H07_NATIVE_POLICY_DIAGNOSTIC_20261114.md): existing causal

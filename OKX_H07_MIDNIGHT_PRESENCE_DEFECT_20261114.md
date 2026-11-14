@@ -55,7 +55,7 @@
     Four bounded witnesses:2450C/P and2500C/P expiring06Oct. Independent held
     expectation:one requested day/one past bootstrap preroll day; freshness,
     payload rehash, venue sequence and full-H07 flags remain false. This
-    source version is retained in Git before later adapter-only preparation.
+    source version is retained in Git commit1b808c4 before later adapter-only preparation.
 11. **Stop / recovery:** do not run known-broken rc12 through a full30-day
     certificate or call the old day-clipped planner independent across days.
     Full source fixtures are not a corrected public artifact. Keep all raw,
@@ -88,3 +88,9 @@ Reader metadata optimization must use small disposable/pinned identity indexes,
 one-day dictionaries and bounded read accounting, not daily loss of knowledge
 or scanning/materializing full book states in pandas. Any later prefix index
 must bind original day hashes, preserve gaps and not expose private state.
+
+[Full-period source preparation and honest runtime gate](OKX_H07_FULL_PERIOD_PREPARATION_20261114.md)
+records84generated fixture PASS/zero skips. It does not correct or qualify the
+public reader: sourcec5e37bd, no W1 worker/controller/config was activated.
+All126DR3/128R1 frozen source members and both source ZIP hashes independently
+MATCH after these source commits. The checkout/public-wheel reader is unchanged.
