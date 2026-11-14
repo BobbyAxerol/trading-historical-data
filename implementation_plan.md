@@ -1,5 +1,16 @@
 # _get_data Implementation Plan
 
+## H07 retained daily-conflict activity checked —14Nov2026
+
+[Exact request-bound response diagnostic](OKX_DAILY_LISTING_RESEARCH_CANDIDATES_20261114.md#retained-response-activity-diagnostic--14-november-2026):
+23,165B bounded read/zero GET or runtime writes; all30sampled rows, including
+18before current listTime, have nonzero reported volume; none of10responses
+is entirely flat OHLC. Zero-volume placeholders do not explain these samples.
+No new first-listing/
+native/legal validity proof; all70exclusions/cursors/vintages remain unchanged.
+Different USD-margined products are not coin-delivery identity evidence.
+DR3/V06 remain untouched; no acceptance, publication, timer or raw cleanup.
+
 ## H10 DR3 controller prepared —14Nov2026, source only
 
 [Finite publisher source, gates and accounting](OKX_DR3_PUBLICATION_CONTROLLER_PREPARATION_20261114.md):

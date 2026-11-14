@@ -64,3 +64,62 @@ all 70 original plans/decisions unchanged, four unqualified candidate annotation
 zero qualified evidence, zero accepted series and zero cursor advances.
 DR3/V06 source ZIP hashes still match the pre-edit pins. No payload, DB,
 network, runtime start, publication, cleanup or new budget is implemented.
+
+## Retained response activity diagnostic — 14 November 2026
+
+This is a read-only diagnostic of ten already captured public API responses,
+not another capture, source correction, full-series audit or recovery grant.
+It tests the hypothesis that the listing conflicts are just flat candles with
+zero activity. It does not qualify native-ID/legal identity or a new listing
+interval and cannot be supplied to the lifecycle planner as such evidence.
+
+The exact retained probe report SHA above was checked again. Each of the ten
+response files was bounded to 4 KiB, matched to that report's request ordinal
+and exact SHA256, and decoded as a successful three-row response. A single
+stdlib process had hard limits of one-CPU affinity, 128 MiB address space,
+5 CPU seconds, 10 wall seconds and 64 KiB logical reads. Actual report plus
+response reads: **23,165 bytes**. No Parquet, database, mutable journal or
+original pending page was opened; network requests/runtime writes were zero.
+Exact process CPU/RSS telemetry was not collected; the limits are not usage.
+
+| Native series | Retained response ordinals | Before current listing | After current listing | Zero-volume rows |
+| --- | --- | ---: | ---: | ---: |
+| BTC-USDT |14|3|0|0|
+| ETH-USDT |15|3|0|0|
+| BTC-USD-261225 |16 /20|3|3|0|
+| BTC-USD-270326 |17 /21|3|3|0|
+| ETH-USD-261225 |18 /22|3|3|0|
+| ETH-USD-270326 |19 /23|3|3|0|
+
+All30 sampled rows have nonzero reported volume in at least one supplied
+volume field; all18 pre-listing samples are included in that result. None of
+the ten responses consists entirely of flat OHLC rows. This rules out the
+proposed all-zero/flat explanation **for these samples only**. It proves
+neither a first-ever listing nor the validity of every historical source row.
+The existing probe had already checked exact requested windows/closed bars;
+this diagnostic does not broaden its three-row sample into whole-series proof.
+
+Observed source conflicts remain materially different:
+
+- Two March2027 deliveries have181 conflicting pending-page days each,
+ 17Jan–16Jul2026; their retained current listTime is17Jul2026.
+- Two December2026 deliveries have83 conflicting pending-page days each,
+ 17Jan–09Apr2026; their retained current listTime is10Apr2026.
+- BTC/ETH spot samples are18–20Apr2020. The wider66-spot set was NOT sampled
+  anew, and four other pair-specific research schedules still do not certify
+  the full legal/native-ID validity interval.
+
+The [official instrument documentation](https://www.okx.com/docs-v5/en/#public-data-rest-api-get-instruments)
+still defines listing/continuous-trading time, not an independently preserved
+historical identity archive. Its successful candle responses cannot themselves
+correct conflicting instrument lifecycle metadata. Research also found
+[a separate USD-margined launch](https://www.okx.com/en-us/help/okx-will-launch-eth-and-sol-usd-margined-expiry-futures);
+that settlement family is NOT proof for these coin-margined native IDs.
+Do not substitute it merely because the displayed expiry dates look similar.
+
+Next evidence must reconcile the actual native contract and listing lifecycle
+or supply an explicit, versioned provider correction. Do not discard the
+conflicting rows, label them zero-volume placeholders, guess an older
+listed_ms, map a different settlement family, or remove the whole-series mask.
+All70 exclusions, original raw vintages and cursors are unchanged. No source
+recovery, publisher, timer, user environment or live worker was changed.
