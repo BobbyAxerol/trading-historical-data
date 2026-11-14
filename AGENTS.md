@@ -18,6 +18,9 @@
 - Ordinary slot/five leases/healthy monitor/mount/floors/pinned image required.
   No V06 closure/runtime change, GET/build/install, publication/manifest/venv,
   raw deletion, socket/broker change, push/merge or other-project mutation.
+- Extra start CONSUMED10:39:53UTC; CIDb2d7da30..., sourcef073440/ZIP461ed4bf...
+  Actual pinned-image121fixtures PASS/0skip (23.31s). Hashing248inputs now;
+  no prefix/acceptance claim yet. No second DR1 start. Exact execution in§7.
 
 ## Owner-approved conditional A1 recovery —14Nov2026
 

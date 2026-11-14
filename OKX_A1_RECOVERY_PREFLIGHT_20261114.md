@@ -242,3 +242,41 @@ Pre-start verification14Nov10:38UTC:
   Stopped-worker CPU bound15140s; measured inspect213946B/host1447256B rchar.
   Remaining-window controller fit7748062184B <8589934592B read reserve.
   All43V06 frozen members still byte-identical to checkout; no V06 edits.
+
+### Actual DR1 background start —14Nov2026
+
+- Focused commits: `d501edc` exact DB-prefix/copy/WAL tests; `6db8ef9` authority/
+  controller/worker; `4a639e0` approval/rules; `f073440` explicit sole-start cap.
+  No push/merge. Unrelated dirty backlog preserved.
+- Source commit `f07344048961577e8bae6e5a666a4b00be43ea00`,101members, ZIP
+  `461ed4bf2623eef5e0c82d023d04944e1d775386796c1bd02c4bef85d82dd431`.
+- Named finite service `primus-hmd-okx-a1-dr1-20261114.service` runs as Bobby
+  through ordinary primus-build. Actual CID
+  `b2d7da30c4433ed536014696f3647bead142ff4c511ab3e26f91e87f680b235c`,
+  started **10:39:53.882837984UTC**. Single extra start CONSUMED; no retry.
+- Actual Docker+kernel+exact mounts PASS, original `/old` RO. Worker2CPU/4GiB,
+  noSwap/networknone/read-only root/cap-dropALL/NNP/128PIDs/restartno.
+- **121actual image fixtures PASS/0skip**,23.3075wall-s/17.045913CPU-s,
+  DuckDB1.5.5/Arrow20.0.0. This is startup qualification, NOT full acceptance.
+- Registration conservatively debits **21010CPU-s** from unchanged110000total;
+  new read debit **9663676416B** =prep1GiB+controller8GiB reserved. Old read
+  ledger retained lower-bound>=223636035593B+UNKNOWN tail, not zero/refunded.
+- 10:41:46UTC worker stage `ALL248_RAW_LEDGER_PART_HASHES`, charged CPU21071.43s,
+  read17081484824B includes reservations, RSSpeak248152KiB. DB-prefix proof/
+  remaining-fit/full acceptance/benchmark not completed, no false PASS.
+- Actual subsequent inspect: DR1 and V06 running/noOOM/restarts0. V06 capture3
+  has7692780new rows/25669pages at10:40:26UTC,0revisions/0quarantine; two proved
+  dated-ID source-unavailable dispositions retained, not EOF/full history.
+- New DR1 runtime only: temp10059776B/output3952640B, physical14012416B at
+  handoff; source/pilot/receipts active, no safe/authorized cleanup yet.
+  Physical volume/dev/sda1184723480576B free, root/dev/vda1206719668224B free.
+- Manifest remains `dfdf36ca6679109f7f6ebe87bdaeab3d0fb81b8c1d21974dc28a332ca9038ef8`.
+  No GET/image build/install/user-environment/endpoint/raw deletion.
+
+Next transition is automatic **inside this same worker and grant**:
+source proof -> hash-copy/replay only scratch DB -> complete exact prefix ->
+durable remaining-fit -> conditional forward reconciliation/full benchmark.
+On mismatch or insufficient fit it stops and retains evidence; no retry or
+full rebuild fallback. Service-active alone is not progress/acceptance evidence.
+Runtime receipts:
+`/srv/primus/historical-market-data/state/okx_historical/phase_h06_acceptance/20261114-A1-DR1-v1/`.

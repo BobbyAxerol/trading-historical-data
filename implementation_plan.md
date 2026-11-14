@@ -11,6 +11,11 @@ RO DB/WAL -> complete exact source-prefix proof -> measured remaining-fit ->
 conditional full acceptance+benchmark. No publication/fetch/V06 changes.
 [Authority, execution and actual gates](OKX_A1_RECOVERY_PREFLIGHT_20261114.md#7-dr1-approved-execution).
 
+Actual10:39:53UTC: DR1 single worker started, pinned-codec121PASS/0skip,
+noOOM/restart0, now full248source hash proof. Sourcef073440/ZIP461ed4bf...
+DB-prefix/remaining-fit/full acceptance still pending. V06 independently runs;
+no second DR1 start, fetch/publication/manifest change or cleanup of active data.
+
 ## Conditional A1 recovery approved —14Nov2026
 
 Owner "Duyệt hết, bạn làm tiếp nhé" approves checkpoint/DB verification and
