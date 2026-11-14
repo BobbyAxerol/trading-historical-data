@@ -1,5 +1,24 @@
 # Historical Market Data — Locked Session Rules
 
+## DR3 measured full-acceptance successor —14Nov2026
+
+- Auto-approved ordered goal: NEW finite DR3, not consumed DR2/NORM1 retry.
+  Source8c31ea6/126memberZIPe5188cf5... precommitted before worker. Reuse
+  original DB/WAL authentic proof and6S1outputs; unchanged seven semantic
+  modules still normalize EVERY original row. No private SQLite reprojection.
+- NORM1 actual53fixturePASS/eight whole parts77089rows/exit0/noOOM, single
+  start consumed. Carry FULL600CPU/1GiBread/128MiBtemp/16MiBout plus old
+ 32768.852766CPU and60CPU S1 audit; CPU floor33428.852766, no refunds.
+- SAME110000TOTALCPU/128GiBtemp/24GiBout, new independent256GiBread with
+  old known+UNKNOWN retained. Fixed15:20UTC14Nov to SAME02:11:37UTC15Nov,
+  one2CPU4GiB offline worker/zero retry. Lower pipeline104→99GiB to count
+  retained copies/new clone; new180prepCPU/900controllerCPU based on real
+  supervision, not refund of spent old reserves. Fresh remaining fit required.
+- Actual prep/controller/worker profiles, ordinary slot/five leases/guards
+  and full matching tests mandatory. No GET/build/install/publication/timer/
+  raw or failed-evidence deletion/push/V06 change. Exact12-field card:
+  OKX_A1_DR3_PROJECTED_REUSE_ACCEPTANCE_20261114.md.
+
 ## Finite prefix-normalization measurement NORM1 —14Nov2026
 
 - Owner-auto-approved ordered H06/H07 goal admits NEW NORM1, not old retry.
