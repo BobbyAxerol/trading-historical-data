@@ -18,6 +18,7 @@ from tools import okx_v06_contract as c
 from tools import run_okx_venue_v06_20261114 as v06
 from tools.okx_overnight import a1_full as a1
 from tools.okx_overnight import a1_full_control
+from tools.okx_overnight.a1_supervision import controller_accounting, handoff_state
 
 MIB = 1024**2
 
@@ -150,6 +151,13 @@ def main():
             terminal=metadata.json(root/'n02-a1-result.json'), now=now,
             pass_status='A1_FULL_ACCEPTANCE_AND_BENCHMARK_PASS')
         lanes['A1']['completion'] = metadata.json(root/'completion.json')
+        if lanes['A1']['completion'] is not None:
+            completion = lanes['A1']['completion']
+            lanes['A1']['controller_accounting_audit'] = controller_accounting(completion)
+            lanes['A1']['handoff_assessment'] = handoff_state(actual=actual, completion=completion)
+            if completion.get('failure'):
+                lanes['A1']['issues'].append('CONTROLLER_STOP_RECORDED')
+                lanes['A1']['controller_stop_reason'] = completion['failure']['reason']
         lanes['A1']['failure'] = metadata.json(root/'n02-a1-failure.json')
         lanes['A1']['deadline_epoch'] = a1.DEADLINE
         unit = dict(line.split('=', 1) for line in subprocess.check_output(['sudo', '-n',

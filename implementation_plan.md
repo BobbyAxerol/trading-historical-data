@@ -1,5 +1,16 @@
 # _get_data Implementation Plan
 
+## A1 controller design approved; worker already stopped —14Nov2026
+
+Actual full A1 stopped08:57:01UTC/exit137/noOOM/restart0 when controller read
+538036277B exceeded512MiB. No full acceptance/benchmark. Owner's latest approval
+covers ONLY design/verification of coordination, no A1 rerun/quota increase.
+Preserve all248inputs, receipts/source ZIP and partial DB/WAL; no valid DB
+prefix resume is claimed. Pure/protocol prototype is additive/not deployed;
+next runtime recovery must settle tail costs and prove prefix/guard/fit first.
+[Exact design card, measured root cause and next gate](OKX_A1_CONTROLLER_COORDINATION_20261114.md).
+V06-R still independent; no new start/timer/publication/raw deletion here.
+
 ## Active lane correction and read-only readiness —14Nov2026
 
 08:52UTC: V06 recovery+1565880rows/no revisions or quarantine; A1 full audit

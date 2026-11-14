@@ -1,5 +1,15 @@
 # V06 — independent native OKX history capture, 14Nov2026
 
+## Current parallel status —09:13UTC14Nov2026
+
+V06-R actual capture3 remains RUNNING/noOOM/restart0; exact snapshot:
+8882new pages/2661720new rows,0revisions/0quarantine;96boundaries,
+20empty unresolved and14unavailable windows, source unavailable IDs remain
+ETH-USD-260814/ETH-USD-260821. No EOF/acceptance/publication claim.
+A1 is STOPPED08:57UTC after controller512MiB read cap, not OOM; no rerun or
+V06 mutation. [Coordination design/verification and retained checkpoint facts](OKX_A1_CONTROLLER_COORDINATION_20261114.md).
+Older slot-wait/RUNNING snapshots below are historical.
+
 ## Authority and finite execution card
 
 1. **Status/action:** OWNER APPROVED. Exact owner reply: "Tôi duyệt để bạn

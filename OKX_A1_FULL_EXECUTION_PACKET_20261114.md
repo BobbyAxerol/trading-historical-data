@@ -2,6 +2,25 @@
 
 ## Trạng thái hiện tại
 
+### Cập nhật 09:13 UTC /16:13 VN14Nov2026 — STOPPED, GIỮ DỮ LIỆU
+
+A1 đã dừng08:57:01.778UTC, exact full CID `a2d2f372...`, exit137,
+**OOM=false/restart0**. Completion controller ghi
+`FULL_A1_CONTROLLER_RESERVED_CPU_READ_CLOCK`:538036277readB vượt trần riêng
+512MiB1165365B. Không có final acceptance/benchmark. Controller unit failed;
+không còn live worker để gắn supervisor, không chạy lại A1 trong lượt này.
+
+Owner vừa duyệt riêng THIẾT KẾ/KIỂM CHỨNG điều phối, không tăng tổng quota,
+không A1 retry. [Thẻ thiết kế, kiểm chứng và dữ liệu giữ lại](OKX_A1_CONTROLLER_COORDINATION_20261114.md).
+Giữ immutable248inputs/ZIP/registrations/receipts; scratch DB+WAL chưa được
+chứng nhận là resume checkpoint. Overshoot bổ sung làm read ít nhất
+223617322906B; final worker-tail chưa settle, không lấy `within_caps:true`
+của completion cũ làm PASS hoặc start authority. Hai container starts đã dùng.
+
+Prototype exact-ID read-only transport đã test, chưa triển khai controller
+thay thế. V06 vẫn độc lập chạy; manifest/pins không đổi. Snapshot RUNNING
+08:52 dưới đây là lịch sử, không phải trạng thái hiện tại.
+
 ### Cập nhật 08:52 UTC /15:52 VN14Nov2026 — FULL A1 ĐANG CHẠY
 
 **RUNNING_PRIVATE_A1 / CROSS_FILE_EXACT_RECONCILIATION**, không phải chờ slot.

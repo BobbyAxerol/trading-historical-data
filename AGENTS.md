@@ -1,5 +1,20 @@
 # Historical Market Data — Locked Session Rules
 
+## Owner-approved A1 controller design/verification ONLY —14Nov2026
+
+- Owner approves coordination design/checks to retain current worker/checkpoint,
+  explicitly no total-quota increase or A1 rerun. Actual worker already STOPPED
+  08:57:01UTC/exit137/noOOM/restart0; controller read538036277B>512MiB.
+- No live adoption, third start, hotpatch, quota/deadline/debit reset, DB/WAL
+  repair/open-for-write, publication/raw deletion or build-slot bypass. Retain
+  all248inputs/frozenZIP/receipts/partial DB; existence is not resume proof.
+- Source-only supervision prototype and bounded exact-ID read-only transport
+  checks are not a deployed controller or recovery authority. Charge recv/wire
+  bytes explicitly, not only process rchar; preserve original overshoot evidence.
+  Do not use old completion within_caps:true as acceptance/remaining-start grant.
+- Details/results/next gate: OKX_A1_CONTROLLER_COORDINATION_20261114.md.
+  V06-R keeps its own frozen source/caps/start3; do not disturb it.
+
 ## Background lifecycle correction —14Nov2026
 
 - A1 full containera2d2f372... actually started06:50:52UTC after108fixturePASS;
