@@ -2,7 +2,8 @@
 
 ## 1. Status and authority
 
-SOURCE_IMPLEMENTED_HOST_FIXTURES_PASS; runtime NOT_STARTED. This NEW finite
+RUNNING_PRIVATE / MATCHING_FIXTURES_PASS; actual one-use start14:33:03UTC.
+This NEW finite
 successor is registered under the owner's ordered-completion goal and explicit
 auto-approval of recommended in-scope transitions. It is NOT another DR1/CAL1
 start, renewal/refund of consumed quota, publication or timer authority.
@@ -160,3 +161,25 @@ at configs/okx_a1_dr2_source_20261114.json before B. Retained charged CPU
 30737.303335s/temp17781358592B/output433074176B and old read lower-bound
 477031656667B plus UNKNOWN tail are preserved. No production worker start
 or full-source acceptance is claimed by registration alone.
+
+### Actual one-use execution —14Nov14:33UTC
+
+- Authority/source packet committed73ae1e6 after functionalb195725. Finite
+  service primus-hmd-okx-a1-dr2-20261114.service executes as Bobby through
+  ordinary primus-build; MainPID2468739. One start CONSUMED, no retry.
+- Actual CID0feeb300f766e12ef3c2003d44b2491cb0eda8c01988f736d778d945aa64e10f,
+  Docker start14:33:03.850705651UTC; running/noOOM/restart0. Exact Docker,
+  actual kernel and all read-only/private-write mounts PASS before work.
+- Actual pinned-image169fixtures PASS/zero skips20.680wall-s. Initial actual
+  fit PASS109799.434estimated totalCPU/233053194902B estimated reads; these
+  are forecasts, not resources already consumed or acceptance evidence.
+- Preparation profile enforced BEFORE imports:2CPU/1GiB/noSwap/128PIDs;
+  measured1.272697process-tree CPU-s/11446930rchar bytes/32692KiB RSSpeak.
+  Controller0.25CPU/256MiB/noSwap/64PIDs enforced BEFORE worker; observed
+  scope memory_current22405120B. Worker2CPU/4GiB/networknone unchanged.
+- At14:33:31UTC stage ALL248_SOURCE_HASHES, chargedCPU32255.737964s includes
+  old30737.303335+300prep+1200controller reserves; read9553573651B includes
+  new prep/controller reserves. Acceptance/publication still NOT_COMPLETE.
+- V06 independent worker remains untouched; no new GET/image/venv/manifest/
+  timer/raw deletion or old P1 success conversion. Controller's fixed service
+  upper bound also ends before the registered deadline; no restart policy.

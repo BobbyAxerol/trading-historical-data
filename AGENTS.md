@@ -16,6 +16,9 @@
   pins, actual profile, matching fixtures and fresh remaining-fit precede work.
 - No GET/build/install/publication/manifest/env/timer/raw deletion/push, old
   P1/N03 forged PASS or V06 change. Full DR2 results have their own schema.
+- DR2 one start CONSUMED14:33:03UTC,CID0feeb300...;actual profile and169
+  matching-image fixtures PASS/zero skip. Source-hash/full audit running,
+  not accepted/published. Do not retry launcher or amend frozen111memberZIP.
 
 ## A1 CAL1 additive whole-file calibration —14Nov2026
 

@@ -13,8 +13,11 @@ limits separately enforced before imports/worker. Fresh fit and actual pinned
 offline codec/profile gates remain; no old DR1/CAL1 retry, publication or V06
 change. Hard104GiB per-pipeline temp is inside the aggregate ceiling, not a
 promise that full external sort will succeed. Exact111member ZIP39018a0c...
-is registered in configs/okx_a1_dr2_source_20261114.json before B;
-runtime NOT_STARTED.
+is registered in configs/okx_a1_dr2_source_20261114.json before B.
+Actual14:33:03UTC CID0feeb300... running/noOOM/restart0; Docker/kernel/mount
+and169pinned-codec fixtures PASS/zero skip20.680s, initialfitPASS.
+All248source hash proof in progress; full acceptance/benchmark NOT_COMPLETE.
+Single DR2 start consumed; V06 unchanged, no publication/timer.
 
 ## DR1 FIT_STOP; additive whole-physical-part calibration —14Nov2026
 
