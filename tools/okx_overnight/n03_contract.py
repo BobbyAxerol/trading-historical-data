@@ -10,6 +10,7 @@ from pathlib import Path
 from collectors.okx.nonbook_t1 import require
 from tools.okx_overnight import authority as a
 from tools.okx_overnight.n03_probe import command as probe_command
+from tools.okx_overnight.n03_probe import execution_settings,P1_NAME
 from tools.run_okx_nonbook_t1_20261112 import IMAGE,IDENTITY,LEASES
 
 SLICE='primus-build-n03.slice'
@@ -20,18 +21,20 @@ WHEELHOUSE=a.RUNTIME/'releases/okx-core30/20261109T055910Z/wheelhouse'
 NAME='primus-hmd-okx-n-20261113-n03-'
 
 
-def slice_commands():
+def slice_commands(*,execution_profile='N03'):
     """Runtime-only owned child; NEVER change the shared parent or other units."""
-    return [['sudo','-n','systemctl','set-property','--runtime',SLICE,'CPUQuota=100%',
+    selected=Path(execution_settings(execution_profile)['cgroup']).name
+    return [['sudo','-n','systemctl','set-property','--runtime',selected,'CPUQuota=100%',
         'MemoryHigh=1536M','MemoryMax=2G','MemorySwapMax=0','TasksMax=128'],
-        ['sudo','-n','systemctl','start',SLICE]]
+        ['sudo','-n','systemctl','start',selected]]
 
 
-def validate_slice(relative,own,parent):
-    require(relative==CGROUP and own=={'cpu.max':'100000 100000','memory.max':str(2*a.GIB),
+def validate_slice(relative,own,parent,*,execution_profile='N03'):
+    selected=execution_settings(execution_profile)['cgroup']
+    require(relative==selected and own=={'cpu.max':'100000 100000','memory.max':str(2*a.GIB),
         'memory.swap.max':'0','pids.max':'128'} and parent=={'cpu.max':'300000 100000','memory.max':str(8*a.GIB)},
         'N03_ONE_CPU_TWO_GIB_AGGREGATE_WITH_UNCHANGED_PARENT')
-    return dict(shared_phase_slice=CGROUP,aggregate_phase_cpu_limit=1,aggregate_phase_memory_bytes=2*a.GIB)
+    return dict(shared_phase_slice=selected,aggregate_phase_cpu_limit=1,aggregate_phase_memory_bytes=2*a.GIB)
 
 
 def bootstrap(digest,attempt):
@@ -73,17 +76,19 @@ def argv(digest,attempt):
     return result+['--entrypoint','python',IMAGE,*bootstrap(digest,attempt)]
 
 
-def native_probe_argv(params,source_bytes,*,source_sha256,attempt,gid,groups,wall_seconds):
-    require(attempt in {'a1','a2'} and type(gid) is int and gid>0 and type(groups) is list
+def native_probe_argv(params,source_bytes,*,source_sha256,attempt,gid,groups,wall_seconds,execution_profile='N03'):
+    selected=execution_settings(execution_profile)
+    require(attempt in ({'a1','a2'} if execution_profile=='N03' else {'p1'})
+        and type(gid) is int and gid>0 and type(groups) is list
         and groups==sorted(set(groups)) and gid in groups and all(type(v) is int and v>0 for v in groups)
         and type(wall_seconds) is int and 1<=wall_seconds<=120,'N03_FROZEN_REAL_HOST_GROUPS_AND_PROBE_LIMIT')
     require(params['username']!='thanhvuong' or 996 in groups,'N03_EXISTING_HOST_READER_GROUP_REQUIRED')
-    native=probe_command(params,source_bytes,source_sha256=source_sha256)[5:]
-    name=NAME+attempt+'-'+params['mode']+'-'+params['username']
+    native=probe_command(params,source_bytes,source_sha256=source_sha256,execution_profile=execution_profile)[5:]
+    name=(NAME+attempt+'-' if execution_profile=='N03' else P1_NAME)+params['mode']+'-'+params['username']
     pool='/home/'+params['username']+'/pool_alpha'
     return ['sudo','-n','systemd-run','--unit='+name,'--wait','--pipe','--collect',
         '--uid='+str(params['uid']),'--gid='+str(gid),'--working-directory='+pool,
-        '--property=Slice='+SLICE,'--property=CPUQuota=100%','--property=MemoryMax=2G',
+        '--property=Slice='+Path(selected['cgroup']).name,'--property=CPUQuota=100%','--property=MemoryMax=2G',
         '--property=MemorySwapMax=0','--property=TasksMax=128','--property=RuntimeMaxSec='+str(wall_seconds),
         '--property=TimeoutStopSec=5','--property=KillMode=control-group','--property=Restart=no',
         '--property=PrivateNetwork=yes','--property=NoNewPrivileges=yes',

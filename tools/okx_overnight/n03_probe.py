@@ -27,6 +27,10 @@ STORAGE=Path('/srv/primus/historical-market-data/storage')
 PRIVATE=Path('/srv/primus/historical-market-data/state/okx_historical/phase_n_overnight/20261113-N-v1/activation.json')
 DEADLINE=1794582000
 PHASE_CGROUP='/primus.slice/primus-build.slice/primus-build-n03.slice'
+P1_DEADLINE=1794960000  #18Nov2026 00:00UTC; not a renewed N03 deadline.
+P1_CGROUP='/primus.slice/primus-build.slice/primus-build-hmddr1release.slice'
+P1_NAME='primus-hmd-okx-dr1-release-20261114-p1-'
+P1_PRIVATE=STORAGE.parent/'state/okx_historical/phase_h10_dr1_release/20261114-P1-v1/registration.json'
 NUMERIC=('native_rate','predicted_rate_retrospective','lending_rate','open','high','low','close',
     'volume','volume_ccy','volume_quote','price','quantity')
 
@@ -38,13 +42,30 @@ def require(ok,reason):
 def integer(value,low,high):return type(value) is int and low<=value<=high
 
 
-def config(params,*,now):
+def execution_settings(name='N03'):
+    """Two frozen profiles only; selecting one is NOT execution authority."""
+    require(name in {'N03','DR1-P1'},'N03_PROBE_UNKNOWN_EXECUTION_PROFILE')
+    if name=='N03':
+        return dict(deadline=DEADLINE,cgroup=PHASE_CGROUP,private=PRIVATE,
+            unit_prefix=r'primus-hmd-okx-n-20261113-n03-(a1|a2)-',
+            status='ACTUAL_USER_PROBE_PASS_NOT_N03_COMPLETION')
+    return dict(deadline=P1_DEADLINE,cgroup=P1_CGROUP,private=P1_PRIVATE,
+        unit_prefix=re.escape(P1_NAME),status='ACTUAL_DR1_P1_USER_PROBE_PASS_NOT_PUBLICATION')
+
+
+def unit_pattern(params,execution_profile='N03'):
+    settings=execution_settings(execution_profile)
+    return re.escape(settings['cgroup'])+'/'+settings['unit_prefix']+params['mode']+'-'+params['username']+r'\.service'
+
+
+def config(params,*,now,execution_profile='N03'):
+    settings=execution_settings(execution_profile)
     require(type(params) is dict and set(params)=={'mode','username','uid','deadline_epoch',
         'artifact','artifact_sha256','snapshot_sha256','public_files','public_directories','cases'},'N03_PROBE_EXACT_FIELDS')
     require(params['mode'] in {'acl','endpoint'} and params['username'] in {'bobby','thanhvuong'}
         and integer(params['uid'],1,2**31-1),'N03_PROBE_ACTUAL_USER_IDENTITY')
     require(type(params['deadline_epoch']) in (int,float) and math.isfinite(params['deadline_epoch'])
-        and now<params['deadline_epoch']-60<=DEADLINE-60,'N03_PROBE_FIXED_PHASE_DEADLINE')
+        and now<params['deadline_epoch']-60<=settings['deadline']-60,'N03_PROBE_FIXED_PHASE_DEADLINE')
     for key in ('artifact_sha256','snapshot_sha256'):
         require(isinstance(params[key],str) and re.fullmatch('[0-9a-f]{64}',params[key]) is not None,'N03_PROBE_EXACT_ARTIFACT_SNAPSHOT_PINS')
     def public(value):
@@ -124,7 +145,7 @@ def page_values(page,case,*,snapshot_sha256):
     return keys
 
 
-def command(params,source_bytes,*,source_sha256):
+def command(params,source_bytes,*,source_sha256,execution_profile='N03'):
     """Pure argv for a reviewed frozen probe; never read a private script as user.
 
     No login shell/.bashrc, shell interpolation, pip or environment rewrite.
@@ -132,11 +153,19 @@ def command(params,source_bytes,*,source_sha256):
     need to traverse Thanhvuong's private home. -I keeps the inherited cwd/
     PYTHONPATH from substituting checkout modules for the pinned wheel.
     """
-    config(params,now=time.time())
+    config(params,now=time.time(),execution_profile=execution_profile)
     require(type(source_bytes) is bytes and 0<len(source_bytes)<=65536
         and hashlib.sha256(source_bytes).hexdigest()==source_sha256,'N03_PROBE_FROZEN_SOURCE_PIN')
     pool=Path('/home')/params['username']/'pool_alpha'
-    code='import os;os.chdir('+repr(str(pool))+')\n'+source_bytes.decode('utf-8')
+    code='import os;os.chdir('+repr(str(pool))+')\n'
+    if execution_profile=='N03':code+=source_bytes.decode('utf-8')
+    else:
+        # Frozen stdlib-only probe code, not an import from operator state or
+        # a mutable checkout. Suppress its old __main__ entrypoint and call
+        # the explicit new profile; never renew the old N03 clock implicitly.
+        code+="namespace={'__name__':'_primus_frozen_user_probe'}\n"
+        code+='exec(compile('+repr(source_bytes.decode('utf-8'))+",'<frozen-probe>','exec'),namespace)\n"
+        code+="namespace['main'](execution_profile='DR1-P1')\n"
     argument=json.dumps(params,sort_keys=True,separators=(',',':'))
     require(len(argument.encode())<=16384,'N03_PROBE_BOUNDED_JSON_ARGUMENT')
     return ['sudo','-n','-u',params['username'],'--',str(pool/'.venv/bin/python'),'-I','-B','-c',code,argument]
@@ -145,10 +174,10 @@ def command(params,source_bytes,*,source_sha256):
 def io_read():return int(Path('/proc/self/io').read_text().split('rchar:')[1].split()[0])
 
 
-def security(params,*,relative,status,interfaces,own,phase,parent):
+def security(params,*,relative,status,interfaces,own,phase,parent,execution_profile='N03'):
     """Actual caller observations, never a substitute synthetic user PASS."""
-    name=r'primus-hmd-okx-n-20261113-n03-(a1|a2)-'+params['mode']+'-'+params['username']+r'\.service'
-    require(re.fullmatch(re.escape(PHASE_CGROUP)+'/'+name,relative) is not None,
+    settings=execution_settings(execution_profile)
+    require(re.fullmatch(unit_pattern(params,execution_profile),relative) is not None,
         'N03_PROBE_ACTUAL_FINITE_PHASE_UNIT_CGROUP')
     require(status.get('NoNewPrivs')=='1'
         and all(status.get(key)=='0000000000000000' for key in ('CapEff','CapPrm','CapBnd','CapAmb')),
@@ -158,35 +187,38 @@ def security(params,*,relative,status,interfaces,own,phase,parent):
     require(own==phase==limits and parent=={'cpu.max':'300000 100000','memory.max':str(8*1024**3)},
         'N03_PROBE_ONE_CPU_TWO_GIB_AGGREGATE_NO_MULTIPLIED_UNITS')
     return dict(status='ACTUAL_NATIVE_UNIT_AND_AGGREGATE_SECURITY_VERIFIED',unit=relative.rsplit('/',1)[1],
-        phase_cgroup=PHASE_CGROUP,aggregate_cpus=1,aggregate_memory_bytes=2*1024**3,
+        phase_cgroup=settings['cgroup'],aggregate_cpus=1,aggregate_memory_bytes=2*1024**3,
         swap_bytes=0,network_interfaces=['lo'],no_new_privileges=True,all_capabilities_dropped=True)
 
 
-def observe_security(params):
+def observe_security(params,*,execution_profile='N03'):
+    settings=execution_settings(execution_profile);phase_cgroup=settings['cgroup']
     text=Path('/proc/self/cgroup').read_text().splitlines()
-    require(len(text)==1 and text[0].startswith('0::'+PHASE_CGROUP+'/'),
+    require(len(text)==1 and text[0].startswith('0::'+phase_cgroup+'/'),
         'N03_PROBE_ACTUAL_PHASE_CGROUP_REQUIRED')
     relative=text[0].split('::',1)[1]
-    require(re.fullmatch(re.escape(PHASE_CGROUP)+r'/primus-hmd-okx-n-20261113-n03-(a1|a2)-'
-        +params['mode']+'-'+params['username']+r'\.service',relative) is not None,'N03_PROBE_EXACT_OWN_UNIT_PATH')
+    require(re.fullmatch(unit_pattern(params,execution_profile),relative) is not None,'N03_PROBE_EXACT_OWN_UNIT_PATH')
     root=Path('/sys/fs/cgroup')
     def limits(path,keys):return {key:(path/key).read_text().strip() for key in keys}
     status={key:value.strip() for key,value in (line.split(':',1) for line in Path('/proc/self/status').read_text().splitlines())}
     interfaces={line.split(':',1)[0].strip() for line in Path('/proc/self/net/dev').read_text().splitlines()[2:] if ':' in line}
     keys=('cpu.max','memory.max','memory.swap.max','pids.max')
     return security(params,relative=relative,status=status,interfaces=interfaces,
-        own=limits(root/relative.lstrip('/'),keys),phase=limits(root/PHASE_CGROUP.lstrip('/'),keys),
-        parent=limits(root/Path(PHASE_CGROUP).parent.as_posix().lstrip('/'),('cpu.max','memory.max')))
+        own=limits(root/relative.lstrip('/'),keys),phase=limits(root/phase_cgroup.lstrip('/'),keys),
+        parent=limits(root/Path(phase_cgroup).parent.as_posix().lstrip('/'),('cpu.max','memory.max')),
+        execution_profile=execution_profile)
 
 
-def run(params):
+def run(params,*,execution_profile='N03'):
     started=time.monotonic();cpu_started=time.process_time();reads_started=io_read()
-    artifact=config(params,now=time.time());user=params['username'];pool=Path('/home')/user/'pool_alpha'
+    settings=execution_settings(execution_profile)
+    artifact=config(params,now=time.time(),execution_profile=execution_profile)
+    user=params['username'];pool=Path('/home')/user/'pool_alpha'
     require(os.getuid()==os.geteuid()==params['uid']==pwd.getpwnam(user).pw_uid
         and Path.cwd().resolve()==pool and Path(sys.prefix)==pool/'.venv',
         'N03_PROBE_OWN_LINUX_USER_POOL_AND_VENV')
     if user=='thanhvuong':require(996 in {*os.getgroups(),os.getgid()},'N03_PROBE_EXISTING_READER_GROUP_REQUIRED')
-    isolation=observe_security(params)
+    isolation=observe_security(params,execution_profile=execution_profile)
     versions={name:importlib.metadata.version(name) for name in ('duckdb','pandas','pyarrow')}
     require(versions=={'duckdb':'1.5.5','pandas':'2.3.3','pyarrow':'24.0.0'},'N03_PROBE_EXISTING_USER_DEPENDENCIES_MATCH_CONTRACT')
     def guard():
@@ -206,7 +238,7 @@ def run(params):
         for value in params['public_directories']:
             require(Path(value).is_dir() and not os.access(value,os.W_OK|os.X_OK),'N03_PROBE_PUBLIC_DIRECTORY_WRITE_DENIED')
         try:
-            with PRIVATE.open('rb') as stream:stream.read(1)
+            with settings['private'].open('rb') as stream:stream.read(1)
         except OSError as exc:require(exc.errno in {errno.EACCES,errno.EPERM},'N03_PROBE_PRIVATE_DENIAL_NOT_MISSING_PATH')
         else:require(False,'N03_PROBE_PRIVATE_STATE_UNEXPECTEDLY_READABLE')
     results=[];module=None
@@ -237,7 +269,7 @@ def run(params):
             guard();results.append(dict(kind=case['kind'],instrument=case['instrument'],bar=case['bar'],
                 coverage_rows=coverage['rows'],page_rows=first['rows'],page_bytes=first['bytes'],cursor_resumed=resumed))
     guard()
-    return dict(status='ACTUAL_USER_PROBE_PASS_NOT_N03_COMPLETION',mode=params['mode'],username=user,uid=os.getuid(),
+    return dict(status=settings['status'],mode=params['mode'],username=user,uid=os.getuid(),
         gid=os.getgid(),groups=sorted({*os.getgroups(),os.getgid()}),security=isolation,codec_versions=versions,
         own_pool=str(pool),own_venv=sys.prefix,module=module,queries=results,
         reader_snapshot_sha256=params['snapshot_sha256'],artifact_sha256=params['artifact_sha256'],
@@ -247,11 +279,11 @@ def run(params):
         environment_changed=False,network_requests=0,manifest_changed=False,raw_deleted=0)
 
 
-def main():
+def main(*,execution_profile='N03'):
     require(len(sys.argv)==2 and len(sys.argv[1].encode())<=16384,'N03_PROBE_BOUNDED_JSON_ARGUMENT')
     def stop(*_):raise TimeoutError('N03_PROBE_WALL_STOP')
     signal.signal(signal.SIGALRM,stop);signal.alarm(120)
-    try:print(json.dumps(run(json.loads(sys.argv[1])),sort_keys=True))
+    try:print(json.dumps(run(json.loads(sys.argv[1]),execution_profile=execution_profile),sort_keys=True))
     finally:signal.alarm(0)
 
 

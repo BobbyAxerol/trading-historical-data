@@ -1,5 +1,23 @@
 # Historical Market Data — Locked Session Rules
 
+## DR1-P1 finite publication source prepared —14Nov2026
+
+- Ordered-goal successor packet is OKX_DR1_PUBLICATION_PACKET_20261114.md;
+  exact code/manifest/caps pinned separately in configs/okx_dr1_p1_source_20261114.json.
+  120 tiny source tests PASS/0skip, NOT actual package/user/publication acceptance.
+- No P1 clock/unit/runtime/ACL/CAS activated. BOTH exact DR1/V06 pin holders
+  must be terminal and authentic full DR1 PASS before ONE new finite stage.
+  No old N03/DR1/V06 retry, clock/cost reset, live hotpatch or silent repin.
+- P1 only:5400s/3600CPU/192GiBread/2GiBtemp/512MiB non-payload output;
+  ordinary Bobby build slot/five leases,1CPU2GiB shared child slice and
+  0.25CPU256MiB controller inside unchanged3CPU8GiB parent. One package plus
+  four actual user units,0retry/no-network. Preserve all old costs/evidence.
+- Explicit physical same-mount hash/hardlinks/rename only; no EXDEV copy.
+  Reuse exact code-identical published rc12, no build/install. Actual own-user
+  Arrow24/pandas2.3 probes and all post-ACL hashes still required. No GET,
+  timer/raw deletion, other-project change or push/merge. Expanded V06 needs
+  independent acceptance; terminal is not accepted coverage.
+
 ## DR1 private release adapter prepared —14Nov2026
 
 - Additive dr1_release_package validates authentic DR1 final receipts, never

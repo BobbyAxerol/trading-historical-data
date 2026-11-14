@@ -16,21 +16,23 @@ from collectors.okx.catalog import strict_json
 from collectors.okx.history_ingest import encoded
 from collectors.okx.nonbook_t1 import require
 from storage_manifest import validate_accepted_release_manifest, write_release_manifest
+from tools.okx_overnight.authority import RUNTIME
 from tools.okx_overnight import dr1_release_handoff as handoff
 from tools.okx_overnight import n02_bundle as code_bundle
 from tools.okx_overnight import n03_artifact as artifact, n03_bundle as bundle
 from tools.okx_overnight import n03_package as package, n03_projection as projection
 from tools.okx_overnight import n03_shadow as shadow
+from tools.okx_overnight.n03_contract import PHYSICAL
 
 MIB = 1024**2
 PREFIX = handoff.PREFIX
 CONSUMER_CODECS = {'duckdb': '1.5.5', 'pandas': '2.3.3', 'pyarrow': '24.0.0'}
 IMAGE_CODECS = {'duckdb': '1.5.5', 'pandas': '2.2.3', 'pyarrow': '20.0.0'}
 TESTS = (*bundle.TESTS, 'tests.test_okx_dr1_release_handoff',
-    'tests.test_okx_dr1_release_package')
+    'tests.test_okx_dr1_release_package','tests.test_okx_dr1_release_control')
 
 
-def source_bundle(root):
+def source_bundle(root,*,extra_roots=()):
     """Code-only deterministic closure; no build assets, secrets or IO state."""
     root = Path(root)
     require(root.is_absolute() and root.resolve() == root and root.is_dir(),
@@ -39,7 +41,7 @@ def source_bundle(root):
     readers += [path.relative_to(root).as_posix() for folder in ('loaders', 'primus')
         for path in sorted((root/folder).rglob('*.py'))]
     files = code_bundle.closure(root, [*readers, 'tools/okx_overnight/dr1_release_package.py',
-        *[name.replace('.', '/')+'.py' for name in TESTS]])
+        *[name.replace('.', '/')+'.py' for name in TESTS],*extra_roots])
     raw, pins = code_bundle.pack(files)
     return raw, dict(source_sha256=pins,
         reader_sha256={name: pin for name, pin in pins.items() if artifact.reader_module(name)},
@@ -174,7 +176,8 @@ def prepare(reg, *, documents, actuals, storage, source_root, source, work, guar
     for path in (storage, source_root, source):
         require(path.is_absolute() and path.resolve() == path and path.is_dir(),
             'DR1_PACKAGE_PHYSICAL_INPUT_ROOTS')
-    require(source_root == handoff.dr1.RUN.resolve()/'out/shadow'
+    expected_source=PHYSICAL/handoff.dr1.RUN.relative_to(RUNTIME)/'out/shadow'
+    require(source_root == expected_source and source_root.samefile(handoff.dr1.RUN/'out/shadow')
         and work.is_absolute() and work.resolve() == work and not work.exists()
         and work.parent.is_dir() and work.parent.stat().st_dev == source_root.stat().st_dev
         and not work.is_relative_to(source_root), 'DR1_PACKAGE_NEW_SAME_VOLUME_PRIVATE_WORK')

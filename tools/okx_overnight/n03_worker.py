@@ -125,17 +125,18 @@ def verify_and_acl(prefix,candidate,*,guard,charge):
         new_payload_bytes=0,payload_copied=False)
 
 
-def probe_report(receipt,request,*,registration_sha256):
+def probe_report(receipt,request,*,registration_sha256,execution_profile='N03'):
     """Require the frozen controller's successful ACTUAL native-user result."""
     require(receipt['registration_sha256']==registration_sha256
         and receipt['request_sha256']==hashlib.sha256(encoded(request)).hexdigest()
         and receipt['returncode']==0 and receipt['unit']==request['unit'], 'N03_PINNED_ACTUAL_NATIVE_UNIT_EXIT')
     report=receipt['probe'];params=request['params'];user=request['user']
+    selected=contract.execution_settings(execution_profile)
     expected_security=dict(status='ACTUAL_NATIVE_UNIT_AND_AGGREGATE_SECURITY_VERIFIED',
-        unit=request['unit']+'.service',phase_cgroup=contract.CGROUP,aggregate_cpus=1,
+        unit=request['unit']+'.service',phase_cgroup=selected['cgroup'],aggregate_cpus=1,
         aggregate_memory_bytes=2*a.GIB,swap_bytes=0,network_interfaces=['lo'],
         no_new_privileges=True,all_capabilities_dropped=True)
-    require(report['status']=='ACTUAL_USER_PROBE_PASS_NOT_N03_COMPLETION'
+    require(report['status']==selected['status']
         and report['mode']==params['mode'] and report['username']==params['username']
         and report['uid']==params['uid'] and report['gid']==user['gid'] and report['groups']==user['groups']
         and report['reader_snapshot_sha256']==params['snapshot_sha256']

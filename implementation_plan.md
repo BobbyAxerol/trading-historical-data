@@ -1,5 +1,18 @@
 # _get_data Implementation Plan
 
+## DR1-P1 H10 successor prepared —14Nov2026, runtime NOT_ACTIVATED
+
+[Exact twelve-field finite packet](OKX_DR1_PUBLICATION_PACKET_20261114.md):
+120 tiny source tests PASS/0skip,1.653s. Read-only actual check WAITs for both
+frozen workers; no activation clock/runtime/start/ACL/CAS. Genuine DR1 full
+acceptance plus BOTH terminal IDs remain mandatory before publication.
+Source/manifest/caps are registered in configs/okx_dr1_p1_source_20261114.json;
+1CPU2GiB child +0.25CPU256MiB controller,5400s/3600CPU/192GiB reads,
+2GiBtemp/512MiB metadata,one package/four actual user units/zero retry.
+Reuse code-identical rc12; physical same-mount links/rename, post-ACL hashes,
+actual native users and exact additive CAS. No fetch/build/install/timer/prune,
+old budget reset or V06 coverage claim. Both active ZIPs remain unchanged.
+
 ## DR1 publication preparation —14Nov2026, not yet executed
 
 Authentic DR1 -> private release adapter implemented; reuse the existing

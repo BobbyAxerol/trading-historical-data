@@ -385,3 +385,15 @@ Runtime receipts:
     exact one-dataset CAS -> post-CAS smoke. Existing rc12 code can be reused
     only while identical. No safe authorized cleanup target in this source
     round; keep all DR1/V06 raw/checkpoints/partial DB and old failure evidence.
+
+## 10. DR1-P1 orchestration prepared —14Nov2026, not activated
+
+[Twelve-field publication packet](OKX_DR1_PUBLICATION_PACKET_20261114.md)
+now defines the separate finite controller/package/user stage under the
+auto-approved ordered goal, with exact code/manifest/caps registration.
+120 tiny source tests PASS/0skip,1.653s; new read-only actual check WAITs for
+BOTH live workers. No P1 activation/runtime/start/ACL/CAS or env change.
+Physical common-mount links/rename avoid the bind-mount EXDEV trap; the
+new explicit probe profile does not renew expired N03. All genuine DR1
+full-acceptance and actual-user gates remain required. Existing101/43-member
+DR1/V06 frozen closures still match with zero drift; no worker hotpatch.
