@@ -1,5 +1,17 @@
 # _get_data Implementation Plan
 
+## N2-R2 COMPLETE; full A1 still FIT_STOP —14Nov2026
+
+[Measured R2 report](OKX_N2_R2_EXECUTION_20261114.md#final-result--r2-scope-complete-full-a1-still-fit_stop):
+76actual-codec fixtures PASS/zero skips,8groups/16selectors/28956rows measured
+13.311wall seconds; both pinned offline containers exit0/noOOM/restart0. New
+R2 final debit187.760CPU-s/263093270readB, within quota; no worker retry/GET/
+publication/updater/deletion. Old receipts and public manifest stay unchanged.
+Full-A1 estimate stillCPU94025.6>15000/temp86.83>64GiB, while corrected read
+228.75<=256GiB and output21.81<=24GiB. R2 scope complete is NOT full N2 or
+non-book acceptance; full-A1 execution needs a new exact packet, not leftover
+R2 rights. No re-download/reconvert of248complete inputs is needed.
+
 ## N2-R2 approved —11:28VN14Nov2026
 
 [Exact finite R2 card](OKX_N2_R2_EXECUTION_20261114.md): corrected offline

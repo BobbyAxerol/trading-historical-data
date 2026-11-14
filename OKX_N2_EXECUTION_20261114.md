@@ -1,5 +1,16 @@
 # N2 execution và các gate dữ liệu OKX
 
+## N2-R2 finite measurement COMPLETE —14Nov2026
+
+[R2 actual report](OKX_N2_R2_EXECUTION_20261114.md):76offline codec fixtures
+PASS/zero skips; same8groups/16selectors/28956rows measured13.311wall seconds,
+both actual containers exit0/noOOM/restart0. Exact source/profile and sample
+checks pass; no full-period acceptance or live-canary qualification is claimed.
+New final187.760CPU-s/263093270readB debit within separate R2 quota, no reset
+of earlier costs. Corrected IO fit228.75GiB/256GiB; CPU≈94026/15000CPU-s and
+temp86.83/64GiB still block fullA1. No GET/CAS/updater/raw deletion; current
+manifestdfdf36ca… and248inputs preserved. Full N2 remains incomplete.
+
 ## Completion audit correction —02:33VN14Nov2026
 
 N204 giữ 74 tests/25GET/3500native rows như **data-check evidence only**.

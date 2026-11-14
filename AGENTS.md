@@ -10,6 +10,14 @@
   Preserve R1 costs/receipts; only PASSfixture permits measurement, never fullA1.
 - No GET/CAS/timer/raw deletion/build/pull/install/push/merge/otherproject edit.
   Details and actual status: OKX_N2_R2_EXECUTION_20261114.md.
+- R2 COMPLETE: actual76fixturePASS/zero skips, same8groups16selectors28956rows
+  measured13.311wall/12.482CPU-s; both actual containers exit0/noOOM/restart0.
+  Unstarted measurement admitted once with same qualified ZIP after correcting
+  clean-cache planning; original pre-start STOP remains. Total2starts,0retries.
+- Final187.760CPU/263093270readB includes final-report allowances; no GET/CAS/
+  timer/raw deletion. Full A1 stillFIT_STOP: CPU94025.6>15000,temp86.83>64GiB;
+  read228.75<=256GiB/output21.81<=24GiB. Do NOT run a third R2/full A1 from
+  unused budget; noCPU speedup claim, no sample-as-full-acceptance claim.
 
 ## Owner-approved N2-R1 finite offline measurement —14Nov2026
 
