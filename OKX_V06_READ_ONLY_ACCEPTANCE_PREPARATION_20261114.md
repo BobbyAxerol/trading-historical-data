@@ -202,3 +202,49 @@ worker ZIPs/pins stay unchanged; no writer constructor is used.
     checkpoints or duplicate source copies removed. No image/wheel build,
     package install, CAS or updater started. B0 historical status remains
     `pass_with_accepted_waivers`, not freshly revalidated by these tests.
+
+## 14. Actual V06 metadata/source disposition —16:53 UTC14Nov2026
+
+This is bounded read-only metadata and official-page research, not an original
+DB/pending-raw/Parquet audit. No provider API GET, journal write or source
+correction occurred. Local source implementation committed separately as
+`c91c5ea`; its84tiny fixtures do not certify the findings below as accepted
+market data.
+
+Original plan `plan.json` is519928B, SHA256
+`53e67223fd5cd6b4747a247f9d5943b3b42449d6073c06151d03f6c2e98787b9`.
+The observed2109B `capture/quarantines.json` is SHA256
+`c6ba9ffe70008e54cdff9bca45c465ccf2b2a82bc216cd323fa83dca4d021848`.
+Its internal ordered-plan hash5490a913... is a DIFFERENT hash namespace from
+the full plan-file SHA above, not an interchangeable file pin. All three
+witnesses say `OKX_PRE_LISTING_ROW`, `source_history_complete:false` and retain
+their raw hashes/page/cursor without advancement:
+
+| Native ID | Plan listTime UTC | Retained cursor UTC | Pending page ordinal |
+| --- | --- | --- | ---: |
+| BTC-USDT |2021-01-29 08:08:06|2021-01-29 12:00:00|12|
+| ETH-USDT |2021-01-29 08:08:06|2021-01-29 12:00:00|12|
+| SOL-USDT-SWAP |2021-01-22 07:00:00|2021-01-22 10:00:00|46|
+
+The official [SOL/LON USDT perpetual launch announcement](https://www.okx.com/en-gb/help/okx-to-enable-margin-trading-savings-and-list-perpetual-for-sol-lon)
+states launch at07:00UTC22Jan2021, including API support; it identifies SOLUSDT
+perpetual with USDT settlement and1SOL face value. This agrees with the SOL
+plan timestamp. **Inference/next action:** do not lower that listTime simply
+to accept earlier candles. Independently qualify the retained whole source
+page and any provider correction; keep the current quarantine. Article body
+was not archived/hash-qualified here, and historical legal/native continuity,
+raw-page values or a complete valid-time interval are NOT certified by a
+web search/article. No qualified evidence record or mask removal follows.
+
+The six expired ETH delivery IDs in this exact plan all have `listed_ms:null`;
+two are separately source-unavailable. Null means UNKNOWN, not "listed since
+2020", and an old capture cursor is not lifecycle proof for a dated contract.
+Preserve their original IDs/expiry evidence; full acceptance still needs
+independent lifecycle/identity qualification and actual bounded coverage.
+Never join a continuous alias, infer listing solely from an expiry suffix,
+discard conflicting rows or silently substitute another instrument.
+
+These V06 witnesses are NOT the70daily-series audit and cannot be added to it
+as73distinct series or used to alter its66spot+4delivery masks. No accepted
+interval/frontier, consumer endpoint, manifest, quota, timer or environment
+changed. Both frozen workers remain independently active.

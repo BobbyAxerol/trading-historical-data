@@ -10,6 +10,11 @@ whole-store acceptance/publication claim.84tiny source fixtures PASS/0skip
 0.678s,30980KiB RSS; both live ZIPs/all7DR3startup pins MATCH. Original global
 reconciliation and benchmark still pending; V06/DR3 continue unchanged.
 
+The [actual three V06 quarantine witnesses and SOL launch cross-check](OKX_V06_READ_ONLY_ACCEPTANCE_PREPARATION_20261114.md#14-actual-v06-metadatasource-disposition-1653-utc14nov2026)
+keep masks/cursors unchanged. Official SOL07:00UTC22Jan2021 matches plan;
+do not lower listing merely to accept older bars. Six expired ETH delivery
+listTime values are unknown, not proof of2020contract availability.
+
 ## H07 retained daily-conflict activity checked —14Nov2026
 
 [Exact request-bound response diagnostic](OKX_DAILY_LISTING_RESEARCH_CANDIDATES_20261114.md#retained-response-activity-diagnostic--14-november-2026):
