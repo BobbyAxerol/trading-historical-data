@@ -1,5 +1,21 @@
 # Historical Market Data — Locked Session Rules
 
+## V06-SA1 zero-worker queue recovery R1 —14Nov2026
+
+- Supersede ONLY the old queue's source registration, not any cap/deadline:
+  original service actually inactive/MainPID0, no container/launch/worker
+  registration, 0/1 starts consumed. Preserve its ZIP/registration/three files
+  (499712 allocated bytes/temp0), full540CPU/768MiBread/16MiBout prior reserve.
+- New source-r1/unit suffix-r1, not restart old unit or capture4. SAME12000CPU/
+  128GiBread/128MiBtemp/256MiBout and prep18:18:47UTC14Nov/hard12UTC15Nov.
+  New360prep+180controller gives1080CPU floor;1.5GiBread/32MiBout reserves
+  include all prior costs. One actual audit worker total, zero retry.
+- Control JSON keeps finite fractional clocks/charges and exact integer ns;
+  native market JSON STILL uses Decimal. Ordinary slot, actual guards/profile,
+  matching-codec fixtures and separate committed source/config precede start.
+  No live DR3 source/pins/runtime change, CAS/timer/env/image/GET/raw cleanup.
+  Exact recovery/card: OKX_V06_ORIGINAL_SOURCE_AUDIT_20261114.md§R1.
+
 ## V06-SA1 finite original-source audit —14Nov2026
 
 - Ordered auto-approved goal admits NEW finite source audit, not capture4 or

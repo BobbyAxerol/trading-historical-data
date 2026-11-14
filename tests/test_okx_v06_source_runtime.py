@@ -8,6 +8,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 from contextlib import ExitStack
+from decimal import Decimal
 
 from collectors.okx.catalog import QualificationError
 from collectors.okx.venue_page_acceptance import _identity, _read
@@ -20,6 +21,57 @@ CID = 'a'*64
 
 
 class SourceRuntimeTests(unittest.TestCase):
+    def test_control_fractional_clocks_charges_and_integer_signatures_roundtrip(self):
+        from collectors.okx.catalog import strict_json
+        from collectors.okx.venue_journal import encoded
+        original = dict(registered_epoch=1794682678.1663804,
+            worker_deadline_epoch=1794743999.875, cpu_seconds_charged=1000.125,
+            signature=[2048,29687883,8869806080,1794678922637653069])
+        value = r.control_json(encoded(original))
+        self.assertEqual(value, original)
+        self.assertIs(type(value['registered_epoch']),float)
+        self.assertIs(type(value['signature'][-1]),int)
+        self.assertIs(type(value['worker_deadline_epoch']-1794743900.125),float)
+        self.assertEqual(r.control_json(encoded(value)),original)
+        self.assertEqual(strict_json(b'{"price":123.000000000000000001}')['price'],
+            Decimal('123.000000000000000001'))
+
+    def test_control_duplicate_nan_and_float_overflow_stop(self):
+        for raw in (b'{"epoch":1,"epoch":2}',b'{"epoch":NaN}',
+                b'{"epoch":Infinity}',b'{"epoch":1e999}'):
+            with self.subTest(raw=raw),self.assertRaises(ValueError):r.control_json(raw)
+
+    def test_predecessor_requires_actual_stopped_zero_start_and_full_costs(self):
+        from collectors.okx.venue_journal import encoded
+        reg=encoded(dict(caps=r.CAPS,manifest_sha256=r.MANIFEST,source_zip_sha256=PIN,
+            prep_started_epoch=r.PREP_STARTED,hard_deadline_epoch=r.DEADLINE,
+            prep_cpu_debit=360,controller_cpu_reserve=180,read_debit=768*r.MIB,
+            output_reserve=16*r.MIB))
+        raw=b'generated source only'
+        unit=dict(Id=r.OLD_NAME+'.service',ActiveState='inactive',MainPID='0',
+            Result='success',ExecMainStatus='0')
+        sizes=dict(temp_bytes=0,output_bytes=r.MIB)
+        with patch.object(r,'OLD_REG_PIN',hashlib.sha256(reg).hexdigest()), \
+             patch.object(r,'OLD_ZIP_PIN',PIN):
+            with self.assertRaisesRegex(QualificationError,'AUTHENTIC_PRIOR'):
+                r.validate_prior_queue(reg,raw,unit,[],False,sizes)
+        old=dict(r.control_json(reg),source_zip_sha256=hashlib.sha256(raw).hexdigest())
+        reg=encoded(old)
+        with patch.object(r,'OLD_REG_PIN',hashlib.sha256(reg).hexdigest()), \
+             patch.object(r,'OLD_ZIP_PIN',hashlib.sha256(raw).hexdigest()):
+            result=r.validate_prior_queue(reg,raw,unit,[],False,sizes)
+            self.assertEqual(result['charged_resources'],r.PRIOR)
+            self.assertEqual(result['worker_starts_consumed'],0)
+            for changed,ids,started,size in [(dict(unit,ActiveState='active'),[],False,sizes),
+                (unit,[CID],False,sizes),(unit,[],True,sizes),
+                (unit,[],False,dict(sizes,temp_bytes=1)),
+                (unit,[],False,dict(sizes,output_bytes=17*r.MIB))]:
+                with self.assertRaises(QualificationError):
+                    r.validate_prior_queue(reg,raw,changed,ids,started,size)
+        self.assertEqual(r.CPU_DEBIT,1080)
+        self.assertEqual(r.READ_DEBIT,1536*r.MIB)
+        self.assertEqual(r.OUTPUT_RESERVE,32*r.MIB)
+
     def actual(self):
         return dict(Id=CID, Name='/'+r.NAME, Image=IMAGE, RestartCount=0,
             State=dict(Running=True, Status='running', OOMKilled=False, Dead=False,
@@ -147,12 +199,13 @@ class SourceRuntimeTests(unittest.TestCase):
     def test_settlement_requires_actual_terminal_and_all_resource_tails(self):
         actual=self.actual();actual['State'].update(Running=False,ExitCode=0)
         reg=dict(worker_deadline_epoch=r.DEADLINE)
-        measured=dict(cpu_seconds_charged=1000,read_bytes_charged=r.GIB)
+        measured=r.control_json(b'{"cpu_seconds_charged":1000.125,"read_bytes_charged":1073741824}')
         own=dict(process_tree_cpu_seconds=10,process_io=dict(rchar=1000))
         sizes=dict(temp_bytes=0,output_bytes=r.MIB)
         charges=r.settle(reg,measured,own,sizes,actual,r.DEADLINE-1)
-        self.assertEqual(charges['cpu_seconds'],1030)
+        self.assertEqual(charges['cpu_seconds'],1030.125)
         self.assertEqual(charges['read_bytes'],r.GIB+r.MIB)
+        self.assertEqual(charges['output_bytes'],sizes['output_bytes']+r.PRIOR['output_bytes']+4*r.MIB)
         for change in (lambda m,o,s,a:m.update(cpu_seconds_charged=r.CAPS['cpu_seconds']),
             lambda m,o,s,a:m.update(read_bytes_charged=r.CAPS['read_bytes']),
             lambda m,o,s,a:s.update(output_bytes=r.CAPS['output_bytes']),
@@ -178,7 +231,8 @@ class SourceRuntimeTests(unittest.TestCase):
             for name in r.INPUT_PINS:
                 path=inputs/name;path.parent.mkdir(parents=True,exist_ok=True)
                 path.write_text(json.dumps({'source_zip_sha256':PIN}))
-            reg=dict(caps=r.CAPS,input_pins=r.INPUT_PINS,source_zip_sha256=PIN)
+            reg=dict(caps=r.CAPS,input_pins=r.INPUT_PINS,source_zip_sha256=PIN,
+                registered_epoch=r.PREP_STARTED+1.125)
             path=run/'control/registration.json';path.write_text(json.dumps(reg))
             pin=hashlib.sha256(path.read_bytes()).hexdigest()
             policy=root/'policy.json';policy.write_text('{}')
@@ -201,6 +255,7 @@ class SourceRuntimeTests(unittest.TestCase):
             stack.enter_context(patch.object(r.resource,'setrlimit'))
             stack.enter_context(patch.object(r.signal,'signal'))
             stack.enter_context(patch.object(r.time,'sleep'))
+            stack.enter_context(patch.object(r.time,'time',return_value=r.PREP_STARTED+120.25))
             stack.enter_context(patch.object(n02_tests,'normal_slot'))
             stack.enter_context(patch.object(capture,'verify_profile'))
             stack.enter_context(patch.object(a1_meter,'process_measurement',return_value=dict(
@@ -214,7 +269,7 @@ class SourceRuntimeTests(unittest.TestCase):
                 (run/'out/result.json').write_text(json.dumps(dict(
                     status='V06_ORIGINAL_COMMITTED_SOURCE_CURRENT_GRID_AUDITED_NOT_RELEASE',
                     registration_sha256=worker_pin,charged_resources=dict(
-                        cpu_seconds_charged=1000,read_bytes_charged=r.GIB))))
+                        cpu_seconds_charged=1000.125,read_bytes_charged=r.GIB))))
                 return CID
             def observed(cid):
                 if cid==r.WRITER:return dict(State=dict(Running=False,Status='exited',ExitCode=0))
@@ -230,3 +285,8 @@ class SourceRuntimeTests(unittest.TestCase):
             self.assertEqual(launch.call_count,1);self.assertEqual(polls,[CID,CID])
             self.assertTrue((run/'control/profile.json').exists())
             self.assertTrue((run/'actual-terminal.json').exists())
+            worker=r.control_json((run/'control/worker-registration.json').read_bytes())
+            self.assertIs(type(worker['registered_epoch']),float)
+            self.assertEqual(worker['registered_epoch'],reg['registered_epoch'])
+            self.assertIs(type(worker['worker_deadline_epoch']),float)
+            self.assertEqual(complete['charged_resources']['cpu_seconds'],1030.125)

@@ -1,5 +1,8 @@
 # V06-SA1 — original committed-source audit, 14 November 2026
 
+**Current override:** original queue stopped before any audit worker; R1 source
+recovery below supersedes its registration only, never its cap/clock/costs.
+
 ## 1. Status / approval
 
 SOURCE_IMPLEMENTED / NOT_REGISTERED at this commit. Bobby's active ordered
@@ -213,3 +216,109 @@ Fresh free bytes: root206118076416; market-data volume1141473849344. No raw,
 Parquet, DB or evidence cleanup was performed. Generated tests clean only
 their own temporary fixtures. Full source/caps/clock remain fixed, not renewed
 when this queue eventually acquires the slot.
+
+## R1 zero-worker queue recovery,14Nov2026
+
+### 1. Status / authority
+
+SOURCE_FIXTURE_PASS / R1_NOT_REGISTERED. Ordered completion goal auto-approves
+this finite in-scope recovery, not a consumed-worker retry. Fresh actual old
+unit observation: inactive/dead, MainPID0, Result success/ExecMainStatus0;
+exact container-name query empty, launch/command/worker-registration absent.
+Worker starts consumed0/1. Original DR3 continues running/noOOM/restart0.
+
+### 2. Objective
+
+Prevent an identified bootstrap/settlement bug before consuming the single
+audit worker: strict market JSON parses fractional control epochs into Decimal,
+making Decimal-minus-float fail; encoding a Decimal epoch also becomes a string.
+Fractional CPU accounting would then be falsely rejected by exact type checks.
+
+### 3. Scope / non-goals
+
+Control JSON parser, zero-worker predecessor admission and conserved accounting
+only. No market normalizer/grid/precision change, DB access/write, GET, capture4,
+old unit restart, DR3 interruption, publication, install, timer or raw deletion.
+
+### 4. Inputs / prerequisites
+
+Preserve original source ZIP09bde7bd... and registrationb8424818... unchanged.
+Verified old allocation499712B/three files/temp0. Check those authentic hashes,
+actual inactive unit, no named container or start artifacts and bounded retained
+allocation before new registration. All original input/manifest/identity pins
+and actual writer terminal/monitor/mount/ordinary-slot/five-lease gates remain.
+
+### 5. Guide / reuse
+
+Reuse sections5–12 above and existing V06 acceptance modules. `control_json`
+reuses duplicate/nonfinite validation, preserves finite binary control clocks
+and exact integer signatures. Market prices/quantities retain `strict_json`'s
+Decimal; this is not a float conversion of canonical market data.
+
+### 6. Deliverables
+
+Same `v06_audit_runtime.py` and matching runtime regressions. Separate immutable
+root `phase_venue_acceptance/20261114-source-r1`, service/container name suffix
+`-r1`, config `configs/okx_v06_source_audit_r1_20261114.json`. Original generation
+is preserved, not edited or relaunched. Source/config precede registration.
+
+### 7. Ordered runner
+
+Tiny source/SQLite regression → authentic predecessor/pin checks → source commit
+→ separately committed exact config → SAME bounded register command in section7
+→ ordinary build-slot wait → actual profile+codec fixtures → original audit →
+genuine terminal/accounting. The command calls updated committed runtime; do not
+invoke the old frozen queue. One actual audit worker total, zero retry.
+
+### 8. Tests
+
+New fixtures exercise fractional registered/worker/deadline clocks, encoded
+round-trip without strings, >2**53 integer ns signatures, fractional CPU terminal
+settlement, duplicate/nonfinite/float-overflow rejection and unchanged exact
+market Decimal. Synthetic predecessor checks reject live/missing-start/over-cap
+evidence; simulated controller now uses fractional real-JSON controls.15runtime
+fixtures PASS/0skip,0.321031wall/0.364615CPU/31072KiB peak RSS. Combined source
+results and actual registration are appended below; these are not original-data
+or real Docker codec certification.
+
+### 9. Exact resources / accounting
+
+SAME prep epoch1794680327 and hard deadline1794744000; six-hour worker window
+plus60s still required at admission. SAME total12000CPU/128GiBread+decode/
+128MiBtemp/256MiBALLoutput. Old full360prep+180controller=540CPU,768MiBread,
+16MiBout are retained even though the queue used little CPU; no refund. Old
+actual temp0 is independently checked, not an unused cap charged as actual.
+New360prep+180controller makes1080CPU floor; read reserve1.5GiB, output reserve
+32MiB include both generations. Settlement retains prior16MiBout plus actual
+new allocation and4MiB log allowance; final30CPU/1MiBread tail unchanged.
+Actual profiles remain2CPU2GiB worker,0.25CPU512MiB controller, no swap/network,
+shared3CPU8GiB parent. Preparation1CPU/512MiB/355soft360hardCPU before imports.
+
+### 10. Exit criteria
+
+Only actual matching-codec, complete original audit and clean terminal bounded
+settlement can pass this source stage. Source fixture/zero-worker stop/queue
+registration do not certify market history, product identity or reader release.
+
+### 11. Stops / recovery
+
+Unknown/live old unit, any old worker/start artifact, pin/cost/clock/profile drift
+stops before registration. No reset/second actual worker, silent re-pin, changed
+source in a running ZIP, cleanup or deadline renewal. Preserve all evidence.
+
+### 12. Handoff
+
+Commit focused source/config/evidence separately. Carry unresolved empty/pending,
+uninitialized/quarantined/lifecycle gates into product acceptance. Publication
+must inspect this new pending queue/worker as well as all four earlier holders;
+never race a manifest CAS against registered readers. No user env/timer change.
+
+### R1 combined source verification
+
+161 tiny generated source/SQLite/runtime tests PASS/0skip,5.036441wall including
+imports/2.052373CPU/34160KiB peak RSS, within oneCPU/512MiB/15CPU/30wall diagnostic.
+No original DB/payload or codec worker ran. Fresh actual predecessor validation
+preserves all540CPU/768MiBread/16MiBout, temp0,499712allocatedB/three files.
+All126DR3/43V06 frozen members, both ZIPs, seven actual DR3 startup receipts and
+the canonical manifest independently MATCH after these edits. R1 queue/start
+remain NOT_RUN until separate source/config commits.

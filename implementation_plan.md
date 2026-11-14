@@ -1,5 +1,19 @@
 # _get_data Implementation Plan
 
+## V06-SA1 zero-worker queue recovery R1 —14Nov2026
+
+[Exact source-audit recovery](OKX_V06_ORIGINAL_SOURCE_AUDIT_20261114.md#r1-zero-worker-queue-recovery-14nov2026):
+the old normal-slot queue is actually inactive/MainPID0 with no audit container,
+launch or worker registration. It never opened the original DBs. A control-only
+parser bug (Decimal epoch minus float; Decimal charges rejected at settlement)
+is fixed without changing native-market Decimal precision. Preserve all old
+artifacts/costs. New root/unit source-r1, NOT old queue/worker restart; SAME
+prep18:18:47UTC14Nov/hard12UTC15Nov and12000CPU/128GiBread/128MiBtemp/256MiBout.
+Carry full540priorCPU/768MiBread/16MiBout/temp0 PLUS new preparation/controller;
+1080CPU floor,1.5GiBread/32MiBout reserves, one actual worker total/zero retry.
+Source/config must be separately committed before the ordinary-slot registration.
+DR3 remains unchanged/running; no manifest, endpoint, API, timer or env change.
+
 ## V06-SA1 original-source audit prepared —14Nov2026
 
 [Finite source-audit card](OKX_V06_ORIGINAL_SOURCE_AUDIT_20261114.md): exact

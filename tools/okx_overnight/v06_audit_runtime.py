@@ -5,6 +5,7 @@ import datetime as dt
 import fcntl
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import resource
@@ -27,15 +28,21 @@ GIB, MIB = 1024**3, 1024**2
 REPO = Path('/srv/primus/src/historical-market-data')
 RUNTIME = Path('/srv/primus/historical-market-data')
 INPUT = RUNTIME/'state/okx_historical/phase_venue_compat/20261114-v06-v1'
-RUN = RUNTIME/'state/okx_historical/phase_venue_acceptance/20261114-source-v1'
-NAME = 'primus-hmd-okx-v06-source-audit-20261114'
+OLD_RUN = RUNTIME/'state/okx_historical/phase_venue_acceptance/20261114-source-v1'
+OLD_NAME = 'primus-hmd-okx-v06-source-audit-20261114'
+OLD_REG_PIN = 'b842481809441eef3967c9af21123657c3c1ea8cf2fe444955a3961ca2404fe6'
+OLD_ZIP_PIN = '09bde7bdd2e7a2519ec2baa317ab2745fbfba49e99c25de4aec868e9a12e84ee'
+RUN = OLD_RUN.with_name('20261114-source-r1')
+NAME = OLD_NAME+'-r1'
 UNIT = NAME+'.service'
 PREP_STARTED = 1794680327  # 14Nov18:18:47UTC, includes source/fixture preparation
 DEADLINE = int(dt.datetime(2026, 11, 15, 12, tzinfo=dt.timezone.utc).timestamp())
 CAPS = dict(cpu_seconds=12000, read_bytes=128*GIB, temp_bytes=128*MIB,
     output_bytes=256*MIB, worker_wall_seconds=21600, max_starts=1, retries=0)
 PREP_CPU, CONTROLLER_CPU = 360, 180
-READ_DEBIT, OUTPUT_RESERVE = 768*MIB, 16*MIB
+PRIOR = dict(cpu_seconds=540, read_bytes=768*MIB, output_bytes=16*MIB, temp_bytes=0)
+CPU_DEBIT = PRIOR['cpu_seconds']+PREP_CPU+CONTROLLER_CPU
+READ_DEBIT, OUTPUT_RESERVE = PRIOR['read_bytes']+768*MIB, PRIOR['output_bytes']+16*MIB
 CONTROLLER_READ = 512*MIB
 WRITER = '796b13d9c13c54e97d0b7d34295f42d41ed9a18e2dec9533561363ff474a4bff'
 MANIFEST = 'dfdf36ca6679109f7f6ebe87bdaeab3d0fb81b8c1d21974dc28a332ca9038ef8'
@@ -44,7 +51,7 @@ INPUT_PINS = {
     'attempt-3/registration.json': '4d26ea1da35f57e378fc1a98ed9a554ace002658973b98ce7cd9b246a7098650',
     'plan.json': '53e67223fd5cd6b4747a247f9d5943b3b42449d6073c06151d03f6c2e98787b9',
 }
-SOURCE_PACKET = REPO/'configs/okx_v06_source_audit_20261114.json'
+SOURCE_PACKET = REPO/'configs/okx_v06_source_audit_r1_20261114.json'
 TESTS = ['tests.test_okx_'+name for name in ('venue_capture_acceptance',
     'venue_grid_coverage', 'venue_readonly_inventory', 'venue_current_acceptance',
     'venue_window_acceptance', 'venue_page_acceptance', 'venue_page_acceptance_codec',
@@ -56,13 +63,73 @@ def source():
         *[name.replace('.', '/')+'.py' for name in TESTS]]))
 
 
+def control_json(raw):
+    """Finite control floats, exact integer signatures; never market decoding.
+
+    Reuse duplicate/nonfinite validation. Native price/quantity decoding keeps
+    strict_json's Decimal; control epochs must survive JSON without becoming
+    strings or Decimal-minus-float arithmetic. Overflowing float tokens stop.
+    """
+    strict_json(raw)
+    def finite_float(token):
+        value = float(token)
+        require(math.isfinite(value), 'V06_AUDIT_FINITE_CONTROL_NUMBER')
+        return value
+    return json.loads(raw, parse_float=finite_float)
+
+
+def validate_prior_queue(registration, source_zip, unit, ids, started, sizes):
+    """A stopped zero-start queue, NOT a consumed-worker retry or acceptance."""
+    require(hashlib.sha256(registration).hexdigest() == OLD_REG_PIN
+        and hashlib.sha256(source_zip).hexdigest() == OLD_ZIP_PIN,
+        'V06_AUDIT_AUTHENTIC_PRIOR_QUEUE')
+    old = control_json(registration)
+    require(old['caps'] == CAPS and old['manifest_sha256'] == MANIFEST
+        and old['source_zip_sha256'] == OLD_ZIP_PIN
+        and old['prep_started_epoch'] == PREP_STARTED and old['hard_deadline_epoch'] == DEADLINE
+        and old['prep_cpu_debit']+old['controller_cpu_reserve'] == PRIOR['cpu_seconds']
+        and old['read_debit'] == PRIOR['read_bytes'] and old['output_reserve'] == PRIOR['output_bytes'],
+        'V06_AUDIT_PRIOR_CLOCK_AND_FULL_COSTS_RETAINED')
+    require(unit.get('Id') == OLD_NAME+'.service' and unit.get('ActiveState') == 'inactive'
+        and unit.get('MainPID') == '0' and unit.get('Result') == 'success'
+        and unit.get('ExecMainStatus') == '0' and ids == [] and started is False
+        and sizes['temp_bytes'] == 0 and sizes['output_bytes'] <= PRIOR['output_bytes'],
+        'V06_AUDIT_PRIOR_ACTUALLY_STOPPED_ZERO_START_BOUNDED')
+    return dict(registration_sha256=OLD_REG_PIN, source_zip_sha256=OLD_ZIP_PIN,
+        unit=OLD_NAME+'.service', actual_unit=unit, allocated=sizes,
+        worker_starts_consumed=0, charged_resources=PRIOR, old_costs_reset=False)
+
+
+def prior_queue():
+    from tools.okx_overnight.a1_meter import allocation
+    def read(name, cap):
+        path = OLD_RUN/name
+        require(not path.is_symlink() and 0 < path.stat().st_size <= cap,
+            'V06_AUDIT_BOUNDED_PRIOR_QUEUE_METADATA')
+        raw = path.read_bytes()
+        require(len(raw) <= cap, 'V06_AUDIT_PRIOR_QUEUE_READ_BOUND')
+        return raw
+    raw = subprocess.check_output(['sudo','-n','systemctl','show',OLD_NAME+'.service',
+        '--property=Id,ActiveState,MainPID,Result,ExecMainStatus'],timeout=20)
+    require(len(raw) <= 4096, 'V06_AUDIT_PRIOR_UNIT_BOUND')
+    unit = dict(line.split('=',1) for line in raw.decode().splitlines())
+    names = subprocess.check_output(['sudo','-n','docker','ps','-a','--no-trunc',
+        '--filter','name=^/'+OLD_NAME+'$','--format','{{.ID}}'],timeout=20)
+    require(len(names) <= 130, 'V06_AUDIT_PRIOR_NAME_BOUND')
+    started = any((OLD_RUN/name).exists() or (OLD_RUN/name).is_symlink()
+        for name in ('launch.json','command.json','control/worker-registration.json'))
+    return validate_prior_queue(read('control/registration.json',128*1024),
+        read('source.zip',MIB),unit,names.decode().splitlines(),started,allocation(OLD_RUN))
+
+
 def source_packet():
     require(SOURCE_PACKET.stat().st_size <= 128*1024, 'V06_AUDIT_SOURCE_PACKET_BOUND')
-    value = strict_json(SOURCE_PACKET.read_bytes())
+    value = control_json(SOURCE_PACKET.read_bytes())
     require(value['caps'] == CAPS and value['prep_started_epoch'] == PREP_STARTED
         and value['hard_deadline_epoch'] == DEADLINE and value['input_pins'] == INPUT_PINS
         and value['manifest_sha256'] == MANIFEST and value['max_starts'] == 1
-        and value['retries'] == 0, 'V06_AUDIT_EXACT_FINITE_SOURCE_PACKET')
+        and value['retries'] == 0 and value['prior_queue_registration_sha256'] == OLD_REG_PIN
+        and value['prior_costs'] == PRIOR, 'V06_AUDIT_EXACT_FINITE_SOURCE_PACKET')
     raw, pins = source()
     require(value['source_zip_sha256'] == hashlib.sha256(raw).hexdigest()
         and value['source_sha256'] == pins, 'V06_AUDIT_SOURCE_PACKET_MEMBERS')
@@ -150,10 +217,12 @@ def settle(reg, measured, own, sizes, actual, now):
         'V06_AUDIT_SETTLEMENT_ACTUAL_CLEAN_TERMINAL')
     charges = dict(cpu_seconds=measured['cpu_seconds_charged']+30,
         read_bytes=measured['read_bytes_charged']+MIB,
-        temp_bytes=sizes['temp_bytes'], output_bytes=sizes['output_bytes']+4*MIB)
+        temp_bytes=sizes['temp_bytes']+PRIOR['temp_bytes'],
+        output_bytes=sizes['output_bytes']+PRIOR['output_bytes']+4*MIB)
     require(own['process_tree_cpu_seconds'] < CONTROLLER_CPU
         and own['process_io']['rchar'] <= CONTROLLER_READ
-        and all(type(n) in (int,float) and 0 <= n <= CAPS[key] for key,n in charges.items())
+        and all(type(n) in (int,float) and math.isfinite(n) and 0 <= n <= CAPS[key]
+            for key,n in charges.items())
         and now <= reg['worker_deadline_epoch'] <= DEADLINE,
         'V06_AUDIT_SETTLEMENT_ALL_COSTS_CLOCK')
     return charges
@@ -247,7 +316,7 @@ def register():
         and resource.getrlimit(resource.RLIMIT_AS) == (512*MIB,512*MIB)
         and resource.getrlimit(resource.RLIMIT_CPU) == (355,360),
         'V06_AUDIT_PREPARATION_LIMITS_BEFORE_IMPORTS_REQUIRED')
-    packet, raw = source_packet(); host_checks()
+    packet, raw = source_packet(); prior = prior_queue(); host_checks()
     require(not subprocess.check_output(['sudo','-n','docker','ps','-a','--filter',
         'name=^/'+NAME+'$','--format','{{.ID}}'], timeout=20).strip(),
         'V06_AUDIT_EXACT_CONTAINER_NAME_UNUSED')
@@ -264,7 +333,7 @@ def register():
     for name in ('out', 'control', 'out/_scratch/fixtures'):
         (RUN/name).mkdir(parents=True, exist_ok=False)
     exclusive_bytes(RUN/'source.zip', raw)
-    reg = dict(packet='V06-SOURCE-AUDIT-20261114', caps=CAPS,
+    reg = dict(packet='V06-SOURCE-AUDIT-R1-20261114', caps=CAPS, prior_queue=prior,
         source_zip_sha256=packet['source_zip_sha256'], source_sha256=packet['source_sha256'],
         source_packet_sha256=sha(SOURCE_PACKET), input_pins=INPUT_PINS,
         manifest_sha256=MANIFEST, prep_started_epoch=PREP_STARTED, hard_deadline_epoch=DEADLINE,
@@ -327,7 +396,7 @@ def run(registration_pin):
     normal_slot(); profile = controller_profile()
     require(sha(RUN/'control/registration.json') == registration_pin,
         'V06_AUDIT_REGISTERED_CONTROLLER_INPUT')
-    reg = strict_json((RUN/'control/registration.json').read_bytes())
+    reg = control_json((RUN/'control/registration.json').read_bytes())
     require(reg['caps'] == CAPS and reg['input_pins'] == INPUT_PINS
         and time.time() <= DEADLINE-CAPS['worker_wall_seconds']-60,
         'V06_AUDIT_FULL_FIXED_WORKER_WINDOW_REQUIRED')
@@ -389,7 +458,7 @@ def run(registration_pin):
             time.sleep(2 if not checked else 30)
         require(checked and state['Status'] == 'exited' and state['ExitCode'] == 0,
             'V06_AUDIT_QUALIFIED_CLEAN_EXIT_REQUIRED')
-        result = strict_json((RUN/'out/result.json').read_bytes())
+        result = control_json((RUN/'out/result.json').read_bytes())
         require(result['status'] == 'V06_ORIGINAL_COMMITTED_SOURCE_CURRENT_GRID_AUDITED_NOT_RELEASE'
             and result['registration_sha256'] == reg['registration_sha256'],
             'V06_AUDIT_GENUINE_FULL_RESULT_REQUIRED')
@@ -411,7 +480,7 @@ def run(registration_pin):
         if actual is not None and not actual['State']['Running']:
             exclusive_json(RUN/'actual-terminal.json', actual)
         own = process_measurement(); sizes = allocation(RUN)
-        measured = strict_json((RUN/'out/result.json').read_bytes()).get('charged_resources') \
+        measured = control_json((RUN/'out/result.json').read_bytes()).get('charged_resources') \
             if failure is None else None
         charges = None
         if failure is None:
@@ -434,7 +503,7 @@ def inside(registration_pin):
     out = Path('/out')
     require(sha('/control/worker-registration.json') == registration_pin,
         'V06_AUDIT_EXACT_WORKER_REGISTRATION_BYTES')
-    reg = strict_json(Path('/control/worker-registration.json').read_bytes())
+    reg = control_json(Path('/control/worker-registration.json').read_bytes())
     require(reg['caps'] == CAPS and reg['input_pins'] == INPUT_PINS
         and sha('/source.zip') == reg['source_zip_sha256'], 'V06_AUDIT_FROZEN_WORKER_REGISTRATION')
     group = own_cgroup(); expected = {'cpu.max':'200000 100000', 'memory.max':str(2*GIB),
@@ -453,13 +522,13 @@ def inside(registration_pin):
         if time.monotonic()-last < 1: return
         last = time.monotonic(); measured = process_measurement()
         used = dict(line.split() for line in (group/'cpu.stat').read_text().splitlines())
-        cpu = PREP_CPU+CONTROLLER_CPU+max(measured['process_tree_cpu_seconds'], int(used['usage_usec'])/1e6)
+        cpu = CPU_DEBIT+max(measured['process_tree_cpu_seconds'], int(used['usage_usec'])/1e6)
         reads = reg['read_debit']+max(logical, measured['process_io']['rchar'])
         size = allocation(out)
         require(cpu < CAPS['cpu_seconds']-30 and reads < CAPS['read_bytes']-MIB
             and size['output_bytes']+OUTPUT_RESERVE < CAPS['output_bytes']-MIB
             and size['temp_bytes'] <= CAPS['temp_bytes'], 'V06_AUDIT_ALL_CHARGED_CAPS')
-        live = strict_json(Path('/control/guard.json').read_bytes())
+        live = control_json(Path('/control/guard.json').read_bytes())
         require(0 <= time.time()-live['epoch'] <= 150 and live['writer_terminal'] is True
             and live['manifest_sha256'] == MANIFEST
             and live['registration_sha256'] == registration_pin
@@ -482,7 +551,7 @@ def inside(registration_pin):
     for sig in (signal.SIGALRM, signal.SIGXCPU, signal.SIGUSR1, signal.SIGTERM): signal.signal(sig, abort)
     signal.alarm(max(1, int(reg['worker_deadline_epoch']-time.time()-30)))
     resource.setrlimit(resource.RLIMIT_CPU,
-        (CAPS['cpu_seconds']-PREP_CPU-CONTROLLER_CPU-30, CAPS['cpu_seconds']-PREP_CPU-CONTROLLER_CPU-5))
+        (CAPS['cpu_seconds']-CPU_DEBIT-30, CAPS['cpu_seconds']-CPU_DEBIT-5))
     try:
         guard(); exclusive_json(out/'kernel.json', dict(enforced=expected,
             registration_sha256=registration_pin, offline=True))
