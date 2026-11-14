@@ -1,5 +1,22 @@
 # Historical Market Data — Locked Session Rules
 
+## Owner-approved conditional A1 recovery —14Nov2026
+
+- Latest owner reply "Duyệt hết, bạn làm tiếp nhé" approves verification of
+  retained checkpoint/DB, settlement of ALL costs and exactlyONE additional
+  A1 worker start ONLY if checkpoint, qualified-controller and remaining-fit
+  gates pass. Supersedes design-only no-new-start wording solely for this gate.
+- Preserve original110000CPU/256GiBread/128GiBtemp/24GiBoutput,2CPU/4GiB and
+  deadline1794763840; no reset/refund or V06 quota borrowing. No GET, publish,
+  manifest/env/image change/raw deletion or fourth V06 start.
+- Safe bounded metadata/stat audit may proceed before admission; unchanged
+  receipts/raw-ledger signatures and part sizes are NOT fresh payload hashes
+  or a durable DuckDB prefix journal. Never open original partial DB for write.
+- Missing final worker read/rchar is UNSETTLED, not zero. Positive headroom
+  computed from last sample is an UPPER bound, not spendable quota. If it
+  cannot be bounded/proved, stop before consuming the extra worker start.
+- Conditional packet/results: OKX_A1_RECOVERY_PREFLIGHT_20261114.md.
+
 ## Owner-approved A1 controller design/verification ONLY —14Nov2026
 
 - Owner approves coordination design/checks to retain current worker/checkpoint,

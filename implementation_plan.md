@@ -1,5 +1,15 @@
 # _get_data Implementation Plan
 
+## Conditional A1 recovery approved —14Nov2026
+
+Owner "Duyệt hết, bạn làm tiếp nhé" approves checkpoint/DB verification and
+settlement, then ONE extra worker only on valid prefix/qualified-controller/
+remaining-fit. Original caps/deadline and all costs unchanged. Metadata audit
+is source-preservation proof only; no DB/WAL reuse or restart from stale
+within_caps:true. Missing final read tail blocks admission, not permission to
+invent a debit or expand quota. V06 remains independent/untouched.
+[Recovery card and actual gates](OKX_A1_RECOVERY_PREFLIGHT_20261114.md).
+
 ## A1 controller design approved; worker already stopped —14Nov2026
 
 Actual full A1 stopped08:57:01UTC/exit137/noOOM/restart0 when controller read
