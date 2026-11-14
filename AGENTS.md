@@ -1,5 +1,28 @@
 # Historical Market Data — Locked Session Rules
 
+## Owner-approved ordered completion goal —14Nov2026
+
+- Latest goal: finish H06/H07 acceptance and benchmark, gated non-book/V06
+  release, causal ATM/held coverage and evidence-based70-series remediation,
+  H10 commissioning, then six-family capacity and ETH2025 H09A. Bobby explicitly
+  auto-approves recommended in-scope transitions; do not ask again merely to
+  move to the next approved stage. BTC/pre2025 books remain deferred.
+- This does not reset spent clocks/counters/starts, amend live DR1/V06, waive
+  quality/actual-container/user gates, authorize unbounded resources, or grant
+  other-project/consumer-environment/secret/destructive/Git-push authority.
+  Register exact finite successor packets/pins before B/R, preserve all old
+  evidence/costs; no retry of consumed launchers or automatic cap inflation.
+- DR1 and V06 pin the WHOLE current manifest. A CAS for an unrelated dataset
+  can stop either live worker. Before any publication require fresh exact-ID
+  terminal/quiescence of BOTH, in addition to the dataset's own actual full
+  acceptance. Do not stop/re-pin V06 to expedite publication or call terminal
+  V06 acceptance. A slot/lease alone is not this manifest-pin interlock.
+- Additive read-only DR1 handoff checker uses real DR1 schema, not fabricated
+  N02 success receipts. It never starts/retries/CASes, hashes payload or opens
+  a DB. Source tests and WAIT are not publication/commissioning. Existing
+  budgets/guards remain unchanged. Current sequence/evidence is at the top
+  of implementation_plan.md and recovery guide§8.
+
 ## Owner-approved DR1 read-envelope amendment —14Nov2026
 
 - Latest reply "Duyệt hết nhé, bạn làm tiếp" approves DR1 exactly as proposed

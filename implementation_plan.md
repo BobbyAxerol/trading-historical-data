@@ -1,5 +1,34 @@
 # _get_data Implementation Plan
 
+## Ordered completion goal auto-approved —14Nov2026
+
+Owner explicitly requests all five remaining stages in order and auto-approves
+the recommended in-scope work. This is the current scope/transition approval,
+not permission to reset old costs, restart exhausted workers, invent source
+coverage or mark the broad objective complete from a narrow green fixture.
+
+| Order | Existing phase and required actual exit | Current evidence / next work |
+| --- | --- | --- |
+| 1 | H06/H07: full S1/T1 acceptance, coverage/precision/reconciliation and DuckDB/RAM benchmark |248inputs retained; DR1 actual121codec fixtures and all248source hashes PASS; exact-prefix/remaining-fit/full acceptance still pending |
+| 2 | H10: non-book publication plus independently accepted expanded V06 venue | New DR1 metadata handoff/regression prepared; wheel/payload-index hash-link audit, actual Bobby/Thanhvuong read/deny, additive CAS and post-CAS smoke still required |
+| 3 | H07: causal ATM±20%/held-leg coverage; resolve70daily exclusions only with independent evidence | Native selection/inventory contract exists; do not call inventory a payload/fill/factor certificate or silently clear66spot+4delivery exclusions |
+| 4 | H10 operations: qualified pinned-container first cycles, overlap/revision/gap/heartbeat/alerts, then incremental timers | Old native-only canary stays withdrawn/unqualified; source fixtures do not enable a timer |
+| 5 | H09A: six-family actual capacity/query measurements, then bounded ETH2025/history-to-new-days batches | No new book fetch yet; BTC/pre2025 remain deferred; preserve chunk/cursor/retention/mount/resource gates |
+
+DR1 and V06 continue under their separate existing frozen sources, clocks,
+starts and budgets. **Publication must wait for BOTH actual workers to become
+terminal**, because both guard the whole current manifest hash; an unrelated
+additive CAS is not invisible to V06. Never stop/re-pin it just to publish.
+Terminal V06 is only quiescence, not data acceptance. Source/hash/fit/profile
+failures retain data and require a properly bounded successor, not a consumed
+launcher retry or a hidden quota extension.
+
+Read-only check, implemented/tested (not a publisher):
+`python3 -B -m tools.okx_overnight.dr1_release_handoff --check`.
+38tiny stdlib regression tests PASS/0skip; actual check observed the exact
+DR1 container alive and returned WAIT without reading payload/DB or writing
+runtime. [Detailed handoff and current safety gates](OKX_A1_RECOVERY_PREFLIGHT_20261114.md#8-ordered-goal-handoff-preparation--14nov2026).
+
 ## DR1 approved —14Nov2026
 
 Owner's latest "Duyệt hết nhé, bạn làm tiếp" approves the exact DR1 proposal

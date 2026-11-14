@@ -280,3 +280,54 @@ On mismatch or insufficient fit it stops and retains evidence; no retry or
 full rebuild fallback. Service-active alone is not progress/acceptance evidence.
 Runtime receipts:
 `/srv/primus/historical-market-data/state/okx_historical/phase_h06_acceptance/20261114-A1-DR1-v1/`.
+
+## 8. Ordered-goal handoff preparation —14Nov2026
+
+1. **Status/approval:** owner auto-approves the recommended ordered completion
+   scope in the active goal. Current work here is additive source and tiny
+   tests/read-only checks, NOT a fresh DR1 start or runtime publication.
+2. **Objective:** make a settled DR1 result usable by the publication stage
+   without manufacturing an old N02 success envelope or trusting live progress.
+3. **Scope/non-goals:** exact current DR1 plus V06 manifest-pin interlock.
+   No DB/payload scan/write, provider request, restart, manifest/ACL/venv change,
+   image build, deletion, timer or other-project mutation.
+4. **Inputs:** independently observed immutable activation/registration/launch/
+   fixture/profile/all248hash receipt pins; fresh exact-ID Docker inspection;
+   eventual prefix/fit/candidate/terminal/controller receipts. Missing is STOP
+   after actual exit; a live worker is WAIT, not inferred failure.
+5. **Detailed authority:** implementation_plan.md ordered goal and H06/H07/H10;
+   detailed requirements guide§§26,29 and phase H10. All prior DR1 limits and
+   original UNKNOWN old-read tail/costs are preserved.
+6. **Deliverables/reuse:** additive `tools/okx_overnight/dr1_release_handoff.py`
+   and `tests/test_okx_dr1_release_handoff.py`. Reuse DR1 actual Docker/kernel/
+   mount validator, terminal gate, exact numeric/schema contract and existing
+   publication gates. The old N03/N02 receipt contract remains unchanged.
+7. **Ordered work:** live exact-ID inspect -> WAIT or bounded final metadata
+   validation -> immutable private handoff -> independently budgeted actual
+   wheel/link/hash/ACL/user gates -> exact CAS -> post-CAS smoke. Last two
+   steps are still NOT_RUN, never consequences of a source-only fixture PASS.
+8. **Tests:**38tiny stdlib regression tests PASS/0skip,0.185s in the final
+   matching invocation. Includes DR1 new16fixtures plus existing DR1/N03/
+   execution-profile checks: malformed/missing receipts, immutable pins,
+   nonzero/OOM/restart, kernel/mount changes, exact DB/WAL prefix identity,
+   failed fit/cap overage, source counts/precision/gap/duplicates, six actual
+   benchmark windows/cursor and disjoint reference intervals. Synthetic facts
+   do NOT certify live acceptance, isolation or publication.
+9. **Runtime/resource gate:** read-only literal command
+   `python3 -B -m tools.okx_overnight.dr1_release_handoff --check` from the repo
+   as Bobby. At most one exact two-CID inspect/20s/1MiB response; on terminal,
+   only12named receipt files,≤1MiB each/4MiB aggregate, zero payload/DB reads.
+   No new heavy job/slot exception, old-ledger refund or worker budget change.
+10. **Exit:** source preparation/test gate PASS. Actual read-only check returned
+    `WAIT_EXACT_DR1_WORKER_LIVE`,0receipt bytes/0payload reads/0runtime writes.
+    Full A1/consumer release remains unproven; do not record it as completed.
+11. **Risks/stop:** BOTH frozen workers enforce the whole manifest pin. A
+    non-book-only CAS would still invalidate running V06. Fresh exact-ID
+    terminal/quiescence of both is mandatory before publication; never use a
+    free heavy slot or a V06-independent writer lease as substitute. A failed
+    V06 terminal permits quiescence only, NOT V06 data publication/EOF/retry.
+12. **Handoff:** phase transitions in owner-approved scope need no repeated
+    generic approval, but their exact finite packets and real acceptance must
+    be registered before execution. All runtime publication/commissioning/
+    H09A work still pending. Preserve immutable originals/partial evidence;
+    this preparation has no safe/authorized runtime cleanup target.
