@@ -1,10 +1,14 @@
 """Finite V06 retry qualification/cost fixtures; no network or runtime writes."""
 import copy
+import hashlib
+from pathlib import Path
+import sqlite3
+import tempfile
 import unittest
 
 from collectors.okx.catalog import QualificationError
 from tools import okx_v06_contract as c
-from tools.retry_okx_v06_20261114 import carry_costs
+from tools.retry_okx_v06_20261114 import carry_costs, retained_checkpoint_check
 
 
 def evidence():
@@ -24,6 +28,24 @@ def evidence():
 
 
 class RetryTests(unittest.TestCase):
+    def test_retained_parts_are_verified_without_changing_checkpoint(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder)
+            for kind in ('minute','metrics'):
+                base=root/'capture'/kind;base.mkdir(parents=True)
+                with sqlite3.connect(base/'journal.sqlite') as db:
+                    db.execute('CREATE TABLE pages(raw_path,raw_sha,part_path,part_sha,written)')
+                    relative='a'*64+'/page-000000.json'
+                    member=base/relative;member.parent.mkdir();member.write_bytes(b'raw')
+                    db.execute('INSERT INTO pages VALUES(?,?,?,?,?)',
+                        (relative,hashlib.sha256(b'raw').hexdigest(),None,None,1))
+            result=retained_checkpoint_check(root)
+            self.assertEqual(result['pages'],2)
+            self.assertEqual(result['retained_written_rows'],2)
+            member.write_bytes(b'corrupt')
+            with self.assertRaises(QualificationError):
+                retained_checkpoint_check(root)
+
     def test_retains_actual_prior_costs_and_charges_retry_prep(self):
         reg, result = evidence()
         value = carry_costs(reg, result, now=c.STARTED+3000)

@@ -5,6 +5,9 @@ import io
 import json
 import math
 import os
+from pathlib import Path
+import re
+import sqlite3
 import subprocess
 import time
 import unittest
@@ -22,6 +25,42 @@ ALLOW_CHANGED = {'collectors/okx/venue_full_capture.py',
     'tools/okx_v06_worker.py', 'tools/run_okx_venue_v06_20261114.py',
     'tests/test_okx_venue_full_capture.py', 'tests/test_okx_v06_worker.py'}
 EXTRA = ['tools/retry_okx_v06_20261114.py', 'tests/test_okx_v06_retry.py']
+
+
+def retained_checkpoint_check(root):
+    """Small stopped-checkpoint SHA probe, not acceptance or a lake audit."""
+    used, pages, rows = 0, 0, 0
+    for kind in ('minute', 'metrics'):
+        base = Path(root)/'capture'/kind
+        path = base/'journal.sqlite'
+        require(path.is_file() and not path.is_symlink()
+            and not path.with_name('journal.sqlite-wal').exists(),
+            'V06_RETRY_CLEAN_CHECKPOINTED_SQLITE_REQUIRED')
+        used += path.stat().st_size*2
+        require(used <= 48*c.MIB, 'V06_RETRY_SMALL_CHECKPOINT_READ_CAP')
+        with sqlite3.connect('file:'+str(path)+'?mode=ro&immutable=1', uri=True) as db:
+            require(db.execute('PRAGMA quick_check').fetchall() == [('ok',)],
+                'V06_RETRY_CHECKPOINT_SQLITE_QUICK_CHECK')
+            for raw_path, raw_sha, part_path, part_sha, written in db.execute(
+                    'SELECT raw_path,raw_sha,part_path,part_sha,written FROM pages'):
+                pages += 1; rows += written
+                require(pages <= 1000, 'V06_RETRY_SMALL_RETAINED_PAGE_CAP')
+                for name, pin in ((raw_path,raw_sha), (part_path,part_sha)):
+                    if name is None:
+                        require(pin is None, 'V06_RETRY_NULL_PART_CONSISTENCY')
+                        continue
+                    require(isinstance(name,str) and re.fullmatch(
+                        r'[a-f0-9]{64}/page-[0-9]{6}\.(json|parquet)',name),
+                        'V06_RETRY_RETAINED_RELATIVE_PATH')
+                    member = base/name
+                    require(not member.is_symlink() and member.resolve() == member.absolute()
+                        and member.is_file(), 'V06_RETRY_RETAINED_PHYSICAL_MEMBER')
+                    used += member.stat().st_size
+                    require(used <= 48*c.MIB and sha(member) == pin,
+                        'V06_RETRY_RETAINED_HASH_AND_READ_CAP')
+    return dict(status='SMALL_STOPPED_CHECKPOINT_HASHES_PASS', pages=pages,
+        retained_written_rows=rows, read_bytes_upper_bound=used,
+        full_acceptance=False)
 
 
 def carry_costs(reg, result, *, now):
@@ -76,6 +115,7 @@ def main():
         and facts['boot_id'] == old['boot_id']
         and json.loads((c.RUN/'transport/budget.json').read_bytes()) == result['budget'],
         'V06_SAME_AUTHORITY_PLAN_CHECKPOINT_BUDGET')
+    checkpoint = retained_checkpoint_check(c.RUN)
     body, pins = launch.sources(EXTRA)
     require(set(old['pins']) <= set(pins) and set(pins)-set(old['pins']) <= set(EXTRA)
         and all(pins[name] == pin or name in ALLOW_CHANGED for name, pin in old['pins'].items()),
@@ -102,6 +142,7 @@ def main():
         first_registration_sha256=sha(c.RUN/'registration.json'),
         retained_transport_budget_sha256=sha(c.RUN/'transport/budget.json'))
     save('registration.json', reg)
+    save('retained-checkpoint-check.json', checkpoint)
     argv = launch.command(pin, control=CONTROL, name=NAME, attempt=2)
     save('capture-start-2.json', dict(command=argv, at_epoch=time.time(),
         max_total_starts=2, no_further_retry=True, costs=costs))
