@@ -1,5 +1,21 @@
 # Historical Market Data — Locked Session Rules
 
+## Owner-requested V06 settled-source recovery preparation —14Nov2026
+
+- Bobby requested handling the observed50047 failure while preserving all
+  checkpoints. Source changes/fixtures and bounded read-only evidence review
+  are in scope; a THIRD capture start is NOT approved by this request.
+- A prospective source revision may add an opt-in recovery policy to the
+  stopped V06 capture loop. Original source ZIPs/registrations/results remain
+  immutable; do not alter A1, old launchers/start counters or runtime state.
+- Exact HTTP200/business50047 for a proved dated ID is unresolved availability,
+  not EOF/empty/acceptance. Preserve request/cursor/body/receipt hashes; isolate
+  only the exact ID, never follow a replacement-contract suggestion. Other
+  errors still stop. Missing/mutated evidence and unsettled accounting stop.
+- Keep the original plan, numerical caps, deadline and all spent costs. No
+  GET, new container, timer, publication, venv/image change or raw deletion.
+  Actual results/next gate: OKX_V06_EXECUTION_20261114.md#settled-source-recovery.
+
 ## Owner-approved three-agent source preparation —14Nov2026
 
 - Bobby explicitly requested subagents for V06 acceptance preparation,

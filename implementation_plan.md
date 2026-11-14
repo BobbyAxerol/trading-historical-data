@@ -1,5 +1,15 @@
 # _get_data Implementation Plan
 
+## V06 settled-source recovery preparation —14Nov2026
+
+Owner requested recovery of exact-ID50047 without losing checkpoints. Source
+revision/fixtures and bounded retained-metadata review only; third start is
+NOT approved, max2 old starts remain consumed. Preserve original plan/caps/
+deadline/costs and immutable source ZIPs. Source preparation COMPLETE at
+7f3704a:14 new fixtures/131 combined stdlib PASS; exact retained3950 witness
+PASS read-only. No new GET/runtime writes/start. [Recovery results and the
+separately proposed one-start V06-R packet](OKX_V06_EXECUTION_20261114.md#settled-source-recovery).
+
 ## Approved three-agent parallel source preparation —14Nov2026
 
 Owner explicitly assigned three parallel workstreams: V06 acceptance

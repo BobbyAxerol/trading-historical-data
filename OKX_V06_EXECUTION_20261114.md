@@ -315,3 +315,157 @@ valid additional start allowance before runtime. Do not silently follow a
 replacement ID or call partial-window success full history. Full V06 payload
 acceptance still waits for valid stopped-writer/input/budget gates. A1 retains
 its original slot/clock/allowance; no takeover or duplicate run was launched.
+
+<a id="settled-source-recovery"></a>
+
+## V06 settled-source recovery — source preparation,14Nov2026
+
+1. **Status/authority:** SOURCE_PREPARATION_COMPLETE. Owner requested recovery after
+   the exact50047 stop; no third capture start or new execution quota granted.
+2. **Objective:** retain every committed checkpoint/cost while making one
+   exact unavailable dated ID nonblocking for other approved instruments.
+3. **Scope:** exact HTTP200/code50047 from the native1m route for a proved
+   FUTURES ID already in the original plan. No replacement ID, new universe,
+   empty/EOF conversion, lifecycle weakening, publication or new downloader.
+4. **Inputs:** stopped capture2,original authority/plan/source/receipt pins,
+   settled3950GET ledger and exact last error receipt/body/checkpoint. Unknown
+   reservations, unacknowledged deliveries or contradictory evidence block.
+5. **Guide:** unified §§24.8/28.7/28.8/28.11/28.13, original V06 card above;
+   [official OKX error50047](https://www.okx.com/docs-v5/en/#error-code).
+6. **Deliverables/reuse:** opt-in capture-loop recovery hook plus additive
+   evidence-bound source-unavailable ledger and tiny offline fixtures. Reuse
+   existing HTTP transport/accounting, journal, normalization and atomic writes.
+7. **Order:** pin terminal metadata → implement source-only policy → regress
+   retained-error/no-repeat/other-ID progress and hard-stop paths → commit →
+   report remaining runtime gate. Do not replay old retry/worker launcher.
+8. **Tests:** explicit actual tiny-fixture results below; real-store hash/
+   Arrow and live resumed capture remain NOT_RUN until separately admitted.
+9. **Resources/write scope:** repository source/tests/docs only; bounded
+   read-only terminal metadata, no payload scan or private-runtime writes.
+   Heavy tests require ordinary primus-build. All old numerical caps and
+   original17Nov06:20UTC deadline unchanged; no new start allowance here.
+10. **Exit:** deterministic exact-ID disposition with no failed-request GET
+    replay, no cursor movement/data loss, other-ID continuation and no fake
+    full-history certificate; reviewed tests/commits and explicit runtime block.
+11. **Stop/recovery:** original ZIPs/receipts/checkpoints untouched. Proposed
+    checkout source changes do not hotpatch those frozen workers. Only the
+    newly frozen source could use this opt-in policy after valid approval.
+12. **Evidence/handoff:** retained pins, test scope/results and focused source
+    commits below. B0 historical pass_with_accepted_waivers unchanged; actual
+    third worker and full acceptance/publication remain blocked/not run.
+
+### Source result and read-only checkpoint proof
+
+Commit **`7f3704a`** adds `venue_source_recovery.py`,14 offline fixtures and
+an opt-in `run_capture(..., recover_settled_sources=True)` hook. The default
+remainsFalse; old launchers/worker start limits are unchanged. This keyword
+is a source policy, NOT permission to run a worker. No production launcher
+has activated it. Prospective checkout changes affect exactly one member of
+the old37-file closure (`venue_full_capture.py`); both old source ZIPs remain
+immutable. Old frozen worker/source evidence was not hotpatched.
+
+The policy reuses the durable HTTP receipt/body, native request, original
+plan and SQLite checkpoint. A known50047 is written only into a bounded128KiB
+private source-availability sidecar; failed market cursor/pages remain as-is.
+Other windows for the SAME dated ID remain unresolved, not marked complete.
+Completed pages for that ID and all other instruments are preserved. The
+provider's suggested replacement is never parsed/followed. Other source
+errors, precision/schema faults, pending raw, unknown reservations, changed
+evidence and lifecycle conflicts keep their existing hard-stop/quarantine
+semantics. There is no new downloader, accepted data sink or scheduler.
+
+Actual verification:
+
+- New14 synthetic fixtures plus existing23 capture stdlib fixtures:
+  **37PASS**, final focused run3.914s. Initial run found one malformed-5xx
+  fixture error and one invalid cursor assertion; both corrected before PASS.
+- Combined previously documented117 stdlib regressions plus new14:
+  **131PASS,0skip,1.596s** in final run. `git diff --check` PASS.
+- Normal Bobby `primus-build -- /home/bobby/pool_alpha/.venv/bin/python -B
+  -m unittest tests.test_okx_venue_source_recovery
+  tests.test_okx_venue_full_capture.FullCaptureCodecTests` refused **busy75**:
+  **no job started**. Three actual Arrow integration tests remain NOT_RUN
+  this round. No alternative heavy execution, install, image or venv change.
+- Exact live retained-error witness checked read-only: **PASS**. Seven small
+  metadata files total1,004,461B plus ONE `windows` row queried by primary key
+  using SQLite `mode=ro&immutable=1`; no pages/raw/Parquet payload audit.
+  Each file inode/size/mtime/ctime/hash and SQLite metadata were unchanged
+  before/after. No private sidecar was created on the server.
+- At08:03:04UTC14Nov2026 the original source ZIP,3950GET ledger and all other
+ 36 old source members remain unchanged. Capture2 still exited1/noOOM/
+  restart0; A1 remains active ordinary-slot wait with no child worker.
+  Manifest SHA remains `dfdf36ca6679109f7f6ebe87bdaeab3d0fb81b8c1d21974dc28a332ca9038ef8`.
+
+Retained bindings used by the pure witness:
+
+| Evidence | SHA256 |
+| --- | --- |
+| Attempt2 registration | `582619169d8bf30e32eacf2ad26d2f2b2d4d6654317e505045ea96ecd62e4e49` |
+| Attempt2 terminal result | `802e92f9ffdee60f3d4bbe3374c6a740774178d1811e291377b610a359144ef3` |
+| Original outer plan | `53e67223fd5cd6b4747a247f9d5943b3b42449d6073c06151d03f6c2e98787b9` |
+| Original capture plan | `5490a91372ebdd7b6a9c34f0554825c869891d622eb8730bdaadcba033d9c2a1` |
+| Cumulative transport budget | `3368b0df6a11241dd4dbfa179127b89c9caf1ad2f2ea59cdf07ac656cea78638` |
+| Receipt003950 | `223a199c4758c0dbeab8f649491c1d1a11e3bd1ba0d579c016511aa40e5800f1` |
+| Exact137B error body | `77bf95f69abbf953b3665823c34442e8b8d3a20c2124258c81fa7ef0d3653876` |
+
+The exact binding is
+`9c8455c09014631c0a50d25145fd6a416e6cde17165bc5494451109afa11543b`,
+symbolETH-USD-260821, page0/cursorNULL, interval01–21Aug2026 half-open.
+This proves why the checkpoint is reusable without repeating the failed GET;
+it does not prove unavailable bars, full retained payload integrity or a
+consumer release. Zero GET/new containers/runtime writes/publications/timers/
+raw deletions this round. Host free disk at the read-only check: volume
+1,191,998,742,528B, local207,690,543,104B. Shared-host disk movement is not
+attributed to this source-only work.
+
+<a id="v06-r-one-start-proposal"></a>
+
+### V06-R — proposed one additional recovery start, NOT APPROVED
+
+1. **Status/authority:** PROPOSED_ONLY. Source-recovery request does NOT extend
+   the consumed2-start grant. Need explicit approval for exactlyONE additional
+   capture start (number3),0retry. Old launchers remain consumed/unchanged.
+2. **Objective:** resume existing V06 journals without re-fetching committed
+   windows or the retained50047 request; progress other original instruments.
+3. **Scope/exclusions:** SAME frozen13IDs/1533minute+20metric tasks, same
+   originally accepted38-day exclusions and unresolved availability. No new
+   instrument/range/book/trades, provider replacement, publication or timer.
+4. **Inputs/gates:** exact terminal container2 exit1/noOOM/restart0; all pins
+   above and original source ZIPs, settled HTTP accounting, active volume/
+   UUID/policy/identity/boot and fresh monitor/resource/disk/inode checks.
+5. **Guide/reuse:** original V06 card and recovery source7f3704a above. Reuse
+   transport, native journal/normalizer/codec and existing pinned image only.
+6. **Deliverables:** one new immutable recovery registration/source ZIP/control
+   namespace, SAME transport/capture/checkpoints; source-unavailable sidecar,
+   progress/heartbeat and final cumulative resource/coverage receipt. The
+   new3rd-start orchestration is NOT_IMPLEMENTED/NOT_LAUNCHED yet; do not
+   present the old retry CLI as a runnable command for this proposed packet.
+7. **Order:** approved orchestration/matching tiny fixtures → bounded stopped
+   checkpoint/hash reuse check → freeze new source/registration → exactlyONE
+   capture3 with original one-page synthetic codec startup before first GET →
+   seed error3950 without IO → resume original eligible tasks in background.
+8. **Tests:** preserve131PASS evidence; rerun matching changed-source fixtures.
+   Startup codec must PASS before GET. Real full acceptance/benchmark stays a
+   separate ordinary-slot gate; no expired test exception or A1 slot takeover.
+9. **Numerical amendment:** ONLY max capture starts2→3 (one additional start).
+   Keep0.5CPU/1GiB/swap0/128PIDs/restart=no, SAME original deadline
+   **17Nov2026 06:20UTC/13:20Vietnam**, original prep-inclusive72h. Keep
+   cumulative50000CPU-s/150000GET/16GiBresponse/512GiBread+decode/
+   64GiBALLoutput/8GiBtemp. Existing3950GET/101202338responseB remain charged;
+   at most146050 further GET, not a fresh150000. Existing960.933373CPU-s
+   remain charged; reserve >=180additional prep/test CPU-s, rounding prior
+   runtime up gives a minimum1141CPU-s at future start. Reserve >=2GiB
+   additional preparation/read/hash charges WITHIN512GiB; actual greater
+   costs charged. Retain inherited decoded/output counters, no refund/reset.
+   Reuse/hash check itself bounded by that2GiB allowance; if it cannot fit,
+   STOP rather than silently skip integrity or raise the cap. Original
+   shared3CPU/8GiB parent and V06 lightweight private-IO exception unchanged.
+10. **Exit:** exact per-ID progress and unresolved source dispositions,
+    accounted finite clean stop or preserved hard failure; exit0 is NOT full
+    historical acceptance. No new public dataset or environment install.
+11. **Stop/recovery:** no automatic fourth start/retry, deadline renewal,
+    source/policy/manifest drift adoption, counter reset, payload deletion or
+    other-job interruption. Unknown reservations and missing evidence block.
+12. **Handoff:** actual source/registration/CID/kernel/monitor/disk evidence,
+    cumulative costs/reused pages/new rows and pending gates. Keep A1 queued
+    on its own grant; capture3 authority never permits full A1 or publication.
