@@ -1,5 +1,27 @@
 # Historical Market Data — Locked Session Rules
 
+## Owner-approved independent V06 parallel capture —14Nov2026
+
+- Bobby explicitly approved V06's numerical envelope and packet-only private
+  lightweight IO concurrency exception: "Tôi duyệt để bạn tiếp tục ... V06 ...
+  làm các luồng song song". This supersedes ONLY V06's PROPOSED status below.
+- Freeze original proposal at3020329; separate new72h prep-inclusive clock,
+  50000CPU-s/150000GET/16GiBresponse/512GiBread/64GiBALLoutput/8GiBtemp,
+  0.5CPU/1GiB/noSwap/128PIDs, max2capture starts including one allowlisted
+  corrective retry. All costs survive retry; no old V03/N/A1 quota reset.
+- Private native1m core5+BTC/ETHspot and at most32 proved dated IDs only;
+  recent native5m metrics, strict original quantities and listing/expiry rules.
+  Reuse qualified38day coverage, no fabricated full history/empty-as-EOF.
+- V06's own writer lease may run beside A1 without the shared heavy lease;
+  aggregate primus-build.slice3CPU/8GiB stays unchanged. No heavy test/build/
+  audit bypass. Tiny stdlib fixtures and a bounded synthetic one-page codec
+  startup diagnostic remain inside this packet; record their actual scope.
+- Freeze committed source/authority/deadline before GET; fresh monitor/exact
+  mount/policy/identity/boot/disk guards, durable reservations/checkpoints.
+  Do not hotpatch A1, stop other jobs, publish, install, build/pull images,
+  enable timers, delete raw or expand book/options/trades. Details and actual
+  state: OKX_V06_EXECUTION_20261114.md. Queued work is not running capture.
+
 ## Owner-requested full native venue history —14Nov2026
 
 - Owner requests full available native1m/metrics, not a repeat of248T1 trades

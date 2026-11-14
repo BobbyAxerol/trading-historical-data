@@ -1,5 +1,16 @@
 # _get_data Implementation Plan
 
+## V06 approved parallel native capture —14Nov2026
+
+Owner approved the complete V06 numerical/private-IO packet; historical
+PROPOSED wording below is superseded only for this packet. Execute separate
+native1m/metrics capture while preserving queued/running A1 and all S1/T1
+inputs. No publication/updater/raw deletion or old quota renewal. Matching
+focused tests and bounded synthetic codec startup precede any provider GET;
+heavy tests/audits still require normal primus-build admission. Exact scope,
+clock/cumulative caps and execution receipts:
+[V06 execution](OKX_V06_EXECUTION_20261114.md).
+
 ## Native venue full1m request —14Nov2026, separate from S1/T1
 
 Owner requests full available native1m and metrics rather than waiting for
