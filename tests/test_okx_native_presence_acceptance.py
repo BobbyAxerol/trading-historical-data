@@ -1,7 +1,10 @@
 """Independent two-day causality regressions, not market/user certification."""
 from copy import deepcopy
 from decimal import Decimal
+from pathlib import Path
+from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
 
 from collectors.okx import native_presence_acceptance as p
 from loaders.okx_derivative_books import derivative_identity, native_profile
@@ -139,6 +142,47 @@ class PresenceTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 oracle.check_day(rows,start_ms=START,end_ms=START+6*p.MINUTE,probe=lambda **q:calls.append(q))
             self.assertEqual(calls,[])
+
+    def adapter(self,*,compare,policy_change=None):
+        oracle=self.oracle();doc,ref,book=self.day(START)
+        core=dict(native_selection=dict(policy=POLICY,identity_basis=IDENTITY_BASIS,
+            historical_factor_vintages=False,book_snapshot_sha256=BOOK),
+            reference_policy=dict(instrument='ETH-USD',bar='1m',publication_lag_ms=0,
+                availability=p.AVAILABILITY))
+        if policy_change:core['native_selection'].update(policy_change)
+        batch=SimpleNamespace(num_rows=6,get_total_buffer_size=lambda:2048,
+            to_pylist=lambda:self.rows(START))
+        with patch('loaders.okx_history.resolve',return_value=(core,REF)), \
+                patch('loaders.okx_derivative_books.resolve_bundle',return_value=(book,BOOK)), \
+                patch('loaders.okx_replay._pinned_json',return_value=(None,doc)) as read, \
+                patch('loaders.okx_history.OkxMarketHistory') as market, \
+                patch('loaders.okx_options.HistoricalOptionChain') as chain:
+            market.return_value.iter_batches.return_value=[batch]
+            chain.return_value.select_asof.side_effect=self.probe(START,known_at_start=[])
+            result=p.audit_released_presence_day(Path('/public-fixture'),oracle=oracle,
+                start_ms=START,end_ms=START+6*p.MINUTE,reference_pin=REF,book_pin=BOOK,
+                guard=lambda:None,compare=compare)
+        return result,read,market,chain
+
+    def test_ingest_only_adapter_never_calls_reference_or_selector(self):
+        result,read,market,chain=self.adapter(compare=False)
+        self.assertEqual(result['reader_views_compared'],0);self.assertFalse(result['full_h07_accepted'])
+        read.assert_called_once();market.assert_not_called();chain.assert_not_called()
+
+    def test_public_adapter_exact_reference_range_and_bounded_batch(self):
+        result,read,market,chain=self.adapter(compare=True)
+        self.assertTrue(result['cross_day_presence_oracle']);self.assertFalse(result['book_payload_route_used'])
+        request=market.return_value.iter_batches.call_args.kwargs
+        self.assertEqual((request['start_date'],request['end_date']),
+            (p.stamp(START-p.MINUTE),p.stamp(START+5*p.MINUTE)))
+        self.assertEqual(request['target_bytes'],65536);self.assertTrue(request['end_exclusive'])
+        self.assertEqual(chain.return_value.select_asof.call_count,4)
+
+    def test_adapter_unaccepted_native_policy_cannot_promote_presence(self):
+        for fields in (dict(policy='other'),dict(historical_factor_vintages=True),
+                dict(identity_basis='CURRENT_REGISTRY'),dict(book_snapshot_sha256='d'*64)):
+            with self.subTest(fields=fields),self.assertRaisesRegex(ValueError,'PUBLIC_REFERENCE_POLICY'):
+                self.adapter(compare=False,policy_change=fields)
 
 
 if __name__=='__main__':unittest.main()

@@ -149,14 +149,15 @@ class NativePresenceOracle:
             payload_rehashed=False,quote_freshness_proven=False,full_h07_accepted=False)
 
 
-def audit_released_presence_day(root, *, oracle, start_ms, end_ms, reference_pin, book_pin, guard):
+def audit_released_presence_day(root, *, oracle, start_ms, end_ms, reference_pin, book_pin, guard,
+                               compare=True):
     """Pinned public adapter; full native execution requires its separate packet."""
     from loaders.okx_derivative_books import resolve_bundle
     from loaders.okx_history import resolve, OkxMarketHistory
     from loaders.okx_options import HistoricalOptionChain
     from loaders.okx_replay import _pinned_json
     require(isinstance(root,Path) and isinstance(oracle,NativePresenceOracle)
-        and oracle.reference_pin == reference_pin and oracle.book_pin == book_pin,
+        and oracle.reference_pin == reference_pin and oracle.book_pin == book_pin and type(compare) is bool,
         'PRESENCE_PUBLIC_ADAPTER_PINS')
     guard(); core, reference_actual = resolve(root,reference_pin)
     guard(); book, book_actual = resolve_bundle(root,book_pin)
@@ -177,6 +178,10 @@ def audit_released_presence_day(root, *, oracle, start_ms, end_ms, reference_pin
     require(len(refs) == 1,'PRESENCE_ONE_PUBLIC_DAY_REQUIRED')
     guard(); ref = next(iter(refs.values())); _, document = _pinned_json(root,ref)
     oracle.observe(document,day_reference=ref,book=book); del document
+    if not compare:
+        return dict(status='PUBLIC_PREFIX_METADATA_INGESTED_NOT_POLICY_OR_PAYLOAD_ACCEPTANCE',
+            day=stamp(start_ms)[:10],reader_views_compared=0,full_h07_accepted=False,
+            consumer_released=False,book_payload_route_used=False)
     market = OkxMarketHistory(storage_root=root); chain = HistoricalOptionChain(storage_root=root)
     def rows():
         for batch in market.iter_batches(kind='index',identities=['ETH-USD'],bar='1m',
