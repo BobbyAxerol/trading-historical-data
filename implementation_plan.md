@@ -1,5 +1,16 @@
 # _get_data Implementation Plan
 
+## H09A six-group actual capacity refreshed —14Nov17:27UTC
+
+[Actual same-volume stat and finite-pilot implications](OKX_H09_SIX_GROUP_CAPACITY_RECHECK_20261114.md):
+all six groups/30days:31,063,854,968B compressed raw +38,295,054,125B Parquet;
+distinct inodes, canonical/private binds match physical /mnt volume. Usable
+after305GiB reserve821,216,436,224B;652-day retained-raw forecast1.507TB does
+not fit, Parquet-only sensitivity832.279GB also exceeds current usable BEFORE
+new scratch/growth.355mean days is arithmetic, NOT a fetch grant. No raw prune
+assumed, no new books/provider requests/runtime mutation. Preserve12:50
+observation; fresh pilot/source/reference/query/RAM gates remain after H10.
+
 ## V06 global committed-table consistency source connected —14Nov2026
 
 [Exact count/revision/pending reconciliation](OKX_V06_READ_ONLY_ACCEPTANCE_PREPARATION_20261114.md#16-global-committed-table-cardinality-and-unresolved-pending-14nov2026):
