@@ -1,5 +1,19 @@
 # Historical Market Data — Locked Session Rules
 
+## Owner-approved full offline A1 —14Nov2026
+
+- Exact reply: "Thế duyệt nhé, bạn làm nhanh đi, có cái đấy thôi mà làm mãi k
+  xong nữa" approves OKX_A1_FULL_EXECUTION_PACKET_20261114.md at f8e2b75,
+  SHA78133d55ac6c273be6fb003aafb335d88fae5b1201cb419897cde4f3459c3cfd.
+- Supersedes proposal status only:2CPU/4GiB,36h INCLUDINGprep/tests from
+  1794634240 to1794763840 (12:30:40VN14Nov->00:30:40VN16Nov), cumulative110000CPU,
+  256GiBread/128GiBtemp/24GiBalloutput,max2starts(onefixture/onefull),0retry.
+- Preserve full A1/R1/R2 costs and all248 inputs; new explicit context, normal
+  Bobby primus-build slot/five leases/guards, actual offline Docker+kernel proof.
+  Reuse R2 only with identical pipeline/input pins; no new pilot or fake PASS.
+- Zero GET/publish/raw deletion/endpoint change/timer/image build/pull/install/
+  push/merge/otherproject change. Full A1 PASS is not full N2 completion.
+
 ## Full A1 finish request —14Nov2026, no implicit numerical quota increase
 
 - Owner requested finish/report, explicitly zero fetch/publication/raw deletion/

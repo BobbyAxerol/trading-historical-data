@@ -1,5 +1,14 @@
 # _get_data Implementation Plan
 
+## Full A1 APPROVED —14Nov2026, finite offline execution
+
+[Approved full-A1 scope/limits](OKX_A1_FULL_EXECUTION_PACKET_20261114.md): owner
+approved exact f8e2b75 proposal; new context reuses unchanged measured pipeline,
+ordinary slot/five leases, one real-codec fixture then one full248 audit/benchmark.
+Clock1794634240--1794763840 includes prep; cumulative110000CPU/256GiBread/
+128GiBtemp/24GiBout,2CPU4GiB,max2starts/0retry. Preserve prior A1/R1/R2 costs.
+No fetch/publication/raw deletion/endpoint change/timer/N205 authority.
+
 ## Full A1 continuation — source/report review, execution budget pending
 
 [Full offline A1 card and overall status](OKX_A1_FULL_EXECUTION_PACKET_20261114.md):

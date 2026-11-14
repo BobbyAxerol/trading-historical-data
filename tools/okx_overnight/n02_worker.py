@@ -137,6 +137,7 @@ def reference_probe(root,*,guard,charge):
 
 def main(*, context=None):
     os.umask(0o027);run=Path('/n');bulk=Path('/a1');root=Path('/t1');s1=Path('/s1')
+    caps=a.CAPS['N02'] if context is None else getattr(context,'A1_CAPS',a.CAPS['N02'])
     attempt=os.environ.get('PRIMUS_N02_ATTEMPT','a1')
     require(attempt in {'a1','a2'},'A1_TWO_BOUNDED_GENERATIONS_ONLY')
     registration=run/f'n02-{attempt}-registration.json';reg=json.loads(registration.read_bytes());reg_pin=sha(registration)
@@ -144,13 +145,13 @@ def main(*, context=None):
     phase=json.loads((run/'n02-activation.json').read_bytes())
     validate=(validate_registration if context is None else context.validate_registration)
     validate(reg,phase,activation,reg['readiness'],now=time.time())
-    require(reg['phase']=='N02' and reg['caps']==a.CAPS['N02'] and reg['attempt']==attempt
+    require(reg['phase']=='N02' and reg['caps']==caps and reg['attempt']==attempt
         and deadline==(min(reg['phase_started_epoch']+10800,a.DEADLINE)
             if context is None else context.a1_deadline(reg))
         and reg['phase_started_epoch']>=reg['readiness']['observed']['finished_epoch']
-        and 0<=debit<14940 and reg['regression']['passed'] is True
+        and 0<=debit<caps['cpu_seconds']-60 and reg['regression']['passed'] is True
         and reg['regression']['skipped']==0,'A1_EXACT_CONDITIONAL_AUTHORITY')
-    resource.setrlimit(resource.RLIMIT_CPU,(math.ceil(15000-debit-60),math.ceil(15000-debit)))
+    resource.setrlimit(resource.RLIMIT_CPU,(math.ceil(caps['cpu_seconds']-debit-60),math.ceil(caps['cpu_seconds']-debit)))
     stopped=threading.Event();errors=[];logical=0;last=last_tree=-float('inf');alloc={};stage='BOOTSTRAP'
     pilot_start=pilot_cpu=pilot_read=None;phase_dir=bulk/attempt;monitor=None;latest={};interrupts=QueryInterrupts()
     def expired(*_):
@@ -173,13 +174,14 @@ def main(*, context=None):
         if force or time.monotonic()-last_tree>=30:
             alloc=meter.allocation(bulk);last_tree=time.monotonic()
         return dict(alloc,**meter.process_measurement(),**meter.cgroup_measurement(),
+            temp_bytes=alloc['temp_bytes']+reg.get('retained_temp_bytes_debit',0),
             output_bytes=alloc['output_bytes']+reg['metadata_output_bytes_debit'])
     def hard_guard(force=False):
         nonlocal last,latest
         interrupts.check()
         measured=facts();latest=meter.fence(measured,now=time.time(),deadline_epoch=deadline,
             cpu_debit=debit,read_debit=reg['read_bytes_debit'],logical_reads=logical,
-            hard_deadline=None if context is None else context.DEADLINE)
+            hard_deadline=None if context is None else context.DEADLINE,caps=caps)
         if pilot_start is not None:
             require(time.monotonic()-pilot_start<600 and measured['process_tree_cpu_seconds']-pilot_cpu<600
                 and max(logical-pilot_read,measured['process_io']['rchar']-pilot_rchar)<=4*a.GIB,
@@ -202,10 +204,11 @@ def main(*, context=None):
                 # Only the main thread writes atomic progress JSON. Sharing
                 # its .tmp file from this watchdog would introduce a race.
                 fixed();measured=dict(alloc,**meter.process_measurement(),**meter.cgroup_measurement(),
+                    temp_bytes=alloc['temp_bytes']+reg.get('retained_temp_bytes_debit',0),
                     output_bytes=alloc['output_bytes']+reg['metadata_output_bytes_debit'])
                 meter.fence(measured,now=time.time(),deadline_epoch=deadline,
                     cpu_debit=debit,read_debit=reg['read_bytes_debit'],logical_reads=logical,
-                    hard_deadline=None if context is None else context.DEADLINE)
+                    hard_deadline=None if context is None else context.DEADLINE,caps=caps)
                 if not monitor_health(Path('/monitor/discord_monitor.json'),time.time())['healthy']:
                     # Between bounded row groups RecoveryMonitor can pause and
                     # resume. Native SQL cannot be safely suspended: abort the
@@ -256,38 +259,43 @@ def main(*, context=None):
             stage='FINAL_METADATA';bound=a1_inventory.bind(root,original,result,ready,guard=guard)
             charge(bound['metadata_read_bytes']);atomic_json(phase_dir/'input-inventory.json',bound)
             plan,tasks,_,_=inventory(s1,original['catalog_sha256']);require(tasks==original['tasks'],'A1_EXACT248_CATALOG')
-            stage='INCLUDED_PILOT';pilot_start=time.monotonic();pilot_cpu=meter.process_measurement()['process_tree_cpu_seconds']
-            pilot_read=logical;pilot_rchar=meter.process_io()['rchar'];measurements={};(phase_dir/'pilot').mkdir()
-            for ordinal,(group,item) in enumerate(sorted(bound['measurement'].items())):
-                guard(True);before=facts(True);begun=time.monotonic();cpu_before=meter.process_measurement()['process_tree_cpu_seconds']
-                sample=build([item['artifact']],phase_dir/'pilot'/f'group-{ordinal}',prefix='measurement',guard=guard,
-                    interrupts=interrupts,
-                    measurement_parts={measurement_key(item['artifact']['report_sha256'],p) for p in item['parts']},
-                    read_cap=4*a.GIB-(logical-pilot_read),temp_cap=512*MIB-before['temp_bytes'],
-                    payload_cap=256*MIB-before['output_bytes'],index_cap=4*MIB,max_rows=65536,max_parts=65536)
-                charge(sample['read_charged_bytes']);after=facts(True);guard(True)
-                measurements[group]=dict(scope='FULL_PIPELINE_MEASUREMENT_ONLY_NOT_ACCEPTANCE',rows=sample['source_rows'],
-                    parts=sample['source_parts'],cpu_seconds=meter.process_measurement()['process_tree_cpu_seconds']-cpu_before,
-                    wall_seconds=time.monotonic()-begun,read_bytes=sample['read_charged_bytes'],
-                    source_part_read_bytes=sample['source_part_read_bytes'],
-                    temp_bytes=max(1,after['temp_bytes']-before['temp_bytes']),
-                    output_bytes=max(1,after['output_bytes']-before['output_bytes']))
-            guard(True);pilot_start=None;stage='FIT_GATE';current=facts(True)
-            proof_reads=sum(g['raw_bytes']+g['private_ledger_bytes']+g['parquet_bytes'] for g in bound['groups'].values())
-            fit=fit_estimate(bound['groups'],measurements,already_cpu=debit+current['process_tree_cpu_seconds'],
-                already_reads=logical+proof_reads,already_output=current['output_bytes'])
-            # Retained pilot temp and API fixed-revision projections are also
-            # reserved before full work; the granted caps never increase.
-            fit['estimated_totals']['temp_bytes']+=current['temp_bytes']+512*MIB
-            if fit['estimated_totals']['temp_bytes']>64*a.GIB:
-                fit['status']='STOP_A1_ESTIMATE_EXCEEDS_CAP';fit['blocking_resources'].append('temp_bytes')
+            if context is not None and hasattr(context,'retained_fit'):
+                stage='RETAINED_R2_FIT_GATE';fit=context.retained_fit(bound,reg,phase_dir)
+                measurements={};guard(True)
+            else:
+                stage='INCLUDED_PILOT';pilot_start=time.monotonic();pilot_cpu=meter.process_measurement()['process_tree_cpu_seconds']
+                pilot_read=logical;pilot_rchar=meter.process_io()['rchar'];measurements={};(phase_dir/'pilot').mkdir()
+                for ordinal,(group,item) in enumerate(sorted(bound['measurement'].items())):
+                    guard(True);before=facts(True);begun=time.monotonic();cpu_before=meter.process_measurement()['process_tree_cpu_seconds']
+                    sample=build([item['artifact']],phase_dir/'pilot'/f'group-{ordinal}',prefix='measurement',guard=guard,
+                        interrupts=interrupts,
+                        measurement_parts={measurement_key(item['artifact']['report_sha256'],p) for p in item['parts']},
+                        read_cap=4*a.GIB-(logical-pilot_read),temp_cap=512*MIB-before['temp_bytes'],
+                        payload_cap=256*MIB-before['output_bytes'],index_cap=4*MIB,max_rows=65536,max_parts=65536)
+                    charge(sample['read_charged_bytes']);after=facts(True);guard(True)
+                    measurements[group]=dict(scope='FULL_PIPELINE_MEASUREMENT_ONLY_NOT_ACCEPTANCE',rows=sample['source_rows'],
+                        parts=sample['source_parts'],cpu_seconds=meter.process_measurement()['process_tree_cpu_seconds']-cpu_before,
+                        wall_seconds=time.monotonic()-begun,read_bytes=sample['read_charged_bytes'],
+                        source_part_read_bytes=sample['source_part_read_bytes'],
+                        temp_bytes=max(1,after['temp_bytes']-before['temp_bytes']),
+                        output_bytes=max(1,after['output_bytes']-before['output_bytes']))
+                guard(True);pilot_start=None;stage='FIT_GATE';current=facts(True)
+                proof_reads=sum(g['raw_bytes']+g['private_ledger_bytes']+g['parquet_bytes'] for g in bound['groups'].values())
+                fit=fit_estimate(bound['groups'],measurements,already_cpu=debit+current['process_tree_cpu_seconds'],
+                    already_reads=logical+proof_reads,already_output=current['output_bytes'])
+                # Retained pilot temp and API fixed-revision projections are also
+                # reserved before full work; the granted caps never increase.
+                fit['estimated_totals']['temp_bytes']+=current['temp_bytes']+512*MIB
+                if fit['estimated_totals']['temp_bytes']>caps['temp_bytes']:
+                    fit['status']='STOP_A1_ESTIMATE_EXCEEDS_CAP';fit['blocking_resources'].append('temp_bytes')
             atomic_json(phase_dir/'measurement.json',dict(groups=measurements,fit=fit,
                 selection_parts=bound['measurement_parts'],selection_rows=bound['measurement_rows']))
             require(fit['status']=='FIT_FOR_FULL_A1_WITHIN_CAPS_NOT_ACCEPTANCE','A1_PILOT_ESTIMATE_DOES_NOT_FIT_STOP')
             stage='FULL_CAPTURE_HASH_SOURCE_PROOF'
             reviewed=_review_prefix(root,plan,checkpoint_sha256=reg['readiness']['checkpoint_sha256'],
                 qualification_sha256=PINS['recovery-r2-qualification.json'],guard=guard,expected_files=248,
-                read_cap=256*a.GIB-logical,checkpoint_name=generation+'-checkpoint.json',ignore_reused=True)
+                read_cap=caps['read_bytes']-reg['read_bytes_debit']-logical,
+                checkpoint_name=generation+'-checkpoint.json',ignore_reused=True)
             charge(reviewed['read_charged_bytes']);qualified=json.loads((root/'recovery-r2-qualification.json').read_bytes())
             overlaps=native_overlap(root,original,qualified,guard=guard,charge=charge)
             source_result=json.loads((s1/'result.json').read_bytes());life=lifecycle_audit(s1,source_result,guard=guard,charge=charge)
@@ -296,7 +304,7 @@ def main(*, context=None):
                 request=HistoryRequest(**item['request']);destination=phase_dir/'api'/item['name']
                 before=facts(True)
                 projected=project_snapshot(s1/'history',destination,request,guard=guard,read_cap=2*a.GIB,
-                    output_cap=min(512*MIB,24*a.GIB-before['output_bytes']-8*MIB))
+                    output_cap=min(512*MIB,caps['output_bytes']-before['output_bytes']-8*MIB))
                 charge(projected['read_charged_bytes']);require(projected['rows']==item['expected_closed_minutes'],'A1_S1_EXACT43201')
                 artifacts.append(dict(root=str(destination),report_sha256=sha(destination/'candidate.json')))
                 expected.append(dict(kind=request.kind,instrument=request.identity,bar='1m',start_ms=request.start_ms,end_ms=request.end_ms))
@@ -304,8 +312,9 @@ def main(*, context=None):
             accepted=build(artifacts,phase_dir/'shadow',prefix=PREFIX,guard=guard,expected=expected,
                 interrupts=interrupts,
                 max_rows=bound['parquet_rows']+6*43201,max_parts=2*bound['parquet_parts']+6*8192,
-                read_cap=256*a.GIB-logical,temp_cap=64*a.GIB-before['temp_bytes']-256*MIB,
-                payload_cap=24*a.GIB-before['output_bytes']-8*MIB)
+                read_cap=caps['read_bytes']-reg['read_bytes_debit']-logical,
+                temp_cap=caps['temp_bytes']-before['temp_bytes']-256*MIB,
+                payload_cap=caps['output_bytes']-before['output_bytes']-8*MIB)
             charge(accepted['read_charged_bytes']);require(accepted['gap_buckets']==0 and
                 accepted['expected_intervals_complete'] is True and accepted['source_rows']==bound['parquet_rows']+6*43201,
                 'A1_FULL_ROWS_AND_DECLARED_CONTINUITY')

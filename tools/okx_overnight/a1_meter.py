@@ -10,7 +10,7 @@ from tools.okx_overnight.authority import CAPS,DEADLINE,GIB
 MIB=1024**2
 
 
-def allocation(root):
+def allocation(root, *, seen=None):
     """Unique physical inodes; temp/scratch cannot masquerade as payload.
 
     Logical sizes and block allocations are both reported; the conservative
@@ -19,7 +19,7 @@ def allocation(root):
     """
     root=Path(root)
     require(root.resolve()==root and root.is_dir(),'A1_METER_PHYSICAL_ROOT')
-    device=root.stat().st_dev;seen=set();result=dict(temp_bytes=0,output_bytes=0,
+    device=root.stat().st_dev;seen=set() if seen is None else seen;result=dict(temp_bytes=0,output_bytes=0,
         logical_bytes=0,allocated_bytes=0,files=0)
     for directory,folders,files in os.walk(root,followlinks=False):
         for name in folders:
@@ -46,6 +46,16 @@ def allocation(root):
             result['temp_bytes' if temp else 'output_bytes']+=max(st.st_size,st.st_blocks*512)
             result['logical_bytes']+=st.st_size;result['allocated_bytes']+=st.st_blocks*512;result['files']+=1
     return result
+
+
+def allocation_many(roots):
+    """Count retained generations once by physical inode, without reading payload."""
+    require(isinstance(roots,(tuple,list)) and 0<len(roots)<=16,'A1_METER_FINITE_ROOTS')
+    seen=set();total=None
+    for root in roots:
+        facts=allocation(root,seen=seen)
+        total=facts if total is None else {key:total[key]+facts[key] for key in total}
+    return total
 
 
 def process_io():
@@ -83,7 +93,7 @@ def process_measurement():
         process_peak_rss_kib=own.ru_maxrss,process_io=process_io())
 
 
-def fence(facts,*,now,deadline_epoch,cpu_debit=0,read_debit=0,logical_reads=0,hard_deadline=None):
+def fence(facts,*,now,deadline_epoch,cpu_debit=0,read_debit=0,logical_reads=0,hard_deadline=None,caps=None):
     """Pure guard arithmetic; both estimated logical and actual syscall reads.
 
     Caller MUST supply measured allocations from the whole A1 namespace, not
@@ -91,7 +101,9 @@ def fence(facts,*,now,deadline_epoch,cpu_debit=0,read_debit=0,logical_reads=0,ha
     cgroup CPU covers decoder/SQL threads in addition to process-tree samples.
     No finalization/PASS is produced here; this guards forward work only.
     """
-    caps=CAPS['N02']
+    caps=CAPS['N02'] if caps is None else caps
+    require(all(type(caps.get(key)) is int and caps[key]>0 for key in
+        ('cpu_seconds','read_bytes','temp_bytes','output_bytes')),'A1_EXPLICIT_FINITE_CAPS')
     require(all(type(v) in (int,float) and v>=0 and v<float('inf') for v in
         (now,deadline_epoch,cpu_debit,read_debit,logical_reads,facts['process_tree_cpu_seconds'],
          facts['cgroup_cpu_seconds'],facts['temp_bytes'],facts['output_bytes'],facts['process_io']['rchar'])),

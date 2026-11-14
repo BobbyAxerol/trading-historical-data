@@ -2,7 +2,17 @@
 
 ## Trạng thái hiện tại
 
-**PROPOSED_NOT_STARTED. Chưa cấp ngân sách mới hoặc khởi chạy full A1.**
+**OWNER_APPROVED / SOURCE_PREPARATION. Chưa khởi chạy full A1.**
+
+Bobby đã duyệt nguyên gói tại commit `f8e2b75`, proposal SHA
+`78133d55ac6c273be6fb003aafb335d88fae5b1201cb419897cde4f3459c3cfd`, với câu
+"Thế duyệt nhé, bạn làm nhanh đi, có cái đấy thôi mà làm mãi k xong nữa".
+Approval mới supersede trạng thái proposal bên dưới, không sửa old receipts.
+Clock cố định bắt đầu preparation **12:30:40 VN 14/11/2026**, epoch1794634240;
+deadline **00:30:40 VN 16/11/2026**, epoch1794763840. Toàn bộ prep/test/chờ
+slot/worker/report tính trong36giờ này; không renew khi chuyển bước.
+
+Phần giải thích/quota proposal gốc bên dưới giữ làm lịch sử quyết định.
 
 Bobby yêu cầu tiếp tục cho xong và giữ bốn giới hạn: không tải thêm, không
 publish, không xoá raw, không đổi endpoint. Yêu cầu này cho phép rà soát và
@@ -71,7 +81,7 @@ Kiểm đọc mới ngày 14/11/2026, không mở payload hoặc chạy containe
 
 ## 3. Thẻ thực thi đủ 12 trường — chỉ sau approval ngân sách cụ thể
 
-1. **Status:** PROPOSED_NOT_STARTED; không phải extension ngầm của N2/R2.
+1. **Status:** OWNER_APPROVED / SOURCE_PREPARATION; không phải extension ngầm của N2/R2.
 2. **Goal:** full S1/T1 acceptance và benchmark; báo PASS/FAIL có bằng chứng.
 3. **Scope:** đúng 248 retained T1 candidates, sáu S1 fixed-revision 1m
    projections, lifecycle/overlap/reference hiện có. Tối đa **145.113.167
@@ -175,6 +185,9 @@ so với estimate 94k; 128 GiB temp có dự phòng so với estimate 86,83 GiB.
 
 ## 6. Điểm cần Bobby chốt
 
+**Đã duyệt đúng gói, không hỏi lại các bước trong phạm vi.** Nội dung dưới là
+câu phê duyệt đề xuất đã được chấp thuận, không phải một gate đang chờ mới.
+
 Quyền chuẩn bị/kiểm tra đã có và đã thực hiện. Cần duyệt **đúng ngân sách ở
 §4**, thay vì lặp một lời duyệt chung không có trần CPU/temp/wall:
 
@@ -186,3 +199,20 @@ Quyền chuẩn bị/kiểm tra đã có và đã thực hiện. Cần duyệt *
 Sau approval này, các bước prepare/fixture/full/benchmark/report trong đúng
 phạm vi tự chuyển tiếp; không xin lại từng lệnh. Nếu hết cap/start/deadline hoặc
 gate fail, dừng và báo đúng bằng chứng, không tự cấp lại quyền thực thi.
+
+## 7. Implementation trước start
+
+- `a1_full`: explicit immutable clock/caps/old receipts và retained-R2 fit gate.
+- `a1_full_control`: ordinary-slot controller, frozen committed source,
+  actual-image fixture -> one full worker, actual inspect/kernel/mount proof,
+  cumulative costs, stop/final receipts. Không đổi loader hoặc public manifest.
+- `a1_full_worker`: hai named modes duy nhất, reuse actual-codec fixture và
+  `n02_worker`; full worker tự giữ năm leases để tránh controller deadlock.
+- `a1_meter`: additive finite-cap argument và unique-inode accounting nhiều
+  retained namespace; default old15kCPU/64GiBtemp không đổi.
+- `n02_worker`: explicit context dùng caps mới, reuse pinned R2 khi pipeline/
+  inputs không đổi. Exact normalization/reconciliation/materialization không
+  sửa; old contexts vẫn dùng old caps và included-pilot behavior.
+- 32 tiny stdlib contract/meter/source-proof/fit/cache fixtures PASS/0skip,
+  0,029s. Frozen dependency closure95files/881127expanded bytes trước final
+  formatting. Actual-codec fixture và full audit vẫn NOT_RUN ở thời điểm prep.
