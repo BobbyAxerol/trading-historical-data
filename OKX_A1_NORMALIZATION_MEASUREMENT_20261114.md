@@ -1,0 +1,45 @@
+# A1-NORM1 — exact-prefix normalization cost
+
+1. **Status/authority:** NEW_FINITE_REGISTERED_SUCCESSOR under the owner's
+   auto-approved ordered H06/H07 completion goal. Neither DR2 nor CAL1 retry.
+2. **Objective:** measure required all-row normalization independently of
+   already-done DB INSERT; calibrate honest full acceptance remaining fit.
+3. **Scope/non-goals:** SAME eight complete CAL1 physical parts,77,089rows.
+   No GET, full acceptance, DB/payload output, publication, user install,
+   timer, image build/pull, raw/evidence deletion, push or V06 change.
+4. **Inputs:** original inventory0f10e7aa..., authentic stopped DR2 receipts,
+   exact raw provenance/receipts/part hashes, existing pinned image3ebae593....
+   Seven original prefix-proof semantic modules remain unchanged.
+5. **Guide/reuse:** H06/H07 unified guide and DR2 successor§11; existing
+   exact_checker/groups/market_digest/Arrow promotion/ordinal/trade fields.
+   Fixture compares complete incoming Arrow tables against unchanged build.
+6. **Artifacts:** a1_normalization.py, a1_norm_pilot.py, matching tests;
+   new private NORM1 registration/source/profile/measurement/terminal receipts.
+7. **Sequence:** standard-slot codec regression → focused source commit →
+   exact committed source packet → one standard-slot actual offline worker →
+   real Docker/kernel/mount handshake → matching fixtures → whole-part measure.
+8. **Tests:** zero-skip exact parity, all-original-row rejection, wrong hash/
+   part/ordinal, no measurement DB write and exact finite bootstrap. Host
+   Arrow24 fixtures do not substitute for pinned image Arrow20 measurements.
+9. **Resources:** fixed prep-inclusive14Nov15:10–15:50UTC; ONE start/zero retry,
+   worker1CPU/2GiB/noSwap/128PIDs/networknone/ROroot/capdropALL/NNP,≤600wall-s.
+   Prep2CPU/1GiB BEFORE heavy imports, controller0.25CPU/256MiB BEFORE worker;
+   ordinary primus-build slot/five leases inside unchanged3CPU/8GiB aggregate.
+   TOTAL600CPU-s (120prep+120controller reserves included),1GiBread,
+   128MiBtemp/16MiB ALLoutput. Controller must finish before fixed deadline.
+   Debit FULL conservative600CPU/1GiBread/128MiBtemp/16MiBout to successor,
+   alongside old32768.852766CPU and S1 audit60CPU/512MiBread/1MiBout. No refund
+   of prior702224050101known-readB+UNKNOWN tail/23695925248tempB/477564928outB.
+10. **Exit:** exact actual clean container exit/noOOM/restart0, all matching
+    fixtures PASS and eight whole physical measurements completed. This only
+    qualifies a cost model, not full data acceptance or future actual fit.
+11. **Stop/recovery:** source/profile/health/mount/cap/lease/clock mismatch
+    STOP retaining all evidence. No retry, cap inflation or old launcher reuse.
+12. **Handoff:** new full acceptance may reuse six S1 projections and authentic
+    original DB/WAL proof only with unchanged mapping; still normalize every
+    incoming source row and perform full reconciliation/final sort/benchmark.
+    Keep total110000CPU/128GiBtemp/24GiBout and all retained copies accounted.
+
+## Execution
+
+Not started. Source packet must be committed before the one actual worker.
