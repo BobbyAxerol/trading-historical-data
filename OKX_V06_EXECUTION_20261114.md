@@ -118,3 +118,26 @@ detached capture continues under the original absolute deadline17Nov06:20UTC
 (13:20Vietnam). A later stop preserves all checkpoint/raw/cost evidence.
 Acceptance and publication remain separate gates; endpoints, user venvs,
 raw retention, images, timers and other projects were not changed this round.
+
+### Corrective retry2, same approved packet
+
+First worker stopped clean at07:00:43UTC after353GET/2337517response bytes,
+noOOM/restart0, because the rate limiter read the clock twice around its
+deadline and supplied a negative sleep. This is a scheduling bug, not a
+schema/precision/quota exception. Original `result.json`/source/registration/
+Parquet/journals/budget are retained, not overwritten or relabelled success.
+
+The fix calculates remaining time once after the guard and exits when<=0;
+a deterministic advancing-clock regression covers this exact race. The sole
+approved corrective retry uses control receipts in `attempt-2/` and the SAME
+capture/transport/plan/authority. It may not start unless actual container1
+is exited1/noOOM/restart0, exact clean failure/plan/source pins and unchanged
+saved353GET budget agree. It does not redownload completed windows.
+
+Charge prior CPU rounded UP to17s and prior actual75059881read bytes in
+addition to original prep; reserve another60CPU-s/64MiBread for correction.
+Persistent decoded/output/GET counters remain cumulative, not reset or
+double-counted. The same06:20UTC17Nov deadline and all original caps remain.
+51matching tiny fixtures PASS/0skip0.650s before the corrective source freeze;
+actual second startup/admission must still pass before further GET. No third
+start, full regression claim, publication or permanent updater is allowed.

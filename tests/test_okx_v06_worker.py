@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 from collectors.okx.catalog import QualificationError
 from tools.okx_v06_worker import (APPROVED_CAPS, GIB, MIB, finite_costs,
-    kernel_profile, validate_host_admission, validate_registration)
+    control_path, kernel_profile, validate_host_admission, validate_registration)
 
 
 def registration():
@@ -56,6 +56,53 @@ class V06WorkerPureTests(unittest.TestCase):
             ('process_cpu', float('nan'))):
             with self.subTest(field=key), self.assertRaises(QualificationError):
                 finite_costs(registration(), **(base | {key: value}))
+
+    def test_retry_control_is_separate_but_capture_root_never_changes(self):
+        root = Path('/private/v06')
+        self.assertEqual(control_path(root, '1'), root)
+        self.assertEqual(control_path(root, '2'), root/'attempt-2')
+        for value in ('0', '3', '02', '../other', '', 2, None):
+            with self.subTest(value=value), self.assertRaises(QualificationError):
+                control_path(root, value)
+
+    def test_corrective_registration_keeps_all_prior_cpu_read_costs(self):
+        original = registration()
+        retry = original | dict(capture_start_number=2, prior_attempt_cpu_debit=123,
+            prior_attempt_read_debit=456, retry_of_source_zip_sha256='9'*64)
+        validate_registration(retry, now=1001, attempt=2)
+        observed = finite_costs(retry, now=1001, kernel_cpu=12, process_cpu=9,
+            actual_rchar=100, read_decode=1000, retained_output=2000)
+        self.assertEqual(observed['cpu_seconds_charged'], 600+123+12)
+        self.assertEqual(observed['read_and_decoded_bytes'], 256*MIB+456+100+1000)
+        self.assertEqual(observed['all_output_bytes_upper_bound'], 16*MIB+2000)
+        self.assertEqual(retry['started_epoch'], original['started_epoch'])
+        self.assertEqual(retry['deadline_epoch'], original['deadline_epoch'])
+        # Persisted decoding and retained bytes are already cumulative. They
+        # are charged once, not copied into the prior raw-rchar debit again.
+        later = finite_costs(retry, now=1002, kernel_cpu=14, process_cpu=10,
+            actual_rchar=200, read_decode=1200, retained_output=2500)
+        self.assertEqual(later['read_and_decoded_bytes']-observed['read_and_decoded_bytes'], 300)
+        self.assertEqual(later['all_output_bytes_upper_bound']-observed['all_output_bytes_upper_bound'], 500)
+
+    def test_retry_identity_costs_and_exact_two_start_limit_are_mandatory(self):
+        valid = registration() | dict(capture_start_number=2, prior_attempt_cpu_debit=123,
+            prior_attempt_read_debit=456, retry_of_source_zip_sha256='9'*64)
+        for change in ({'capture_start_number': 1}, {'capture_start_number': 3},
+            {'prior_attempt_cpu_debit': -1}, {'prior_attempt_read_debit': -1},
+            {'prior_attempt_cpu_debit': 50000}, {'prior_attempt_read_debit': 512*GIB},
+            {'retry_of_source_zip_sha256': 'latest'}):
+            with self.subTest(change=change), self.assertRaises(QualificationError):
+                validate_registration(valid | change, now=1001, attempt=2)
+        for missing in ('prior_attempt_cpu_debit', 'prior_attempt_read_debit',
+                'retry_of_source_zip_sha256'):
+            trial = dict(valid)
+            trial.pop(missing)
+            with self.subTest(missing=missing), self.assertRaises(QualificationError):
+                validate_registration(trial, now=1001, attempt=2)
+        with self.assertRaises(QualificationError):
+            validate_registration(valid, now=1001, attempt=3)
+        with self.assertRaises(QualificationError):
+            validate_registration(valid, now=1001, attempt=1)
 
     def test_real_kernel_limits_readonly_and_security_required(self):
         with tempfile.TemporaryDirectory() as folder:

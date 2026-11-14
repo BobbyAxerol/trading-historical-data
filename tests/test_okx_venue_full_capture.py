@@ -1,8 +1,9 @@
 """Tiny offline V06 fixtures; HTTP is injected, no host runtime or real GET.
 
 The stdlib suite replaces ONLY the already-tested Arrow page codec with a
-durable JSON witness. Native schema/exact Arrow tests remain a separate suite
-and must be run through normal primus-build admission before real capture.
+durable JSON witness. Broader native schema/exact Arrow tests remain a
+separate suite requiring normal primus-build admission. The approved V06
+capture additionally has its own bounded one-page real codec startup gate.
 """
 from dataclasses import asdict
 from decimal import Decimal
@@ -124,6 +125,20 @@ class FullCaptureTests(unittest.TestCase):
 
     def params(self):
         return MinuteRequest('minute', asdict(instrument()), STAMP, STAMP+10*MINUTE).params()
+
+    def test_wait_clock_crossing_deadline_never_sleeps_negative(self):
+        transport = self.transport(Opener())
+        tick = [0.0]
+        slept = []
+        def clock():
+            tick[0] += 0.6
+            return tick[0]
+        def sleep(seconds):
+            self.assertGreaterEqual(seconds, 0)
+            slept.append(seconds)
+        transport.clock, transport.sleep = clock, sleep
+        transport._wait(1.0)
+        self.assertTrue(slept)
 
     def execute(self, transport, frozen=None, **kwargs):
         return run_capture(self.root/'capture', plan() if frozen is None else frozen,

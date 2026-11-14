@@ -31,7 +31,13 @@ APPROVED_CAPS = dict(cpus=0.5, memory_bytes=GIB, wall_seconds=72*3600,
 METADATA_RESERVE = 16*MIB
 
 
-def validate_registration(reg, *, now):
+def control_path(root, attempt):
+    """Exactly two approved starts; keep all first-start control evidence."""
+    require(isinstance(attempt, str) and attempt in {'1', '2'}, 'V06_ONLY_TWO_CAPTURE_STARTS')
+    return Path(root) if attempt == '1' else Path(root)/'attempt-2'
+
+
+def validate_registration(reg, *, now, attempt=1):
     """Pure immutable grant validation, not runtime admission or authority."""
     require(reg.get('caps') == APPROVED_CAPS, 'V06_EXACT_APPROVED_ENVELOPE')
     require(type(reg.get('started_epoch')) in (int, float)
@@ -52,6 +58,24 @@ def validate_registration(reg, *, now):
     require(isinstance(reg.get('pins'), dict) and reg['pins'], 'V06_FROZEN_SOURCE_MEMBERS')
     require(type(reg.get('output_device')) is int and isinstance(reg.get('boot_id'), str)
         and reg['boot_id'], 'V06_EXPLICIT_BOOT_AND_OUTPUT_DEVICE')
+    require(type(attempt) is int and attempt in {1, 2}
+        and type(reg.get('capture_start_number', 1)) is int
+        and reg.get('capture_start_number', 1) == attempt, 'V06_REGISTRATION_START_BINDING')
+    prior_cpu = reg.get('prior_attempt_cpu_debit', 0)
+    prior_read = reg.get('prior_attempt_read_debit', 0)
+    require(type(prior_cpu) in (int, float) and 0 <= prior_cpu < float('inf')
+        and type(prior_read) is int and prior_read >= 0
+        and reg['prep_cpu_debit']+prior_cpu < APPROVED_CAPS['cpu_seconds']-60
+        and reg['prep_read_debit']+prior_read < APPROVED_CAPS['read_bytes']-8*MIB,
+        'V06_PRIOR_ATTEMPT_COSTS_REMAIN_DEBITED')
+    if attempt == 1:
+        require(prior_cpu == prior_read == 0, 'V06_INITIAL_START_HAS_NO_RETRY_IDENTITY')
+    else:
+        previous = reg.get('retry_of_source_zip_sha256')
+        require(isinstance(previous, str) and len(previous) == 64
+            and all(c in '0123456789abcdef' for c in previous)
+            and 'prior_attempt_cpu_debit' in reg and 'prior_attempt_read_debit' in reg,
+            'V06_CORRECTIVE_START_REQUIRES_PRIOR_SOURCE_AND_COSTS')
 
 
 def finite_costs(reg, *, now, kernel_cpu, process_cpu, actual_rchar,
@@ -60,8 +84,8 @@ def finite_costs(reg, *, now, kernel_cpu, process_cpu, actual_rchar,
     require(all(type(v) in (int, float) and 0 <= v < float('inf') for v in
         (now, kernel_cpu, process_cpu, actual_rchar, read_decode, retained_output)),
         'V06_FINITE_NONNEGATIVE_COSTS')
-    cpu = reg['prep_cpu_debit']+max(kernel_cpu, process_cpu)
-    reads = reg['prep_read_debit']+actual_rchar+read_decode
+    cpu = reg['prep_cpu_debit']+reg.get('prior_attempt_cpu_debit', 0)+max(kernel_cpu, process_cpu)
+    reads = reg['prep_read_debit']+reg.get('prior_attempt_read_debit', 0)+actual_rchar+read_decode
     output = retained_output+METADATA_RESERVE
     require(now < reg['deadline_epoch']-60, 'V06_WALL_FINALIZATION_RESERVE')
     require(cpu < APPROVED_CAPS['cpu_seconds']-60, 'V06_CUMULATIVE_CPU_CAP')
@@ -137,9 +161,13 @@ def validate_host_admission(value, *, registration_sha256, source_zip_sha256, ho
 def run():
     from collectors.okx.venue_full_capture import FullCaptureTransport, run_capture
     os.umask(0o027)
-    reg = json.loads((ROOT/'registration.json').read_bytes())
-    registration_pin = sha(ROOT/'registration.json')
-    validate_registration(reg, now=time.time())
+    attempt_text = os.environ.get('PRIMUS_HMD_V06_ATTEMPT', '1')
+    control = control_path(ROOT, attempt_text)
+    attempt = int(attempt_text)
+    require(control.is_dir() and not control.is_symlink(), 'V06_EXISTING_CONTROL_DIRECTORY_REQUIRED')
+    reg = json.loads((control/'registration.json').read_bytes())
+    registration_pin = sha(control/'registration.json')
+    validate_registration(reg, now=time.time(), attempt=attempt)
     require(sha('/source.zip') == reg['source_zip_sha256']
         and sha(ROOT/'plan.json') == reg['plan_sha256'], 'V06_FROZEN_SOURCE_AND_PLAN')
     with zipfile.ZipFile('/source.zip') as archive:
@@ -149,7 +177,7 @@ def run():
     require(plan['authority_sha256'] == reg['authority_sha256'], 'V06_PLAN_AUTHORITY_BINDING')
     group = own_cgroup()
     kernel = kernel_profile(group)
-    atomic_json(ROOT/'kernel.json', kernel)
+    atomic_json(control/'kernel.json', kernel)
     last_check = -float('inf')
     last_progress = -float('inf')
     transport = None
@@ -177,7 +205,7 @@ def run():
 
     def immutable():
         require(sha('/canonical/release_manifest.json') == reg['manifest_sha256']
-            and sha(ROOT/'registration.json') == registration_pin
+            and sha(control/'registration.json') == registration_pin
             and sha(ROOT/'plan.json') == reg['plan_sha256']
             and sha('/policy.json') == reg['policy_sha256']
             and sha('/identity.json') == reg['identity_sha256']
@@ -197,22 +225,23 @@ def run():
         # Cheap hard limits run for every page/read; bounded metadata probes
         # run every ten seconds, never an O(number-of-pages) allocation walk.
         require(time.time() < reg['deadline_epoch']-60, 'V06_WALL_FINALIZATION_RESERVE')
-        require(time.process_time()+reg['prep_cpu_debit'] < APPROVED_CAPS['cpu_seconds']-60,
+        require(time.process_time()+reg['prep_cpu_debit']+reg.get('prior_attempt_cpu_debit', 0)
+            < APPROVED_CAPS['cpu_seconds']-60,
             'V06_FAST_CPU_CAP')
         latest = measurement()
         if time.monotonic()-last_check < 10:
             return
         immutable()
         last_check = time.monotonic()
-        atomic_json(ROOT/'heartbeat.json', dict(status='V06_RUNNING_PRIVATE_NOT_RELEASED',
+        atomic_json(control/'heartbeat.json', dict(status='V06_RUNNING_PRIVATE_NOT_RELEASED',
             at_epoch=time.time(), deadline_epoch=reg['deadline_epoch'], resources=latest,
-            progress=progress, consumer_released=False))
+            progress=progress, capture_start_number=attempt, consumer_released=False))
 
     def emit(value):
         nonlocal progress, last_progress
         progress = value
         if time.monotonic()-last_progress >= 5:
-            atomic_json(ROOT/'progress.json', dict(status='V06_CAPTURE_PRIVATE_CANDIDATE',
+            atomic_json(control/'progress.json', dict(status='V06_CAPTURE_PRIVATE_CANDIDATE',
                 at_epoch=time.time(), progress=value, consumer_released=False))
             last_progress = time.monotonic()
 
@@ -222,27 +251,28 @@ def run():
     for sig in (signal.SIGALRM, signal.SIGTERM, signal.SIGXCPU):
         signal.signal(sig, stop)
     signal.alarm(max(1, int(reg['deadline_epoch']-time.time())-30))
-    available_cpu = int(APPROVED_CAPS['cpu_seconds']-reg['prep_cpu_debit'])
+    available_cpu = int(APPROVED_CAPS['cpu_seconds']-reg['prep_cpu_debit']
+        -reg.get('prior_attempt_cpu_debit', 0))
     resource.setrlimit(resource.RLIMIT_CPU, (available_cpu-30, available_cpu-5))
     try:
         with ExitStack() as stack:
             lease = stack.enter_context((ROOT/'capture-writer.lock').open('a+'))
             fcntl.flock(lease, fcntl.LOCK_EX|fcntl.LOCK_NB)
             guard()
-            exclusive_file(ROOT/('worker-start-'+start_token+'.json'), json.dumps(dict(epoch=time.time(), pid=os.getpid(),
+            exclusive_file(control/('worker-start-'+start_token+'.json'), json.dumps(dict(epoch=time.time(), pid=os.getpid(),
                 source_zip_sha256=reg['source_zip_sha256'], authority_sha256=reg['authority_sha256'],
                 private_io_exception=True, no_heavy_shared_lease=True), sort_keys=True).encode())
-            diagnostic = startup_diagnostic(ROOT/('startup-diagnostic-'+start_token))
-            atomic_json(ROOT/'startup-diagnostic.json', diagnostic)
+            diagnostic = startup_diagnostic(control/('startup-diagnostic-'+start_token))
+            atomic_json(control/'startup-diagnostic.json', diagnostic)
             guard()
             admission_deadline = min(time.monotonic()+60,
                 time.monotonic()+max(0, reg['deadline_epoch']-time.time()-60))
-            while not (ROOT/'host-admitted.json').exists():
+            while not (control/'host-admitted.json').exists():
                 guard()
                 require(time.monotonic() < admission_deadline, 'V06_HOST_ADMISSION_TIMEOUT_NO_GET')
                 time.sleep(0.25)
-            validate_host_admission(json.loads((ROOT/'host-admitted.json').read_bytes()),
-                registration_sha256=sha(ROOT/'registration.json'),
+            validate_host_admission(json.loads((control/'host-admitted.json').read_bytes()),
+                registration_sha256=sha(control/'registration.json'),
                 source_zip_sha256=reg['source_zip_sha256'],
                 hostname=Path('/etc/hostname').read_text().strip())
             transport = FullCaptureTransport(ROOT/'transport', guard,
@@ -265,12 +295,15 @@ def run():
         final_process = dict(kernel_cpu_seconds=int(final_cpu_stat['usage_usec'])/1e6,
             process_cpu_seconds=time.process_time(), process_io=process_io(),
             prep_cpu_debit=reg['prep_cpu_debit'], prep_read_debit=reg['prep_read_debit'],
+            prior_attempt_cpu_debit=reg.get('prior_attempt_cpu_debit', 0),
+            prior_attempt_read_debit=reg.get('prior_attempt_read_debit', 0),
             transport_resources=transport.resources() if transport is not None else None)
         current = int((group/'memory.current').read_text())
         peak = group/'memory.peak'
         result = dict(status='V06_STOPPED_RETAIN_ALL_NOT_RELEASED' if failure else
             'V06_FINITE_CAPTURE_FINISHED_NOT_ACCEPTED', failure=failure, at_epoch=time.time(),
             deadline_epoch=reg['deadline_epoch'], source_zip_sha256=reg['source_zip_sha256'],
+            capture_start_number=attempt,
             plan_sha256=reg['plan_sha256'], authority_sha256=reg['authority_sha256'],
             startup_diagnostic=diagnostic, capture=capture, resources=latest,
             final_observed_resources=final_process,
@@ -280,7 +313,7 @@ def run():
             cgroup_memory_peak_status='KERNEL_MEASURED' if peak.exists() else 'UNAVAILABLE_NOT_INVENTED',
             consumer_released=False, full_history_verified=False, raw_deleted=0,
             permanent_updater=False, canonical_writes=0)
-        atomic_json(ROOT/'result.json', result)
+        atomic_json(control/'result.json', result)
         print(json.dumps(dict(status=result['status'], failure=failure, resources=latest,
             budget=result['budget'], consumer_released=False)), flush=True)
         if transport is not None:

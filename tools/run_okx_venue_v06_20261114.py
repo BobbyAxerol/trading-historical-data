@@ -63,10 +63,10 @@ def host():
         boot_id=Path('/proc/sys/kernel/random/boot_id').read_text().strip())
 
 
-def sources():
+def sources(extra=()):
     roots = ['tools/run_okx_venue_v06_20261114.py', 'tools/okx_v06_worker.py',
         'tools/okx_v06_contract.py', 'tests/__init__.py',
-        *[name.replace('.', '/')+'.py' for name in TESTS]]
+        *[name.replace('.', '/')+'.py' for name in TESTS], *extra]
     members = closure(c.REPO, roots)
     for name, body in members.items():
         committed = subprocess.check_output(['git', 'show', 'HEAD:'+name], cwd=c.REPO, timeout=15)
@@ -86,8 +86,9 @@ def bootstrap(pin):
     return ['-I', '-B', '-c', code]
 
 
-def mounts():
-    return [(c.RUN/'source.zip', '/source.zip', False),
+def mounts(control=None):
+    control = c.RUN if control is None else control
+    return [(control/'source.zip', '/source.zip', False),
         (c.RUN, '/output', True),
         (c.RUNTIME/'storage/_primus_metadata', '/canonical', False),
         (c.POLICY, '/policy.json', False), (c.IDENTITY, '/identity.json', False),
@@ -95,8 +96,9 @@ def mounts():
         (c.RUNTIME/'logs', '/local-check', False)]
 
 
-def command(pin):
-    argv = ['sudo', '-n', 'docker', 'run', '-d', '--pull', 'never', '--name', c.NAME,
+def command(pin, *, control=None, name=None, attempt=1):
+    require(attempt in (1, 2), 'V06_AT_MOST_TWO_CAPTURE_STARTS')
+    argv = ['sudo', '-n', 'docker', 'run', '-d', '--pull', 'never', '--name', name or c.NAME,
         '--restart', 'no', '--read-only', '--network', 'bridge',
         '--cgroup-parent', 'primus-build.slice', '--cap-drop', 'ALL',
         '--security-opt', 'no-new-privileges', '--cpus', '0.5', '--memory', '1g',
@@ -104,13 +106,15 @@ def command(pin):
         '--tmpfs', '/tmp:rw,nosuid,size=128m', '--log-opt', 'max-size=1m',
         '--log-opt', 'max-file=1', '-e', 'PYTHONDONTWRITEBYTECODE=1',
         '-e', 'OMP_NUM_THREADS=1', '-e', 'OPENBLAS_NUM_THREADS=1']
-    for source, target, writable in mounts():
+    if attempt == 2:
+        argv += ['-e', 'PRIMUS_HMD_V06_ATTEMPT=2']
+    for source, target, writable in mounts(control):
         argv += ['--mount', f'type=bind,src={source.resolve()},dst={target}'
             + ('' if writable else ',readonly')]
     return argv+['--entrypoint', 'python', c.IMAGE, *bootstrap(pin)]
 
 
-def verify_profile(actual, pin):
+def verify_profile(actual, pin, *, control=None, attempt=1):
     h, state, config = actual['HostConfig'], actual['State'], actual['Config']
     require(actual['Image'] == c.IMAGE and config['User'] == '1000:1000'
         and config['Entrypoint'] == ['python'] and config['Cmd'] == bootstrap(pin)
@@ -120,7 +124,10 @@ def verify_profile(actual, pin):
         and h['RestartPolicy']['Name'] == 'no' and h['CapDrop'] == ['ALL']
         and 'no-new-privileges' in h['SecurityOpt'] and actual['RestartCount'] == 0
         and not state['OOMKilled'] and not state['Error'], 'V06_ACTUAL_DOCKER_PROFILE')
-    expected = {target: (str(source.resolve()), writable) for source, target, writable in mounts()}
+    attempt_env = [v for v in config['Env'] if v.startswith('PRIMUS_HMD_V06_ATTEMPT=')]
+    require(attempt_env == (['PRIMUS_HMD_V06_ATTEMPT=2'] if attempt == 2 else []),
+        'V06_EXACT_CAPTURE_ATTEMPT')
+    expected = {target: (str(source.resolve()), writable) for source, target, writable in mounts(control)}
     observed = {v['Destination']: (v['Source'], v['RW']) for v in actual['Mounts'] if v['Type'] == 'bind'}
     require(expected == observed, 'V06_ACTUAL_EXACT_BIND_MOUNTS')
     return dict(profile_pass=True, image=actual['Image'], container_id=actual['Id'],

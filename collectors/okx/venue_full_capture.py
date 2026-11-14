@@ -219,9 +219,15 @@ class FullCaptureTransport:
         require(math.isfinite(seconds) and 0 <= seconds <= 120, 'V06_BOUNDED_BACKOFF')
         stop = self.clock()+seconds
         loops = 0
-        while self.clock() < stop:
+        while True:
             self._guard()
-            self.sleep(min(0.5, stop-self.clock()))
+            # Guard/accounting can cross the deadline after an earlier clock
+            # read. Calculate once after the guard, never sleep a negative
+            # duration when sub-millisecond scheduling advances the clock.
+            remaining = stop-self.clock()
+            if remaining <= 0:
+                break
+            self.sleep(min(0.5, remaining))
             loops += 1
             require(loops <= 1000, 'V06_WAIT_CLOCK_NOT_ADVANCING')
         self._guard()
