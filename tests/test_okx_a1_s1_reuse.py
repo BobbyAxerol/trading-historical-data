@@ -31,6 +31,12 @@ class S1ReuseTests(unittest.TestCase):
         self.assertEqual(result['status'],'QUALIFIED_S1_PROJECTION_REUSE_NOT_FULL_ACCEPTANCE')
         for key in ('full_nonbook_accepted','consumer_released','journal_rescanned','output_copied'):
             self.assertFalse(result[key])
+        self.assertEqual(result['retained_debits']['cpu_seconds'],
+            v['completion.json']['final_cpu_seconds_charged'])
+        self.assertEqual(result['retained_debits']['read_known_lower_bound'],
+            v['completion.json']['retained_read_lower_bound']
+                +v['completion.json']['final_read_bytes_charged'])
+        self.assertEqual(result['retained_debits']['older_read_tail'],'UNKNOWN_NOT_REFUNDED')
 
     def test_production_requires_authentic_receipt_pins(self):
         v,a=self.fixture()

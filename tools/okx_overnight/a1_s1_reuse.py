@@ -76,7 +76,13 @@ def qualified_predecessor(documents, actual, *, receipt_pins=RECEIPT_PINS):
         predecessor_packet=prior.d.PACKET,source_zip_sha256=reg['source_zip_sha256'],
         receipt_sha256=dict(receipt_pins),source_sha256=dict(reg['source_sha256']),
         full_nonbook_accepted=False,consumer_released=False,journal_rescanned=False,
-        output_copied=False,network_requests=0,raw_deleted=0)
+        output_copied=False,network_requests=0,raw_deleted=0,
+        retained_debits=dict(cpu_seconds=completion['final_cpu_seconds_charged'],
+            read_known_lower_bound=completion['retained_read_lower_bound']
+                +completion['final_read_bytes_charged'],
+            temp_bytes=terminal['observed_resources']['temp_bytes'],
+            output_bytes=terminal['observed_resources']['output_bytes'],
+            older_read_tail='UNKNOWN_NOT_REFUNDED',prior_budgets_reset=False))
 
 
 def descriptor(value, request):
@@ -127,5 +133,6 @@ def artifacts(root, documents, actual, *, guard, charge,
         expected.append(dict(kind=request['kind'],instrument=request['identity'],bar='1m',
             start_ms=request['start_ms'],end_ms=request['end_ms']))
     proof.update(projections=6,rows=6*43201,parts=parts,read_charged_bytes=total,
-        projection_sha256=dict(projection_pins),every_row_revalidated_by_successor_build=True)
+        projection_sha256=dict(projection_pins),successor_must_revalidate_every_row=True,
+        successor_row_revalidation_completed=False)
     return selected, expected, proof
