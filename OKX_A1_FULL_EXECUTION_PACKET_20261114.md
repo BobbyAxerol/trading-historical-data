@@ -2,6 +2,44 @@
 
 ## Trạng thái hiện tại
 
+### Cập nhật 08:52 UTC /15:52 VN14Nov2026 — FULL A1 ĐANG CHẠY
+
+**RUNNING_PRIVATE_A1 / CROSS_FILE_EXACT_RECONCILIATION**, không phải chờ slot.
+Receipt và actual Docker xác nhận fixture đã chạy06:50:27–06:50:46UTC,
+**108 tests PASS/0skip**, exit0/noOOM/restart0; full worker bắt đầu
+**06:50:52UTC/13:50:52VN**. Container full
+`a2d2f3723e67dba4c8343dc2fcf80cce8b65c4d6b43df600a372fc512b2780c1`,
+source commit3020329/ZIP
+`f26d55e13679157c9c45184ecd7a7c04e143a40bb65904e0e2cfa570625fb16b`.
+Giữ nguyên registration/source/checkpoint,2starts đã dùng,0retry.
+
+Progress08:52:07UTC:10551.143627CPU-s đã charge (trong110000),
+223448406367B read đã charge (trong256GiB),5718458368B temp,
+188723200B output. Đây là progress/ước lượng allocation theo heartbeat,
+không phải acceptance/benchmark hoàn tất. Mẫu Docker RAM1.67/4GiB,
+~98.59% của một CPU, khôngOOM/restart0; metadata/manifest không đổi.
+
+**Cảnh báo:** controller PID3955964 đã đọc518754060/536870912B
+(còn18116852B trong512MiB quota riêng). Đây là trần controller, KHÁC trần
+256GiB của worker/toàn lineage. Guard có thể dừng container nếu controller
+chạm trần trước khi worker xong. Chưa reset/nới quota, sửa nóng source,
+pause/kill/thay controller hoặc restart worker. Báo rủi ro này cho owner;
+không coi CPU/RAM còn dư là quyền bỏ guard.
+
+Đính chính báo cáo V06 trước: suy luận “service active, không có child PID
+=> A1 chờ slot” là sai. `/usr/local/bin/primus-build` dùng exec nên cùng PID
+3955964 đã là controller; Docker worker không phải child trực tiếp. Chỉ
+`full-launch.json` + exact Docker inspect + progress/terminal receipts xác
+nhận lifecycle. Controller đang GIỮ slot, không còn đợi slot từ06:50:23UTC.
+
+Checker chỉ đọc mới: `python3 -B -m tools.check_okx_background_20261114`.
+Không SQLite/payload scan, network, runtime write, start/retry hoặc grant.
+9fixtures mới/48matching regressions PASS/0skip,1.335s; actual probe chỉ đọc
+35908B metadata và frozen source hashes; V06/A1 cùng running/monitor PASS.
+Các snapshot cũ dưới đây được giữ làm lịch sử, không phải trạng thái hiện tại.
+
+### Snapshot lịch sử —12:50:40 VN14Nov2026
+
 **OWNER_APPROVED / BACKGROUND_WAITING_FOR_SHARED_BUILD_SLOT. Chưa khởi chạy fixture/full A1.**
 
 Kiểm chứng lúc **12:50:40 VN 14/11/2026**: source đã commit `63d46f7`,

@@ -1,5 +1,16 @@
 # Historical Market Data — Locked Session Rules
 
+## Background lifecycle correction —14Nov2026
+
+- A1 full containera2d2f372... actually started06:50:52UTC after108fixturePASS;
+  controller3955964 holds build slot. No-child PID is NOT evidence of a queue:
+  primus-build execs in place and Docker worker is not a direct child.
+- Use exact launch/inspect/profile/progress/final receipts, not service-active
+  alone. tools.check_okx_background_20261114 is bounded READ ONLY, not a grant.
+  At08:52UTC both V06/A1 running/noOOM/restart0; A1controller read near512MiB
+  cap. Do not silently reset/raise cap, hotpatch/pause/replace controller or
+  restart worker. Preserve frozen sources/quotas/starts and report actual stop.
+
 ## Owner-approved V06-R one additional start —14Nov2026
 
 - Bobby replied "Duyệt nhé" to the V06-R proposal preserved at2653db7,

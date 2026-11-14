@@ -1,5 +1,16 @@
 # _get_data Implementation Plan
 
+## Active lane correction and read-only readiness —14Nov2026
+
+08:52UTC: V06 recovery+1565880rows/no revisions or quarantine; A1 full audit
+ACTUALLY RUNNING since06:50:52UTC (fixture108PASS), cross-file reconciliation.
+Earlier A1-wait inference from no child PID was incorrect; primus-build execs
+its controller and holds slot. New bounded exact-ID status checker prevents
+this inference;9new/48matching stdlib tests PASS/0skip, actual small metadata
+probePASS, no payload scan/runtime change. Controller read518754060/512MiB
+near cap; preserve guards, no implicit quota extension or controller handoff.
+[Actual A1 evidence and pending gates](OKX_A1_FULL_EXECUTION_PACKET_20261114.md).
+
 ## V06-R APPROVED —14Nov2026, one additional recovery start
 
 Owner reply "Duyệt nhé" approves the exact2653db7 V06-R proposal, superseding

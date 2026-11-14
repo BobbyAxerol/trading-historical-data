@@ -544,3 +544,26 @@ unverified. B0 remains historical `pass_with_accepted_waivers`. Next allowed
 gate: observe this finite capture, then separately budgeted full acceptance/
 coverage/gap/precision/reader audit after writer clean stop; no publication or
 updater activation is granted by this recovery.
+
+### Continuation and A1 status correction —08:52UTC14Nov2026
+
+V06-R same capture3 stillrunning/noOOM/restart0; latest08:52:10UTC
+5224new pages/**1565880new rows**,0revisions/quarantine, activeBTC-USDT-SWAP.
+71task boundaries reached,20source-empty unresolved,8windows isolated by
+the same2exact unavailable ETH IDs; none is historical EOF/acceptance.
+All original limits/deadline retained; no fourth start or publication.
+
+A1 is actually running concurrently, not queued: fixture108testsPASS/0skip,
+full container `a2d2f372...` started06:50:52UTC. The earlier08:22report inferred
+wait from no child process; that was incorrect because primus-build execs its
+controller in place, and Docker workers are independent processes. Original
+report is retained as history; this correction is based on exact launch/
+container/profile/progress receipts, not service Up. See latest
+[A1 progress/controller-read warning](OKX_A1_FULL_EXECUTION_PACKET_20261114.md).
+
+Added a read-only two-lane checker with exact-CID/profile/source verification,
+freshness/exit/final-report distinction and controller-read headroom. It never
+scans live Parquet/SQLite or mutates runtime.9new fixtures/48matching tests
+PASS/0skip; real probe35908B metadata, both running/monitorPASS, manifest
+unchanged. This is observation, not acceptance/publication or quota authority.
+No heavy test bypass, new GET/start, timer/image/venv change or raw deletion.
