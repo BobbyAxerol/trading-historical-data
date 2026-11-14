@@ -1,5 +1,19 @@
 # Historical Market Data — Locked Session Rules
 
+## DR3 genuine release handoff source —14Nov2026
+
+- Additive DR3 validator/projection uses genuine DR3 startup/final schemas;
+  never manufacture old DR1/DR2/N02 PASS. Existing streaming hash/link/wheel/
+  query code reused via explicit DR3 context; DR1 default behavior preserved.
+- 98 tiny stdlib fixtures PASS/zero skips, not actual full-data/installed-wheel/
+  native-user certification. All7actual startup pins and both frozen ZIPs
+  MATCH; edited package helper/new files are outside both live closures.
+- Bounded exact4-ID read-only check returns WAIT while DR3/V06 live, opens
+  no runtime/payload and grants no restart/publication. Actual full DR3 PASS,
+  final settlement, all pin holders terminal and separately registered finite
+  normal-slot publication still required. No new clock/quota/start/timer/CAS/
+  user-env/image/raw cleanup/push. Card: OKX_DR3_RELEASE_HANDOFF_PREPARATION_20261114.md.
+
 ## DR3 measured full-acceptance successor —14Nov2026
 
 - Auto-approved ordered goal: NEW finite DR3, not consumed DR2/NORM1 retry.

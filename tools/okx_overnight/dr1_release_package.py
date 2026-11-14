@@ -153,7 +153,8 @@ def frozen_source(reg, source, *, guard, charge):
     return total
 
 
-def prepare(reg, *, documents, actuals, storage, source_root, source, work, guard, charge):
+def prepare(reg, *, documents, actuals, storage, source_root, source, work, guard, charge,
+        release_context=None):
     """Prepare one private DR1 shadow using authentic final receipts and wheel.
 
     NO execution authority is inferred here. A finite, qualified controller
@@ -162,12 +163,24 @@ def prepare(reg, *, documents, actuals, storage, source_root, source, work, guar
     Both predecessors must already be terminal; this never stops/re-pins one.
     """
     guard()
-    require(reg['phase'] == 'DR1_RELEASE' and reg['network_requests'] == reg['raw_deleted'] == 0
+    # An explicit successor uses its own validator/schema/path, never converts
+    # DR3 receipts into fictitious DR1 success. The hashing/linking/wheel/query
+    # implementation below remains shared; the original DR1 default is intact.
+    require(release_context in (None, 'DR3'), 'DR1_PACKAGE_EXPLICIT_RELEASE_CONTEXT')
+    release_handoff, projector = handoff, project
+    predecessor_run, phase = handoff.dr1.RUN, 'DR1_RELEASE'
+    private_status = 'PRIVATE_DR1_WHEEL_LINKS_QUERY_PASS_NOT_PUBLICATION'
+    if release_context == 'DR3':
+        from tools.okx_overnight import dr3_release_package as successor
+        release_handoff, projector = successor.handoff, successor.project
+        predecessor_run, phase = successor.handoff.d.RUN, successor.PHASE
+        private_status = successor.PRIVATE_STATUS
+    require(reg['phase'] == phase and reg['network_requests'] == reg['raw_deleted'] == 0
         and reg['consumer_released'] is False, 'DR1_PACKAGE_PRIVATE_REGISTERED_STAGE')
-    holders = handoff.manifest_pin_holders(actuals)
+    holders = release_handoff.manifest_pin_holders(actuals)
     require(not holders['running_container_ids'], 'DR1_PACKAGE_WAIT_BOTH_FROZEN_PIN_HOLDERS')
-    actual = next(item for item in actuals if item['Id'] == handoff.CONTAINER_ID)
-    projected = project(documents, actual)
+    actual = next(item for item in actuals if item['Id'] == release_handoff.CONTAINER_ID)
+    projected = projector(documents, actual)
     require(projected['predecessor_receipt_sha256'] == reg['predecessor_receipt_sha256'],
         'DR1_PACKAGE_REGISTERED_FINAL_RECEIPT_PINS')
     candidate_raw = documents['out/shadow/'+PREFIX+'/candidate.json']
@@ -176,8 +189,8 @@ def prepare(reg, *, documents, actuals, storage, source_root, source, work, guar
     for path in (storage, source_root, source):
         require(path.is_absolute() and path.resolve() == path and path.is_dir(),
             'DR1_PACKAGE_PHYSICAL_INPUT_ROOTS')
-    expected_source=PHYSICAL/handoff.dr1.RUN.relative_to(RUNTIME)/'out/shadow'
-    require(source_root == expected_source and source_root.samefile(handoff.dr1.RUN/'out/shadow')
+    expected_source=PHYSICAL/predecessor_run.relative_to(RUNTIME)/'out/shadow'
+    require(source_root == expected_source and source_root.samefile(predecessor_run/'out/shadow')
         and work.is_absolute() and work.resolve() == work and not work.exists()
         and work.parent.is_dir() and work.parent.stat().st_dev == source_root.stat().st_dev
         and not work.is_relative_to(source_root), 'DR1_PACKAGE_NEW_SAME_VOLUME_PRIVATE_WORK')
@@ -229,7 +242,7 @@ def prepare(reg, *, documents, actuals, storage, source_root, source, work, guar
         'DR1_PACKAGE_EIGHT_ACTUAL_SHADOW_QUERIES')
     manifest_raw = (work/'shadow/_primus_metadata/release_manifest.json').read_bytes()
     charge(len(manifest_raw));guard()
-    return dict(status='PRIVATE_DR1_WHEEL_LINKS_QUERY_PASS_NOT_PUBLICATION',
+    return dict(status=private_status,
         predecessor_receipt_sha256=projected['predecessor_receipt_sha256'],
         snapshot_reference=ref, catalogue_reference=catalogue_ref, wheel=wheel_ref,
         original_published_wheel=selected, reader_artifact_reused=True,
