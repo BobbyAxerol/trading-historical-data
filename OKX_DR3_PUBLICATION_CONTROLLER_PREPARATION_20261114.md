@@ -77,3 +77,18 @@
     running/no OOM/restart 0. Canonical manifest remains `dfdf36ca…`.
     Runtime config `configs/okx_dr3_p1_source_20261114.json` has NOT been
     created, and no publisher/ACL/CAS/user-probe unit has started.
+
+## Actual post-commit source check
+
+Source commit `5cd3b0f64d2706302f7d4bc637667a45d39428ec` passes the real
+committed-byte check for all 172 closure members, including 25 reader modules.
+The deterministic code-only ZIP is 640,699 bytes, SHA256
+`11d76e6afa47c4d43ec465988bea5f13f096b4f0457a1ac10cab1b24f018b113`.
+The same guard refused the pre-commit dirty bytes as expected. Unrelated
+worktree changes remain outside the closure and were neither staged nor
+released. This is not a runtime registration or an installed-reader test.
+
+At 16:24 UTC, both exact DR3/V06 IDs remain running/no OOM/restart 0;
+both live ZIP hashes and canonical manifest `dfdf36ca…` independently MATCH.
+DR3 is still `AUTHENTIC_PREFIX_REUSE_THEN_FORWARD`, acceptance false;
+the outstanding full-data, native-user and publication gates are unchanged.
