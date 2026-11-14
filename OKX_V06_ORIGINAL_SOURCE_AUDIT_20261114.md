@@ -173,3 +173,13 @@ closures (126 DR3 + 43 V06 members), both ZIPs, all seven DR3 startup pins and
 the canonical manifest independently MATCH. New source changes are outside
 both frozen closures. These results are not actual Docker/image/original-source
 acceptance. No registration or worker start has been consumed at this point.
+
+### Committed frozen source packet —18:56 UTC14Nov
+
+Source commit `073a1911252c62ad2056649350ee7385d0a66804` is byte-identical
+for all 128 closure members. ZIP 478,675 bytes, SHA256
+`09bde7bdd2e7a2519ec2baa317ab2745fbfba49e99c25de4aec868e9a12e84ee`.
+The separate exact config records that source, the three original pins,
+unchanged canonical manifest, fixed clock/caps and one start/zero retry.
+Queue activation is still NOT_RUN at config commit. The source/config check
+requires committed Git bytes; no dirty source is silently frozen as a release.
