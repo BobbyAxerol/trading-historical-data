@@ -1,5 +1,15 @@
 # _get_data Implementation Plan
 
+## Full A1 continuation — source/report review, execution budget pending
+
+[Full offline A1 card and overall status](OKX_A1_FULL_EXECUTION_PACKET_20261114.md):
+owner requested finish with zero fetch/publication/raw deletion/endpoint change.
+Fresh manifest/R2 attestation hashes unchanged;25 tiny stdlib tests PASS.
+248 complete inputs remain; full A1 NOT RUN and R2 starts/clock exhausted.
+New proposed cumulative110000CPU-s/128GiBtemp/36h,2CPU4GiB,read256GiB/output24GiB,
+max2starts/0retry NEED exact approval before execution. No hidden quota reset,
+new worker, adapter launch or sample-as-full-acceptance claim. N2 remains incomplete.
+
 ## N2-R2 COMPLETE; full A1 still FIT_STOP —14Nov2026
 
 [Measured R2 report](OKX_N2_R2_EXECUTION_20261114.md#final-result--r2-scope-complete-full-a1-still-fit_stop):

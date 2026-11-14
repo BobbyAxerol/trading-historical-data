@@ -1,0 +1,188 @@
+# Full A1 — báo cáo tổng thể và gói thực thi offline cần duyệt
+
+## Trạng thái hiện tại
+
+**PROPOSED_NOT_STARTED. Chưa cấp ngân sách mới hoặc khởi chạy full A1.**
+
+Bobby yêu cầu tiếp tục cho xong và giữ bốn giới hạn: không tải thêm, không
+publish, không xoá raw, không đổi endpoint. Yêu cầu này cho phép rà soát và
+chuẩn bị công việc; không tự đổi trần 15.000 CPU-giây/64 GiB temp đã duyệt.
+R2 đã dùng đủ hai container starts và hết hạn 12:13:48 VN ngày 14/11/2026.
+Không dùng quota dư R2, đổi tên worker, hay bỏ fit gate để chạy toàn kỳ.
+
+Hướng đề xuất là **một lượt full audit có ngân sách đủ**, không thêm một
+vòng tải lại hay vòng pilot chỉ để đo lại cùng bộ mẫu. Chưa có bằng chứng
+đường code hiện tại giảm CPU hơn sáu lần để lọt trần cũ. Không cam kết thời
+gian hoàn tất từ số CPU-giây, không hạ kiểm định precision/source/revision.
+
+## 1. Những gì đã có và còn thiếu
+
+| Nhánh | Đã hoàn tất / bằng chứng | Còn thiếu |
+| --- | --- | --- |
+| T1 capture | 248/248 file, metadata 144.853.961 dòng, 54.187 Parquet part | Full-period A1; số metadata không thay payload acceptance |
+| S1/reference | Có dữ liệu REST và reference đã giữ; worker A1 đã chuẩn bị projection sáu series 1m | Audit S1/T1 hợp nhất, coverage và causal reference probe toàn gói |
+| N201 core5 V04 | Nhánh 1m core5 độc lập đã PASS 273.600 dòng | Không dùng kết quả này chứng nhận T1 trades/options |
+| N202 | Accepted subset daily/metrics/funding đã kiểm định | 70 series bị loại vẫn chưa được chứng nhận |
+| N203 | Ba dataset venue đã public, rc12 và hai-user ACL/endpoint đã PASS | Non-book history chưa được public; gói này cũng không publish |
+| N204 | Retained canary có 3.500 dòng/45 overlap khớp | Execution-qualified live commissioning chưa đạt; chưa bật timer |
+| N205 | Chưa chạy | Chỉ xét sau các prerequisite; không fetch năm 2025 trong gói này |
+| R2 | 76 actual-codec tests PASS, 0 skip; 8 nhóm/16 selector/28.956 dòng PASS | Đây chỉ là measurement, không phải full A1 |
+
+Chi tiết lịch sử giữ nguyên tại [completion audit](OKX_N2_COMPLETION_AUDIT_20261114.md),
+[R2 thực tế](OKX_N2_R2_EXECUTION_20261114.md) và
+[consumer guide](OKX_N2_VENUE_CONSUMER_GUIDE_20261114.md).
+Không gọi N2/goal hoàn tất chỉ vì R2 đã xong.
+
+## 2. Số đo và kiểm tra trong lượt tiếp tục này
+
+Full-A1 estimate từ R2, multiplier 2, giữ prior debits:
+
+| Tài nguyên | Ước lượng full, không phải đã tiêu | Trần cũ | Kết luận |
+| --- | ---: | ---: | --- |
+| CPU | 94.025,555 CPU-giây | 15.000 | Không fit |
+| Read/decode/hash | 245.616.186.318 byte / 228,748 GiB | 256 GiB | Fit dự kiến |
+| Temp | 93.235.704.224 byte / 86,833 GiB | 64 GiB | Không fit |
+| Output | 23.415.479.797 byte / 21,807 GiB | 24 GiB | Fit dự kiến |
+
+Đây không phải dự báo chắc chắn: sort spill, actual rchar và toàn kỳ có thể
+khác phép ngoại suy mẫu. Read đã tách fixed whole-shard hashing khỏi phần
+row-scaled residual; không coi việc sửa estimate là CPU speedup thực tế.
+
+Kiểm đọc mới ngày 14/11/2026, không mở payload hoặc chạy container mới:
+
+- Root `/dev/vda1`: available 208.656.527.360 byte / **194,327 GiB**.
+- Volume `/dev/sda`: available 1.223.762.718.720 byte / **1.139,718 GiB**.
+  Đo filesystem thật, không cộng kích thước symlink. Không thêm data/raw.
+- Public manifest vẫn SHA
+  `dfdf36ca6679109f7f6ebe87bdaeab3d0fb81b8c1d21974dc28a332ca9038ef8`.
+- R2 final audit vẫn SHA
+  `340871b7a2d46da300b9cf0ed92c9e01488bb69e40f5041710bf31bd5676eb40`.
+- Docker ps của project không có worker A1/R2 đang chạy. Đây không phải
+  kiểm định health toàn bộ collector chỉ từ trạng thái Up.
+- Monitor probe healthy, operational status `pass_with_accepted_waivers`,
+  reasons rỗng; cả năm leases FREE tại lần probe. Không dùng snapshot này
+  thay live admission checks ở thời điểm chạy về sau.
+- 25 tiny stdlib tests PASS/0 skip trong 0,196 giây: exact checker,
+  n02 readiness/fit, R2 memory admission, A1 meter. Không cần heavy slot;
+  không chạy thêm fixture container hay tiêu quyền container thứ ba R2.
+- Diagnostic cProfile chỉ 256 dòng synthetic, khoảng 0,086 CPU-giây,
+  chỉ ra normalization/JSON/digest là phần lặp đáng kể. Không dùng phép đo
+  synthetic có profiling để thay R2, ngoại suy ETA hoặc công bố speedup.
+
+## 3. Thẻ thực thi đủ 12 trường — chỉ sau approval ngân sách cụ thể
+
+1. **Status:** PROPOSED_NOT_STARTED; không phải extension ngầm của N2/R2.
+2. **Goal:** full S1/T1 acceptance và benchmark; báo PASS/FAIL có bằng chứng.
+3. **Scope:** đúng 248 retained T1 candidates, sáu S1 fixed-revision 1m
+   projections, lifecycle/overlap/reference hiện có. Tối đa **145.113.167
+   input rows** trước dedupe: 144.853.961 + 6 × 43.201. Không thêm ngày,
+   symbol, nguồn hoặc data scope. Không tạo kho ATM/full-chain khác.
+4. **Prerequisites:** source/tests đã commit, frozen input inventory/receipts,
+   writer dừng sạch, ordinary Bobby build slot và năm leases, active volume
+   guard, đúng boot/identity/policy, fresh monitor healthy và đủ host floors.
+5. **Guide:** reuse `n02_worker`, `a1_inventory`, `a1_exact`, `a1_pipeline`,
+   `a1_benchmark`, `a1_meter`, `a1_queries`, N2 §§3–6 và unified guide.
+   Không viết lại collector, loader, public contract hoặc code QuantBT.
+   Chi tiết: [acceptance/reader/operations](OKX_S1_T1_ACCEPTANCE_READER_OPERATIONS_20261112.md),
+   [N2 §§3–6](OKX_NIGHT_N2_APPROVAL_PACKET_20261114.md),
+   [yêu cầu unified](<QUANTBT_HISTORICAL_DATA_REQUIREMENTS_ARB_EXECUTION_V1_1_OKX_FIRST_VI(1).md>).
+6. **Artifacts:** immutable activation/source ZIP/registration, actual
+   inspect+kernel facts, progress, source-proof report, private shadow/index,
+   acceptance+benchmark report hoặc retained failure; không release manifest.
+7. **Order:** prepare explicit finite context → matching offline fixture →
+   actual profile/exit PASS → bind exact inventory and old costs → full audit
+   → benchmark → final report. Không đo lại 8-group pilot nếu code pipeline
+   không thay đổi; nếu đổi thuật toán ảnh hưởng R2, dừng để đo/chốt lại scope.
+8. **Tests:** exact decimal/overflow, cross-file duplicate/revision, sort/key
+   order, schema/units/provenance, bounds/cursor, cancellation, accounting,
+   scope/clock/generation, actual Docker+kernel isolation; zero skipped.
+9. **Resources:** bảng §4, mọi prep/test/controller/hash/failed cost đều tính;
+   không vay quota stage khác hoặc reset prior conservative debits.
+10. **Exit:** chỉ PASS khi đủ source proof, every original row checked,
+    cross-file reconciliation, declared continuity/causality, index integrity
+    và bounded-query benchmark; actual exit0/noOOM/restart0. Private candidate
+    không phải public endpoint. Coverage không suy diễn trade-minute liên tục.
+11. **Stop/recovery:** profile/pin/monitor/floor/accounting/precision/revision
+    drift, OOM/restart, cap/deadline hoặc fixture FAIL thì stop; giữ evidence,
+    không tự mở thêm start/retry hay biến partial thành checkpoint accepted.
+12. **Handoff:** rows/range/series/units/source, missing/duplicate/revision,
+    source/index hashes, measured CPU/wall/read/temp/output/RSS, actual disk
+    delta và finite next gate. Không đánh dấu toàn N2 complete sau A1 PASS.
+
+## 4. Ngân sách đề xuất duyệt một lần
+
+| Giới hạn | Đề xuất |
+| --- | --- |
+| Worker / shared host | **2 CPU / 4 GiB**; shared **3 CPU / 8 GiB giữ nguyên** |
+| Tổng wall | **36 giờ từ preparation/activation mới**, gồm chờ slot/test/finalize; không renew theo bước |
+| Tổng CPU cộng dồn lineage A1/R1/R2/lượt mới | **110.000 CPU-giây**, không phải thêm 110.000 |
+| Read/decode/hash cộng dồn cùng lineage | **256 GiB**, giữ trần byte cũ |
+| Temp peak | **128 GiB**, gồm retained A1/R1/R2 scratch và spill mới |
+| Toàn output | **24 GiB**, gồm failed/pilot/source/metadata, giữ trần cũ |
+| Controller | Tối đa 0,25 CPU / 256 MiB, vẫn trong parent và tổng quota |
+| Container starts | **2**: một fixture → một full worker; **0 retry** |
+| GET / response / publication / raw deletion | **0 / 0 / 0 / 0** |
+
+Known predecessor charges tối thiểu, không refund:
+
+| Khoản | CPU-giây | Read byte |
+| --- | ---: | ---: |
+| A1 cũ | 1.045,792168 | 1.700.795.412 |
+| R1 conservative missing-accounting charge | 1.201,574152 | 17.193.823.812 |
+| R2 final, gồm report reservation | 187,760072 | 263.093.270 |
+| **Tổng đã debit** | **2.435,126392** | **19.157.712.494** |
+
+Activation phải bind các receipts gốc và mọi chi phí phát sinh sau các tổng
+trên. Không cộng hai lần cùng receipt, không bỏ chi phí prep mới. Output/temp
+phải đo tất cả namespace thuộc lineage bằng unique physical inode; giữ cả
+failed scratch, không chỉ đo generation thành công. Nếu reconcile cost hoặc
+fit không đủ trong trần mới thì dừng trước full, không tự nới read/output.
+
+36 giờ là **hard limit đề xuất, không phải ETA**. CPU pipeline phần lớn Python
+không được hứa chạy nhanh gấp đôi chỉ vì cấp 2 CPU. 110k có khoảng dự phòng
+so với estimate 94k; 128 GiB temp có dự phòng so với estimate 86,83 GiB.
+
+## 5. Cách thực hiện sau khi duyệt, không bypass architecture
+
+- Viết adapter/context hữu hạn mới cho worker và meter, cùng caps/clock dùng
+  một nguồn sự thật. Không monkeypatch caps/deadline của `authority.py`, không
+  sửa registration/receipt/source ZIP cũ và không chạy thẳng worker đã hết hạn.
+  Adapter chưa implement hoặc chưa test không được quảng cáo là CLI sẵn chạy.
+- Freeze committed source closure, đúng image SHA
+  `3ebae59378b6808c001cc051eea7a90f8d63d81ae61338546bd25982dc307f45`;
+  pull never/network none/root ro/cap-drop ALL/nnp/UID1000/noSwap/pids128/
+  restart=no. Kiểm actual Docker **và** own kernel namespaces/cgroups.
+- Launcher `/usr/local/bin/primus-build -- ...` bằng Bobby, không sudo launcher,
+  không bypass slot bận; một heavy HMD job. Reuse R2 clean-cache admission
+  đã test, giữ slab/dirty/mapped/shmem charges và extra safety, không drop cache.
+- Giữ admission RAM8GiB/running4GiB, root105GiB free, volume305GiB floor +
+  208GiB admission reserve, 100k inodes; không tự tăng worker/parent RAM/CPU.
+- Chỉ source ZIP/metadata nhỏ ở root; shadow/DB/spill/output ở volume vật lý
+  trong namespace A1 mới. Bounded Arrow groups, disk-first DuckDB, exact
+  decimal, per-series sorted shards và public-style private index được giữ.
+- Hash lại raw/ledger/Parquet theo receipt, giữ ý nghĩa CRC/EOF từ receipt đã
+  hash-verified; không gọi đó là fresh unzip/CRC nếu không thực sự unzip lại.
+  Mọi row vẫn re-normalize exact; cross-file conflicts phải stop, không silently
+  last-write-wins. API đóng phút và historical known-time flags giữ nguyên.
+- Sticky cancellation/watchdog phải interrupt DuckDB, chừa tối thiểu
+  60 wall/CPU-giây và 8MiB report để đóng lỗi sạch. Không fake memory.peak khi
+  kernel không cung cấp; báo RSS/current và telemetry unavailable riêng.
+- Chốt source proof/coverage/precision trước dense+sparse 5m/1h/24h benchmark,
+  cursor/chunk/peak-RAM/read/temp measurements. Không đọc full period vào RAM.
+- Không tạo image, cài venv/kernel, push/merge, sửa service/updater/ACL/mount,
+  rollback/CAS manifest, xoá raw hoặc đụng project khác. Thả RAM/tmpfs/leases
+  khi xong; giữ payload/checkpoint/failure/provenance, không broad cleanup.
+
+## 6. Điểm cần Bobby chốt
+
+Quyền chuẩn bị/kiểm tra đã có và đã thực hiện. Cần duyệt **đúng ngân sách ở
+§4**, thay vì lặp một lời duyệt chung không có trần CPU/temp/wall:
+
+> Duyệt full A1 offline theo gói này: 2 CPU/4 GiB, tối đa 36 giờ gồm prep/test,
+> tổng CPU cộng dồn 110.000 giây, temp 128 GiB; giữ read 256 GiB/output 24 GiB,
+> tối đa 2 starts/0 retry. Trừ đủ A1/R1/R2 cũ. Không tải thêm, publish, xoá raw,
+> đổi endpoint hay bật updater.
+
+Sau approval này, các bước prepare/fixture/full/benchmark/report trong đúng
+phạm vi tự chuyển tiếp; không xin lại từng lệnh. Nếu hết cap/start/deadline hoặc
+gate fail, dừng và báo đúng bằng chứng, không tự cấp lại quyền thực thi.

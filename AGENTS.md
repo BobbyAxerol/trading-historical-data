@@ -1,5 +1,14 @@
 # Historical Market Data — Locked Session Rules
 
+## Full A1 finish request —14Nov2026, no implicit numerical quota increase
+
+- Owner requested finish/report, explicitly zero fetch/publication/raw deletion/
+  endpoint change. Preserve248 inputs, all old debits/evidence and public state.
+- R2 exhausted2starts/clock; no third R2 or full worker from leftover quota.
+  Full-A1:110000CPU/128GiBtemp/36h proposal is NOT_OWNER_APPROVED; current request
+  alone does not change15000CPU/64GiBtemp caps. Exact offline card and overall
+  status: OKX_A1_FULL_EXECUTION_PACKET_20261114.md. No N204/N205/timer authority.
+
 ## Owner-approved N2-R2 finite offline replacement —14Nov2026
 
 - Owner explicitly approved exact fixture→8groups/16selectors measurement
