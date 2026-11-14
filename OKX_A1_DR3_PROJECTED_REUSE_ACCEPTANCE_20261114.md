@@ -83,3 +83,13 @@ guards unsafe float conversion. Preserve FULL first180CPU/128MiBread/16MiBout
 prep reserve in addition to the new one, inside unchanged aggregate ceilings.
 New360CPU/256MiBread/32MiBout prep, same900CPU controller and fixed deadline.
 No worker start consumed or retried; old DR2/NORM1 evidence untouched.
+
+Corrected470beef/126member ZIP
+4bb31d34a951291690ff2935f7a96a8af74155c6374af1307645bd81fab6092a,
+registered separately in configs/okx_a1_dr3_prestart_signature_fix_20261114.json.
+Actual independent preflight EXACT_INTEGER_PACKET_PASS: original first-group
+mtime/ctime1794664447521125598 retained exactly. All8database signatures,
+oldCPU and allocations match; fresh remaining fit109895.579875CPU/
+233057480468readB/22030271165outB/137053865998tempB, no blockers.
+30focused stdlib regressions PASS/zero skips; actual matching full-image suite
+remains mandatory. No new deadline/start or original failure evidence rewrite.

@@ -7,10 +7,14 @@ NORM1 actual53codec fixtures/eight WHOLE files77089rows PASS,exit0/noOOM,
 21.682744workerCPU. Carry full600CPU debit; total oldCPU33428.852766 with S1
 audit. Reuse all6S1projections and original authenticated27.9M prefix, but
 still normalize every row.209host regressions PASS/zero skips12.988s.
-New126memberZIPe5188cf5... registered from8c31ea6. Fixed SAME final02:11:37UTC
+First native pre-start STOPPED before RUN/container on signature serialization;
+original source/config/unit retained. Corrected470beef/126memberZIP4bb31d34...
+registered separately; exact integer signatures independently MATCH.
+FULL180failed-prep CPU/read/output carried into360CPU new prep allocation.
+Fixed SAME final02:11:37UTC
 15Nov;110000TOTALCPU/128GiBtemp/24GiBout unchanged, finite256GiBread with
 olderknown+UNKNOWN preserved, one2CPU4GiB offline worker/zero retry. Model
-CPU109715.58/read232.92GB/temp137.05GB fit, not actual completion guarantee.
+CPU109895.58/read233.06GB/temp137.05GB fit, not actual completion guarantee.
 Pipeline temp lowered99GiB to include retained copies+new clone. NOT_STARTED;
 no fetch/publication/timer/cleanup or V06 change.
 

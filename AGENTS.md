@@ -3,7 +3,9 @@
 ## DR3 measured full-acceptance successor —14Nov2026
 
 - Auto-approved ordered goal: NEW finite DR3, not consumed DR2/NORM1 retry.
-  Source8c31ea6/126memberZIPe5188cf5... precommitted before worker. Reuse
+  First native pre-start stopped before RUN/container on rounded signature
+  metadata; source/config/unit retained. Corrected470beef/126memberZIP4bb31d34...
+  precommitted separately, original int signatures independently MATCH. Reuse
   original DB/WAL authentic proof and6S1outputs; unchanged seven semantic
   modules still normalize EVERY original row. No private SQLite reprojection.
 - NORM1 actual53fixturePASS/eight whole parts77089rows/exit0/noOOM, single
