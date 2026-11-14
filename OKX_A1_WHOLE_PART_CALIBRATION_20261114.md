@@ -76,6 +76,14 @@ No candidate.json/source-accepted flag from this measurement.
 
 ## 8. Tests
 
+Actual preparation:26new tiny tests PASS/0skip in0.005s; preceding combined
+38tests PASS/0skip in2.364s before the final registration fixture was added.
+AST/bootstrap compile PASS; both frozen DR1/V06 ZIPs and checkout members still
+match. Source commits5a5d7a4/655ec82;103-member353332B ZIP
+9560fb8cd28372ae293be942181a94d2cf6add24777da145530ce49c0aa549ef,
+registered in configs/okx_a1_cal1_source_20261114.json before runtime. Exact
+eight selected whole files total77,089rows; not yet actually decoded by CAL1.
+
 Synthetic tests cover whole-part selectors, counts, deterministic identity,
 fixed charges/residual units, wrong/uncertain predecessor, exact isolation and
 clock. Actual Arrow20/duckdb1.5.5 fixtures run inside the one worker; host
