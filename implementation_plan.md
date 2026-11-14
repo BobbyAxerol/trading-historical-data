@@ -13,6 +13,10 @@ zero retry, fixed15Nov12UTC; ordinary slot after DR3, no API or publication.
 Source/config must be committed separately before registering the finite unit.
 Missing/empty/quarantine and dated lifecycle remain unresolved, not EOF/PASS;
 compaction, reader/RAM/accepted-overlap/product release remain separate gates.
+Actual18:57:58UTC:source073a191/configa7ce7bd registered128memberZIP09bde7bd...;
+finite unit/hostPID3741229 independently verified waiting ordinary flock,
+0/1worker starts/no audit container. No original DB/hash/GET/CAS/timer changes.
+DR3 continues running/noOOM/restart0; acceptance remains false.
 
 ## V06 capture genuinely terminal; delivery source witnesses —14Nov18:13UTC
 

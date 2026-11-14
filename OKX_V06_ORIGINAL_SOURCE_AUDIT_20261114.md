@@ -183,3 +183,33 @@ The separate exact config records that source, the three original pins,
 unchanged canonical manifest, fixed clock/caps and one start/zero retry.
 Queue activation is still NOT_RUN at config commit. The source/config check
 requires committed Git bytes; no dirty source is silently frozen as a release.
+
+### Actual registration / verified ordinary-slot wait —18:59 UTC14Nov
+
+Config commit `a7ce7bd` preceded registration. The exact bounded command above
+returned exit0 and `V06_AUDIT_ORDINARY_SLOT_WAIT_NOT_WORKER_START`.
+Registration epoch1794682678.1663804 (18:57:58UTC), SHA256
+`b842481809441eef3967c9af21123657c3c1ea8cf2fe444955a3961ca2404fe6`.
+Frozen128member ZIP independently MATCHES `09bde7bd...`; original integer DB
+signatures retained, neither original DB opened/hashed at registration.
+
+Actual `primus-hmd-okx-v06-source-audit-20261114.service` is active/running,
+host MainPID3741229, cgroup under `primus-build.slice`, CPUQuota250ms/s,
+MemoryMax536870912/MemorySwapMax0/TasksMax64. Host `/proc` independently shows
+`primus-build`, `locks_lock_inode_wait`, FD3 on the ordinary slot lock,
+0.0% CPU/about10MiB RSS. The sandbox has a different PID namespace; its missing
+PID was NOT treated as a terminal worker and no restart was attempted.
+
+Exact audit container-name query returns no container; launch.json and
+worker-registration.json are absent. Thus worker starts consumed0/1, actual
+matching codec tests and full audit still NOT_RUN. The queue does not bypass
+or signal DR3. Fresh DR3 exact CID remains running/noOOM/restart0 in
+FORWARD_RECONCILIATION, charged47045.619447CPU/read57218047873B/temp34996498432B,
+full acceptance false. Original capture/DR3 budgets/checkpoints are unchanged.
+Publication must not race this queued/running manifest-pinned stage; preserve
+normal-slot ordering and independently inspect any newly launched holder.
+
+Fresh free bytes: root206118076416; market-data volume1141473849344. No raw,
+Parquet, DB or evidence cleanup was performed. Generated tests clean only
+their own temporary fixtures. Full source/caps/clock remain fixed, not renewed
+when this queue eventually acquires the slot.

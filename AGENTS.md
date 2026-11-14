@@ -15,7 +15,10 @@
   complete history. Retain pending/uninitialized/quarantined/lifecycle gaps;
   no clipping/EOF inference. Actual profile+matching-codec fixtures before DB
   access, anchored original hashes and final terminal settlement mandatory.
-  Zero GET/source writes/cleanup/push. Source-only until actual registration.
+  Zero GET/source writes/cleanup/push. Actual18:57:58UTC registration at
+  a7ce7bd:unit primus-hmd-okx-v06-source-audit-20261114.service,hostPID3741229
+  verified waiting normal flock/0worker starts. ZIP09bde7bd.../128members;
+  no original DB opened. Do not race publication or restart this queue.
 
 ## V06 terminal capture and actual delivery-source witnesses —14Nov2026
 
