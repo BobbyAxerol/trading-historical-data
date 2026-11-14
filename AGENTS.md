@@ -17,8 +17,11 @@
 - No GET/build/install/publication/manifest/env/timer/raw deletion/push, old
   P1/N03 forged PASS or V06 change. Full DR2 results have their own schema.
 - DR2 one start CONSUMED14:33:03UTC,CID0feeb300...;actual profile and169
-  matching-image fixtures PASS/zero skip. Source-hash/full audit running,
-  not accepted/published. Do not retry launcher or amend frozen111memberZIP.
+  matching-image fixtures PASS/zero skip. All248source hashes/6S1projections
+  complete; remaining read fit STOP, cooperative exit1/noOOM/restart0 at
+ 14:45:28UTC. Preserve32768.852766charged CPU/225192393434charged readB and
+  every projection/evidence/original DB-WAL. No DR2 retry/frozenZIP amendment
+  or publication. Next finite successor must reuse qualified projections.
 
 ## A1 CAL1 additive whole-file calibration —14Nov2026
 

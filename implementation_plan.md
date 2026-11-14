@@ -16,8 +16,12 @@ promise that full external sort will succeed. Exact111member ZIP39018a0c...
 is registered in configs/okx_a1_dr2_source_20261114.json before B.
 Actual14:33:03UTC CID0feeb300... running/noOOM/restart0; Docker/kernel/mount
 and169pinned-codec fixtures PASS/zero skip20.680s, initialfitPASS.
-All248source hash proof in progress; full acceptance/benchmark NOT_COMPLETE.
-Single DR2 start consumed; V06 unchanged, no publication/timer.
+All248source hash proof and6S1projections/43201rows each complete. Actual
+remaining fit then fails read409948193139B>256GiB due SQLite cached-read
+amplification. Cooperatively STOPPED14:45:28UTC/exit1/noOOM/restart0, controller
+terminal. Charged CPU32768.852766/read225192393434B retained, no reset.
+Full acceptance/benchmark NOT_COMPLETE; next must REUSE6qualified projections,
+not rebuild them. Single DR2 start consumed; V06 unchanged, no publication.
 
 ## DR1 FIT_STOP; additive whole-physical-part calibration —14Nov2026
 

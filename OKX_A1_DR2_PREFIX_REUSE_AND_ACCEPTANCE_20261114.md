@@ -2,7 +2,8 @@
 
 ## 1. Status and authority
 
-RUNNING_PRIVATE / MATCHING_FIXTURES_PASS; actual one-use start14:33:03UTC.
+STOPPED_RETAINED / MATCHING_FIXTURES_AND_S1_PROJECTIONS_PASS;
+actual one-use start14:33:03UTC, cooperative FIT_STOP14:45:28UTC.
 This NEW finite
 successor is registered under the owner's ordered-completion goal and explicit
 auto-approval of recommended in-scope transitions. It is NOT another DR1/CAL1
@@ -183,3 +184,45 @@ or full-source acceptance is claimed by registration alone.
 - V06 independent worker remains untouched; no new GET/image/venv/manifest/
   timer/raw deletion or old P1 success conversion. Controller's fixed service
   upper bound also ends before the registered deadline; no restart policy.
+
+### Early remaining-fit observation —14Nov14:44UTC
+
+All248 source hashes and all6S1 projections/43201rows each completed. Actual
+process rchar grew far beyond the projection's logical-part accounting;
+14:41PID snapshot205752105829rchar versus26883100672physical read bytes,
+not205GB newly allocated disk. Source-only review identifies repeated SQLite
+locator access in history_snapshot as the remaining amplification.
+
+Read-only use of the SAME registered fit at progress1794667463.7925944
+observed225050676386charged readB/32705.173305charged CPU-s. Even optimistically
+assuming ALL clone/proof work already done and the original27876073-row
+prefix available, estimated remaining total409948193139readB exceeds the
+274877906944B cap. CPU99660.18/temp136454594560/output22012445372 still fit.
+This is an actual changed remaining-fit gate, not permission to raise caps.
+Per§11 FIT_STOP, cooperatively stop ONLY exact DR2 CID with SIGTERM, preserve
+all248inputs/original DB-WAL/copied checkpoint/all6verified S1 projections
+and final receipts. No launch retry, old quota reset or V06 interruption.
+Any successor must reuse qualified S1 projections with immutable evidence,
+not rescan the same locator journal or silently amend this frozen worker.
+
+Actual terminal:14:45:28.783824343UTC exit1/noOOM/restart0; finite controller
+also terminal/MainPID0. Signal handled with durable terminal/completion and
+closed private DuckDB; original DB/WAL and all source files remain read-only.
+Aggregate charged CPU32768.852766s/read225192393434B, worker531.549431CPU-s,
+physical process read37402402816B, process RSSpeak923060KiB; cgroup historical
+peak unavailable (not invented). No acceptance or publication PASS.
+Completion SHA9a78a2517cb4651e3d912f742d0ccd666276876ade1e36621a1164f807c74ba8;
+terminal SHA0eafa481ab0a55c122eb6080ac465dd13496a55579770c5d7b4f1f5aec920a0d.
+V06 exact CID still running/noOOM/restart0.
+
+### Read-only successor handoff protection
+
+Additive tools.okx_overnight.dr2_release_handoff validates DR2's own schema,
+all startup pins, honest transitive prefix, both initial/prefix fits, actual
+profile/terminal/settled costs/full candidate/all six benchmark windows.
+It never manufactures N02/DR1 PASS, opens payload/DB or performs publication.
+All three DR2/DR1/V06 exact manifest-pin holders must be terminal for a later
+CAS; terminal V06 is not its data acceptance.28tiny metadata regressions PASS,
+zero skips0.251s, not production acceptance. Actual DR2 STOP correctly cannot
+qualify a release. A future finite successor must bind its OWN real receipts;
+old P1 and this DR2's consumed start are not reusable execution authority.
