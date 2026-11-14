@@ -1,5 +1,16 @@
 # _get_data Implementation Plan
 
+## H10 exact six N2 service descriptors —14Nov2026, source only
+
+[Contract/evidence](OKX_H10_N2_SERVICE_CONTRACT_PREPARATION_20261114.md):
+source2a8ba8d prepares the exact approved REST/archive/venue six unit files,
+separate bounded root foreman/worker profiles and ONE shared budget/growth
+component. Legacy four-file N04 descriptors unchanged;48tiny fixtures PASS/
+zero skips. No activation policy, actual controller/canary, systemd file,
+timer, GET, CAS or environment change; source is NOT commissioning. All live
+DR3/R1/P1 frozen closures MATCH. Acceptance/publication and actual pinned
+controller/watchdog/normal-slot/canary/user gates remain before enabling.
+
 ## Daily quarantine research — exact65+1spot clusters,14Nov2026
 
 [Pinned metadata and official-source comparison](OKX_DAILY_LISTING_RESEARCH_CANDIDATES_20261114.md#exact-spot-listing-clusters-and-crv-counterexample-14nov2026):

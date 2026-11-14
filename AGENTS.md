@@ -1,5 +1,17 @@
 # Historical Market Data — Locked Session Rules
 
+## H10 exact N2 six-unit source contract —14Nov2026, not installed
+
+- Source2a8ba8d renders ONLY the six approved N2 REST/archive/venue service/
+  timer names and new controls root. Legacy N04 four-file contract unchanged.
+ 48tiny fixtures PASS/0skip, not systemd or actual commissioning evidence.
+- Controllers0.25CPU256MiB and independently limited workers share unchanged
+  aggregate3CPU8GiB; one shared V2 daily/growth budget, not per-service quotas.
+  No parent cap mutation; actual controller/watchdog/policy/canaries still
+  required. No activation policy/unit/timer/container/GET/CAS/env/cleanup/push.
+- All126DR3/128R1 bytes and194member P1 closure MATCH. Details/remaining:
+  OKX_H10_N2_SERVICE_CONTRACT_PREPARATION_20261114.md.
+
 ## H10 in-worker kernel collector source —14Nov2026, not commissioned
 
 - Source ec15b8e collects bounded self-proc/cgroup/source-hash facts before
