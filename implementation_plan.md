@@ -1,5 +1,16 @@
 # _get_data Implementation Plan
 
+## H06/H07 S1 projection reuse qualified —14Nov15:00UTC
+
+[Finite hash audit and next successor](OKX_S1_PROJECTION_REUSE_AUDIT_20261114.md):
+actual6projections/66part hashes/259206rows PASS,0.736747wall-s/0.654862CPU,
+55059211logicalreadB/30288KiBRSS; no DB/network/copy/runtime write.
+Sourcebd37fb0/f3016d5;19tiny metadata fixtures PASS/0skip. This qualifies reuse
+of completed S1 outputs, NOT whole S1/T1 acceptance. Carry all DR2 costs and
+new60CPU/512MiBread/1MiB audit debit; no reset. Next distinct finite worker
+must reuse these exact artifacts, account prefix normalization and retained
+scratch copies, then actual full audit/benchmark. NOT_STARTED; V06 unchanged.
+
 ## H06/H07 DR2 — exact-proof reuse and finite full acceptance successor
 
 [Registered DR2 card](OKX_A1_DR2_PREFIX_REUSE_AND_ACCEPTANCE_20261114.md)

@@ -1,5 +1,19 @@
 # Historical Market Data — Locked Session Rules
 
+## S1 projection reuse qualification —14Nov15:00UTC
+
+- ONE finite read-only audit now CONSUMED: exact stopped DR2 receipts/profile
+  plus6projections/66full part hashes/259206rows PASS.0.736747s/0.654862CPU,
+ 55MB charged reads; no DB/network/copy/runtime write. Sourcef3016d5.
+- This is only authentic partial source reuse, not whole S1/T1 acceptance,
+  publication or approval to rerun DR2. Future build must revalidate all rows.
+- Carry all32768.852766old charged CPU/702224050101known-readB+UNKNOWN tail,
+ 23695925248tempB/477564928outputB and new conservative60CPU/512MiBread/
+  1MiBoutput audit debit. New successor must count prefix normalization and
+  retained scratch copies; no cap inflation, failed-evidence/raw deletion,
+  frozen worker hotpatch, manifest/env/timer/push or V06 interruption.
+- Full actual evidence and next gate: OKX_S1_PROJECTION_REUSE_AUDIT_20261114.md.
+
 ## A1 DR2 ordered-goal finite successor —14Nov2026
 
 - NEW packet OKX_A1_DR2_PREFIX_REUSE_AND_ACCEPTANCE_20261114.md implements

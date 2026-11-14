@@ -1,6 +1,6 @@
 # S1 projection reuse — finite read-only audit
 
-1. **Status/authority:** source implemented; one actual hash audit NOT_RUN.
+1. **Status/authority:** ACTUAL_HASH_AUDIT_PASS; one-use audit CONSUMED.
    Owner-auto-approved ordered H06/H07 completion. This is a new finite audit,
    NOT a DR2 retry, quota refund, full acceptance or publication authority.
 2. **Objective:** qualify reuse of all six completed DR2 S1 projections without
@@ -38,4 +38,49 @@
 12. **Evidence/handoff:** actual stdout hashes/probe resource totals and focused
     commit IDs below. A new finite full-acceptance successor must budget the
     retained copies, honest prefix-normalization work and final sort, while
-    reusing these source outputs and preserving all earlier spent/UNKNOWN costs.
+   reusing these source outputs and preserving all earlier spent/UNKNOWN costs.
+
+## Actual execution —14Nov15:00UTC
+
+- Functional commits bd37fb0/f3016d5; exact helper source SHA256
+ 8dfb251ef84bbd6a28ab30e17fa4ea2e22c49ff51816d17ac89fd330b2c6019c.
+  Source equals committed HEAD before the one actual audit;19tiny regressions
+  PASS/0skip0.110s after the final accounting/intent-flag correction.
+- Ordinary Bobby primus-build admission. Actual own scope enforced BEFORE
+  local imports:cpu.max100000/100000,memory.max536870912,swap0,pids64.
+  Fresh monitor/manifest/mount guards and exact terminal DR2 profile PASS.
+- Actual result ACTUAL_S1_SIX_PROJECTION_HASH_REUSE_PASS_NOT_FULL_ACCEPTANCE:
+  six projections,66complete part hashes,259206rows; every descriptor has
+  exactly43201closed minutes including declared preroll and native lineage.
+- Measured0.736747wall-s/0.654862process-tree CPU-s,55059211logicalreadB
+  including metadata versus34957628processrcharB/2031616physicalreadB.
+  Process RSSpeak30288KiB. All below60s/60CPU/512MiBread/512MiBRAM.
+  No new container, database open, runtime write, payload copy/encode, request,
+  manifest/user environment/timer change or raw deletion.
+- Complete qualification proof SHA256
+  eb62a1739c4d09b20717fc2934a4e11a23bd2a280c92ba0ef2dd0d06b24c6bb4;
+  original111-source-member map digest
+ 5a5de06030f6b8284005ec15bd5e5c66673710403a77b53ff08e0811686f1b05.
+  Retained DR2 aggregateCPU32768.852766/read-known-lower-bound702224050101B
+  plus UNKNOWN tail/temp23695925248B/output477564928B are explicitly carried.
+  Preserve the full NEW audit debit60CPU/512MiBread/1MiBoutput for a successor.
+- This measured hash-only reuse audit is not a claim that reproducing all
+  native rows is0.74s or that the full archive is accepted. Prior authentic
+  execution binds projection semantics; successor build MUST still check
+  schema and re-normalize every input row, including these259206.
+
+## Next finite full-acceptance successor —not launched
+
+1. Reuse these exact read-only six artifact roots, not history_snapshot's
+   private locator scan or a second canonical copy.
+2. Keep original DB/WAL+authentic DR1 prefix/seven semantic hashes. An existing
+   stopped scratch DB is not automatically a freshly proved checkpoint.
+3. Model honestly the still-required normalization of the27876073prefix rows;
+   only already-done DB INSERT work is avoidable. Measure normalization with
+   actual pinned codecs before committing the remaining work budget.
+4. Carry all settled old costs plus this audit. Existing extra copies count
+   against128GiB temp; recompute a lower per-pipeline hard envelope if needed,
+   never inflate the old aggregate cap or delete failed evidence to fit.
+5. Commit a distinct finite packet/source pin, qualify one actual worker and
+   remaining fit before forward work. No old DR2/P1 retry or fabricated PASS.
+   V06 keeps running independently; publication remains separately gated.
