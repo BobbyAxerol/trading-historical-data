@@ -1,5 +1,18 @@
 # Historical Market Data — Locked Session Rules
 
+## V06 terminal capture and actual delivery-source witnesses —14Nov2026
+
+- Exact capture3 exited0/noOOM/restart0 at17:55:23UTC;34,622,248journal rows
+  include reused prefix. Clean terminal is not full history or acceptance.
+- ONE registered tiny eight-response diagnostic at7e8a0ce is CONSUMED:
+  1,718selected native rows really precede2026 under four dated2026IDs.
+  No independent historical listing/identity proof; do not infer continuous
+  alias/corruption, rename/clip rows or publish them as qualified contracts.
+  V06 perpetual/metrics acceptance stays independent; preserve original data.
+- Zero GET/DB/Parquet/runtime/CAS/timer/env/cleanup change. DR3 continues
+  unchanged. Full actual scan/reader gates remain. See
+  OKX_V06_CAPTURE_CLOSEOUT_20261114.md for pins, resource limits and evidence.
+
 ## V06 one-pass requested-window coverage source —14Nov2026
 
 - Optional native1m/5m grid counting is integrated into the SAME original

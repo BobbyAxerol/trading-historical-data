@@ -1,5 +1,18 @@
 # _get_data Implementation Plan
 
+## V06 capture genuinely terminal; delivery source witnesses —14Nov18:13UTC
+
+[Capture closeout and actual eight-response diagnostic](OKX_V06_CAPTURE_CLOSEOUT_20261114.md):
+capture3 exited0/noOOM/restart0 at17:55:23UTC,116131journal pages/34622248rows
+including reused prefix; not full history or accepted coverage. All1553tasks
+reconcile:797boundary/377empty-unresolved/232exact-ID-unavailable/147quarantine-
+or-skip. A registered tiny read-only diagnostic confirms1718native candle rows
+from2018/2020/2024 under four delivery2026request IDs; this is NOT just summary
+metadata. Historical native identity/lifecycle is unqualified, not proved
+corruption/continuous alias; keep original data and independent product gates.
+No DB/Parquet/GET/runtime write/CAS/timer/cleanup. V06 full scan/reader acceptance
+still required; DR3 continues unchanged in FORWARD_RECONCILIATION.
+
 ## V06 native-grid gaps count during the existing audit —14Nov2026
 
 [One-pass requested-window coverage](OKX_V06_READ_ONLY_ACCEPTANCE_PREPARATION_20261114.md#17-one-pass-requested-window-grid-coverage-14nov2026):

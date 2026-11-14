@@ -120,3 +120,58 @@ statted; no WAL/SHM/rollback sidecars observed. No original DB was opened or
 hashed in this closeout. Exit 0 means clean finite capture, not full history.
 DR3 remains running in FORWARD_RECONCILIATION, full acceptance false.
 B0 remains historical `pass_with_accepted_waivers`. No raw or evidence removed.
+
+## 13. Actual registered diagnostic — 18:13:31 UTC, 14 November
+
+The ONE diagnostic registered at `7e8a0ce` completed, exit 0. Exact terminal,
+result/registration/full-plan/capture-plan/manifest bindings and before/after
+file identities passed. Eight raw envelopes were read through anchored
+no-follow directory/file descriptors; the original request and normalizer
+were reused. All selected rows below are inside their FROZEN requested month,
+not merely extra boundary rows outside that request.
+
+| Native ID | Page | Selected rows | First selected UTC | Last selected UTC | Fresh raw SHA256 |
+| --- | ---: | ---: | --- | --- | --- |
+| ETH-USD-260828 | 0 | 300 | 2024-06-30 19:00 | 2024-06-30 23:59 | `ad9e34ace13ec3895a37a1bcbc0ae9df12b462850c376ce4b276e4b08f527218` |
+| ETH-USD-260828 | 46 | 108 | 2024-06-21 08:12 | 2024-06-21 09:59 | `d8a3325e9831977c3f34ca88dd3b0a4cd27909d8992204b7747284ab874d84aa` |
+| ETH-USD-260904 | 0 | 300 | 2020-02-29 19:00 | 2020-02-29 23:59 | `1a35b3887c3e916cf5834749c4ade84339957efd31e1382802161e8721c2c01e` |
+| ETH-USD-260904 | 7 | 290 | 2020-02-28 08:10 | 2020-02-28 12:59 | `02a816e735c976be7224f4ce47982bd6f368842160d65a521799fffb87f1e8c7` |
+| ETH-USD-260925 | 0 | 300 | 2018-09-30 19:00 | 2018-09-30 23:59 | `1372016526dddc80c88fb17d6476221f226827e95d4c9e75d8b7b1ccab8d8ed1` |
+| ETH-USD-260925 | 83 | 60 | 2018-09-13 16:00 | 2018-09-13 16:59 | `20e6e345c81f8d4de638c53399917d88c31c5e08cecc97769b9e7c6d1b9bda88` |
+| ETH-USD-261030 | 0 | 300 | 2018-09-30 19:00 | 2018-09-30 23:59 | `969a32799b50252cd8c75baa416cf7c06566ab2c5ac7d38b72da695fde1a66d1` |
+| ETH-USD-261030 | 83 | 60 | 2018-09-13 16:00 | 2018-09-13 16:59 | `6f493695c34ee2ea67bb53acf64278f1c6f0574f776642b2829506a3792032ff` |
+
+All 1,718 selected native rows precede 2026. Their timestamps are actually in
+the retained nine-field candle responses; the concern is NOT just stale
+summary metadata. Every request has `listed_ms:null`; none supplies independent
+historical listing/identity proof. For 260925 versus 261030, both bounded
+samples share the same 300+60 timestamps, but ZERO of the 360 complete native
+nine-field rows are identical. Therefore this is not proof of byte-identical
+copied source, corruption, or a particular continuous-alias interpretation.
+
+The official [OKX history-candles API](https://app.okx.com/docs-v5/en/)
+describes a nine-field candle array, not a per-row echoed instrument identity.
+The current [crypto-margined expiry-futures policy](https://www.okx.com/en-gb/help/expiry-futures)
+describes dated ETH/BTC products and weekly/monthly/quarterly expirations.
+Neither document establishes the historical listing instant, native/legal
+identity continuity or valid interval of these four exact expired IDs.
+The current policy is not retroactive lifecycle evidence for 2018 data.
+
+**Disposition / next action:** actual retained-source identity/lifecycle
+qualification is required before ANY of these older rows can be published as
+the named 2026 contracts. Keep the original data/request bindings intact;
+do not silently rename them to continuous futures, infer a listing bound from
+the suffix, clip rows to an assumed date, or apply current contract factors.
+This does not revoke the separately accepted 38-day core5 SWAP release, nor
+certify or reject all V06 perpetual/metrics data. Their own full acceptance
+can proceed independently after normal-slot/resource admission.
+
+Explicit file reads 1,231,700 B; actual process rchar 4,257,793 B;
+0.398040 wall seconds / 0.318387 process CPU seconds; peak RSS 28,424 KiB.
+Limits were applied before project imports. These are diagnostic-process
+measurements, not the lifetime accounting of Docker daemon inspection or a
+full-data benchmark. Source witnesses have fresh raw hashes and stable integer
+identities, but were NOT reconciled to original SQLite page hashes. Original
+DB and Parquet were never opened. Zero provider GET, runtime write, new worker,
+manifest/ACL/timer/environment change or deletion. All acceptance/release flags
+remain false; the diagnostic's one start is consumed, no implicit rerun.
