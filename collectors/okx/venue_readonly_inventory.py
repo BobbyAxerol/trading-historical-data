@@ -79,23 +79,41 @@ def _state(value, kind):
 class _Inventory:
     def __init__(self, db, check, kind):
         self._db, self._check, self.kind = db, check, kind
+        self._cursors, self._closed = set(), False
+
+    def close(self):
+        """Close suspended streams BEFORE the immutable database is closed.
+
+        A callback exception can retain a window/page generator in its traceback.
+        Its later finalizer must not try to close a cursor on an already-closed
+        database or hide the original integrity/budget failure as unraisable.
+        """
+        self._closed = True
+        while self._cursors:
+            self._cursors.pop().close()
 
     def _rows(self, sql, args=(), *, maximum):
+        require(not self._closed, 'V06_INVENTORY_STREAM_CLOSED')
         self._check()
         cursor = self._db.execute(sql, args)
+        self._cursors.add(cursor)
         count = 0
         try:
             while True:
+                require(not self._closed, 'V06_INVENTORY_STREAM_CLOSED')
                 self._check()
                 batch = cursor.fetchmany(32)
                 if not batch:
                     break
                 for value in batch:
+                    require(not self._closed, 'V06_INVENTORY_STREAM_CLOSED')
                     count += 1
                     require(count <= maximum, 'V06_INVENTORY_QUERY_ROW_BOUND')
                     yield dict(value)
         finally:
-            cursor.close()
+            if cursor in self._cursors:
+                self._cursors.remove(cursor)
+                cursor.close()
 
     def windows(self):
         """Primary-key order, one <=16KiB request at a time; no fetchall."""
@@ -212,7 +230,7 @@ def open_inventory(root, pin, *, kind, guard, terminal_guard, charge):
         and not root.is_symlink(), 'V06_INVENTORY_PHYSICAL_ROOT')
     before = _identity(root.stat(follow_symlinks=False))
     directory_fd = os.open(root, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
-    file_fd = db = None
+    file_fd = db = inventory = None
     try:
         def check():
             guard()
@@ -290,13 +308,16 @@ def open_inventory(root, pin, *, kind, guard, terminal_guard, charge):
         db.set_progress_handler(progress, 10000)
         try:
             check()
-            yield _Inventory(db, check, kind)
+            inventory = _Inventory(db, check, kind)
+            yield inventory
             check(); terminal_guard()
         except sqlite3.OperationalError:
             if failure:
                 raise failure[0]
             raise
     finally:
+        if inventory is not None:
+            inventory.close()
         if db is not None:
             db.close()
         if file_fd is not None:

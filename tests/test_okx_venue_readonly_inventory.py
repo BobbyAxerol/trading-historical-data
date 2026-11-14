@@ -78,6 +78,32 @@ class InventoryTests(unittest.TestCase):
             self.assertTrue(all(k == 'read_bytes' for k,_ in charged))
             self.assertEqual(len(terminals), 3)
 
+    def test_suspended_window_stream_closes_before_source_db_without_unraisable(self):
+        import gc
+        unraisable = []
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder); _, _, pin = create(root)
+            with patch('sys.unraisablehook', unraisable.append):
+                with self.opened(root, pin) as inventory:
+                    stream = inventory.windows(); next(stream)
+                    self.assertEqual(len(inventory._cursors), 1)
+                self.assertTrue(inventory._closed)
+                self.assertEqual(len(inventory._cursors), 0)
+                stream.close(); gc.collect()
+            self.assertEqual(unraisable, [])
+            self.assertEqual(db_pin(root), pin)
+
+    def test_stream_cannot_resume_or_start_after_immutable_inventory_closes(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder); _, _, pin = create(root)
+            with self.opened(root, pin) as inventory:
+                stream = inventory.windows(); next(stream)
+            with self.assertRaisesRegex(QualificationError, 'STREAM_CLOSED'):
+                next(stream)
+            with self.assertRaisesRegex(QualificationError, 'STREAM_CLOSED'):
+                next(inventory.windows())
+            self.assertEqual(db_pin(root), pin)
+
     def test_actual_writer_refusal_happens_before_any_os_open(self):
         def refuse(): raise RuntimeError('EXACT_WRITER_LIVE')
         with patch('collectors.okx.venue_readonly_inventory.os.open') as opened:

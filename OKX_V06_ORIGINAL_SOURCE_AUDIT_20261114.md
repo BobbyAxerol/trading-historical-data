@@ -1,0 +1,175 @@
+# V06-SA1 — original committed-source audit, 14 November 2026
+
+## 1. Status / approval
+
+SOURCE_IMPLEMENTED / NOT_REGISTERED at this commit. Bobby's active ordered
+completion goal auto-approves recommended in-scope transitions; this is a NEW
+finite read-only V06 acceptance stage, not capture 4, an old retry or a reset.
+Registration may queue one normal-slot controller only after the separately
+committed exact source/config check. No additional provider requests.
+
+## 2. Objective
+
+Actually reconcile both stopped original journals against every retained raw
+response, physical Parquet page, current-event digest/locator and requested
+native grid. Preserve missing/quarantined/partial/lifecycle evidence explicitly.
+Source consistency is not full V06 release or earliest-history certification.
+
+## 3. Scope / non-goals
+
+Original frozen 1,533 minute + 20 metric tasks, 1,179 initialized windows and
+116,131 committed pages; 34,622,248 recorded written rows include reused prefix.
+No current-registry discovery, GET, new capture, original SQL/Parquet write,
+WAL checkpoint, row clipping, listing inference, compaction, reader benchmark,
+manifest/ACL change, package install, image build/pull, timer or raw deletion.
+Perpetual/metrics and dated-source lifecycle dispositions remain independent.
+
+## 4. Inputs / prerequisites
+
+Original private root:
+`/srv/primus/historical-market-data/state/okx_historical/phase_venue_compat/20261114-v06-v1`.
+Capture 3 CID `796b13d9c13c54e97d0b7d34295f42d41ed9a18e2dec9533561363ff474a4bff`
+is actually exited 0/noOOM/restart 0 at 17:55:23 UTC. Result, registration and
+full-plan pins are the exact three constants in the new runtime. Canonical
+manifest read pin stays `dfdf36ca6679109f7f6ebe87bdaeab3d0fb81b8c1d21974dc28a332ca9038ef8`.
+Fresh actual writer profile/terminal, active bind/identity/policy/boot, healthy
+monitor, ordinary build slot and five existing leases are mandatory. All four
+known manifest holders must be actually terminal at worker admission; this
+does not assert their data passed. Original DB signatures remain integer ns.
+
+## 5. Detailed guide / reuse
+
+[Acceptance source and invariants](OKX_V06_READ_ONLY_ACCEPTANCE_PREPARATION_20261114.md),
+[actual source/lifecycle witnesses](OKX_V06_CAPTURE_CLOSEOUT_20261114.md),
+implementation_plan H02/H06/H07/H10 and unified guide H06/H07/H10. Reuse
+original native request/normalizer/schema, same-inode immutable inventory,
+page/current/grid auditors, source closure packer, actual metering, monitor,
+mount guard, private exclusive/fsynced evidence and normal-slot validator.
+
+## 6. Deliverables
+
+- `collectors/okx/venue_capture_acceptance.py`: exact frozen-plan membership,
+  two-journal orchestration and streamed evidence; no writer constructor.
+- Existing `venue_readonly_inventory.py`: close suspended cursors before the
+  immutable DB, preserving the original failure rather than unraisable cleanup.
+- `tools/okx_overnight/v06_audit_runtime.py`: finite ordinary-slot queue,
+  actual offline profile acknowledgment, original anchored hashes, metering
+  and final terminal settlement. Not a publisher or long-running updater.
+- Matching generated fixtures and separately committed
+  `configs/okx_v06_source_audit_20261114.json` (PROPOSED until registered).
+- Private output root `state/okx_historical/phase_venue_acceptance/20261114-source-v1`:
+  source.zip, registration, exact command, launch, tests, DB pins, streamed
+  physical witnesses/window reports, actual terminal and completion/failure.
+
+## 7. Ordered execution / literal runner
+
+1. Review focused source + tiny fixture results; verify live DR3/V06 frozen
+   closures/ZIPs/seven startup pins unchanged; commit exact source.
+2. Pack and separately commit the deterministic closure/member pins and
+   this fixed cap/clock/config. Refuse any dirty closure or config byte.
+3. Invoke the EXISTING module only with the goal approval guard and limits
+   applied BEFORE its imports, from the physical repository:
+
+```bash
+PRIMUS_HMD_V06_AUDIT_20261114_APPROVED=approved /usr/bin/python3 -I -B -c 'import os,resource,signal,sys; os.sched_setaffinity(0,{min(os.sched_getaffinity(0))}); resource.setrlimit(resource.RLIMIT_AS,(536870912,536870912)); resource.setrlimit(resource.RLIMIT_CPU,(355,360)); signal.alarm(120); sys.path.insert(0,"/srv/primus/src/historical-market-data"); from tools.okx_overnight.v06_audit_runtime import register; register()'
+```
+
+4. The named one-shot unit calls Bobby's `/usr/local/bin/primus-build --wait`
+   without a sudo prefix on that launcher. A busy slot queues; never bypass
+   DR3, borrow its cap or infer completion from a lock/service alone.
+5. On admission, recheck all actual holders, pins, fresh guards and fixed
+   remaining six-hour window. Apply the controller's OWN normal scope limits;
+   launch exactly one frozen existing-image worker. Actual Docker+kernel+
+   offline/mount checks and matching codec fixtures precede original DB reads.
+6. Anchored chunked hashes pin both DBs; immutable inventory independently
+   rehashes the same original inode. Match ALL initialized windows against
+   the frozen plan before payload. Audit one <=300 minute/100 metric page,
+   source/current digests/locators and grid gaps at a time. Stream evidence;
+   do not collect the history or all event keys into RAM.
+7. Reconcile native global counts; preserve pending and uninitialized tasks.
+   Recheck witnessed root/folder/leaf integer identities, stream digest and
+   both original DB hashes. Finish only with an actual qualified clean exit
+   and bounded final-tail/controller/output accounting. Report, never publish.
+
+## 8. Tests / measured evidence
+
+The preceding 146 generated source/SQLite fixtures PASS/0skip (1.842795 wall
+seconds including imports, 0.953240 CPU, 31,996 KiB peak RSS). New finite
+runtime fixtures cover real generated anchored-FD hashing, every sidecar,
+short read/cap failure, symlink/signature drift, directory/leaf witnesses,
+profile/security/mount drift, bootstrap pins, timeout-only observation retries,
+terminal/resource-tail settlement and a simulated one-start controller.
+The simulated controller is NOT real Docker/kernel/codec/original-data evidence.
+Fresh combined results are appended after execution. Matching image codec
+tests and original-source audit remain NOT_RUN at source registration.
+
+## 9. Exact finite runtime / resource envelope
+
+- Preparation clock starts **14Nov18:18:47 UTC**, epoch **1794680327**, including
+  this source/test preparation. Hard deadline **15Nov12:00:00 UTC**; no rolling
+  renewal. Worker admission requires the full six-hour window plus 60 seconds;
+  latest admission is 15Nov05:59 UTC. Queue expiration is not a retry grant.
+- ONE new container start, zero retries. Independent total **12,000 CPU-s /
+  128 GiB read+decode / 128 MiB temp / 256 MiB all new output**, worker <=6h.
+  Capture/DR3 and all older known/unknown costs remain unchanged and retained.
+- Tiny stdlib preparation: one CPU affinity/512 MiB address space/360 CPU-s;
+  full 360 CPU charged even when actual usage is smaller. Actual queue/controller
+  <=0.25 CPU/512 MiB/no swap/64 tasks; own normal scope is verified before
+  worker. Full 180 controller CPU and 512 MiB controller read reserve included.
+- Worker **2 CPU/2 GiB/no swap/128 PIDs**, rootfs read-only, network none,
+  cap-drop ALL/no-new-privileges, UID/GID1000:1000. Existing pinned image
+  `sha256:3ebae59378b6808c001cc051eea7a90f8d63d81ae61338546bd25982dc307f45`;
+  no build/pull. Aggregate shared parent remains 3 CPU/8 GiB.
+- Read debit 768 MiB includes 256 MiB preparation + 512 MiB controller. Worker
+  charges MAX(explicit read+decode, actual rchar), actual cgroup/process CPU,
+  RSS and whole output/temp; no OS-cache-free-read assumption. All DB hash
+  passes, SQL reads, tests and evidence rereads count. Final tail reserves
+  30 CPU-s/1 MiB read, 16 MiB control/output and 4 MiB Docker log allowance.
+- Read-only original input/storage/control/monitor/identity/policy mounts;
+  only new private output and the five existing lock FDs writable. No new
+  writer on original capture. Source ZIP tmpfs32 MiB; fixture scratch is metered.
+- Fresh host MemAvailable >=4 GiB, volume >=305 GiB and local >=105 GiB free,
+  >=100k free inodes on both; exact active-volume guard at admission, continued
+  identity/device/boot/monitor checks. Source is frozen independently of DR3.
+
+## 10. Exit criteria / what is NOT certified
+
+Actual `V06_ORIGINAL_COMMITTED_SOURCE_CURRENT_GRID_AUDITED_NOT_RELEASE` result
+requires all 116,131 original pages, matching written/unchanged/revision counts,
+exact source/current locators and physical identity/hash witnesses; independent
+controller settlement additionally requires actual clean terminal and all caps.
+No missing task becomes EOF. Per-request grid sums are not a deduped whole-plan
+union. All `data_accepted`, `source_history_complete`, `consumer_released`,
+compaction and reader-benchmark flags remain false. Historical delivery identity,
+accepted38-day overlap, pending/quarantine disposition, compacted reader/index
+and actual DuckDB/chunk/cursor/RAM benchmarks remain required before release.
+
+## 11. Stop / recovery
+
+Changed pins/identity/source digest/locator, revision, sidecar, foreign request,
+resource/clock/health failure STOP and retain every original/candidate/evidence.
+Read-only inspect timeouts may retry at most three observations, never launch.
+A timed-out Docker start can only discover/qualify the exact unique registered
+worker; never run again. On controller failure, only the fully profile-verified
+new worker may receive USR1 for its Python evidence-preserving exit. No kill9,
+old-worker signal, other-project interference, forced journal edit, cap refund,
+silent repin, automatic retry, data deletion or false acceptance.
+
+## 12. Handoff / cleanup
+
+Focused local commits only, no push/merge. Register the exact source/config
+before queue activation; record actual unit/CID/profile/tests/result hashes,
+costs and unresolved coverage after execution. Generated fixtures clean their
+own temporary data. Do not prune retained source/raw/DB/Parquet/evidence. B0
+remains historical `pass_with_accepted_waivers`; next actual gate is the source
+audit, followed by product/lifecycle/overlap/reader acceptance and H10 release.
+
+### Actual combined source verification —18:53 UTC14Nov
+
+158 tiny generated source/SQLite/runtime fixtures PASS, zero skips;
+1.948006 wall seconds including imports / 1.093067 CPU / 34,652 KiB peak RSS.
+No original DB, Parquet or new runtime was accessed. Both frozen worker
+closures (126 DR3 + 43 V06 members), both ZIPs, all seven DR3 startup pins and
+the canonical manifest independently MATCH. New source changes are outside
+both frozen closures. These results are not actual Docker/image/original-source
+acceptance. No registration or worker start has been consumed at this point.

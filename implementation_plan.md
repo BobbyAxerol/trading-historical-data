@@ -1,5 +1,19 @@
 # _get_data Implementation Plan
 
+## V06-SA1 original-source audit prepared —14Nov2026
+
+[Finite source-audit card](OKX_V06_ORIGINAL_SOURCE_AUDIT_20261114.md): exact
+frozen-plan membership connects both original stopped journals to existing
+raw/Parquet/current/grid auditors, streaming physical witnesses/window reports.
+Suspended SQLite cursors now close before the DB on a callback failure.
+Original DB hashes are anchored/chunked; physical root/folder/leaf witnesses,
+actual offline profile acknowledgment and final tail accounting are required.
+New independent12,000CPU/128GiBread/128MiBtemp/256MiBout,2CPU2GiB,one start/
+zero retry, fixed15Nov12UTC; ordinary slot after DR3, no API or publication.
+Source/config must be committed separately before registering the finite unit.
+Missing/empty/quarantine and dated lifecycle remain unresolved, not EOF/PASS;
+compaction, reader/RAM/accepted-overlap/product release remain separate gates.
+
 ## V06 capture genuinely terminal; delivery source witnesses —14Nov18:13UTC
 
 [Capture closeout and actual eight-response diagnostic](OKX_V06_CAPTURE_CLOSEOUT_20261114.md):

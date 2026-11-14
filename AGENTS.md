@@ -1,5 +1,22 @@
 # Historical Market Data — Locked Session Rules
 
+## V06-SA1 finite original-source audit —14Nov2026
+
+- Ordered auto-approved goal admits NEW finite source audit, not capture4 or
+  an old retry. Exact12-field card: OKX_V06_ORIGINAL_SOURCE_AUDIT_20261114.md.
+  Fixed prep18:18:47UTC14Nov to hard12:00UTC15Nov; full6h worker window at
+  admission, one start/zero retry.12,000CPU/128GiBread+decode/128MiBtemp/
+  256MiBALLoutput; full360prepCPU+180controllerCPU/768MiBread included.
+- Ordinary Bobby slot/five leases, actual old writer clean terminal and all
+  four manifest holders terminal. New2CPU2GiB offline RO worker; unchanged
+  shared3CPU8GiB. Source/config MUST be separately committed before registration.
+  No DR3/V06 frozen closure, old costs/quota, manifest/env/timer/image change.
+- Full original raw/Parquet/current/grid reconciliation is NOT release or
+  complete history. Retain pending/uninitialized/quarantined/lifecycle gaps;
+  no clipping/EOF inference. Actual profile+matching-codec fixtures before DB
+  access, anchored original hashes and final terminal settlement mandatory.
+  Zero GET/source writes/cleanup/push. Source-only until actual registration.
+
 ## V06 terminal capture and actual delivery-source witnesses —14Nov2026
 
 - Exact capture3 exited0/noOOM/restart0 at17:55:23UTC;34,622,248journal rows
