@@ -163,3 +163,45 @@ older172member source candidate ONLY for future registration; no runtime
 publication config/clock was created. Fresh exact DR3 still running/noOOM/
 restart0; R1 unit active/MainPID3886077 and no named audit container. Existing
 manifest/reader environments remain unchanged; all actual release gates remain.
+
+### Committed source config and actual code-only wheel audit —14Nov2026
+
+The missing code/config prerequisite is now committed separately at c3fe8b0:
+`configs/okx_dr3_p1_source_20261114.json`, SHA256
+`8f36df123a61285dd2e008f92ab976c514f88ed3e6d2029c72e817fff3accd27`.
+It pins194source members/25reader modules and source ZIP
+`be9bd2e865110dbcda7bfcb510e5c7b526cc9a03873aca2647c94d427760365c`,
+728502bytes, against the exact current whole manifest
+`dfdf36ca6679109f7f6ebe87bdaeab3d0fb81b8c1d21974dc28a332ca9038ef8`.
+Every source byte matches committed Git objects at e208474; unrelated dirty
+files are excluded. The config is outside its own ZIP, avoiding a circular
+checksum. It creates NO activation epoch, runtime registration or child start.
+
+Actual code-only audit opened the existing public rc12 wheel, not merely its
+manifest reference. SHA256
+`fd95ac1de9b0861254d54f0850854f1600bd4e4953b54c928c3fc579dc280c14`
+matches all25pinned reader modules, pure-Python metadata and exact dependencies;
+390602expanded bytes/500722charged read bytes. There was no wheel-code
+execution, user-environment install or build. A byte-identical reuse does NOT
+fix/certify the separately documented H07 UTC-midnight selector defect.
+
+Seven existing pure source suites (DR1/DR3 handoff, package, control and the R1
+interlock) passed107tests/zero skips. Combined measured config/source/wheel/
+fixture run:7.133478wall/7.137655processCPU seconds, VmHWM43220KiB,
+VmPeak65892KiB;1CPU affinity/512MiBAS/20CPU-s/40wall-s applied before imports,
+network connect denied. These are tiny source/code audits, not a heavy-slot
+bypass or actual native/user/full-data evidence. An initial SystemPython
+attempt lacked tomllib and stopped at import; it created no runtime/start.
+All preparation observations/costs remain retained; no old DR3/R1/P1 cost is
+refunded or reset and the existing full P1 preparation reserve is not lowered.
+
+Fresh checks also compare all126DR3 and128R1 frozen members byte-for-byte:
+both ZIP hashes/current source closures MATCH. DR3 remained running in
+FORWARD_RECONCILIATION, noOOM/restart0; R1 PID3886077 remained the ordinary
+slot waiter, not an audit worker. Publication still waits for genuine full
+DR3 acceptance/benchmark/final settlement and every registered holder to
+quiesce. Afterwards fresh monitor/mount/floors/manifest/source/admission,
+normal slot/five leases, actual native profiles, four user probes and CAS/
+post-publication smoke are mandatory. No automatic successor waiter has
+been installed, and no publication unit/clock/ACL/CAS/GET/timer/raw deletion
+or push/merge was performed by this preparation.

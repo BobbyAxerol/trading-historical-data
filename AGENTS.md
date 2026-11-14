@@ -1,5 +1,19 @@
 # Historical Market Data — Locked Session Rules
 
+## DR3-P1 source/config pinned —14Nov2026, not activated
+
+- Config c3fe8b0 pins 194 committed modules/25 reader modules, ZIP be9bd2e8...
+  and whole manifest dfdf36ca...; this is NOT a runtime activation or new CAS.
+- Actual offline audit of public rc12 verifies all25 code modules and exact
+  metadata/dependencies;107 tiny fixtures PASS/0skip. Neither certifies full
+  DR3 data, real user/native profiles or the known H07 midnight selector bug.
+- All126DR3/128R1 frozen bytes still MATCH. Wait for actual settled DR3 PASS
+  and every registered manifest holder, including R1 queue/worker, quiescent;
+  normal slot/five leases and fresh admission/user gates remain mandatory.
+- No new worker/clock/waiter, GET, manifest/env/timer/raw cleanup or push.
+  Prepared policy remains5400wall/3600CPU/192GiBread/2GiBtemp/512MiB output,
+  one offline package/four user units, zero retry. See publication card.
+
 ## H10 shared provider backoff source V2 —14Nov2026, not commissioned
 
 - HTTP429/5xx/50011/50040 cooldown is shared and durable in the SAME daily

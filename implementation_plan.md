@@ -1,5 +1,16 @@
 # _get_data Implementation Plan
 
+## H10 DR3-P1 source/config committed —14Nov2026, runtime not activated
+
+[Publication card](OKX_DR3_PUBLICATION_CONTROLLER_PREPARATION_20261114.md#committed-source-config-and-actual-code-only-wheel-audit-14nov2026):
+config c3fe8b0 pins194committed modules/25readers, ZIPbe9bd2e8... and whole
+manifest dfdf36ca...; actual public rc12 code-only audit PASS plus107tiny
+fixtures PASS/0skip. No build/install or actual-user/data/profile certificate.
+DR3 still running reconciliation; R1 remains a real pending manifest holder.
+Full genuine acceptance/settlement and all holders quiescent precede one
+finite normal-slot publication. No activation/GET/CAS/timer/raw cleanup;
+known H07 midnight defect remains unfixed and blocks full-H07 certification.
+
 ## H10 durable shared backoff source correction —14Nov2026
 
 [Source-only correction/evidence](OKX_H10_SHARED_BACKOFF_PREPARATION_20261114.md):
