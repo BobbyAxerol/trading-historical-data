@@ -1,4 +1,6 @@
 import unittest
+from pathlib import Path
+import tempfile
 from tools.okx_overnight import n2_r1 as r
 
 
@@ -23,6 +25,19 @@ class R1Tests(unittest.TestCase):
         self.assertIn('inside(\'measurement\')', r.bootstrap('a'*64,'measurement')[-1])
         for mode in ('full','publish','retry'):
             with self.assertRaises(Exception): r.bootstrap('a'*64,mode)
+
+    def test_old_kernel_without_memory_peak_reports_unknown_not_failure_or_invented_peak(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder); (root/'memory.current').write_text('123456')
+            result=r.resource_sample(root)
+            self.assertIsNone(result['memory_peak_bytes'])
+            self.assertEqual(result['memory_current_bytes'],123456)
+            self.assertEqual(result['memory_peak_status'],'UNAVAILABLE_KERNEL_NO_MEMORY_PEAK')
+            self.assertGreater(result['process_peak_rss_kib'],0)
+            (root/'memory.peak').write_text('234567')
+            result=r.resource_sample(root)
+            self.assertEqual(result['memory_peak_bytes'],234567)
+            self.assertEqual(result['memory_peak_status'],'MEASURED')
 
 
 if __name__ == '__main__': unittest.main()

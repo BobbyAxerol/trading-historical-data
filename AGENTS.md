@@ -12,6 +12,11 @@
   actual Docker AND kernel profile proof. No GET/fullA1/CAS/timer/raw deletion,
   image build/pull, environment install, push/merge or other-project changes.
   Source and execution: OKX_N2_R1_EXECUTION_20261114.md.
+- Actual fixture1 STOP at10:36:06VN: missing optional memory.peak in our
+  harness, exit1/noOOM/restart0 BEFORE codec tests/measurement. Corrected
+  source has26 tiny stdlib tests PASS; actual corrected-container tests NOT
+  RUN. No fixture retry or conditional measurement start; retain full missing-
+  accounting conservative charge/evidence. R1 does not unblock full N2.
 
 ## N2-R1 source preparation —14Nov2026, no new runtime grant
 

@@ -59,6 +59,20 @@ def fence(*, now, cpu, reads, output, temporary):
             and temporary <= 2*GIB, 'R1_CUMULATIVE_LIMIT_FINALIZATION_RESERVE')
 
 
+def resource_sample(cgroup):
+    """Missing optional peak telemetry is explicit, never fabricated or fatal.
+
+    Older kernels expose memory.current/max/events without memory.peak. The
+    enforced memory.max remains mandatory in inside(); current and RSS are
+    observations, NOT substitutes for an unavailable historical cgroup peak.
+    """
+    root = Path(cgroup); peak = root/'memory.peak'
+    return dict(memory_current_bytes=int((root/'memory.current').read_text()),
+        memory_peak_bytes=int(peak.read_text()) if peak.exists() else None,
+        memory_peak_status='MEASURED' if peak.exists() else 'UNAVAILABLE_KERNEL_NO_MEMORY_PEAK',
+        process_peak_rss_kib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)
+
+
 def source():
     names = sorted(closure(n.REPO, [__file__.split(str(n.REPO)+'/')[-1],
         *[x.replace('.', '/')+'.py' for x in TESTS]]))
@@ -129,8 +143,7 @@ def inside(mode):
         if not force and time.monotonic()-last < 2: return
         alloc = meter.allocation(out)
         latest = dict(cpu_seconds=cpu(), read_bytes=max(logical, meter.process_io()['rchar']),
-            **alloc, memory_peak_bytes=int((cg/'memory.peak').read_text()),
-            process_peak_rss_kib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)
+            **alloc, **resource_sample(cg))
         fence(now=time.time(), cpu=reg['cpu_debit']+latest['cpu_seconds'],
             reads=reg['read_debit']+latest['read_bytes'],
             output=reg['output_debit']+latest['output_bytes'], temporary=latest['temp_bytes']+64*MIB)
@@ -220,7 +233,7 @@ def inside(mode):
         import importlib.metadata
         final = dict(report, passed=passed, mode=mode, kernel=kernel,
             accounting=dict(cpu_seconds=cpu(), read_bytes=max(logical, meter.process_io()['rchar']),
-                **meter.allocation(out), memory_peak_bytes=int((cg/'memory.peak').read_text())),
+                **meter.allocation(out), **resource_sample(cg)),
             wall_seconds=time.monotonic()-started, codecs={k:importlib.metadata.version(k) for k in ('pyarrow','duckdb')},
             source_zip_sha256=reg['source_zip_sha256'], network_requests=0,
             consumer_released=False, source_accepted=False, live_canary_qualified=False, raw_deleted=0)

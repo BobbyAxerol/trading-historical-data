@@ -1,5 +1,17 @@
 # _get_data Implementation Plan
 
+## N2-R1 approved; first fixture stopped —10:36VN14Nov2026
+
+[R1 actual execution](OKX_N2_R1_EXECUTION_20261114.md): Bobby approved the exact
+finite offline packet; committed source `e68ebc4` ran one fixture container.
+Harness read optional missing memory.peak, then failed final accounting on
+the same read: actual exit1/noOOM/restart0, BEFORE codec suite or eight-group
+measurement. Corrected source26 tiny stdlib tests PASS; real-codec/pilot NOT
+RUN. No retry, new GET, publication, updater or data deletion. Preserve all
+old/new evidence and conservative missing-accounting charges. Existing three
+public venue datasets are unchanged; full N2 is NOT complete. The historical
+proposal/preparation entries below do not authorize another start.
+
 ## N2-R1 source ready; bounded measurement proposal pending —14Nov2026
 
 [N2-R1 proposal](OKX_N2_RECOVERY_MEASUREMENT_PROPOSAL_20261114.md): source-only
