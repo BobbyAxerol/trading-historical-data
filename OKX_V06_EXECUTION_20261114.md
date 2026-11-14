@@ -141,3 +141,29 @@ double-counted. The same06:20UTC17Nov deadline and all original caps remain.
 51matching tiny fixtures PASS/0skip0.650s before the corrective source freeze;
 actual second startup/admission must still pass before further GET. No third
 start, full regression claim, publication or permanent updater is allowed.
+
+**Retry2 admitted and RUNNING at07:09:13UTC**, actual container
+`primus-hmd-okx-venue-v06-20261114-capture-2`, ID
+`2808f8a241ab06ec3f4efbc03712fc218cc1156ede776a188bbd1cb733fee376`.
+Frozen source commit `906ed81`, ZIP
+`69d472c89013874bc23426a70dcc152d2fa49340d61d8f94dd77f3022f1099e2`.
+Final matching52tiny tests PASS/0skip0.787s; startup real one-page codec
+PASS0.564CPU-s. Bounded stopped-checkpoint probe verified353pages/38669
+written rows and all referenced raw/Parquet SHA256, upper read32,394,269B;
+this is a small reuse-integrity check, NOT S1/T1 A1 or full-history acceptance.
+
+At07:09:59UTC, retry progress143new pages/42831new rows, six minute windows
+at their request boundary,0revisions/0quarantines; recent metric windows were
+reused rather than fetched again. Total retained rows at that point81500
+(native metric feature rows +1m candles, NOT a joined metrics row count).
+Actual Docker running/noOOM/restart0 and fresh progress confirmed activity;
+no retry final result existed at this check.
+Current free volume1138.49GiB/local194.16GiB reflects shared-host activity,
+not a claim that V06 deleted or reclaimed files.
+
+**Current operator files are `attempt-2/progress.json`,
+`attempt-2/heartbeat.json`, and later `attempt-2/result.json`.** The first
+root-level result deliberately remains the stopped-attempt1 evidence; do not
+interpret that retained old receipt as current retry status. Both attempts
+share the original `transport/budget.json` cumulative GET ledger. Never start
+a third container or renew the packet by re-running either launcher.
