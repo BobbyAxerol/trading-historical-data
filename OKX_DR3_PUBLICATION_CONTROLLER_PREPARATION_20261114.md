@@ -152,3 +152,14 @@ These edits are outside all three frozen closures. No publication source config,
 activation clock, child unit, ACL/CAS, venv/timer/GET/image/raw cleanup or push.
 Full DR3 acceptance/settlement, actual audit-stage quiescence, separately committed
 fresh publication source/config and real Bobby/Thanhvuong checks still required.
+
+### Post-commit interlock closure verification
+
+At sourcecommite7168acf0dfbeb99e25bcb4bb67f69d37eba4c75, the actual
+committed-source checker verifies all194closure members/25reader modules;
+ZIP728502B/SHA256be9bd2e865110dbcda7bfcb510e5c7b526cc9a03873aca2647c94d427760365c,
+1.964671wall seconds. Unrelated dirty files are excluded. This supersedes the
+older172member source candidate ONLY for future registration; no runtime
+publication config/clock was created. Fresh exact DR3 still running/noOOM/
+restart0; R1 unit active/MainPID3886077 and no named audit container. Existing
+manifest/reader environments remain unchanged; all actual release gates remain.
