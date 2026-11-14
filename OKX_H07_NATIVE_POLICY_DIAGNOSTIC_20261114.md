@@ -61,3 +61,40 @@ Before the local commit, all126DR3/43V06/128R1 frozen source members and
 their ZIP hashes match; all four new source/test files are outside those
 closures. No live worker hotpatch. Source/config commits and the actual M1
 result follow separately; no diagnostic has started at this checkpoint.
+
+## Actual M1 result —20:06:57UTC14Nov2026
+
+Source177270c and separate source-config63fb349 preceded the ONE actual
+process. Native volume guard returned ACTIVE_BINDINGS_VERIFIED before launch;
+local205715230720B and volume1136430620672B free exceeded unchanged floors.
+PID4115808/UID1000 completed exit0; this start is CONSUMED, no M1 retry.
+
+- Registration SHA256f4c314022a87415b6a331d312fe802322d72ffc90fe19a718802279aae3f3738,
+ 2085B; source-confige7c64f367de1b9eccc7c5c7d923817dc5aadae8c33faa7bee0bcba7ec2e82c6a.
+- Result SHA256ad7dc9cb80acd2809c4da37baec75500580229dc2ac67ca9a0bfed75995c0055,
+ 2229B, statusACTUAL_PINNED_PUBLIC_SIX_MINUTE_POLICY_DIAGNOSTIC_PASS.
+- Actual six exact accepted INDEX minutes,736native option members,
+ 438causal eligibility windows; all4public selector views match the planner.
+ Selected counts00:00/00:02/00:03/00:05UTC are0/438/438/438. The first0
+ correctly preserves past-only observed presence, not a missing-history or
+ venue-empty claim. Both rights/all native expiries use the same rule.
+- Actual2.960285wall-s/2.854124processCPU-s/113351113process-rcharB.
+ The recorded629120KiB is getrusage lifetime/inherited high-water evidence,
+ NOT a measured before-limit processVmHWM or native-unit isolation certificate.
+ Do not use it to certify a lower-memory profile.1GiBAS/45CPU/120wall limits
+ were applied by the committed entry before Arrow imports; shared-heavy/full
+ data and actual-two-user gates remain separate.
+- Reported total CPU with the unrefunded120prep+15tail reserves is
+ 137.854124<180s. Read including128MiBprep+64MiBtail is314677705<536870912B.
+ Receipts total4314B<2MiB; no failure receipt. No raw/book payload/GET/source
+ writes or consumer installation occurred. Only the two private M1 receipts
+ were created under phase_h07_policy/20261114-M1-v1.
+- Canonical manifest remaineddfdf36ca…; no CAS/endpoint/timer change. Public
+ rc12 imports came from its verified wheel; collector helpers were compiled
+ from separately hash-verified bytes, not imported from a dirty checkout.
+
+This evidence covers SIX minutes and four views, not all30days, future fresh
+held quotes, economic-factor vintages or actual Thanhvuong execution. The
+remaining full H07 packet must use the normal shared slot, cover the complete
+reference windows and actual held/read/bootstrap/cursor/user cases. Existing
+explicit-ID consumer semantics and all quarantine masks remain unchanged.

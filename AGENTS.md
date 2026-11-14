@@ -2,6 +2,10 @@
 
 ## H07 policy oracle and six-minute public diagnostic M1 —14Nov2026
 
+- Actual M1 source177270c/config63fb349 completed exit0, UID1000, six index
+  minutes/736members/fourviews0/438/438/438match,2.96wall/2.85CPU-s. ONE
+  start CONSUMED; never rerun. This is not full30-day/held/two-user acceptance.
+  Preserve receipts/ad7dc9cb… and all original caps/costs; manifest unchanged.
 - Reuse existing OptionPrefilter/native selector; no duplicate ATM lake or
   actual-data/user/executable claim from generated fixtures. Full H07 remains
   pending. Exact12-field card: OKX_H07_NATIVE_POLICY_DIAGNOSTIC_20261114.md.

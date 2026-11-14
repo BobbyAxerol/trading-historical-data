@@ -10,6 +10,10 @@ tiny six-minute public-reader diagnostic, fixed20:40UTC14Nov,180TOTALCPU/
 512MiBread/2MiB receipt budget,1CPU1GiBAS/45CPU/120wall; source/config must be
 committed before the one exclusive start. No book payload, GET, live source,
 manifest/endpoint/env/timer/raw cleanup change. Full H07 remains pending.
+Actual20:06:57UTC: source177270c/config63fb349, ONE process exit0, real public
+six reference minutes/736members/438windows; four reader counts0/438/438/438
+match independent planner.2.960wall/2.854CPU/113351113rcharB; existing manifest
+unchanged, M1 consumed. This is NOT full30days/held payload/two-user acceptance.
 
 ## Actual V06-SA1 R1 queued; DR3 publication interlock qualified —14Nov2026
 
