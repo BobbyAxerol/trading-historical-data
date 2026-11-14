@@ -2,11 +2,77 @@
 
 ## 1. Status and authority
 
-REGISTERED_SOURCE_PREPARATION, not started. This additive, finite measurement
+ACTUAL_EIGHT_GROUP_MEASUREMENT_COMPLETE; full acceptance remains incomplete.
+This additive, finite measurement
 implements the owner's ordered completion goal/auto-approved recommended
 in-scope transitions. It does not reuse DR1's consumed start or change its fit.
 No full acceptance, publication, incremental or historical capture follows
 automatically from a calibration PASS.
+
+### Actual execution and settled evidence
+
+The one start is CONSUMED; do not run CAL1 again. Exact CID
+`bc96c86d91a4534de06ac4bb7c307feda8f437d6212320e64b5041e0cfdc9440`
+started13:53:47.883706558UTC, finished13:54:31.820384565UTC14Nov2026,
+actual exit0/noOOM/restart0. Actual Docker/kernel/mount validation passed
+before147matching Arrow20/duckdb1.5.5 fixtures PASS/zero skips. All8whole
+files,77,089rows completed. Frozen source ZIP9560fb8c... is unchanged.
+
+| Group | Whole rows | Input bytes | Ingest CPU-s | Finalize CPU-s |
+| --- | ---: | ---: | ---: | ---: |
+|1/FUTURES/ETH-USD|1,946|135,869|0.448|0.202|
+|1/OPTION/ETH-USD|1,937|145,384|0.432|0.618|
+|1/SPOT/BETH-ETH|1,947|142,640|0.366|0.180|
+|1/SPOT/ETH-USDT|1,943|136,556|0.361|0.162|
+|1/SWAP/ETH-USD|1,940|133,417|0.419|0.167|
+|1/SWAP/ETH-USDT|33,076|2,086,706|5.900|2.219|
+|2/FUTURES/ETH-USD|1,917|121,725|0.588|0.209|
+|2/OPTION/ETH-USD|32,383|1,840,235|8.116|2.548|
+
+Worker actual cgroup36.792188CPU-s/process36.788727CPU-s, process rchar
+123,357,000B, physical process read83,996,672B and294,620KiB RSS peak.
+Cgroup memory.peak is unavailable, not substituted with RSS/current.
+Settled total276.792188CPU-s/458,901,320readB INCLUDES nonrefundable prep/
+controller reserves; these are charged costs, not actual CPU execution time.
+Own retained allocation27,512,832B:7,491,584output+20,021,248scratch/temp;
+64MiB tmpfs and report allowances remained inside caps. No extra downloads,
+source mutation, raw deletion or manifest/publication/user environment action.
+
+Controller process CPU2.099103s/rchar17,840,088B are below reserved ceilings.
+Its lifetime ru_maxrss reports629,120KiB, including pre-limit preparation/exec
+history; do NOT use this as evidence that the entire preparation stayed below
+256MiB or that its cgroup peak was measured. The256MiB scope limit was applied
+after source preparation. Worker isolation/profile and the above measurement
+receipts are actual evidence; full prep-controller resource qualification is
+not proved by this run's green completion string. A future successor must
+bound/record source preparation separately and qualify controller limits from
+the beginning. Do not rewrite old receipts to hide this telemetry limitation.
+
+Small receipts below private state/phase_h06_acceptance/20261114-A1-CAL1-v1:
+
+- activation7a3c65a8bb6749bc0e71fddbc4be32b3d98d23ff6cc7451a1464fa62e1e35ce1.
+- measurementsd9da819838edf03730f3b476da14be9a731f07d4d1db744324d4af9ccfcccc2d.
+- terminal369ac3ec8717d5ed020ccc92c14f408035cfb9d60241c3ef2a6acad595b12bd5.
+- completion1ae02ef057facbccdd31b028a6e6bffb35d0965b38ed896cdb543c7709b93560.
+
+### Next fit is NOT yet proved
+
+Separating physical-source charges already changes the two large groups'
+ingest denominator from1,743/1,705 sampled rows to33,076/32,383 whole rows.
+A read-only diagnostic over ALL144,853,961archive rows, using exact3xphysical
+input bytes plus whole-part per-row finalization and2xmargin, gives166.758GB
+core-read and76,665.897core CPU-s. Neither includes all recovery/copy/proof/
+S1/controller costs and neither is a full acceptance/admission receipt.
+
+Blindly scaling every small sample temp peak instead gives183.167GB, ABOVE
+the128GiB ceiling. That includes fixed DB/catalogue and bounded WAL costs and
+is NOT a trustworthy spill model; it is also not permission to dismiss the
+ceiling or inflate it. Before a full successor: account durable DB growth,
+bounded WAL and full-size external-sort spill separately, include all old
+costs and actual controller/preparation bounds. Reuse a previous exact prefix
+only with identical original DB/WAL hashes and authentic proof/source pins;
+the changed closed DR1 scratch file alone is NOT that proof. No new full
+worker has been launched from this result.
 
 ## 2. Objective
 

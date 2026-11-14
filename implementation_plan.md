@@ -13,6 +13,13 @@ goal; fresh normal slot/five leases/actual profile/tests remain mandatory.
 No fullA1 resume/fetch/publication/manifest/env/timer/raw deletion from CAL1.
 V06 continues independently; its new coverage still needs actual acceptance.
 
+CAL1 actually COMPLETE13:54:31UTC:singleCIDbc96c86d...,exit0/noOOM/restart0;
+147matching codec tests/8whole files77089rows PASS. Actual worker36.792188CPU,
+charged276.792188CPU/458901320readB including reserves. Read model defect is
+measured, but remaining full fit still NOT_PROVED: DB/WAL/spill and all prior
+costs need proper accounting; prep/controller peak qualification remains a
+separate caveat. No old retry, full acceptance or publication started here.
+
 ## V06 exact read-only page acceptance prepared —14Nov2026
 
 [Source preparation and actual limits](OKX_V06_READ_ONLY_ACCEPTANCE_PREPARATION_20261114.md):

@@ -14,6 +14,12 @@
   ALLoutput,one start/zero retry. Preserve old costs/110000CPU ceiling.
   No fetch/full acceptance/publication/timer/env/image/raw deletion/push.
   Source/receipt pins and settled calibration gates precede any new recovery.
+- CAL1 single start now CONSUMED:actual exit0/noOOM/restart0,147codec tests
+  and8whole parts/77089rows complete;36.792188actual workerCPU,276.792188
+  charged totalCPU/458901320readB incl reserves. No full fit/acceptance yet.
+  Controller lifetime RSS includes pre-limit prep;256MiB prep peak is NOT
+  certified. Next successor needs explicit prep/controller qualification
+  plus separate DB/WAL/spill fit, not automatic old CAL1/DR1 retry/cap raise.
 
 ## V06 read-only page auditor prepared —14Nov2026
 
