@@ -1,5 +1,18 @@
 # _get_data Implementation Plan
 
+## DR1 FIT_STOP; additive whole-physical-part calibration —14Nov2026
+
+Actual DR1 exited1/noOOM/restart0 at13:23UTC, after exact prefix27,876,073rows
+PASS; full acceptance/benchmark/publication still incomplete. Read fit1.217TB
+is an over-extrapolated estimate, NOT actual used disk/read. Frozen old fit,
+receipt costs and consumed start remain immutable. [CAL1 finite measurement](OKX_A1_WHOLE_PART_CALIBRATION_20261114.md)
+uses SAME pipeline/pinned codecs on eight exact whole files, not row-group0:
+2CPU4GiB,1200TOTALCPU/8GiBread/2GiBtemp/1GiBalloutput,one start/zero retry,
+fixed prep-inclusive deadline14:29:30UTC. Registered under ordered auto-approved
+goal; fresh normal slot/five leases/actual profile/tests remain mandatory.
+No fullA1 resume/fetch/publication/manifest/env/timer/raw deletion from CAL1.
+V06 continues independently; its new coverage still needs actual acceptance.
+
 ## V06 exact read-only page acceptance prepared —14Nov2026
 
 [Source preparation and actual limits](OKX_V06_READ_ONLY_ACCEPTANCE_PREPARATION_20261114.md):

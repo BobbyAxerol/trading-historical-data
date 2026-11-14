@@ -1,5 +1,20 @@
 # Historical Market Data — Locked Session Rules
 
+## A1 CAL1 additive whole-file calibration —14Nov2026
+
+- DR1 actually exited1/noOOM/restart0 at13:23UTC: exact27,876,073-row prefix
+  PASS, then READ-estimate FIT_STOP; not full acceptance. Preserve authentic
+  terminal/prefix/fit/completion and consumed start. Whole-file charge scaled
+  by row-group denominator is a model defect, not1.217TB actual disk usage.
+- Ordered auto-approved goal admits NEW finite measurement packet
+  OKX_A1_WHOLE_PART_CALIBRATION_20261114.md, not old DR1 retry: SAME pipeline,
+  eight WHOLE parts <=65,536rows each; pinned offline codecs/profile first.
+- Prep-inclusive13:44:30--14:29:30UTC,2CPU/4GiB worker,0.25CPU/256MiB
+  controller, ordinary slot/five leases,1200TOTALCPU/8GiBread/2GiBtemp/1GiB
+  ALLoutput,one start/zero retry. Preserve old costs/110000CPU ceiling.
+  No fetch/full acceptance/publication/timer/env/image/raw deletion/push.
+  Source/receipt pins and settled calibration gates precede any new recovery.
+
 ## V06 read-only page auditor prepared —14Nov2026
 
 - Additive page/window auditors reuse exact native requests/schema and keep
