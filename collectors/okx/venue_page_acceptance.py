@@ -121,6 +121,7 @@ def audit_page(raw, part_rows, page, request):
         unchanged_rows_require_global_reconciliation=page['unchanged'],
         revision_rows=page['revisions'], revision_blocks_clean_candidate=page['revisions'] > 0,
         normalized_source_rows=[normalized[k] for k in sorted(normalized)],
+        written_source_times=times,
         data_accepted=False, source_history_complete=False, empty_means_eof=False,
         consumer_released=False, runtime_writes=0, raw_deleted=0)
 

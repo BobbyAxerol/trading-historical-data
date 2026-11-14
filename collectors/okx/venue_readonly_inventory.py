@@ -16,6 +16,7 @@ import sqlite3
 import stat
 
 from .venue_bars import require
+from .venue_current_acceptance import reconcile_page_current
 from .venue_journal import Request, encoded
 from .venue_native_rest import MinuteRequest
 from .venue_page_acceptance import _identity, header, request_binding
@@ -120,30 +121,44 @@ class _Inventory:
             yield value
 
     def current(self, state, request, event_ms):
-        """Bounded indexed lookup for later source/current-events reconciliation.
+        """Compatibility point lookup; acceptance should use current_batch.
 
         Returning a row is not a digest comparison or full-store proof. The
         existing source digest, complete overlap/revision reconciliation and
         total current-event count still belong to the acceptance controller.
         """
+        return self.current_batch(state, request, [event_ms]).get(event_ms)
+
+    def current_batch(self, state, request, event_times):
+        """One indexed SELECT for one <=300/100-key page, not one per row.
+
+        Validate the frozen request once per page. No full-store map/scan,
+        missing-row synthesis or source DB writes. The caller still owns
+        actual process-rchar accounting, all digests and global cardinality.
+        """
         expected = _state(state, self.kind)
+        limit = 300 if self.kind == 'minute' else 100
         require(type(request) is type(expected) and request == expected
-            and type(event_ms) is int and request.start_ms <= event_ms < request.end_ms,
+            and isinstance(event_times, (list, tuple)) and len(event_times) <= limit
+            and all(type(t) is int and request.start_ms <= t < request.end_ms
+                    for t in event_times) and len(set(event_times)) == len(event_times),
             'V06_INVENTORY_CURRENT_REQUEST_KEY')
-        values = self._rows('SELECT * FROM current_events WHERE series=? AND event_key=?',
-            (state['series'], str(event_ms)), maximum=1)
-        try:
-            value = next(values, None)
-            if value is not None:
-                require(value['series'] == state['series'] and value['event_key'] == str(event_ms)
-                    and _pin(value['digest']) and _pin(value['binding'])
-                    and type(value['page']) is int and 0 <= value['page'] < MAX_PAGES
-                    and type(value['row_no']) is int and 0 <= value['row_no'] <
-                        (300 if self.kind == 'minute' else 100),
-                    'V06_INVENTORY_CURRENT_EVENT_POINTER')
-            return value
-        finally:
-            values.close()
+        if not event_times:
+            self._check()
+            return {}
+        keys = {str(t): t for t in event_times}
+        sql = ('SELECT * FROM current_events WHERE series=? AND event_key IN ('
+               + ','.join('?' for _ in keys) + ')')
+        result = {}
+        for value in self._rows(sql, (state['series'], *keys), maximum=len(keys)):
+            key = value['event_key']
+            require(value['series'] == state['series'] and key in keys
+                and keys[key] not in result and _pin(value['digest']) and _pin(value['binding'])
+                and type(value['page']) is int and 0 <= value['page'] < MAX_PAGES
+                and type(value['row_no']) is int and 0 <= value['row_no'] < limit,
+                'V06_INVENTORY_CURRENT_EVENT_POINTER')
+            result[keys[key]] = value
+        return result
 
 
 @contextmanager
@@ -258,18 +273,31 @@ def open_inventory(root, pin, *, kind, guard, terminal_guard, charge):
         os.close(directory_fd)
 
 
-def audit_committed_windows(inventory, *, audit, consume, report):
+def audit_committed_windows(inventory, *, audit, consume, report, reconcile_current=False):
     """Wire the actual inventory to existing page/window auditors, streaming.
 
     audit must be the separately admitted physical page auditor. No callback,
-    local cursor match or summary here certifies current_events, global source
-    completeness, reader benchmark, quarantine recovery or publication.
+    local cursor match or summary here certifies global source completeness,
+    reader benchmark, quarantine recovery or publication. reconcile_current
+    additionally checks each selected source digest and every written locator
+    using one bounded indexed lookup per page. Global count/revision-table
+    checks remain separate; no history-sized current-event collection.
     """
     require(isinstance(inventory, _Inventory) and all(callable(c) for c in
-        (audit, consume, report)), 'V06_INVENTORY_EXPLICIT_STREAM_CONNECTION')
+        (audit, consume, report)) and type(reconcile_current) is bool,
+        'V06_INVENTORY_EXPLICIT_STREAM_CONNECTION')
     windows = pages = selected = written = revisions = 0
+    current_rows = 0
     for state, request in inventory.windows():
-        result = audit_window(state, request, inventory.pages(state, request), audit=audit,
+        def audit_connected(page, bound_request):
+            nonlocal current_rows
+            proof = audit(page, bound_request)
+            if reconcile_current:
+                checked = reconcile_page_current(page, bound_request, proof,
+                    lookup=lambda times: inventory.current_batch(state, bound_request, times))
+                current_rows += checked['selected_source_rows_checked']
+            return proof
+        result = audit_window(state, request, inventory.pages(state, request), audit=audit_connected,
             consume=lambda rows: consume(state, request, rows))
         report(result)
         windows += 1; pages += result['pages_audited']
@@ -277,6 +305,7 @@ def audit_committed_windows(inventory, *, audit, consume, report):
         revisions += result['revision_rows']
     return dict(status='READONLY_COMMITTED_WINDOW_CHAINS_AUDITED_NOT_GLOBAL_ACCEPTANCE',
         windows=windows, pages=pages, selected_source_rows=selected, written_rows=written,
-        revision_rows=revisions, current_events_reconciled=False,
+        revision_rows=revisions, page_current_rows_checked=current_rows,
+        page_current_reconciliation_enabled=reconcile_current, current_events_reconciled=False,
         source_history_complete=False, data_accepted=False, consumer_released=False,
         runtime_writes=0, raw_deleted=0)

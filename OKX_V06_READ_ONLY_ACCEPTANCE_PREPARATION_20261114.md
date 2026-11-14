@@ -248,3 +248,70 @@ These V06 witnesses are NOT the70daily-series audit and cannot be added to it
 as73distinct series or used to alter its66spot+4delivery masks. No accepted
 interval/frontier, consumer endpoint, manifest, quota, timer or environment
 changed. Both frozen workers remain independently active.
+
+## 15. Batched source/current-event reconciliation —14Nov2026
+
+1. **Status/authority:** SOURCE_IMPLEMENTED, source/SQLite fixtures PASS only,
+   under the owner-auto-approved ordered H06/H07/H10 goal. No actual V06 DB
+   or payload opened, no new finite runtime scan/clock/unit activated.
+2. **Objective:** avoid one request parse and SQLite query for every source
+   row in the eventual acceptance scan, while checking ALL original overlaps
+   and exact canonical-current pointers, not only written Parquet rows.
+3. **Scope/non-goals:** source/current consistency for committed minute and
+   metric pages only. No capture retry, GET, source correction, journal write,
+   publication, environment change, timer or raw/evidence retirement.
+4. **Prerequisites:** actual clean stopped writer, settled costs, authentic
+   DB/plan/source/manifest pins and separately finite normal-slot admission.
+   Keep the existing immutable read-only inventory and anchored physical
+   page-audit gates; a fixture callback does not prove these runtime facts.
+5. **Guide/reuse:** H06/H07/H10 and sections7/13 above. Reuse the writer's
+   `venue_journal.digest`, original native request/normalizers, existing
+   physical page audit and window-chain audit; no alternate economic digest.
+6. **Deliverables:** `venue_current_acceptance.reconcile_page_current`;
+   `current_batch` on the immutable inventory; opt-in
+   `audit_committed_windows(..., reconcile_current=True)` connection; source
+   fixtures. Page proof now preserves its exact `written_source_times`.
+7. **Ordered work:** audit the original raw/physical page once; retain sparse
+   normalized rows and ordered written times. Query the current_events
+   composite primary key with ONE bounded `series=? AND event_key IN (...)`
+   SELECT, validating the request ONCE for that page. Check every source
+   digest, including unchanged overlaps. Written rows must own the exact
+   binding/page/sorted-part row_no. Unchanged source must point elsewhere,
+   earlier if in the same window. Missing/extra keys or any revision STOP.
+   Preserve `raw_json` and all original digest semantics: only source_sha256
+   and ingested_at are excluded by the original writer. Do not hash the full
+   physical Arrow dict: NULL padding changes that sparse-row digest.
+8. **Tests/results:**103tiny stdlib/SQLite regressions PASS,0skips in0.807s;
+   0.990268s including discovery/imports,0.608622processCPU-s and31892KiB peak
+   RSS. This includes19new tests plus84prior inventory/window/page/minute
+   tests. Actual generated300-key minute and100-key metric DB fixtures each
+   execute ONE SELECT and ONE request parse, not300/100 of either. This is
+   a query-count/source test, NOT a full-data performance speedup claim.
+   Cases cover sparse-vs-physical digest, exact excluded digest fields,
+   unchanged overlap, locator/digest/series/key/schema/count/type corruption,
+   revisions, empty-not-EOF, cap refusal/no retry and read-only source hashes.
+   Real generated three-page SQLite chain checks all4selected source rows,
+   including one unchanged overlap, with3indexed page lookups and bounded
+   consumption. Actual V06/container/reader benchmark remains NOT_RUN.
+9. **Resources:** tiny tests limited to1CPU affinity/512MiB address space/
+   30CPU-seconds/60wall-seconds. No heavy-slot bypass or old budget reuse.
+   At most300/100 source/current keys retained per page, SQL cursor batches32,
+   same4MiB cache/no mmap. Outer admitted runtime MUST meter actual process
+   rchar/CPU/RSS and whole IO/temp/output caps; per-query bounds are not a
+   whole-process memory or read-budget proof.
+10. **Exit criteria:** bounded source/current page reconciliation is wired,
+    NOT full-store acceptance. Every actual page still needs auditing; global
+    current-event cardinality/extraneous keys and revision-table reconciliation,
+    pending/quarantine disposition, lifecycle/coverage, independent accepted
+    overlap, compaction/index and actual reader/cursor/RAM benchmark remain.
+    `current_events_reconciled`, `data_accepted`, `source_history_complete`
+    and `consumer_released` stay false in these source summaries.
+11. **Stop/recovery:** source/identity/hash/cursor/quantity/digest/pointer drift,
+    missing key, revision, live writer or budget refusal propagates without
+    retry, row deletion, mutable journal recovery or quota refund. Preserve
+    frozen workers, all failed receipts and market-data inputs/checkpoints.
+12. **Handoff/cleanup:** focused allowlisted local commit only, after fresh
+    frozen ZIP/startup pin verification. Tests self-clean disposable fixtures;
+    no original raw/Parquet/state deleted, no image/wheel/environment build or
+    install, CAS, updater or push. B0 remains historical
+    `pass_with_accepted_waivers`, not a newly executed B0 acceptance.

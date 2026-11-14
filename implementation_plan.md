@@ -1,5 +1,16 @@
 # _get_data Implementation Plan
 
+## V06 source/current-events page reconciliation connected —14Nov2026
+
+[Bounded lookup, exact sparse digests and remaining global gates](OKX_V06_READ_ONLY_ACCEPTANCE_PREPARATION_20261114.md#15-batched-sourcecurrent-event-reconciliation-14nov2026):
+one indexed SELECT and one request validation per <=300minute/100metric page,
+including all unchanged overlaps and exact written locators. Existing physical
+page/window auditors reused through opt-in reconcile_current; no full-history
+map or original-source writer.103tiny fixtures PASS/0skip in0.807s,31892KiB
+RSS. No actual V06 audit/publication/commissioning claim. Both frozen workers
+continue unchanged; original global count/revision/lifecycle/coverage,
+compacted index and actual reader/RAM acceptance remain required.
+
 ## V06 stopped-journal inventory wired —14Nov2026, source only
 
 [Read-only inventory and exact remaining gates](OKX_V06_READ_ONLY_ACCEPTANCE_PREPARATION_20261114.md#13-read-only-original-journal-inventory-connection-14nov2026):

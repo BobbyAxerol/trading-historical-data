@@ -49,6 +49,7 @@ class PageProjectionTests(unittest.TestCase):
         self.assertEqual((row['volume_native'],row['volume'],row['quote_volume']),
             (Decimal('10'),Decimal('.1'),Decimal('300.1')))
         self.assertEqual(result['source_disposition'],'PAGE_COMMITTED_NOT_COMPLETE')
+        self.assertEqual(result['written_source_times'], [STAMP+MINUTE])
         self.assertFalse(result['data_accepted']);self.assertFalse(result['source_history_complete'])
 
     def test_original_order_may_descend_but_retained_part_must_be_sorted(self):
@@ -87,6 +88,7 @@ class PageProjectionTests(unittest.TestCase):
         self.assertEqual(result['written_rows'],0)
         self.assertEqual(result['unchanged_rows_require_global_reconciliation'],1)
         self.assertEqual(len(result['normalized_source_rows']),1)
+        self.assertEqual(result['written_source_times'], [])
 
     def test_revision_stays_blocking_not_last_write_wins_acceptance(self):
         result=audit_page(*fixture(revisions=1))

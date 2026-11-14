@@ -1,5 +1,17 @@
 # Historical Market Data — Locked Session Rules
 
+## V06 bounded source/current-event reconciliation —14Nov2026
+
+- One indexed current_events lookup per <=300minute/100metric page; frozen
+  request parsed once. Reuse EXACT original sparse-row digest, not physical
+  Arrow NULL-padded dicts; all overlaps and written binding/page/row_no checked.
+- Revisions/missing keys/digest or locator drift STOP, never last-write-wins.
+  Page reconciliation is not global cardinality/revision/lifecycle/coverage
+  acceptance. Actual process-rchar/CPU/RSS and stopped/pinned scan still required.
+-103tiny source/SQLite fixtures PASS/0skip; no live DB/payload audit, source
+  change in either frozen closure, new runtime grant, CAS/timer/env/raw cleanup
+  or push. Guide: OKX_V06_READ_ONLY_ACCEPTANCE_PREPARATION_20261114.md§15.
+
 ## V06 stopped-journal inventory source —14Nov2026
 
 - Actual clean terminal/accounting/pins and finite scan admission precede any
