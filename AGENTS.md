@@ -14,12 +14,17 @@
 - SAME110000TOTALCPU/128GiBtemp/24GiBout, new independent256GiBread with
   old known+UNKNOWN retained. Fixed15:20UTC14Nov to SAME02:11:37UTC15Nov,
   one2CPU4GiB offline worker/zero retry. Lower pipeline104→99GiB to count
-  retained copies/new clone; new180prepCPU/900controllerCPU based on real
+  retained copies/new clone; new360prepCPU (FULL180failed+180new)/900controllerCPU
+  and256MiBprep reads preserve the failed pre-start within SAME totals, based on real
   supervision, not refund of spent old reserves. Fresh remaining fit required.
 - Actual prep/controller/worker profiles, ordinary slot/five leases/guards
   and full matching tests mandatory. No GET/build/install/publication/timer/
   raw or failed-evidence deletion/push/V06 change. Exact12-field card:
   OKX_A1_DR3_PROJECTED_REUSE_ACCEPTANCE_20261114.md.
+- Actual single worker started15:33:40UTC,CIDed0f49a5...,sourceZIP4bb31d34...;
+  Docker/kernel/mount profile and210actual codec fixtures PASS/zero skips,
+  post-fixture fitPASS. StageALL248_SOURCE_HASHES, noOOM/restart0. First/only
+  DR3 start CONSUMED; no second/retry/hotpatch. Full acceptance still pending.
 
 ## Finite prefix-normalization measurement NORM1 —14Nov2026
 

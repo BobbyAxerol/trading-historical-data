@@ -15,8 +15,13 @@ Fixed SAME final02:11:37UTC
 15Nov;110000TOTALCPU/128GiBtemp/24GiBout unchanged, finite256GiBread with
 olderknown+UNKNOWN preserved, one2CPU4GiB offline worker/zero retry. Model
 CPU109895.58/read233.06GB/temp137.05GB fit, not actual completion guarantee.
-Pipeline temp lowered99GiB to include retained copies+new clone. NOT_STARTED;
-no fetch/publication/timer/cleanup or V06 change.
+Pipeline temp lowered99GiB to include retained copies+new clone.
+Actual15:33:40UTC CIDed0f49a5... started2CPU4GiB/noOOM/restart0; Docker/kernel/
+ROmount profile and210matching-image fixtures PASS/zero skips, actual initial
+fitPASS. StageALL248_SOURCE_HASHES, full acceptance/benchmark pending.
+First/only DR3 worker start CONSUMED; no retry/hotpatch. V06 independently
+continues25.57Mnew rows/85382pages/619task boundaries (not accepted count).
+No fetch/publication/timer/cleanup or V06 change.
 
 ## H06/H07 incoming-prefix normalization measurement —14Nov2026
 

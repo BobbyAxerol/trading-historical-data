@@ -93,3 +93,30 @@ oldCPU and allocations match; fresh remaining fit109895.579875CPU/
 233057480468readB/22030271165outB/137053865998tempB, no blockers.
 30focused stdlib regressions PASS/zero skips; actual matching full-image suite
 remains mandatory. No new deadline/start or original failure evidence rewrite.
+
+### Actual single-worker launch —14Nov15:33:40UTC
+
+- Corrected registration source470beef/committed pin81cea72; new CID
+  ed0f49a5a7ab04edee506549439adc5a2ad966501abd8d5771a63f9336f5bd95
+  started15:33:40.773117205UTC. Exact actual running/noOOM/restart0,
+ 2CPU4GiB/noSwap/networknone/read-only mounts/kernel profile PASS.
+- Actual210matching-image fixtures PASS/zero skips; post-fixture initial
+  fitPASS109911.472297CPU/233188459831readB/22063841981outB/
+ 137053865998tempB. These remain estimates, not data acceptance.
+- At15:34UTC stageALL248_SOURCE_HASHES, chargedCPU34704.792734/read8990299412B,
+  RSSpeak219412KiB. All old/NORM/failed-prep costs included. First and only
+  DR3 worker start now CONSUMED; no second/retry or worker hotpatch.
+- Actual profile/source/receipts: activation2e9cc5b5706ef9cca2f449ee56baaac95739c50fc79155372298768a327395c0;
+  registratione9219fa9a46c0df0a24b9e388f2d74c0c3b5f5aaebbce9f0834c88531520846d;
+  starte6728ac314a1746b56f3831cb8432f39b780d363c630cf34b4598ed410eef875;
+  launcha3e38eed3ad285aa616b673bfa9c6d8c0cac9d350c239be0ebadb8b14b6834d0;
+  kernela7d27c2fdfe077b2c378324dde78205658bc403000199e2ef88a6829334900fb;
+  profile8a2fbf4cac306323a1cf9d8152a0c15a24f632606aedd770ce519dc7b39a6226;
+  fixtures7c9c064141c1a6aaa8111367299872d7e6d78f3428780ef5aa9f0999cf1b14c5.
+- V06 exact CID796b13d9... remains running/noOOM/restart0,25,570,130new rows/
+ 85382pages,619/1553task boundaries,67empty unresolved and two source-unavailable
+  IDs retained; boundary count is not accepted task count. Manifest remains
+  dfdf36ca...; no publication/updater/user install/raw cleanup/image build.
+- Volume free1161567109120B/root206598529024B at15:34UTC. No scratch/evidence
+  deletion. Next wait for real prefix/remaining-fit, full acceptance+benchmark
+  and actual terminal; still wait for V06 before any shared-manifest CAS.
