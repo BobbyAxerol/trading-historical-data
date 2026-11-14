@@ -2,6 +2,18 @@
 
 ## Trạng thái hiện tại
 
+### Cập nhật09:37UTC /16:37VN14Nov2026 — RECOVERY PREFLIGHT, CHƯA RESTART
+
+Owner đã duyệt conditional recovery sau `c9fadc4`: kiểm checkpoint/settle →
+ONE extra start nếu proof/qualified-controller/remaining-fit PASS, giữ tổng
+caps/deadline. Approval này supersede design-only của snapshot09:13 bên dưới.
+`968b51b`:82tiny tests PASS; actual metadata audit8,07s xác minh248receipt
+hash/54.187part size/device, raw-ledger signatures nguyên. Không mở DB/raw/
+Parquet, không tải lại hoặc tiêu extra worker start. Final read tail không
+còn log/cgroup/receipt để settle; admission **BLOCKED** trong quota cũ.
+Đủ file không phải proof DB prefix hoặc payload acceptance. [Actual recovery
+receipt/costs, disk và gate còn thiếu](OKX_A1_RECOVERY_PREFLIGHT_20261114.md).
+
 ### Cập nhật 09:13 UTC /16:13 VN14Nov2026 — STOPPED, GIỮ DỮ LIỆU
 
 A1 đã dừng08:57:01.778UTC, exact full CID `a2d2f372...`, exit137,

@@ -30,7 +30,8 @@ Thẻ này bổ sung, không sửa các receipt/activation/ZIP cũ. Lịch sử 
    không lấy stale completion/positive upper-bound headroom làm start grant.
 9. **Resources:** giữ110000CPU-s/256GiBread/128GiBtemp/24GiBoutput toàn lineage,
   2CPU/4GiB và deadline1794763840 (16Nov00:30:40VN). Metadata subset hữu hạn
-  <=60processCPU/120wall/512MiB/1CPU/64MiB JSON, báo toàn-process rchar/CPU
+  <=60processCPU/120wall/1CPU/64MiB JSON; RLIMIT_AS512MiB đặt sau import
+  không phải một cgroup RSS cap512MiB. Báo toàn-process rchar/CPU/RSS
    kể startup và tiếp tục carry prep/test/probe; không phải quota mới.
 10. **Exit:** metadata match không phải fresh payload SHA, DB recovery,
     acceptance/benchmark hay consumer release. Conditional extra start chưa
@@ -78,3 +79,109 @@ Program chỉ đọc JSON/stat; chế độ trên ghi đúng một receipt mới
 `recovery-preflight-20261114-v1.json` dưới A1 generation. Không mở DB/Parquet/
 raw, không container start. Không dùng lại command nếu receipt đã tồn tại.
 Actual output sẽ ghi dưới đây; không biến fixture thành acceptance thật.
+
+### Actual09:37:29UTC /16:37:29VN — metadata PASS, admission BLOCKED
+
+`968b51b` committed source; exact command trên qua ordinary slot exit0,
+**8,068510wall/8,073789processCPU-s**. Actual audit:
+
+- **248/248 receipt SHA256** khớp capture checkpoint
+  `41c6507ebc6a62571b06dac6bd97679b85d37072ca6e352bfba38bb21f4435a7`.
+- Tám nhóm x31file; **54.187 part/144.853.961rows theo receipt**. Đủ đường
+  dẫn/size/device; raw và per-file SQLite signatures vẫn khớp original
+  inventory. Không phát hiện input missing/metadata mutation trong audit này.
+- Đọc14.318.240B JSON, reserved14.318.493B; conservative whole-process read
+  **18.647.151B** kể startup/imports, không chỉ tính JSON delta. Thêm64KiB
+  finalization read/2CPU-s/64KiB output reserve, không refund.
+- `getrusage` peak **629.120KiB (~614,4MiB)** được giữ nguyên bằng chứng.
+  Không báo RAM512MiB-PASS: RLIMIT_AS sau import không chứng minh RSS cap.
+  Actual vẫn dưới original4GiB; audit không phải isolated worker qualification.
+- Payload/DB mở0, raw deletion0, GET0, container start0, manifest change0.
+  Receipt exclusive3.495logical/4.096allocatedB tại physical runtime:
+  `state/okx_historical/phase_h06_acceptance/20261114-A1-full-v1/recovery-preflight-20261114-v1.json`,
+  SHA **66ec59270acb5d3bdd2b7bd692adff563fdf107c5a5e82a54a9f5d55b271d194**.
+
+Read lower bound sau riêng audit+finalization allowance:
+**223.636.035.593B**; remaining upper bound51.241.871.351B (~47,72GiB).
+Đây vẫn **không** phải spendable quota: thiếu final worker tail và toàn bộ
+design/prep/tests/probes trước audit chưa có terminal settlement chung. Không
+báo con số này là final tổng hay dùng nó để reset debit.
+
+Stat sau audit: original DB/WAL giữ nguyên inode/size/mtime/ctime so với
+preflight; DB5.766.656.000B/WAL15.775.758B. **Không chứng nhận DB prefix**,
+không chạy integrity/replay/copy hay fallback rebuild.
+
+### Luồng song song và disk thực
+
+09:38:31UTC: V06 vẫn `V06_RUNNING_PRIVATE_NOT_RELEASED`, **3.996.720newrows/
+13.340pages** trong start3,0revision/0quarantine. Hai exact-ID unavailable
+vẫn tách ledger; các số trên không phải accepted full-history count.
+09:30 bounded exact Docker check: running/noOOM/restart0 và healthy monitor,
+B0 `pass_with_accepted_waivers`; không tự khởi chạy thứ tư.
+
+`df -B1` trên bind runtime thật: `/dev/sda` còn1.184.614.592.512B (~1.103GiB),
+`/dev/vda1` còn206.457.786.368B (~192GiB). Round này tạo đúng4KiB runtime
+receipt, không tạo payload/image/raw/temp copy. Không xoá gì; DB/WAL và input
+vẫn là active recovery evidence, không phải rác có quyền thu hồi.
+
+## 5. Kết luận và quyền còn thiếu
+
+**Phần được duyệt đã làm:** source/test/retained-input audit. **Extra worker
+start chưa tiêu.** Không phải đang đợi duyệt lại checkpoint package; đang
+fail-closed ở điều kiện settlement/remaining-fit mà package yêu cầu.
+
+Không có nguồn terminal accounting còn truy xuất được từ worker log/cgroup/
+receipt. Trong quota cũ, không thể chứng minh remaining read; tự nhận tail0
+hoặc một reserve đoán sẽ làm sai accounting. Thiếu DB-prefix journal và
+qualified replacement controller vẫn là các prerequisites tiếp theo, không
+được bỏ qua chỉ vì stat đã PASS. Giữ private, chưa acceptance/publication.
+
+Muốn thực thi forensic/conditional resume tiếp cần owner quyết **một envelope
+recovery độc lập hữu hạn hoặc sửa riêng quota/accounting policy**, giữ mọi
+old receipt/spent cost/unknown tail. Đó là thay đổi authority so với “không
+tăng tổng quota”, không được tự suy ra từ approval hiện tại. Không tiêu lượt
+worker bổ sung chỉ để phát hiện lại blocker đã có bằng chứng.
+
+## 6. Đề xuất DR1 — CHƯA DUYỆT, CHƯA CHẠY
+
+Đây là đề xuất thay **read envelope/accounting gate**, không xin lại quyền
+verification/extra start đã cấp. Không gán missing tail bằng0, không gọi
+read cap cũ là chi phí thực đã đo. Owner cần chấp nhận việc giữ lịch sử I/O
+ở trạng thái “lower-bound + terminal tail unknown” rồi cấp read budget mới
+độc lập để tiếp, thay yêu cầu settlement vốn không còn đủ telemetry.
+
+1. **Status:** PROPOSED_ONLY; chưa activation/worker/GET.
+2. **Goal:** kiểm prefix từ DB/WAL retained, rồi tiếp A1 chỉ khi proof/fit PASS.
+3. **Scope:** đúng248T1+sáu S1; không tải thêm, không fallback rebuild toàn bộ.
+4. **Prerequisites:** owner duyệt amendment trên; nguyên source/input/authority
+   pins, ordinary slot/five leases/healthy monitor/mount/resource floors.
+5. **Reuse:** same pinned image/codecs, exact checker/normalizer, meter,
+   original source/DB và source-only supervision; không đổi V06 closure.
+6. **Artifacts:** new frozen recovery source/registration/receipt, scratch copy
+   riêng của DB+WAL với hash, durable source-prefix binding trước khi skip.
+   Original DB/WAL RO. Không install root broker/đổi socket ACL.
+7. **Order:** commit source → matching host tests → duy nhất một extra worker
+   (startup fixtures bên trong cùng worker) → forensic proof/remaining-fit →
+   conditional continue → acceptance/benchmark report. Không retry.
+8. **Tests:** WAL/crash prefix/source-ordinal/digest, exact Decimal/provenance,
+   missing/changed inputs, cancellation/receipt/accounting; actual image/profile
+   và full original acceptance bắt buộc, fixture không thay full audit.
+9. **Resources:** thêm độc lập **256GiB logical+rchar read** kể prep/tests/
+   forensic/resume/controller. Giữ **110000TOTAL CPU-s,2CPU/4GiB,128GiBtemp/
+   24GiB ALLoutput** toàn lineage và deadline **1794763840** cũ. Controller
+   riêng<=0,25CPU/256MiB, reserve<=1200CPU-s/8GiBread bên trong các trần trên;
+   không tăng tổng CPU/RAM/disk caps hay reset spent cost. Bounded CPU debit
+   của stopped worker phải suy ra bảo thủ từ lifetime×2CPU+cgroup period margin,
+   không lấy stale last sample; thêm đủ current prep/tests/probes. Fit fail dừng.
+10. **Exit:** full A1 actual exit0/noOOM/restart0 + acceptance/benchmark PASS
+    mới gọi A1 hoàn tất; vẫn private, không publication/timer/user install.
+11. **Stop:** invalid prefix, insufficient remaining-fit, precision/pin/profile/
+    guard/health/resource failure → giữ evidence, không extra retry/GET/rebuild/
+    raw deletion/manifest change. Phải fit controller polling vào8GiB trước start.
+12. **Handoff:** exact measured new costs, old known lower-bound/unknown tail,
+    output/input/prefix hashes, actual test/audit result, V06, next release gate.
+
+256GiB là **ngân sách đọc**, không phải thêm256GiB disk lưu data. Mọi temp/
+payload còn chịu original caps. Không có hành động nào trong§6 được thực thi
+bởi metadata audit vừa xong; chỉ owner approval mới cho phép chốt source và
+activation packet DR1 theo đúng những giới hạn này.

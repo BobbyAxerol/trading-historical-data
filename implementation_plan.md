@@ -10,6 +10,15 @@ within_caps:true. Missing final read tail blocks admission, not permission to
 invent a debit or expand quota. V06 remains independent/untouched.
 [Recovery card and actual gates](OKX_A1_RECOVERY_PREFLIGHT_20261114.md).
 
+Actual09:37UTC: source968b51b/82tiny tests PASS;8.07s normal-slot metadata
+audit verifies248receipt hashes/54187part sizes/devices and unchanged original
+raw-ledger signatures.144853961rows are receipt counts, NOT fresh payload
+acceptance. Final worker read/rchar tail unrecoverable from retained log/
+cgroup/receipts → conditional admission BLOCKED, extra start unused; DB/WAL
+untouched, no valid-prefix claim. V06 stillrunning independently. Any separate
+new recovery read envelope/accounting-policy amendment needs explicit owner
+authority, not a silent reset or reapproval of already-granted verification.
+
 ## A1 controller design approved; worker already stopped —14Nov2026
 
 Actual full A1 stopped08:57:01UTC/exit137/noOOM/restart0 when controller read

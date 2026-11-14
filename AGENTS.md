@@ -16,6 +16,11 @@
   computed from last sample is an UPPER bound, not spendable quota. If it
   cannot be bounded/proved, stop before consuming the extra worker start.
 - Conditional packet/results: OKX_A1_RECOVERY_PREFLIGHT_20261114.md.
+- Actual09:37UTC:82tiny tests PASS;248receipt hashes/54187part size-device
+  checks and raw-ledger signatures MATCH. No payload/DB opening/start. Final
+  read tail unavailable in retained log/cgroup/receipt: admission BLOCKED,
+  extra worker unused. New finite recovery read envelope/accounting amendment
+  is separate authority; do not repeat metadata scan to manufacture a PASS.
 
 ## Owner-approved A1 controller design/verification ONLY —14Nov2026
 
