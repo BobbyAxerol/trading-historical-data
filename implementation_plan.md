@@ -1,5 +1,14 @@
 # _get_data Implementation Plan
 
+## Daily quarantine research — exact65+1spot clusters,14Nov2026
+
+[Pinned metadata and official-source comparison](OKX_DAILY_LISTING_RESEARCH_CANDIDATES_20261114.md#exact-spot-listing-clusters-and-crv-counterexample-14nov2026):
+65spot listTime values equal29Jan2021 08:08:06UTC; CRV-USDT is22Jan2021
+03:10:56UTC, not the same cluster. Official CRV spot activation14Aug2020
+04:00UTC is another research lead. Unified-account/API-v5 notices do NOT
+prove a29January metadata reset. Existing classifier still accepts0, advances0,
+all70masked. No new API/payload/DB/runtime/pin/manifest/timer/env change.
+
 ## H10 actual kernel-report collection prepared —14Nov2026, no runtime
 
 [In-worker facts source/evidence](OKX_H10_KERNEL_FACTS_PREPARATION_20261114.md):

@@ -123,3 +123,54 @@ conflicting rows, label them zero-volume placeholders, guess an older
 listed_ms, map a different settlement family, or remove the whole-series mask.
 All70 exclusions, original raw vintages and cursors are unchanged. No source
 recovery, publisher, timer, user environment or live worker was changed.
+
+## Exact spot-listing clusters and CRV counterexample —14Nov2026
+
+A fresh bounded read reused the same pinned audit/probe and the existing
+`plan_retained70` classifier, with no DB/Parquet access or market-data GET.
+Combined metadata read88835bytes, measured0.105508processCPU seconds;
+1CPU affinity/128MiBAS/5CPU-s/10wall-s were enforced before imports. This is
+not a native execution/profile or full-series acceptance certificate.
+
+| Retained SPOT listTime | Exact UTC timestamp | Series count |
+| --- | --- | ---: |
+|1611907686000|29Jan2021 08:08:06|65|
+|1611285056000|22Jan2021 03:10:56|1:CRV-USDT|
+
+Thus the66spot cases must NOT all be described as a single identical
+29January timestamp. The common65-series exact-second cluster is an observed
+metadata anomaly worth investigating, NOT proof of a migration correction.
+A second bounded/pin-verified metadata read identifies the outlier CRV-USDT;
+its retained conflict spans15Aug2020 through21Jan2021. Both metadata reads
+remain separate observations, not a new API probe or recovered source history.
+
+The official [CRV initial-listing announcement](https://www.okx.com/en-gb/help/curve-crv-global-initial-listing-on-okx)
+specifies CRV/USDT spot activation14Aug2020 04:00UTC (`1597377600000`),
+before its retained conflict starts. Its CRV/BTC and CRV/ETH schedules are an
+hour later, so neither deposit time nor a different quote pair may substitute.
+This is a fifth **documentary research lead only**; the four-record coded
+candidate register is unchanged. No historical legal/native-ID validity,
+source-body checksum or whole-series recovery qualification is asserted.
+
+Two independently opened OKX sources constrain, but do not confirm, the
+migration hypothesis:
+
+- The [Unified-account migration notice](https://www.okx.com/en-gb/help/announcement-on-migration-to-unified-account),
+  displayed as published2Sep2021, describes a February2021 launch and a planned
+  V3 API removal5Jan2022. It does NOT state that65spot listTime values were
+  reset29Jan2021, or provide per-pair identity/listing corrections.
+- The [API-v5 explanation](https://www.okx.com/en-gb/learn/api-trading-explained-okex-api-v5-upgrade-capabilities-benefits)
+  currently displays publication6Dec2022/update26Feb2025. Its prose refers
+  to31March availability without an explicit year in that sentence. Do not
+  turn a later article's publication date or ambiguous prose into a2021
+  historical evidence timestamp or exact metadata-reset date.
+
+The [2017 USDT-support notice](https://www.okx.com/en-gb/help/okx-announces-support-for-tether-usdt)
+establishes an exchange-level announcement12Oct2017, but gives no exact
+BTC/USDT or ETH/USDT activation schedule. It cannot qualify all66native IDs.
+These current browser observations are not immutable original HTML archives
+or historical point-in-time observations. All70 masks/cursors and accepted0
+remain unchanged. Next source work should treat the65-case common cluster
+and CRV's separate older-listing evidence independently, while retaining the
+existing identity/validity/full-reconciliation gates. No current listTime is
+overwritten, dates clipped, old candles relabelled or vendor correction invented.
