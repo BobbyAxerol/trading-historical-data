@@ -331,3 +331,57 @@ Runtime receipts:
     be registered before execution. All runtime publication/commissioning/
     H09A work still pending. Preserve immutable originals/partial evidence;
     this preparation has no safe/authorized runtime cleanup target.
+
+## 9. DR1 private package and published wheel reuse —14Nov2026
+
+1. **Status/approval:** additive SOURCE_PREPARATION_COMPLETE under the owner's
+   ordered auto-approved H06/H07/H10 goal. Runtime package/controller/CAS is
+   NOT_RUN; this does not activate a new clock or restart either worker.
+2. **Objective:** consume real DR1 final receipts and reuse existing reader/
+   Parquet machinery, avoiding unnecessary wheel/image builds or N02 forgery.
+3. **Scope/non-goals:** new dr1_release_package module and tiny fixtures only;
+   no GET, DB scan, runtime payload conversion, ACL/CAS/timer, install, deletion,
+   source hotpatch, new start or old cost/deadline/counter renewal.
+4. **Inputs:** exact settled DR1 metadata/startup pins plus fresh actual DR1
+   and V06 inspections; full frozen reader/test source pins and unchanged
+   canonical manifest. A live pin holder stops preparation before file writes.
+5. **Detailed guide:** implementation_plan ordered H06/H07 -> H10 stages;
+   unified requirements guide H10/sections26,29; this recovery guide section8.
+6. **Deliverables/reuse:** tools/okx_overnight/dr1_release_package.py and
+   tests/test_okx_dr1_release_package.py. Reuse existing n03_artifact,
+   n03_shadow, n03_package child/probe helpers and n03_projection catalogue/
+   additive manifest helpers unchanged; no fork of loader/Parquet formats.
+7. **Ordered work:** genuine terminal/hash chain -> pure private descriptor
+   projection -> exact published wheel and frozen-code audit -> bounded real
+   wheel regression -> full index/shard hash+same-device links -> eight
+   bounded private native-series/cursor queries. These source paths never
+   grant ACL/CAS authority; the actual qualified successor still owns those.
+8. **Tests/results:**67 tiny stdlib regressions PASS/0skip,0.590s with existing
+   /home/bobby/pool_alpha/.venv/bin/python -B; no env change. Includes13new
+   tests plus existing DR1 handoff, N03 projection/artifact/package/shadow.
+   Initial /usr/bin/python3 run failed import because it is3.10/no tomllib;
+   no dependency was installed or version gate weakened. One synthetic
+   stopped-container fixture lacked Pid0; fixed the fixture, not production
+   terminal validation. Neither earlier failure counted as a passing run.
+9. **Actual bounded evidence:** read the already-public rc12 wheel110120B,
+   SHAfd95ac1de9b0861254d54f0850854f1600bd4e4953b54c928c3fc579dc280c14;
+   all25 Python reader members match current source exactly, nonbook reader
+   included. No build/extraction/install and no market-payload read. Its
+   published reference must be checked again under the successor's live pin.
+   In-memory deterministic code-only source-bundle preview includes148members/
+   25reader modules; no bundle/runtime file was written, secrets/state excluded.
+10. **Exit/runtime gate:** SOURCE tests PASS only. No successor starts/clock/
+    runtime directory were created. Real package requires a separately
+    registered finite controller/profile/cost envelope within the auto-approved
+    goal, ordinary build admission and BOTH pin holders actually terminal.
+11. **Risks/stop:** wrong/missing final receipt, live worker, changed wheel or
+    source, non-identical code, wrong metadata/dependencies, existing dataset,
+    EXDEV or hash/count mismatch stop and retain. Pinned image Arrow20/
+    pandas2.2 compatibility is explicitly NOT consumer dependency certification;
+    actual Bobby and Thanhvuong must still prove Arrow24/pandas2.3.3 endpoint
+    access and deny paths before publication is considered completed.
+12. **Handoff/cleanup:** implement/qualify successor orchestration; after real
+    acceptance, run private package -> post-ACL full hashes -> actual users ->
+    exact one-dataset CAS -> post-CAS smoke. Existing rc12 code can be reused
+    only while identical. No safe authorized cleanup target in this source
+    round; keep all DR1/V06 raw/checkpoints/partial DB and old failure evidence.

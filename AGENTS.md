@@ -1,5 +1,21 @@
 # Historical Market Data — Locked Session Rules
 
+## DR1 private release adapter prepared —14Nov2026
+
+- Additive dr1_release_package validates authentic DR1 final receipts, never
+  manufactures old N02 PASS, and waits for BOTH exact manifest-pin holders.
+  It reuses the existing N03 shard/index hash+hardlink and catalogue helpers.
+- Reuse a wheel ONLY when its exact published reference, every frozen reader
+  module hash, pure-code metadata and declared dependencies match. The current
+  rc12 wheel's25 reader modules match; no wheel/image build is needed for that
+  unchanged reader. A code-only private copy/import is not a user install.
+- Image Arrow20/pandas2.2 compatibility fixtures do not certify the consumer
+  Arrow24/pandas2.3 dependency contract. Actual native-user probes stay required.
+  67 tiny source tests PASS, not live package/ACL/CAS/user acceptance.
+- No launcher/runtime stage was activated; existing DR1/V06 budgets, clocks,
+  starts, source ZIPs, manifest and environments remain unchanged. Exact work
+  and still-missing publication/controller gates: recovery guide section9.
+
 ## Owner-approved ordered completion goal —14Nov2026
 
 - Latest goal: finish H06/H07 acceptance and benchmark, gated non-book/V06

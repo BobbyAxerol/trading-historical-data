@@ -1,5 +1,16 @@
 # _get_data Implementation Plan
 
+## DR1 publication preparation —14Nov2026, not yet executed
+
+Authentic DR1 -> private release adapter implemented; reuse the existing
+hash/link/index/catalogue pipeline and code-identical published rc12 wheel
+(25 reader modules,110120bytes,fd95ac1d...).67 tiny source tests PASS/0skip
+under existing Python3.12,0.590s; no dependency/env/image/wheel build change.
+Still NOT_RUN: qualified successor controller/package execution, post-ACL full
+hashes, actual native Bobby/Thanhvuong probes, exact additive CAS and post-CAS
+smoke. Both frozen workers remain live; no publication/restart implied.
+[Exact adapter scope and remaining runtime gates](OKX_A1_RECOVERY_PREFLIGHT_20261114.md#9-dr1-private-package-and-published-wheel-reuse--14nov2026).
+
 ## Ordered completion goal auto-approved —14Nov2026
 
 Owner explicitly requests all five remaining stages in order and auto-approves
