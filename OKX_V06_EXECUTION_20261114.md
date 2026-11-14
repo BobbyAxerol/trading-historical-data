@@ -172,7 +172,7 @@ a third container or renew the packet by re-running either launcher.
 
 ## Three-agent parallel source preparation —owner approved14Nov2026
 
-1. **Status/authority:** SOURCE_IN_PROGRESS. Owner explicitly requested
+1. **Status/authority:** SOURCE_PREPARATION_COMPLETE. Owner explicitly requested
    subagents for the three workstreams below. This admits source/fixture/docs
    preparation, not a new runtime grant or renewal of N2/N204/V06/A1 caps.
 2. **Objective:** remove avoidable source/test delays before V06 acceptance,
@@ -192,9 +192,11 @@ a third container or renew the packet by re-running either launcher.
    profile requirements; shared docs/commits remain main-agent owned.
 7. **Order:** independent context/source review → bounded implementation →
    tiny synthetic fixtures → main-agent cross-review → focused functional
-   commits. Capture and queued A1 remain untouched throughout.
-8. **Tests:** exact per-group commands/counts/PASS/FAIL/NOT_RUN will be recorded
-   after execution. No source-only fixture is real-store acceptance, actual
+   commits. No worker was changed or restarted; V06 itself later stopped as
+   recorded below, while A1 remains in its original ordinary-slot queue.
+8. **Tests:** 48 new synthetic fixtures;117 combined stdlib regressions PASS,
+   zero skips,0.777s. Commands/counts and the separate Arrow import failure
+   are recorded below. No source-only fixture is real-store acceptance, actual
    Docker/kernel commissioning, reader publication or proof for all70series.
 9. **Resources/write scope:** no new background jobs or runtime quotas. Tiny
    stdlib fixtures only outside the heavy slot; any heavy regression needs
@@ -210,3 +212,106 @@ a third container or renew the packet by re-running either launcher.
     below. Actual full V06 acceptance waits for clean writer stop; incremental
     execution/publication require their own valid runtime gates. B0 recorded
     historical status remains pass_with_accepted_waivers, not a fresh rerun.
+
+### Reviewed deliverables and actual verification
+
+| Stream | Completed preparation | Commit |
+| --- | --- | --- |
+| V06 acceptance | Streaming ordered-minute reconciliation, bounded gap/revision witnesses, native/base/quote quantities and exact Decimal digest, expiry-exclusive scope, spot/swap/delivery separation, terminal writer gate and exact-ID50047 regression | `8de165a` |
+| Incremental | Explicit pinned-container and independently collected kernel evidence checks, private namespace/resource/mount gates, reuse of overlap/gap/RFQ cursor/MonitorGate/heartbeat checks; every result remains `commissioned=False` | `0a40d76` |
+| Daily quarantine | Reuse existing pending-page classifier, pin two retained reports, require independent native identity/lifecycle and versioned source-correction evidence; all70 exclusion masks preserved | `0b90826` |
+
+Only three additive module/test pairs were implemented. Existing normalization,
+journals, outage monitor, reader and snapshot/CAS mechanisms were reused; no
+new scheduler, heartbeat registry, transport or cursor owner was introduced.
+Cross-review fixed an expiry overclaim: a lifecycle-clipped successful window
+is `effective_window_complete`, NOT `requested_window_complete` beyond expiry.
+
+Per-stream tiny commands and agent results:
+
+```bash
+python3 -B -m unittest tests.test_okx_venue_acceptance_preparation tests.test_okx_venue_full_history_plan
+# 28 PASS /0skip (19 new), final agent run0.014s
+python3 -B -m unittest tests.test_okx_commissioning_readiness tests.test_okx_n204_offline_profile tests.liquidity_pilot.test_operations
+# 25 PASS /0skip (16 new),0.029s
+python3 -B -m unittest tests.test_okx_venue_quarantine_resolution tests.test_okx_venue_source_audit
+# 21 PASS /0skip (13 new),0.041s
+```
+
+Main-agent combined verification reused those modules plus
+`tests.test_okx_v06_contract`, `tests.test_okx_v06_worker`,
+`tests.test_okx_v06_retry` and
+`tests.test_okx_venue_full_capture.FullCaptureTests`:
+**117 tests PASS,0skip,0.777s**. Whitespace check PASS. An initial broader
+120-test selection had117 pass and3 `ModuleNotFoundError: pyarrow` errors in
+`FullCaptureCodecTests`; those Arrow tests did not execute a codec workload.
+They remain NOT_RUN in this round, not hidden skips or a full-suite PASS.
+No package install, extra container or heavy-slot bypass was used to remedy
+the diagnostic Python's missing dependency. Installed-reader/real-store tests,
+full data audit, actual incremental canary/alerts and commissioning remain
+NOT_RUN. Source fixtures cannot substitute for those production gates.
+
+Bounded retained metadata review read two exact small reports,88,835B total,
+not raw/Parquet payload or the live lake:
+
+| Whole-series quarantine | Series | Rows in retained source pages | Conflicting rows | Prior committed pages |
+| --- | ---: | ---: | ---: | ---: |
+| SPOT | 66 | 15,643 | 14,712 | 462 |
+| Dated FUTURES | 4 | 1,200 | 528 | 0 |
+| Total | 70 | 16,843 | 15,240 | 462 |
+
+These are per-page evidence counts, NOT total whole-series rows. All70
+integrity reports pass only their raw/pending/cursor checks, not acceptance.
+The earlier probe reproduces18 pre-listing bars across6IDs; replication of
+a contradiction is not its resolution.65SPOT IDs share one current listing
+timestamp and1 another; this does not prove a historical migration. Delivery
+requires actual dated-contract/expiry proof, never substitution with a
+continuous alias or another contract. Recovery evidence must preserve old
+vintages and reconcile the whole series, not delete contradictory rows to PASS.
+
+### Runtime stop observed during source preparation
+
+**V06_STOPPED_RETAIN_ALL_NOT_RELEASED at14Nov2026 07:26:42UTC
+(14:26:42Vietnam).** Exact container2 above exited1,OOM=false,restarts0.
+No agent stopped, hotpatched or restarted it. The last retained transport
+receipt is `transport/responses/003950.json`:
+
+```text
+GET /api/v5/market/history-candles
+instId=ETH-USD-260821, bar=1m, limit=300
+after=1787299200000, before=1785542399999
+HTTP200, body code50047: this exact dated contract has already settled.
+```
+
+The provider message suggests `ETH-USD-260904`, a DIFFERENT contract. It was
+not followed or merged.50047 is a source rejection for the exact identity,
+NOT successful empty data, proof of EOF or permission to advance its cursor.
+The final generic `V06_SOURCE_ERROR_RETRIES_EXHAUSTED` label is misleading:
+the retained receipt proves this nonretryable business error, not an observed
+429/5xx exhaustion. New classifier/fixtures make that distinction explicit
+without changing the frozen transport or granting another run.
+
+Final cumulative receipts:3950GET/101,202,338responseB;960.933373 charged
+CPU-seconds;2,284,187,551 read/decodedB;760,895,906B all-output upper bound.
+No pending transport/delivery reservation remains. Last progress before stop
+reported1,112,296 retained rows across both starts (native metric feature rows
+plus1m candles, not joined metrics or freshly reaggregated final rows),
+0revision/0quarantine,35request-boundary tasks and20source-empty unresolved
+tasks. This is incomplete private capture, not complete historical coverage.
+
+Main rechecked all37 frozen V06 source members: unchanged. Canonical manifest
+SHA256 remains `dfdf36ca6679109f7f6ebe87bdaeab3d0fb81b8c1d21974dc28a332ca9038ef8`.
+A1 service3955964 remains active with no child worker: ordinary shared-slot
+wait, not an acceptance audit in progress. Free disk at the final host check:
+volume1,219,601,666,048B; local207,732,961,280B. No disk reclamation is claimed;
+no payload, raw, image, venv or unrelated work was deleted or modified.
+
+**Next runtime gate is separate from these completed source preparations:**
+the V06 packet's two capture starts are consumed, even though numerical GET/
+CPU/time remain. Do not start a third container or replay the retry launcher.
+Prepare an evidence-bound recovery for the exact settled-ID source failure,
+preserve its unresolved coverage and every other checkpoint, then obtain a
+valid additional start allowance before runtime. Do not silently follow a
+replacement ID or call partial-window success full history. Full V06 payload
+acceptance still waits for valid stopped-writer/input/budget gates. A1 retains
+its original slot/clock/allowance; no takeover or duplicate run was launched.
