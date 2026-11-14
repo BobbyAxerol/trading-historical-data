@@ -1,5 +1,17 @@
 # _get_data Implementation Plan
 
+## H07 read-only readiness reviewed —14Nov2026, not full acceptance
+
+[Actual60-day metadata/expiry review](OKX_H07_METADATA_AND_LIFECYCLE_REVIEW_20261114.md):
+all60public report hashes and member/day/reference bindings PASS,2649native
+IDs/1,158,071,239declared messages;6.324s/95,288KiB RSS,0payload/DB/API writes.
+40tiny boundary/source regressions PASS/0skip. Retain late PUSH timestamps
+around nominal expiry; do not allow them to extend ATM/held eligibility.
+Official AAVE2020listing evidence found;1INCH timing remains conditional.
+All70daily exclusion masks remain until independently qualified whole-series
+recovery. No P1 source/manifest/cap change or live worker hotpatch; actual
+payload/user/factor gates are not certified by this metadata-only report.
+
 ## DR1-P1 H10 successor prepared —14Nov2026, runtime NOT_ACTIVATED
 
 [Exact twelve-field finite packet](OKX_DR1_PUBLICATION_PACKET_20261114.md):
