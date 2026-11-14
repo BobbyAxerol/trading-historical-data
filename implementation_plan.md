@@ -1,5 +1,15 @@
 # _get_data Implementation Plan
 
+## V06 stopped-journal inventory wired —14Nov2026, source only
+
+[Read-only inventory and exact remaining gates](OKX_V06_READ_ONLY_ACCEPTANCE_PREPARATION_20261114.md#13-read-only-original-journal-inventory-connection-14nov2026):
+original SHA/integer signatures, anchored read-only FDs, refuse WAL/SHM/journal,
+same-inode immutable SQLite, six-table/primary-key validation and lazy32-row
+queries connect to existing page/window auditors. No writer constructor or
+whole-store acceptance/publication claim.84tiny source fixtures PASS/0skip
+0.678s,30980KiB RSS; both live ZIPs/all7DR3startup pins MATCH. Original global
+reconciliation and benchmark still pending; V06/DR3 continue unchanged.
+
 ## H07 retained daily-conflict activity checked —14Nov2026
 
 [Exact request-bound response diagnostic](OKX_DAILY_LISTING_RESEARCH_CANDIDATES_20261114.md#retained-response-activity-diagnostic--14-november-2026):

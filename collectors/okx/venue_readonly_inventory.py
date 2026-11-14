@@ -1,0 +1,282 @@
+"""Pinned, streaming inventory for a STOPPED V06 journal; not a scan grant.
+
+Never construct VenueJournal/NativeMinuteJournal, checkpoint a WAL, acquire
+the writer lock or create a source file. Actual terminal/pin/accounting and
+finite scan admission belong to the caller, not an injected fixture callback.
+SQLite reads must also be charged by the caller's process-rchar meter; the
+explicit read callback here charges the original DB hash, not all SQL IO.
+"""
+from contextlib import contextmanager
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import sqlite3
+import stat
+
+from .venue_bars import require
+from .venue_journal import Request, encoded
+from .venue_native_rest import MinuteRequest
+from .venue_page_acceptance import _identity, header, request_binding
+from .venue_window_acceptance import STATE_COLUMNS, audit_window
+
+MIB = 1024**2
+MAX_PAGES = 150000  # structural bound, NOT an additional request/scan quota
+MAX_WINDOWS = 16039
+HEX = re.compile('[a-f0-9]{64}')
+TABLES = {
+    'windows': ('binding', 'request', 'series', 'cursor', 'pages', 'status'),
+    'pages': ('binding', 'ordinal', 'raw_path', 'raw_sha', 'part_path', 'part_sha',
+              'selected', 'written', 'unchanged', 'revisions', 'min_ms', 'max_ms'),
+    'current_events': ('series', 'event_key', 'digest', 'binding', 'page', 'row_no'),
+    'revisions': ('series', 'event_key', 'old_digest', 'new_digest', 'old_binding',
+                  'old_page', 'new_binding', 'new_page'),
+    'pending': ('binding', 'ordinal', 'raw_sha'),
+    'capture_scopes': ('binding', 'capture_id', 'request_sha'),
+}
+PRIMARY_KEYS = {
+    'windows': ('binding',), 'pages': ('binding', 'ordinal'),
+    'current_events': ('series', 'event_key'),
+    'revisions': ('new_binding', 'new_page', 'event_key'),
+    'pending': ('binding',), 'capture_scopes': ('binding',),
+}
+SIDECARS = ('journal.sqlite-wal', 'journal.sqlite-shm', 'journal.sqlite-journal')
+
+
+def _pin(value):
+    return isinstance(value, str) and HEX.fullmatch(value) is not None
+
+
+def _state(value, kind):
+    require(isinstance(value, dict) and set(value) == STATE_COLUMNS
+        and isinstance(value['request'], str) and len(value['request']) <= 16384,
+        'V06_INVENTORY_EXACT_WINDOW_COLUMNS')
+    document = json.loads(value['request'])
+    request = (MinuteRequest if kind == 'minute' else Request)(**document)
+    binding, _ = request_binding(request)
+    require((request.kind == 'minute') == (kind == 'minute')
+        and binding == value['binding']
+        and encoded(document).decode() == value['request']
+        and value['series'] == encoded([request.kind, request.instrument['inst_id']]).decode()
+        and type(value['pages']) is int and 0 <= value['pages'] <= MAX_PAGES
+        and value['status'] in {'IN_PROGRESS', 'PAGE_COMMITTED_NOT_COMPLETE',
+                               'REQUEST_BOUNDARY_REACHED', 'SOURCE_EMPTY_UNRESOLVED'}
+        and (value['cursor'] is None or isinstance(value['cursor'], str)
+             and 1 <= len(value['cursor']) <= 19 and value['cursor'].isdigit()),
+        'V06_INVENTORY_EXACT_WINDOW_REQUEST_BINDING')
+    require((value['pages'] == 0) == (value['status'] == 'IN_PROGRESS')
+        and (value['pages'] != 0 or value['cursor'] is None),
+        'V06_INVENTORY_WINDOW_CHECKPOINT_SHAPE')
+    if value['cursor'] is not None:
+        # A boundary-reaching page can legitimately move below request.start_ms.
+        require(int(value['cursor']) <= request.end_ms,
+            'V06_INVENTORY_CURSOR_NOT_AFTER_WINDOW')
+    return request
+
+
+class _Inventory:
+    def __init__(self, db, check, kind):
+        self._db, self._check, self.kind = db, check, kind
+
+    def _rows(self, sql, args=(), *, maximum):
+        self._check()
+        cursor = self._db.execute(sql, args)
+        count = 0
+        try:
+            while True:
+                self._check()
+                batch = cursor.fetchmany(32)
+                if not batch:
+                    break
+                for value in batch:
+                    count += 1
+                    require(count <= maximum, 'V06_INVENTORY_QUERY_ROW_BOUND')
+                    yield dict(value)
+        finally:
+            cursor.close()
+
+    def windows(self):
+        """Primary-key order, one <=16KiB request at a time; no fetchall."""
+        for value in self._rows('SELECT * FROM windows ORDER BY binding', maximum=MAX_WINDOWS):
+            request = _state(value, self.kind)
+            yield value, request
+
+    def pages(self, state, request):
+        expected = _state(state, self.kind)
+        require(type(request) is type(expected) and request == expected,
+            'V06_INVENTORY_EXACT_PAGE_REQUEST')
+        for page in self._rows('SELECT * FROM pages WHERE binding=? ORDER BY ordinal',
+                (state['binding'],), maximum=MAX_PAGES):
+            header(page, request)
+            yield page
+
+    def pending(self):
+        """Uncommitted evidence stays distinct from accepted page ordinals."""
+        for value in self._rows('SELECT * FROM pending ORDER BY binding', maximum=MAX_WINDOWS):
+            require(_pin(value['binding']) and _pin(value['raw_sha'])
+                and type(value['ordinal']) is int and 0 <= value['ordinal'] <= MAX_PAGES,
+                'V06_INVENTORY_EXACT_PENDING_ROW')
+            yield value
+
+    def current(self, state, request, event_ms):
+        """Bounded indexed lookup for later source/current-events reconciliation.
+
+        Returning a row is not a digest comparison or full-store proof. The
+        existing source digest, complete overlap/revision reconciliation and
+        total current-event count still belong to the acceptance controller.
+        """
+        expected = _state(state, self.kind)
+        require(type(request) is type(expected) and request == expected
+            and type(event_ms) is int and request.start_ms <= event_ms < request.end_ms,
+            'V06_INVENTORY_CURRENT_REQUEST_KEY')
+        values = self._rows('SELECT * FROM current_events WHERE series=? AND event_key=?',
+            (state['series'], str(event_ms)), maximum=1)
+        try:
+            value = next(values, None)
+            if value is not None:
+                require(value['series'] == state['series'] and value['event_key'] == str(event_ms)
+                    and _pin(value['digest']) and _pin(value['binding'])
+                    and type(value['page']) is int and 0 <= value['page'] < MAX_PAGES
+                    and type(value['row_no']) is int and 0 <= value['row_no'] <
+                        (300 if self.kind == 'minute' else 100),
+                    'V06_INVENTORY_CURRENT_EVENT_POINTER')
+            return value
+        finally:
+            values.close()
+
+
+@contextmanager
+def open_inventory(root, pin, *, kind, guard, terminal_guard, charge):
+    """Open only an already settled, independently pinned original DB.
+
+    pin is exactly {sha256, identity:[dev,ino,size,mtime_ns,ctime_ns]}; keep
+    nanoseconds as Python integers. Hash the pinned read-only/no-follow FD,
+    then give SQLite that SAME inode via /proc/self/fd, mode=ro&immutable=1.
+    No WAL may exist: immutable mode MUST NOT silently ignore an active WAL.
+    All SQL is read-only with bounded cache/no mmap/no extension loading.
+    """
+    require(kind in {'minute', 'metrics'} and callable(guard)
+        and callable(terminal_guard) and callable(charge), 'V06_INVENTORY_EXPLICIT_ADMISSION')
+    terminal_guard(); guard()  # no path/file access before actual caller gate
+    require(isinstance(pin, dict) and set(pin) == {'sha256', 'identity'}
+        and _pin(pin['sha256']) and isinstance(pin['identity'], list)
+        and len(pin['identity']) == 5
+        and all(type(n) is int and n >= 0 for n in pin['identity'])
+        and 0 < pin['identity'][2] <= 16*1024**3, 'V06_INVENTORY_EXACT_DB_PIN')
+    root = Path(root)
+    require(root.is_absolute() and root.resolve() == root and root.is_dir()
+        and not root.is_symlink(), 'V06_INVENTORY_PHYSICAL_ROOT')
+    before = _identity(root.stat(follow_symlinks=False))
+    directory_fd = os.open(root, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    file_fd = db = None
+    try:
+        def check():
+            guard()
+            require(root.resolve() == root and _identity(os.fstat(directory_fd)) == before
+                == _identity(root.stat(follow_symlinks=False)), 'V06_INVENTORY_ROOT_CHANGED')
+            for name in SIDECARS:
+                try:
+                    os.stat(name, dir_fd=directory_fd, follow_symlinks=False)
+                except FileNotFoundError:
+                    continue
+                require(False, 'V06_INVENTORY_UNSETTLED_SIDECAR_REFUSED')
+            if file_fd is not None:
+                require(list(_identity(os.fstat(file_fd))) == pin['identity']
+                    == list(_identity(os.stat('journal.sqlite', dir_fd=directory_fd,
+                                              follow_symlinks=False))), 'V06_INVENTORY_DB_CHANGED')
+
+        check()
+        file_fd = os.open('journal.sqlite', os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK,
+                          dir_fd=directory_fd)
+        info = os.fstat(file_fd)
+        require(stat.S_ISREG(info.st_mode) and info.st_dev == before[0],
+            'V06_INVENTORY_REGULAR_SAME_DEVICE_DB')
+        check()
+        digest = hashlib.sha256()
+        offset = 0
+        while offset < info.st_size:
+            check()
+            size = min(MIB, info.st_size-offset)
+            charge('read_bytes', size)  # reserve before IO; never refund
+            raw = os.pread(file_fd, size, offset)
+            require(len(raw) == size, 'V06_INVENTORY_SHORT_DB_READ')
+            digest.update(raw); offset += size
+        require(digest.hexdigest() == pin['sha256'], 'V06_INVENTORY_DB_HASH')
+        terminal_guard(); check()
+        db = sqlite3.connect('file:/proc/self/fd/'+str(file_fd)+'?mode=ro&immutable=1',
+                             uri=True, timeout=0, isolation_level=None)
+        check()
+        db.row_factory = sqlite3.Row
+        db.enable_load_extension(False)
+        for pragma in ('query_only=ON', 'trusted_schema=OFF', 'mmap_size=0',
+                       'cache_size=-4096', 'temp_store=MEMORY'):
+            db.execute('PRAGMA '+pragma)
+        # Bound individual cells and SQL allocations; no history-sized result.
+        db.setlimit(sqlite3.SQLITE_LIMIT_LENGTH, 65536)
+        db.setlimit(sqlite3.SQLITE_LIMIT_SQL_LENGTH, 4096)
+        objects = db.execute("SELECT type,name FROM sqlite_schema WHERE name NOT LIKE 'sqlite_%'")
+        names = {}
+        for item in objects:
+            require(item['type'] == 'table' and item['name'] in TABLES
+                and len(names) < len(TABLES), 'V06_INVENTORY_EXACT_SCHEMA_OBJECTS')
+            names[item['name']] = True
+        require(set(names) == set(TABLES), 'V06_INVENTORY_MISSING_TABLE')
+        for name, columns in TABLES.items():
+            actual = list(db.execute('PRAGMA table_info('+name+')'))
+            keys = tuple(row['name'] for row in sorted(actual, key=lambda row: row['pk'])
+                         if row['pk'])
+            require(tuple(row['name'] for row in actual) == columns
+                and keys == PRIMARY_KEYS[name], 'V06_INVENTORY_SCHEMA_COLUMNS_OR_PRIMARY_KEY')
+        # A malformed schema cannot smuggle writes, ATTACH, a function or a
+        # PRAGMA into later fixed SELECTs. This is additional to kernel RO.
+        db.set_authorizer(lambda action, _one, _two, database, source:
+            sqlite3.SQLITE_OK if action in {sqlite3.SQLITE_SELECT, sqlite3.SQLITE_READ}
+            and database in {None, 'main'} and source is None else sqlite3.SQLITE_DENY)
+        failure = []
+        def progress():
+            try:
+                check()
+                return 0
+            except BaseException as exc:
+                failure.append(exc)
+                return 1
+        db.set_progress_handler(progress, 10000)
+        try:
+            check()
+            yield _Inventory(db, check, kind)
+            check(); terminal_guard()
+        except sqlite3.OperationalError:
+            if failure:
+                raise failure[0]
+            raise
+    finally:
+        if db is not None:
+            db.close()
+        if file_fd is not None:
+            os.close(file_fd)
+        os.close(directory_fd)
+
+
+def audit_committed_windows(inventory, *, audit, consume, report):
+    """Wire the actual inventory to existing page/window auditors, streaming.
+
+    audit must be the separately admitted physical page auditor. No callback,
+    local cursor match or summary here certifies current_events, global source
+    completeness, reader benchmark, quarantine recovery or publication.
+    """
+    require(isinstance(inventory, _Inventory) and all(callable(c) for c in
+        (audit, consume, report)), 'V06_INVENTORY_EXPLICIT_STREAM_CONNECTION')
+    windows = pages = selected = written = revisions = 0
+    for state, request in inventory.windows():
+        result = audit_window(state, request, inventory.pages(state, request), audit=audit,
+            consume=lambda rows: consume(state, request, rows))
+        report(result)
+        windows += 1; pages += result['pages_audited']
+        selected += result['selected_source_rows']; written += result['written_rows']
+        revisions += result['revision_rows']
+    return dict(status='READONLY_COMMITTED_WINDOW_CHAINS_AUDITED_NOT_GLOBAL_ACCEPTANCE',
+        windows=windows, pages=pages, selected_source_rows=selected, written_rows=written,
+        revision_rows=revisions, current_events_reconciled=False,
+        source_history_complete=False, data_accepted=False, consumer_released=False,
+        runtime_writes=0, raw_deleted=0)

@@ -141,3 +141,64 @@ Main agent reviews/commits these additive source/tests/docs only. Frozen
 DR1/V06 ZIPs and the separately pinned DR1-P1 source must remain unchanged.
 No publication/ACL/CAS, image build, user/kernel/venv change or raw cleanup.
 Temporary generated fixtures self-cleaned; actual market data was untouched.
+
+## 13. Read-only original-journal inventory connection —14Nov2026
+
+Source-only continuation under the ordered auto-approved H06/H07/H10 goal;
+NOT a runtime scan, new capture start or accepted V06 coverage. New
+`collectors/okx/venue_readonly_inventory.py` connects the stopped original
+SQLite inventory to the EXISTING physical page/window auditors. Both live
+worker ZIPs/pins stay unchanged; no writer constructor is used.
+
+1. **Status/authority:** additive acceptance preparation, actual V06 writer
+   remains live. No original DB/payload opened during development or fixtures.
+2. **Objective:** immutable, lazy window/page inventory rather than accidentally
+   invoking journal initialization/recovery while auditing original data.
+3. **Scope/non-goals:** original minute/metrics journals only; zero GET, source
+   recovery, checkpoint/manifest/ACL/timer/user-env changes or raw deletion.
+4. **Inputs/prerequisites:** actual clean terminal writer, settled accounting,
+   authentic source/plan/manifest and exact original DB SHA256 plus integer
+   device/inode/size/mtime_ns/ctime_ns. Caller owns finite scan admission.
+5. **Guide/reuse:** this card, H06/H07/H10, `venue_page_acceptance` and
+   `venue_window_acceptance`. No duplicated source normalizer or cursor logic.
+6. **Deliverables:** new inventory module and tiny generated SQLite tests;
+   lazy `audit_committed_windows` connection to the existing auditors/sinks.
+7. **Ordered work:** terminal/budget guard BEFORE source access; anchored
+   read-only/no-follow/nonblocking directory/file FDs; reject every WAL/SHM/
+   rollback sidecar, even empty. Hash the exact FD, then SQLite opens that
+   SAME inode using `/proc/self/fd` and `mode=ro&immutable=1`. No immutable
+   open that silently ignores an uncheckpointed WAL. Recheck identities and
+   terminal gate; verify all six tables/column order/primary keys. Stream
+   primary-key queries in at most32-row batches; <=300/100 rows stay within
+   delegated page limits. Current-event lookup is indexed and explicitly not
+   complete digest reconciliation; pending rows never become committed pages.
+8. **Tests/results:**84tiny source tests PASS/zero skips in0.678s (0.871310s
+   including discovery/imports),0.579827processCPU-s/30980KiB peakRSS;
+   27new SQLite fixtures plus57existing window/page/minute regressions.
+   Includes unchanged source hash/identities/no sidecar writes, actual SQLite
+   write/ATTACH/temp/PRAGMA/extension denials, WAL refusal before open, exact
+   primary keys, FIFO/symlink/path swaps, nanosecond types, hash/budget stops,
+   SQL progress-stop propagation, pending isolation, native metrics, source
+   overlaps and missing pages. Fixtures only, not actual original-journal/
+   codec/full-store or native-user acceptance. Both live ZIPs126/43members and
+   all7DR3 startup receipt hashes freshly MATCH; changed files are outside
+   both source closures. No continuing HEAD guard in live worker loops.
+9. **Resources:** tiny stdlib tests limited to1CPU affinity/512MiB address
+   space/30CPU-seconds/60wall-seconds; no heavy-slot bypass. Cache4MiB, no mmap
+   or extension loading; deny writes/ATTACH/temp tables/PRAGMA/functions after
+   setup. Reserve DB-hash reads before IO; caller MUST also meter actual SQL
+   process-rchar, RSS, CPU and whole scan caps. A DB-size hash charge alone is
+   NOT a SQL read-budget proof. Structural16GiB DB/150000pages/16039windows
+   bounds are refusal limits, NOT new runtime quota. No actual scan admitted.
+10. **Exit criteria:** source wiring tested, original-store audit still NOT_RUN.
+    Global source/current-events/revision/count reconciliation, quarantines,
+    independent accepted overlap, compaction/index and reader/RAM benchmarks
+    remain required; no page/window result substitutes for those gates.
+11. **Stop/recovery:** a live writer, changed inode/clock/hash, missing table/
+    primary key, sidecar, source error or budget stop propagates; no retry,
+    repair/checkpoint, file copy/adoption or quota refund. Keep failed evidence.
+12. **Handoff/cleanup:** main-agent allowlisted local commit only. Fixtures use
+    disposable temporary directories and self-clean; no runtime raw/parts/
+    checkpoints or duplicate source copies removed. No image/wheel build,
+    package install, CAS or updater started. B0 historical status remains
+    `pass_with_accepted_waivers`, not freshly revalidated by these tests.

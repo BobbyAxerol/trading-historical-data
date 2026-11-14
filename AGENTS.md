@@ -1,5 +1,17 @@
 # Historical Market Data — Locked Session Rules
 
+## V06 stopped-journal inventory source —14Nov2026
+
+- Actual clean terminal/accounting/pins and finite scan admission precede any
+  original DB access. Immutable SQLite must REFUSE all WAL/SHM/journal files;
+  never checkpoint, initialize a writer or ignore uncheckpointed source data.
+- Same pinned inode/DB SHA/integer ns signatures, six-table/primary-key checks
+  and32-row queries feed existing page/window auditors. Explicit DB-hash bytes
+  do NOT bound SQL reads: actual process-rchar/CPU/RSS metering stays required.
+- Source fixtures/wiring are not full current-event/revision/coverage/reader
+  acceptance. No live source/clock/quota/CAS/timer/env/raw cleanup or push.
+  Card: OKX_V06_READ_ONLY_ACCEPTANCE_PREPARATION_20261114.md§13.
+
 ## DR3 finite publisher controller source —14Nov2026, not activated
 
 - Explicit DR3 context/profile reuses existing hash/link/wheel/ACL/native-user/
