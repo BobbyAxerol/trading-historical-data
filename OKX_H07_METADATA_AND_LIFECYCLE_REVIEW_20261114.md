@@ -135,6 +135,27 @@ The current API documents `listTime` as listing/auction/pre-open time, not a
 historical instrument-vintage archive; do not label a migration hypothesis as
 provider-confirmed. [Official instrument semantics](https://www.okx.com/docs-v5/en/#public-data-rest-api-get-instruments).
 
+### Additional official pair-specific candidates —14Nov2026
+
+Read-only parallel research and main-agent verification found two more exact
+spot activation schedules; the pinned retained audit SHA above was rechecked.
+
+| Series | Official USDT spot activation | Retained conflicting first bar / count |
+| --- | --- | --- |
+| SOL-USDT |30Sep2020 10:00UTC (`1601460000000`)|01Oct2020 (`1601510400000`),120conflicting rows |
+| UNI-USDT |17Sep2020 02:30UTC (`1600309800000`)|18Sep2020 (`1600387200000`),133conflicting rows |
+
+[Official SOL schedule](https://www.okx.com/en-us/help/solana-sol-now-available)
+distinguishes USDT from the later BTC/ETH pair activation. The
+[official UNI schedule](https://www.okx.com/en-us/help/uniswap-uni-now-available)
+distinguishes spot activation from deposits. Neither is a conditional AVAX-like
+deposit-threshold date. These are pair-specific listing candidates, NOT a
+provider correction to the current29Jan2021 registry or proof of uninterrupted
+native-ID/legal-product validity across the whole conflict interval. No
+source-body archive/hash or historical knowledge-time vintage is claimed.
+Do not invent valid_to_ms or legal_scope to satisfy the planner. Full-series
+reconciliation and evidence qualification remain required; all70masks stay.
+
 ## 10. Remaining gates and execution order
 
 1. Keep DR1/V06 running unchanged; genuine full acceptance precedes P1.
