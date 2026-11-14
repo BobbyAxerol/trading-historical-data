@@ -84,7 +84,7 @@ def native_probe_argv(params,source_bytes,*,source_sha256,attempt,gid,groups,wal
         and type(wall_seconds) is int and 1<=wall_seconds<=120,'N03_FROZEN_REAL_HOST_GROUPS_AND_PROBE_LIMIT')
     require(params['username']!='thanhvuong' or 996 in groups,'N03_EXISTING_HOST_READER_GROUP_REQUIRED')
     native=probe_command(params,source_bytes,source_sha256=source_sha256,execution_profile=execution_profile)[5:]
-    name=(NAME+attempt+'-' if execution_profile=='N03' else P1_NAME)+params['mode']+'-'+params['username']
+    name=(NAME+attempt+'-' if execution_profile=='N03' else selected.get('unit_name',P1_NAME))+params['mode']+'-'+params['username']
     pool='/home/'+params['username']+'/pool_alpha'
     return ['sudo','-n','systemd-run','--unit='+name,'--wait','--pipe','--collect',
         '--uid='+str(params['uid']),'--gid='+str(gid),'--working-directory='+pool,

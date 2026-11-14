@@ -15,6 +15,13 @@ from tools.okx_overnight import dr3_release_handoff as handoff
 PHASE = 'DR3_RELEASE'
 PREFIX = handoff.PREFIX
 PRIVATE_STATUS = 'PRIVATE_DR3_WHEEL_LINKS_QUERY_PASS_NOT_PUBLICATION'
+TESTS = shared.DR3_TESTS
+# Explicit shared implementation hooks for the generic finite controller and
+# worker, not dynamically copied globals or a legacy-success facade.
+CONSUMER_CODECS = shared.CONSUMER_CODECS
+package, projection, shadow = shared.package, shared.projection, shared.shadow
+published_reader = shared.published_reader
+committed_source = shared.committed_source
 
 
 def project(documents, actual, *, startup_pins=handoff.STARTUP_PINS,
@@ -63,5 +70,5 @@ def prepare(reg, **kwargs):
 def source_bundle(root, *, extra_roots=()):
     return shared.source_bundle(root, extra_roots=(
         'tools/okx_overnight/dr3_release_package.py',
-        'tests/test_okx_dr3_release_handoff.py', 'tests/test_okx_dr3_release_package.py',
+        *[name.replace('.', '/')+'.py' for name in TESTS],
         *extra_roots))

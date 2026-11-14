@@ -246,6 +246,12 @@ def validate(documents, actual, *, startup_pins=STARTUP_PINS,
             'REAL_BOBBY_THANHVUONG_READ_DENY','EXACT_ADDITIVE_CAS','POST_CAS_SMOKE'])
 
 
+def receipt_path(root, name):
+    """Explicit original-proof exception; every other receipt is own DR3 output."""
+    require(name in REQUIRED, 'DR3_HANDOFF_ONLY_DECLARED_RECEIPT_PATH')
+    return d.old.RUN/'out/prefix-proof.json' if name == 'original-proof.json' else Path(root)/name
+
+
 def observe(root, actual):
     require(actual.get('Id') == CONTAINER_ID, 'DR3_HANDOFF_EXACT_ACTUAL_INSPECT')
     if actual['State']['Running']:
@@ -257,7 +263,7 @@ def observe(root, actual):
         'DR3_HANDOFF_PHYSICAL_PRIVATE_ROOT')
     documents = {}; total = 0
     for name in REQUIRED:
-        path = d.old.RUN/'out/prefix-proof.json' if name == 'original-proof.json' else root/name
+        path = receipt_path(root, name)
         if not path.exists():
             return dict(status='STOP_TERMINAL_RECEIPT_MISSING_RETAIN_NO_RETRY', missing=name,
                 metadata_read_bytes=total, runtime_writes=0, payload_reads=0,

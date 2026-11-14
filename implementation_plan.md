@@ -1,5 +1,18 @@
 # _get_data Implementation Plan
 
+## H10 DR3 controller prepared —14Nov2026, source only
+
+[Finite publisher source, gates and accounting](OKX_DR3_PUBLICATION_CONTROLLER_PREPARATION_20261114.md):
+113tiny source fixtures PASS/zero skips; explicit genuine DR3 context reuses
+the existing package/user/CAS pipeline with a distinct private namespace and
+source schema. Exact committed-code closure excludes unrelated dirty edits.
+All4manifest holders must be terminal and full DR3 acceptance/benchmark
+settled before separate source registration/activation. Prepared5400wall/
+3600CPU/192GiBread/2GiBtemp/512MiB metadata; one package+4native units,
+shared1CPU2GiB, normal slot/unchanged parent/zero retry. No publisher clock,
+runtime packet, unit, ACL, CAS, env/timer/fetch/build/cleanup or push activated.
+Live startup/ZIP pins MATCH; full acceptance and actual publication pending.
+
 ## Daily quarantine research leads —14Nov2026, all70 exclusions unchanged
 
 [Four official listing schedules and explicit gaps](OKX_DAILY_LISTING_RESEARCH_CANDIDATES_20261114.md):

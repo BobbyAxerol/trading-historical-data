@@ -24,13 +24,14 @@ def allocation(run,*,public,source_prefix):
     return dict(output_bytes=total-temp,temp_bytes=temp)
 
 
-def phase_facts(reg):
-    root=Path('/sys/fs/cgroup'+c.probe.P1_CGROUP)
+def phase_facts(reg, *, context=None):
+    c=globals()['c'].settings(context)
+    root=Path('/sys/fs/cgroup'+c.PHASE_CGROUP)
     require([root.stat().st_dev,root.stat().st_ino]==reg['phase_cgroup_identity'],
         'P1_ORIGINAL_PHASE_CGROUP_IDENTITY')
     own={key:(root/key).read_text().strip() for key in c.LIMITS}
     parent={key:(root.parent/key).read_text().strip() for key in ('cpu.max','memory.max')}
-    n03_contract.validate_slice(c.probe.P1_CGROUP,own,parent,execution_profile=c.PROFILE)
+    n03_contract.validate_slice(c.PHASE_CGROUP,own,parent,execution_profile=c.PROFILE)
     require(dict(line.split() for line in (root/'memory.events').read_text().splitlines())['oom_kill']=='0',
         'P1_NO_PHASE_OOM')
     return dict(cpu_seconds=int(dict(line.split() for line in (root/'cpu.stat').read_text().splitlines())['usage_usec'])/1e6,
@@ -38,9 +39,10 @@ def phase_facts(reg):
         memory_peak_bytes=int((root/'memory.peak').read_text()) if (root/'memory.peak').exists() else None)
 
 
-def package_security(reg):
+def package_security(reg, *, context=None):
+    c=globals()['c'].settings(context)
     relative=Path('/proc/self/cgroup').read_text().strip().split('::',1)[1]
-    expected=c.probe.P1_CGROUP+'/'+c.NAME+'package.service'
+    expected=c.PHASE_CGROUP+'/'+c.NAME+'package.service'
     require(relative==expected and os.getuid()==os.geteuid()==1000,'P1_EXACT_OFFLINE_NATIVE_PACKAGE_UNIT')
     own=Path('/sys/fs/cgroup'+relative)
     require(all((own/key).read_text().strip()==value for key,value in c.LIMITS.items()),'P1_PACKAGE_OWN_LIMITS')
@@ -52,18 +54,22 @@ def package_security(reg):
         'P1_PACKAGE_ACTUAL_OFFLINE_NAMESPACE')
     require(bool(os.statvfs(c.old.RUNTIME/'storage').f_flag & os.ST_RDONLY),
         'P1_PACKAGE_CANONICAL_ACTUALLY_READ_ONLY')
-    phase_facts(reg)
+    phase_facts(reg,context=context)
     return dict(status='ACTUAL_PRIVATE_PACKAGE_SECURITY_PASS_NOT_PUBLICATION',unit=expected,
         network_interfaces=['lo'],canonical_readonly=True,uid=1000,capabilities_dropped=True,
         source_readonly=bool(os.statvfs(Path(reg['physical_run'])/'source').f_flag & os.ST_RDONLY))
 
 
-def inside():
+def inside(*, context=None):
+    c=globals()['c'].settings(context)
+    package=globals()['package']
+    if context=='DR3':
+        from tools.okx_overnight import dr3_release_package as package
     os.umask(0o027);run=c.physical(c.RUN);out=run/'out'
     reg=json.loads((run/'registration.json').read_bytes())
-    require(reg['physical_run']==str(run) and reg['phase']=='DR1_RELEASE'
+    require(reg['physical_run']==str(run) and reg['phase']==c.PHASE
         and sha(run/'activation.json')==reg['activation_sha256'],'P1_EXACT_REGISTERED_ACTIVATION')
-    source=run/'source';source_prefix=c.physical(package.handoff.dr1.RUN)/'out/shadow'/package.PREFIX
+    source=run/'source';source_prefix=c.physical(c.PREDECESSOR_RUN)/'out/shadow'/package.PREFIX
     require(Path.cwd()==source and sha(run/'source.zip')==reg['source_zip_sha256'],
         'P1_FROZEN_SOURCE_NOT_CHECKOUT')
     stop=threading.Event();lock=threading.RLock();fault=[];logical=0;last=-1.;latest={}
@@ -73,7 +79,7 @@ def inside():
             require(not fault,'P1_STICKY_PACKAGE_WATCHDOG')
             require(not (run/'controller-stop.json').exists(),'P1_OWN_CONTROLLER_STOP_REQUEST')
             if not force and time.monotonic()-last<5:return
-            last=time.monotonic();facts=phase_facts(reg)
+            last=time.monotonic();facts=phase_facts(reg,context=context)
             allocated=allocation(run,public=Path('/nonexistent-p1-public'),source_prefix=source_prefix)
             latest=c.child_resources(reg,now=time.time(),phase_cpu=facts['cpu_seconds'],
                 rchar=meter.process_io()['rchar'],logical=logical,
@@ -101,7 +107,7 @@ def inside():
     signal.signal(signal.SIGUSR1,interrupt);signal.signal(signal.SIGTERM,interrupt);signal.signal(signal.SIGALRM,interrupt)
     signal.alarm(max(1,int(reg['activation']['deadline_epoch']-time.time()-120)))
     try:
-        security=package_security(reg)
+        security=package_security(reg,context=context)
         require(security['source_readonly'],'P1_PACKAGE_FROZEN_SOURCE_ACTUALLY_READ_ONLY')
         atomic_json(out/'security.json',security);guard(True)
         threading.Thread(target=watch,daemon=True).start()
@@ -110,7 +116,7 @@ def inside():
         actuals=json.loads(package.package.pinned(run/'actual-predecessors.json',reg['actuals_sha256'],
             maximum=c.MIB,guard=guard,charge=charge))
         result=package.prepare(reg,documents=documents,actuals=actuals,
-            storage=c.PHYSICAL/'storage',source_root=c.physical(package.handoff.dr1.RUN)/'out/shadow',
+            storage=c.PHYSICAL/'storage',source_root=c.physical(c.PREDECESSOR_RUN)/'out/shadow',
             source=source,work=out/'work',guard=guard,charge=charge)
         guard(True);atomic_json(out/'prepared.json',dict(result,charged=latest,actual_security=security))
     except BaseException as exc:

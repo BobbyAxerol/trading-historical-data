@@ -53,22 +53,29 @@ def process_cpu():
         (resource.getrusage(resource.RUSAGE_SELF),resource.getrusage(resource.RUSAGE_CHILDREN)))
 
 
-def actual_holders():
+def actual_holders(*,context=None):
+    policy=c.settings(context)
+    handoff=policy.handoff
+    identifiers=handoff.PIN_HOLDERS if hasattr(handoff,'PIN_HOLDERS') else (
+        handoff.CONTAINER_ID,handoff.V06_CONTAINER_ID)
     raw=subprocess.check_output(['sudo','-n','docker','inspect',
-        package.handoff.CONTAINER_ID,package.handoff.V06_CONTAINER_ID],timeout=20)
+        *identifiers],timeout=20)
     require(0<len(raw)<=c.MIB,'P1_EXACT_TWO_INSPECT_BOUND')
-    values=json.loads(raw);return values,package.handoff.manifest_pin_holders(values)
+    values=json.loads(raw);return values,handoff.manifest_pin_holders(values)
 
 
-def predecessor(actuals):
-    require(not package.handoff.manifest_pin_holders(actuals)['running_container_ids'],
+def predecessor(actuals,*,context=None):
+    policy=c.settings(context)
+    handoff=policy.handoff
+    require(not handoff.manifest_pin_holders(actuals)['running_container_ids'],
         'P1_WAIT_BOTH_FROZEN_PIN_HOLDERS')
-    root=package.handoff.dr1.RUN.resolve();documents={};total=0
-    for name in package.handoff.REQUIRED:
-        raw=bounded(root/name);total+=len(raw);require(total<=4*c.MIB,'P1_PREDECESSOR_METADATA_TOTAL')
+    root=policy.PREDECESSOR_RUN.resolve();documents={};total=0
+    for name in handoff.REQUIRED:
+        path=handoff.receipt_path(root,name) if hasattr(handoff,'receipt_path') else root/name
+        raw=bounded(path);total+=len(raw);require(total<=4*c.MIB,'P1_PREDECESSOR_METADATA_TOTAL')
         documents[name]=raw
-    actual=next(v for v in actuals if v['Id']==package.handoff.CONTAINER_ID)
-    return documents,package.handoff.validate(documents,actual)
+    actual=next(v for v in actuals if v['Id']==handoff.CONTAINER_ID)
+    return documents,handoff.validate(documents,actual)
 
 
 def users():
@@ -81,7 +88,8 @@ def users():
     return values
 
 
-def admission():
+def admission(*,context=None):
+    c=globals()['c'].settings(context)
     require(monitor_health(c.old.RUNTIME/'state/monitoring/discord_monitor.json',time.time())['healthy'],
         'P1_FRESH_OPERATIONAL_MONITOR')
     mount=json.loads(subprocess.check_output(['sudo','-n','/usr/bin/python3','-I','-B',
@@ -90,17 +98,43 @@ def admission():
     return dict(mount=mount,floors=c.old.host_admission(bulk=c.RUN.parents[1],local=c.old.RUNTIME/'logs',headroom=False))
 
 
-def run():
+def qualify_preparation(preparation,*,own,observed,measured,context):
+    """Pure checks of separately collected facts, not actual-kernel attestation."""
+    c=globals()['c'].settings(context)
+    expected={'cpu.max':'200000 100000','memory.max':str(c.GIB),
+        'memory.swap.max':'0','pids.max':'128'}
+    require(context=='DR3' and preparation['cgroup']==str(own)
+        and preparation['enforced']==observed==expected
+        and preparation['applied_before_heavy_imports'] is True
+        and type(measured['process_tree_cpu_seconds']) in (int,float)
+        and math.isfinite(measured['process_tree_cpu_seconds'])
+        and 0<=measured['process_tree_cpu_seconds']<c.PREP_CPU
+        and type(measured['process_io']['rchar']) is int
+        and 0<=measured['process_io']['rchar']<=c.PREP_READ,
+        'P1_ACTUAL_DR3_PREPARATION_COST_PROFILE')
+    return dict(preparation,measured_before_controller=measured)
+
+
+def run(*,context=None,started_epoch=None,preparation=None):
+    c=globals()['c'].settings(context)
+    package=globals()['package']
+    if context=='DR3':
+        from tools.okx_overnight import dr3_release_package as package
     require(os.getuid()==os.geteuid()==1000 and Path.cwd().resolve()==c.old.REPO
-        and os.environ.get(APPROVAL)=='approved','P1_EXACT_OWNER_PROJECT_AND_ORDERED_APPROVAL')
-    normal_slot();actuals,holders=actual_holders()
+        and os.environ.get(c.APPROVAL_ENV)=='approved','P1_EXACT_OWNER_PROJECT_AND_ORDERED_APPROVAL')
+    if context=='DR3':
+        require(type(started_epoch) in (int,float) and math.isfinite(started_epoch)
+            and 0<started_epoch<=time.time() and preparation is not None,
+            'P1_DR3_BOUNDED_PREPARATION_ENTRY_REQUIRED')
+    normal_slot();actuals,holders=actual_holders(context=context)
     require(not holders['running_container_ids'],'P1_WAIT_WITHOUT_START_OR_CLOCK')
-    documents,ready=predecessor(actuals)
+    documents,ready=predecessor(actuals,context=context)
     require(not c.RUN.exists() and not c.physical(c.RUN).exists(),'P1_ONE_ACTIVATION_NO_AUTOMATIC_RETRY')
-    previous_raw=bounded(MANIFEST.resolve(),4*c.MIB);admitted=admission();identities=users()
-    source_zip,source_pins=package.source_bundle(c.old.REPO,
-        extra_roots=('tools/okx_overnight/dr1_release_control.py','tools/okx_overnight/dr1_release_worker.py',
-            'tests/test_okx_dr1_release_control.py'))
+    previous_raw=bounded(MANIFEST.resolve(),4*c.MIB);admitted=admission(context=context);identities=users()
+    source_zip,source_pins=package.source_bundle(c.old.REPO,extra_roots=c.SOURCE_ROOTS)
+    if context=='DR3':
+        source_pins['committed_source']=package.committed_source(c.old.REPO,source_zip,
+            source_pins['source_sha256'])
     packet_raw=bounded(c.SOURCE_PACKET,64*1024)
     c.source_packet(json.loads(packet_raw),bundle_sha256=source_pins['source_zip_sha256'],
         members=len(source_pins['source_sha256']),readers=len(source_pins['reader_sha256']),
@@ -108,19 +142,35 @@ def run():
     versioned=next(d['reader_artifact_reference'] for d in json.loads(previous_raw)['datasets']
         if d['dataset_id']=='okx_ohlcv_1m_v1')
     package.published_reader(json.loads(previous_raw),versioned)
-    phase=c.activate(ready,actuals,now=time.time(),manifest_sha256=hashlib.sha256(previous_raw).hexdigest())
+    phase=c.activate(ready,actuals,now=started_epoch if context=='DR3' else time.time(),
+        manifest_sha256=hashlib.sha256(previous_raw).hexdigest())
+    c.validate_activation(phase,now=time.time())
     own=meter.own_cgroup();require(own.name.startswith('primus-build-') and own.name.endswith('.scope'),
         'P1_ORDINARY_OWN_BUILD_SCOPE')
+    if context=='DR3':
+        expected={'cpu.max':'200000 100000','memory.max':str(c.GIB),
+            'memory.swap.max':'0','pids.max':'128'}
+        observed={key:(own/key).read_text().strip() for key in expected}
+        measured=meter.process_measurement()
+        phase['preparation_profile']=qualify_preparation(preparation,own=own,observed=observed,
+            measured=measured,context=context)
     subprocess.run(['sudo','-n','systemctl','set-property','--runtime',own.name,
         'CPUQuota=25%','MemoryHigh=192M','MemoryMax=256M','MemorySwapMax=0','TasksMax=64'],
         check=True,timeout=20,capture_output=True)
     for argv in n03_contract.slice_commands(execution_profile=c.PROFILE):
         subprocess.run(argv,check=True,timeout=20,capture_output=True)
-    cg=Path('/sys/fs/cgroup'+c.probe.P1_CGROUP)
+    if context=='DR3':
+        expected={'cpu.max':'25000 100000','memory.max':str(256*c.MIB),
+            'memory.swap.max':'0','pids.max':'64'}
+        require({key:(own/key).read_text().strip() for key in expected}==expected,
+            'P1_ACTUAL_DR3_LIGHTWEIGHT_CONTROLLER')
+        phase['controller_profile']=dict(cgroup=str(own),enforced=expected,applied_before_worker=True)
+        resource.setrlimit(resource.RLIMIT_CPU,(c.PREP_CPU+c.CONTROLLER_CPU,c.PREP_CPU+c.CONTROLLER_CPU+60))
+    cg=Path('/sys/fs/cgroup'+c.PHASE_CGROUP)
     require(dict(line.split() for line in (cg/'cgroup.events').read_text().splitlines())['populated']=='0',
         'P1_NEW_PHASE_SLICE_MUST_BE_EMPTY')
     require(int((cg.parent/'memory.current').read_text())+2*c.GIB<=8*c.GIB,'P1_SHARED_PARENT_HEADROOM')
-    reg=dict(phase='DR1_RELEASE',activation=phase,activation_sha256=hashlib.sha256(encoded(phase)).hexdigest(),
+    reg=dict(phase=c.PHASE,activation=phase,activation_sha256=hashlib.sha256(encoded(phase)).hexdigest(),
         physical_run=str(c.physical(c.RUN)),registered_epoch=time.time(),**source_pins,
         manifest_sha256=phase['manifest_sha256'],predecessor_receipt_sha256=ready['receipt_sha256'],
         actuals_sha256=hashlib.sha256(encoded(actuals)).hexdigest(),reader_artifact_reference=versioned,
@@ -130,8 +180,8 @@ def run():
         host_netns=os.readlink('/proc/self/ns/net'),phase_cgroup_identity=[cg.stat().st_dev,cg.stat().st_ino],
         phase_cpu_start_seconds=int(dict(line.split() for line in (cg/'cpu.stat').read_text().splitlines())['usage_usec'])/1e6,
         normal_build_slot=normal_slot(),admission=admitted,consumer_released=False,network_requests=0,raw_deleted=0)
-    worker.phase_facts(reg)
-    source_prefix=c.physical(package.handoff.dr1.RUN)/'out/shadow'/package.PREFIX
+    worker.phase_facts(reg,context=context)
+    source_prefix=c.physical(c.PREDECESSOR_RUN)/'out/shadow'/package.PREFIX
     public=c.PHYSICAL/'storage'/package.PREFIX
     require(not public.exists() and source_prefix.stat().st_dev==public.parents[2].stat().st_dev,
         'P1_UNPUBLISHED_SAME_VOLUME_SNAPSHOT')
@@ -140,7 +190,7 @@ def run():
     with ExitStack() as stack:
         for path in (c.old.RUNTIME/'state/locks/maintenance__single_heavy.lock',*LEASES):
             handle=stack.enter_context(path.open('r+'));fcntl.flock(handle,fcntl.LOCK_EX|fcntl.LOCK_NB)
-        require(sha(MANIFEST)==expected and not actual_holders()[1]['running_container_ids'],
+        require(sha(MANIFEST)==expected and not actual_holders(context=context)[1]['running_container_ids'],
             'P1_FRESH_PINS_AND_BOTH_QUIESCENT_AFTER_LEASES')
         run_path.mkdir(parents=True,mode=0o750)
         require(run_path.samefile(c.RUN),'P1_PHYSICAL_AND_LOGICAL_RUN_ALIAS_IDENTITY')
@@ -162,7 +212,7 @@ def run():
             nonlocal last,latest
             if not force and time.monotonic()-last<10:return
             normal_slot()
-            last=time.monotonic();facts=worker.phase_facts(reg)
+            last=time.monotonic();facts=worker.phase_facts(reg,context=context)
             cpu=process_cpu()-cpu_started
             allocated=worker.allocation(run_path,public=public,source_prefix=source_prefix)
             latest=c.controller_resources(reg,now=time.time(),phase_cpu=facts['cpu_seconds'],controller_cpu=cpu,
@@ -204,7 +254,7 @@ def run():
         try:
             guard(True);owned(c.package_argv(reg,source),c.NAME+'package')
             prepared_raw=bounded(run_path/'out/prepared.json');prepared=json.loads(prepared_raw)
-            require(prepared['status']=='PRIVATE_DR1_WHEEL_LINKS_QUERY_PASS_NOT_PUBLICATION'
+            require(prepared['status']==c.PRIVATE_STATUS
                 and prepared['predecessor_receipt_sha256']==ready['receipt_sha256']
                 and prepared['actual_security']['status']=='ACTUAL_PRIVATE_PACKAGE_SECURITY_PASS_NOT_PUBLICATION'
                 and prepared['fixtures']['consumer_dependency_contract_matched'] is True,
@@ -244,7 +294,7 @@ def run():
                 n03_worker.probe_report(receipt,request,registration_sha256=sha(run_path/'registration.json'),execution_profile=c.PROFILE)
                 exclusive.exclusive_json(run_path/(name+'-receipt.json'),receipt);return report
             for user in ('bobby','thanhvuong'):probes['acl-'+user]=native('acl',user)
-            require(not actual_holders()[1]['running_container_ids'],'P1_BOTH_PIN_HOLDERS_STILL_TERMINAL_BEFORE_CAS')
+            require(not actual_holders(context=context)[1]['running_container_ids'],'P1_BOTH_PIN_HOLDERS_STILL_TERMINAL_BEFORE_CAS')
             proposed=json.loads(bounded(run_path/'out/work/proposed-manifest.json',4*c.MIB))
             before=json.loads(bounded(MANIFEST.resolve(),4*c.MIB))
             target=package.projection.additive_manifest(before,snapshot_reference=prepared['snapshot_reference'],
@@ -257,7 +307,7 @@ def run():
                 previous_manifest_sha256=reg['manifest_sha256'],manifest_sha256=expected,consumer_released=False))
             for user in ('bobby','thanhvuong'):probes['endpoint-'+user]=native('endpoint',user)
             guard(True)
-            exclusive.exclusive_json(run_path/'completion.json',dict(status='P1_PUBLISHED_ACTUAL_BOTH_USERS_PASS',
+            exclusive.exclusive_json(run_path/'completion.json',dict(status=c.COMPLETE_STATUS,
                 manifest_sha256=expected,previous_manifest_sha256=reg['manifest_sha256'],probes=probes,
                 snapshot_reference=prepared['snapshot_reference'],reader_artifact=prepared['wheel'],
                 charged=latest,consumer_released=True,source_proof_verified=True,
@@ -271,19 +321,19 @@ def run():
             exclusive.exclusive_json(run_path/'failure.json',failure);raise
 
 
-def main():
+def main(*,context=None,started_epoch=None,preparation=None):
     parser=argparse.ArgumentParser(description=__doc__);group=parser.add_mutually_exclusive_group(required=True)
     group.add_argument('--check',action='store_true');group.add_argument('--run-approved',action='store_true')
     args=parser.parse_args()
     if args.check:
-        actuals,holders=actual_holders()
+        actuals,holders=actual_holders(context=context)
         if holders['running_container_ids']:
             print(json.dumps(dict(holders,publication_status='WAIT_BOTH_FROZEN_PIN_HOLDERS',
                 worker_started=False,manifest_changed=False)));return
-        _,ready=predecessor(actuals)
+        _,ready=predecessor(actuals,context=context)
         print(json.dumps(dict(status=ready['status'],worker_started=False,manifest_changed=False,
             payload_reads=0,metadata_only=True)));return
-    run()
+    run(context=context,started_epoch=started_epoch,preparation=preparation)
 
 
 if __name__=='__main__':main()

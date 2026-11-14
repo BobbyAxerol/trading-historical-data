@@ -1,5 +1,20 @@
 # Historical Market Data — Locked Session Rules
 
+## DR3 finite publisher controller source —14Nov2026, not activated
+
+- Explicit DR3 context/profile reuses existing hash/link/wheel/ACL/native-user/
+  CAS pipeline; never synthesize DR1/DR2 PASS.113tiny source fixtures PASS,
+  zero skips; not full-data or actual-user certification. A frozen source
+  must match committed Git objects, not merely a dirty-worktree closure.
+- All4exact manifest holders terminal plus genuine full DR3 settlement are
+  required before separately committed finite source/caps/manifest activation.
+  Source policy5400wall/3600CPU/192GiBread/2GiBtemp/512MiB metadata, one
+  offline package+4native units/zero retry, shared1CPU2GiB child envelope;
+  bounded2CPU1GiB prep then0.25CPU256MiB controller, unchanged3CPU8GiB parent.
+- No source registration/clock/unit/ACL/CAS/user-env/timer/fetch/build/raw
+  cleanup or push activated. All7startup pins/both ZIPs MATCH; changed files
+  outside live closures. Card: OKX_DR3_PUBLICATION_CONTROLLER_PREPARATION_20261114.md.
+
 ## Daily listing research register —14Nov2026, not unquarantine
 
 - Four official AAVE/SOL/UNI/BETH USDT spot schedules are research leads ONLY.

@@ -31,6 +31,10 @@ P1_DEADLINE=1794960000  #18Nov2026 00:00UTC; not a renewed N03 deadline.
 P1_CGROUP='/primus.slice/primus-build.slice/primus-build-hmddr1release.slice'
 P1_NAME='primus-hmd-okx-dr1-release-20261114-p1-'
 P1_PRIVATE=STORAGE.parent/'state/okx_historical/phase_h10_dr1_release/20261114-P1-v1/registration.json'
+DR3_DEADLINE=1794960000  #18Nov2026 00:00UTC; independent finite successor only.
+DR3_CGROUP='/primus.slice/primus-build.slice/primus-build-hmddr3release.slice'
+DR3_NAME='primus-hmd-okx-dr3-release-20261114-p1-'
+DR3_PRIVATE=STORAGE.parent/'state/okx_historical/phase_h10_dr3_release/20261114-P1-v1/registration.json'
 NUMERIC=('native_rate','predicted_rate_retrospective','lending_rate','open','high','low','close',
     'volume','volume_ccy','volume_quote','price','quantity')
 
@@ -43,12 +47,16 @@ def integer(value,low,high):return type(value) is int and low<=value<=high
 
 
 def execution_settings(name='N03'):
-    """Two frozen profiles only; selecting one is NOT execution authority."""
-    require(name in {'N03','DR1-P1'},'N03_PROBE_UNKNOWN_EXECUTION_PROFILE')
+    """Explicit finite profiles only; selecting one is NOT execution authority."""
+    require(name in {'N03','DR1-P1','DR3-P1'},'N03_PROBE_UNKNOWN_EXECUTION_PROFILE')
     if name=='N03':
         return dict(deadline=DEADLINE,cgroup=PHASE_CGROUP,private=PRIVATE,
             unit_prefix=r'primus-hmd-okx-n-20261113-n03-(a1|a2)-',
             status='ACTUAL_USER_PROBE_PASS_NOT_N03_COMPLETION')
+    if name=='DR3-P1':
+        return dict(deadline=DR3_DEADLINE,cgroup=DR3_CGROUP,private=DR3_PRIVATE,
+            unit_prefix=re.escape(DR3_NAME),unit_name=DR3_NAME,
+            status='ACTUAL_DR3_P1_USER_PROBE_PASS_NOT_PUBLICATION')
     return dict(deadline=P1_DEADLINE,cgroup=P1_CGROUP,private=P1_PRIVATE,
         unit_prefix=re.escape(P1_NAME),status='ACTUAL_DR1_P1_USER_PROBE_PASS_NOT_PUBLICATION')
 
@@ -165,7 +173,7 @@ def command(params,source_bytes,*,source_sha256,execution_profile='N03'):
         # the explicit new profile; never renew the old N03 clock implicitly.
         code+="namespace={'__name__':'_primus_frozen_user_probe'}\n"
         code+='exec(compile('+repr(source_bytes.decode('utf-8'))+",'<frozen-probe>','exec'),namespace)\n"
-        code+="namespace['main'](execution_profile='DR1-P1')\n"
+        code+="namespace['main'](execution_profile="+repr(execution_profile)+")\n"
     argument=json.dumps(params,sort_keys=True,separators=(',',':'))
     require(len(argument.encode())<=16384,'N03_PROBE_BOUNDED_JSON_ARGUMENT')
     return ['sudo','-n','-u',params['username'],'--',str(pool/'.venv/bin/python'),'-I','-B','-c',code,argument]

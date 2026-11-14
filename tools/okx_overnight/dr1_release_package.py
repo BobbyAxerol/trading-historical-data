@@ -11,6 +11,9 @@ import datetime as dt
 import hashlib
 from pathlib import Path
 import sys
+import subprocess
+import zipfile
+import io
 
 from collectors.okx.catalog import strict_json
 from collectors.okx.history_ingest import encoded
@@ -30,6 +33,8 @@ CONSUMER_CODECS = {'duckdb': '1.5.5', 'pandas': '2.3.3', 'pyarrow': '24.0.0'}
 IMAGE_CODECS = {'duckdb': '1.5.5', 'pandas': '2.2.3', 'pyarrow': '20.0.0'}
 TESTS = (*bundle.TESTS, 'tests.test_okx_dr1_release_handoff',
     'tests.test_okx_dr1_release_package','tests.test_okx_dr1_release_control')
+DR3_TESTS = (*TESTS, 'tests.test_okx_dr3_release_handoff',
+    'tests.test_okx_dr3_release_package','tests.test_okx_dr3_release_control')
 
 
 def source_bundle(root,*,extra_roots=()):
@@ -46,6 +51,51 @@ def source_bundle(root,*,extra_roots=()):
     return raw, dict(source_sha256=pins,
         reader_sha256={name: pin for name, pin in pins.items() if artifact.reader_module(name)},
         source_zip_sha256=handoff.digest(raw))
+
+
+def committed_source(root,raw,pins):
+    """Verify frozen bytes against Git, not a clean-whole-worktree assertion.
+
+    Only the actual code closure is checked. Unrelated dirty files remain
+    untouched; untracked, modified or symlinked closure members fail closed.
+    Git object identities are checked in addition to the SHA256 source pins.
+    This reads small source metadata only, never market payload or runtime.
+    """
+    root=Path(root)
+    require(root.is_absolute() and root.resolve()==root and root.is_dir()
+        and 0<len(raw)<=code_bundle.CAP and 0<len(pins)<=1024,
+        'DR3_PACKAGE_BOUNDED_COMMITTED_SOURCE')
+    with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+        require(len(archive.namelist())==len(set(archive.namelist()))
+            and set(archive.namelist())==set(pins)
+            and sum(item.file_size for item in archive.infolist())<=code_bundle.CAP,
+            'DR3_PACKAGE_EXACT_COMMITTED_ZIP_MEMBERS')
+        files={name:archive.read(name) for name in archive.namelist()}
+    require(all(handoff.digest(body)==pins[name] for name,body in files.items()),
+        'DR3_PACKAGE_COMMITTED_SHA256_MATCH')
+    def git(*args):
+        return subprocess.check_output(['git','-C',str(root),*args],
+            stderr=subprocess.DEVNULL,timeout=20)
+    before=git('rev-parse','--verify','HEAD').strip()
+    require(len(before) in (40,64) and all(c in b'0123456789abcdef' for c in before),
+        'DR3_PACKAGE_COMMITTED_HEAD_IDENTITY')
+    tree=git('ls-tree','-r','-z','--full-tree',before.decode(),'--',*sorted(files))
+    require(0<len(tree)<=512*1024,'DR3_PACKAGE_COMMITTED_TREE_METADATA_CAP')
+    observed={}
+    for record in tree.rstrip(b'\0').split(b'\0'):
+        header,name=record.split(b'\t',1);mode,kind,oid=header.split()
+        name=name.decode('utf-8')
+        require(name in files and name not in observed and mode in (b'100644',b'100755')
+            and kind==b'blob' and len(oid) in (40,64),
+            'DR3_PACKAGE_ONLY_COMMITTED_REGULAR_CLOSURE')
+        body=files[name];blob=b'blob '+str(len(body)).encode()+b'\0'+body
+        digest=hashlib.new('sha1' if len(oid)==40 else 'sha256',blob).hexdigest()
+        require(digest==oid.decode(),'DR3_PACKAGE_COMMITTED_BYTES_NOT_DIRTY_CHECKOUT')
+        observed[name]=oid.decode()
+    require(set(observed)==set(files) and git('rev-parse','--verify','HEAD').strip()==before,
+        'DR3_PACKAGE_ALL_MEMBERS_COMMITTED_STABLE_HEAD')
+    return dict(status='EXACT_FROZEN_CLOSURE_MATCHES_COMMITTED_GIT_OBJECTS',
+        commit=before.decode(),members=len(observed),unrelated_worktree_changes_included=False)
 
 
 def project(documents, actual, *, startup_pins=handoff.STARTUP_PINS):
@@ -105,7 +155,7 @@ def published_reader(previous, selected):
     return copy.deepcopy(selected)
 
 
-def reader_program(wheel, source, *, codec_versions):
+def reader_program(wheel, source, *, codec_versions, test_names=TESTS):
     """Actual wheel imports, no extraction/pip/build or consumer env changes.
 
     Image20/pandas2.2 is a compatibility regression only, NOT certification of
@@ -114,6 +164,7 @@ def reader_program(wheel, source, *, codec_versions):
     """
     require(codec_versions in (IMAGE_CODECS, CONSUMER_CODECS),
         'DR1_PACKAGE_KNOWN_CODEC_PROFILE_NOT_ARBITRARY_OR_DOWNGRADED_CONTRACT')
+    require(test_names in (TESTS,DR3_TESTS),'DR1_PACKAGE_EXACT_MATCHING_FIXTURE_MODULES')
     return '''import sys,json,unittest,importlib.metadata
 sys.path[:0]=%r
 import data_loader,storage_manifest,loaders.okx_nonbook,loaders.okx_nonbook_io
@@ -126,13 +177,15 @@ assert versions==%r,versions
 r=unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.loadTestsFromNames(%r))
 print(json.dumps(dict(status='WHEEL_CODE_REGRESSION_NOT_CONSUMER_DEPENDENCY_CERTIFICATE',
  tests=r.testsRun,failures=len(r.failures),errors=len(r.errors),skipped=len(r.skipped),
- codec_versions=versions,consumer_dependency_contract_matched=versions==%r)))
+ test_modules=%r,codec_versions=versions,consumer_dependency_contract_matched=versions==%r)))
 sys.exit(0 if r.wasSuccessful() and not r.skipped and r.testsRun>=100 else 1)
-''' % ([str(wheel), str(source)], str(wheel)+'/', codec_versions, TESTS, CONSUMER_CODECS)
+''' % ([str(wheel), str(source)], str(wheel)+'/', codec_versions, test_names,
+    list(test_names), CONSUMER_CODECS)
 
 
-def frozen_source(reg, source, *, guard, charge):
+def frozen_source(reg, source, *, guard, charge, test_names=TESTS):
     """Verify all declared code BEFORE creating private staging output."""
+    require(test_names in (TESTS,DR3_TESTS),'DR1_PACKAGE_EXACT_MATCHING_FIXTURE_MODULES')
     source = Path(source)
     pins, readers = reg['source_sha256'], reg['reader_sha256']
     require(source.is_absolute() and source.resolve() == source and source.is_dir()
@@ -140,7 +193,7 @@ def frozen_source(reg, source, *, guard, charge):
         and isinstance(readers, dict) and {'data_loader.py', 'storage_manifest.py',
             'loaders/__init__.py', 'primus/historical_market_data/__init__.py'} <= readers.keys()
         and readers == {name: pin for name, pin in pins.items() if artifact.reader_module(name)}
-        and all(name.replace('.', '/')+'.py' in pins for name in TESTS),
+        and all(name.replace('.', '/')+'.py' in pins for name in test_names),
         'DR1_PACKAGE_FULL_FROZEN_READER_AND_TEST_CLOSURE')
     total = 0
     for name, pin in pins.items():
@@ -170,11 +223,13 @@ def prepare(reg, *, documents, actuals, storage, source_root, source, work, guar
     release_handoff, projector = handoff, project
     predecessor_run, phase = handoff.dr1.RUN, 'DR1_RELEASE'
     private_status = 'PRIVATE_DR1_WHEEL_LINKS_QUERY_PASS_NOT_PUBLICATION'
+    matching_tests = TESTS
     if release_context == 'DR3':
         from tools.okx_overnight import dr3_release_package as successor
         release_handoff, projector = successor.handoff, successor.project
         predecessor_run, phase = successor.handoff.d.RUN, successor.PHASE
         private_status = successor.PRIVATE_STATUS
+        matching_tests = successor.TESTS
     require(reg['phase'] == phase and reg['network_requests'] == reg['raw_deleted'] == 0
         and reg['consumer_released'] is False, 'DR1_PACKAGE_PRIVATE_REGISTERED_STAGE')
     holders = release_handoff.manifest_pin_holders(actuals)
@@ -198,12 +253,13 @@ def prepare(reg, *, documents, actuals, storage, source_root, source, work, guar
         maximum=4*MIB, guard=guard, charge=charge)
     previous = strict_json(raw)
     selected = published_reader(previous, reg['reader_artifact_reference'])
-    frozen_source(reg, source, guard=guard, charge=charge)
+    frozen_source(reg, source, guard=guard, charge=charge,test_names=matching_tests)
     original = storage/selected['path']
     audited = artifact.audit_wheel(original, reader_pins=reg['reader_sha256'],
         version=selected['version'], guard=guard, charge=charge)
     require(audited['sha256'] == selected['sha256'], 'DR1_PACKAGE_REUSED_WHEEL_EXACT_HASH')
-    code = reader_program(work/original.name, source, codec_versions=reg['codec_versions'])
+    code = reader_program(work/original.name, source, codec_versions=reg['codec_versions'],
+        test_names=matching_tests)
     work.mkdir(mode=0o750)
     temporary = work/'_tmp';temporary.mkdir(mode=0o750)
     wheel = work/original.name
@@ -214,6 +270,7 @@ def prepare(reg, *, documents, actuals, storage, source_root, source, work, guar
     fixtures = package.last_json(work/'fixtures.log', guard=guard, charge=charge)
     require(fixtures['status'] == 'WHEEL_CODE_REGRESSION_NOT_CONSUMER_DEPENDENCY_CERTIFICATE'
         and fixtures['codec_versions'] == reg['codec_versions'] and fixtures['tests'] >= 100
+        and fixtures['test_modules'] == list(matching_tests)
         and fixtures['errors'] == fixtures['failures'] == fixtures['skipped'] == 0
         and fixtures['consumer_dependency_contract_matched'] == (reg['codec_versions'] == CONSUMER_CODECS),
         'DR1_PACKAGE_FRESH_WHEEL_REGRESSION_NOT_SOURCE_ONLY')

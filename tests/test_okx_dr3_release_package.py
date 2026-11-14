@@ -1,6 +1,7 @@
 """Small DR3 descriptor/context fixtures; no actual package or publication."""
 import copy
 import json
+import hashlib
 from pathlib import Path
 import tempfile
 import unittest
@@ -89,6 +90,68 @@ class DR3PackageTests(unittest.TestCase):
                     documents={},actuals=[],storage='/not/read',source_root='/not/read',
                     source='/not/read',work='/not/write',guard=lambda:None,charge=lambda _:None,
                     release_context=context)
+
+    def test_successor_wheel_program_runs_exact_matching_dr3_regressions(self):
+        import ast
+        code=p.shared.reader_program('/synthetic/wheel.whl','/synthetic/source',
+            codec_versions=p.CONSUMER_CODECS,test_names=p.TESTS)
+        ast.parse(code)
+        for name in p.TESTS:self.assertIn(repr(name),code)
+        self.assertIn('test_modules=',code)
+        for tests in ((),('tests.test_okx_dr3_release_control',),p.TESTS+('tests.unreviewed',)):
+            with self.assertRaises(Exception):
+                p.shared.reader_program('/synthetic/wheel.whl','/synthetic/source',
+                    codec_versions=p.CONSUMER_CODECS,test_names=tests)
+
+    def test_missing_successor_fixture_in_frozen_source_refused_before_file_reads(self):
+        names={'data_loader.py','storage_manifest.py','loaders/__init__.py',
+            'primus/historical_market_data/__init__.py',
+            *[name.replace('.', '/')+'.py' for name in p.shared.TESTS]}
+        pins={name:'a'*64 for name in names}
+        reg=dict(source_sha256=pins,reader_sha256={name:pin for name,pin in pins.items()
+            if p.shared.artifact.reader_module(name)})
+        charges=[]
+        with tempfile.TemporaryDirectory() as directory:
+            with self.assertRaisesRegex(Exception,'FULL_FROZEN_READER_AND_TEST_CLOSURE'):
+                p.shared.frozen_source(reg,Path(directory),guard=lambda:None,
+                    charge=charges.append,test_names=p.TESTS)
+        self.assertEqual(charges,[])
+
+    def committed_fixture(self,files=None):
+        files=files or {'loaders/example.py':b'x=1\n','tools/example.py':b'y=2\n'}
+        raw,pins=p.shared.code_bundle.pack(files)
+        tree=b''.join(b'100644 blob '+hashlib.sha1(b'blob '+str(len(body)).encode()+b'\0'+body
+            ).hexdigest().encode()+b'\t'+name.encode()+b'\0' for name,body in sorted(files.items()))
+        return raw,pins,tree
+
+    def test_frozen_source_matches_committed_objects_without_requiring_whole_checkout_clean(self):
+        raw,pins,tree=self.committed_fixture();head=b'a'*40+b'\n'
+        with patch.object(p.shared.subprocess,'check_output',side_effect=[head,tree,head]) as git:
+            result=p.committed_source(Path(__file__).resolve().parents[1],raw,pins)
+        self.assertEqual(result['commit'],'a'*40)
+        self.assertEqual(result['members'],2)
+        self.assertFalse(result['unrelated_worktree_changes_included'])
+        self.assertEqual(git.call_args_list[1].args[0][-3:],
+            ['--','loaders/example.py','tools/example.py'])
+
+    def test_dirty_untracked_symlink_or_changed_head_cannot_enter_committed_release(self):
+        raw,pins,tree=self.committed_fixture();head=b'a'*40+b'\n'
+        _,_,changed=self.committed_fixture({'loaders/example.py':b'x=99\n','tools/example.py':b'y=2\n'})
+        cases=(('dirty',changed,head),('untracked',tree.split(b'\0',1)[0]+b'\0',head),
+            ('symlink',tree.replace(b'100644',b'120000',1),head),
+            ('head-race',tree,b'b'*40+b'\n'),('duplicate',tree+tree,head))
+        for name,observed,after in cases:
+            with self.subTest(name=name),patch.object(p.shared.subprocess,'check_output',
+                    side_effect=[head,observed,after]),self.assertRaises(Exception):
+                p.committed_source(Path(__file__).resolve().parents[1],raw,pins)
+
+    def test_source_sha_or_extra_zip_member_fails_before_git_read(self):
+        raw,pins,_=self.committed_fixture()
+        for selected in ({},dict(pins,**{'tools/example.py':'f'*64}),
+                {'loaders/example.py':pins['loaders/example.py']}):
+            with patch.object(p.shared.subprocess,'check_output') as git,self.assertRaises(Exception):
+                p.committed_source(Path(__file__).resolve().parents[1],raw,selected)
+            self.assertFalse(git.called)
 
 
 if __name__ == '__main__':unittest.main()
