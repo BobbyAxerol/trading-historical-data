@@ -214,7 +214,7 @@ R2 is evidence, not a substitute for new matching qualification.
 Actual test/start/result receipts are appended after verification, never
 pre-labelled PASS. Acceptance stays private, no manifest/endpoint promotion.
 
-Pre-start verification14Nov10:41UTC:
+Pre-start verification14Nov10:38UTC:
 
 - Ordinary-slot stdlib regression **89PASS/0skip** (2.546s).
 - Existing host libraries DuckDB1.5.5/Arrow24.0.0:13prefix/pipeline fixtures
@@ -237,3 +237,8 @@ Pre-start verification14Nov10:41UTC:
 - Controller30s inspect/60s host admission; worker hard watchdog10s and bounded
   main-thread2s guards unchanged. Measured transport read-fit must pass before
   any activation/start; actual read/CPU still fenced throughout.
+- Actual normal-slot admission10:38UTC: monitor healthy, active volume/bindings
+  PASS, host22.57GB available RAM, volume1184811675648B/root206719123456B free.
+  Stopped-worker CPU bound15140s; measured inspect213946B/host1447256B rchar.
+  Remaining-window controller fit7748062184B <8589934592B read reserve.
+  All43V06 frozen members still byte-identical to checkout; no V06 edits.

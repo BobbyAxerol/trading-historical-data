@@ -14,7 +14,7 @@ PROPOSAL = 'OKX_A1_RECOVERY_PREFLIGHT_20261114.md'
 PROPOSAL_COMMIT = '3b46b0d'
 PROPOSAL_SHA = 'b7086d9f575835ef4ee930043854f96cb800d0283865fb58b4a32d3bdd3a445c'
 OWNER_REPLY = 'Duyệt hết nhé, bạn làm tiếp'
-CAPS = dict(old.A1_CAPS, read_bytes=256*GIB)
+CAPS = dict(old.A1_CAPS, read_bytes=256*GIB, max_starts=1)
 CONTROLLER_CPU, CONTROLLER_READ = 1200, 8*GIB
 # Non-refundable conservative ceilings for tiny source tests, metadata audit,
 # probes and preparation. No heavy/container test start is hidden here.
