@@ -1,5 +1,17 @@
 # Historical Market Data — Locked Session Rules
 
+## V06 read-only page auditor prepared —14Nov2026
+
+- Additive venue_page_acceptance reuses exact native requests/schema and keeps
+  raw/part IO read-only, one bounded page at a time; no writable journal ctor.
+-49tiny source tests PASS;4actual Arrow fixtures NOT_RUN, normal slot busy75.
+  Neither synthetic guard callbacks nor page PASS certify actual V06/source
+  history/global reconciliation. Frozen DR1/V06/P1 sources remain unchanged.
+- Full scan/controller/benchmark needs actual terminal, settled accounting,
+  immutable inventory and finite normal-slot admission. No capture retry,
+  quota reset, publication/timer/env change or raw deletion from this source.
+  Evidence: OKX_V06_READ_ONLY_ACCEPTANCE_PREPARATION_20261114.md.
+
 ## DR1-P1 finite publication source prepared —14Nov2026
 
 - Ordered-goal successor packet is OKX_DR1_PUBLICATION_PACKET_20261114.md;
