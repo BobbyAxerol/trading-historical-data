@@ -1,5 +1,19 @@
 # Historical Market Data — Locked Session Rules
 
+## H10 shared provider backoff source V2 —14Nov2026, not commissioned
+
+- HTTP429/5xx/50011/50040 cooldown is shared and durable in the SAME daily
+  ledger, before settlement. Recovery uses original observed time, never
+  now+delay. Held GET admission makes no transport/request/frontier advance.
+- New immutable V2 policy refuses legacy policy/schema before DDL; no old
+  runtime ledger migration, quota/cost reset or withdrawn N204 restart.
+  Source fixtures are not pinned-container commissioning or timer authority.
+- Source changes are outside live DR3/R1 closures. No runtime DB/GET/service/
+  manifest/env/reader fix/raw cleanup/push; card:
+  OKX_H10_SHARED_BACKOFF_PREPARATION_20261114.md.
+- Source4c86d9f:81tiny fixtures PASS/0skip, default V2 policy3c6fe357...;
+  all126DR3/128R1 bytes still MATCH. Actual N2 timers not-found/inactive.
+
 ## H07 actual midnight defect; no false full-period PASS —14Nov2026
 
 - Public rc12 actually returns0 at06Oct00:00 despite392 past-known unexpired

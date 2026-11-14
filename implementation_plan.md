@@ -1,5 +1,19 @@
 # _get_data Implementation Plan
 
+## H10 durable shared backoff source correction —14Nov2026
+
+[Source-only correction/evidence](OKX_H10_SHARED_BACKOFF_PREPARATION_20261114.md):
+fixture confirmed another route could GET1010ms after429 Retry-After3s. Shared
+V2 ledger now persists original-observation hold before GET settlement; all
+routes/cycles/reopen/UTC rollovers honor it, with no new transport/reservation
+during hold. Unknown responses stay fully charged; no synthetic EOF/frontier.
+Legacy policy/schema rejected before DDL, never migrate/reset consumed runtime.
+Actual pinned-container commissioning, accepted cycles/alerts/users and three
+timers remain NOT_RUN. DR3/R1 continue unchanged; publication precedes runtime.
+Source4c86d9f:81generated fixtures PASS/zero skips,1.393wall/0.692CPU-s;
+V2 default policy3c6fe357..., both frozen closures still MATCH. Actual three
+N2 timers not-found/inactive, canonicaldfdf36ca... unchanged; no commissioning.
+
 ## H07 actual UTC-midnight defect and independent prefix oracle —14Nov2026
 
 [Actual evidence and correction gate](OKX_H07_MIDNIGHT_PRESENCE_DEFECT_20261114.md):
