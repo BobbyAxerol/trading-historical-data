@@ -1,5 +1,15 @@
 # _get_data Implementation Plan
 
+## Daily quarantine research leads —14Nov2026, all70 exclusions unchanged
+
+[Four official listing schedules and explicit gaps](OKX_DAILY_LISTING_RESEARCH_CANDIDATES_20261114.md):
+new research-only register delegates to the existing planner; AAVE/SOL/UNI/
+BETH schedule leads do not establish native/canonical/legal validity or
+historical evidence vintages.31tiny stdlib fixtures PASS; two authentic small
+retained reports preserve every mask/decision, accepted0/cursor0/qualified0.
+No source recovery/GET/payload scan/runtime/publication/timer/cleanup. Whole-
+series recovery and acceptance still require independently qualified proof.
+
 ## H10 DR3 genuine handoff prepared —14Nov2026, no publication activation
 
 [Actual-schema release preparation](OKX_DR3_RELEASE_HANDOFF_PREPARATION_20261114.md):

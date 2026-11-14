@@ -1,5 +1,16 @@
 # Historical Market Data — Locked Session Rules
 
+## Daily listing research register —14Nov2026, not unquarantine
+
+- Four official AAVE/SOL/UNI/BETH USDT spot schedules are research leads ONLY.
+  Separate unqualified candidate kind/announced_listed_ms; missing independent
+  identity/legal validity/body hash/vintage/listed_ms stay explicit None.
+- Existing retained70 planner/classifier owns masks; no copied acceptance or
+  evidence promotion.31tiny stdlib fixtures PASS, bounded89KB pinned metadata
+  integration preserves all70 masks/decisions, accepted0/cursor0/qualified0.
+- No payload/DB/provider requests, runtime/CAS/timer/env/raw cleanup or live
+  closure change. Source/evidence: OKX_DAILY_LISTING_RESEARCH_CANDIDATES_20261114.md.
+
 ## DR3 genuine release handoff source —14Nov2026
 
 - Additive DR3 validator/projection uses genuine DR3 startup/final schemas;
