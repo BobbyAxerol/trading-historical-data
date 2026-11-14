@@ -1,5 +1,19 @@
 # Historical Market Data — Locked Session Rules
 
+## N2-R1 source preparation —14Nov2026, no new runtime grant
+
+- Owner asked to continue fixing blockers. Prepare lossless Arrow-buffer reuse
+  after EVERY native row check, and split whole-shard hash planning from the
+  row-scaled residual. Old measurements/actual debits/caps stay unchanged.
+- Pure offline profile validator requires actual pinned Docker configuration
+  plus in-container kernel facts. Its synthetic PASS is NOT actual isolation,
+  data acceptance, live canary qualification or permission to launch a worker.
+- 21 tiny stdlib fixtures PASS; actual-codec tests and fresh pilot NOT RUN.
+  N2-R1 finite measurement proposal needs its own exact budget approval; no
+  third N201/N204 start, GET/CAS/timer, quota reset or N205 activation here.
+- Preserve all three N203 public datasets,248 completed inputs, old failures,
+  withdrawal guard and ledgers. See OKX_N2_RECOVERY_MEASUREMENT_PROPOSAL_20261114.md.
+
 ## N2 execution-profile correction —02:39VN14Nov2026
 
 - N204 native scope data checks passed, but NOT the packet's required pinned

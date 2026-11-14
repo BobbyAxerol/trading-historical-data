@@ -1,5 +1,15 @@
 # _get_data Implementation Plan
 
+## N2-R1 source ready; bounded measurement proposal pending —14Nov2026
+
+[N2-R1 proposal](OKX_N2_RECOVERY_MEASUREMENT_PROPOSAL_20261114.md): source-only
+Arrow buffer reuse after exact checks, measured fixed-shard/read-residual split,
+and fail-closed offline Docker/kernel profile validator. 21 tiny stdlib tests
+PASS; real-codec tests and fresh eight-group pilot NOT RUN. No new full-A1
+acceptance, live canary, GET/CAS/timer or N205 authority; old caps/receipts and
+three published venue readers remain unchanged. Request one finite offline
+measurement budget before execution, never reuse exhausted stage starts.
+
 ## N2 completion audit correction —02:39VN14Nov2026
 
 [Requirement-by-requirement audit](OKX_N2_COMPLETION_AUDIT_20261114.md): N201
