@@ -1,5 +1,21 @@
 # Historical Market Data — Locked Session Rules
 
+## Owner-requested full native venue history —14Nov2026
+
+- Owner requests full available native1m/metrics, not a repeat of248T1 trades
+  acceptance. Scope preparation is approved; no old V03/N203/N204 quota reset.
+  Publication/non-book commissioning direction approved in chat, numerical
+  runtime packet remains to be finalized after A1 evidence.
+- Pure venue_full_history_plan/9fixtures separate native1m from S1/T1, reuse
+  qualified accepted intervals; no GET, writes, source EOF or runtime authority.
+- Full-history V06 envelope and narrow lightweight parallel IO exception are
+  PROPOSED ONLY in OKX_OHLCV_METRICS_UNIVERSE_V1_20261113.md. Do not bypass
+  primus-build/shared maintenance lease, launch capture or change manifest from
+  this source-only entry. Dedicated capture launcher is NOT_IMPLEMENTED.
+- Metrics native endpoints advertise latest1440points; do not promise multi-
+  year5m or silently substitute1H/daily/archive populations.70daily quarantines
+  remain unqualified. Preserve running/queued A1 source, clock and receipts.
+
 ## Owner-approved full offline A1 —14Nov2026
 
 - Exact reply: "Thế duyệt nhé, bạn làm nhanh đi, có cái đấy thôi mà làm mãi k

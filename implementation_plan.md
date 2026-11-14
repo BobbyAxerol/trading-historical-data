@@ -1,5 +1,16 @@
 # _get_data Implementation Plan
 
+## Native venue full1m request —14Nov2026, separate from S1/T1
+
+Owner requests full available native1m and metrics rather than waiting for
+T1trade acceptance. [V06 source facts/12-field finite proposal](OKX_OHLCV_METRICS_UNIVERSE_V1_20261113.md)
+records the real distinction: S1mark/OHLCV/lifecycle, T1trades+dated candles,
+A1acceptance; core5venue is independent. Pure monthly missing-window planner
+reuses accepted receipts,9tiny tests PASS/0skip; no GET or new runtime.
+V06 numerical/parallel-IO packet is PROPOSED, launcher NOT_IMPLEMENTED; do not
+bypass shared slot or reuse exhausted V03/N2. Preserve A1 and public snapshots.
+Latest1440native5m points is not full multi-year metrics;70daily still excluded.
+
 ## Full A1 APPROVED —14Nov2026, finite offline execution
 
 [Approved full-A1 scope/limits](OKX_A1_FULL_EXECUTION_PACKET_20261114.md): owner

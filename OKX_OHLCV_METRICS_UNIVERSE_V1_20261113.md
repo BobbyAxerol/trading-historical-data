@@ -1,5 +1,117 @@
 # OKX venue song song Binance — OHLCV, metrics, delivery và daily universes
 
+## 14Nov2026 — full native 1m độc lập S1/T1: scope approved, runtime proposal
+
+Owner yêu cầu: "Cái này 1m thì bạn call hết luôn đi". Đây là yêu cầu mở rộng
+venue native history, không phải tải lại248T1 archives hoặc orderbook. Ghi nhận
+đồng thời approval về hướng gộp publication non-book/commissioning; approval đó
+chưa có numerical envelope mới và không reset consumed N203/N204.
+
+**Hiện có ba venue endpoints PUBLIC rc12**, khác với các trạng thái lịch sử
+13Nov bên dưới: core5 native1m273600rows/38days, metrics7190joined rows và
+daily531series/500452rows. [Coverage/consumer guide hiện tại](OKX_N2_VENUE_CONSUMER_GUIDE_20261114.md).
+Full-history capture mới **chưa chạy**, không giả rằng source planner là một
+collector đang hoạt động hoặc quyền bypass shared slot đã có.
+
+### S1 và T1 thực sự là gì
+
+- **S1 = supplement:** hai ETH-swap mark1m + bốn OHLCV1m (BETH-ETH,ETH-USDT,
+  ETH-USD-SWAP,ETH-USDT-SWAP),259206minute rows cùng exercise/delivery/catalogue.
+- **T1 = trade/non-book archive capture:** module1 trades của sáu family và
+  module2 candles của ETH delivery/options;31UTC+8 file dates ×8groups =248files,
+  144853961captured rows. Event range05Oct–03Nov2026UTC, không phải L100 book.
+- **A1 = acceptance/benchmark** của các retained S1/T1 inputs; không phải một
+  source, ticker hoặc timeframe. Native venue1m có thể được kiểm định riêng.
+
+### Số đo nguồn và giới hạn đã kiểm
+
+Actual V03-R1 result:273600native minutes,915successful new pages; cumulative
+931GET includes16inherited,28080321response bytes,192544768all-output bytes,
+643.763535charged CPU-s and1799189144read/decoded bytes. CPU/read already include
+old/prep charges; KHÔNG nhân toàn bộ chúng thành dự báo compute full-history.
+Proportional ALL-output planning≈704bytes/row, không phải chỉ Parquet bytes.
+Không coi giấy estimate là benchmark, peak hoặc availability/continuity proof.
+
+Ví dụ CHỈ để sizing: requested floor01Jan2017→14Nov2026UTC,5coreSWAP+BTC/ETHspot,
+trừ273600accepted minutes, giả sử mọi ID có đủ nến cả kỳ:≈36.05Mmissing minutes,
+≥120183full300-row requests trước month-boundary/empty/retry overhead. Đây là
+**over-request scenario, không khẳng định các instrument tồn tại từ2017**.
+Ở1GET/s riêng phần lượt gửi tương ứng≈33.4h; thực tế ngắn hơn nếu source ít hơn,
+hoặc lâu hơn do network/fsync/backoff/validation. Proportional retained-output
+≈25.4GBdecimal; dùng2x headroom≈50.8GB để đề xuất64GiB all-output, không lấy
+con số này làm cam kết compression hoặc để bỏ raw/provenance.
+
+Official policies rechecked14Nov:
+[history candles](https://www.okx.com/docs-v5/en/#order-book-trading-market-data-get-candlesticks-history)
+max300records/request, public IP20requests/2s; native OHLC/base/quote giữ trọn bộ.
+[OI history](https://www.okx.com/docs-v5/en/#trading-statistics-rest-api-get-contract-open-interest-history),
+[contract ratios](https://www.okx.com/docs-v5/en/#trading-statistics-rest-api-get-contract-long-short-ratio)
+advertise latest1440points. 5m1440points≈5days, KHÔNG phải1440page và không phải
+quyền suy ra full multi-year5m. Older native metrics cần source/archive evidence
+riêng; không dùng daily/1H/current OI để tạo dữ liệu5m giả.
+
+### V06 — 12-field finite capture proposal, NOT activated
+
+1. **Status/action:** owner-approved scope; source-only planning implemented,
+   execution/quota/parallel-capture exception PROPOSED. No new GET/runtime yet.
+2. **Objective:** native1m lịch sử dài nhất thực sự trả được, per-ID coverage
+   trung thực; recent5m metrics theo native horizon, không buộc chờ T1 acceptance.
+3. **Scope/non-goals:** core5BTC/ETH/SOL/BNB/DOGE-USDT-SWAP, BTC/ETH-USDTspot;
+   tối đa32explicit BTC/ETH-USD dated IDs có archived identity/expiry proof,
+   không synthesize IDs/continuous contracts. Requested floor01Jan2017,
+   upper bound last COMPLETED UTC minute lúc activation, freeze exact ms.
+   Metadata/listTime conflicts vẫn quarantine; không tự chứng nhận70daily.
+   Không orderbook/trades/options expansion, private API hoặc paid source.
+4. **Prerequisites:** frozen committed source; matching tests; exact retained
+   public receipts and active mount/identity/policy/healthy monitor. Không sửa
+   A1 source/controller/pins hoặc248T1inputs. Current registry không phải PIT.
+5. **Guide:** V03 native proof, venue contract, N2 consumer guide, unified
+   §§8/9/22/26; reuse accepted intervals, strict native quantities and time.
+6. **Deliverables/reuse:** `venue_full_history_plan` +9stdlib fixtures done;
+   reuse NativeMinuteJournal/MinuteRequest and exact native bars. Dedicated
+   resumable capture launcher still **NOT_IMPLEMENTED**, no runnable CLI is
+   advertised. It must freeze source/argv/clock/ledger before execution.
+7. **Order:** qualify/freeze source → tests → tail catch-up then older UTC-month
+   windows → raw/receipt → exact Parquet readback → transaction cursor → audit
+   and report. Reuse accepted38days, permit only bounded reconciliation overlap.
+   Empty/no-progress/retention limit is unresolved availability, not full EOF.
+8. **Tests:** actual source/grid/native volume/Decimal/schema; pending recovery
+   without repeat GET; overlap/dedupe/revision; durable aggregate reservations;
+   resource/kernel/stop/checkpoint; old public endpoints unchanged. Current
+   planner9PASS/0skip0.004s, NOT full codec/runtime acceptance. Read-only
+   planning against current qualified public receipts gives833UTC-month tasks,
+   120330optimistic pages +833boundary allowance for the7-ID sizing scenario;
+   retained273600minutes are excluded. This is not actual source coverage.
+9. **Proposed envelope, needs one explicit numerical approval:** capture
+   0.5CPU/1GiB/noSwap, shared build parent3CPU/8GiB unchanged;72h INCLUDING
+   prep/test/wait/final report,50000CPU-s,150000TOTALGET,16GiBresponse;
+   native-candle global sends≤4GET/s (below documented10/s), metrics≤2GET/s
+   and per-route token buckets. This is a NEW rate proposal, not authority to
+   change the prior1GET/s policy.429/5xx use bounded Retry-After/backoff within
+   the same attempt/time budget; max rate is not achieved throughput.
+   At4GET/s the illustrative full-page send-only floor≈8.35h, not an ETA.
+   512GiBread/decode,64GiBALLoutput,8GiBtemp. Max2capture starts including one
+   allowlisted corrective retry, never reset quota/deadline across them.
+   Separate private generation/own writer lease. To run alongside A1, propose
+   **packet-only lightweight IO-capture exception** to the shared heavy slot/
+   maintenance lease: no canonical writes, no build/heavy audit/test outside
+   normal wrapper. It is NOT currently granted. Aggregate parent guards stay;
+   root105GiB/volume305GiB+72GiBreserve/100kinodes and healthy monitor required.
+10. **Exit:** every committed page exact-source verified and coverage/status
+    reported per-ID; requested boundary ≠ earliest exchange history. Public
+    publication is separately gated, and must not change manifest under A1.
+11. **Stop/recovery:** cap/floor/identity/monitor/schema/precision drift stops
+    own IO; retain raw/pending/receipts and budget, no unknown-reservation refund.
+    No broad kill/cleanup, changing another job, venv install or image build.
+12. **Handoff:** exact IDs/ranges/missing/revision/requests/CPU/read/output/disk
+    and source hashes. Declare NOT_STARTED until actual worker admission;
+    no timer, publication or retry beyond the approved finite envelope.
+
+Planner source changes do not alter the frozen A1 closure. Finite IO concurrency
+and budget must be decided explicitly rather than silently treating the heavy
+slot refusal as permission to run outside it. Once approved and implemented,
+within-scope transitions do not require repeated technical approvals.
+
 13/11/2026. Owner yêu cầu thêm venue, giữ tương thích endpoint/schema Binance,
 kéo lịch sử dài nhất có thể. **Source/probe/audit đã làm; full backfill, public
 loader/wheel/manifest và updater mới CHƯA chạy.** Không diễn giải yêu cầu scope
