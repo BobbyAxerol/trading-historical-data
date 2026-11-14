@@ -1,5 +1,21 @@
 # _get_data Implementation Plan
 
+## H06/H07 DR2 — exact-proof reuse and finite full acceptance successor
+
+[Registered DR2 card](OKX_A1_DR2_PREFIX_REUSE_AND_ACCEPTANCE_20261114.md)
+uses unchanged authentic DB/WAL/input/semantic hashes to reuse DR1's full
+prefix proof without another DB sort; incoming prefix parts still undergo
+unchanged hash/schema/all-row normalization. Sourceb195725/169host fixtures
+PASS/0skip13.204s, not actual full acceptance. Fixed12h from14Nov14:11:37UTC,
+original110000TOTALCPU/128GiBtemp/24GiBoutput, new independent256GiBread,
+old known/UNKNOWN costs preserved; one worker/zero retry. Prep/controller
+limits separately enforced before imports/worker. Fresh fit and actual pinned
+offline codec/profile gates remain; no old DR1/CAL1 retry, publication or V06
+change. Hard104GiB per-pipeline temp is inside the aggregate ceiling, not a
+promise that full external sort will succeed. Exact111member ZIP39018a0c...
+is registered in configs/okx_a1_dr2_source_20261114.json before B;
+runtime NOT_STARTED.
+
 ## DR1 FIT_STOP; additive whole-physical-part calibration —14Nov2026
 
 Actual DR1 exited1/noOOM/restart0 at13:23UTC, after exact prefix27,876,073rows

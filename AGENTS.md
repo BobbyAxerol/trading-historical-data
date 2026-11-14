@@ -1,5 +1,22 @@
 # Historical Market Data — Locked Session Rules
 
+## A1 DR2 ordered-goal finite successor —14Nov2026
+
+- NEW packet OKX_A1_DR2_PREFIX_REUSE_AND_ACCEPTANCE_20261114.md implements
+  owner-auto-approved H06/H07 completion; no old DR1/CAL1 retry or cost reset.
+- Same110000TOTAL CPU/128GiBtemp/24GiB ALL output, new independent256GiBread
+  with old known/UNKNOWN reads preserved. Fixed14Nov14:11:37UTC to15Nov
+  02:11:37UTC,one worker/zero retry; no deadline/cap inflation if fit fails.
+- Exact authentic full-prefix proof may be REUSED only with identical original
+  DB/WAL/input/seven semantic hashes+same codecs; unchanged pipeline still
+  hashes/revalidates every prefix source row. No new DB-row-comparison claim.
+- Bound prep2CPU/1GiB BEFORE imports, then controller0.25CPU/256MiB BEFORE
+  actual pinned network-none worker2CPU/4GiB; normal slot/five leases/guards.
+  Hard104GiB pipeline temp plus retained costs within128GiB. Source/packet
+  pins, actual profile, matching fixtures and fresh remaining-fit precede work.
+- No GET/build/install/publication/manifest/env/timer/raw deletion/push, old
+  P1/N03 forged PASS or V06 change. Full DR2 results have their own schema.
+
 ## A1 CAL1 additive whole-file calibration —14Nov2026
 
 - DR1 actually exited1/noOOM/restart0 at13:23UTC: exact27,876,073-row prefix
