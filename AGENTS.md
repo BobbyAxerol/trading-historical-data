@@ -1,5 +1,18 @@
 # Historical Market Data — Locked Session Rules
 
+## A1 bounded transaction preparation —15Nov2026, NOT activated
+
+- Helper consumes fully checked Arrow groups without retaining their buffers;
+  at most64groups/131072rows/64MiB per transaction, each group<=65536/8MiB.
+  Exact schema/metadata, guard, rollback and terminal/ambiguous commit behavior;
+  COMMIT is NOT a source/prefix/resume certificate. No existing pipeline edit.
+-38tiny fixtures PASS/0skip; real Arrow/DuckDB parity/performance NOT_RUN and
+  must use ordinary slot. All130V06/127M2 frozen member bytes match unchanged.
+- Carry separate60CPU/64MiBread/1MiBout prep debit PLUS prepared-exact60,
+  FULL M2 and every old cost/UNKNOWN into any successor. Original master/caps
+  unchanged; no clock/start/retry/DB/payload/GET/CAS/env/timer/cleanup/push.
+  Card: OKX_A1_TRANSACTION_PREPARATION_20261115.md. Broad goal remains OPEN.
+
 ## A1 prepared exact source —15Nov2026, NOT activated
 
 - New alternative checker reuses original normalize_record CODE in a private

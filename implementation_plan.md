@@ -1,5 +1,16 @@
 # _get_data Implementation Plan
 
+## A1 bounded transaction preparation —15Nov2026, source only
+
+[Finite helper and limits](OKX_A1_TRANSACTION_PREPARATION_20261115.md): bounded
+native staging transactions, no Arrow history cache or prefix/check waiver.
+38tiny fixtures PASS/0skip; actual native all-field/rollback/performance tests
+remain NOT_RUN and cannot bypass V06's ordinary build slot. All130V06/127M2
+source bytes match; M2 still waits as an actual host process,0worker starts.
+Carry new60CPU/64MiBread/1MiBout prep alongside prepared-exact60/FULL M2/old
+known+UNKNOWN costs. No original DB/payload/clock/retry/manifest/env/timer/raw
+cleanup change. Transaction commit is NOT an authenticated resume checkpoint.
+
 ## A1 exact-normalizer preparation —15Nov2026, source only
 
 [Oracle/limits](OKX_A1_EXACT_PREPARATION_20261115.md):26tiny stdlib fixtures
