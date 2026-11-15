@@ -14,20 +14,28 @@ from collectors.okx.numeric_archive import sha
 from tools.okx_overnight import a1_combined_packet as p,a1_digest_control as shared
 
 
-def m2_unit_terminal():
-    raw=subprocess.check_output(['sudo','-n','systemctl','show',p.old.UNIT,
+def _context(context):return p if context is None else context
+
+
+def m2_unit_terminal(*,context=None):
+    p=_context(context)
+    raw=subprocess.check_output(['sudo','-n','systemctl','show',p.BASE_METADATA_CONTEXT.UNIT,
         '--property=Id,MainPID,ActiveState,SubState'],timeout=20)
     require(len(raw)<=4096,'M3_BOUNDED_M2_UNIT')
     value=dict(line.split('=',1) for line in raw.decode().splitlines())
-    require(value['Id']==p.old.UNIT and value['MainPID']=='0'
+    require(value['Id']==p.BASE_METADATA_CONTEXT.UNIT and value['MainPID']=='0'
         and value['ActiveState'] in ('inactive','failed'),'M3_WAIT_ACTUAL_M2_CONTROLLER_TERMINAL')
     return value
 
 
-def metadata_inputs():
+def metadata_inputs(*,context=None):
     # Existing routine authenticates the original NORM1 selection and stopped
     # DR3, NOT its failed data. Never read or open the retained original DB.
-    items,_=shared.pinned_metadata()
+    p=_context(context)
+    # The original M2 context owns the NORM/DR3 selection and its 1CPU/2GiB
+    # profile. The explicitly supplied current context owns NEW prior costs.
+    # Never recursively call this context's own pinned_metadata hook.
+    items,_=shared.pinned_metadata(context=p.BASE_METADATA_CONTEXT)
     require(sha(p.M2_ROOT/'control/registration.json')==p.M2_REG
         and sha(p.M2_ROOT/'source.zip')==p.M2_ZIP
         and sha(p.M2_ROOT/'out/terminal.json')==p.M2_TERMINAL
@@ -47,15 +55,17 @@ def metadata_inputs():
     worker=parsed['control/worker-registration.json']
     require(worker['source_zip_sha256']==p.M2_ZIP and worker['selected']==items,
         'M3_ORIGINAL_M2_WORKER_SOURCE_AND_SELECTION')
-    shared.profile(actual,worker,hashlib.sha256(documents['control/worker-registration.json']).hexdigest())
+    shared.profile(actual,worker,hashlib.sha256(documents['control/worker-registration.json']).hexdigest(),
+        context=p.BASE_METADATA_CONTEXT)
     tests=parsed['out/tests.json']
     require(tests['passed'] is True and tests['skipped']==0 and tests['tests_run']==33
         and tests['codec_versions']=={'pyarrow':'20.0.0','duckdb':'1.5.5'},'M3_GENUINE_M2_NATIVE_TESTS')
-    return items,dict(prior_costs=p.PRIOR,m2_qualified=qualified,m2_unit=m2_unit_terminal(),
+    return items,dict(prior_costs=p.PRIOR,m2_qualified=qualified,m2_unit=m2_unit_terminal(context=p),
         m2_receipt_pins={name:hashlib.sha256(raw).hexdigest() for name,raw in documents.items()})
 
 
-def verify_m2_inputs(reg):
+def verify_m2_inputs(reg,*,context=None):
+    p=_context(context)
     pins=reg['retained']['m2_receipt_pins']
     require(set(pins)==set(p.M2_FILES),'M3_ALL_ORIGINAL_M2_METADATA_PINS')
     for name,pin in pins.items():require(sha(Path('/m2')/name)==pin,'M3_FIXED_M2_RECEIPT:'+name)
@@ -72,13 +82,13 @@ def api_ready():
         for name in ('source','packet','pinned_metadata','bindings','argv','profile','quiescent','register','run','inside'))
 
 
-def register():
+def register(*,context=None):
     require(api_ready(),'M3_POST_QUIESCENCE_SHARED_CONTEXT_REQUIRED')
-    return shared.register(context=p)
+    return shared.register(context=_context(context))
 
 
-def run(pin):return shared.run(pin,context=p)
-def inside(pin):return shared.inside(pin,context=p)
+def run(pin,*,context=None):return shared.run(pin,context=_context(context))
+def inside(pin,*,context=None):return shared.inside(pin,context=_context(context))
 
 
 if __name__=='__main__':

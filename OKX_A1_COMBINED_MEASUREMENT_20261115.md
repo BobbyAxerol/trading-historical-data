@@ -135,3 +135,55 @@ Expected runtime, only after the committed-source/config and terminal gates:
   scope, coverage, checker or data changes. Corrected native fixture remains
   NOT_RUN until the explicitly proposed single corrective run is approved.
   See [M3-r1 proposal](OKX_A1_M3_R1_CORRECTIVE_PROPOSAL_20261115.md).
+
+## Explicit successor context preparation —15Nov2026, NOT activation
+
+1. **Authority/status:** owner-ordered goal source preparation only. Specific
+   M3-r1 corrective-start approval is still absent; this does NOT consume or
+   renew a worker/start, enable the proposal or create an execution policy.
+2. **Objective:** prevent a later explicitly supplied generation from silently
+   reading M3's current prior-cost/pin globals or using a240CPU prep envelope
+   when its separately reviewed proposal permits only120CPU preparation.
+3. **Scope/non-goals:** combined controller helper/entrypoint forwarding,
+   original metadata/profile context and preimport CPU equality only. No
+   native codec/pipeline/checker/selection/benchmark/density/market-source changes.
+4. **Inputs:** actual V06/M2/M3 workers and controllers were independently
+   checked terminal/Pid0 before edits. Old frozen ZIP/config/receipt bytes
+   remain authoritative; no original NORM/DR3/M2/M3 DB/payload opened here.
+5. **Guide/reuse:** H06/H07/H10, this card and the unchanged twelve-field
+   corrective proposal. Reuse the shared controller and original M2 source
+   selection/profile functions; no copied function globals or new launcher.
+6. **Deliverables:** explicit context on metadata, predecessor-unit checks,
+   worker-receipt verification and register/run/inside. Current packet hooks
+   pass their OWN module explicitly. BASE_METADATA_CONTEXT binds original
+   M2 NORM/DR3 selection and1CPU2GiB profile; supplied current context binds
+   NEW prior costs/receipt pins. Do not recurse into its own metadata hook.
+7. **Order:** original metadata/profile pin checks → authentic consumed M2
+   failure → context-specific retained costs → normal later admission. CPU
+   preimport equality is `(PREP_CPU-5,PREP_CPU)`; existing M2/M3 default240
+   behavior is unchanged. Approval/source/finite-start guards remain intact.
+8. **Tests:** final74tiny stdlib/generated-receipt tests PASS/0skip,
+   0.440655wall/0.436638processCPU-s/32360KiB RSS. Includes generated full
+   nine-receipt pins, stale/wrong-pin refusal, distinct current costs/original
+   profile, own-module hook forwarding, alternate controller unit, active-unit
+   refusal, unchanged globals,120/240prep limits and missing-approval refusal
+   BEFORE packet IO. All container/profile/registration operations are mocks;
+   fixture files exist only in self-cleaning temporary directories.
+9. **Resources:** three tiny test invocations consumed measured1.537187test
+   processCPU-s total; final run above. Each bounded1CPU affinity/512MiB AS/
+   15CPU-s/30wall-s. Import guard prevents Arrow/DuckDB/pandas/numpy; none
+   imported. Initial83case selection encountered9native import-guard ERRORs,
+   zero skips; those cases DID NOT execute natively and were not relabeled
+   PASS. The source-only reruns selected nine explicitly stdlib modules;
+   no native assertions/modules were removed from the required full suite.
+10. **Exit:** source contracts PASS only. Corrected native fixture, whole8part
+    comparison, six real partial queries, measured full remaining-fit and
+    genuine prefix proof STILL NOT_RUN/unproven.74source tests cannot stand
+    in for those gates. Old104native M3 result stays103PASS/1ERROR, consumed.
+11. **Stop/accounting:** no old cost/refund/reset/deadline or start changes.
+    Keep FULL old M31200CPU/4GiBread/2GiBtemp/256MiBout plus every earlier debit
+    and UNKNOWN. Source-test work remains retained preparation; any admitted
+    successor must still account for it, not borrow a consumed old grant.
+12. **Handoff:** focused source/test/docs commit only; no new corrective config,
+    runtime root/unit/container, GET, original DB/market payload IO, manifest,
+    environment, timer, raw removal, push or merge. Whole objective stays OPEN.

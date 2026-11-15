@@ -2,11 +2,13 @@
 import datetime as dt
 import math
 from pathlib import Path
+import sys
 
 from collectors.okx.nonbook_t1 import require
 from tools.okx_overnight import a1_digest_packet as old
 
 MIB,GIB=old.MIB,old.GIB
+BASE_METADATA_CONTEXT=old
 REPO,RUNTIME,NORM_ROOT,NORM_PIN,DR3_ROOT,DR3_PINS=old.REPO,old.RUNTIME,old.NORM_ROOT,old.NORM_PIN,old.DR3_ROOT,old.DR3_PINS
 PACKET='A1-M3-COMBINED-20261115'
 ENTRY_MODULE='tools.okx_overnight.a1_combined_control'
@@ -125,17 +127,17 @@ def measure_item(item,*,guard,charge):
 
 def pinned_metadata():
     from tools.okx_overnight.a1_combined_control import metadata_inputs
-    return metadata_inputs()
+    return metadata_inputs(context=sys.modules[__name__])
 
 
 def extra_quiescence():
     from tools.okx_overnight.a1_combined_control import m2_unit_terminal
-    return m2_unit_terminal()
+    return m2_unit_terminal(context=sys.modules[__name__])
 
 
 def verify_worker_inputs(reg):
     from tools.okx_overnight.a1_combined_control import verify_m2_inputs
-    return verify_m2_inputs(reg)
+    return verify_m2_inputs(reg,context=sys.modules[__name__])
 
 
 def finalize_measurement(reg,*,guard,charge):

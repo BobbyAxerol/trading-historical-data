@@ -42,3 +42,12 @@
 12. **Handoff:** genuine all-stage remaining-fit and original prefix proof still
     precede a separately frozen full A1 successor. Broad H07/70daily/H10/H09A
     goal remains OPEN; a corrected fixture is not permission to publish.
+
+Preparation-only note15Nov2026: shared metadata/controller helpers now accept
+explicit context and exact per-context preimport CPU limits;74tiny source
+fixtures PASS/0skip. This is NOT approval, a corrective config, registration,
+native/full-A1 execution or a change to the twelve scope/cap fields above.
+Old M3 receipts and FULL1200debit stay unchanged. Full matching qualification
+must include the added context regressions as well as the original native
+suite; do not substitute the passing source-only subset. Details are in the
+M3 measurement card's explicit-successor-context section.

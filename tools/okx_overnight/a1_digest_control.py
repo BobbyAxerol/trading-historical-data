@@ -122,7 +122,7 @@ def register(*,context=None):
         'M2_EXACT_ORDERED_GOAL_ACTIVATION')
     require(len(os.sched_getaffinity(0))==1
         and resource.getrlimit(resource.RLIMIT_AS)==(512*p.MIB,512*p.MIB)
-        and resource.getrlimit(resource.RLIMIT_CPU)==(235,240),
+        and resource.getrlimit(resource.RLIMIT_CPU)==(p.PREP_CPU-5,p.PREP_CPU),
         'M2_PREIMPORT_PREPARATION_LIMITS')
     p.admission(time.time());value,raw=packet(context=p);selected,retained=pinned_metadata(context=p)
     shared.host_checks(context=p)

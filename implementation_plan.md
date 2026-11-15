@@ -1,5 +1,15 @@
 # _get_data Implementation Plan
 
+## A1 successor metadata/context source prepared —15Nov2026
+
+[Post-terminal source evidence](OKX_A1_COMBINED_MEASUREMENT_20261115.md#explicit-successor-context-preparation-15nov2026-not-activation):
+74tiny source tests PASS/0skip. Combined helper metadata/cost/pin/entrypoint
+context is explicit; original M2 profile remains1CPU2GiB, current costs stay
+with the supplied generation. Prep CPU equality uses its context limit; no
+implicit240CPU preparation for a120CPU proposal. No corrective config/run root
+or native/full-A1 execution. Old spent starts/costs/receipts remain intact;
+M3-r1 positive approval still required. All five goal stages remain OPEN.
+
 ## V06 exact gap disposition, no blanket capture retry —15Nov2026
 
 [Source tests and actual retained-metadata evidence](OKX_V06_READ_ONLY_ACCEPTANCE_PREPARATION_20261114.md#18-gap-shape-counting-without-another-payload-pass-15nov2026):

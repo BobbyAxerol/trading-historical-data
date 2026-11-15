@@ -1,5 +1,19 @@
 # Historical Market Data — Locked Session Rules
 
+## A1 successor context preparation —15Nov2026, NO new activation
+
+- Combined controller helpers/entrypoints now take explicit context; current
+  prior costs/pins remain separate from original M2 NORM/DR3/profile context.
+  No copied globals/monkeypatch or fallback to M3 costs in a future successor.
+- Preparation RLIMIT_CPU follows exact context PREP_CPU (default240 unchanged);
+ 120context refuses old235/240limit BEFORE IO.74tiny source tests PASS/0skip,
+  no native imports. Nine native cases in an initial broad selection were
+  refused by import guard, NOT passed/skipped or authorized outside build slot.
+- All old workers/controllers terminal before edits; old ZIP/config/receipts
+  immutable. NO corrective config, registration/start/GET/original DB/CAS/env/
+  timer/cleanup/push. M3-r1 still requires separate approval and full matching
+  native/whole-part qualification; broad goal OPEN. See M3 measurement card.
+
 ## V06 gap-shape source and retained-metadata disposition —15Nov2026
 
 -132tiny stdlib/generated-SQLite fixtures PASS/0skip; constant-memory gap
