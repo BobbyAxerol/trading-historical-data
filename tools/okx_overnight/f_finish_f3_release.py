@@ -177,3 +177,16 @@ def compare_users(receipts):
         require(semantic==baseline,'F3_RELEASE_DIFFERENT_USER_OR_VIEW_RESULTS_NO_AUTOMATIC_PUBLICATION')
     return dict(status='F3_FOUR_REAL_USER_RESULTS_EQUIVALENT_REQUIRES_ACTUAL_HOST_TERMINALS',
         consumer_released=False,manifest_changed=False)
+
+
+def compare_shadows(receipts):
+    """Mandatory BEFORE CAS, not merely a post-publication comparison."""
+    require(type(receipts) is dict and set(receipts)=={'shadow-bobby','shadow-thanhvuong'},
+        'F3_RELEASE_BOTH_SHADOW_USERS_REQUIRED_BEFORE_CAS')
+    first,second=(receipts[key] for key in ('shadow-bobby','shadow-thanhvuong'))
+    require(first.get('mode')==second.get('mode')=='shadow'
+        and first.get('username')=='bobby' and second.get('username')=='thanhvuong'
+        and all(first.get(key)==second.get(key) for key in
+            ('references','selection_sha256','replay','artifact_reference')),
+        'F3_RELEASE_DIFFERENT_SHADOW_RESULTS_FORBID_CAS')
+    return dict(status='F3_BOTH_USER_SHADOW_CONTENTS_EQUIVALENT_REQUIRES_HOST_TERMINALS',consumer_released=False)

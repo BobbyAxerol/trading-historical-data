@@ -25,7 +25,7 @@ TESTS=('tests.test_okx_option_prefilter','tests.test_okx_h07_expiry_selection_bo
     'tests.test_okx_finish_f3_reference','tests.test_okx_finish_f3_artifact',
     'tests.test_okx_finish_f3_payload','tests.test_okx_finish_f3_worker',
     'tests.test_okx_finish_f3_runtime')
-EXPECTED_TESTS=125
+EXPECTED_TESTS=127
 DECODE_RESERVE=32*GIB
 BUILD_READ_RESERVE=2*GIB
 

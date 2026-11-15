@@ -102,5 +102,24 @@ class WorkerTests(unittest.TestCase):
                 fcntl.flock(first,fcntl.LOCK_EX|fcntl.LOCK_NB)
                 with self.assertRaises(BlockingIOError):fcntl.flock(second,fcntl.LOCK_EX|fcntl.LOCK_NB)
 
+    def test_original_native_failure_is_retained_not_masked_or_retried(self):
+        import json
+        with tempfile.TemporaryDirectory() as directory,patch.object(p,'OUT',Path(directory)):
+            calls=[]
+            def fail(pin):calls.append(pin);raise ModuleNotFoundError('generated fixture only')
+            with self.assertRaises(ModuleNotFoundError):p.failure_guard('native','a'*64,fail)
+            report=json.loads((Path(directory)/'native-failure.json').read_bytes())
+            self.assertEqual(calls,['a'*64]);self.assertEqual(report['error_type'],'ModuleNotFoundError')
+            self.assertEqual(report['registration_sha256'],'a'*64);self.assertFalse(report['consumer_released'])
+
+    def test_existing_failure_evidence_is_never_overwritten_by_another_fault(self):
+        with tempfile.TemporaryDirectory() as directory,patch.object(p,'OUT',Path(directory)):
+            path=Path(directory)/'supervisor-failure.json';path.write_bytes(b'original retained evidence')
+            def fail(pin):raise NameError('generated second fault')
+            with self.assertRaisesRegex(NameError,'second fault'):p.failure_guard('supervisor','a'*64,fail)
+            self.assertEqual(path.read_bytes(),b'original retained evidence')
+            with patch.object(p,'OUT',Path(directory)/'missing'):
+                with self.assertRaisesRegex(NameError,'second fault'):p.failure_guard('supervisor','a'*64,fail)
+
 
 if __name__=='__main__':unittest.main()

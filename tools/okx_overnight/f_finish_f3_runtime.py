@@ -39,8 +39,8 @@ def bootstrap(source_pin,registration_pin):
         'and "\\\\" not in n for n in names);'
         'assert sum(i.file_size for i in z.infolist())<=4194304;'
         'z.extractall("/tmp/source");os.chdir("/tmp/source");sys.path.insert(0,"/tmp/source");'
-        'from tools.okx_overnight.f_finish_f3_worker import inside;'
-        f'inside({registration_pin!r})')
+        'from tools.okx_overnight.f_finish_f3_worker import inside_safe;'
+        f'inside_safe({registration_pin!r})')
     return ['-I','-B','-c',code]
 
 

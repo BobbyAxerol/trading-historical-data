@@ -302,3 +302,84 @@ FORWARD_RECONCILIATION CPU26755.038891/read75919525269B/temp18153754624B/
 peakRSS1532400KiB, acceptance=false/release=false. All186 A1 and206 F2
 members/config still match. Free volume1091568218112B, root206366904320B.
 F2/F3 data-worker starts remain0; no GET/build image/delete/install/CAS/timer.
+
+## F3 finite host/controller implementation, not activated
+
+`f_finish_f3_host.py` now prepares the complete source/build inputs, separately
+committed execution config check, first-admission clock, actual host memory/
+mount/monitor gates, exact live-CID cgroup sampling and finite controller caps.
+Only build assets from immutable commit4d869fb are used; the unrelated dirty
+checkout README is not copied into a reader artifact. Original and version-
+transformed ZIPs remain distinct. The candidate closure is214Python members,
+816179compressed/2311857expanded bytes, below the original4MiB bound. This
+was source-only metadata measurement, not a worker execution/config admission.
+
+`f_finish_f3_control.py` implements the normal-slot ordered host path:
+authenticated F2 -> reserve BEFORE payload -> freeze source/registration ->
+Docker CREATE/actual CID -> fresh kernel/profile acknowledgment -> native
+worker -> actual clean terminal -> held maintenance/manifest leases -> small
+public wheel/qualification -> both real-user shadows -> exact reader-only CAS
+-> both post probes. Shadows must agree BEFORE CAS, not just afterwards.
+All native/user units remain within the shared build slice; every user unit
+must exit0 and leave the shared publication phase empty/no new OOM. No global
+mount, source/latest repin, payload duplication, native cadence change or
+quarantine unmask is introduced. An error after CAS is retained, never rolled
+back automatically or relabeled as full completion.
+
+The whole F3 execution reservation is26500CPU/352.5GiBread/(3GiB+8MiB)output,
+including native17000, finalization9000 and controller500CPU. Together with
+the existing3500CPU preparation charges this EXACTLY fits30000CPU; no extra
+F3 preparation allowance is implied. No reservation/start has been made for
+this controller yet; prep3 remains the sole pending preparation lease.
+
+The ORIGINAL worker Python fault is now retained before re-raising, including
+the fresh native child's original fault rather than only the supervisor's
+generic missing-result error. Failure evidence is never overwritten or used
+alone as retry authority. Only an independently authenticated exact source/
+CID/registration/clean terminal may classify IMPORT/CONTROLLER/HARNESS;
+OOM/137/hash/data precision failures remain hard/unsupported stops. No worker
+is retried automatically here. All later technical corrections still need
+fresh source/config and safe remaining fit within the same F caps/clock.
+
+Native final CPU is NOT invented after Docker removes its cgroup: the last
+actual1CPU observation plus elapsed time to the ACTUAL native terminal gives
+a conservative upper bound. It is frozen at that terminal, not hours later
+after user queries. No min(cap) hides an overrun; overruns remain visible to
+the durable finite ledger. Unknown old costs are unchanged. This is a bound,
+not a claimed exact measured terminal counter.
+
+After wheel publication, the controller intentionally records
+F3_PENDING_QUALIFIED_CODE_ONLY_ENV_FINALIZATION and retains the SAME pending
+reservation/deadline until the admitted HMD-only env/uv-pin update is actually
+proved. It does NOT call a manifest/wheel publish an existing-venv upgrade,
+claim F3 complete, settle PASS, admit F4 or start a timer at that point.
+The goal agent must finish that finalization under the original remaining
+phase allowance; no new worker, clock or quota is created for it.
+
+Final generated source run63PASS/zero skips/errors/failures,
+Python3.12.13, oneCPU/512MiB AS/60CPU with native imports/network denied:
+CPU3.145925654s/peakRSS43048KiB including closure/count checks. The matching
+future native suite loads127cases (125 plus2failure-retention fixtures), but
+has NOT_RUN in the actual pinned image. An intermediate62-case run had3
+generated fixture errors (missing synthetic State dictionary); corrected
+without changing production/data gates. No actual Docker/user query/wheel
+build/install/CAS/provider call occurred during this implementation.
+
+Still before F3 admission: finish the bounded env/uv-pin finalization path,
+review/test the complete controller, freeze its separate config, settle prep3
+and restore the new metadata coordinator. F1 A1 remains untouched; F2/F3
+bulk/native work must still wait for the genuine predecessor gates.
+
+Bounded source-only candidate check also PASS:214members,25reader modules,
+source ZIP1b0df8eb579f4ca5d6d65f3445f673fb93f598bb6661cdb7eaecdc21ea3c87fc,
+original build-input6efdad819e24c3ef7b8dbbf1faac666cdafe47e2492f8185eab2bbd8cc7eb414,
+version-transformed build-input6f7d227dd7bccf3fa3b6d15e39c47bb0f41b346a8d93a778d9f1e2a97a0122cd.
+Candidate JSON37880bytes,CPU2.725349488s; NO config file was written or frozen,
+no wheel was built and no worker was admitted. These are not release pins.
+
+Actual refresh epoch1794758686.449: A1 still private forward reconciliation,
+CPU28368.435272/read76829318183B/temp19282026496B/peakRSS1545152KiB,
+acceptance=false/release=false/noOOM/restart0. All186 A1/206 F2 pins still
+match; F2/F3 stage roots absent. Free volume1089160220672B/root206351495168B.
+The metadata queue remains cleanly stopped during serial prep3. Do not confuse
+it with the actual unchanged A1 worker, which continues running.

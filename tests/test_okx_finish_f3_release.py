@@ -103,5 +103,12 @@ class ReleaseTests(unittest.TestCase):
         receipts.pop('post-thanhvuong')
         with self.assertRaises(QualificationError):p.compare_users(receipts)
 
+    def test_mismatching_user_shadows_block_before_any_cas_not_only_after_publication(self):
+        shadows={'shadow-'+user:user_receipt(user,'shadow')[0] for user in ('bobby','thanhvuong')}
+        self.assertFalse(p.compare_shadows(shadows)['consumer_released'])
+        shadows['shadow-thanhvuong']['replay']['sha256']='0'*64
+        with self.assertRaisesRegex(QualificationError,'FORBID_CAS'):p.compare_shadows(shadows)
+        with self.assertRaises(QualificationError):p.compare_shadows({'shadow-bobby':shadows['shadow-bobby']})
+
 
 if __name__=='__main__':unittest.main()

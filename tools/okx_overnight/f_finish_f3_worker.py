@@ -260,8 +260,8 @@ def native_argv(registration_pin,wheel,wheel_pin):
         and all(type(v) is str and len(v)==64 and set(v)<=set('0123456789abcdef')
             for v in (registration_pin,wheel_pin)), 'F3_FROZEN_NATIVE_EXEC_ARGUMENTS')
     code=('import sys;sys.path.insert(0,"/tmp/source");'
-        'from tools.okx_overnight.f_finish_f3_worker import native;'
-        f'native({registration_pin!r},{str(wheel)!r},{wheel_pin!r})')
+        'from tools.okx_overnight.f_finish_f3_worker import native_safe;'
+        f'native_safe({registration_pin!r},{str(wheel)!r},{wheel_pin!r})')
     return [sys.executable,'-I','-B','-c',code]
 
 
@@ -355,3 +355,33 @@ def inside(registration_pin):
             reader=built['audit'],measured=guard.measurement,finished_epoch=time.time(),
             consumer_released=False,actual_two_user_gate=False,raw_deleted=0,network_requests=0))
     signal.alarm(0)
+
+
+def failure_guard(entry,registration_pin,callback,*args):
+    """Retain the ORIGINAL Python fault; never retry, replace or mask it.
+
+    A controller may classify a technical fault only after actual terminal,
+    exact source/CID and this registration binding are independently checked.
+    Schema/data/hash/OOM faults are not converted into harness success.
+    """
+    require(entry in {'supervisor','native'},'F3_FAILURE_EXACT_ENTRY')
+    try:return callback(registration_pin,*args)
+    except BaseException as exc:
+        value=dict(status='F3_PRIVATE_ORIGINAL_FAILURE_NOT_RETRY_AUTHORITY',entry=entry,
+            registration_sha256=registration_pin,error_type=type(exc).__name__,reason=str(exc)[:1000],
+            observed_epoch=time.time(),consumer_released=False)
+        raw=(json.dumps(value,sort_keys=True)+'\n').encode()
+        try:
+            require(OUT.is_dir() and OUT.resolve()==OUT and len(raw)<=4096,'F3_FAILURE_PRIVATE_BOUNDED_OUTPUT')
+            with (OUT/(entry+'-failure.json')).open('xb') as stream:
+                stream.write(raw);stream.flush();os.fsync(stream.fileno())
+        except (OSError,ValueError):pass  # Diagnostics never replace the original fault.
+        raise
+
+
+def native_safe(registration_pin,wheel,wheel_pin):
+    return failure_guard('native',registration_pin,native,wheel,wheel_pin)
+
+
+def inside_safe(registration_pin):
+    return failure_guard('supervisor',registration_pin,inside)
