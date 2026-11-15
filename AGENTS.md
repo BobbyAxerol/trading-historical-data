@@ -1,5 +1,16 @@
 # Historical Market Data — Locked Session Rules
 
+## V06-R2 actual audit live —15Nov03:10UTC
+
+- Sourcee0dc295/config5c1c99f REGISTERED once; ordinary-slot controller
+  actualPID2010740, exact worker95d807847a42d4ce13f338b7c9731a19f4b4c7baba5ff9f8ca27e3dfae70b39d
+  running/noOOM/restart0,2CPU2GiB/networknone. All130frozen source members
+  must stay unchanged; no hotpatch/restart/capture4 or publication race.
+- Actual matching-image174fixtures PASS/0skip, Arrow20.0.0/DuckDB1.5.5;
+  original-source audit just started, not data/coverage/release PASS. Keep
+  same original12UTC/full6h/totalcaps/all costs. Old R1 pins and canonical754
+  independently unchanged. Exact receipts/card: OKX_V06_ZERO_WORKER_R2_20261115.md.
+
 ## V06-R2 explicit zero-worker generation —15Nov2026
 
 - R1 actually failed before worker/DB read on unchanged-manifest guard;

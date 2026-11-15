@@ -80,3 +80,34 @@ The separate configs/okx_v06_source_audit_r2_20261115.json records source,
 old-failure journal, prior-cost floor, exact new baseline and unchanged clock/
 caps. No registration/worker at this config preparation. Source/config must
 remain byte-identical to committed Git objects before actual registration.
+
+## Actual registration and first native tests
+
+Config commit5c1c99f preceded the sole successful registration at
+15Nov03:09:50.188996UTC. Original ordinary-slot command completed exit0;
+actual controller unit primus-hmd-okx-v06-source-audit-20261115-r2.service
+active/running/MainPID2010740. Worker exactCID
+95d807847a42d4ce13f338b7c9731a19f4b4c7baba5ff9f8ca27e3dfae70b39d
+actually started03:09:53.073778UTC, running/noOOM/restart0,2CPU/2147483648B/
+networknone; controller and in-worker kernel profile acknowledgment retained.
+The one actual audit worker start is now CONSUMED: never restart/retry it.
+
+174 matching-image fixtures PASS/0skip/0errors/0failures,5.201972wall/
+1.644775CPU seconds/121296KiB RSS, Arrow20.0.0/DuckDB1.5.5. These are actual
+image fixture results, NOT completed original-store acceptance or consumer
+Arrow24/native-user qualification. Original hash/page/current/grid work began
+only after profile and fixture gates; original data stays read-only.
+
+| Receipt | SHA256 |
+| --- | --- |
+| control/registration.json |282fceb4d6fb48171d8432670d21fcdee7c5ae4fa1149c3ee2290cb95752fc07|
+| control/worker-registration.json |14345307e1858450aa407d1c69b2c32e966f71b7d8f6eb5eb5f8e84f62aaded4|
+| out/tests.json |823ca99b0c3b1e884191af3c9cb4e66870f948097821fbf803143a1c499f4376|
+
+First03:11:45UTC progress:1692.2416chargedCPU seconds including1620full
+prior/prep/controller reserves,20212448770chargedreadB,122836KiB measured
+RSS,16KiB output/temp0. This is live progress, not final resource settlement
+or a guarantee that the remaining audit fits. Hard deadline still12UTC, worker
+wall at most6hours from actual start. Keep controller/worker running normally.
+Old R1 registration97c7bb9b…/ZIPd9d92b79… and canonical754bb142… rehashed
+unchanged after launch. No source/manifest/user environment/GET/cleanup change.

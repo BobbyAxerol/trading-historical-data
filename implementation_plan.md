@@ -1,5 +1,14 @@
 # _get_data Implementation Plan
 
+## V06-R2 actual normal-slot audit started —15Nov03:10UTC
+
+[Actual source/registration/profile](OKX_V06_ZERO_WORKER_R2_20261115.md#actual-registration-and-first-native-tests):
+sourcee0dc295/config5c1c99f; exact worker95d80784… running/noOOM/restart0,
+2CPU2GiB/networknone, actual174matching-codec fixtures PASS/0skip. No GET,
+old pin/reset/CAS/env/timer/raw deletion. Frozen130members immutable; full
+original DB/page/current/grid audit in progress, NOT acceptance/publication.
+Other full-goal stages unchanged; no S1/T1 retry or false DR3 PASS.
+
 ## V06-R2 new zero-worker audit preparation —15Nov2026
 
 [Exact12-field card](OKX_V06_ZERO_WORKER_R2_20261115.md): explicit new context
