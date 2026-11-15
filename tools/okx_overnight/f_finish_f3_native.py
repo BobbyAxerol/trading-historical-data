@@ -121,7 +121,7 @@ def suite(*,reference,period,held,midnight,replay,guard,emit):
         consumer_released=False,network_requests=0,raw_deleted=0)
 
 
-def audit_public(root,*,guard,emit):
+def audit_public(root,*,guard,emit,reference_report=None):
     """Actual adapters only; caller admits/attests the frozen finite worker.
 
     The independent compact oracle ingests at most30 immutable day indexes;
@@ -155,7 +155,8 @@ def audit_public(root,*,guard,emit):
             end_ms=MIDNIGHT+MINUTE,reference_pin=CORE,book_pin=BOOK)
         return dict(proof,bootstrap_preroll_days=value['held_coverage'][MIDNIGHT_ID]['bootstrap_preroll_days'],
             independent_bootstrap_preroll_days=expected['bootstrap_preroll_days'])
-    return suite(reference=lambda:audit_public_reference(root,guard=guard),
+    return suite(reference=lambda:(audit_public_reference(root,guard=guard)
+            if reference_report is None else reference_report),
         period=lambda:audit.audit_released_period(root,start_ms=START,end_ms=END,
             reference_pin=CORE,book_pin=BOOK,guard=guard,emit=emit),held=held,midnight=midnight,
         replay=lambda case:audit.replay_witness(root,book_pin=BOOK,guard=guard,**case),guard=guard,emit=emit)

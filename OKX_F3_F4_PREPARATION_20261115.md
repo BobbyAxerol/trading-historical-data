@@ -176,3 +176,59 @@ Python3.12.13: wall0.458550s/CPU0.418872s/peakRSS30924KiB, one CPU/512MiB AS/
 60CPU, native imports/network denied. Earlier matching native-auditor callback
 suite62PASS is retained separately. No wheel build, native source/payload
 scan, user probe, publication, updater or provider request occurred here.
+
+## F3 private wheel supervisor/native process and measured decode preparation
+
+The new F3 protocol reserves17,000worker CPU/224GiBread-decode/1GiBtemp/
+1GiBoutput/6hours, with a SEPARATE9,000CPU/128GiBread/2GiBoutput release
+reserve and500controllerCPU. Including2,500CPU source preparation this fits
+the ORIGINAL30,000CPU F3 allocation; it is not an extra grant or reset.
+Registration fixes both clocks at first actual phase admission, exact source,
+original committed build-input ZIP, version-transformed build ZIP, readers,
+predecessor/manifest, storage identity, kernel boot and host namespaces.
+
+`f_finish_f3_worker.py` is a callable native worker, NOT a host launcher:
+one offline pinned1CPU/2GiB/noSwap cgroup contains the builder and a NEW exec
+for the native reader. The native process refuses preloaded source/old readers
+before wheel IO; every reader pin/path and native codec version is checked.
+The controller still must authenticate A1/F2, reserve F, own the ordinary slot,
+freeze a separate execution config, inspect the actual CID/kernel and provide
+fresh exact admission acknowledgements. These host/controller/publication
+parts are NOT yet implemented by this worker, and F3 is NOT admissible yet.
+
+Before full policy work, a same-process pilot measures policy and payload
+separately. Original first-two-day file hashes precede footer/group decoding.
+One bounded group at a time is checked; all groups for the selected members,
+including bootstrap/cross-day, enter the decode plan. Eight constructor passes
+per witness plus the extra pilot and2x native-buffer margin are reserved; the
+minimum32GiB is NOT assumed to cover a larger measured plan. A failed whole
+remaining CPU/read fit stops before full30-day work. Original full-file sizes,
+not tiny returned windows, drive repeated-hash cost. Kernel CPU includes all
+builder/native children; live child reads, fixed build reserve, actual rchar,
+logical decodes and all retained output are added without refund.
+
+`f_finish_f3_runtime.py` renders CREATE only. It keeps canonical, source,
+wheelhouse, control and Linux advisory lease files RO, with one private output
+RW. A generated read-only-descriptor flock fixture confirms mutual exclusion;
+it does NOT attest a real mounted worker. Exact inspect plus independently
+collected kernel/profile and clean terminal remain mandatory; a running
+container's default ExitCode0 is not terminal success. No Docker command,
+wheel build, native payload scan, user probe or publication was run here.
+
+Final matching source fixture run:61PASS/zero skips/errors/failures,
+Python3.12.13, oneCPU/512MiB AS/60CPU, native/network imports denied;
+wall0.323900s/CPU0.546480s/peakRSS32112KiB. The matching future native suite
+loads124cases, but is NOT_RUN on the actual pinned image. An earlier broad
+guarded selection attempted132cases:129passed and3native-import-dependent
+cases were explicitly DENIED by the import guard, not passed/skipped. No native
+library was loaded outside the normal slot. An earlier fixture-count mismatch
+was corrected by importing the fixture MODULE, avoiding unintended imported
+TestCase collection; all earlier logs/results remain factual and unrefunded.
+
+Observed15Nov2026 epoch1794755741.349: A1 remains private FORWARD_RECONCILIATION,
+CPU25168.993316/read74948534430B/temp16952086528B/peakRSS1532400KiB,
+acceptance=false/release=false. All186 A1 members/ZIP and206 F2 members/config
+still match. Actual free: volume1095265607680B; root206396809216B. This is
+actual running progress, NOT an ETA, data gate or completion claim. The F2
+metadata queue remains stopped during this serial source preparation; restore
+a NEW generation after settlement. No data worker or A1 restart occurred.
