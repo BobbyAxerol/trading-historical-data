@@ -1,8 +1,11 @@
 # A1-COMPLETE → RELEASE — ngân sách toàn pipeline còn lại
 
-Ngày lập: 15/11/2026. **PROPOSED_NOT_OWNER_APPROVED — chưa kích hoạt.**
-Yêu cầu hiện tại cho phép tính toán, rà source, test nhỏ và viết đề xuất;
-không tự tăng quota/deadline hoặc chạy lại full A1.
+Ngày lập: 15/11/2026. **OWNER_APPROVED_COMPLETE_PACKET — 15/11/2026.**
+Bobby đã duyệt toàn bộ A1-COMPLETE → RELEASE và tự chuyển bước khi gate PASS.
+Clock cố định bắt đầu prep: **08:06:09 UTC 15/11/2026**; deadline thực tế
+**08:06:09 UTC 17/11/2026 (15:06:09 giờ Việt Nam)**. Không đặt lại tại admission.
+Các chữ “đề xuất/chưa duyệt” bên dưới được giữ làm lịch sử thẻ gốc đã duyệt;
+trạng thái thực thi mới nằm ở [execution record](OKX_A1_COMPLETE_EXECUTION_20261115.md).
 
 ## 1. Kết luận để Bobby quyết định một lần
 

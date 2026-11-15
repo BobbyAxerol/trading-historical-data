@@ -1,5 +1,20 @@
 # Historical Market Data — Locked Session Rules
 
+## A1-COMPLETE → RELEASE owner approved —15Nov2026
+
+- Supersedes the proposal-only status immediately below, not historical costs.
+  Full twelve-field card approved; gated steps auto-transition without new
+  micro-approval. Record: OKX_A1_COMPLETE_EXECUTION_20261115.md.
+- Fixed first prep08:06:09UTC15Nov; deadline08:06:09UTC17Nov. Whole new
+  140000CPU/2TiBread/128GiBtemp/24GiBout; amended aggregate220000CPU/
+  192GiBtemp/28GiBout. Preserve all old debits and UNKNOWN. Worker2CPU4GiB,
+  publication1CPU2GiB/controller.25CPU256MiB, normal slot/shared3CPU8GiB.
+- ONE full A1 only. Freeze functional source and config in separate commits.
+  Fresh VerifiedPrefix/all248 hash/reconciliation/benchmark/actual clean exit
+  before exact published-reader audit, two real-user shadow queries, one-dataset
+  CAS and post-CAS probes. No DR3 receipt relabel, source/manifest bypass,
+  GET/build/install/timer/delete/push/merge. Stop with receipts on unsafe gates.
+
 ## Whole A1 → release budget proposal —15Nov2026, NOT activated
 
 - Owner requested whole-pipeline costing, not another execution grant. Card:

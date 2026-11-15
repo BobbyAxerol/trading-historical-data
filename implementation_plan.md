@@ -1,5 +1,16 @@
 # _get_data Implementation Plan
 
+## A1-COMPLETE → RELEASE approved successor —15Nov2026
+
+[Approved execution card and accounting](OKX_A1_COMPLETE_EXECUTION_20261115.md):
+one fixed48h clock from08:06:09UTC15Nov to08:06:09UTC17Nov, whole140000CPU/
+2TiBread/128GiBtemp/24GiBout and explicit amended aggregates. Preserve every
+old cost/UNKNOWN. Fixture → fresh exact prefix/full A1 → actual benchmark /
+clean settlement → published-reader/two-user shadow → one-dataset CAS →
+post-CAS smoke automatically when gates PASS. ONE full start, no refetch or
+deletion. Historical proposal status below is superseded only by this approval;
+V06/70daily/H07causal/H10incremental/H09A remain separate, not completed here.
+
 ## Whole-pipeline A1-COMPLETE → RELEASE proposal —15Nov2026
 
 [Complete costing and twelve-field approval card](OKX_A1_WHOLE_PIPELINE_BUDGET_AND_RELEASE_PROPOSAL_20261115.md):

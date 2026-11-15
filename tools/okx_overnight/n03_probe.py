@@ -48,7 +48,16 @@ def integer(value,low,high):return type(value) is int and low<=value<=high
 
 def execution_settings(name='N03'):
     """Explicit finite profiles only; selecting one is NOT execution authority."""
-    require(name in {'N03','DR1-P1','DR3-P1'},'N03_PROBE_UNKNOWN_EXECUTION_PROFILE')
+    require(name in {'N03','DR1-P1','DR3-P1','A1-COMPLETE'},'N03_PROBE_UNKNOWN_EXECUTION_PROFILE')
+    if name=='A1-COMPLETE':
+        # Standalone stdlib-only frozen code runs in the real user's venv.
+        # Fixed successor constants, not imports from private operator state.
+        prefix='primus-hmd-okx-a1-complete-20261115-pub-'
+        return dict(deadline=1794902769,
+            cgroup='/primus.slice/primus-build.slice/primus-build-hmda1complete.slice',
+            private=STORAGE.parent/'state/okx_historical/phase_h06_acceptance/20261115-A1-COMPLETE-v1/registration.json',
+            unit_prefix=re.escape(prefix),unit_name=prefix,
+            status='ACTUAL_A1_COMPLETE_USER_PROBE_PASS_NOT_PUBLICATION')
     if name=='N03':
         return dict(deadline=DEADLINE,cgroup=PHASE_CGROUP,private=PRIVATE,
             unit_prefix=r'primus-hmd-okx-n-20261113-n03-(a1|a2)-',
@@ -68,8 +77,10 @@ def unit_pattern(params,execution_profile='N03'):
 
 def config(params,*,now,execution_profile='N03'):
     settings=execution_settings(execution_profile)
-    require(type(params) is dict and set(params)=={'mode','username','uid','deadline_epoch',
-        'artifact','artifact_sha256','snapshot_sha256','public_files','public_directories','cases'},'N03_PROBE_EXACT_FIELDS')
+    fields={'mode','username','uid','deadline_epoch','artifact','artifact_sha256',
+        'snapshot_sha256','public_files','public_directories','cases'}
+    if execution_profile=='A1-COMPLETE' and params.get('mode')=='acl':fields.add('shadow_root')
+    require(type(params) is dict and set(params)==fields,'N03_PROBE_EXACT_FIELDS')
     require(params['mode'] in {'acl','endpoint'} and params['username'] in {'bobby','thanhvuong'}
         and integer(params['uid'],1,2**31-1),'N03_PROBE_ACTUAL_USER_IDENTITY')
     require(type(params['deadline_epoch']) in (int,float) and math.isfinite(params['deadline_epoch'])
@@ -103,7 +114,11 @@ def config(params,*,now,execution_profile='N03'):
         if value not in {str(STORAGE),str(manifest.parent)}:
             require(public(value)==artifact.parent,'N03_PROBE_SAME_RELEASE_DIRECTORY')
     cases=params['cases']
-    require(type(cases) is list and (1<=len(cases)<=8 if params['mode']=='endpoint' else not cases),
+    shadow=execution_profile=='A1-COMPLETE' and params['mode']=='acl'
+    if shadow:
+        require(public(params['shadow_root'])==artifact.parent/'_reader_shadow',
+            'COMPLETE_PROBE_ONLY_SAME_SNAPSHOT_SHADOW')
+    require(type(cases) is list and (1<=len(cases)<=8 if params['mode']=='endpoint' or shadow else not cases),
         'N03_PROBE_BOUNDED_CASES')
     seen=set()
     for case in cases:
@@ -250,7 +265,7 @@ def run(params,*,execution_profile='N03'):
         except OSError as exc:require(exc.errno in {errno.EACCES,errno.EPERM},'N03_PROBE_PRIVATE_DENIAL_NOT_MISSING_PATH')
         else:require(False,'N03_PROBE_PRIVATE_STATE_UNEXPECTEDLY_READABLE')
     results=[];module=None
-    if params['mode']=='endpoint':
+    if params['mode']=='endpoint' or (execution_profile=='A1-COMPLETE' and params['mode']=='acl'):
         sys.path.insert(0,str(artifact))
         import data_loader
         from data_loader import OkxNonbookHistory
@@ -258,7 +273,9 @@ def run(params,*,execution_profile='N03'):
         import loaders.okx_nonbook as implementation
         require(OkxNonbookHistory is namespaced and data_loader.__file__.startswith(str(artifact)+'/')
             and implementation.__file__.startswith(str(artifact)+'/'),'N03_PROBE_NEW_WHEEL_NOT_OLD_INSTALLED_READER')
-        module=data_loader.__file__;reader=OkxNonbookHistory(storage_root=STORAGE,snapshot_id=params['snapshot_sha256'])
+        module=data_loader.__file__
+        root=Path(params['shadow_root']) if params.get('shadow_root') else STORAGE
+        reader=OkxNonbookHistory(storage_root=root,snapshot_id=params['snapshot_sha256'])
         require(reader.snapshot_id==params['snapshot_sha256'],'N03_PROBE_PUBLIC_RELEASE_PIN')
         for case in params['cases']:
             guard();query={key:case[key] for key in ('kind','instrument','bar')}
