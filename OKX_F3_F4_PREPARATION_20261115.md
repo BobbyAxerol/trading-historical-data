@@ -455,3 +455,37 @@ peakRSS41876KiB INCLUDING exact F3/F2/A1 configuration/source checks. All
 frozen members still match after r6 queue changes. Whole remaining wait model
 at this observation:2381polls/477host checks,2x margin,787CPU and4832886784B
 read fits original900CPU/8GiB. This is modeled wait fit, not A1 acceptance.
+
+## Actual r6 restore and current F disposition
+
+R6 sourcec236a6c/separate configbe81b3c verified and actually launched;
+configSHAf94de825bab168e6cd7dbf6c1488b4a9128cbb225379fe77780a19c64806a36e,
+sourceZIPdf6ea08b35856724d2778f06584f4ea5fafbcb9d4001f1afc20544b618549c0a,
+161members. Own unitprimus-hmd-okx-f2-queue-20261115-r6.service is active,
+actualPID2580604,NRestarts0,CPUQuota250ms/sec,MemoryMax268435456,swap0,
+TasksMax64. Runtime progress says F2_QUEUE_WAIT with actual A1 PID/CID;
+7.758062CPU/91365964readB/20480B output at epoch1794760427.101.
+This is an actual metadata coordinator, NOT a second data worker or A1 retry.
+
+Prep300CPU/256MiBread/4MiBout settled with its FULL original debit. New queue
+reservation900CPU/8GiBread/4MiBout remains pending, as designed. Whole F
+charged-or-reserved16500CPU/38923141120readB/255852544outB, GET0; F0 subtotal
+9600CPU, only400CPU of original F0 headroom remains. These conservative debits
+include reservations, NOT claimed measured CPU use. All F2-F5 new worker starts
+remain0. Stop reason is null. No new preparation/worker reservation may bypass
+the pending queue. All old full debits, unknowns and fixed clocks are retained.
+
+Actual observation epoch1794760453.872644: A1 still forward reconciliation,
+charged30294.09134CPU/77960486710readB/temp20714119168B/peakRSS1551140KiB,
+acceptance=false/release=false/noOOM/restart0. Canonical manifest remains
+754bb1421bd7b48b7f0c3a67a688ad4db94cba66fd06659f6296485108cf7284.
+Free volume1087348248576B/root206335893504B, both above original floors.
+Own finite F runtime479232allocatedB/53files/temp0, +45056B compared with
+the prior434176B source-progress observation. A1 temp and other projects are
+separate; this is not a whole-host disk delta or new market coverage claim.
+No disposable probe files were created; retain source/raw/partials/evidence.
+
+Next automatic step is genuine A1 success/terminal -> ordinary-slot F2.
+F3 native/user/env gates still NOT_RUN. F4 commissioning/timers and F5 pilot
+remain NOT_RUN; no endpoint/environment/updater completion is inferred from
+source commits. Goal F stays active, not complete and not approval-blocked.
