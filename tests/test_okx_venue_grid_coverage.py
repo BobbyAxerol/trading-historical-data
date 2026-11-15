@@ -38,6 +38,8 @@ class GridTests(unittest.TestCase):
         self.assertEqual((result['selected_rows_seen'], result['unique_grid_points'],
             result['adjacent_page_overlap_rows'], result['missing_grid_points']), (7,5,2,0))
         self.assertTrue(result['requested_grid_complete'])
+        self.assertEqual(result['gap_shape_points'],
+            dict(whole_window=0, leading=0, internal=0, trailing=0))
         for key in ('historical_listing_proof_verified', 'source_history_complete',
                     'data_accepted', 'consumer_released'):
             self.assertFalse(result[key])
@@ -55,6 +57,9 @@ class GridTests(unittest.TestCase):
         self.assertEqual(result['missing_grid_points'], previous['missing_minutes'])
         self.assertEqual(result['unique_grid_points'], previous['unique_minutes'])
         self.assertEqual(result['gap_runs'], 3)
+        self.assertEqual(result['gap_shape_points'],
+            dict(whole_window=0, leading=1, internal=1, trailing=1))
+        self.assertEqual(result['gap_shape_runs'], result['gap_shape_points'])
         self.assertFalse(result['requested_grid_complete'])
 
     def test_metrics_keep_native_five_minute_not_minute_grid(self):
@@ -96,6 +101,10 @@ class GridTests(unittest.TestCase):
         grid = _DescendingGrid(request(5)); grid.feed([])
         result = grid.finish('SOURCE_EMPTY_UNRESOLVED')
         self.assertEqual(result['missing_grid_points'], 5)
+        self.assertEqual(result['gap_shape_points'],
+            dict(whole_window=5, leading=0, internal=0, trailing=0))
+        self.assertEqual(result['gap_shape_runs'],
+            dict(whole_window=1, leading=0, internal=0, trailing=0))
         self.assertFalse(result['effective_grid_complete'])
 
     def test_gap_witnesses_bounded_not_history_sized(self):
@@ -106,6 +115,10 @@ class GridTests(unittest.TestCase):
         self.assertEqual(result['gap_runs'], 20)
         self.assertEqual(len(result['gap_witnesses']), 8)
         self.assertTrue(result['gap_witnesses_capped'])
+        # Shape totals retain ALL gaps, not just the eight physical witnesses.
+        self.assertEqual(result['gap_shape_points'],
+            dict(whole_window=0, leading=1, internal=19, trailing=0))
+        self.assertEqual(result['gap_shape_runs'], result['gap_shape_points'])
 
     def test_all_small_sparse_grids_have_exact_cardinality_with_page_overlap(self):
         for mask in range(64):
@@ -118,6 +131,39 @@ class GridTests(unittest.TestCase):
             self.assertEqual(result['missing_grid_points'], 6-len(chosen))
             self.assertEqual(result['adjacent_page_overlap_rows'], len(chosen))
             self.assertEqual(result['requested_grid_complete'], mask == 63)
+            # Independent small ascending oracle; production keeps no time set.
+            missing = [i for i in range(6) if i not in chosen]
+            expected_points = dict(whole_window=0, leading=0, internal=0, trailing=0)
+            expected_runs = expected_points.copy()
+            starts = [i for i in missing if i-1 not in missing]
+            for first in starts:
+                stop = first+1
+                while stop in missing: stop += 1
+                shape = ('whole_window' if first == 0 and stop == 6 else
+                    'leading' if first == 0 else 'trailing' if stop == 6 else 'internal')
+                expected_points[shape] += stop-first
+                expected_runs[shape] += 1
+            self.assertEqual(result['gap_shape_points'], expected_points)
+            self.assertEqual(result['gap_shape_runs'], expected_runs)
+
+    def test_gap_shape_points_use_native_metrics_grid_not_minute_duration(self):
+        grid = _DescendingGrid(request(3, kind='open_interest'))
+        grid.feed(rows(5))
+        result = grid.finish('SOURCE_EMPTY_UNRESOLVED')
+        self.assertEqual(result['gap_shape_points'],
+            dict(whole_window=0, leading=1, internal=0, trailing=1))
+        self.assertFalse(result['requested_grid_complete'])
+
+    def test_trailing_gap_uses_effective_expiry_without_inventing_post_expiry_rows(self):
+        inst = asdict(Instrument('ETH-USD-261101', 'FUTURES', 'ETH', 'USD', STAMP+3*MINUTE))
+        grid = _DescendingGrid(replace(request(), instrument=inst))
+        grid.feed(rows(1))
+        result = grid.finish('REQUEST_BOUNDARY_REACHED')
+        self.assertEqual(result['expected_grid_points'], 3)
+        self.assertEqual(result['gap_shape_points'],
+            dict(whole_window=0, leading=1, internal=0, trailing=1))
+        self.assertFalse(result['historical_listing_proof_verified'])
+        self.assertFalse(result['requested_grid_complete'])
 
     def test_boolean_float_missing_duplicate_and_unsorted_keys_refused(self):
         for page in ([{'time':True}], [{'time':float(STAMP)}], [{}], rows(1,1), rows(2,1)):
@@ -188,9 +234,26 @@ class GridTests(unittest.TestCase):
             self.assertEqual(result['requested_window_unique_grid_points'], 3)
             self.assertEqual(result['requested_window_missing_grid_points'], 2)
             self.assertEqual(result['requested_windows_with_complete_grid'], 0)
+            # The original seeded chain contains minutes 0, 2 and 3 of [0,5).
+            self.assertEqual(result['requested_window_gap_shape_points'],
+                dict(whole_window=0, leading=0, internal=1, trailing=1))
+            self.assertEqual(result['requested_window_gap_shape_runs'],
+                result['requested_window_gap_shape_points'])
             self.assertFalse(result['data_accepted']); self.assertFalse(result['consumer_released'])
             self.assertEqual(reports[0]['grid_coverage']['missing_grid_points'], 2)
             self.assertEqual(db_pin(root), before)
+
+    def test_inventory_default_does_not_claim_gap_shapes_without_grid_audit(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder); parts, _ = seeded(root)
+            with open_inventory(root, db_pin(root), kind='minute', guard=lambda:None,
+                    terminal_guard=lambda:None, charge=lambda *args:None) as inv:
+                result = audit_committed_windows(inv,
+                    audit=lambda page, req:audit_page(*parts[page['ordinal']]),
+                    consume=lambda *args:None, report=lambda _:None)
+            self.assertIsNone(result['requested_window_gap_shape_points'])
+            self.assertIsNone(result['requested_window_gap_shape_runs'])
+            self.assertFalse(result['data_accepted'])
 
     def test_inventory_requires_current_reconciliation_before_coverage(self):
         with tempfile.TemporaryDirectory() as folder:

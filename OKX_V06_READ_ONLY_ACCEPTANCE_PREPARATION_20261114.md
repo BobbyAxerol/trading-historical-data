@@ -442,3 +442,151 @@ changed. Both frozen workers remain independently active.
     worker, original DB/Parquet, manifest, timer, user environment or raw
     evidence is changed. Generated fixtures self-clean. B0 remains historical
     pass_with_accepted_waivers; actual V06 full scan is the next separate gate.
+
+## 18. Gap-shape counting without another payload pass —15Nov2026
+
+1. **Authority/status:** owner-auto-approved ordered H06/H07/H10 source work;
+   SOURCE_AND_TINY_FIXTURES_PASS only. Actual R2 has since settled exit0;
+   both M2/M3 workers and their controllers are terminal before source edits.
+   This is not another audit worker, retry, capture or runtime registration.
+2. **Objective:** distinguish repairable internal holes from leading and
+   wholly empty requested windows without a second full raw/Parquet scan.
+3. **Scope/non-goals:** extend the existing requested-grid counters and
+   aggregate inventory result only. Positions do not qualify listing, EOF,
+   source identity, accepted history, publication or permission to fill gaps.
+4. **Inputs:** the existing checked page/current stream. Section19 separately
+   inspects only the settled frozen plan/capture/audit metadata; no source DB
+   or market payload is opened again and no retained receipt is rewritten.
+5. **Guide/reuse:** H06/H07/H10, sections13–17 and the settled R2 closeout.
+   Reuse `_DescendingGrid` and `audit_committed_windows`; no new collector,
+   normalizer, full-history set, repair framework or economic conversion.
+6. **Deliverables:** `gap_shape_points`/`gap_shape_runs` for whole_window,
+   leading, internal and trailing relative to the effective requested bounds;
+   inventory sums these in the SAME source/current/page scan. Default
+   non-grid inventory returns null, not invented zero coverage.
+7. **Order:** existing page/current checks → descending native grid → four
+   exact shape counters → cardinality equality → existing report/sink. The
+   eight-witness cap stays; shape totals remain exact after that cap. Expiry
+   defines the effective end, not fictitious missing post-expiry candles.
+8. **Tests:**132tiny Python3.12 stdlib/generated-SQLite tests PASS/zero skips,
+   7.908749s including imports,2.508861processCPU-s,34492KiB peakRSS. Includes
+   independent ascending oracles for ALL64six-point sparse grids,20gap-runs
+   beyond8witnesses, overlaps, empty/partial windows, native5m units, expiry,
+   default no-claim behavior, unchanged source/digest guards and the SAME
+   6COUNT+3indexed-lookups/one payload-audit-per-page SQLite fixture. First
+   local run had one wrong expected fixture shape; original seeded minutes
+   are0/2/3, so missing1is INTERNAL and4TRAILING. Expectation corrected after
+   inspecting original fixture; no production predicate/assertion removed.
+9. **Resources:** source fixtures only,1CPU affinity/512MiB address cap/
+   15CPU-s/30wall-s. Import guard forbids Arrow/DuckDB/pandas/numpy; none
+   loaded. Eight integer counters per window plus eight aggregate counters;
+   no extra SQL, source IO, temporary full-history table or heavy-slot bypass.
+10. **Exit:** new source tiny tests PASS, actual matching-container/new-source
+    full audit NOT_RUN. Old174fixture R2 audit belongs to its OLD source ZIP;
+    do not attach these new fields or this test result to its frozen receipts.
+11. **Stop/recovery:** keep source mismatch, changed digest/locator, pending,
+    listing/expiry/identity, revision and finite-budget guards unchanged.
+    No old-start reset, automatic fetch/recovery, interpolation or mask clear.
+12. **Handoff:** focused local source/test/docs commit, preserving unrelated
+    dirty files. Original source ZIPs/receipts, manifest754bb142..., datasets,
+    user environments, timers and raw remain untouched. Full goal stays OPEN.
+
+## 19. Actual retained-metadata gap disposition —15Nov2026
+
+This is a **metadata interpretation of the old R2 audit**, not a new payload
+audit, source-history certificate or use of the new section18 implementation.
+It authenticates the four prior plan/capture/result/completion pins below and
+freshly pins the window report. The result does NOT itself cryptographically
+bind `windows.jsonl`: its fresh hash/identity and exact membership/count
+reconciliation with authenticated plan/capture/aggregate totals are useful
+diagnostic evidence, not a substitute for source-page/physical witness proof.
+
+All paths below are relative to
+`/srv/primus/historical-market-data/state/okx_historical/`:
+
+| Metadata file | Bytes | SHA256 |
+| --- | ---: | --- |
+| phase_venue_compat/20261114-v06-v1/plan.json |519928|53e67223fd5cd6b4747a247f9d5943b3b42449d6073c06151d03f6c2e98787b9|
+| phase_venue_compat/20261114-v06-v1/attempt-3/result.json |507764|ad827fb55b8a07577de746d165495dd0bee4977b1f71c7c504692a6d44dab513|
+| phase_venue_acceptance/20261115-source-r2/out/result.json |28140|1005640e2458f145ca1581b8a33c1cb9d2da95836444ec52145aeb3c296cec10|
+| phase_venue_acceptance/20261115-source-r2/completion.json |1248|249f324d143a687ebb6601bb8d3d6a8ae1bf189947c58591243cd5b846daba00|
+| phase_venue_acceptance/20261115-source-r2/out/windows.jsonl |1537284|a3a76e05dc2b405ec5346eafe6f4e48cc40b3c1dfa17879c7d7b532dec64d863|
+
+The window file physical witness is dev2048/inode29770885/size1537284/
+mtime_ns1794720946590331297/ctime_ns1794720946590331297. Leaf O_NOFOLLOW and
+before/after fstat+path stat agreed; all five identities remained unchanged.
+Read2,594,364metadata bytes; measured0.401544wall/0.392765processCPU-s,
+31568KiB peakRSS. Guard1CPU affinity/256MiB AS/20CPU-s/40wall-s/4MiB metadata
+cap; audit hook refuses socket operations and sqlite3.connect. Zero market
+GETs, original DB/payload reads, runtime writes or cleanup. Public official
+HTML documentation was researched separately, not through a market endpoint.
+
+Every one of1,179initialized window IDs, series, pages, written rows, cursor
+and disposition matches the frozen capture and exact1,553task plan using
+`planned_requests`/`retained_windows`; row/page/grid totals reconcile to the
+authenticated audit result. No window has capped gap witnesses here, so all
+reported gap intervals can be classified without extrapolating missing ones.
+
+### 19.1 Missing requested-grid points are not one repair queue
+
+| Native interval | Shape | Runs | Missing points |
+| --- | --- | ---: | ---: |
+|1m|whole effective requested window empty|351|15,334,080|
+|1m|leading|11|319,848|
+|1m|internal|1|1|
+|1m|trailing|0|0|
+|5m metrics|leading|20|22|
+
+Minute total15,653,929 =15,334,080+319,848+1. Among1,159initialized minute
+windows,796have a complete requested grid and363have gaps. The ONE internal
+gap is **SOL-USDT-SWAP,28Aug2026 08:30:00–08:31:00UTC**, binding
+`15c800cd7bc27814fcb82cede6f309621e05f86eac6283ef825753f5b13ebebe`;
+its source disposition is REQUEST_BOUNDARY_REACHED, not complete continuity.
+This identifies a bounded recovery/independent-source-check target, not proof
+of a tradable minute, transport fault or authorization to issue a new GET.
+
+### 19.2 Uninitialized tasks are already source-blocked
+
+| Native ID(s) | Planned | Initialized | Uninitialized | Retained blocker |
+| --- | ---: | ---: | ---: | --- |
+|BTC-USDT|119|71|48|OKX_PRE_LISTING_ROW quarantine; one pending page|
+|ETH-USDT|119|71|48|OKX_PRE_LISTING_ROW quarantine; one pending page|
+|SOL-USDT-SWAP|119|71|48|OKX_PRE_LISTING_ROW quarantine; one pending page|
+|ETH-USD-260814|116|1|115|source-unavailable ledger; initialized window has0pages|
+|ETH-USD-260821|116|1|115|source-unavailable ledger; initialized window has0pages|
+
+Thus374uninitialized =144quarantine-blocked+230source-unavailable. The frozen
+capture's232unavailable task classification includes the TWO initialized
+zero-page windows, and147quarantined/skipped includes THREE initialized
+pending windows. Preserve all three pending envelopes/cursors; do not start
+capture4, retry374tasks, lower listTime or relabel these as qualified EOF.
+All six dated-delivery lifecycles remain independently unqualified, including
+the four IDs with ancient native rows already documented in capture §13.
+These are NOT additional daily masks: the66spot+4delivery daily quarantines
+remain a separate70series disposition, unchanged.
+
+### 19.3 Metrics boundary and repair order
+
+All20metric windows requested09Nov06:55 through14Nov06:55UTC half-open:
+1,440native5m points per feature. Eighteen start at09Nov07:00 (one missing);
+BNB account-long/short and top-position-long/short start07:05 (two missing).
+There are NO internal/trailing metric gaps in the retained window reports.
+All20still say SOURCE_EMPTY_UNRESOLVED; no completeness flag was changed.
+
+The [official contract open-interest API](https://www.okx.com/docs-v5/en/#trading-statistics-rest-api-get-contract-open-interest-history),
+[top-account ratio API](https://www.okx.com/docs-v5/en/#trading-statistics-rest-api-get-top-traders-contract-long-short-ratio),
+[top-position ratio API](https://www.okx.com/docs-v5/en/#trading-statistics-rest-api-get-top-traders-contract-long-short-ratio-by-position)
+and [account ratio API](https://www.okx.com/docs-v5/en/#trading-statistics-rest-api-get-contract-long-short-ratio)
+describe a latest1,440entry limit. At5m that is a nominal five-day span.
+**Inference only:** these leading losses are consistent with the source
+horizon moving while capture proceeds; this does NOT establish an off-by-one
+bug, definitive provider fault or actual recoverability of those22points.
+Do not substitute1H/daily data, invent5m values, silently shrink the original
+requested range or promote an empty response to complete historical coverage.
+
+Next source work is targeted: independently qualify the one internal SOL
+minute, the three pending pre-listing pages and six delivery identities;
+retain explicit leading/empty/unavailable coverage otherwise. Only after
+those dispositions and canonical/read/benchmark gates pass may expanded
+V06coverage be published. No new scan/capture/publication authority is created
+by this report; M3-r1 and broad S1/T1/H07/H10/H09A work remain incomplete.

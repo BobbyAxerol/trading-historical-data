@@ -15,6 +15,7 @@ from .venue_page_acceptance import header, request_binding
 TERMINAL = frozenset(('REQUEST_BOUNDARY_REACHED', 'SOURCE_EMPTY_UNRESOLVED'))
 PAGE_STATUSES = TERMINAL | {'PAGE_COMMITTED_NOT_COMPLETE'}
 STATE_COLUMNS = frozenset(('binding', 'request', 'series', 'cursor', 'pages', 'status'))
+GAP_SHAPES = ('whole_window', 'leading', 'internal', 'trailing')
 
 
 class _DescendingGrid:
@@ -23,6 +24,8 @@ class _DescendingGrid:
     Values/provenance and equality of repeated keys belong to the original
     page/current auditors. This counts time-grid coverage only, not economic
     reconciliation, listing proof, whole-plan completeness or release.
+    Four shape counters remain exact after the eight-witness cap; they describe
+    positions relative to the effective requested window, never gap causes.
     """
     def __init__(self, request):
         _, self.limit = request_binding(request)
@@ -36,11 +39,19 @@ class _DescendingGrid:
         self.frontier, self.previous = self.end, None
         self.rows = self.unique = self.overlaps = self.missing = self.gap_runs = 0
         self.gaps = []
+        self.gap_shape_points = dict.fromkeys(GAP_SHAPES, 0)
+        self.gap_shape_runs = dict.fromkeys(GAP_SHAPES, 0)
 
     def _gap(self, lo, hi):
         if lo < hi:
-            self.missing += (hi-lo)//self.step
+            points = (hi-lo)//self.step
+            shape = ('whole_window' if lo == self.start and hi == self.end else
+                'leading' if lo == self.start else 'trailing' if hi == self.end else
+                'internal')
+            self.missing += points
             self.gap_runs += 1
+            self.gap_shape_points[shape] += points
+            self.gap_shape_runs[shape] += 1
             if len(self.gaps) < 8:
                 self.gaps.append(dict(start_ms=lo, end_ms=hi))
 
@@ -67,6 +78,9 @@ class _DescendingGrid:
         expected = (self.end-self.start)//self.step
         require(self.unique+self.missing == expected,
             'V06_WINDOW_COVERAGE_GRID_CARDINALITY')
+        require(sum(self.gap_shape_points.values()) == self.missing
+            and sum(self.gap_shape_runs.values()) == self.gap_runs,
+            'V06_WINDOW_COVERAGE_GAP_SHAPE_CARDINALITY')
         complete = (disposition == 'REQUEST_BOUNDARY_REACHED' and self.unique > 0
                     and self.missing == 0)
         return dict(status='REQUEST_GRID_COUNTED_NOT_SOURCE_OR_READER_ACCEPTANCE',
@@ -76,6 +90,8 @@ class _DescendingGrid:
             unique_grid_points=self.unique, adjacent_page_overlap_rows=self.overlaps,
             missing_grid_points=self.missing, gap_runs=self.gap_runs,
             gap_witnesses=self.gaps, gap_witnesses_capped=self.gap_runs > len(self.gaps),
+            gap_shape_points=dict(self.gap_shape_points),
+            gap_shape_runs=dict(self.gap_shape_runs),
             effective_grid_complete=complete,
             requested_grid_complete=complete and self.end == self.requested_end,
             historical_listing_proof_verified=False, source_history_complete=False,

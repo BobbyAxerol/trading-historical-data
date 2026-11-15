@@ -1,5 +1,17 @@
 # _get_data Implementation Plan
 
+## V06 exact gap disposition, no blanket capture retry —15Nov2026
+
+[Source tests and actual retained-metadata evidence](OKX_V06_READ_ONLY_ACCEPTANCE_PREPARATION_20261114.md#18-gap-shape-counting-without-another-payload-pass-15nov2026):
+132tiny PASS/0skip; same-pass counters distinguish whole/leading/internal/
+trailing gaps even after witness truncation, without extra SQL/payload IO.
+Actual old reports:1internal minute gap SOL28Aug08:30UTC;319848leading and
+15334080whole-window missing points;22metrics gaps ALL leading.374unstarted
+tasks are144quarantine-blocked+230source-unavailable, not a bulk retry queue.
+Keep3pending/6unqualified delivery IDs/70separate daily masks and all release
+flags unchanged. Old R2 audit is NOT a run of this new source. M3-r1 approval
+and full S1/T1/H07/H10/H09A gates remain OPEN; no GET/runtime/publication.
+
 ## Actual M3 fixture gate consumed; one corrective start proposed —15Nov2026
 
 [M3 actual receipts](OKX_A1_COMBINED_MEASUREMENT_20261115.md#actual-one-start-m3-fixture-gate-15nov0549utc-consumed):

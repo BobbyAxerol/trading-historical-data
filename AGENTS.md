@@ -1,5 +1,20 @@
 # Historical Market Data — Locked Session Rules
 
+## V06 gap-shape source and retained-metadata disposition —15Nov2026
+
+-132tiny stdlib/generated-SQLite fixtures PASS/0skip; constant-memory gap
+  shape counters share the SAME existing page audit, retain exact totals past
+ 8witnesses and keep every source/current/digest/release gate. Native new
+  source NOT_RUN; old R2 receipt/ZIP/results MUST remain immutable.
+- Existing1179window reports have1internal minute gap: SOL-USDT-SWAP,
+ 28Aug2026 08:30UTC. Other requested missing minutes:319848leading and
+ 15334080whole-window empty. All22metrics gaps are leading, not internal.
+  Positions are NOT source/lifecycle/EOF proof or a repair/fetch grant.
+-374uninitialized=144blocked by3quarantines+230for2unavailable delivery IDs;
+ 3pending and6unqualified delivery lifecycles stay unresolved. No blind374
+  retry, old-start reset, GET/CAS/timer/env/raw cleanup/push. M3-r1 still needs
+  separate approval. Exact evidence/limits: V06 acceptance card sections18–19.
+
 ## M3 fixture start CONSUMED; corrective proposal NOT approved —15Nov2026
 
 - ActualM3 offline2CPU4GiB profile passed;104native fixtures103PASS/1ERROR,

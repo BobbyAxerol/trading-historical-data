@@ -20,7 +20,7 @@ from .venue_current_acceptance import reconcile_page_current
 from .venue_journal import Request, encoded
 from .venue_native_rest import MinuteRequest
 from .venue_page_acceptance import _identity, header, request_binding
-from .venue_window_acceptance import STATE_COLUMNS, audit_window
+from .venue_window_acceptance import GAP_SHAPES, STATE_COLUMNS, audit_window
 
 MIB = 1024**2
 MAX_PAGES = 150000  # structural bound, NOT an additional request/scan quota
@@ -358,6 +358,8 @@ def audit_committed_windows(inventory, *, audit, consume, report, reconcile_curr
     windows = pages = selected = written = revisions = 0
     current_rows = 0
     grid_points = grid_missing = complete_grids = 0
+    gap_shape_points = dict.fromkeys(GAP_SHAPES, 0)
+    gap_shape_runs = dict.fromkeys(GAP_SHAPES, 0)
     for state, request in inventory.windows():
         def audit_connected(page, bound_request):
             nonlocal current_rows
@@ -374,6 +376,9 @@ def audit_committed_windows(inventory, *, audit, consume, report, reconcile_curr
             grid_points += coverage['unique_grid_points']
             grid_missing += coverage['missing_grid_points']
             complete_grids += coverage['requested_grid_complete']
+            for shape in GAP_SHAPES:
+                gap_shape_points[shape] += coverage['gap_shape_points'][shape]
+                gap_shape_runs[shape] += coverage['gap_shape_runs'][shape]
         report(result)
         windows += 1; pages += result['pages_audited']
         selected += result['selected_source_rows']; written += result['written_rows']
@@ -397,6 +402,8 @@ def audit_committed_windows(inventory, *, audit, consume, report, reconcile_curr
         requested_window_grid_counting_enabled=reconcile_coverage,
         requested_window_unique_grid_points=grid_points if reconcile_coverage else None,
         requested_window_missing_grid_points=grid_missing if reconcile_coverage else None,
+        requested_window_gap_shape_points=gap_shape_points if reconcile_coverage else None,
+        requested_window_gap_shape_runs=gap_shape_runs if reconcile_coverage else None,
         requested_windows_with_complete_grid=complete_grids if reconcile_coverage else None,
         source_history_complete=False, data_accepted=False, consumer_released=False,
         runtime_writes=0, raw_deleted=0)
