@@ -65,3 +65,40 @@
 All248 source files, raw, Parquet, original audit databases, original source
 ZIPs/registrations/failures and cumulative costs remain unchanged. Three N2
 timers remain not-found/inactive. No new fetch or publication occurred here.
+
+## Actual H07-D2 result —15Nov02:48UTC
+
+Source commit **f85c2a3**; ONE registration/start is now CONSUMED, never rerun.
+The ordinary `primus-build` command actually completed exit0. Result status:
+`SOURCE_CANDIDATE_TWO_DAY_PREFIX_PASS_NOT_RELEASE`, failure=null.
+
+- Exactly six real confirmed index minutes, four as-of reader comparisons:
+  **392/392/392/392** native ATM contracts, matching the independent oracle.
+  The formerly failing06Oct00:00UTC view now returns392, not0.
+-786past-prefix members/724members in the current partition;392causal windows.
+  These are observed source identities, not certified complete venue listings.
+- Outside-band held witness **ETH-USD-261009-2050-C**,00:00–00:01UTC:
+  one requested source day/one bootstrap-preroll day, exact oracle agreement.
+  `held_pin=true`, `entry_eligible=false`; no forced close or fresh-quote claim.
+-3.333027actual diagnostic wall seconds;**63.402266charged CPU-seconds**
+  INCLUDING the full60prep reserve;**492328697charged read bytes** INCLUDING
+  the full256MiBprep reserve; measured process peak**629120KiB**.
+- Zero network requests, option-book payload, raw deletion, publication or
+  environment changes. Only two private receipts:9053logicalB/12288allocatedB;
+  both are required evidence, not disposable raw or leftover payload copies.
+- Canonical hash still754bb142… after the diagnostic. All original audit ZIPs,
+  receipts, DBs and old read pins remain unchanged. The published rc12 wheel
+  remains the old artifact; do not claim its midnight bug is already deployed.
+
+Private evidence root:
+`state/okx_historical/phase_h07_selection/20261115-prefix-diagnostic-v1`.
+
+| Receipt | SHA256 |
+| --- | --- |
+| `registration.json` | `3ef8752ff57337ad0df34a998225972ef9d92d308df4130a205dead405b411cb` |
+| `result.json` | `cf2d5f5dcf140eff80a514a3976c25a726b4e91f47aa269eb9b1db41876dcb9a` |
+
+This changes source-candidate correctness, NOT full H07/native-user/released
+artifact acceptance. Full30-day/held-payload/freshness and actual user gates
+remain. DR3 acceptance, V06 independent audit, H10 publication/commissioning
+and H09A are still incomplete; no stopped worker was restarted in this round.

@@ -2,6 +2,10 @@
 
 ## H07 past-prefix source correction after actual audit quiescence —15Nov2026
 
+- H07-D2 at sourcef85c2a3 is CONSUMED/actual exit0: real six index minutes,
+  four views392/392/392/392 and outside-band held past-seed match oracle.
+ 3.333wall/63.402chargedCPU/492328697chargedreadB incl full prep reserves;
+ 629120KiB measured RSS. Source candidate only, public rc12 STILL unchanged.
 - Four exact DR3/DR2/DR1/V06 holders are terminal/Pid0. R1 audit failed before
   worker creation on V06_AUDIT_UNCHANGED_MANIFEST; no launch/worker registration.
 - Source selector now carries bounded PAST known IDs across UTC days and uses

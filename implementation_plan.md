@@ -2,6 +2,11 @@
 
 ## H07 midnight source fixed; actual DR3/R1 stopped —15Nov2026
 
+Actual H07-D2/sourcef85c2a3 completed exit0:392/392/392/392 actual midnight
+views and outside-band held-preroll match independent oracle;3.333wall,
+63.402chargedCPU/492328697readB incl full prep reserves. ONE start consumed;
+no public wheel/full-period/user acceptance, old-job restart or fetch.
+
 [Exact source/diagnostic card](OKX_H07_PREFIX_READER_FIX_20261115.md):56tiny
 regressions PASS/0skip. Past-known IDs no longer reset at UTC midnight; held
 inventory accepts an adjacent past seed but rejects gaps/future/expiry. This
