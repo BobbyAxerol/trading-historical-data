@@ -1,5 +1,20 @@
 # Historical Market Data — Locked Session Rules
 
+## A1-FINAL → RELEASE explicitly approved —15Nov2026
+
+- New conditional packet30,000TOTALCPU/160GiBread/64GiBtemp/22GiBout;
+ worker2CPU4GiB/normal build slot, at most3starts fixture/full/publication,
+ no full-worker retry. All prep/test/controller/publication included; full
+ old77,044.365589CPU and all read/temp/output/UNKNOWN remain, no reset.
+- First prep14:12:49VN15Nov; packet8h ends22:12:49VN15Nov, also before old
+ master00:30:40VN16Nov. Fit/checkpoint gates precede full start; A1/benchmark/
+ reader/hash/two-user ACL PASS before ONLY okx_nonbook_history_v1 CAS.
+- A necessary metadata-only screen may stop early, without opening original
+ DB/Parquet/raw or spending a container start. Keep2× uncertainty margin,
+ every prefix source check and original all-field proof. No GET/image/env/
+ timer/deletion/push/merge. Exact12-field packet:
+ OKX_A1_FINAL_RELEASE_PACKET_20261115.md. No broad goal completion claim.
+
 ## M3-r1 actual qualification PASS, start CONSUMED —15Nov06:38UTC
 
 -126native PASS/0skip; SAME8wholeparts/77089rows/all canonical+staging fields

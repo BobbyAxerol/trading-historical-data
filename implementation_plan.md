@@ -1,5 +1,15 @@
 # _get_data Implementation Plan
 
+## A1-FINAL → RELEASE conditional packet approved —15Nov2026
+
+[Exact12-field packet](OKX_A1_FINAL_RELEASE_PACKET_20261115.md): owner
+approved30,000TOTALCPU/160GiBread/64GiBtemp/22GiBout,2CPU4GiB,8h including
+prep/queue. Latest22:12:49VN15Nov; unchanged original master/cumulative caps.
+Preflight/checkpoint/full remaining-fit must PASS before full A1; only full
+A1/benchmark/reader/two-user ACL PASS permits one non-book dataset release.
+Necessary metadata-only screen may STOP before all container starts; no
+fabricated prefix/fit/acceptance, GET/env/timer/cleanup/push or V06 scope.
+
 ## M3-r1 actual eight-part qualification PASS —15Nov06:38UTC
 
 [Settled results and immutable hashes](OKX_A1_M3_R1_RESULT_20261115.md):126
