@@ -565,6 +565,34 @@ wall4.079020s/CPU1.879082s/peakRSS38620KiB, native imports/network denied,
 one CPU/512MiB AS/60CPU limits. Both186 A1 and206 F2 closures still match.
 No claim of r4 actual admission until its independently observed live receipt.
 
+### Actual r4 restored and verified —15Nov14:27:59UTC
+
+Source e10b2fb and separate config6c829cf are committed. Source ZIP
+3424c88be30ddecdcf001ab469f9cca2878ae6d5185595b8a912948a7ace59b4,
+161members; config SHA
+0db875540698b923b67f9e3c29466c85210f564800d58430212a4e6b2bcdea3b.
+Actual r4 is active/running/MainPID1821271/NRestarts0, CPU9.570166s,
+MemoryCurrent30969856B. Actual kernel confirms0.25CPU/256MiB/noSwap/64PIDs,
+private network onlylo, unchanged aggregate3CPU/8GiB. Heartbeat F2_QUEUE_WAIT
+against the exact live A1; private admission receipt records independently
+collected unit/kernel/ledger/volume facts. No F2 data generation exists.
+
+A1 still FORWARD_RECONCILIATION,22028.006596CPU-s/read73125291184B/
+temp14667501568B, peakRSS1532400KiB/noOOM/restart0; acceptance/releasefalse.
+Its186 source members/ZIP and F2's206-member closure/config remain unchanged.
+All old queue/bootstrap/prep costs remain: F ledger11600CPU/18.75GiBread/
+164MiBout INCLUDING the active queue reservation, not actual resource use.
+Expected one pending F0 PROBE, zero new data-worker starts/GET, no stop_reason.
+
+Actual volume guard PASS; free volume1099967741952B/root206419668992B,
+free inodes42720609/76011590, comfortably above fixed floors. Before adding
+this admission receipt, F's own control namespace held33files/263420logicalB/
+360448allocatedB/temp0. No new image/raw/payload/venv or permanent timer;
+generated fixture temporary directories were automatically removed. Retain
+all original raw/checkpoints/failure/source/acceptance evidence. F remains
+ACTIVE: F2 auto-handoff only after authenticated timely A1 success; remaining
+F3/F4 actual canary/user/release and conditional F5 gates are not complete.
+
 F1 actual terminal/acceptance/publication -> F2 qualified canonical/native
 reader -> F3 all70 disposition + causal ATM/held -> F4 actual commissioning
 and scheduled cycle -> F5 six-group2025 pilot and capacity-qualified expansion.
