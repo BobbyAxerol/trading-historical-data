@@ -434,3 +434,24 @@ checks. All186 A1 checkout/frozen members and ZIP still match; separately
 committed F2 config and all206members still match. New F3 closure216members/
 824357ZIP bytes. Native matching-image127tests remain NOT_RUN, not inferred
 from these generated fixtures. No F3 worker/config admission yet.
+
+F3 source54cd2e0 and separate config51734f0 are now committed and verified;
+configSHAf9e10c65d40769a68f121f0eadcd011fc964d95829d36febb4c354f37357ad5a,
+sourceZIP0399ecf144af6f9d6453c838dea51a2c623eea4b29e47d7ce72055b7f4bd25f5.
+This is source/config qualification, NOT actual native execution or venv update.
+Prep3 was settled PASS ONLY for this preparation, retaining the FULL original
+1000CPU/512MiBread/32MiBout and all prior costs. Its immutable completion is
+f3-prep3-completion.json; stage F3 data-worker starts remain0.
+
+Preparing a NEW metadata queue r6 after actual r5 MainPID0/NRestarts0 and its
+original BLOCKED full900CPU debit were independently checked. New r6 prep
+300CPU/256MiBread/4MiBout is included in F0, not another full-worker start.
+Queue limits remain900CPU/8GiBread/4MiBout, same original predecessor horizon
+17Nov08:11:09UTC and shared build slot. No A1 restart, new full A1, clock
+extension, F2 source/config edit, provider request or native test is introduced.
+
+Fresh r6 generated queue suite10PASS/0skip/0error/0fail. CPU9.484228916s,
+peakRSS41876KiB INCLUDING exact F3/F2/A1 configuration/source checks. All
+frozen members still match after r6 queue changes. Whole remaining wait model
+at this observation:2381polls/477host checks,2x margin,787CPU and4832886784B
+read fits original900CPU/8GiB. This is modeled wait fit, not A1 acceptance.
