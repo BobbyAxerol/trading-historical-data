@@ -61,6 +61,11 @@ def candidate_config():
         a1_container_id=A1_CID, a1_unit=A1_UNIT, worker_launch_authority=False)
 
 
+def validate_config(value, expected):
+    # JSON encodes immutable allocation tuples as arrays, never as a new policy.
+    f.require(f.encoded(value) == f.encoded(expected), 'F_EXACT_SEPARATE_SOURCE_CONFIG')
+
+
 def a1_disposition(actual, unit, completion):
     """Classify supplied actual facts; caller still owns their authentication."""
     f.require(actual.get('Id') == A1_CID and type(actual.get('RestartCount')) is int
@@ -150,7 +155,7 @@ def register():
     f.require(f.ACTIVATED <= time.time() < f.DEADLINE-60 and not RUN.exists(),
               'F_ONE_ACTIVATION_FIXED_CLOCK')
     config = candidate_config()
-    f.require(document(CONFIG) == config, 'F_EXACT_SEPARATE_SOURCE_CONFIG')
+    validate_config(document(CONFIG), config)
     f.require(subprocess.check_output(['git','show','HEAD:configs/'+CONFIG.name]) == read(CONFIG),
               'F_CONFIG_COMMITTED_BEFORE_REGISTRATION')
     source_raw, pins = source()

@@ -1,5 +1,6 @@
 """Generated actual-fact classifier; never inspects or launches Docker."""
 from copy import deepcopy
+import json
 import unittest
 from tools.okx_overnight import f_finish_activation as a, f_finish_budget as f
 
@@ -14,6 +15,14 @@ def facts():
 
 
 class FinishActivationTests(unittest.TestCase):
+    def test_exact_policy_json_roundtrip_not_tuple_identity(self):
+        value = dict(policy=f.policy(), source_sha256='a'*64)
+        decoded = json.loads(f.encoded(value))
+        a.validate_config(decoded, value)
+        decoded['policy']['caps']['requests'] += 1
+        with self.assertRaisesRegex(f.Refused, 'SEPARATE_SOURCE_CONFIG'):
+            a.validate_config(decoded, value)
+
     def test_running_is_wait_not_new_authority(self):
         actual,unit = facts()
         self.assertEqual(a.a1_disposition(actual,unit,None),'WAIT_A1_ACTUAL_RUNNING')
