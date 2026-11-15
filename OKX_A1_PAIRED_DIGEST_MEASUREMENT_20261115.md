@@ -72,3 +72,26 @@ Source, registration, actual Docker/kernel profile, tests, per-family
 measurements, original terminal and controller settlement remain distinct
 evidence. Native fixture/part reads remain NOT_RUN until actual normal-slot
 admission; a queued unit is not an active measurement.
+
+## Actual immutable registration —15Nov03:46UTC
+
+- Source commit `397468b`, separate config commit `774c7fc`, ordinary Bobby
+  registration succeeded once. No original payload/DB or native test was read
+  by preparation. Exact NORM1/DR3 metadata pins and stopped predecessor match.
+- Source ZIP `8876a27ee3eb530ed17bbc5d17af6d410327f7da820d46695d3f3db09cd55290`,
+  **127 frozen Python members**. Registration SHA
+  `bb7aac77ebc38182a373abc81d998f2dd603823c2b685acde090cea4bb7a6def`.
+- Unit `primus-hmd-okx-a1-m2-20261115.service` actual MainPID **2170508** is
+  active and verified in host namespace, wchan `locks_lock_inode_wait`, command
+  `/usr/local/bin/primus-build --wait -- ...`. No child/worker container,
+  `launch.json` or worker registration exists at observation. **0/1 starts**;
+  this is a real waiting controller, NOT native tests/data measurement PASS.
+- V06 exact CID `95d807847a42d4ce13f338b7c9731a19f4b4c7baba5ff9f8ca27e3dfae70b39d`
+  remains running/noOOM/restart0; all its130frozen source members still match.
+  Latest observed27,520/116,131 audited pages; no acceptance/publication claim.
+- Final precommit tiny suite17PASS/0skip,0.136956wall; new source syntax compiled
+  in memory, no pyc/native fixture. No source file in either frozen closure may
+  now change; only separate factual docs may advance while waiting/running.
+- The queue's fixed master deadline/caps/old costs are unchanged. A slot
+  observation/PID disappearing in a sandbox is not terminal: systemd plus
+  host-namespace exact PID confirmed the actual wait. No restart was attempted.
