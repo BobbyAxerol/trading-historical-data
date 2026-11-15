@@ -301,3 +301,58 @@ no timer, new stage, GET, manifest, environment or market payload change.
     -> new tail shard -> immutable index preserving ALL old part references,
     then whole worker/controller, actual native/user/alert/schedule/settlement.
     Daily rankings cannot be fabricated from a partial updated universe.
+
+## Original venue audit → public overlap → immutable tail/index — source only
+
+1. **Authority/state:** SAME F4 prep2 reservation/clock; no new F worker start,
+   provider call, matching-native execution, publication, timer or environment
+   change. Original live A1 is untouched; released endpoints remain unchanged.
+2. **Inputs:** exact original native journals + dual-metered wire/shared pause
+   registry + frozen group; original current manifest/SDK certificate/index;
+   own physical private generation and original Session guard/accounting.
+3. **Contract:** original native/raw/current/grid/wire audit for EVERY feature
+   -> original pinned SDK overlap -> exact full economic/causal/quality match
+   -> one NEW tail shard -> append to one private old-preserving index.
+4. **Reuse:** existing original auditors, retained receipt joins, projections,
+   public SDK/schema/row validators, canonical writer and standard SQLite
+   backup. No new provider semantics, decimal rounding or old codec mutation.
+5. **Index layout:** copy immutable metadata ONCE per dataset/cycle, <=256MiB,
+   256pages/step; stream hashes in <=1MiB. Preserve all old products, shard
+   paths, coverage and universe memberships; never copy old market payload.
+6. **Coverage:** append only the exact contiguous NEW tail; do not rewrite old
+   overlap. Merge only adjacent previously complete coverage; retain declared
+   old gaps. Keep source_history_complete false and explicit unsupported scope.
+7. **Universe/provenance:** do not extend daily ranks/membership from a partial
+   updated universe. Preserve full old membership metadata and report its
+   coverage not extended. Store exact joined feature lineage in a bounded,
+   hash-addressed fsynced new file; keep old source references untouched.
+8. **Revision/recovery:** only the original exact economic/causal/quality
+   comparison failure records a public revision stop. Bind old/new typed-row
+   hashes, changed fields, actual original native audits/wire receipts and
+   pinned public witness; atomically stop ALL group features in the SAME day
+   ledger using original observation times. Gap/pin/invalid-source errors are
+   not manufactured revisions. No repair/unpause/GET fallback or overwrite.
+9. **Integrity/resources:** exact original four-table schema/cardinality caps,
+   immutable source identities before/after, full SQLite integrity check,
+   verified native tail hash/identity, all old row counts plus new rows, exact
+   existing index certificate. Guard before/through/after IO; account metadata
+   backup/hash/output/journal high-water inside the SAME whole pending lease.
+10. **Tests:** seven real temporary SQLite/model-codec tests plus six generated
+    reconciliation/real shared-ledger stop cases PASS (13, CPU1.27224034s,
+    peakRSS32612KiB, native imports/network denied). Initial new fixture import
+    failed once (CPU0.372377739s); fixed the fixture, kept the failure cost.
+    Three actual-native full-chain fixtures written/syntax checked, NOT_RUN;
+    together with earlier19 there are22 new F4 native cases awaiting the slot.
+    No generated test proves actual exchange/source/profile/user/commissioning.
+11. **Actual status:** at epoch1794771398.788 A1 originalCID/PID3773137 remains
+    running/noOOM/restart0, FORWARD_RECONCILIATION, CPU41931.465491s,
+    read83447446189B/temp29009408000B, acceptance=false/release=false. F charges/
+    reservations remain17500CPU/39460012032readB/289406976outB, pending1/GET0/
+    new data starts0; volume1070601920512B/root206206185472B free. No ETA claim.
+12. **Next/cleanup:** fresh combined204PASS/0skip/0error/0fail, CPU12.491042659s/
+    peakRSS44232KiB INCLUDING unchanged A1/F2/F3 frozen checks,1CPU/512MiB/
+    60CPU, native imports/network denied; new native fixture syntax PASS only.
+    Focused local commit; whole pinned plan/job/controller, all other family
+    incremental/source/publication gates, actual native/users/alerts/scheduled
+    cycle/settlement remain. All host raw/partials/evidence retained; disposable
+    generated fixtures cleaned. No actual clone/canonical payload job ran.
