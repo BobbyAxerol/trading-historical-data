@@ -26,7 +26,7 @@ log, not an amendment to source pins, budgets or quality gates.
 Reuse MinuteBatches, original native normalizer and `_bar`, published
 `expected_schema('bars',24)`, existing bar_projection and reader row validator.
 New `collectors/okx/venue_canonical_writer.py` consumes<=4096rows/8MiB encoded
-per callback, not a full instrument/month. Native Arrow buffers<=32MiB,
+per callback, not a full instrument/month. Native Arrow buffers<=16MiB,
 physical shard<=16MiB, Zstd6/statistics/one bounded rowgroup. A new private
 same-device file is opened exclusive via anchored directory FDs; fsync,
 every typed value/schema/full readback and same-inode SHA remain required.
@@ -46,6 +46,44 @@ queries and publication CAS. A writer readback does not prove these.
   actual canonical payload, new endpoint or Parquet speed/compression claim.
 - F2 prep reserved600CPU/64MiBread/8MiBout separately inside F2. Retain full
   conservative source-prep reservation at settlement, not just test CPU.
+
+## F2 — streaming candidate index follow-up
+
+The private candidate uses the EXISTING public series/parts/coverage layout,
+plus explicitly private window/batch checkpoint metadata. It records each
+bounded shard immediately, but only a complete original window and matching
+batch close can advance accepted-subset counters/coverage. Full native
+row/provenance input hashes bind each writer receipt. Partial/reversed/
+overlapping/duplicate window chains never become clean coverage; source-proof,
+lifecycle, global-original and consumer-release flags remain false.
+
+The native writer Arrow/rowgroup ceiling is now16MiB, matching the existing
+public reader's decode ceiling, not merely its16MiB compressed-file limit.
+No existing loader or active A1 source changed. Candidate index contains
+private checkpoint tables: a publisher must export ONLY documented public
+tables to a NEW immutable public index; never expose this working DB.
+
+Second F2 source-prep reserve600CPU/64MiBread/8MiBout is separately debited
+inside F2. Native/actual-data gates remain deferred to the normal build slot.
+
+The additive `venue_canonical_pipeline.py` now wires that private sink to the
+UNCHANGED original `audit_committed_windows` current/global/grid checks. It
+audits every committed minute window, emits only exact nominated bindings,
+and rejects whole-series quarantine, unknown listing and any pending page in
+a selected series before payload emission. Both written locators and unchanged
+overlaps remain checked. Global orphan/current-count drift still fails even
+after a private window has closed. No original source module was hotpatched.
+
+-119 tiny generated fixtures PASS/zero skips, wall1.224871s,
+ processCPU0.828376s/peakRSS31756KiB; native imports and networking denied.
+- Initial extended119-case fixture run117PASS/1FAIL/1ERROR: sink SQLite was put in the
+ generated source directory. The unchanged original root-identity guard
+ refused that mutation. The fixture now uses a separate sink directory;
+ no source guard was weakened. Earlier114-case suite also passed.
+- Four native codec/candidate tests prepared, NOT_RUN: no ordinary heavy slot
+ admission while A1 owns it. These generated fixtures are not real captured
+ data, source acceptance, lifecycle certification, installed-user queries,
+ capacity/speed qualification or a public release.
 
 ## Remaining execution order
 

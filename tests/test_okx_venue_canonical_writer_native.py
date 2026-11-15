@@ -9,8 +9,12 @@ import tempfile
 import unittest
 
 from collectors.okx.venue_canonical_writer import write_batch
+from collectors.okx.venue_canonical_candidate import Candidate, initialize
+from collectors.okx.venue_canonical_batches import MinuteBatches
 from collectors.okx.venue_page_acceptance import request_binding
+from tests.test_okx_venue_canonical_batches import complete_chain, add, result
 from tests.test_okx_venue_canonical_writer import fixture
+from tools.okx_overnight.night_n2_release_data import create_index
 
 
 class CanonicalWriterNativeTests(unittest.TestCase):
@@ -51,6 +55,37 @@ class CanonicalWriterNativeTests(unittest.TestCase):
             with self.assertRaises(OSError):
                 write_batch(root,batches[0],request,guard=lambda:None,charge=lambda *args:None)
             self.assertFalse(list((root/'destination').iterdir()))
+
+    def test_real_shards_close_the_existing_index_without_release(self):
+        parts=complete_chain();request=parts[0][3]
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory);(root/request_binding(request)[0]).mkdir()
+            db=create_index(root/'candidate.sqlite')
+            try:
+                initialize(db)
+                candidate=Candidate(db,
+                    prefix='crypto/okx/ohlcv/dataset=okx_ohlcv_1m_v1/snapshot=F-native-fixture',
+                    write=lambda batch,bound:write_batch(root,batch,bound,
+                        guard=lambda:None,charge=lambda *args:None),guard=lambda:None)
+                candidate.begin(request)
+                sink=MinuteBatches(request,emit=candidate.add,max_rows=2)
+                for part in parts:add(sink,part)
+                window=result(parts);candidate.close(window,sink.finish(window))
+                summary=candidate.summary()
+                self.assertEqual((summary['parts'],summary['rows']),(3,5))
+                self.assertFalse(summary['data_accepted'])
+                self.assertEqual(db.execute('SELECT expected,observed,missing FROM coverage')
+                    .fetchall(),[(5,5,0)])
+                import pyarrow.parquet as pq
+                schema=None;rows=[]
+                for path in sorted(root.rglob('*.parquet')):
+                    table=pq.read_table(path)
+                    if schema is None:schema=table.schema
+                    self.assertTrue(table.schema.equals(schema,check_metadata=True))
+                    rows.extend(table.to_pylist())
+                self.assertEqual(len({row['time'] for row in rows}),5)
+                self.assertTrue(all(row['instrument']=='ETH-USDT-SWAP' for row in rows))
+            finally:db.close()
 
 
 if __name__ == '__main__':unittest.main()

@@ -6,7 +6,7 @@ import unittest
 
 from collectors.okx.catalog import QualificationError
 from collectors.okx.venue_canonical_batches import MinuteBatches
-from collectors.okx.venue_canonical_writer import validate_batch, MAX_ROWS
+from collectors.okx.venue_canonical_writer import validate_batch, MAX_ROWS, MAX_ARROW, MAX_FILE
 from collectors.okx.venue_journal import encoded
 from tests.test_okx_venue_canonical_batches import complete_chain, add, result
 
@@ -20,6 +20,10 @@ def fixture():
 
 
 class CanonicalBatchContractTests(unittest.TestCase):
+    def test_writer_ceiling_matches_existing_public_reader(self):
+        self.assertEqual(MAX_ARROW,16*1024**2)
+        self.assertEqual(MAX_FILE,16*1024**2)
+
     def test_every_private_batch_validates_without_release_claim(self):
         request,batches = fixture()
         self.assertEqual([validate_batch(b,request)['rows'] for b in batches],[2,2,1])

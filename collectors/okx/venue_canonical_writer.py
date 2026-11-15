@@ -18,7 +18,16 @@ from .venue_page_acceptance import request_binding
 from .venue_views import _bar
 
 MIB = 1024**2
-MAX_ROWS, MAX_ENCODED, MAX_ARROW, MAX_FILE = 4096, 8*MIB, 32*MIB, 16*MIB
+MAX_ROWS, MAX_ENCODED, MAX_ARROW, MAX_FILE = 4096, 8*MIB, 16*MIB, 16*MIB
+
+
+def input_digest(rows):
+    """Length-framed exact native values/provenance; no whole-series buffer."""
+    result = hashlib.sha256()
+    for row in rows:
+        raw = encoded(row)
+        result.update(len(raw).to_bytes(8, 'big')); result.update(raw)
+    return result.hexdigest()
 
 
 def validate_batch(batch, request):
@@ -122,6 +131,7 @@ def write_batch(root, batch, request, *, guard, charge):
                 guard(); handle.seek(0)
                 reader = pq.ParquetFile(handle)
                 require(reader.metadata.num_rows == checked['rows'] and reader.num_row_groups == 1
+                    and reader.metadata.row_group(0).total_byte_size <= MAX_ARROW
                     and reader.schema_arrow.equals(schema, check_metadata=True),
                     'V06_CANONICAL_EXACT_FOOTER_SCHEMA')
                 actual = reader.read(use_threads=False)
@@ -148,6 +158,7 @@ def write_batch(root, batch, request, *, guard, charge):
     guard()
     return dict(checked, status='PRIVATE_MINUTE_SHARD_TYPED_READBACK_NOT_ACCEPTANCE',
         relative_path=relative.as_posix(), sha256=digest.hexdigest(), bytes=before.st_size,
+        input_sha256=input_digest(batch['rows']),
         native_codec_validated=True, schema_contract='hmd-okx-venue-consumer-v1',
         amount_scale=24, source_proof_verified=False, lifecycle_proof_verified=False,
         global_overlap_reconciled=False, data_accepted=False, consumer_released=False,
