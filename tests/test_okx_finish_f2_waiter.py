@@ -19,9 +19,10 @@ class QueueTests(unittest.TestCase):
     def test_actual_queue_profile_requires_shared_parent(self):
         own={'cpu.max':'25000 100000','memory.max':str(256*p.MIB),'memory.swap.max':'0','pids.max':'64'}
         parent={'cpu.max':'300000 100000','memory.max':str(8*p.GIB)}
-        p.security(p.CGROUP,own,parent)
-        for args in ((p.CGROUP,dict(own,**{'cpu.max':'100000 100000'}),parent),
-                     (p.CGROUP,own,dict(parent,**{'memory.max':'max'})),('/other',own,parent)):
+        p.security(p.CGROUP,own,parent,{'NoNewPrivs':'0'})
+        for args in ((p.CGROUP,dict(own,**{'cpu.max':'100000 100000'}),parent,{'NoNewPrivs':'0'}),
+                     (p.CGROUP,own,dict(parent,**{'memory.max':'max'}),{'NoNewPrivs':'0'}),
+                     ('/other',own,parent,{'NoNewPrivs':'0'}),(p.CGROUP,own,parent,{'NoNewPrivs':'1'})):
             with self.assertRaises(QualificationError):p.security(*args)
 
     def test_fixed_handoff_clock_leaves_the_whole_twentyseven_hours(self):

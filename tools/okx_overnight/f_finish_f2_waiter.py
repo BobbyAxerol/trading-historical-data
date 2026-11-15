@@ -24,13 +24,13 @@ from tools.okx_overnight.n02_bundle import closure,pack
 from tools.okx_overnight import a1_meter as meter
 
 GIB=1024**3;MIB=1024**2
-RUN=a.RUN/'f2-waiter-1'
-CONFIG=a.REPO/'configs/okx_finish_f2_waiter_20261115.json'
-NAME='primus-hmd-okx-f2-queue-20261115'
+RUN=a.RUN/'f2-waiter-r1'
+CONFIG=a.REPO/'configs/okx_finish_f2_waiter_20261115_r1.json'
+NAME='primus-hmd-okx-f2-queue-20261115-r1'
 SLICE='primus-build-hmdfqueue.slice'
 CGROUP='/primus.slice/primus-build.slice/'+SLICE+'/'+NAME+'.service'
 CAPS=dict(cpu_seconds=300,read_bytes=256*MIB,output_bytes=4*MIB)
-TOKEN=hashlib.sha256(b'F0-F2-QUEUE-ONCE-20261115').hexdigest()
+TOKEN=hashlib.sha256(b'F0-F2-QUEUE-CORRECTION-R1-20261115').hexdigest()
 END=f.DEADLINE-27*3600
 
 
@@ -72,9 +72,11 @@ def costs(*,now,cpu,rchar,logical,output):
     return dict(cpu_seconds=cpu,read_bytes=rchar+logical,output_bytes=output)
 
 
-def security(relative,own,parent):
+def security(relative,own,parent,status):
     expected={'cpu.max':'25000 100000','memory.max':str(256*MIB),'memory.swap.max':'0','pids.max':'64'}
-    require(relative==CGROUP and own==expected
+    # Trusted LOCAL Docker/DBus client needs the existing sudo authority.
+    # NNP remains mandatory on the independent data/native-reader workers.
+    require(status.get('NoNewPrivs')=='0' and relative==CGROUP and own==expected
         and parent=={'cpu.max':'300000 100000','memory.max':str(8*GIB)},
         'F2_QUEUE_EXACT_ACTUAL_LIGHTWEIGHT_SHARED_PROFILE')
 
@@ -88,11 +90,13 @@ def run():
     import subprocess
     require(subprocess.check_output(['git','show','HEAD:'+CONFIG.relative_to(a.REPO).as_posix()],timeout=20)==a.read(CONFIG),
         'F2_QUEUE_SEPARATELY_COMMITTED_CONFIG')
-    control.checked_config();a.frozen_a1();a.host()
+    control.checked_config();a.frozen_a1()
     relative=Path('/proc/self/cgroup').read_text().strip().split('::',1)[1]
     root=Path('/sys/fs/cgroup');own=root/relative.lstrip('/')
     security(relative,{k:(own/k).read_text().strip() for k in ('cpu.max','memory.max','memory.swap.max','pids.max')},
-        {k:(root/'primus.slice/primus-build.slice'/k).read_text().strip() for k in ('cpu.max','memory.max')})
+        {k:(root/'primus.slice/primus-build.slice'/k).read_text().strip() for k in ('cpu.max','memory.max')},
+        {k:v.strip() for k,v in (line.split(':',1) for line in Path('/proc/self/status').read_text().splitlines())})
+    a.host()
     require(not RUN.exists() and not control.runtime.RUN.exists(),'F2_QUEUE_ONE_NEW_ROOT_NO_DUPLICATE_WORKER')
     binding=a.document(a.RUN/'activation.json')['config_sha256'];db=sqlite3.connect(a.RUN/'budget.sqlite',isolation_level=None)
     budget=f.costs(cpu_millis=300000,read_bytes=CAPS['read_bytes'],output_bytes=CAPS['output_bytes'])

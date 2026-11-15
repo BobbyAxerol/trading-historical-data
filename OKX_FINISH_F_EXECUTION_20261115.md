@@ -358,6 +358,34 @@ fixtures, NOT actual unit/kernel/handoff evidence. The runtime unit has not
 been claimed active by this source commit; actual activation/receipt follows
 only after config freeze and prep settlement.
 
+### Queue initial bootstrap failure and bounded client-profile correction
+
+Actual initial unit `primus-hmd-okx-f2-queue-20261115.service` exited1,
+MainPID0, invocation34a732c744a745fa87205ea1313c3a09; actual CPU8.459043s.
+Systemd's address-family seccomp restriction implied runtime NNP, even though
+the displayed NoNewPrivileges setting said no. Thus Bobby's existing sudo
+client could not invoke the read-only volume guard. The queue stopped BEFORE
+its runtime/reservation/F2 generation; no data worker/GET/CAS occurred. Keep
+that failed unit/journal/config, rather than reset or relabel it. A private
+failure receipt conservatively retains the FULL300CPU/256MiBread/4MiBout
+bootstrap ceiling in F0; unknown actual read accounting is not called zero.
+
+Corrective metadata diagnostic `primus-hmd-okx-fqueue-profile-check-20261115`
+actually PASS: UID1000, private-network interfaces onlylo, kernel NNP0 and
+exact active volume guard PASS; actual exit0/0.208CPU-s/0.762s runtime. Only
+the LOCAL trusted queue/controller drops the address-family restriction; its
+private network and fixed CPU/RAM caps remain. Data/native-reader workers
+still require NNP1/cap-dropALL/offline/read-only profiles, unchanged.
+
+Queue correction uses NEW `f2-waiter-r1` root, token, separately frozen config
+and `primus-hmd-okx-f2-queue-20261115-r1.service`; no old unit/root reset.
+Actual kernel NNP0 is now checked before invoking sudo. F0 prep10 reserves
+300CPU/128MiBread/8MiBout inside existing caps for correction/diagnostic;
+its full debit and all earlier costs remain. F2 matching203 source/config
+and A1's186 source/ZIP members remain unchanged. The correction still may
+handoff only through the original normal build launcher and authentic A1
+success; it is not a new data-worker retry or broader system privilege.
+
 ## Remaining execution order
 
 F1 actual terminal/acceptance/publication -> F2 qualified canonical/native
