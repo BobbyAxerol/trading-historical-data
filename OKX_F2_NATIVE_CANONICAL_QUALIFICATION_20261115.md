@@ -150,6 +150,19 @@ finite controller/frozen config, real user probes and CAS still must complete
 before setting publication_preparation_complete or starting the F2 worker.
 Shared F0 prep6 covers600CPU/128MiBread/8MiBout; no new F2 start or quota reset.
 
+15Nov12:20UTC further source: explicit indexed reader-shadow hardlinks,
+NEW-node-only ACL projection, all-part post-ACL SHA/native typed readback and
+bounded physical witnesses before CAS. Actual native-package entrypoint is
+prepared with offline1CPU/2GiB aggregate kernel/clock/accounting checks;
+package writes private F2 work/out ONLY. It requires the finite frozen
+controller's fresh ACK and exact clean worker terminal. It is NOT a launcher,
+actual native PASS or manifest release. Existing wheel regression uses the
+same public artifact and consumer dependencies, without installing anything.
+179 stdlib generated cases PASS/zero skips/errors;15 native cases NOT_RUN,
+future full worker suite194. F0 prep7 covers600CPU/128MiBread/8MiBout.
+Next implement/freeze the finite controller/config and actual two-user/CAS
+orchestration; never set publication_preparation_complete from these fixtures.
+
 Report generated vs native vs actual original-source evidence separately.
 This source preparation does not enable an endpoint or updater. All raw and
 failure evidence retained; only separately recoverable disposable probes can

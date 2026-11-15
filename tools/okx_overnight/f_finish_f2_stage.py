@@ -25,7 +25,8 @@ CAPS=dict(cpu_seconds=50000,read_bytes=700*q.GIB,temp_bytes=32*q.GIB,
 TESTS=[*q.TESTS,'tests.test_okx_finish_f2_stage','tests.test_okx_finish_f2_admission',
     'tests.test_okx_venue_canonical_union','tests.test_okx_finish_f2_union',
     'tests.test_okx_finish_f2_union_native','tests.test_okx_finish_f2_release',
-    'tests.test_okx_finish_f2_probe']
+    'tests.test_okx_finish_f2_probe','tests.test_okx_finish_f2_package',
+    'tests.test_okx_finish_f2_package_native','tests.test_okx_finish_f2_publish']
 SCHEMA='HMD_OKX_FINISH_F2_SINGLE_WORKER_V1'
 PROGRESS_STATUS='F2_SINGLE_WORKER_ORIGINAL_CANONICAL_PRIVATE_RUNNING'
 

@@ -236,6 +236,57 @@ mount guard PASS; volume free1113505148928B/root206806384640B. No original
 raw, Parquet or checkpoint deleted; no provider request, slot bypass, manifest
 change, environment edit, image build, timer or push/merge.
 
+## F2 — native package, post-ACL hashes and immutable reader shadow source
+
+Focused source adds `f_finish_f2_package.py` and `f_finish_f2_publish.py`.
+The package uses ONLY explicit public-index part paths, never recursive
+self-discovery. A private reader-shadow root hardlinks the new indexed
+payload/metadata before final ACLs; no second market-data copy. Bound all
+shard/path/node metadata, refuse unindexed extras or symlinks, and grant read/X
+only on NEW Bobby-owned generation nodes via the existing ACL projector.
+
+All hardlink/ACL ctime changes occur BEFORE the final full shard SHA pass and
+native schema/row-key/readback audit. Keep a private bounded physical-witness
+stream. A later same-volume generation rename preserves shard identities;
+any inode/size/mtime/ctime or witness drift stops CAS, never becomes an excuse
+to trust a stale hash. The exact old wheel gets fresh namespace, storage,
+venue-reader and retained-catalogue regressions using native consumer codecs;
+no build, pip/uv install or modification of either user's environment.
+
+The native-package entrypoint requires its actual UID1000/offline/noCaps/NNP,
+own+aggregate1CPU/2GiB/noSwap kernel profile in primus-build.slice3CPU/8GiB,
+pinned source/worker/result/actual-terminal bytes and fresh actual-controller
+ACKs. It can write private F2 work/out only, not canonical storage. Reserve
+6000CPU/32GiBread/4GiBout for whole publication inside F2; package itself
+stops before5400CPU,3h/256MiB extra scratch. Retain original worker output/
+scratch in allocation checks; add own rchar to logical/child reservations.
+It never invokes Docker, actual user units, manifest CAS or any provider.
+
+179 generated stdlib tests PASS/0skip/0error, Python3.12.13, actual exit0
+session20603; wall2.511871s/CPU1.561249s/peakRSS44336KiB. A preceding173-case
+run had1 fixture failure: same-sized immediate rewrite could share filesystem
+timestamp granularity with creation. The fixture now makes an observable
+size change; identity guards are unchanged. Corrected173-case run and final
+179-case run PASS. Five new modules AST PASS;3 native Arrow/Parquet+ACL fixtures
+PREPARED/NOT_RUN, bringing F2 native writer/codec/union/package cases to15,
+and the future matching worker suite to194. Published-wheel42-case regression
+and real-user/actual source gates have NOT run. No native qualification claim.
+
+Code-only source-closure inspection:200members/2144076expandedB/740115ZIPB
+before final source-only cleanup. The ONLY dirty/untracked closure members
+were this focused F2 group; no unrelated user changes were copied. This is
+not the separately frozen executable source/config or a worker start.
+F0 prep7 retains600CPU/128MiBread/8MiBout INSIDE the shared allocation;
+after settlement total prep4500CPU/768MiBread/64MiBout, all worker starts0,
+GET0, no pending reservation. Finite controller/config and real ordered
+publication orchestration still need completion before F2 admission.
+
+Read-only15Nov12:17:52UTC observation: same live A1/container/controller,
+noOOM/restart0 and all186 source/ZIP pins unchanged. Forward reconciliation
+charged13571.833658CPU-s/read67966475614B/temp8173666304B; no final acceptance
+or consumer release yet. Volume free1112060538880B/root206800195584B;
+active bindings/floors PASS. No raw/checkpoint cleanup or new background job.
+
 ## Remaining execution order
 
 F1 actual terminal/acceptance/publication -> F2 qualified canonical/native

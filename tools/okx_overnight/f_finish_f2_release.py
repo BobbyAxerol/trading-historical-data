@@ -270,5 +270,6 @@ def prepare_metadata(storage,shadow,work,reg,result,actual,*,cid,guard,charge,no
     plan=cases(index,guard=guard);guard()
     return dict(status='F2_PRIVATE_METADATA_REQUIRES_WHEEL_REGRESSION_ACL_AND_BOTH_USERS',
         ready=ready,index_audit=checked_index,snapshot_reference=ref,catalogue_reference=catalog_ref,catalogue_evidence=catalogue,
+        index_sha256=union['index']['sha256'],qualification_sha256=hashlib.sha256(proof_raw).hexdigest(),
         reader=reader,cases=plan,proposed_manifest_sha256=sha(shadow/'_primus_metadata/release_manifest.json'),
         consumer_released=False,user_environment_changed=False,network_requests=0,raw_deleted=0)
