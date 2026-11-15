@@ -64,6 +64,7 @@ class AcceptanceTests(unittest.TestCase):
                 window,state,records,current=fixture(kind)
                 result=self.run_case((window,state,records,current));report=result['report']
                 self.assertEqual(report['unique_rows'],len(current));self.assertTrue(report['original_native_value_audit_required'])
+                self.assertTrue(report['actual_wire_receipt_join_required'])
                 self.assertFalse(report['consumer_released']);self.assertFalse(report['accepted_frontier_advanced'])
                 self.assertEqual([r['time'] for r in result['rows']],sorted(int(r['event_key']) for r in current))
 

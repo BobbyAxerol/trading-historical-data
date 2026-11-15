@@ -113,7 +113,8 @@ def reconcile(window,state,records,current,*,guard):
         binding=binding,pages=len(records),native_rows=native_seen,unique_rows=len(rows),
         unchanged_source_rows=unchanged,start_ms=window.start_ms,end_exclusive_ms=window.end_ms,
         source_page_lineage_sha256=lineage.hexdigest(),original_native_value_audit_required=True,
-        physical_public_overlap_required=True,accepted_frontier_advanced=False,consumer_released=False),rows=rows)
+        actual_wire_receipt_join_required=True,physical_public_overlap_required=True,
+        accepted_frontier_advanced=False,consumer_released=False),rows=rows)
 
 
 def _footer(raw,request,page):

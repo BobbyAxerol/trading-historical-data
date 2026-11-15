@@ -121,6 +121,8 @@ rechecked afterward. Raw/current/grid proof alone explicitly still requires
 the native audit; neither helper return advances public coverage/frontiers.
 
 Remaining integration includes actual accepted frontiers and pinned plan,
+exact retained wire receipt↔journal response/observation joins (explicitly
+marked required even after native value audit),
 whole worker job/controller, publication/reconciliation for all source
 families and a cross-cycle global pause on a revised series. A per-window
 private pause cannot by itself qualify ongoing incremental operation. No

@@ -606,4 +606,7 @@ Same F4 prep2 lease remains pending. Remaining actual accepted-frontier plan,
 cross-cycle revision pause, complete job/controller and all-family/public
 overlap/release/reader/user/alert/scheduled gates are NOT_RUN/unfinished. In
 particular a per-window pause is not a persistent whole-updater series pause.
+Exact retained wire receipt to journal byte/observation joins are also still
+required, explicitly reported even after a native value audit; file hashes
+alone are not original GET/dual-ledger provenance.
 No new F budget/start, GET, build image, CAS, venv change or raw deletion.
