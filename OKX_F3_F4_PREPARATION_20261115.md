@@ -139,3 +139,40 @@ native imports/network denied. Includes existing commissioning kernel/profile,
 F4 dual metering and shared N04 budget/wire fixtures. F4 prep1 retains its
 full1000CPU/256MiBread/16MiBout inside the existing15000CPU allocation.
 Actual native canaries/scheduled execution/publication remain NOT_RUN.
+
+## F3 full-period native pipeline and reader-only projection preparation
+
+After a verified wait, only metadata queue r4 was cooperatively stopped to
+permit one serial F3 prep2 reservation. Actual r4 is MainPID0/failed/exit1/
+NRestarts0, CPU10.285275s; FULL900CPU/8GiBread/4MiBout remains charged.
+No A1/data worker was signalled. An initial unsupported systemctl argument
+was refused without sending any signal; the installed --kill-who=main form
+then delivered SIGTERM to only the verified queue main process. The queue
+handler settled normally. F3 prep2 reserves1500CPU/512MiBread/32MiBout;
+F2 coordination must be restored after the worker/controller preparation.
+
+`f_finish_f3_native.py` reuses native_period/presence/held/replay auditors:
+53282 confirmed reference rows over two disjoint grids,30days/43200minutes/
+120actual-reader views,23910member-days,30inside/outside held pairs and an
+independent compact oracle. A separate known midnight case requires the
+previous day's real bootstrap, not future/today-only membership. Three small
+native replay witnesses check exact cancel/resume/query binding and observed
+BBO, preserving native quantities/cadence. Neither these inventory checks nor
+an observed quote claims continuous executable liquidity or listing vintages.
+All of this remains callable preparation, NOT actual native execution yet.
+
+`f_finish_f3_projection.py` projects ONLY the core/native-book fixed reader
+and native-qualification pointers. It requires exact predecessor bytes,
+unchanged original snapshot hashes, a unique new code-only version and the
+same public F3 prefix. All old source/catalogue/schema/masks and unrelated
+datasets remain unchanged; no payload rewrite, quarantine unmask or CAS.
+Actual canonical metadata revealed the native-book artifact's legacy two-field
+reference plus flatrc8 version, whereas core uses a three-fieldrc10 reference.
+A regression covers both shapes; source projection is not proof of the F2
+predecessor chain or two-user publication gates.
+
+Matching67 generated tests PASS/zero skips/errors/failures,
+Python3.12.13: wall0.458550s/CPU0.418872s/peakRSS30924KiB, one CPU/512MiB AS/
+60CPU, native imports/network denied. Earlier matching native-auditor callback
+suite62PASS is retained separately. No wheel build, native source/payload
+scan, user probe, publication, updater or provider request occurred here.

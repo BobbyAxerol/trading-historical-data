@@ -593,6 +593,24 @@ all original raw/checkpoints/failure/source/acceptance evidence. F remains
 ACTIVE: F2 auto-handoff only after authenticated timely A1 success; remaining
 F3/F4 actual canary/user/release and conditional F5 gates are not complete.
 
+### Full F3 worker/controller preparation after verified A1 wait
+
+The live r4 observation above is historical: r4 was subsequently stopped
+cooperatively, only its main process, so the serial ledger could admit F3
+source work without leaving all independent work idle behind a wait lease.
+Actual terminal CPU10.285275s/MainPID0/NRestarts0; FULL900CPU/8GiBread/4MiBout
+remains charged and all receipts retained. A1 remains unchanged/live; zero
+new data-worker starts. Restore coordination with a NEW generation after
+worker/controller preparation, never rerun/reset r4 or consumed budgets.
+
+F3 prep2 reserves1500CPU/512MiBread/32MiBout inside its original allocation.
+New full-period policy/held/replay pipeline and exact two-dataset reader-only
+projection have67 matching generated tests PASS. These are source protocols,
+not an actual worker, qualified wheel, source scan, user test or publication.
+The F3 native worker/controller and its separate configuration are still
+being prepared; no claim of an admissible or completed F3 stage. Details and
+actual test/terminal measurements: `OKX_F3_F4_PREPARATION_20261115.md`.
+
 F1 actual terminal/acceptance/publication -> F2 qualified canonical/native
 reader -> F3 all70 disposition + causal ATM/held -> F4 actual commissioning
 and scheduled cycle -> F5 six-group2025 pilot and capacity-qualified expansion.
