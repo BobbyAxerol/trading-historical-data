@@ -1,4 +1,10 @@
-# M3-r1 — one technical corrective qualification, APPROVED / PREPARING
+# M3-r1 — one technical corrective qualification, CONSUMED / PASS NOT A1
+
+Actual one-start closeout15Nov06:38UTC:126native tests PASS/0skip; SAME8whole
+parts/77,089rows/all-field parity and six private queries PASS. Exit0/noOOM/
+restart0/controllerMainPID0. No retry/further start remains. Exact actual
+resources/hashes/limitations: [result](OKX_A1_M3_R1_RESULT_20261115.md).
+Full600newCPU debit retained; this is NOT full A1 acceptance/publication.
 
 Approved preparation15Nov06:31:01UTC: separate context/root/unit/env and exact
 eight-file M3 receipt pins; authenticate consumed104-test failure and actual

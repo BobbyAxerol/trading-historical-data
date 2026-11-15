@@ -1,5 +1,16 @@
 # _get_data Implementation Plan
 
+## M3-r1 actual eight-part qualification PASS —15Nov06:38UTC
+
+[Settled results and immutable hashes](OKX_A1_M3_R1_RESULT_20261115.md):126
+native tests/0skip;8wholeparts/77089rows/all-field parity and6private queries
+PASS. Exit0/noOOM/restart0/controllerMainPID0;409.628chargedCPU/600,449.6MiB
+RSS and about102MiBretained disk. ONEstart CONSUMED, FULLnew600debit retained.
+Sample prepared pipeline CPU27.81%lower, not uniform or full-history fit.
+Next: genuine original-prefix/remaining all-stage fit before a separately
+frozen full-A1 successor. No full acceptance/release/GET/env/timer/deletion.
+All broad ordered goal stages and independent V06/H07/70daily gates OPEN.
+
 ## M3-r1 corrective measurement APPROVED —15Nov2026
 
 [Exact approved packet](OKX_A1_M3_R1_CORRECTIVE_PROPOSAL_20261115.md): ONE

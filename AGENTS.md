@@ -1,5 +1,17 @@
 # Historical Market Data — Locked Session Rules
 
+## M3-r1 actual qualification PASS, start CONSUMED —15Nov06:38UTC
+
+-126native PASS/0skip; SAME8wholeparts/77089rows/all canonical+staging fields
+ and six private bounded queries PASS. Actual exit0/noOOM/restart0 and
+ controllerinactive/MainPID0. No retry/start remains, no old worker resume.
+- Charged409.628CPU incl120prep+120control reserves;2.438GBread/449.6MiBRSS,
+ about102MiBall-root disk. Preserve FULL600newdebit plus FULLoldM3/allprior/
+ UNKNOWN. Sourcec587cfe/config8675e45 and immutable runtime receipts retained.
+- NOT full-A1/coverage/publication. Genuine original-prefix/all-stage remaining
+ fit precedes separately frozen full successor. No GET/originalDB/CAS/image/
+ env/timer/deletion/push/merge. Exact hashes: OKX_A1_M3_R1_RESULT_20261115.md.
+
 ## M3-r1 explicitly APPROVED —15Nov2026
 
 - Owner approved ONE corrective start/zero retries, offline2CPU4GiB,
