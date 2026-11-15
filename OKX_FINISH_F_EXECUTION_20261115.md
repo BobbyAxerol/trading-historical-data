@@ -420,6 +420,49 @@ or merge performed. Corrected combined generated-source suite96PASS and
 F2 source suite188PASS are retained;15 native F2 fixtures and42 installed
 wheel regressions still require the future ordinary-slot execution.
 
+### Whole-wait estimate correction — r1 cooperatively stopped, no A1 change
+
+Read-only LOCAL-client measurement established why response sizes were not
+enough for the queue model. Actual `/proc/self/io` rchar deltas were209662B
+for docker inspect (18182B response),184395B for systemctl (52B response),
+and1423349B for the volume guard (350B response). Reaped child startup IO is
+included even with warm filesystem cache. At the original minute/five-minute
+cadence,256MiB could expire well before the still-valid A1 horizon.
+
+Only metadata queue r1 received cooperative SIGTERM after fresh actual A1/
+queue checks. Its handler settled and retained FULL300CPU/256MiBread/4MiBout.
+Actual r1 is terminal MainPID0/exit1/NRestarts0, CPU9.328371s; failure receipt
+explicitly says QUEUE_STOP_RETAINED_NO_WORKER. No SIGKILL, state reset, payload
+cleanup, A1 signal or new data-worker start. Its original config/unit/logs
+and debit remain. F ledger has no global stop_reason; r1 termination is not
+used to claim native success or create another A1 attempt.
+
+New r2 controller adds admission-time WHOLE remaining wait fit with2x margin,
+including every minute poll and five-minute full mount/ACL/capacity check.
+At15Nov13:43UTC the modeled2549polls/511host checks cost834200CPU-ms and
+5151653888readB with margin. Its new F0 PROBE reserves900CPU/8GiBread/4MiBout
+INSIDE the unchanged10000CPU/64GiB/8GiB shared allocation. This is not an
+increase of whole F authority, A1 quota or worker CPU/RAM. Actual queue cap
+remains0.25CPU/256MiB/noSwap/64PIDs/private-network, with no build-slot lock.
+
+The new queue handoff window ends17Nov08:11:09UTC: at most five minutes after
+the ORIGINAL A1 deadline for observing an already timely receipt. It grants
+NO extra A1 execution/publication time: predecessor authentication still
+requires completion by17Nov08:06:09UTC. F's22Nov09:50:38UTC clock and the
+whole27h F2 reserve are unchanged. Unfitted/late/nonfinite waits refuse before
+reservation; no poll or guard is skipped to make the estimate fit.
+
+Generated85-case suite PASS/zero skips/failures/errors, Python3.12.13,
+session29744 exit0, wall1.714953324s/CPU0.560446778s/peakRSS35072KiB.
+One CPU/512MiB AS/60CPU bounds; native imports/network denied. Includes new
+whole-wait/early-unfitted-clock/unchanged-total-cap fixtures and existing
+F budget, activation, predecessor, F3/F4 and shared daily/wire regressions.
+These are NOT native qualification or actual r2 admission evidence.
+All186 A1 pins and the separately frozen206-member F2 source/config still
+match. F0 prep11 reserves and retains300CPU/128MiBread/8MiBout. New r2 must
+freeze this source and a separately committed config before actual admission;
+all prior costs are included, and no old worker or queue generation is reused.
+
 ## Remaining execution order
 
 F1 actual terminal/acceptance/publication -> F2 qualified canonical/native

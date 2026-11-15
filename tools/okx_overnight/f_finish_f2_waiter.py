@@ -6,6 +6,7 @@ F2 separately reserves its whole pipeline after its fresh actual admission.
 """
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import resource
@@ -24,14 +25,20 @@ from tools.okx_overnight.n02_bundle import closure,pack
 from tools.okx_overnight import a1_meter as meter
 
 GIB=1024**3;MIB=1024**2
-RUN=a.RUN/'f2-waiter-r1'
-CONFIG=a.REPO/'configs/okx_finish_f2_waiter_20261115_r1.json'
-NAME='primus-hmd-okx-f2-queue-20261115-r1'
+RUN=a.RUN/'f2-waiter-r2'
+CONFIG=a.REPO/'configs/okx_finish_f2_waiter_20261115_r2.json'
+NAME='primus-hmd-okx-f2-queue-20261115-r2'
 SLICE='primus-build-hmdfqueue.slice'
 CGROUP='/primus.slice/primus-build.slice/'+SLICE+'/'+NAME+'.service'
-CAPS=dict(cpu_seconds=300,read_bytes=256*MIB,output_bytes=4*MIB)
-TOKEN=hashlib.sha256(b'F0-F2-QUEUE-CORRECTION-R1-20261115').hexdigest()
-END=f.DEADLINE-27*3600
+CAPS=dict(cpu_seconds=900,read_bytes=8*GIB,output_bytes=4*MIB)
+TOKEN=hashlib.sha256(b'F0-F2-QUEUE-WHOLE-WAIT-R2-20261115').hexdigest()
+# Five minutes permit final observation of an already timely A1 receipt;
+# they never extend A1 execution/publication authority. A still-running A1
+# cannot become a valid successor after its own fixed deadline.
+END=min(f.DEADLINE-27*3600,admission.predecessor.DEADLINE+300)
+MODEL=dict(poll_seconds=60,host_seconds=300,startup_cpu_millis=60000,
+    startup_read_bytes=128*MIB,poll_cpu_millis=100,poll_read_bytes=512*1024,
+    host_cpu_millis=200,host_read_bytes=2*MIB,uncertainty_factor=2)
 
 
 def source():
@@ -43,8 +50,34 @@ def candidate_config():
     raw,pins=source()
     return dict(schema='HMD_F2_FINITE_METADATA_QUEUE_V1',caps=CAPS,
         handoff_deadline_epoch=END,f_deadline_epoch=f.DEADLINE,token=TOKEN,
+        predecessor_deadline_epoch=admission.predecessor.DEADLINE,whole_wait_model=MODEL,
         f2_execution_config_sha256=sha(control.CONFIG),source_zip_sha256=hashlib.sha256(raw).hexdigest(),
         source_sha256=pins,automatic_worker_retries=0,provider_requests=0,raw_deleted=0)
+
+
+def remaining_fit(now):
+    """Measured LOCAL-client loads, not response size or a renewed F budget.
+
+    /proc rchar includes reaped children: sudo/docker/systemctl/guard startup
+    reads are charged even on a warm cache. Keep every probe/mount check;
+    reserve the whole remaining predecessor horizon with2x uncertainty.
+    """
+    require(type(now) in (int,float) and math.isfinite(now)
+        and f.ACTIVATED<=now<END,'F2_QUEUE_FIXED_REMAINING_FIT_CLOCK')
+    seconds=END-now
+    polls=math.ceil(seconds/MODEL['poll_seconds'])+1
+    hosts=math.ceil(seconds/MODEL['host_seconds'])+1
+    cpu=MODEL['uncertainty_factor']*(MODEL['startup_cpu_millis']+
+        polls*MODEL['poll_cpu_millis']+hosts*MODEL['host_cpu_millis'])
+    reads=64*MIB+MODEL['uncertainty_factor']*(MODEL['startup_read_bytes']+
+        polls*MODEL['poll_read_bytes']+hosts*MODEL['host_read_bytes'])
+    require(cpu<(CAPS['cpu_seconds']-30)*1000 and reads<CAPS['read_bytes'],
+        'F2_QUEUE_WHOLE_REMAINING_MODEL_DOES_NOT_FIT')
+    return dict(status='WHOLE_REMAINING_METADATA_WAIT_MODELED_FIT_NOT_A1_ACCEPTANCE',
+        predecessor_deadline_epoch=admission.predecessor.DEADLINE,
+        handoff_deadline_epoch=END,remaining_seconds=seconds,polls=polls,
+        host_checks=hosts,cpu_millis_with_margin=cpu,read_bytes_with_margin=reads,
+        uncertainty_factor=MODEL['uncertainty_factor'])
 
 
 def decision(predecessor):
@@ -64,7 +97,6 @@ def handoff():
 
 
 def costs(*,now,cpu,rchar,logical,output):
-    import math
     require(all(type(n) in (int,float) and math.isfinite(n) and n>=0
         for n in (now,cpu,rchar,logical,output)) and f.ACTIVATED<=now<END
         and cpu<CAPS['cpu_seconds']-30 and rchar+logical<CAPS['read_bytes']
@@ -97,10 +129,11 @@ def run():
         {k:(root/'primus.slice/primus-build.slice'/k).read_text().strip() for k in ('cpu.max','memory.max')},
         {k:v.strip() for k,v in (line.split(':',1) for line in Path('/proc/self/status').read_text().splitlines())})
     a.host()
+    fit=remaining_fit(time.time())
     require(not RUN.exists() and not control.runtime.RUN.exists(),'F2_QUEUE_ONE_NEW_ROOT_NO_DUPLICATE_WORKER')
     binding=a.document(a.RUN/'activation.json')['config_sha256'];db=sqlite3.connect(a.RUN/'budget.sqlite',isolation_level=None)
-    budget=f.costs(cpu_millis=300000,read_bytes=CAPS['read_bytes'],output_bytes=CAPS['output_bytes'])
-    reserved=False;done=False;failure=None;last_host=-float('inf')
+    budget=f.costs(cpu_millis=CAPS['cpu_seconds']*1000,read_bytes=CAPS['read_bytes'],output_bytes=CAPS['output_bytes'])
+    reserved=False;done=False;failure=None;last_host=time.monotonic()
     def measured():
         cpu=sum(v.ru_utime+v.ru_stime for v in (resource.getrusage(resource.RUSAGE_SELF),resource.getrusage(resource.RUSAGE_CHILDREN)))
         allocation=meter.allocation(RUN)
@@ -112,11 +145,12 @@ def run():
     try:
         f.reserve(db,binding=binding,token=TOKEN,stage='F0',kind='PROBE',source_sha=config['source_zip_sha256'],
             budget=budget,now_ms=int(time.time()*1000));reserved=True
-        os.umask(0o077);RUN.mkdir(mode=0o700);exclusive_json(RUN/'registration.json',config)
+        os.umask(0o077);RUN.mkdir(mode=0o700)
+        exclusive_json(RUN/'registration.json',dict(config,actual_remaining_wait_fit=fit))
         while True:
             require(int(Path('/proc/meminfo').read_text().split('MemAvailable:')[1].split()[0])*1024>=4*GIB,
                 'F2_QUEUE_HOST_MEMORY_FLOOR')
-            if time.monotonic()-last_host>=300:a.host();last_host=time.monotonic()
+            if time.monotonic()-last_host>=MODEL['host_seconds']:a.host();last_host=time.monotonic()
             current=measured()
             predecessor=admission.inspect_predecessor()
             atomic_json(RUN/'progress.json',dict(status='F2_QUEUE_'+decision(predecessor),
@@ -130,7 +164,7 @@ def run():
                     worker_started=False,consumer_released=False))
                 f.settle(db,binding=binding,token=TOKEN,actual=budget,outcome='PASS',fault=None,now_ms=int(time.time()*1000))
                 done=True;break
-            time.sleep(60)
+            time.sleep(MODEL['poll_seconds'])
     except BaseException as exc:
         failure=dict(error_type=type(exc).__name__,reason=str(exc)[:300])
         raise

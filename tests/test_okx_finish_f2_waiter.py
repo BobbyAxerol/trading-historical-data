@@ -26,12 +26,34 @@ class QueueTests(unittest.TestCase):
             with self.assertRaises(QualificationError):p.security(*args)
 
     def test_fixed_handoff_clock_leaves_the_whole_twentyseven_hours(self):
-        self.assertEqual(p.END,p.f.DEADLINE-27*3600)
+        self.assertLessEqual(p.END,p.f.DEADLINE-27*3600)
+        self.assertEqual(p.END,p.admission.predecessor.DEADLINE+300)
         args=dict(now=p.f.ACTIVATED+100,cpu=1,rchar=10,logical=20,output=100)
         self.assertEqual(p.costs(**args)['read_bytes'],30)
-        for changed in (dict(now=p.END),dict(cpu=270),dict(rchar=p.CAPS['read_bytes']),
+        for changed in (dict(now=p.END),dict(cpu=p.CAPS['cpu_seconds']-30),dict(rchar=p.CAPS['read_bytes']),
                         dict(cpu=float('nan')),dict(output=p.CAPS['output_bytes'])):
             with self.subTest(changed=changed),self.assertRaises(QualificationError):p.costs(**dict(args,**changed))
+
+    def test_whole_wait_includes_every_poll_mount_child_load_and_twofold_margin(self):
+        value=p.remaining_fit(p.f.ACTIVATED+4*3600)
+        self.assertGreater(value['polls'],2500);self.assertGreater(value['host_checks'],500)
+        self.assertEqual(value['uncertainty_factor'],2)
+        self.assertGreater(value['read_bytes_with_margin'],4*p.GIB)
+        self.assertLess(value['read_bytes_with_margin'],p.CAPS['read_bytes'])
+        self.assertLess(value['cpu_millis_with_margin'],(p.CAPS['cpu_seconds']-30)*1000)
+        self.assertEqual(p.MODEL['poll_seconds'],60);self.assertEqual(p.MODEL['host_seconds'],300)
+
+    def test_longer_unfitted_wait_or_nonfinite_or_late_clock_is_not_admitted(self):
+        for now in (p.f.ACTIVATED,p.f.ACTIVATED-1,p.END,float('inf'),float('nan'),True):
+            with self.subTest(now=now),self.assertRaises(QualificationError):p.remaining_fit(now)
+
+    def test_queue_cost_is_inside_shared_f0_not_more_whole_f_authority(self):
+        cpu,reads,output=p.f.STAGES['F0']
+        self.assertLess(p.CAPS['cpu_seconds']*1000,cpu)
+        self.assertLess(p.CAPS['read_bytes'],reads)
+        self.assertLess(p.CAPS['output_bytes'],output)
+        self.assertEqual(p.f.CAPS['cpu_millis'],180000000)
+        self.assertEqual(p.f.CAPS['read_bytes'],2048*p.GIB)
 
 
 if __name__=='__main__':unittest.main()
