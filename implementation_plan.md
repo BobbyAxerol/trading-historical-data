@@ -1,5 +1,16 @@
 # _get_data Implementation Plan
 
+## A1 exact-normalizer preparation —15Nov2026, source only
+
+[Oracle/limits](OKX_A1_EXACT_PREPARATION_20261115.md):26tiny stdlib fixtures
+PASS/zero skips; original normalization code reused with private precomputed
+Decimal context/constants and bounded16date cache, no imported module patch.
+Every native row still re-normalized/compared; API/unexpected SHA types retain
+original checker. Generated checker-only1.19–1.45x is NOT real/full speed.
+All130V06/127queuedM2 bytes unchanged; M2 still uses original checker. Carry
+new60CPU/64MiBread/1MiBout prep PLUS full prior/M2 costs into future fit.
+No actual payload/DB/start/clock/GET/manifest/env/timer/cleanup or acceptance.
+
 ## A1-M2 actual-data paired measurement prepared —15Nov2026
 
 [Exact finite card](OKX_A1_PAIRED_DIGEST_MEASUREMENT_20261115.md): original

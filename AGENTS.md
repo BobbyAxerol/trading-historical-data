@@ -1,5 +1,18 @@
 # Historical Market Data — Locked Session Rules
 
+## A1 prepared exact source —15Nov2026, NOT activated
+
+- New alternative checker reuses original normalize_record CODE in a private
+  namespace, never module monkeypatch. Same Decimal predicates/100digit
+  context, bounded16VALIDdates, exact per-row SHA equality and FULL row match;
+  unexpected SHA types/API use original reference. No original check waiver.
+-26tiny fixtures PASS/0skip, generated checker timing1.19–1.45x only; NOT real
+  native/full-A1 speed. M2 still uses ORIGINAL checker EVERYrow. All130V06/
+  127M2 members immutable. New native whole-part parity/fit before integration.
+- Carry separate60CPU/64MiBread/1MiBout prep debit into any successor, plus
+  full old/M2 costs/UNKNOWN. No original payload/DB, new clock/start/retry,
+  GET/CAS/env/timer/image/cleanup/push. Card: OKX_A1_EXACT_PREPARATION_20261115.md.
+
 ## A1-M2 finite paired measurement preparation —15Nov2026
 
 - NEW ordered-goal measurement, not DR3/NORM1 retry or full acceptance.
