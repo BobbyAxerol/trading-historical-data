@@ -326,6 +326,38 @@ activation. F0 prep8 retains600CPU/128MiBread/8MiBout, leaving total prep
 5100CPU/896MiBread/72MiBout after settlement, worker starts0/GET0. No F2
 worker/controller/runtime generation has started; A1 remains untouched.
 
+## F2 automatic transfer — finite metadata queue, not another data start
+
+`f_finish_f2_waiter.py` is a separate metadata-only queue with generated
+fixtures, not a replacement A1 controller or a heavy-slot exception. Its
+own transient unit stays in the shared build aggregate with0.25CPU/256MiB/
+noSwap/64PIDs, but does NOT acquire the ordinary build-slot file lock while
+observing A1. Source and a separately committed config must match before
+its new private registration and F0 PROBE reservation.
+
+Queue ceiling300CPU/256MiBread/4MiBout is INSIDE F0, not a new approval.
+It reserves and ultimately retains the full debit. One pending reservation
+serializes new F admissions; it does not cap/kill any other session. Actual
+metadata observation is once/minute, mount/floors at least every five minutes;
+runtime memory floor4GiB. It never opens original raw/Parquet/DB, calls a
+provider, publishes, builds/installs or signals A1. A failed/unknown A1 or an
+unsafe gate stops this queue with retained evidence, not a new data retry.
+
+Only the authenticated successful A1 chain can complete the queue phase.
+Then it settles that phase and execs Bobby's ordinary `primus-build --wait`
+with the unchanged frozen F2 controller. The launcher also handles a
+different session acquiring the slot during handoff. The F2 controller again
+checks actual admission and reserves its own whole pipeline before input work;
+source/config/state drift or insufficient remaining window refuses the start.
+Queue handoff deadline21Nov06:50:38UTC leaves the whole27h F2 pipeline inside
+22Nov09:50:38UTC; neither queue nor handoff renews that clock.
+
+Four generated queue tests PASS/0skip (latest focused actual exit0,
+chunk32b8b4), plus the earlier combined96-case stdlib run. These are source
+fixtures, NOT actual unit/kernel/handoff evidence. The runtime unit has not
+been claimed active by this source commit; actual activation/receipt follows
+only after config freeze and prep settlement.
+
 ## Remaining execution order
 
 F1 actual terminal/acceptance/publication -> F2 qualified canonical/native
