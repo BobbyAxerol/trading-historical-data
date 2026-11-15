@@ -1,5 +1,16 @@
 # _get_data Implementation Plan
 
+## A1-M2 actual-data paired measurement prepared —15Nov2026
+
+[Exact finite card](OKX_A1_PAIRED_DIGEST_MEASUREMENT_20261115.md): original
+eight WHOLE NORM1parts/77089rows; keep every exact_checker call, compare ALL
+incoming columns, alternate old/new timing order.17tiny fixtures PASS/0skip;
+native/generated/actual-data parity NOT_RUN. New600CPU/1GiBread/128MiBtemp/
+32MiBout measurement is inside original remaining totals/master17:30:40UTC,
+with all old costs/UNKNOWN retained. Source/config precommit before one
+normal-slot offline1CPU2GiB worker/zero retry; actual V06 worker/controller
+must first be terminal. No DB/prefix/full-A1/release/GET/timer/env/cleanup claim.
+
 ## A1 equivalent digest preparation —15Nov2026, not integrated
 
 [Exact scope/evidence](OKX_A1_DIGEST_PREPARATION_20261115.md): one bounded

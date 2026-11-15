@@ -1,5 +1,19 @@
 # Historical Market Data — Locked Session Rules
 
+## A1-M2 finite paired measurement preparation —15Nov2026
+
+- NEW ordered-goal measurement, not DR3/NORM1 retry or full acceptance.
+  Original eight WHOLE parts77089rows, original checker EVERYrow, all output
+  columns compared;17tiny fixtures PASS/0skip, native parity NOT_RUN.
+- SAME master17:30:40UTC15Nov;600TOTALCPU/1GiBread/128MiBtemp/32MiBout,
+  includes240prep+120controllerCPU/384MiBread; full old DR3 costs/UNKNOWN
+  retained. One1CPU2GiB offline worker/zero retry, ordinary slot/five leases,
+  actual V06 worker+controller terminal before admission. No bypass/hotpatch.
+- Source then separate config commit before registration. No original DB,
+  prefix upgrade, GET/CAS/timer/env/cleanup/push. Temporary generated fixture
+  DBs are not original-source DB access. Exact card:
+  OKX_A1_PAIRED_DIGEST_MEASUREMENT_20261115.md.
+
 ## A1 equivalent digest prototype —15Nov2026, not activated
 
 - New a1_prepared_digest has9stdlib oracle tests PASS/0skip; generated digest
