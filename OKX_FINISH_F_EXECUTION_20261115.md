@@ -287,6 +287,45 @@ charged13571.833658CPU-s/read67966475614B/temp8173666304B; no final acceptance
 or consumer release yet. Volume free1112060538880B/root206800195584B;
 active bindings/floors PASS. No raw/checkpoint cleanup or new background job.
 
+## F2 — finite controller source complete; actual execution still gated
+
+`f_finish_f2_control.py` now wires the existing original-source worker and
+native publication modules into ONE finite, normal-slot lifecycle. An actual
+live A1 returns WAIT before F2 reservation/registration/start. Only its
+authenticated successful publication can supply the F2 predecessor pin;
+external manifest drift is never adopted. F2 reserves before the existing
+wheel/original-input preparation and starts at most one new data container.
+
+The whole reservation is56600CPU/732.5GiBread/(52GiB+16MiB)output inside
+F2's60000CPU/768GiB/56GiB, including600controller and6000publicationCPU.
+With2400CPU of prior F2 preparation,59000CPU fits. The same worker performs
+qualification and, only if measured whole remaining fit passes, the complete
+original-source canonical stage. Worker24h/publication27h clocks remain
+inside F's fixed seven-day deadline; no renewed A1 or capture quota.
+
+Publication uses one aggregate offline1CPU/2GiB slice, exact installed wheel,
+post-ACL physical witnesses, same-volume rename, both actual users' shadow
+queries, a one-dataset CAS, and both post-CAS queries. The controller retains
+unknown terminal reservations pending rather than manufacturing a clean
+exit/refund; it stops only its own admitted work on an unsafe gate. Fixture
+receipts never stand in for actual Docker/kernel/user/publication evidence.
+
+188 generated stdlib tests PASS/zero skips/failures/errors, Python3.12.13,
+actual session43871 exit0; wall2.140381s/CPU1.345956s/peakRSS45088KiB.
+The first harness attempt stopped before tests because replacing socket's
+class broke stdlib ssl import; an audit-hook network denial corrected only
+the harness. An earlier187-case run and the final188-case run both PASS.
+15 native fixtures and42 published-wheel regressions remain NOT_RUN; the
+future complete matching worker suite contains203 cases. No heavy-slot
+exception, original market-payload read, native acceptance or release claim.
+
+Code-only closure remains206 members and below the4MiB expansion bound;
+only this focused controller/publish/stage/test group intersects dirty source.
+Functional source and exact execution config are committed separately before
+activation. F0 prep8 retains600CPU/128MiBread/8MiBout, leaving total prep
+5100CPU/896MiBread/72MiBout after settlement, worker starts0/GET0. No F2
+worker/controller/runtime generation has started; A1 remains untouched.
+
 ## Remaining execution order
 
 F1 actual terminal/acceptance/publication -> F2 qualified canonical/native

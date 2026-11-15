@@ -160,6 +160,22 @@ actual native PASS or manifest release. Existing wheel regression uses the
 same public artifact and consumer dependencies, without installing anything.
 179 stdlib generated cases PASS/zero skips/errors;15 native cases NOT_RUN,
 future full worker suite194. F0 prep7 covers600CPU/128MiBread/8MiBout.
+
+### Finite execution-controller source follow-up
+
+The additive F2 controller now orders authentic A1 terminal -> normal-slot
+single worker -> measured qualification/full fit -> clean actual terminal ->
+native package/exact wheel -> both real-user shadows -> one-dataset CAS ->
+both post probes. It reserves56600CPU/732.5GiBread/(52GiB+16MiB)output
+inside the existing F2 allocation, not an additional budget. Unknown terminal
+state keeps the reservation pending; data ambiguity is not a technical retry.
+Worker24h/publication27h remain inside the fixed F deadline.
+
+188 tiny generated tests PASS/0skip (session43871, Python3.12.13);15 native
+cases remain NOT_RUN, matching complete suite203. Source/config freeze is
+separate from actual A1/slot/native admission. No F2 data worker, user probe,
+publication or updater has run. Full progress/accounting is recorded in
+`OKX_FINISH_F_EXECUTION_20261115.md`.
 Next implement/freeze the finite controller/config and actual two-user/CAS
 orchestration; never set publication_preparation_complete from these fixtures.
 

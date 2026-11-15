@@ -147,10 +147,10 @@ def inside(registration_sha256):
     require(bool(os.statvfs(a.PHYSICAL/'storage').f_flag & os.ST_RDONLY)
         and Path('/proc/sys/kernel/random/boot_id').read_text().strip()==worker['boot_id'],
         'F2_PUBLISH_READONLY_STORAGE_AND_SAME_BOOT')
-    def guard():
+    def guard(force=False):
         nonlocal last,latest
         require(time.time()<pub['deadline_epoch']-120 and logical<=READ_CAP,'F2_PUBLISH_FAST_BOUND')
-        if time.monotonic()-last<2:return
+        if not force and time.monotonic()-last<2:return
         last=time.monotonic()
         require(sha(a.PHYSICAL/'storage/_primus_metadata/release_manifest.json')==pub['manifest_sha256']
             and sha('/etc/primus-hmd-volume/policy.json')==worker['policy_sha256']
@@ -183,7 +183,7 @@ def inside(registration_sha256):
         fixtures=package.reader_regression(a.PHYSICAL/'storage',run/'source',work/'work',prepared,guard=guard,charge=charge)
         links=package.shadow_reader(shadow,prepared,guard=guard,charge=charge)
         witnessed=package.verify_and_acl(shadow,prepared,work/'post-acl.jsonl',guard=guard,charge=charge)
-        guard();exclusive_json(work/'prepared.json',dict(prepared,status='F2_PRIVATE_NATIVE_PACKAGE_PASS_NOT_PUBLICATION',
+        guard(True);exclusive_json(work/'prepared.json',dict(prepared,status='F2_PRIVATE_NATIVE_PACKAGE_PASS_NOT_PUBLICATION',
             fixtures=fixtures,links=links,post_acl=witnessed,security=isolation,
             publication_registration_sha256=registration_sha256,source_zip_sha256=pub['source_zip_sha256'],
             measured=latest,consumer_released=False,provider_gets=0,raw_deleted=0))
