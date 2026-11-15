@@ -80,6 +80,25 @@ class ProbeTests(unittest.TestCase):
         with self.assertRaises(ValueError):p.native_argv(parameters(),source,source_sha256=p.sha(source),
             proposed_path='/tmp/other',now=p.DEADLINE-3600)
 
+    def test_installed_queries_use_own_default_interpreter_not_wheel_path_prepend(self):
+        source=Path(p.__file__).read_bytes();params=parameters('bobby','post')
+        proposed='/mnt/primus_market_data_01/primus/historical-market-data/state/okx_historical/phase_f_finish/20261115-F-v1/f3-stage-1/publication/proposed-manifest.json'
+        command=p.native_argv(params,source,source_sha256=p.sha(source),proposed_path=proposed,
+            now=p.DEADLINE-3600,installed=True,venv='.venv-hmd-reader')
+        self.assertIn('/home/bobby/pool_alpha/.venv-hmd-reader/bin/python',command)
+        self.assertIn("scope['installed_main']('.venv-hmd-reader')",command[-2])
+        self.assertFalse(any(arg.startswith('--property=BindReadOnlyPaths=') for arg in command))
+        with self.assertRaises(ValueError):p.native_argv(dict(params,mode='shadow'),source,
+            source_sha256=p.sha(source),proposed_path=proposed,now=p.DEADLINE-3600,installed=True)
+
+    def test_other_users_or_noninstalled_probe_cannot_switch_environment(self):
+        source=Path(p.__file__).read_bytes()
+        proposed='/mnt/primus_market_data_01/primus/historical-market-data/state/okx_historical/phase_f_finish/20261115-F-v1/f3-stage-1/publication/proposed-manifest.json'
+        for user,installed in (('thanhvuong',True),('bobby',False)):
+            with self.assertRaises(ValueError):p.native_argv(parameters(user,'post'),source,
+                source_sha256=p.sha(source),proposed_path=proposed,now=p.DEADLINE-3600,
+                installed=installed,venv='.venv-hmd-reader')
+
     def test_inside_outside_and_midnight_causal_selection_checks(self):
         for midnight in (False,True):
             value,args=selection(midnight);self.assertEqual(len(p.selection(value,**args)),64)

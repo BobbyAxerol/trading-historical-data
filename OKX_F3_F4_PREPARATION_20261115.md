@@ -383,3 +383,54 @@ acceptance=false/release=false/noOOM/restart0. All186 A1/206 F2 pins still
 match; F2/F3 stage roots absent. Free volume1089160220672B/root206351495168B.
 The metadata queue remains cleanly stopped during serial prep3. Do not confuse
 it with the actual unchanged A1 worker, which continues running.
+
+## F3 HMD-only environment/uv-pin finalization preparation
+
+Added `f_finish_f3_env.py`: bounded, pure planning for Bobby and Thanhvuong's
+existing pyproject/uv.lock. It changes exactly the HMD wheel source/version/
+hash and requires parsed before/after equality for EVERY unrelated TOML field
+and package. It refuses ambiguous references, wrong users, changed native
+requirements and unsafe/unowned/colliding wheel paths. RECORD ownership
+checks normalize aliases too. This is not an actual installed-environment
+attestation and does not hash the whole dependency payloads.
+
+The future command uses each user's existing uv0.12.0, `pip install --no-deps
+--offline --no-index --no-build --no-cache --no-python-downloads` and ONLY
+the qualified public HMD wheel. No dependency sync/upgrade or environment
+recreation is permitted. A separate `uv lock --check --offline --no-index`
+must confirm the targeted pin changes. Actual file edits use apply_patch.
+Bobby's alpha .venv AND existing .venv-hmd-reader need finalization;
+Thanhvuong uses his own alpha .venv. Existing notebook kernels are not killed;
+after successful finalization they must be restarted to reload installed code.
+
+The actual metadata read-only planner matched Bobby's rc6 lock (259 other
+packages) and Thanhvuong's rc4 lock (116 other packages). Neither environment
+nor project/lock was changed. A zero placeholder wheel hash was used only to
+test the planner's current file shapes, NOT as a qualified artifact pin.
+
+The real-user probe now has a separate post-release default-import path:
+NO wheel sys.path prepend, exact own site-packages and installed version,
+ALL25 installed Python member hashes before/after the real causal queries,
+including legitimate empty __init__ members. Native codec, actual UID/groups,
+profile, storage deny, two reference grids, held-leg/midnight and cursor gates
+remain unchanged. Merely importing one module/version is not success.
+
+Environment finalization can use only the SAME pending F3 lease/deadline:
+reserve4000CPU/56GiBread/16MiBout/6300s INSIDE finalization9000CPU/128GiBread,
+retaining the original four-query64GiB read reservation and actual phase CPU.
+If the whole remaining path does not fit, it stops before changing a venv;
+there is no new lease, renewed clock or quota transfer. Real installation,
+default-import native query, terminal/user receipts and original-lease PASS
+settlement still wait for genuine upstream/native/publication gates.
+
+Generated run76PASS/0skip/0errors/0fail,Python3.12.13,oneCPU/512MiB/60CPU,
+native imports and network denied; CPU0.958762074s/peakRSS34916KiB. A further
+remaining-finalization-budget fixture is included in the final rerun below.
+No GET/build image/CAS/env/timer/raw deletion or other-project change occurred.
+
+Final combined generated run77PASS/0skip/0errors/0fail; CPU12.670304732s and
+peakRSS45824KiB INCLUDING source closure/config generation and immutable pin
+checks. All186 A1 checkout/frozen members and ZIP still match; separately
+committed F2 config and all206members still match. New F3 closure216members/
+824357ZIP bytes. Native matching-image127tests remain NOT_RUN, not inferred
+from these generated fixtures. No F3 worker/config admission yet.

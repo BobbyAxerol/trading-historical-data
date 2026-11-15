@@ -20,6 +20,7 @@ from collectors.okx.numeric_archive import atomic_json,sha
 from tools.okx_overnight import f_finish_activation as a,f_finish_budget as f
 from tools.okx_overnight import f_finish_f2_control as c2,f_finish_f3_protocol as p
 from tools.okx_overnight import f_finish_f3_runtime as runtime,f_finish_f3_artifact as artifact
+from tools.okx_overnight import f_finish_f3_env as environment
 from tools.okx_overnight import a1_meter as meter,n03_bundle as bundle
 from tools.okx_overnight.authority import host_admission
 from tools.okx_overnight.dr1_release_package import committed_source
@@ -38,7 +39,8 @@ RESERVATION=f.costs(cpu_millis=(p.CAPS['worker_cpu_seconds']+p.CAPS['finalizatio
 TOKEN=hashlib.sha256(b'F3-FIRST-WHOLE-PIPELINE-20261115').hexdigest()
 POLICY=Path('/etc/primus-hmd-volume/policy.json')
 HOST_TESTS=('tests.test_okx_finish_f3_admission','tests.test_okx_finish_f3_probe',
-    'tests.test_okx_finish_f3_release','tests.test_okx_finish_f3_host')
+    'tests.test_okx_finish_f3_release','tests.test_okx_finish_f3_host',
+    'tests.test_okx_finish_f3_env')
 
 
 def reader_files():
@@ -76,6 +78,7 @@ def candidate_config():
         source_sha256=pins,source_members=len(pins),reader_inputs=reader,tests=list(p.TESTS),
         expected_tests=p.EXPECTED_TESTS,host_tests=list(HOST_TESTS),caps=p.CAPS,controller_caps=CONTROLLER,
         reservation=RESERVATION,f_deadline_epoch=f.DEADLINE,f_policy_sha256=f.policy_sha(),
+        environment_finalization_reserve=environment.FINALIZATION,
         activation_sha256=sha(a.RUN/'activation.json'),image=runtime.PINNED_IMAGE,
         f2_execution_config_sha256=sha(c2.CONFIG),max_new_data_worker_starts=1,
         automatic_worker_retry=False,network_requests=0,raw_delete=False)
