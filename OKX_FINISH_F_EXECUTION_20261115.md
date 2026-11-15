@@ -618,6 +618,32 @@ Source/fixture preparation continues without changing live A1. No additional
 provider requests, permanent updater, consumer install, raw retirement,
 image build or Git push/merge has occurred in this initial round.
 
+### F3 native source committed; restore only F2 metadata coordination —r5
+
+Focused source commitcba767c adds the private wheel supervisor, NEW native
+reader exec, measured original-group decode plan and exact offline CREATE
+descriptor.61matching source fixtures PASS/0skip;124future native cases load.
+Native payload/wheel/user gates and F3 host/release controller are NOT_RUN/
+pending. F3 prep2 settled with FULL1500CPU/512MiBread/32MiBout, never a claim
+that F3 executed or passed. All186 A1/206 F2 frozen members still match.
+
+r4 is terminal and remains immutable. New r5 has a NEW root/unit/token and
+separate source/config freeze; unchanged900CPU/8GiBread/4MiBout metadata
+queue cap, fixed17Nov08:11:09UTC handoff deadline and actual timely successful
+A1-only admission. It inherits the explicit approved F flag into the normal
+primus-build --wait handoff. No new A1 or data-worker retry/clock/cap reset.
+Preparation conservatively charges300CPU/256MiBread/4MiBout inside F0.
+An append-only new receipt records the existing reservation after collision
+with the OLD prep13 receipt name; the old receipt and reservation are not
+overwritten/repeated. Exact new record: r5-prep-admission.json.
+
+Queue/admission/activation/budget source suite43PASS/zero skips/errors/failures,
+Python3.12.13,1CPU/512MiB AS/60CPU, native/network denied:
+wall0.733328s/CPU0.852864s/peakRSS31844KiB. This verifies source only; actual
+queue admission/guard/progress must be independently observed after launch.
+The F3 controller and F4 actual commissioning remain pending, not published
+endpoints or an enabled updater. No raw, image or consumer environment changed.
+
 Read-only status command after activation:
 
 ```bash
