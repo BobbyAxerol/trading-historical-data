@@ -1,0 +1,118 @@
+# F2 — native canonical qualification,15Nov2026
+
+## 1. Authority/status
+
+Inside OWNER_APPROVED goal F, not a new grant or reset. Source PREPARED;
+matching native tests/actual qualification NOT_RUN, no controller or container
+started. Fixed F first prep15Nov09:50:38UTC/deadline22Nov09:50:38UTC applies.
+Parent authority: `OKX_FINISH_F_APPROVED_PACKET_20261115.md`.
+
+## 2. Objective
+
+Qualify exact native schema/Decimal/provenance, bounded Parquet write/readback
+and query on four whole original windows before freezing a bulk successor.
+Do not extrapolate from a generated fixture or quiet partial day. A successful
+qualification remains private, never a full-source/canonical/release PASS.
+
+## 3. Scope/non-goals
+
+Only retained V06 minute data, four eligible BTC/ETH/BNB/DOGE USDT swaps.
+No GET, capture4, data repair, source write, mask removal, whole-plan EOF,
+image build/pull, updater, manifest/wheel/environment change or deletion.
+Keep existing accepted SOL/core history; this pilot is not a replacement
+public snapshot and cannot silently unpublish any old accepted instrument.
+
+## 4. Prerequisites
+
+Committed functional source/tests, separately frozen exact config and original
+metadata/database signatures. A real controller must hold ordinary Bobby
+primus-build slot, authenticate actual A1 terminal/predecessor and stopped
+V06 writer, mount/boot/identity/manifest/monitor, reserve the finite F2 lease,
+then inspect exact CID/profile and ACK before native tests or payload IO.
+The container factory/inside entrypoint alone DO NOT supply these gates.
+
+## 5. Inputs/nomination
+
+Unchanged V06 plan/capture and source-r2 audit; streamed windows.jsonl is
+metadata nomination only, not inherited physical proof. Actual metadata
+review found289 eligible windows/12,349,668 rows. Four longest requests:
+
+| Product | Half-open UTC interval | Expected minute rows |
+|---|---|---:|
+| ETH-USDT-SWAP |01Dec2024–01Jan2025|44,640|
+| BTC-USDT-SWAP |01Jan2023–01Feb2023|44,640|
+| BNB-USDT-SWAP |01May2026–01Jun2026|44,640|
+| DOGE-USDT-SWAP |01Mar2026–01Apr2026|44,640|
+
+Total178,560 pilot rows, not yet physically accepted by this new source.
+Minute SQLite8,869,806,080B; fresh same-inode hash before AND after payload.
+Old original audit resultSHA1005640e2458f145ca1581b8a33c1cb9d2da95836444ec52145aeb3c296cec10;
+DB SHA2067f5a0539ed1e459d6ba4552b0a12e1ecc8972e20909a992bfc81e6ad46670.
+All original page raw/part hash, normalized values and written/unchanged
+current locators remain checked. Pending pages block the selected series.
+
+## 6. Reuse/source
+
+New `tools/okx_overnight/f_finish_f2_qualification.py` and
+`f_finish_f2_runtime.py` reuse original readonly inventory, physical page
+auditor/window/native grid, MinuteBatches, candidate, typed writer, existing
+public schema, meter/kernel collector and five original maintenance leases.
+Parent guides: V06 coverage handoff/canonical batch preparation, H06/H07/H10
+in implementation_plan.md. No active A1 or original auditor source modified.
+
+## 7. Inclusive suballocation
+
+Qualification worker<=2CPU/4GiB/noSwap/128PIDs/offline/readonly/cap-drop ALL/
+no-new-privileges/existing pinned image/pull never/restart no. At most2000CPU-s,
+32GiBread-decode,256MiB peak scratch,1GiBout,7200s within FIXED F deadline.
+Source prep and future controller costs remain additional debits INSIDE F2/
+F0, never borrowed from A1. This is part of F2's60,000CPU/768GiBread/56GiBout,
+not extra quota. Overall floor volume305GiB/root105GiB/inodes100k and host
+memory8GiB admission/4GiB runtime remain mandatory. Normal slot, no exception.
+
+## 8. Private outputs
+
+Future new physical F/f2-qualification-1: source/config/worker-registration,
+actual profile/kernel/guard, tests/failure/terminal/cost receipts, same-volume
+private candidate SQLite, bounded Parquet shards and physical witness stream.
+<=4096rows/8MiB encoded/16MiB Arrow+rowgroup+file per shard; exclusive create,
+fsync, every typed value/schema/readback, original-inode SHA and input digest.
+No market payload/root copy, overwrite, deletion or public ACL.
+
+## 9. Tests/measurements
+
+Matching frozen regressions/zero skips precede original payload IO. Each of
+four full windows closes against the original cursor/grid/counts; partial
+window never becomes coverage. Private DuckDB counts/unique-time/boundaries
+and first two keyset pages:512rows/page,64MiB input per window,512MiB SQL RAM,
+128MiB scratch/two threads/15s per statement. Record actual write CPU/rows,
+query time/RSS/read/scratch/output. No full-window DataFrame or Decimal float
+conversion; not an installed reader/real-user acceptance substitute.
+
+## 10. Execution/fit gate
+
+Registration/controller is still to be completed and tested; DO NOT run the
+inside entrypoint or Docker factory directly. It requires immutable source
+config and finite F ledger reservation plus actual host/profile ACKs. A1 owns
+the normal slot now. No actual F2 worker, queued waiter or native PASS claim.
+Clean terminal qualification/actual costs precede whole remaining-pipeline
+2x-margin fit and a separately frozen bulk run through the original GLOBAL
+auditor. All289 windows, old public overlap, partials/lifecycle, native reader,
+real Bobby/Thanhvuong queries and single-writer CAS are still required.
+
+## 11. Failure/recovery
+
+Retain source/checkpoint/failure/partials and costs. No overwrite/retry inside
+this worker. Any source/hash/quantity/schema/current/grid drift blocks data;
+OOM137/mount/accounting/disk/memory/deadline is a hard parent stop. Technical
+correction requires actual prior terminal, new tested/frozen source and fit,
+within maximum3 TOTAL new F2 starts and SAME F caps/clock. A1 is never restarted.
+
+## 12. Handoff/cleanup
+
+Report generated vs native vs actual original-source evidence separately.
+This source preparation does not enable an endpoint or updater. All raw and
+failure evidence retained; only separately recoverable disposable probes can
+be removed after validation. Continue goal F through bulk/reader/release,
+F3 daily/ATM, F4 commissioning, then F5 six-group ETH2025 capacity-qualified
+pilot/conditional expansion; this card is not a narrower completion target.

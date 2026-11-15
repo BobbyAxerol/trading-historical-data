@@ -85,6 +85,33 @@ after a private window has closed. No original source module was hotpatched.
  data, source acceptance, lifecycle certification, installed-user queries,
  capacity/speed qualification or a public release.
 
+## F2 — native qualification entrypoint/factory preparation
+
+`OKX_F2_NATIVE_CANONICAL_QUALIFICATION_20261115.md` records the exact contained
+scope, not a new approval or activated worker. New worker/factory reuse frozen
+source ZIP, actual kernel/profile ACK protocol, same original page/current/
+grid checks, source DB hash before/after and full witness-stream hash/identity
+recheck. No live A1/original audit module changed. New native query is PRIVATE,
+not an installed-reader/real-user endpoint gate.
+
+Actual retained-metadata nomination:289 eligible windows/12,349,668rows. Picked
+largest whole31-day window per eligible native product, four windows/178,560
+rows; source/canonical/data acceptance still false. This read touched only
+bounded metadata, not originalSQLite/raw/Parquet, and did not grant new EOF,
+remove quarantines or fetch missing spot/delivery.
+
+127 tiny stdlib/generated-SQLite/source-profile tests PASS/0skip,
+wall1.247942s/processCPU0.840619s/RSS32048KiB, native imports/network denied.
+Four native codec/candidate/query tests NOT_RUN. The unexecuted fourth fixture
+now asserts the existing public field`symbol`, not nonexistent`instrument`.
+Qualification factory has exact2CPU4GiB/noSwap/offline/readonly/mount/UID/
+no-new-privileges/profile checks, but command intent/generated checks are NOT
+actual attestation. Registration/admission controller and separately frozen
+config are still required; no F2 worker, waiter or endpoint is active.
+
+Third F2 source-prep600CPU/64MiBread/8MiBout is charged separately INSIDE F2;
+conservative prep debits are not represented as measured native CPU/time.
+
 ## Remaining execution order
 
 F1 actual terminal/acceptance/publication -> F2 qualified canonical/native

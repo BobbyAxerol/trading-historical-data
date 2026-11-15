@@ -84,7 +84,13 @@ class CanonicalWriterNativeTests(unittest.TestCase):
                     self.assertTrue(table.schema.equals(schema,check_metadata=True))
                     rows.extend(table.to_pylist())
                 self.assertEqual(len({row['time'] for row in rows}),5)
-                self.assertTrue(all(row['instrument']=='ETH-USDT-SWAP' for row in rows))
+                self.assertTrue(all(row['symbol']=='ETH-USDT-SWAP' for row in rows))
+                from tools.okx_overnight.f_finish_f2_qualification import query_windows
+                report=query_windows(root,db,[dict(binding=request_binding(request)[0],
+                    symbol='ETH-USDT-SWAP',start_ms=request.start_ms,end_ms=request.end_ms,rows=5)],
+                    guard=lambda:None,charge=lambda *args:None,scratch=root/'duckdb-temp')
+                self.assertEqual((report[0]['count'],report[0]['sample_rows']),(5,5))
+                self.assertFalse(report[0]['installed_reader_tested'])
             finally:db.close()
 
 
