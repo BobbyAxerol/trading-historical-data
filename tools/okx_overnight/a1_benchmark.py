@@ -53,7 +53,8 @@ def cpu():
     return used.ru_utime+used.ru_stime
 
 
-def benchmark(root,relative,pin,*,scratch,guard,charge,max_pages=32,interrupts=None):
+def benchmark(root,relative,pin,*,scratch,guard,charge,max_pages=32,interrupts=None,
+              reader_factory=PrivateA1Harness):
     """Dense/sparse 5m,1h,24h SQL count + exact bounded cursor sample.
 
     SHA every selected canonical shard, no cache drop. Count only projected
@@ -66,7 +67,7 @@ def benchmark(root,relative,pin,*,scratch,guard,charge,max_pages=32,interrupts=N
     root=Path(root);scratch=Path(scratch)
     require(scratch.resolve()==scratch and scratch.is_dir() and
         scratch.stat().st_dev==root.stat().st_dev,'A1_BENCH_VOLUME_SPILL')
-    guard();reader=PrivateA1Harness(root,relative,pin)
+    guard();reader=reader_factory(root,relative,pin)
     charge(3*reader.index.stat().st_size+2*_path(root,relative).stat().st_size)
     with closing(reader._db()) as index:
         dense=index.execute("SELECT id,instrument,first_ms,last_ms,rows FROM series WHERE kind='trades' "

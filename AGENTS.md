@@ -1,5 +1,19 @@
 # Historical Market Data — Locked Session Rules
 
+## Actual V06/M2 terminal; M3 source qualified —15Nov2026
+
+- V06 settled exit0/noOOM/restart0/all116131pages; consistency audit only,
+ 374tasks uninitialized/3pending/6unqualified delivery IDs remain. No new
+  coverage/reader/manifest release. Exact closeout appended to R2 card.
+- M2 consumed exit1/noOOM/restart0 after33native PASS/five groups, harness
+  used compact selector without receipt group metadata. Pin actual failure,
+  never relabel PASS/retry. Source now resolves complete authenticated ref;
+  strict4096rows8MiB/footer bounds unchanged. ALL old costs retained.
+- Both controllers MainPID0 BEFORE explicit context/benchmark hooks changed.
+ 66tiny PASS/0skip, native M3 NOT_RUN, no config/runtime yet. New M3 measures
+  ALL8wholeparts independently within same original master/new finite caps;
+  no original DB/GET/CAS/env/timer/cleanup/push. See M3/R2/M2 exact cards.
+
 ## A1-M3 combined measurement preparation —15Nov2026, NOT registered
 
 - Same8WHOLEparts/77089rows; original pipeline vs batched original/prepared

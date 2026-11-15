@@ -1,5 +1,18 @@
 # _get_data Implementation Plan
 
+## V06 audit settled; M2 stopped; combined qualification next —15Nov2026
+
+[R2 closeout](OKX_V06_ZERO_WORKER_R2_20261115.md#actual-source-audit-closeout-15nov0538utc):
+116131pages source/current consistency audited, exit0/noOOM/restart0/settled;
+374uninitialized tasks/3pending/6unqualified lifecycle IDs still block broad
+acceptance. [M2 actual failure](OKX_A1_PAIRED_DIGEST_MEASUREMENT_20261115.md#actual-consumed-measurement-failure-15nov0538utc)
+is consumed exit1 after33native PASS/five groups; compact-selector harness bug,
+not a source-corruption finding. Both controllers terminal BEFORE source edit.
+[M3](OKX_A1_COMBINED_MEASUREMENT_20261115.md) now authenticates that exact
+failure/full debit, uses explicit context and resolves original complete refs.
+66tiny PASS/0skip; native/config/runtime still NOT_RUN. No old retry, cap/clock
+reset, original DB/GET/CAS/env/timer/cleanup/push. Broad goal remains OPEN.
+
 ## A1-M3 actual whole-part qualification preparation —15Nov2026
 
 [Finite12-field measurement](OKX_A1_COMBINED_MEASUREMENT_20261115.md): original

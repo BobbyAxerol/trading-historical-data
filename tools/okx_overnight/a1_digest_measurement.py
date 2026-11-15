@@ -74,7 +74,9 @@ def measure(item,*,guard,charge):
     timing={name:dict(cpu_seconds=0.0,wall_seconds=0.0) for name in ('reference','prepared')}
     start=time.monotonic()
     with pq.ParquetFile(path) as part:
-        for table in groups(report,part,ref,numeric_profile=compiled.numeric_profile):
+        # Resolve bounds from the whole pinned receipt, not a compact selector.
+        # Never synthesize metadata or weaken decoder row/byte/footer checks.
+        for table in groups(report,part,matches[0],numeric_profile=compiled.numeric_profile):
             guard();charge(3*table.get_total_buffer_size())
             output={}
             # Alternate order to avoid treating first-pass cache advantage as

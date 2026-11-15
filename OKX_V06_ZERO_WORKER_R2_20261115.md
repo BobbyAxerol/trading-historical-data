@@ -111,3 +111,27 @@ or a guarantee that the remaining audit fits. Hard deadline still12UTC, worker
 wall at most6hours from actual start. Keep controller/worker running normally.
 Old R1 registration97c7bb9b…/ZIPd9d92b79… and canonical754bb142… rehashed
 unchanged after launch. No source/manifest/user environment/GET/cleanup change.
+
+## Actual source-audit closeout —15Nov05:38UTC
+
+- Actual worker95d807847a42... exit0 at05:37:30.101854366UTC, noOOM/restart0;
+  actual controller inactive/MainPID0. Completion accounting settled, failure
+  null;174matching fixtures PASS/zero skips and ALL116,131pages audited.
+- Result SHA `1005640e2458f145ca1581b8a33c1cb9d2da95836444ec52145aeb3c296cec10`;
+  completion SHA `249f324d143a687ebb6601bb8d3d6a8ae1bf189947c58591243cd5b846daba00`.
+  Final charged9,649.124083CPU-seconds/49,171,486,501readB/148,709,376outputB,
+  temp0; measured process peak122,836KiB. Original12,000CPU and other caps fit.
+- Original committed journals:34,593,470minute rows/115,811pages and28,778
+  native metrics rows/320pages. All committed current events reconcile;
+  revision tables empty. This proves source/current consistency, NOT complete
+  source history or reader/canonical acceptance.
+-1,179of1,553planned task windows initialized;374uninitialized are NOT EOF.
+  Minute journal retains3pending rows;6delivery lifecycle IDs remain unqualified.
+  Requested-grid accounting reports15,653,929missing minute points and22metrics
+  points, BEFORE listing/expiry/source-availability disposition. Do not call
+  all missing requested points corruption or valid pre-listing emptiness.
+- No compact/materialize/reader benchmark/publication was performed; original
+  runtime writes/GET/raw_deleted0, source_history_complete/data_accepted/
+  consumer_released all false. Next V06 gate is lifecycle/coverage disposition,
+  pending resolution and independent canonical/reader acceptance; no automatic
+  capture4 or broad quarantine removal. Published manifest754bb142... unchanged.

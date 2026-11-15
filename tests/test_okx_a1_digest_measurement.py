@@ -68,3 +68,20 @@ class PreparedIncomingTests(unittest.TestCase):
                 with self.assertRaises(QualificationError):measure(changed,guard=lambda:None,charge=lambda n:None)
             changed=deepcopy(item);changed['artifact']['report_sha256']='0'*64
             with self.assertRaises(QualificationError):measure(changed,guard=lambda:None,charge=lambda n:None)
+
+    def test_compact_selector_uses_full_pinned_batched_receipt_not_projection(self):
+        from tests import test_okx_nonbook_input as batch_fixture
+        from tests import test_okx_nonbook_archive as archive_fixture
+        from collectors.okx.numeric_archive import sha
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder);helper=archive_fixture.NonbookArchiveTests()
+            artifact,report,_=batch_fixture.VersionedInputTests().batch(root,
+                [helper.trade(trade=str(n+1)) for n in range(7)],group_rows=2)
+            full=report['parts'][0];compact={k:full[k] for k in ('path','sha256','bytes','rows')}
+            self.assertNotIn('row_group_rows',compact);self.assertGreater(full['row_groups'],1)
+            before=set(root.rglob('*'));pin=sha(artifact['root']/'candidate.json')
+            actual=measure(dict(artifact=artifact,part=compact),guard=lambda:None,charge=lambda n:None)
+            self.assertEqual((actual['rows'],actual['batches']),(7,4))
+            self.assertEqual(actual['part'],compact);self.assertTrue(actual['all_output_columns_compared'])
+            self.assertEqual(sha(artifact['root']/'candidate.json'),pin)
+            self.assertEqual(set(root.rglob('*')),before)

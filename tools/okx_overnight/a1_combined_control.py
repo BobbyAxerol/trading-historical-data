@@ -29,7 +29,10 @@ def metadata_inputs():
     # DR3, NOT its failed data. Never read or open the retained original DB.
     items,_=shared.pinned_metadata()
     require(sha(p.M2_ROOT/'control/registration.json')==p.M2_REG
-        and sha(p.M2_ROOT/'source.zip')==p.M2_ZIP,'M3_EXACT_M2_REGISTRATION_AND_ZIP')
+        and sha(p.M2_ROOT/'source.zip')==p.M2_ZIP
+        and sha(p.M2_ROOT/'out/terminal.json')==p.M2_TERMINAL
+        and sha(p.M2_ROOT/'completion.json')==p.M2_COMPLETION,
+        'M3_EXACT_M2_REGISTRATION_ZIP_AND_FAILURE_PINS')
     documents={}
     for name in p.M2_FILES:
         path=p.M2_ROOT/name
@@ -40,13 +43,13 @@ def metadata_inputs():
         documents[name]=raw
     parsed={name:shared.shared.control_json(raw) for name,raw in documents.items()}
     actual=shared.shared.inspect_bounded(parsed['launch.json']['container_id'])
-    qualified=p.complete_m2(parsed['completion.json'],parsed['out/terminal.json'],parsed['launch.json'],actual,items)
+    qualified=p.stopped_m2(parsed['completion.json'],parsed['out/terminal.json'],parsed['launch.json'],actual,items)
     worker=parsed['control/worker-registration.json']
     require(worker['source_zip_sha256']==p.M2_ZIP and worker['selected']==items,
         'M3_ORIGINAL_M2_WORKER_SOURCE_AND_SELECTION')
     shared.profile(actual,worker,hashlib.sha256(documents['control/worker-registration.json']).hexdigest())
     tests=parsed['out/tests.json']
-    require(tests['passed'] is True and tests['skipped']==0 and tests['tests_run']>=24
+    require(tests['passed'] is True and tests['skipped']==0 and tests['tests_run']==33
         and tests['codec_versions']=={'pyarrow':'20.0.0','duckdb':'1.5.5'},'M3_GENUINE_M2_NATIVE_TESTS')
     return items,dict(prior_costs=p.PRIOR,m2_qualified=qualified,m2_unit=m2_unit_terminal(),
         m2_receipt_pins={name:hashlib.sha256(raw).hexdigest() for name,raw in documents.items()})
@@ -57,7 +60,9 @@ def verify_m2_inputs(reg):
     require(set(pins)==set(p.M2_FILES),'M3_ALL_ORIGINAL_M2_METADATA_PINS')
     for name,pin in pins.items():require(sha(Path('/m2')/name)==pin,'M3_FIXED_M2_RECEIPT:'+name)
     parse=lambda name:shared.shared.control_json((Path('/m2')/name).read_bytes())
-    return p.complete_m2(parse('completion.json'),parse('out/terminal.json'),parse('launch.json'),
+    require(pins['out/terminal.json']==p.M2_TERMINAL and pins['completion.json']==p.M2_COMPLETION,
+        'M3_ORIGINAL_FAILED_M2_NOT_RELABELED')
+    return p.stopped_m2(parse('completion.json'),parse('out/terminal.json'),parse('launch.json'),
         parse('actual-terminal.json'),reg['selected'])
 
 

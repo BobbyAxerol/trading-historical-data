@@ -3,7 +3,8 @@
 1. **Authority/status:** finite successor measurement within the owner's
    auto-approved ordered completion goal, not a consumed DR3/M2 retry or a
    larger full-A1 grant. SOURCE PREPARATION ONLY; no config/registration or
-   worker exists yet. V06 and M2 retain their exact frozen source closures.
+   worker exists yet. Both old frozen worker/controller pairs are now terminal;
+   original ZIP/registration/failed receipts are retained unchanged.
 2. **Objective:** qualify prepared exact checking, bounded transactions and
    native Arrow finalization together against the original pipeline. Measure
    actual per-stage CPU/wall/read and bounded reader queries before deciding
@@ -23,8 +24,11 @@
    and source ZIP
    `8876a27ee3eb530ed17bbc5d17af6d410327f7da820d46695d3f3db09cd55290`.
    Actual V06 worker/controller and M2 worker/controller must be terminal;
-   M2 must have genuine exit0/noOOM/restart0, full eight-part parity and
-   settled costs. An absent/failed/unobserved predecessor is not PASS.
+   M2 actual exit1/noOOM/restart0 after33 native fixtures PASS is pinned as a
+   consumed FAILURE, not PASS: `A1_BATCH_DECLARED_GROUP_BOUNDS` after five
+   groups because the harness used a compact selector instead of its full
+   authenticated receipt metadata. Freeze exact terminal/completion hashes;
+   M3 independently qualifies all eight full pipelines, not an M2 restart.
 5. **Guide/reuse:** implementation_plan H06/H07 full S1/T1 acceptance and
    H10 release gates; reuse the original pipeline, source proof/checker,
    prepared incoming, bounded transaction/Arrow helpers, exact kernel profile,
@@ -34,8 +38,8 @@
 6. **Deliverables:** `a1_combined_packet`, `a1_combined_control` and
    `a1_combined_measurement`; fixtures, source/config commits and immutable
    runtime receipts. The shared controller needs an explicit context API and
-   benchmark factory hook ONLY AFTER both frozen holders become terminal;
-   until then `api_ready()` deliberately refuses registration.
+   benchmark factory hook were added ONLY AFTER both frozen holders became
+   terminal; default M2 profile/authority remains independently tested.
 7. **Ordered execution:** pure fixtures/source review → prove both holders
    terminal → explicit shared API/default-M2 regression → focused source
    commit → separate deterministic config commit → bounded exclusive
@@ -43,8 +47,8 @@
    matching-codec fixtures/zero skips → eight whole-part three-way comparisons
    → joint partial six-query benchmark → actual terminal and settlement.
    Never bypass a busy slot, stop V06/M2 early or patch a live/queued closure.
-8. **Tests/evidence:** latest preparation has 59 stdlib tests PASS/0skip,
-   0.835053936 wall seconds, 0.506032919 CPU seconds, 27,840 KiB RSS; bounded
+8. **Tests/evidence:** post-quiescence preparation has66 stdlib tests PASS/0skip,
+   0.579536500 wall seconds, 0.409777727 CPU seconds, 31,568 KiB RSS; bounded
    one CPU affinity/512MiB AS/20CPU/40wall with socket-connect denial.
    Arrow/DuckDB were NOT imported. New native measurement fixtures remain
    NOT_RUN; source test PASS is not native parity, speed, acceptance or release.
@@ -81,3 +85,25 @@
 
 Expected runtime, only after the committed-source/config and terminal gates:
 `state/okx_historical/phase_h06_acceptance/20261115-A1-M3-v1`.
+
+## Actual predecessor closeout and explicit source correction —15Nov05:38UTC
+
+- V06 actual CID95d807847a42... exit0 at05:37:30UTC/noOOM/restart0; its
+  controller inactive/MainPID0, settled audit completion SHA
+  `249f324d143a687ebb6601bb8d3d6a8ae1bf189947c58591243cd5b846daba00`.
+  Audit is NOT complete source history/reader acceptance/publication.
+- M2 actual CID2ca719f0820b... exit1 at05:38:10UTC/noOOM/restart0; controller
+  failed/MainPID0.33 matching-codec tests PASS, five partial groups only.
+  Terminal SHA `d4cde957c3b64d4f181f0e83a2b94432f7719e80c868d5a4550b5a995b947e69`;
+  completion SHA `f1e2b94ebbaa60a3cba1d148399d382d521bf2a4ebdc9e01a76d21f373f57514`.
+  Worker charged367.713476CPU/440,267,862readB; retain FULL600CPU envelope.
+- Authenticated original swap receipt has19 groups summing33,076rows, each
+  <=1,743rows; its compact NORM1 selector intentionally has only four identity
+  fields. `measure()` now resolves group metadata from the full pinned receipt,
+  retaining the SAME strict4096rows/8MiB/footer bounds; no source repair or
+  rewritten receipt is necessary. New native compact-selector regression is
+  NOT_RUN until M3 actual offline qualification.
+- Shared controller uses explicit context, not copied globals or monkeypatch;
+  M3 pins the real failed predecessor and cannot erase/relabel it as green.
+  Old closures need not match the post-terminal checkout; immutable old ZIPs
+  and registrations remain the authoritative execution evidence.

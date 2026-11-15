@@ -24,6 +24,10 @@ MANIFEST=old.MANIFEST;V06_ID,V06_UNIT=old.V06_ID,old.V06_UNIT
 M2_ROOT=old.RUN
 M2_REG='bb7aac77ebc38182a373abc81d998f2dd603823c2b685acde090cea4bb7a6def'
 M2_ZIP='8876a27ee3eb530ed17bbc5d17af6d410327f7da820d46695d3f3db09cd55290'
+M2_ID='2ca719f0820bfeaf043b6aa0c4d4914df3f008fcdc2eab413e4d98980f55becf'
+M2_TERMINAL='d4cde957c3b64d4f181f0e83a2b94432f7719e80c868d5a4550b5a995b947e69'
+M2_COMPLETION='f1e2b94ebbaa60a3cba1d148399d382d521bf2a4ebdc9e01a76d21f373f57514'
+M2_MEASURED_GROUPS=old.GROUPS-{'1/SWAP/ETH-USDT','2/FUTURES/ETH-USD','2/OPTION/ETH-USD'}
 M2_FILES=('control/registration.json','control/worker-registration.json','out/kernel.json',
     'out/tests.json','out/measurements.json','out/terminal.json','launch.json','actual-terminal.json','completion.json')
 WORKER_SUCCESS='M3_COMBINED_EIGHT_PARTS_COMPLETE_NOT_ACCEPTANCE'
@@ -36,7 +40,8 @@ PRIOR=dict(old.PRIOR,
     new_read_bytes=old.PRIOR['new_read_bytes']+old.CAPS['read_bytes']+SOURCE_PREP_DEBITS['read_bytes'],
     temp_bytes=old.PRIOR['temp_bytes']+old.CAPS['temp_bytes'],
     output_bytes=old.PRIOR['output_bytes']+old.CAPS['output_bytes']+SOURCE_PREP_DEBITS['output_bytes'])
-TESTS=['tests.test_okx_'+name for name in ('a1_combined_packet','a1_combined_measurement',
+TESTS=['tests.test_okx_'+name for name in ('a1_combined_packet','a1_measurement_context',
+    'a1_combined_measurement','a1_digest_measurement',
     'a1_stage_profile','a1_batched_pipeline','a1_arrow_finalize','a1_transaction_batch',
     'a1_prepared_exact','a1_prepared_digest','overnight_a1_exact','a1_transaction_batch_native',
     'a1_arrow_finalize_native','a1_batched_pipeline_native','overnight_a1_pipeline','overnight_a1_benchmark')]
@@ -49,6 +54,7 @@ def policy():
         resource_profile=list(RESOURCE_PROFILE),manifest_sha256=MANIFEST,
         norm_registration_sha256=NORM_PIN,dr3_receipt_pins=DR3_PINS,
         m2_registration_sha256=M2_REG,m2_source_zip_sha256=M2_ZIP,
+        m2_container_id=M2_ID,m2_terminal_sha256=M2_TERMINAL,m2_completion_sha256=M2_COMPLETION,
         prior_costs=PRIOR,max_starts=1,retries=0,network_gets=0,original_db_access=False,
         measurement_db_access=True,publish=False,prior_budgets_reset=False)
 
@@ -65,37 +71,46 @@ def admission(now):
 def selected(value):return old.selected(value)
 
 
-def complete_m2(completion,terminal,launch,actual,items):
-    """Pure genuine-predecessor predicates, not a release or source proof."""
+def stopped_m2(completion,terminal,launch,actual,items):
+    """Authenticate the exact consumed harness failure; NEVER manufacture PASS.
+
+    M3 measures all eight whole pipelines independently, not an M2 restart.
+    Five partial paired timings cannot certify the three unmeasured parts.
+    """
     selected(items);state=actual['State'];cid=launch['container_id']
     require(type(cid) is str and len(cid)==64 and all(c in '0123456789abcdef' for c in cid)
-        and actual['Id']==completion['container_id']==cid and state['Status']=='exited'
-        and state['Running'] is False and state['Pid']==0 and state['ExitCode']==0
+        and actual['Id']==completion['container_id']==cid==M2_ID and state['Status']=='exited'
+        and state['Running'] is False and state['Pid']==0 and state['ExitCode']==1
         and all(state.get(k) is False for k in ('OOMKilled','Dead','Restarting','Paused'))
         and not state.get('Error') and actual['RestartCount']==0,
         'M3_AUTHENTIC_M2_ACTUAL_TERMINAL')
-    require(completion['status']=='M2_COMPLETE_NOT_ACCEPTANCE' and completion['failure'] is None
-        and completion['worker']==terminal and terminal['failure'] is None
-        and terminal['status']=='M2_PAIRED_EIGHT_PARTS_COMPLETE_NOT_ACCEPTANCE'
+    require(completion['status']=='M2_STOP_RETAINED_NO_RETRY'
+        and completion['failure']==dict(type='QualificationError',reason='M2_ACTUAL_CLEAN_EXIT')
+        and completion['worker'] is None
+        and terminal['failure']==dict(type='QualificationError',reason='A1_BATCH_DECLARED_GROUP_BOUNDS')
+        and terminal['status']=='M2_STOP_RETAINED_NO_RETRY'
         and completion['successor_full_conservative_debit']==old.CAPS
         and completion['prior_budgets_reset'] is terminal['prior_budgets_reset'] is False
         and terminal['original_db_opened'] is terminal['measurement_db_opened'] is False
         and terminal['consumer_released'] is terminal['data_accepted'] is False
-        and terminal['network_requests']==terminal['raw_deleted']==0,'M3_GENUINE_M2_NOT_ACCEPTANCE')
+        and terminal['network_requests']==terminal['raw_deleted']==0,'M3_GENUINE_CONSUMED_M2_FAILURE_NOT_PASS')
     require(type(terminal['cpu_seconds_charged']) in (int,float)
         and math.isfinite(terminal['cpu_seconds_charged'])
         and 0<=terminal['cpu_seconds_charged']<=old.CAPS['cpu_seconds']
         and type(terminal['read_bytes_charged']) is int
         and 0<=terminal['read_bytes_charged']<=old.CAPS['read_bytes'], 'M3_M2_SETTLED_UNDER_CAPS')
     measured=terminal['measurements']
-    require(type(measured) is dict and set(measured)==old.GROUPS,'M3_M2_ALL_EIGHT_GROUPS')
+    require(type(measured) is dict and set(measured)==M2_MEASURED_GROUPS,
+        'M3_M2_ONLY_FIVE_GENUINE_PARTIAL_GROUPS')
     for item in items:
+        if item['group'] not in measured:continue
         result=measured[item['group']]
         require(result['rows']==item['part']['rows'] and result['part']==item['part']
             and result['report_sha256']==item['artifact']['report_sha256']
             and result['all_output_columns_compared'] is result['original_exact_checker_on_every_row'] is True,
             'M3_M2_ORIGINAL_ROWS_AND_FULL_COLUMN_PARITY')
     return dict(container_id=cid,full_m2_debit=old.CAPS,source_accepted=False,
+        paired_measurement_complete=False,m2_accepted=False,retained_failure=terminal['failure'],
         original_master_renewed=False,original_db_access=False)
 
 

@@ -95,3 +95,25 @@ admission; a queued unit is not an active measurement.
 - The queue's fixed master deadline/caps/old costs are unchanged. A slot
   observation/PID disappearing in a sandbox is not terminal: systemd plus
   host-namespace exact PID confirmed the actual wait. No restart was attempted.
+
+## Actual consumed measurement failure —15Nov05:38UTC
+
+- After V06 controller terminal, the original queue started ONE actual worker
+  `2ca719f0820bfeaf043b6aa0c4d4914df3f008fcdc2eab413e4d98980f55becf`.
+  Actual1CPU/2GiB/offline profile passed;33matching tests PASS/0skip, native
+  Arrow20.0.0/DuckDB1.5.5. Worker exited1 at05:38:10UTC/noOOM/restart0 and
+  controller failed/MainPID0. Start CONSUMED; DO NOT restart this M2.
+- Five legacy part comparisons finished. The sixth, batched swap part failed
+  `A1_BATCH_DECLARED_GROUP_BOUNDS` because the harness passed its compact
+  four-field selector into groups(), not the full authenticated receipt ref.
+  The original receipt contains19valid bounded groups/33,076rows; this error
+  is NOT a verdict that the immutable source is corrupt.
+- Worker charged367.713476CPU/440,267,862readB. Carry FULL600CPU/1GiBread/
+  128MiBtemp/32MiBout envelope to any successor, not an unused-budget refund.
+  Terminal SHA `d4cde957c3b64d4f181f0e83a2b94432f7719e80c868d5a4550b5a995b947e69`;
+  completion SHA `f1e2b94ebbaa60a3cba1d148399d382d521bf2a4ebdc9e01a76d21f373f57514`.
+- Post-terminal source correction resolves the complete original pinned ref;
+  no strict decoder/footer cap, source receipt, data or old evidence changes.
+  New regression/native all-eight combined-pipeline qualification belongs to
+  the independently bounded M3, not an M2 retry or fabricated M2 PASS:
+  [M3 exact card](OKX_A1_COMBINED_MEASUREMENT_20261115.md).
