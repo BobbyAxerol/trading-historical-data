@@ -140,6 +140,16 @@ within maximum3 TOTAL new F2 starts and SAME F caps/clock. A1 is never restarted
 
 ## 12. Handoff/cleanup
 
+15Nov12:04UTC source addition: exact settled-result and four-table public
+index reconciliation, old-public coverage preservation, direct existing-wheel
+audit/catalogue advancement, and a frozen own-venv real-user probe program.
+167 generated stdlib tests PASS/zero skips/errors (Python3.12.13,
+wall1.647253s/CPU1.232977s/RSS43124KiB). These tests execute NO native codecs
+or actual user unit. Post-ACL payload hashing, installed wheel regression,
+finite controller/frozen config, real user probes and CAS still must complete
+before setting publication_preparation_complete or starting the F2 worker.
+Shared F0 prep6 covers600CPU/128MiBread/8MiBout; no new F2 start or quota reset.
+
 Report generated vs native vs actual original-source evidence separately.
 This source preparation does not enable an endpoint or updater. All raw and
 failure evidence retained; only separately recoverable disposable probes can

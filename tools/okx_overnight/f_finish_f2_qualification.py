@@ -384,7 +384,7 @@ def inside(registration_pin,*,context=None):
             require(sha('/control/worker-registration.json')==registration_pin,
                 'F2_QUAL_FINAL_REGISTRATION_UNCHANGED')
             guard();result.update(registration_sha256=registration_pin,charged_resources=latest,
-                native_tests=dict(tests_run=test_result['tests_run'],skipped=test_result['skipped'],passed=test_result['passed']))
+                native_tests={key:test_result[key] for key in ('tests_run','skipped','passed','failures','errors')})
             exclusive_json(out/'result.json',result)
     except BaseException as exc:
         exclusive_json(out/'failure.json',dict(status='F2_QUAL_NOT_ACCEPTED',error_type=type(exc).__name__,

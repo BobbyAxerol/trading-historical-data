@@ -195,6 +195,47 @@ F runtime remains6metadata files/104493logicalB/118784allocatedB, no F2 run
 directory or worker. No raw/temp evidence deleted; reduced A1 scratch is its
 own engine lifecycle, not a claimed cleanup of original market payload.
 
+## F2 — exact published-reader release preparation and real-user probe source
+
+Prepared `f_finish_f2_release.py`: require the exact inspected clean F2
+terminal, all matching native tests/zero skips/errors, original global counts,
+all289 window queries and preservation of all5 old products/273600 rows.
+Independently reconcile the four-table public index, including the EXACT gap
+locations from contiguous part runs; equal row totals/min/max cannot move a
+gap. Private f_* tables, orphan/duplicate paths and false full-history claims
+are refused. Only the existing venue dataset catalogue/current pointer may
+advance; every prior snapshot reference and existing wheel remains unchanged.
+
+The existing wheel is audited directly. Reusing the old generic non-book
+additive-manifest helper after A1 publication would incorrectly try to add an
+already published dataset; F2 does not use that shortcut or build/install a
+replacement wheel. Metadata remains a PRIVATE candidate until actual pinned
+wheel regression, all post-ACL shard hashes, both real users and CAS pass.
+
+Prepared `f_finish_f2_probe.py`: frozen stdlib-only probe code, exact own-user
+pool/venv/UID/groups and published wheel origin, native Decimal/causal six
+bounded queries across all5 old products plus ETH tail, cursor mismatch and
+owned-page checks. Require actual offline kernel/cgroup caps and Thanhvuong's
+native EACCES/private-state denial, not a missing path or manufactured EROFS.
+Command/config/kernel fixtures are NOT real Linux-user execution or authority.
+
+Final correct-Python3.12 run:167 generated stdlib tests PASS/0skip/0error,
+wall1.647253s/processCPU1.232977s/peakRSS43124KiB; actual exit0/session96531.
+Native imports/network denied, one CPU/512MiB/60CPU-s bounds. Earlier166-case
+run also PASS. Existing12 native writer/codec/union fixtures and ALL real
+source/SDK/user/publication gates remain NOT_RUN for F2. No F2 worker,
+controller, waiter, source config or native publication has been activated.
+Shared F0 preparation6 retains600CPU/128MiBread/8MiBout conservative charge;
+after settlement total F prep3900CPU/640MiBread/56MiBout, starts0/GET0.
+
+Fresh read-only observation15Nov12:03:31UTC: unchanged A1 CID/PID3773137 and
+controller3768968 active, noOOM/restart0; all186 frozen source members/ZIP
+match. FORWARD_RECONCILIATION at12634.857853CPU-s/read67392073615B,
+temp7438352384B/peakRSS1532400KiB; still NOT acceptance/publication. Exact
+mount guard PASS; volume free1113505148928B/root206806384640B. No original
+raw, Parquet or checkpoint deleted; no provider request, slot bypass, manifest
+change, environment edit, image build, timer or push/merge.
+
 ## Remaining execution order
 
 F1 actual terminal/acceptance/publication -> F2 qualified canonical/native
