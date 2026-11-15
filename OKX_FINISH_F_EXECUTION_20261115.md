@@ -523,6 +523,28 @@ request. Its CREATE-only pinned-container profile and reused evidence checks
 have77 generated tests PASS; this is not a started container/canary/timer.
 See preparation guide for actual test measurements and remaining gates.
 
+### Restore F2 queue after source preparation —r3
+
+F4 source/test/docs commit13021f3 is local and focused; its immutable prep
+receipt retains FULL1000CPU/256MiBread/16MiBout. Both F3 and F4 preparations
+are source-only, not completed stages. No pending data worker was created.
+
+F0 prep12 reserves300CPU/128MiBread/8MiBout to restore metadata coordination.
+NEW r3 root/unit/config/token replaces neither the stopped r2 receipts nor
+its costs. Source changes only the queue generation identifiers and adds a
+regression against accidentally reusing r2; poll/guard cadence, caps, actual
+profile and authenticated-A1/normal-launcher handoff remain unchanged.
+Matching137 tiny generated tests PASS/zero skips/errors/failures:
+wall1.853639s/CPU1.149085s/peakRSS38600KiB, Python3.12.13, native imports
+and networking denied, one CPU/512MiB AS/60CPU. This is not actual admission.
+
+Fresh whole-wait estimate with2x margin is824200CPU-ms/5084545024readB,
+2513poll/504host checks, within the unchanged900CPU/8GiB/4MiB F0 queue cap.
+The original17Nov08:06:09UTC A1 deadline and17Nov08:11:09UTC observation
+cutoff remain fixed; F/old attempt budgets are not renewed. All186 A1 pins
+and the frozen206-member F2 closure still match. Actual r3 start requires
+this source and a NEW separately committed config, then prep settlement.
+
 F1 actual terminal/acceptance/publication -> F2 qualified canonical/native
 reader -> F3 all70 disposition + causal ATM/held -> F4 actual commissioning
 and scheduled cycle -> F5 six-group2025 pilot and capacity-qualified expansion.

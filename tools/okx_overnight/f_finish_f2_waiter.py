@@ -25,13 +25,13 @@ from tools.okx_overnight.n02_bundle import closure,pack
 from tools.okx_overnight import a1_meter as meter
 
 GIB=1024**3;MIB=1024**2
-RUN=a.RUN/'f2-waiter-r2'
-CONFIG=a.REPO/'configs/okx_finish_f2_waiter_20261115_r2.json'
-NAME='primus-hmd-okx-f2-queue-20261115-r2'
+RUN=a.RUN/'f2-waiter-r3'
+CONFIG=a.REPO/'configs/okx_finish_f2_waiter_20261115_r3.json'
+NAME='primus-hmd-okx-f2-queue-20261115-r3'
 SLICE='primus-build-hmdfqueue.slice'
 CGROUP='/primus.slice/primus-build.slice/'+SLICE+'/'+NAME+'.service'
 CAPS=dict(cpu_seconds=900,read_bytes=8*GIB,output_bytes=4*MIB)
-TOKEN=hashlib.sha256(b'F0-F2-QUEUE-WHOLE-WAIT-R2-20261115').hexdigest()
+TOKEN=hashlib.sha256(b'F0-F2-QUEUE-RESTORE-AFTER-SOURCE-PREP-R3-20261115').hexdigest()
 # Five minutes permit final observation of an already timely A1 receipt;
 # they never extend A1 execution/publication authority. A still-running A1
 # cannot become a valid successor after its own fixed deadline.
