@@ -1,5 +1,19 @@
 # Historical Market Data — Locked Session Rules
 
+## DR3 actual STOP and wall-admission correction —15Nov2026
+
+- Actual DR3 exited1/noOOM/restart0 at02:10:41UTC; terminal/completion retained,
+  start CONSUMED. Full acceptance/benchmark absent; prepared P1 MUST NOT publish
+  this failure. Preserve all old costs/UNKNOWN, inputs, proofs and private DB.
+- Source244/248 FD observation/DB size/count is NOT a new authenticated prefix.
+  Recovery requires a genuine proof and new qualified finite admission, not
+  a consumed retry or deadline extension. Do not open/replay original DuckDB.
+- Existing fit omitted wall time. New a1_wall_fit component requires six pinned
+  measured stages/no CPU-cap divisor;16tiny fixtures PASS, source-only and NOT
+  wired into any controller. Existing frozen source/authority stays unchanged.
+  V06-R1 waits ordinary slot; do not kill other sessions. Exact closeout/card:
+  OKX_A1_DR3_CLOSEOUT_AND_WALL_ADMISSION_20261115.md. Full goal stays active.
+
 ## H10 exact N2 six-unit source contract —14Nov2026, not installed
 
 - Source2a8ba8d renders ONLY the six approved N2 REST/archive/venue service/

@@ -1,5 +1,19 @@
 # _get_data Implementation Plan
 
+## DR3 actual terminal and measured-wall admission gap —15Nov2026
+
+[Closeout and source-only correction](OKX_A1_DR3_CLOSEOUT_AND_WALL_ADMISSION_20261115.md):
+actual CIDed0f49a5... exited1/noOOM/restart0 at02:10:41UTC, guard/signal timeout
+near the original finalization fence; worker/controller settled74404.365589CPU
+and70079855204new charged readB, all older costs/UNKNOWN retained. Full S1/T1
+acceptance/benchmark NOT_PASS; no P1 publication. Source traversal244/248 is
+NOT a durable checkpoint; only original27.9M prefix authenticated. Existing
+fit omitted wall/deadline admission; standalone six-stage measured-wall source
+and16tiny fixtures PASS/0skip now prepared, NOT integrated/activated. All126DR3/
+128R1source bytes and actual194member P1 closure MATCH original pins. V06-R1
+still queues normally; no job kill, retry, clock/cap reset, DB open/copy, GET,
+manifest/env/timer/cleanup or push. The full five-stage goal remains open.
+
 ## H10 exact six N2 service descriptors —14Nov2026, source only
 
 [Contract/evidence](OKX_H10_N2_SERVICE_CONTRACT_PREPARATION_20261114.md):
