@@ -1,5 +1,15 @@
 # Historical Market Data — Locked Session Rules
 
+## A1 equivalent digest prototype —15Nov2026, not activated
+
+- New a1_prepared_digest has9stdlib oracle tests PASS/0skip; generated digest
+  loop ~1.5x, NOT real/full-A1 speedup. Hash ALL original non-provenance fields,
+  keep signed zero, schema/type drift reference fallback and bounded template.
+- No exact_checker/pipeline/prefix proof changes, DB/payload/runtime read,
+  new worker/clock/grant/CAS/env/timer/cleanup/push. All130live V06 members
+  remain unchanged. Matching real eight-family native comparison and measured
+  full-stage fit MUST precede integration. Card: OKX_A1_DIGEST_PREPARATION_20261115.md.
+
 ## V06-R2 actual audit live —15Nov03:10UTC
 
 - Sourcee0dc295/config5c1c99f REGISTERED once; ordinary-slot controller

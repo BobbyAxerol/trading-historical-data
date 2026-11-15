@@ -1,5 +1,14 @@
 # _get_data Implementation Plan
 
+## A1 equivalent digest preparation —15Nov2026, not integrated
+
+[Exact scope/evidence](OKX_A1_DIGEST_PREPARATION_20261115.md): one bounded
+per-artifact template hashes the same full market JSON;9tiny oracle tests PASS,
+generated-only digest loop ~1.5x. No real/native/full-pipeline speedup or newly
+authenticated prefix claim. Existing exact checker/pipeline unchanged; all130
+live V06 source members immutable. Next gate is separately admitted real
+whole-part/matching-codec parity+full remaining wall/resource fit, not DR3 retry.
+
 ## V06-R2 actual normal-slot audit started —15Nov03:10UTC
 
 [Actual source/registration/profile](OKX_V06_ZERO_WORKER_R2_20261115.md#actual-registration-and-first-native-tests):
