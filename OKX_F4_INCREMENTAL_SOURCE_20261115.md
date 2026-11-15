@@ -402,3 +402,59 @@ no timer, new stage, GET, manifest, environment or market payload change.
     full core/non-book/liquidity source/public/canonical gates. Actual native,
     source/profile/users/alert/genuine scheduled cycle/settlement precede any
     updater. Disposable fixtures cleaned; host raw/partials/evidence untouched.
+
+## Original H06 core source auditor — source-only after A1 terminal failure
+
+1. **Authority/state:** SAME pending F4 prep2 SOURCE_ONLY reservation and F
+   deadline. No native run, new reservation, A1 retry, actual worker, GET,
+   canary, timer, environment or publication. A1 is now genuinely failed;
+   exact terminal disposition is in OKX_F_A1_TERMINAL_FAILURE_20261115.md.
+2. **Objective:** complete original core raw/cursor/current/typed-observation
+   verification rather than treating N04's legacy audit as full F4 source
+   acceptance. This preparation does not remove any predecessor gate.
+3. **Inputs/scope:** original Bridge/HistoryRequest, same capture cycle,
+   original CycleLimits/operation policy, at most3pages/300minutes; original
+   eleven ETH core identities only. Funding/borrow remain sparse event
+   histories, never fabricated minute calendars or EOF certificates.
+4. **Reuse:** original normalizer/fingerprint/numeric profiles, journals,
+   N04 counters/policy, bounded physical reader and dual-accounted first-wire
+   receipt verifier. Frozen A1/F2/F3 modules/configs and old journals unchanged.
+5. **Deliverable:** f_finish_f4_core_acceptance.py plus Bridge.audit_source.
+   Reconcile every original raw/cursor/binding/count/current locator; minute
+   grids are exact, and a min/max range cannot hide a gap. Original native
+   callback remains unchanged and is not the new source gate.
+6. **Observation/precision:** typed values compare against normalization
+   using the RAW DOCUMENT observation, then join the ORIGINAL first successful
+   wire receipt and both actual accounting settlements. A typed row may not
+   attest its own observation; Decimal/amount24/rates24 and exact types remain.
+7. **Physical/control gates:** owned original writer lock/bridge, one own
+   window, original columns/primary keys, no unknown tables/views/triggers,
+   pending or revision, exact operation policy/counters, bounded footer/native
+   schema/readback, read-transaction stability and final physical identities.
+   Original unbound native auditor runs as an additional check, not a callback
+   override. Both hash/read/decode passes are conservatively charged.
+8. **Safety:** retained original wire only, never GET fallback. Empty/source
+   boundary or missing rows cannot advance a published frontier. Exact public
+   overlap, native runtime/profile, settlement, users/CAS and genuinely
+   scheduled commissioning still remain mandatory outside this module.
+9. **Tests:** nine new generated/raw/current/Decimal/real-temp-SQLite control
+   cases PASS, CPU0.656660389s/RSS30772KiB. Combined222PASS/0skip/0error/0fail,
+    CPU13.014124519s/RSS46268KiB INCLUDING fresh unchanged frozen186A1/206F2/
+   216F3 source/config checks; Python3.12.13/1CPU/512MiB/60CPU, native imports
+   and real network denied. Three new native cases syntax PASS/NOT_RUN;
+    new F4 matching-native total28, not claimed executed or commissioned.
+    Final SQLite internal-name filter hardening rerun:222PASS/0skip/0error/
+    0fail, CPU12.711530959s/RSS46268KiB including the same fresh frozen checks.
+    All earlier test costs retained; no original native fixture was executed.
+10. **Resources:** retain SAME pending1000CPU/512MiBread/32MiBout plus FULL
+    previous prep1000CPU/256MiBread/16MiBout and every F/old cost/UNKNOWN.
+    Total F remains17500CPU/39460012032readB/289406976outB charged/reserved,
+    pending1, GET0/new data starts0. No budget/refund/reset or queue restore.
+11. **Next:** whole frozen job/controller and all other-family incremental/
+    canonical/public gates still incomplete. Actual matching native fixtures
+    need appropriate admission; this source-only reservation does not grant
+    them. A1 cannot restart or be published under F, and success-dependent
+    F2–F5 work cannot admit from its failed terminal.
+12. **Handoff/cleanup:** focused local source/test/evidence commit, no push/
+    merge. Tiny disposable generated fixture files cleaned; no market raw,
+    staging database, partial, image, volume or failure evidence was deleted.

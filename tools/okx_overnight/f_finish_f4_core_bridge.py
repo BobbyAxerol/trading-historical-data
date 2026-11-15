@@ -100,6 +100,16 @@ class Bridge:
             'F4_CORE_BRIDGE_PENDING_ROWS_AND_FIRST_ORIGINAL_OBSERVATION')
         return type(self.original).recover(self.original,binding)
 
+    def audit_source(self,*,limits):
+        """Full original/raw/current/wire source gate, not the legacy callback.
+
+        Original N04 capture remains unchanged. Its callback/a proposed grid
+        watermark cannot substitute for this separately checked source gate.
+        Physical public overlap, final settlement/users/CAS still remain.
+        """
+        from tools.okx_overnight.f_finish_f4_core_acceptance import audit_core
+        return audit_core(self,limits=limits,guard=self.guard,charge=self.charge)
+
 
 class _Wire:
     def __init__(self,bridge):self.bridge=bridge
