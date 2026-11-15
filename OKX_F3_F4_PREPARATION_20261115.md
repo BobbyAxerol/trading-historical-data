@@ -549,3 +549,31 @@ remains the sole pending source lease; no new budget/clock/start or GET.
 Remaining: frozen whole F4 worker/controller/accepted-source/scope pipeline,
 stale-ACK/resource/ledger integration, matching native tests and actual
 canary/scheduled/alerts/service qualification. No completion claim.
+
+## F4 container session/guard source, not activated
+
+f_finish_f4_worker.py now supplies an actual-container Session helper, no job
+body/entrypoint. It binds frozen original registration/manifest/request plan,
+actual kernel content and fresh exact controller ACK BEFORE opening original
+finite/day ledgers. No missing-ledger replacement, pending/day rollover reset,
+bootstrap payload/GET or running-worker settlement. Stale ACK, changed pin,
+OOM, disk/inode/CPU/read/output/temp/time/growth violation refuses forward IO.
+All F4 generations and original finite-control DB count; durable highwaters
+cannot be renewed by deletion/restart. Worker codecs run in-process; audited
+child/exec creation is denied to prevent short-lived-child IO understatement.
+This is a frozen-source rule, not hostile-extension isolation evidence.
+
+15new generated tests (including actual temporary SQLite ledger operations but
+MODELED kernel/mount/controller facts) PASS. Combined112PASS/0skip/0error/0fail
+under1CPU/512MiB/60CPU/Python3.12.13/native imports+network denied;
+CPU14.214763116s/peakRSS45128KiB INCLUDING fresh A1/F2/F3 frozen config/closure
+checks, unchanged. A separate /tmp portability run passed the then13worker +
+12supervisor tests. Initial FD-close/type fixture failure was corrected before
+rerun, not hidden or converted into a native qualification claim. Supervisor
+fixture now uses modeled cwd so source extraction does not require the host
+repository path. No actual container, timer, GET, CAS or environment change.
+
+F4 prep2 remains the same sole pending1000CPU/512MiBread/32MiBout source lease;
+no new grant/start/clock or settlement. Whole frozen job/controller/accepted
+source/reader/reconciliation/schedule/alert pipeline and actual matching native
+gates remain unfinished. Goal F stays ACTIVE; A1 continues unchanged.

@@ -21,7 +21,8 @@
    JsonWire/DailyLedger, finite dual meter and existing native normalizers.
    Neither withdrawn native N204 entry point/receipt/ledger is activated.
 6. **Deliverables now:** f_finish_f4_venue.py/f_finish_f4_wire.py/
-   f_finish_f4_stage.py/f_finish_f4_supervisor.py and generated tests. Existing
+   f_finish_f4_stage.py/f_finish_f4_supervisor.py/f_finish_f4_worker.py and
+   generated tests. Existing
    F4 meter/profile unchanged. No import-time GET/launch/write. Supervisor
    implements actual-ID lifecycle/watchdog/ACK/terminal collection, but is NOT
    activated and does not itself authenticate F3, settle or commission F4.
@@ -53,6 +54,12 @@
     fresh A1/F2/F3 frozen closure/config checks, unchanged. Actual read-only
     systemctl probe of unused F4 timer returned LoadState=not-found/exit0;
     Docker binary /usr/bin/docker exists. No timer/container was created.
+    Worker15additional generated content/session tests PASS; combined112PASS/
+    0skip/0error/0fail,CPU14.214763116s/RSS45128KiB INCLUDING fresh unchanged
+    A1/F2/F3 frozen closure checks. Separate portability run from/tmp passed
+    worker13(at that revision)+supervisor12,CPU0.910809854s/RSS35624KiB.
+    Initial new-input fixture exposed an FD-close/type issue; corrected before
+    the successful reruns. No previous failure/cost/start is reset or waived.
     Matching-image/profile/payload/users/actual canary/scheduled/alerts NOT_RUN.
 11. **Resources:** sole pending F4 prep2=1000CPU/512MiBread/32MiBout, token
     a84ae513bd8e29422440a673be7d1e59b14450e67bf10fbe890685d12b15e78a.
@@ -77,3 +84,19 @@ gone; no clamp/refund or running ExitCode0 claim. Whole F/day settlement, full
 source/coverage/release chain, worker stale-ACK/resource guards, native canary,
 actual scheduled updater cycle and alert acceptance remain mandatory pending
 work; this source commit does not install services or advance any frontier.
+
+Worker Session now joins the frozen registration, actual kernel facts and fresh
+host ACK before opening either existing ledger. Requires original same-day
+pending work/finite leases, immutable baseline/plan/manifest, physical readonly
+storage identity and disk/inode floors. Bounded FD reads include before/after
+identity/hash checks; a mutable oversized ACK cannot cause an unbounded read.
+Every forward guard checks fresh exact ACK even between heavier host checks.
+Retained/growth highwaters cannot be renewed by removing files. CPU uses own
+cgroup, reads conservatively add process rchar+logical decode+512MiB reserve;
+worker source forbids child processes/exec, keeps native codecs in-process.
+This source constraint is not a hostile-native-extension security boundary.
+Only frozen venue/catalogue/spread plans can construct live wire; offline
+fixtures cannot. No automatic job body/entrypoint/controller configuration,
+work settlement, actual source coverage, service or timer is added by Session.
+Caller still owes all accepted-source/predecessor/user/alert/scheduling gates,
+healthy root/memory/monitor admission before fresh ACK and whole-pipeline fit.

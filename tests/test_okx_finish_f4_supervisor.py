@@ -190,7 +190,8 @@ class LifecycleModelTests(unittest.TestCase):
             f.create(db,binding=ACTIVATION,now_ms=int(self.now*1000))
             budget=f.costs(cpu_millis=1000000,read_bytes=16*1024**2,output_bytes=1024**2)
             f.reserve(db,binding=ACTIVATION,token=TOKEN,stage='F4',kind='WORKER',source_sha=source_pin,budget=budget,now_ms=int(self.now*1000))
-            with patch.object(s.a,'RUN',root),patch.object(s.profile,'CONTROL',str(root)),\
+            with patch.object(s.a,'RUN',root),patch.object(s.a,'REPO',Path.cwd().resolve()),\
+                    patch.object(s.profile,'CONTROL',str(root)),\
                     patch.object(s,'normal_slot'),patch.dict(s.os.environ,PRIMUS_HMD_FINISH_F_APPROVED='approved'),\
                     patch.object(s.subprocess,'check_output',side_effect=output),\
                     patch.object(s.subprocess,'run',side_effect=run),patch.object(s.c2,'inspect',side_effect=inspect),\
