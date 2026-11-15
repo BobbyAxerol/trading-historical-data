@@ -7,11 +7,28 @@ from tools.okx_overnight import f_finish_f2_waiter as p
 
 class QueueTests(unittest.TestCase):
     def test_restore_is_new_generation_not_rerun_or_reset_of_stopped_r2(self):
-        self.assertEqual(p.RUN.name,'f2-waiter-r3')
-        self.assertEqual(p.CONFIG.name,'okx_finish_f2_waiter_20261115_r3.json')
-        self.assertEqual(p.NAME,'primus-hmd-okx-f2-queue-20261115-r3')
+        self.assertEqual(p.RUN.name,'f2-waiter-r4')
+        self.assertEqual(p.CONFIG.name,'okx_finish_f2_waiter_20261115_r4.json')
+        self.assertEqual(p.NAME,'primus-hmd-okx-f2-queue-20261115-r4')
         self.assertNotEqual(p.TOKEN,hashlib.sha256(b'F0-F2-QUEUE-WHOLE-WAIT-R2-20261115').hexdigest())
+        self.assertNotEqual(p.TOKEN,hashlib.sha256(b'F0-F2-QUEUE-RESTORE-AFTER-SOURCE-PREP-R3-20261115').hexdigest())
         self.assertEqual(p.CAPS,dict(cpu_seconds=900,read_bytes=8*p.GIB,output_bytes=4*p.MIB))
+
+    def test_frozen_metadata_launcher_carries_exact_gate_into_queue_and_handoff(self):
+        argv=p.launch_argv(p.f.ACTIVATED+4*3600)
+        self.assertEqual(argv[:3],['sudo','-n','systemd-run'])
+        self.assertIn('--unit='+p.NAME,argv)
+        self.assertEqual(argv.count('--setenv=PRIMUS_HMD_FINISH_F_APPROVED=approved'),1)
+        for value in ('--property=User=bobby','--property=CPUQuota=25%',
+                '--property=MemoryMax=256M','--property=PrivateNetwork=yes',
+                '--property=NoNewPrivileges=no','--property=Restart=no'):
+            self.assertIn(value,argv)
+        self.assertNotIn('docker',argv);self.assertNotIn('reset-failed',argv)
+        self.assertIn('f_finish_f2_waiter import run',argv[-1])
+
+    def test_launcher_never_renews_late_unfitted_or_invalid_clock(self):
+        for now in (p.END,p.f.ACTIVATED,True,float('nan')):
+            with self.subTest(now=now),self.assertRaises(QualificationError):p.launch_argv(now)
 
     def test_only_two_actual_wait_states_or_authenticated_handoff(self):
         for status in ('WAIT_A1_ACTUAL_RUNNING','WAIT_A1_CONTROLLER_PUBLICATION'):

@@ -25,13 +25,14 @@ from tools.okx_overnight.n02_bundle import closure,pack
 from tools.okx_overnight import a1_meter as meter
 
 GIB=1024**3;MIB=1024**2
-RUN=a.RUN/'f2-waiter-r3'
-CONFIG=a.REPO/'configs/okx_finish_f2_waiter_20261115_r3.json'
-NAME='primus-hmd-okx-f2-queue-20261115-r3'
+RUN=a.RUN/'f2-waiter-r4'
+CONFIG=a.REPO/'configs/okx_finish_f2_waiter_20261115_r4.json'
+NAME='primus-hmd-okx-f2-queue-20261115-r4'
 SLICE='primus-build-hmdfqueue.slice'
 CGROUP='/primus.slice/primus-build.slice/'+SLICE+'/'+NAME+'.service'
 CAPS=dict(cpu_seconds=900,read_bytes=8*GIB,output_bytes=4*MIB)
-TOKEN=hashlib.sha256(b'F0-F2-QUEUE-RESTORE-AFTER-SOURCE-PREP-R3-20261115').hexdigest()
+TOKEN=hashlib.sha256(b'F0-F2-QUEUE-EXPLICIT-LAUNCHER-R4-20261115').hexdigest()
+APPROVAL_ENV='PRIMUS_HMD_FINISH_F_APPROVED'
 # Five minutes permit final observation of an already timely A1 receipt;
 # they never extend A1 execution/publication authority. A still-running A1
 # cannot become a valid successor after its own fixed deadline.
@@ -51,6 +52,7 @@ def candidate_config():
     return dict(schema='HMD_F2_FINITE_METADATA_QUEUE_V1',caps=CAPS,
         handoff_deadline_epoch=END,f_deadline_epoch=f.DEADLINE,token=TOKEN,
         predecessor_deadline_epoch=admission.predecessor.DEADLINE,whole_wait_model=MODEL,
+        required_approval_environment={APPROVAL_ENV:'approved'},
         f2_execution_config_sha256=sha(control.CONFIG),source_zip_sha256=hashlib.sha256(raw).hexdigest(),
         source_sha256=pins,automatic_worker_retries=0,provider_requests=0,raw_deleted=0)
 
@@ -96,6 +98,29 @@ def handoff():
         '/home/bobby/pool_alpha/.venv/bin/python','-I','-S','-B','-c',code]
 
 
+def launch_argv(now):
+    """Pure exact metadata-unit descriptor, including its non-secret F flag.
+
+    Owner activation/source/previous-terminal/ledger settlement/host gates
+    must be authenticated BEFORE a caller executes it. Rendering grants no
+    authority and starts nothing. The ordinary worker handoff inherits the
+    SAME flag; neither queue nor F2 silently removes its approval gate.
+    """
+    remaining_fit(now)
+    code='import sys;sys.path.insert(0,'+repr(str(a.REPO))+');from tools.okx_overnight.f_finish_f2_waiter import run;run()'
+    return ['sudo','-n','systemd-run','--unit='+NAME,
+        '--description=Primus HMD finite F2 metadata queue r4; no new A1',
+        '--property=User=bobby','--property=Group=bobby',
+        '--property=WorkingDirectory='+str(a.REPO),'--property=Slice='+SLICE,
+        '--property=CPUQuota=25%','--property=MemoryMax=256M','--property=MemorySwapMax=0',
+        '--property=TasksMax=64','--property=PrivateNetwork=yes','--property=ProtectSystem=full',
+        '--property=ReadOnlyPaths='+str(a.REPO),'--property=NoNewPrivileges=no',
+        '--property=Restart=no','--property=KillMode=control-group','--property=TimeoutStopSec=30',
+        '--property=RuntimeMaxSec='+str(int(f.DEADLINE-now-60)),
+        '--setenv=PYTHONDONTWRITEBYTECODE=1','--setenv='+APPROVAL_ENV+'=approved',
+        '/home/bobby/pool_alpha/.venv/bin/python','-I','-S','-B','-c',code]
+
+
 def costs(*,now,cpu,rchar,logical,output):
     require(all(type(n) in (int,float) and math.isfinite(n) and n>=0
         for n in (now,cpu,rchar,logical,output)) and f.ACTIVATED<=now<END
@@ -115,7 +140,7 @@ def security(relative,own,parent,status):
 
 def run():
     require(os.getuid()==os.geteuid()==1000 and Path.cwd().resolve()==a.REPO
-        and os.environ.get('PRIMUS_HMD_FINISH_F_APPROVED')=='approved',
+        and os.environ.get(APPROVAL_ENV)=='approved',
         'F2_QUEUE_APPROVED_BOBBY_EXACT_PROJECT')
     raw,pins=source();committed_source(a.REPO,raw,pins)
     config=a.document(CONFIG);require(f.encoded(config)==f.encoded(candidate_config()),'F2_QUEUE_FROZEN_SOURCE_CONFIG')

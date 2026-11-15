@@ -545,6 +545,26 @@ cutoff remain fixed; F/old attempt budgets are not renewed. All186 A1 pins
 and the frozen206-member F2 closure still match. Actual r3 start requires
 this source and a NEW separately committed config, then prep settlement.
 
+### Actual r3 bootstrap failure and explicit r4 launcher correction
+
+r3 was submitted but NEVER reached its queue reservation/root: actual unit
+MainPID0/failed/exit1/NRestarts0/CPU1.097257s. Exact unit log reports
+F2_QUEUE_APPROVED_BOBBY_EXACT_PROJECT because the caller omitted the
+non-secret PRIMUS_HMD_FINISH_F_APPROVED flag. No F2 start, manifest change,
+new queue reservation or A1 signal. prep12 remains fully charged; an EXTRA
+conservative300CPU/256MiBread/4MiBout failed-bootstrap debit is retained.
+The failure unit/log/config/receipt remain; do not reset or relaunch r3.
+
+NEW r4 source adds a pure exact launch_argv descriptor carrying the explicit
+flag into both queue and inherited normal-launcher handoff. Config pins that
+required environment field; the actual approval gate is not weakened.
+NEW root/config/unit/token, unchanged poll/profile/whole-wait caps and clock.
+F0 prep13 retains300CPU/128MiBread/8MiBout, inside the same allocation.
+Matching139 generated fixtures PASS/zero skips/errors/failures,
+wall4.079020s/CPU1.879082s/peakRSS38620KiB, native imports/network denied,
+one CPU/512MiB AS/60CPU limits. Both186 A1 and206 F2 closures still match.
+No claim of r4 actual admission until its independently observed live receipt.
+
 F1 actual terminal/acceptance/publication -> F2 qualified canonical/native
 reader -> F3 all70 disposition + causal ATM/held -> F4 actual commissioning
 and scheduled cycle -> F5 six-group2025 pilot and capacity-qualified expansion.
