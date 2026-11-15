@@ -1,5 +1,17 @@
 # _get_data Implementation Plan
 
+## V06-R2 new zero-worker audit preparation —15Nov2026
+
+[Exact12-field card](OKX_V06_ZERO_WORKER_R2_20261115.md): explicit new context
+and baseline754bb142…; old R1 registration/ZIP/failure and canonical unchanged.
+No capture4 or consumed-worker retry. SAME original12UTC/full6h deadline,
+12000CPU/128GiBread/128MiBtemp/256MiBout/one worker; full old costs retained,
+new debit1620CPU/2304MiBread/48MiBout.170tiny Python3.12 fixtures PASS/0skip;
+not original DB/native audit. Source/config commit before normal-slot launch;
+actual tests/profile/full source audit/coverage/publication remain required.
+S1/T1 DR3 still failed/non-publishable; H07 fixed source not public wheel;
+H10 commissioning/H09A remain pending. No GET/CAS/timer/env/raw cleanup.
+
 ## H07 midnight source fixed; actual DR3/R1 stopped —15Nov2026
 
 Actual H07-D2/sourcef85c2a3 completed exit0:392/392/392/392 actual midnight

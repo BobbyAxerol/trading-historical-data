@@ -12,6 +12,7 @@ import resource
 import signal
 import stat
 import subprocess
+import sys
 import time
 
 from collectors.okx.catalog import strict_json
@@ -52,15 +53,24 @@ INPUT_PINS = {
     'plan.json': '53e67223fd5cd6b4747a247f9d5943b3b42449d6073c06151d03f6c2e98787b9',
 }
 SOURCE_PACKET = REPO/'configs/okx_v06_source_audit_r1_20261114.json'
+PACKET = 'V06-SOURCE-AUDIT-R1-20261114'
+ENTRY_MODULE = 'tools.okx_overnight.v06_audit_runtime'
+APPROVAL_ENV = 'PRIMUS_HMD_V06_AUDIT_20261114_APPROVED'
 TESTS = ['tests.test_okx_'+name for name in ('venue_capture_acceptance',
     'venue_grid_coverage', 'venue_readonly_inventory', 'venue_current_acceptance',
     'venue_window_acceptance', 'venue_page_acceptance', 'venue_page_acceptance_codec',
     'venue_acceptance_preparation', 'venue_full_history_plan', 'v06_source_runtime')]
 
 
-def source():
-    return pack(closure(REPO, ['tools/okx_overnight/v06_audit_runtime.py',
-        *[name.replace('.', '/')+'.py' for name in TESTS]]))
+def _context(context):
+    """Explicit frozen execution policy; never mutate old module globals/pins."""
+    return sys.modules[__name__] if context is None else context
+
+
+def source(*, context=None):
+    p = _context(context)
+    return pack(closure(REPO, [p.ENTRY_MODULE.replace('.', '/')+'.py',
+        *[name.replace('.', '/')+'.py' for name in p.TESTS]]))
 
 
 def control_json(raw):
@@ -122,15 +132,19 @@ def prior_queue():
         read('source.zip',MIB),unit,names.decode().splitlines(),started,allocation(OLD_RUN))
 
 
-def source_packet():
+def source_packet(*, context=None):
+    p = _context(context)
+    SOURCE_PACKET, MANIFEST, PRIOR = p.SOURCE_PACKET, p.MANIFEST, p.PRIOR
     require(SOURCE_PACKET.stat().st_size <= 128*1024, 'V06_AUDIT_SOURCE_PACKET_BOUND')
     value = control_json(SOURCE_PACKET.read_bytes())
     require(value['caps'] == CAPS and value['prep_started_epoch'] == PREP_STARTED
         and value['hard_deadline_epoch'] == DEADLINE and value['input_pins'] == INPUT_PINS
         and value['manifest_sha256'] == MANIFEST and value['max_starts'] == 1
-        and value['retries'] == 0 and value['prior_queue_registration_sha256'] == OLD_REG_PIN
+        and value['retries'] == 0 and value['prior_queue_registration_sha256'] == p.OLD_REG_PIN
         and value['prior_costs'] == PRIOR, 'V06_AUDIT_EXACT_FINITE_SOURCE_PACKET')
-    raw, pins = source()
+    if context is not None and p is not sys.modules[__name__]:
+        p.validate_source_packet(value)
+    raw, pins = source(context=p)
     require(value['source_zip_sha256'] == hashlib.sha256(raw).hexdigest()
         and value['source_sha256'] == pins, 'V06_AUDIT_SOURCE_PACKET_MEMBERS')
     for name, pin in pins.items():
@@ -141,7 +155,8 @@ def source_packet():
     return value, raw
 
 
-def bootstrap(pin, registration_pin):
+def bootstrap(pin, registration_pin, *, context=None):
+    p = _context(context)
     require(isinstance(pin, str) and len(pin) == 64
         and all(c in '0123456789abcdef' for c in pin), 'V06_AUDIT_ZIP_PIN')
     require(isinstance(registration_pin, str) and len(registration_pin) == 64
@@ -152,11 +167,12 @@ def bootstrap(pin, registration_pin):
         "assert all(not Path(n).is_absolute() and '..' not in Path(n).parts and chr(92) not in n for n in ns);"
         'assert sum(i.file_size for i in z.infolist())<=4194304;'
         "z.extractall('/tmp/source');os.chdir('/tmp/source');sys.path.insert(0,'/tmp/source');"
-        'from tools.okx_overnight.v06_audit_runtime import inside;'+f'inside({registration_pin!r})')
+        f'from {p.ENTRY_MODULE} import inside;'+f'inside({registration_pin!r})')
     return ['-I', '-B', '-c', code]
 
 
-def bindings():
+def bindings(*, context=None):
+    RUN = _context(context).RUN
     from tools.run_okx_nonbook_t1_20261112 import IDENTITY, LEASES
     return [(RUN/'out', '/out', False), (RUN/'control', '/control', True),
         (RUN/'source.zip', '/source.zip', True), (INPUT, '/input', True),
@@ -167,9 +183,10 @@ def bindings():
         *[(path, f'/lease-{i}.lock', False) for i, path in enumerate(LEASES)]]
 
 
-def argv(pin, registration_pin):
+def argv(pin, registration_pin, *, context=None):
+    p = _context(context)
     from tools.run_okx_nonbook_t1_20261112 import IMAGE
-    result = ['sudo', '-n', 'docker', 'run', '-d', '--pull', 'never', '--name', NAME,
+    result = ['sudo', '-n', 'docker', 'run', '-d', '--pull', 'never', '--name', p.NAME,
         '--restart', 'no', '--read-only', '--network', 'none', '--cgroup-parent', 'primus-build.slice',
         '--cap-drop', 'ALL', '--security-opt', 'no-new-privileges', '--cpus', '2',
         '--memory', str(2*GIB), '--memory-swap', str(2*GIB), '--pids-limit', '128',
@@ -178,23 +195,24 @@ def argv(pin, registration_pin):
         '--log-opt', 'max-size=2m', '--log-opt', 'max-file=2',
         '-e', 'PYTHONDONTWRITEBYTECODE=1', '-e', 'OMP_NUM_THREADS=1',
         '-e', 'OPENBLAS_NUM_THREADS=1', '-e', 'TMPDIR=/out/_scratch/fixtures']
-    for path, target, readonly in bindings():
+    for path, target, readonly in bindings(context=p):
         result += ['--mount', f'type=bind,src={path},dst={target}'+(',readonly' if readonly else '')]
-    return result+['--entrypoint', 'python', IMAGE, *bootstrap(pin, registration_pin)]
+    return result+['--entrypoint', 'python', IMAGE, *bootstrap(pin, registration_pin, context=p)]
 
 
-def actual_profile(actual, reg, cid):
+def actual_profile(actual, reg, cid, *, context=None):
+    p = _context(context)
     from tools.run_okx_nonbook_t1_20261112 import IMAGE
     h, state = actual['HostConfig'], actual['State']
     require(actual['Id'] == cid and actual['Image'] == IMAGE and actual['RestartCount'] == 0
-        and actual['Name'] == '/'+NAME
+        and actual['Name'] == '/'+p.NAME
         and h['NanoCpus'] == 2*10**9 and h['Memory'] == h['MemorySwap'] == 2*GIB
         and h['PidsLimit'] == 128 and h['ReadonlyRootfs'] is True
         and h['NetworkMode'] == 'none' and h['CgroupParent'] == 'primus-build.slice'
         and h['CapDrop'] == ['ALL'] and h['SecurityOpt'] == ['no-new-privileges']
         and h['RestartPolicy']['Name'] == 'no' and actual['Config']['User'] == '1000:1000'
         and actual['Config']['Entrypoint'] == ['python']
-        and actual['Config']['Cmd'] == bootstrap(reg['source_zip_sha256'], reg['registration_sha256'])
+        and actual['Config']['Cmd'] == bootstrap(reg['source_zip_sha256'], reg['registration_sha256'], context=p)
         and {'PYTHONDONTWRITEBYTECODE=1','OMP_NUM_THREADS=1','OPENBLAS_NUM_THREADS=1',
             'TMPDIR=/out/_scratch/fixtures'} <= set(actual['Config']['Env'])
         and not h.get('Privileged', False) and not h.get('Binds') and not h.get('Devices')
@@ -203,14 +221,15 @@ def actual_profile(actual, reg, cid):
         and h['LogConfig']['Config'] == {'max-size':'2m','max-file':'2'}
         and h['Tmpfs'] == {'/tmp':'rw,nosuid,noexec,size=32m'}
         and {(m['Source'], m['Destination'], not m['RW']) for m in actual['Mounts']
-            if m['Type'] == 'bind'} == {(str(p), target, ro) for p, target, ro in bindings()}
+            if m['Type'] == 'bind'} == {(str(path), target, ro) for path, target, ro in bindings(context=p)}
         and not any(state[k] for k in ('OOMKilled', 'Dead', 'Paused', 'Restarting', 'Error')),
         'V06_AUDIT_EXACT_ACTUAL_DOCKER_PROFILE')
     return state
 
 
-def settle(reg, measured, own, sizes, actual, now):
+def settle(reg, measured, own, sizes, actual, now, *, context=None):
     """Reserve the finite final tail; unknown/over-cap is never settled PASS."""
+    PRIOR = _context(context).PRIOR
     require(measured is not None and actual is not None
         and not actual['State']['Running'] and actual['State']['ExitCode'] == 0
         and not actual['State']['OOMKilled'] and actual['RestartCount'] == 0,
@@ -228,7 +247,8 @@ def settle(reg, measured, own, sizes, actual, now):
     return charges
 
 
-def host_checks(*, all_holders=False):
+def host_checks(*, all_holders=False, context=None):
+    MANIFEST = _context(context).MANIFEST
     from tools.okx_overnight.n02_tests import inspect
     from tools.okx_overnight import dr3_release_handoff as holders
     from tools import run_okx_venue_v06_20261114 as launch
@@ -307,16 +327,24 @@ def physical_witness(root, proof):
             and list(_identity(current)) == proof['identity'], 'V06_AUDIT_FINAL_SOURCE_FILE_IDENTITY')
 
 
-def register():
+def register(*, context=None):
+    p = _context(context)
+    RUN, NAME, UNIT = p.RUN, p.NAME, p.UNIT
+    SOURCE_PACKET, MANIFEST, TESTS = p.SOURCE_PACKET, p.MANIFEST, p.TESTS
+    PREP_CPU, CONTROLLER_CPU = p.PREP_CPU, p.CONTROLLER_CPU
+    READ_DEBIT, OUTPUT_RESERVE = p.READ_DEBIT, p.OUTPUT_RESERVE
     require(os.getuid() == 1000 and Path.cwd().resolve() == REPO
-        and os.environ.get('PRIMUS_HMD_V06_AUDIT_20261114_APPROVED') == 'approved'
+        and os.environ.get(p.APPROVAL_ENV) == 'approved'
         and time.time() < DEADLINE-CAPS['worker_wall_seconds']-60,
         'V06_AUDIT_OWNER_GOAL_FINITE_ADMISSION')
     require(len(os.sched_getaffinity(0)) == 1
         and resource.getrlimit(resource.RLIMIT_AS) == (512*MIB,512*MIB)
         and resource.getrlimit(resource.RLIMIT_CPU) == (355,360),
         'V06_AUDIT_PREPARATION_LIMITS_BEFORE_IMPORTS_REQUIRED')
-    packet, raw = source_packet(); prior = prior_queue(); host_checks()
+    packet, raw = source_packet(context=p)
+    prior = p.prior_queue()
+    host_checks(context=p)
+    if context is not None: p.validate_baseline()
     require(not subprocess.check_output(['sudo','-n','docker','ps','-a','--filter',
         'name=^/'+NAME+'$','--format','{{.ID}}'], timeout=20).strip(),
         'V06_AUDIT_EXACT_CONTAINER_NAME_UNUSED')
@@ -333,7 +361,7 @@ def register():
     for name in ('out', 'control', 'out/_scratch/fixtures'):
         (RUN/name).mkdir(parents=True, exist_ok=False)
     exclusive_bytes(RUN/'source.zip', raw)
-    reg = dict(packet='V06-SOURCE-AUDIT-R1-20261114', caps=CAPS, prior_queue=prior,
+    reg = dict(packet=p.PACKET, caps=CAPS, prior_queue=prior,
         source_zip_sha256=packet['source_zip_sha256'], source_sha256=packet['source_sha256'],
         source_packet_sha256=sha(SOURCE_PACKET), input_pins=INPUT_PINS,
         manifest_sha256=MANIFEST, prep_started_epoch=PREP_STARTED, hard_deadline_epoch=DEADLINE,
@@ -350,7 +378,7 @@ def register():
     registration_pin = sha(RUN/'control/registration.json')
     code = ('import hashlib,sys;from pathlib import Path;'+f'p=Path({str(RUN/"source.zip")!r});'
         f'assert hashlib.sha256(p.read_bytes()).hexdigest()=={packet["source_zip_sha256"]!r};'
-        "sys.path.insert(0,str(p));from tools.okx_overnight.v06_audit_runtime import run;"
+        f"sys.path.insert(0,str(p));from {p.ENTRY_MODULE} import run;"
         +f'run({registration_pin!r})')
     command = ['sudo', '-n', 'systemd-run', '--unit='+UNIT, '--uid=bobby', '--gid=bobby',
         '--slice=primus-build.slice', '--property=CPUQuota=25%', '--property=MemoryMax=512M',
@@ -390,20 +418,24 @@ def controller_profile():
     return dict(cgroup=str(group), enforced=expected)
 
 
-def run(registration_pin):
+def run(registration_pin, *, context=None):
+    p = _context(context)
+    RUN, NAME, MANIFEST = p.RUN, p.NAME, p.MANIFEST
+    CONTROLLER_CPU, CONTROLLER_READ = p.CONTROLLER_CPU, p.CONTROLLER_READ
     from tools.okx_overnight.n02_tests import normal_slot, inspect
     from tools.okx_overnight.a1_meter import process_measurement, allocation
     normal_slot(); profile = controller_profile()
     require(sha(RUN/'control/registration.json') == registration_pin,
         'V06_AUDIT_REGISTERED_CONTROLLER_INPUT')
     reg = control_json((RUN/'control/registration.json').read_bytes())
+    if context is not None: p.validate_registration(reg)
     require(reg['caps'] == CAPS and reg['input_pins'] == INPUT_PINS
         and time.time() <= DEADLINE-CAPS['worker_wall_seconds']-60,
         'V06_AUDIT_FULL_FIXED_WORKER_WINDOW_REQUIRED')
     resource.setrlimit(resource.RLIMIT_CPU, (CONTROLLER_CPU-5, CONTROLLER_CPU))
     def abort(*args): raise TimeoutError('V06_AUDIT_CONTROLLER_FINITE_STOP')
     for sig in (signal.SIGTERM, signal.SIGINT, signal.SIGXCPU): signal.signal(sig, abort)
-    host_checks(all_holders=True)
+    host_checks(all_holders=True, context=p)
     require(not (RUN/'launch.json').exists(), 'V06_AUDIT_ONE_CONTAINER_START')
     reg.update(worker_started_epoch=time.time(),
         worker_deadline_epoch=min(time.time()+CAPS['worker_wall_seconds'], DEADLINE))
@@ -435,7 +467,7 @@ def run(registration_pin):
             writer_terminal=True, manifest_sha256=MANIFEST,
             registration_sha256=reg['registration_sha256']))
     heartbeat()
-    command = argv(reg['source_zip_sha256'], reg['registration_sha256'])
+    command = argv(reg['source_zip_sha256'], reg['registration_sha256'], context=p)
     exclusive_json(RUN/'command.json', dict(argv=command, start_number=1, retries=0))
     cid = None; actual = None; failure = None; checked = False
     try:
@@ -444,10 +476,10 @@ def run(registration_pin):
             # A start timeout is NOT permission to start again. Only discover
             # this exact uniquely registered name and qualify its whole profile.
             candidate = inspect_bounded(NAME); cid = candidate['Id']
-            actual_profile(candidate, reg, cid)
+            actual_profile(candidate, reg, cid, context=p)
         exclusive_json(RUN/'launch.json', dict(container_id=cid, started_epoch=time.time()))
         while True:
-            actual = inspect_bounded(cid); state = actual_profile(actual, reg, cid)
+            actual = inspect_bounded(cid); state = actual_profile(actual, reg, cid, context=p)
             if not state['Running']: break
             if (RUN/'out/kernel.json').exists() and not checked:
                 exclusive_json(RUN/'control/profile.json', dict(passed=True, container_id=cid,
@@ -469,7 +501,7 @@ def run(registration_pin):
             # Python to exit through its evidence-preserving handler; no kill9.
             observed = inspect_bounded(cid); actual = observed
             if observed['State']['Running']:
-                actual_profile(observed, reg, cid)
+                actual_profile(observed, reg, cid, context=p)
                 subprocess.run(['sudo','-n','docker','kill','--signal=USR1',cid], check=True, timeout=20)
             for _ in range(42):
                 actual = inspect_bounded(cid)
@@ -484,7 +516,7 @@ def run(registration_pin):
             if failure is None else None
         charges = None
         if failure is None:
-            try: charges = settle(reg, measured, own, sizes, actual, time.time())
+            try: charges = settle(reg, measured, own, sizes, actual, time.time(), context=p)
             except Exception as exc: failure = dict(error_type=type(exc).__name__, reason=str(exc)[:160])
         settled = failure is None and charges is not None
         exclusive_json(RUN/'completion.json', dict(status=(
@@ -496,7 +528,10 @@ def run(registration_pin):
     require(failure is None and settled, 'V06_AUDIT_TERMINAL_SETTLEMENT_REQUIRED')
 
 
-def inside(registration_pin):
+def inside(registration_pin, *, context=None):
+    p = _context(context)
+    MANIFEST, TESTS = p.MANIFEST, p.TESTS
+    CPU_DEBIT, OUTPUT_RESERVE = p.CPU_DEBIT, p.OUTPUT_RESERVE
     from collectors.okx.venue_capture_acceptance import reconcile_original_capture
     from tools.okx_overnight.a1_meter import own_cgroup, process_measurement, allocation
     from tools.okx_overnight.packet_c_worker import run_tests
@@ -504,6 +539,7 @@ def inside(registration_pin):
     require(sha('/control/worker-registration.json') == registration_pin,
         'V06_AUDIT_EXACT_WORKER_REGISTRATION_BYTES')
     reg = control_json(Path('/control/worker-registration.json').read_bytes())
+    if context is not None: p.validate_registration(reg)
     require(reg['caps'] == CAPS and reg['input_pins'] == INPUT_PINS
         and sha('/source.zip') == reg['source_zip_sha256'], 'V06_AUDIT_FROZEN_WORKER_REGISTRATION')
     group = own_cgroup(); expected = {'cpu.max':'200000 100000', 'memory.max':str(2*GIB),

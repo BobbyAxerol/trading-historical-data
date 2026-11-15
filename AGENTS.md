@@ -1,5 +1,19 @@
 # Historical Market Data — Locked Session Rules
 
+## V06-R2 explicit zero-worker generation —15Nov2026
+
+- R1 actually failed before worker/DB read on unchanged-manifest guard;
+  keep registration97c7bb9b…/ZIPd9d92b79…/PID3886077 journal unchanged.
+- New R2 has explicit context/new baseline754bb142…; exact old/new diff
+  UNKNOWN, no silent old repin or canonical write. Same original hard12UTC/
+  full6h admission and12000CPU/128GiBread/128MiBtemp/256MiBout/one worker.
+  Carry FULL old1080CPU/1536MiBread/32MiBout; new floors1620/2304MiB/48MiB.
+-170tiny Python3.12 stdlib fixtures PASS/0skip. Initial host3.10 run failed
+  sqlite.setlimit plus one assertion; neither read originals nor started jobs.
+  Source/config separate commits precede registration; normal slot/profile/
+  matching-codec fixtures mandatory. Card: OKX_V06_ZERO_WORKER_R2_20261115.md.
+  Source consistency is not coverage/release. No GET/CAS/timer/env/raw cleanup.
+
 ## H07 past-prefix source correction after actual audit quiescence —15Nov2026
 
 - H07-D2 at sourcef85c2a3 is CONSUMED/actual exit0: real six index minutes,
