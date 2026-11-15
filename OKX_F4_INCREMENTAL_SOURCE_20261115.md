@@ -260,3 +260,44 @@ no timer, new stage, GET, manifest, environment or market payload change.
     acceptance/publication and actual user/alert/scheduled/settlement remain.
     Match-native/upstream/whole-fit gates cannot be waived by180 model tests.
     Disposable temp fixtures cleaned; all market raw/partials/evidence retained.
+
+## Canonical tail + atomic public-revision stops — source preparation only
+
+1. **Authority/state:** SAME sole pending F4 prep2, original fixed F clock and
+   reservation; no new work grant, GET, native worker, timer or release.
+2. **Inputs:** frozen minute/daily/all-four-metric windows and exact projected
+   new tail; original shared F4 DailyLedger and genuine source/public evidence
+   are caller prerequisites, not inferred from helper return values.
+3. **Contract:** <=300 new contiguous rows only, never rewrite old overlap.
+   Daily amount18, minute/joined metrics24; preserve all native quantities,
+   causal time, quality, source hashes and unsupported taker NULL.
+4. **Reuse:** unchanged original minute writer; daily/metrics reuse its anchored
+   same-device exclusive-file/fsync/full-native-readback/hash pattern and
+   existing public Arrow schema/row validators. No frozen A1/F2/F3 edit.
+5. **Boundary:** new helper has no provider, entrypoint, snapshot promotion or
+   release authority. Source audit, full old overlap and actual reader/user/
+   terminal gates remain separately mandatory before any frontier advances.
+6. **IO:** one <=16MiB shard/native buffer, <=8MiB encoded tail, exact schema
+   metadata, ZSTD6, same original FD full readback/hash, final inode/path checks.
+   Guard/accounting callbacks remain mandatory; partials are not overwritten.
+7. **Revision stop:** shared ledger can atomically store <=64KiB canonical JSON
+   evidence and all <=4 group stops in ONE FULL-sync transaction. This avoids
+   a filesystem-evidence/DB crash gap; no next cycle can clear the first stop.
+8. **Schema/recovery:** this is the not-yet-activated F4 registry's own source
+   schema, NOT an old service DB migration. Wrong existing columns refuse.
+   Reopen verifies inline evidence SHA/bytes; first external-only evidence also
+   remains immutable. Group-cap overflow refuses before partial insertion.
+9. **Resources:** same pending prep2 1000CPU/512MiB read/32MiB output; no reset,
+   refund, environment change or market payload IO. Generated fixtures dispose
+   only their own temporary SQLite/files, retaining all host evidence.
+10. **Tests:** six new stdlib inline-stop cases and five tail contract cases;
+    combined191PASS/0skip/0error/0fail, CPU12.769976557s/peakRSS43004KiB
+    including fresh unchanged A1/F2/F3 source/config checks;1CPU/512MiB/60CPU,
+    native imports and real network DENIED. Three new native writer cases are written but
+    NOT_RUN; no codec/source/kernel/user/scheduled success is claimed.
+11. **Cleanup/safety:** no raw, accepted data, journal, image or other project
+    changed/deleted. A1 remains its original live controller/container.
+12. **Next:** original physical public/source overlap -> atomic revision stop
+    -> new tail shard -> immutable index preserving ALL old part references,
+    then whole worker/controller, actual native/user/alert/schedule/settlement.
+    Daily rankings cannot be fabricated from a partial updated universe.

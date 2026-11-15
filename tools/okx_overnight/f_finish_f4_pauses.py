@@ -9,7 +9,7 @@ from dataclasses import dataclass
 import hashlib
 import re
 
-from collectors.okx.catalog import CATALOG_PATH
+from collectors.okx.catalog import CATALOG_PATH,strict_json
 from collectors.okx.core_history import PATHS
 from collectors.okx.liquidity_pilot.liquidity import spread_id
 from collectors.okx.venue_bars import require
@@ -20,13 +20,13 @@ from tools.okx_overnight.n04_budget import DailyLedger,identifier
 from tools.okx_overnight.n04_plan import REST_SCOPE,ARCHIVE_SCOPE,group_id
 
 TABLE='f4_series_pauses'
-COLUMNS=('key','family','dataset','kind','identity','cycle','evidence_sha256','reason','observed_ms')
+COLUMNS=('key','family','dataset','kind','identity','cycle','evidence_sha256','reason','observed_ms','evidence_json')
 REASONS=frozenset(('NATIVE_SOURCE_REVISION','PUBLIC_OVERLAP_REVISION','SOURCE_UNIT_OR_PRECISION'))
 MAX_SERIES=4096
 DDL='''CREATE TABLE f4_series_pauses(
  key TEXT PRIMARY KEY,family TEXT NOT NULL,dataset TEXT NOT NULL,kind TEXT NOT NULL,
  identity TEXT NOT NULL,cycle TEXT NOT NULL,evidence_sha256 TEXT NOT NULL,
- reason TEXT NOT NULL,observed_ms INTEGER NOT NULL)'''
+ reason TEXT NOT NULL,observed_ms INTEGER NOT NULL,evidence_json TEXT)'''
 
 
 @dataclass(frozen=True)
@@ -117,7 +117,14 @@ class Registry:
                 ==(key,series.family,series.dataset,series.kind,series.identity)
             and row['reason'] in REASONS and type(row['observed_ms']) is int and 0<=row['observed_ms']<=now_ms,
             'F4_PAUSE_ORIGINAL_IMMUTABLE_SERIES_STOP_RECORD')
-        identifier(row['cycle']);identifier(row['evidence_sha256']);return dict(row)
+        identifier(row['cycle']);identifier(row['evidence_sha256'])
+        evidence=row['evidence_json']
+        if evidence is not None:
+            require(type(evidence) is str and 0<len(evidence.encode())<=65536
+                and encoded(strict_json(evidence))==evidence.encode()
+                and hashlib.sha256(evidence.encode()).hexdigest()==row['evidence_sha256'],
+                'F4_PAUSE_ORIGINAL_INLINE_EVIDENCE_HASH_AND_CANONICAL_BYTES')
+        return dict(row)
 
     def first(self,series,*,now_ms):
         require(type(series) is Series,'F4_PAUSE_EXACT_SERIES_KEY');key=series.key();self._meta(now_ms)
@@ -138,9 +145,40 @@ class Registry:
             if old is None:
                 require(self.db.execute('SELECT count(*) FROM '+TABLE).fetchone()[0]<MAX_SERIES,
                     'F4_PAUSE_REGISTRY_CAP_NO_SILENT_EVICTION')
-                self.db.execute('INSERT INTO '+TABLE+' VALUES(?,?,?,?,?,?,?,?,?)',
-                    (key,series.family,series.dataset,series.kind,series.identity,cycle,evidence_sha256,reason,observed_ms))
+                self.db.execute('INSERT INTO '+TABLE+' VALUES(?,?,?,?,?,?,?,?,?,?)',
+                    (key,series.family,series.dataset,series.kind,series.identity,cycle,evidence_sha256,reason,observed_ms,None))
         first=self.first(series,now_ms=now_ms)
         return dict(status='F4_SHARED_SERIES_STOP_RETAINED_NO_AUTO_UNPAUSE',first=first,
             later_evidence_did_not_replace_first=first['evidence_sha256']!=evidence_sha256,
+            provider_requests=0,budget_or_frontier_advanced=False,consumer_released=False)
+
+    def pause_evidence(self,series,*,cycle,evidence,observed_ms,now_ms):
+        """ALL group stops + bounded evidence in ONE original FULL-sync commit.
+
+        No filesystem-evidence/DB crash gap and no scan of other cycle roots.
+        This new F4 schema is not a migration of an existing service ledger.
+        Original first stops remain immutable even when already external-only.
+        Caller still proves the original physical/public/source revision.
+        """
+        require(type(series) is tuple and 1<=len(series)<=4
+            and all(type(item) is Series for item in series)
+            and len({item.key() for item in series})==len(series),
+            'F4_PAUSE_ATOMIC_BOUNDED_DISTINCT_GROUP')
+        identifier(cycle)
+        require(type(evidence) is bytes and 0<len(evidence)<=65536
+            and encoded(strict_json(evidence))==evidence and type(observed_ms) is int
+            and type(now_ms) is int and 0<=observed_ms<=now_ms,
+            'F4_PAUSE_BOUNDED_CANONICAL_INLINE_EVIDENCE_AND_ORIGINAL_CLOCK')
+        digest=hashlib.sha256(evidence).hexdigest();text=evidence.decode()
+        with self.shared.transaction():
+            self._meta(now_ms);self.shared.clock(now_ms)
+            missing=[item for item in series if self.first(item,now_ms=now_ms) is None]
+            require(self.db.execute('SELECT count(*) FROM '+TABLE).fetchone()[0]+len(missing)<=MAX_SERIES,
+                'F4_PAUSE_REGISTRY_CAP_NO_PARTIAL_GROUP_OR_EVICTION')
+            for item in missing:
+                self.db.execute('INSERT INTO '+TABLE+' VALUES(?,?,?,?,?,?,?,?,?,?)',
+                    (item.key(),item.family,item.dataset,item.kind,item.identity,cycle,digest,
+                     'PUBLIC_OVERLAP_REVISION',observed_ms,text))
+        return dict(status='F4_SHARED_GROUP_STOP_AND_EVIDENCE_ATOMIC_NO_AUTO_UNPAUSE',
+            first=[self.first(item,now_ms=now_ms) for item in series],
             provider_requests=0,budget_or_frontier_advanced=False,consumer_released=False)
