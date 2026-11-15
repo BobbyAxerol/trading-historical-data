@@ -183,3 +183,26 @@ MOCKED codec; actual kernel/native/canary/user/source/whole-F gates NOT_RUN.
     still need to persist their own original evidence through this shared API;
     this native-stage connection does NOT claim all source families complete.
     Test temporary directories disposed; raw/partials/acceptance retained.
+
+## Original wire revision → shared pause — same prep2, still no activation
+
+The exact VenueWire retained path and independent provenance join now invoke
+f_finish_f4_revision.retained. It invokes ORIGINAL ReplayWire.retained, never
+an injected green callback or GET fallback. ONLY its exact two-successful-
+responses/changed-bytes error is classified as a wire source revision. Both
+original request/receipt/response/SETTLED attempts are physically rechecked
+through the existing bounded-FD reader. The <=64KiB stop body uses original
+receipt times, not a new detection timestamp. Exclusive fsync then same shared
+Registry.pause retains first evidence; a crash in between recovers identical
+bytes before any GET. Unknown/tampered evidence keeps its original failure/
+cost, not a manufactured revision or a request retry. An identical second
+success preserves first observation and does not pause a healthy series.
+
+Five new generated cases PASS; combined157PASS/0skip/0error/0fail,
+CPU12.912881226s/peakRSS45740KiB INCLUDING fresh unchanged A1/F2/F3 frozen
+checks,1CPU/512MiB/60CPU/native imports+real network denied. Actual temporary
+files/fsync/SQLite ledgers, simulated transport; actual native/profile/canary/
+scheduled/user/alert/whole-job gate NOT_RUN. Same pending prep2/caps/clock and
+all earlier failures/costs retained. Public-overlap revision evidence and
+all-family native capture/release/controller integration remain unfinished;
+no timer, new stage, GET, manifest, environment or market payload change.

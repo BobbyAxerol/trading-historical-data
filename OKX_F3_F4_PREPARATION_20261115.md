@@ -662,3 +662,23 @@ frontier plan, publication/readers/users/alerts and genuine scheduled cycle.
 A1 observed live at epoch1794767489.943, original CID/noOOM/restart0; stage
 FORWARD_RECONCILIATION,37798.120519CPU-s/81663860518readB/26321117184tempB,
 acceptance=false/publication=false. Not a final disposition or ETA promise.
+
+## F4 original wire revision shared-stop connection — not commissioned
+
+Exact VenueWire retained and provenance joins now call the original replay
+implementation through f_finish_f4_revision. Only the exact original proven
+two-success/changed-bytes error triggers a shared STOP. Rechecks both original
+physical request/response/receipt/SETTLED rows, retains bounded fsynced stop
+evidence with original received times, then immutable shared series stop.
+Crash between evidence write and shared commit recovers identical evidence;
+next cycle cannot silently retry the revised series. Identical responses keep
+first observation; UNKNOWN/tampered evidence remains its original charged
+failure, not zero cost or a fabricated exchange revision. No GET fallback.
+
+Five new generated tests PASS; combined157PASS/0skip/0error/0fail,
+CPU12.912881226s/RSS45740KiB including fresh unchanged A1/F2/F3 source/config
+pins,1CPU/512MiB/60CPU/native imports+real network denied. This is source/
+temporary-ledger evidence, not actual native/kernel/canary/scheduled/user/alert
+acceptance. Same sole prep2 reservation pending, no new F start, quota, GET,
+image, manifest, venv or timer. Public-overlap and whole job/controller remain
+pending; source work is not being presented as a commissioned updater.

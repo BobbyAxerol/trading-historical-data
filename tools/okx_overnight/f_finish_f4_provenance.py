@@ -13,7 +13,8 @@ from collectors.okx.venue_bars import require
 from collectors.okx.venue_journal import encoded
 from tools.okx_overnight.f_finish_f4_meter import CommissionLedger
 from tools.okx_overnight.f_finish_f4_venue import Window,VenueWire
-from tools.okx_overnight.f_finish_f4_wire import ReplayWire
+from tools.okx_overnight.f_finish_f4_pauses import Registry
+from tools.okx_overnight.f_finish_f4_revision import retained
 from tools.okx_overnight.n04_budget import identifier,costs
 
 
@@ -28,6 +29,7 @@ def join_venue_receipts(window,records,*,wire,cycle):
     identifier(cycle)
     require(type(window) is Window and type(wire) is VenueWire
         and type(wire.ledger) is CommissionLedger and wire.cycle==cycle
+        and type(wire.pauses) is Registry and wire.pauses.db is wire.ledger.db
         and window in wire.venue_windows and type(records) is list and 1<=len(records)<=3,
         'F4_PROVENANCE_EXACT_WINDOW_RETAINED_WIRE_AND_DUAL_LEDGER')
     request=window.request();binding=hashlib.sha256(encoded(asdict(request))).hexdigest()
@@ -48,7 +50,7 @@ def join_venue_receipts(window,records,*,wire,cycle):
         params=request.params(doc['cursor'])
         # Invoke the original implementation, never an instance green callback
         # and never a get_or_replay fallback when original evidence is absent.
-        value=ReplayWire.retained(wire,request.path,params)
+        value=retained(wire,request.path,params)
         require(value is not None,'F4_PROVENANCE_MISSING_ORIGINAL_ATTEMPT_NO_GET_FALLBACK')
         receipt=value['receipt'];token=identifier(value['token']);response=doc['response'].encode()
         require(value.get('retained_reused') is True and value.get('replay_network_requests')==0

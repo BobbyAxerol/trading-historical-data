@@ -12,6 +12,7 @@ from collectors.okx.catalog import QualificationError
 from collectors.okx.venue_journal import encoded
 from tools.okx_overnight import f_finish_budget as f,f_finish_f4_meter as m
 from tools.okx_overnight import f_finish_f4_provenance as p
+from tools.okx_overnight.f_finish_f4_pauses import Registry
 from tools.okx_overnight.f_finish_f4_venue import VenueWire
 from tools.okx_overnight.n04_budget import DailyLedger
 from tests.test_okx_finish_f4_acceptance import fixture,CYCLE
@@ -34,9 +35,10 @@ def captured(kind='minute'):
             with DailyLedger(root/'daily.sqlite',binding=m.binding(ACT,SCOPE),
                     policy_digest=m.policy(SCOPE),now_ms=model.now) as shared:
                 meter=m.CommissionLedger(shared,finite,activation=ACT,token=TOKEN,scope=SCOPE,now_ms=model.now)
+                pauses=Registry(shared,activation=ACT,scope=SCOPE)
                 wire_root=root/'wire';wire_root.mkdir()
                 def transport(*args):model.calls.append(args);return model.body,dict(http_status=200)
-                wire=VenueWire(venue_windows=(window,),ledger=meter,root=wire_root,cycle=CYCLE,
+                wire=VenueWire(venue_windows=(window,),pauses=pauses,ledger=meter,root=wire_root,cycle=CYCLE,
                     clock_ms=lambda:model.now,guard=lambda n:None,growth=lambda:4096,transport=transport)
                 attempts=[]
                 for doc in docs:

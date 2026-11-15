@@ -139,11 +139,20 @@ class VenueWire(ReplayWire):
             if window.start_ms<value<=request.end_ms and params==request.params(value):
                 if self.pauses is not None:
                     from tools.okx_overnight.f_finish_f4_pauses import venue_series
-                    self.pauses.assert_open(venue_series(window),now_ms=self.clock_ms())
+                    series=venue_series(window)
+                    self.pauses.assert_open(series,now_ms=self.clock_ms())
+                    return series
                 return
         # The old ETH core/RFQ/released-spread/archive scope stays CLOSED and
         # unchanged; it cannot admit our extra fields/native daily or metrics.
         super()._validate(path,params)
         if self.pauses is not None:
             from tools.okx_overnight.f_finish_f4_pauses import legacy_request_series
-            self.pauses.assert_open(legacy_request_series(path,params),now_ms=self.clock_ms())
+            series=legacy_request_series(path,params)
+            self.pauses.assert_open(series,now_ms=self.clock_ms())
+            return series
+
+    def retained(self,path,params):
+        if self.pauses is None:return ReplayWire.retained(self,path,params)
+        from tools.okx_overnight.f_finish_f4_revision import retained
+        return retained(self,path,params)
