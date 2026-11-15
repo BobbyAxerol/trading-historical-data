@@ -47,8 +47,8 @@ def modeled(kind='minute'):
             journal.db.commit();charges=[]
             with patch.object(a,'_footer',return_value=256) as footer,patch.object(cls,'audit',
                     return_value=dict(status='PRIVATE_PAGE_SOURCE_EXACT_AUDIT_PASS',rows=len(current))) as native:
-                def run():return a.audit_venue(journal,window,cycle=CYCLE,deadline_ms=START+200*DAY,max_pages=3,
-                    guard=lambda:None,charge=lambda kind,size:charges.append((kind,size)))
+                def run(**kwargs):return a.audit_venue(journal,window,cycle=CYCLE,deadline_ms=START+200*DAY,max_pages=3,
+                    guard=lambda:None,charge=lambda kind,size:charges.append((kind,size)),**kwargs)
                 yield journal,window,records,run,footer,native,charges
         finally:journal.close()
 

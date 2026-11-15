@@ -610,3 +610,24 @@ Exact retained wire receipt to journal byte/observation joins are also still
 required, explicitly reported even after a native value audit; file hashes
 alone are not original GET/dual-ledger provenance.
 No new F budget/start, GET, build image, CAS, venv change or raw deletion.
+
+## F4 exact retained wire↔journal provenance — source connected, not activated
+
+New f_finish_f4_provenance joins native private pages with the ORIGINAL
+same-cycle wire request, byte-identical response and first received timestamp.
+Requires real CommissionLedger type and both original RESPONSE_DEBITED finite
+link/SETTLED shared GET after idempotent retained recovery. No GET/get-or-replay
+fallback, new reservation, latest-success timestamp or normalized-equivalence
+substitution. Native adapter wire= performs this join before final physical
+identity checks; without wire its explicit required flag remains TRUE. Future
+whole worker must pass its actual Session wire and qualify every remaining
+gate; this optional private diagnostic path is not publication permission.
+
+10new generated tests PASS with actual temporary SQLite/files/dual ledgers and
+injected simulated transport. Wrapper codec remains explicitly MOCKED. Full
+combined136PASS/0skip/0error/0fail;CPU11.753675291s/RSS45560KiB INCLUDING fresh
+unchanged A1/F2/F3 frozen pins,1CPU/512MiB/60CPU/native imports+network denied.
+Initial missing-attempt fixture hit the original unique constraint; narrowed
+the fixture mutation, did not bypass/change that constraint. Seven matching
+native codec tests still NOT_RUN. Same pending prep2, original clocks/caps and
+all failures/costs retained; actual updater/canary/schedule not commissioned.

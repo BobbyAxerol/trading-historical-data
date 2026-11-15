@@ -22,7 +22,7 @@
    Neither withdrawn native N204 entry point/receipt/ledger is activated.
 6. **Deliverables now:** f_finish_f4_venue.py/f_finish_f4_wire.py/
    f_finish_f4_stage.py/f_finish_f4_supervisor.py/f_finish_f4_worker.py/
-   f_finish_f4_acceptance.py and generated tests. Existing
+   f_finish_f4_acceptance.py/f_finish_f4_provenance.py and generated tests. Existing
    F4 meter/profile unchanged. No import-time GET/launch/write. Supervisor
    implements actual-ID lifecycle/watchdog/ACK/terminal collection, but is NOT
    activated and does not itself authenticate F3, settle or commission F4.
@@ -66,6 +66,10 @@
     A1/F2/F3 checks. Seven separate native codec cases written/syntax-checked,
     NOT_RUN. Initial new acceptance fixture confused native ratio request
     kinds with public column names; fixed fixture only, no API/scope change.
+    Provenance10new generated dual-ledger/retained-response tests PASS. Combined
+    136PASS/0skip/0error/0fail;CPU11.753675291s/RSS45560KiB including fresh
+    unchanged A1/F2/F3 pins. Initial missing-attempt fixture hit the ledger's
+    original unique constraint; corrected fixture only, no index waiver.
     Matching-image/profile/payload/users/actual canary/scheduled/alerts NOT_RUN.
 11. **Resources:** sole pending F4 prep2=1000CPU/512MiBread/32MiBout, token
     a84ae513bd8e29422440a673be7d1e59b14450e67bf10fbe890685d12b15e78a.
@@ -127,3 +131,13 @@ whole worker job/controller, publication/reconciliation for all source
 families and a cross-cycle global pause on a revised series. A per-window
 private pause cannot by itself qualify ongoing incremental operation. No
 actual helper/native/canary/scheduled/alert/service is claimed executed here.
+
+Provenance source is now connected: optional wire= on the private native
+adapter invokes exact retained request/response/first-observation joining and
+requires the original CommissionLedger finite link RESPONSE_DEBITED plus
+shared GET SETTLED, before final physical recheck. It invokes original retained
+implementation only; absent/unknown/revised evidence refuses, no GET fallback.
+No wire leaves the explicit required gate TRUE, so the future whole worker
+must supply its real Session wire before qualification/publication. Fixture
+integration uses actual temporary ledgers/files and simulated transport but
+MOCKED codec; actual kernel/native/canary/user/source/whole-F gates NOT_RUN.

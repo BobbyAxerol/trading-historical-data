@@ -8,6 +8,7 @@ from collectors.okx.catalog import QualificationError
 from collectors.okx.venue_bars import DAY,MINUTE,Instrument,RATIO_FIELDS
 from collectors.okx.venue_journal import encoded,digest
 from tools.okx_overnight import f_finish_f4_acceptance as a
+from tools.okx_overnight import f_finish_budget as finite
 from tools.okx_overnight.f_finish_f4_venue import Frontier,next_window
 
 START=1791158400000
@@ -33,7 +34,7 @@ def fixture(kind='minute',*,split=False):
     for ordinal,group in enumerate(groups):
         data=[original(kind,stamp) for stamp in group]
         response=encoded(dict(code='0',data=data));source=hashlib.sha256(response).hexdigest()
-        received=START+100*DAY+ordinal*MINUTE
+        received=finite.ACTIVATED*1000+120000+ordinal*1010
         raw=encoded(dict(binding=binding,cursor=cursor,observed_at_ms=received,response=response.decode()))
         selected={}
         for value in data:

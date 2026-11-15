@@ -22,6 +22,7 @@ from collectors.okx.venue_native_rest import NativeMinuteJournal
 from collectors.okx.venue_page_acceptance import _identity,_read
 from collectors.okx.venue_readonly_inventory import TABLES,PRIMARY_KEYS
 from tools.okx_overnight.f_finish_f4_venue import Window
+from tools.okx_overnight.f_finish_f4_provenance import join_venue_receipts
 from tools.okx_overnight.n04_budget import identifier
 
 MIB=1024**2
@@ -130,7 +131,7 @@ def _footer(raw,request,page):
         return reader.metadata.row_group(0).total_byte_size
 
 
-def audit_venue(journal,window,*,cycle,deadline_ms,max_pages,guard,charge):
+def audit_venue(journal,window,*,cycle,deadline_ms,max_pages,guard,charge,wire=None):
     """Actual native audit while the ORIGINAL single writer holds its lease.
 
     This private SAME-process read transaction is not a terminal-container
@@ -202,6 +203,7 @@ def audit_venue(journal,window,*,cycle,deadline_ms,max_pages,guard,charge):
             and journal.db.total_changes==before
             and journal.db.execute('PRAGMA data_version').fetchone()[0]==version,
             'F4_AUDIT_ORIGINAL_NATIVE_RESULT_OR_CONCURRENT_CHANGE')
+        joined=None if wire is None else join_venue_receipts(window,records,wire=wire,cycle=cycle)
         require(all(_identity((root/p['path']).stat(follow_symlinks=False))==tuple(p['identity'])
             and _identity((root/p['path']).parent.stat(follow_symlinks=False))==tuple(p['directory_identity'])
             and _identity(root.stat(follow_symlinks=False))==tuple(p['root_identity'])
@@ -209,6 +211,7 @@ def audit_venue(journal,window,*,cycle,deadline_ms,max_pages,guard,charge):
             'F4_AUDIT_PHYSICAL_SOURCE_CHANGED_DURING_ORIGINAL_NATIVE_AUDIT')
         value['report'].update(status='F4_PRIVATE_ORIGINAL_NATIVE_RAW_CURRENT_GRID_PASS_NOT_RELEASE',
             original_native_value_audit=native,physical_files=proofs,original_native_value_audit_required=False,
+            actual_wire_receipt_join_required=joined is None,wire_journal=joined,
             actual_terminal_and_public_reader_gates_still_required=True)
         return value
     finally:journal.db.rollback()
