@@ -644,6 +644,36 @@ queue admission/guard/progress must be independently observed after launch.
 The F3 controller and F4 actual commissioning remain pending, not published
 endpoints or an enabled updater. No raw, image or consumer environment changed.
 
+#### Actual r5 admission —15Nov2026 15:22:46UTC
+
+Source9b3faeb/config4ceef89;161frozen members,
+ZIP4c36dc55e5f703a0dbb43783f3387d3f29f3c7613465bbe5632642e1709ad0a5,
+config9af9e6a0ac63694f45b0dd298a83d0907fd8d5685aee9ff7c9ee3335048947f1.
+Actual MainPID2144843/active/running/NRestarts0, CPU7.856806s,
+memory.current31019008B. Actual cgroup is the exact child of the shared
+primus-build slice; cpu.max25000/100000, memory.max268435456,
+memory.swap.max0, pids.max64. Observed F2_QUEUE_WAIT for the original live
+A1 CID/PID3773137/controller3768968; no F2 worker started or manifest adopted.
+An earlier bootstrap observation had no progress/reservation yet; this later
+receipt independently verifies registration/reservation and actual progress.
+
+Ledger has ONE pending F0 queue PROBE; all F2-F5 WORKER starts0, GET0,
+stop_reason=null. Conservative total14,300CPU/29,527,900,160readB/
+213,909,504outputB includes ALL full preparation/queue reservations, NOT
+actual consumption. F0 uses8,400 of10,000CPU; F3 source preparation2,500 of
+30,000CPU. Deadline remains22Nov09:50:38UTC; A1's own deadline/caps remain
+separate and unchanged. Never borrow/refund old costs or renew the old queue.
+
+Physical free volume1,094,036,824,064B/root206,393,417,728B, above305/105GiB
+floors. Before adding this admission receipt, F metadata occupied417,792B
+allocated/293,967B logical/42files/temp0. Compared with the earlier34file/
+364,544B snapshot this is53,248B more allocated metadata, NOT new market data;
+the host-wide disk delta includes the separately running A1 and other jobs.
+No image/payload/venv was created by this source/queue round; generated fixture
+TemporaryDirectories were removed automatically. Original inputs/checkpoints/
+raw and all failure/source receipts remain. Exact private evidence:
+r5-actual-admission.json. Goal F remains ACTIVE, not complete.
+
 Read-only status command after activation:
 
 ```bash
