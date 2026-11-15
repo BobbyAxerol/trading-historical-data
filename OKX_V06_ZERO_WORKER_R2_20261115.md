@@ -71,3 +71,12 @@ Deterministic candidate closure130members/487984ZIP bytes; only the three
 new/edited V06 source/test members differ from committed HEAD at preparation.
 Actual current baseline schema/status19datasets/eight OKX index pins PASS.
 No claim of exact old-manifest diff. All previous costs/reserves remain charged.
+
+## Committed-source configuration
+
+Source commit e0dc2953a6ba81731c5ce2f0e4956a3983a283e4 pins all130members;
+ZIP487984bytes SHA2569f41e759269ea100bcc786e9e5b2cdfe97299b886ccf55d454ab2f3866a550c2.
+The separate configs/okx_v06_source_audit_r2_20261115.json records source,
+old-failure journal, prior-cost floor, exact new baseline and unchanged clock/
+caps. No registration/worker at this config preparation. Source/config must
+remain byte-identical to committed Git objects before actual registration.
