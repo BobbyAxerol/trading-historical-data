@@ -23,7 +23,8 @@ class F2StageTests(unittest.TestCase):
         original=deepcopy(q.CAPS);reg=registration()
         reg.update(schema=p.SCHEMA,caps=deepcopy(p.CAPS),tests=list(p.TESTS),bulk_authorized=True,
             bulk_mode='CONDITIONAL_SAME_WORKER_AFTER_NATIVE_FIT',publication_preparation_complete=True,
-            publication_cpu_reserve=6000,controller_cpu_reserve=600)
+            publication_cpu_reserve=6000,controller_cpu_reserve=600,
+            old_ohlcv_reference=dict(path='_primus_metadata/fixture/release.json',sha256='a'*64))
         reg['worker_deadline_epoch']=reg['worker_started_epoch']+24*3600
         self.assertIs(p.validate_registration(reg,now=f.ACTIVATED+101),reg)
         self.assertEqual(q.CAPS,original)
@@ -36,6 +37,7 @@ class F2StageTests(unittest.TestCase):
         self.assertEqual(result['uncertainty_multiplier'],2)
         self.assertEqual(result['full_original_scan_multiplier'],2)
         self.assertEqual(result['extra_remaining_cpu_reserve'],1500)
+        self.assertEqual(result['prior_public_preservation_output_reserve'],8*q.GIB)
         self.assertGreater(result['worker_total_cpu_estimate'],40000)
         self.assertLessEqual(result['worker_total_cpu_estimate'],50000)
         self.assertTrue(result['publication_controller_reserved_separately'])

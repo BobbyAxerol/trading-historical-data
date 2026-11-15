@@ -22,13 +22,17 @@ from tools.okx_overnight import f_finish_f2_qualification as q
 
 CAPS=dict(cpu_seconds=50000,read_bytes=700*q.GIB,temp_bytes=32*q.GIB,
     output_bytes=48*q.GIB,worker_wall_seconds=24*3600)
-TESTS=[*q.TESTS,'tests.test_okx_finish_f2_stage','tests.test_okx_finish_f2_admission']
+TESTS=[*q.TESTS,'tests.test_okx_finish_f2_stage','tests.test_okx_finish_f2_admission',
+    'tests.test_okx_venue_canonical_union','tests.test_okx_finish_f2_union',
+    'tests.test_okx_finish_f2_union_native']
 SCHEMA='HMD_OKX_FINISH_F2_SINGLE_WORKER_V1'
 PROGRESS_STATUS='F2_SINGLE_WORKER_ORIGINAL_CANONICAL_PRIVATE_RUNNING'
 
 
 def validate_registration(reg,*,now):
     value=q.validate_registration(reg,now=now,schema=SCHEMA,caps=CAPS,tests=TESTS,bulk_authorized=True)
+    from loaders.okx_snapshot_catalog import reference
+    reference(value.get('old_ohlcv_reference'))
     require(value.get('publication_preparation_complete') is True
         and value.get('publication_cpu_reserve')==6000 and type(value['publication_cpu_reserve']) is int
         and value.get('controller_cpu_reserve')==600 and type(value['controller_cpu_reserve']) is int
@@ -68,7 +72,11 @@ def remaining_fit(qualification,old_audit,*,pilot_bytes):
     writer=qualification['writer_process_cpu_seconds']*total/count
     query=max(value['process_cpu_seconds'] for value in queries)*windows
     remaining=math.ceil(2*(2*old['cpu_seconds_charged']+writer+query+1500))
-    output=math.ceil(2*(pilot_bytes*total/count+measured['output_bytes']+256*q.MIB))
+    # Old-public preservation is part of THIS worker, not a free finalizer.
+    # Fixed prior273600 rows/five products;8GiB covers retained-row rewrite
+    # and dual-acquisition evidence. Hardlinks do not duplicate new payload.
+    preservation_output=8*q.GIB
+    output=math.ceil(2*(pilot_bytes*total/count+measured['output_bytes']+256*q.MIB)+preservation_output)
     reads=math.ceil(measured['read_bytes_charged']+2*(2*old['read_bytes_charged']+4*output))
     cpu=math.ceil(measured['cpu_seconds_charged'])+remaining+60
     require(cpu<=CAPS['cpu_seconds'] and output<=CAPS['output_bytes'] and reads<=CAPS['read_bytes'],
@@ -77,6 +85,7 @@ def remaining_fit(qualification,old_audit,*,pilot_bytes):
         remaining_cpu_estimate=remaining,worker_total_cpu_estimate=cpu,
         worker_output_estimate=output,worker_read_estimate=reads,uncertainty_multiplier=2,
         full_original_scan_multiplier=2,extra_remaining_cpu_reserve=1500,
+        prior_public_preservation_output_reserve=preservation_output,
         publication_controller_reserved_separately=True,source_history_complete=False,consumer_released=False)
 
 
@@ -85,6 +94,7 @@ def after_qualification(reg,root,pin,nomination,qualification,*,guard,charge):
     from tools.okx_overnight.authority import exclusive_json
     from tools.okx_overnight.night_n2_release_data import create_index
     from tools.okx_overnight.v06_audit_runtime import database_pin,physical_witness,control_json
+    from tools.okx_overnight.f_finish_f2_union import assemble
     out=Path('/out');selected=nomination['eligible_requests']
     old=control_json(Path('/prior/result.json').read_bytes())
     with closing(__import__('sqlite3').connect(out/'candidate.sqlite')) as pilot:
@@ -144,11 +154,16 @@ def after_qualification(reg,root,pin,nomination,qualification,*,guard,charge):
                 guard=guard,charge=charge,scratch=out/'_scratch/canonical-duckdb'))
         require(len(queries)==nomination['eligible_windows'],'F2_STAGE_ALL_COMPLETE_WINDOW_PRIVATE_QUERIES')
         db.commit()
+        preserved=assemble(Path('/storage'),reg['old_ohlcv_reference'],payload,db,
+            out/'public-layout-shadow',out/'old-public-overlap-provenance.jsonl',guard=guard,charge=charge)
+        require(preserved['old_products_preserved']==5 and preserved['old_rows_preserved']==273600,
+            'F2_STAGE_ALL_FIVE_OLD_PRODUCTS_AND_273600_ROWS_PRESERVED')
     guard()
     return dict(status='F2_ORIGINAL_COMPLETE_WINDOW_CANONICAL_PRIVATE_NOT_RELEASE',original=report,
         qualification=qualification,remaining_fit=fit,private_queries=queries,
         canonical_index_sha256=sha(out/'canonical-candidate.sqlite'),
-        original_global_source_checked=True,old_public_overlap_checked=False,
+        old_preserving_public_layout=preserved,
+        original_global_source_checked=True,old_public_overlap_checked=True,
         installed_reader_tested=False,real_user_queries_tested=False,data_accepted=False,consumer_released=False,
         provider_gets=0,raw_deleted=0)
 

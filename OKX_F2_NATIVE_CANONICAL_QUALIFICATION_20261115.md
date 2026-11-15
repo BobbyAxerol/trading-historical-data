@@ -20,6 +20,14 @@ and query on four whole original windows before freezing a bulk successor.
 Do not extrapolate from a generated fixture or quiet partial day. A successful
 qualification remains private, never a full-source/canonical/release PASS.
 
+The full same-worker path now also PREPARES an old-preserving public-layout
+union: compare all overlapped economic/causal fields exactly, record both
+acquisition provenances, retain every old SOL/tail key and export only the
+four public index tables. Native writer/union/SDK fixtures and actual union
+are NOT_RUN until ordinary admission. The remaining-fit model reserves8GiB
+for old-preservation output inside48GiB, not extra quota. Controller and
+publication preparation/config are still incomplete; no worker activated.
+
 ## 3. Scope/non-goals
 
 Qualification uses four largest complete windows; the same worker can then

@@ -146,6 +146,55 @@ same full prep reservation. The successful138-case run has actual exit0.
 Actual new admission inspection at11:11:40UTC returned WAIT for exact A1 CID,
 PID3773137/controller3768968 still live; no manifest adoption/reservation/start.
 
+## F2 — preserve existing public coverage and exact overlap
+
+New `venue_canonical_union.py` compares bounded sorted streams. Every old
+key must either match ALL economic/causal/schema fields exactly in the new
+complete-window subset, or be retained unchanged. Only source label/hash and
+acquisition ingestion time may differ; BOTH values are recorded and hashed.
+No rounded Decimal comparison, unit/known-time/quality relaxation or revision
+auto-acceptance. Retained batches split at covered intervals AND missing
+timestamps, so no old shard can straddle a new shard and violate reader
+overlap checks. SOL and the existing tail cannot disappear silently.
+
+Native helper `f_finish_f2_union.py` uses the current manifest-authorized
+reader and verified-shard IO, anchored lossless writer and existing index
+schema. New payload is same-inode linked, not recopied. Old uncovered rows
+are bounded rewrites; only series/parts/coverage/universe enter the NEW index,
+never private f_* checkpoint tables. The single F2 stage now calls this helper
+and requires all five old products/273600 old rows preserved. This source path
+has NOT run on actual data: installed-reader/user/CAS flags remain false.
+
+The whole remaining-fit model includes8GiB for old-tail/provenance output
+INSIDE the existing48GiB worker ceiling, plus read allowance in the same
+700GiB worker cap and existing1500CPU finalization reserve. It does not
+increase F2/whole F caps or grant another successful worker. Full controller
+and publication preparation/separate executable config are still required.
+
+-155 generated stdlib tests PASS/0skip on existingPython3.12.13;
+ wall1.596301s/processCPU1.128485s/peakRSS42880KiB, actual exit0. Includes
+ explicit retained-byte ceiling flush before the4096-row ceiling.
+- First supplementary invocation used systemPython3.10 and accidentally
+ included native-codec fixtures under the native-denial harness:1 assertion
+ failure/15 errors, NOT a native run or PASS. Fixture now tests exact Decimal
+ value independent of scientific notation; original SQLite guards unchanged.
+ ProperPython3.12/std-only150/154-case and final155-case runs passed.
+- Eight changed pure/native modules AST PASS. Four new real codec/SDK union
+ fixtures PREPARED, NOT_RUN; existing four writer and four codec fixtures
+ also wait for ordinary heavy admission. No native slot bypass.
+- Shared F0 prep600CPU/128MiBread/8MiBout reserved separately for this
+ cross-cutting publication preservation work, not borrowed from F2 or A1.
+ All actual tests/prep/failed harness costs are included in this full debit.
+
+At15Nov11:39:34UTC the SAME A1 container/controller remain live, restart0,
+noOOM;186frozen checkout/source members and original ZIP match. Worker stage
+now FORWARD_RECONCILIATION, charged11049.2698CPU-s/read66413902083B,
+peakRSS1532400KiB/temp6228557824B. This is NOT final acceptance/publication.
+Volume free1116316536832B/root206813167616B; exact volume guard PASS. Private
+F runtime remains6metadata files/104493logicalB/118784allocatedB, no F2 run
+directory or worker. No raw/temp evidence deleted; reduced A1 scratch is its
+own engine lifecycle, not a claimed cleanup of original market payload.
+
 ## Remaining execution order
 
 F1 actual terminal/acceptance/publication -> F2 qualified canonical/native

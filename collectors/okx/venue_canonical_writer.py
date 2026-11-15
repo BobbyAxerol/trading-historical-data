@@ -6,6 +6,7 @@ audit, quarantine/lifecycle, finite admission, full-window close and global
 overlap/index/reader/user gates. Shards remain private even after readback.
 """
 import hashlib
+from decimal import Decimal
 import os
 from pathlib import Path
 import re
@@ -73,23 +74,48 @@ def _identity(info):
     return (*_node(info), info.st_size, info.st_mtime_ns, info.st_ctime_ns)
 
 
-def write_batch(root, batch, request, *, guard, charge):
-    """Write a NEW private same-volume shard with full typed/hash readback.
+def canonical_encoded(row):
+    """Lossless bounded evidence encoding; never coerce decimals to float."""
+    require(isinstance(row, dict), 'V06_CANONICAL_ENCODED_MAPPING')
+    converted = {}
+    for key, value in row.items():
+        require(isinstance(key, str), 'V06_CANONICAL_ENCODED_FIELD')
+        if isinstance(value, Decimal):
+            require(value.is_finite(), 'V06_CANONICAL_FINITE_DECIMAL_EVIDENCE')
+            value = {'decimal': str(value)}
+        else:
+            require(value is None or type(value) in (str, int)
+                or isinstance(value, list) and all(type(v) is str for v in value),
+                'V06_CANONICAL_EXACT_EVIDENCE_TYPES')
+        converted[key] = value
+    raw = encoded(converted)
+    require(len(raw) <= 16384, 'V06_CANONICAL_ENCODED_SINGLE_ROW_BOUND')
+    return raw
 
-    Parent root/binding directories must already exist and be private. Caller
+
+def write_canonical_rows(root, relative, rows, *, guard, charge):
+    """Write a NEW bounded canonical shard; no input/release authority.
+
+    Parent root/child directories must already exist and be private. Caller
     reserves room for one MAX_FILE shard, process/native buffers and all failed
     generations before entry. Guard/charge are mandatory, synchronous callbacks;
     this helper does not itself prove the worker's cgroup/whole-packet quota.
     Retain a partial on failure; never retry/replace/delete it here.
     """
-    checked = validate_batch(batch, request)
     require(callable(guard) and callable(charge), 'V06_CANONICAL_METERED_CALLBACKS')
     root = Path(root)
     require(root.is_absolute() and root.resolve() == root and not root.is_symlink(),
         'V06_CANONICAL_PHYSICAL_PRIVATE_ROOT')
-    binding = checked['binding']
-    require(re.fullmatch('[a-f0-9]{64}', binding) is not None, 'V06_CANONICAL_BINDING_PATH')
-    relative = Path(binding)/f"part-{checked['ordinal']:08d}.parquet"
+    relative = Path(relative)
+    require(not relative.is_absolute() and len(relative.parts) == 2
+        and re.fullmatch('[A-Za-z0-9_-]{1,128}', relative.parts[0]) is not None
+        and re.fullmatch(r'part-[0-9]{8}\.parquet', relative.name) is not None,
+        'V06_CANONICAL_NEW_RELATIVE_SHARD')
+    folder = relative.parts[0]
+    require(isinstance(rows, list) and 0 < len(rows) <= MAX_ROWS,
+        'V06_CANONICAL_INPUT_ROW_BOUND')
+    require(sum(len(canonical_encoded(row)) for row in rows) <= MAX_ENCODED,
+        'V06_CANONICAL_ENCODED_BYTE_BOUND')
     path = root/relative
     guard()
     # Lazy native imports: generated contract tests do not acquire a native
@@ -97,21 +123,28 @@ def write_batch(root, batch, request, *, guard, charge):
     import pyarrow as pa
     import pyarrow.parquet as pq
     from loaders.okx_venue import expected_schema
-    from tools.okx_overnight.night_n2_release_data import bar_projection, validate_row
+    from tools.okx_overnight.night_n2_release_data import validate_row
     schema = expected_schema('bars', 24)
-    canonical = [bar_projection(row) for row in batch['rows']]
-    for row in canonical:
+    dimensions = ('symbol','market','interval','base_currency','quote_currency','expiry_ms')
+    identity = tuple(rows[0].get(key) for key in dimensions)
+    previous = None
+    for row in rows:
+        require(set(row) == set(schema.names) and row['interval'] == '1m'
+            and tuple(row[key] for key in dimensions) == identity
+            and (previous is None or previous < row['time']),
+            'V06_CANONICAL_EXACT_FIELDS_SORTED_IMMUTABLE_PRODUCT')
         validate_row(row, 'bars')
-    table = pa.Table.from_pylist(canonical, schema=schema)
+        previous = row['time']
+    table = pa.Table.from_pylist(rows, schema=schema)
     require(table.get_total_buffer_size() <= MAX_ARROW
-        and table.to_pylist() == canonical, 'V06_CANONICAL_ARROW_EXACT_VALUES_AND_BOUND')
+        and table.to_pylist() == rows, 'V06_CANONICAL_ARROW_EXACT_VALUES_AND_BOUND')
     guard()
     directory_flags = os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW
     root_fd = os.open(root, directory_flags)
     try:
         root_node = os.fstat(root_fd)
         require(stat.S_ISDIR(root_node.st_mode), 'V06_CANONICAL_ROOT_DIRECTORY')
-        folder_fd = os.open(binding, directory_flags, dir_fd=root_fd)
+        folder_fd = os.open(folder, directory_flags, dir_fd=root_fd)
         try:
             folder_node = os.fstat(folder_fd)
             require(stat.S_ISDIR(folder_node.st_mode) and folder_node.st_dev == root_node.st_dev,
@@ -130,7 +163,7 @@ def write_batch(root, batch, request, *, guard, charge):
                 charge('read_bytes', before.st_size+table.get_total_buffer_size())
                 guard(); handle.seek(0)
                 reader = pq.ParquetFile(handle)
-                require(reader.metadata.num_rows == checked['rows'] and reader.num_row_groups == 1
+                require(reader.metadata.num_rows == len(rows) and reader.num_row_groups == 1
                     and reader.metadata.row_group(0).total_byte_size <= MAX_ARROW
                     and reader.schema_arrow.equals(schema, check_metadata=True),
                     'V06_CANONICAL_EXACT_FOOTER_SCHEMA')
@@ -148,7 +181,7 @@ def write_batch(root, batch, request, *, guard, charge):
                 require(_identity(before) == _identity(os.fstat(handle.fileno()))
                     == _identity(os.stat(relative.name, dir_fd=folder_fd, follow_symlinks=False))
                     and _node(root_node) == _node(root.stat(follow_symlinks=False))
-                    and _node(folder_node) == _node(os.stat(binding, dir_fd=root_fd, follow_symlinks=False))
+                    and _node(folder_node) == _node(os.stat(folder, dir_fd=root_fd, follow_symlinks=False))
                     and path.resolve() == path, 'V06_CANONICAL_UNCHANGED_ANCHORED_SHARD')
                 os.fsync(folder_fd)
         finally:
@@ -156,10 +189,24 @@ def write_batch(root, batch, request, *, guard, charge):
     finally:
         os.close(root_fd)
     guard()
-    return dict(checked, status='PRIVATE_MINUTE_SHARD_TYPED_READBACK_NOT_ACCEPTANCE',
+    return dict(status='PRIVATE_CANONICAL_SHARD_TYPED_READBACK_NOT_ACCEPTANCE',
+        rows=len(rows), first_ms=rows[0]['time'], last_ms=rows[-1]['time'],
         relative_path=relative.as_posix(), sha256=digest.hexdigest(), bytes=before.st_size,
-        input_sha256=input_digest(batch['rows']),
         native_codec_validated=True, schema_contract='hmd-okx-venue-consumer-v1',
         amount_scale=24, source_proof_verified=False, lifecycle_proof_verified=False,
         global_overlap_reconciled=False, data_accepted=False, consumer_released=False,
         provider_gets=0, raw_deleted=0)
+
+
+def write_batch(root, batch, request, *, guard, charge):
+    """Project one already reconciled native batch using the SAME writer."""
+    checked = validate_batch(batch, request)
+    require(callable(guard) and callable(charge), 'V06_CANONICAL_METERED_CALLBACKS')
+    guard()
+    binding = checked['binding']
+    require(re.fullmatch('[a-f0-9]{64}', binding) is not None, 'V06_CANONICAL_BINDING_PATH')
+    from tools.okx_overnight.night_n2_release_data import bar_projection
+    receipt = write_canonical_rows(root, Path(binding)/f"part-{checked['ordinal']:08d}.parquet",
+        [bar_projection(row) for row in batch['rows']], guard=guard, charge=charge)
+    return {**receipt, **checked, 'status':'PRIVATE_MINUTE_SHARD_TYPED_READBACK_NOT_ACCEPTANCE',
+        'native_codec_validated':True, 'input_sha256':input_digest(batch['rows'])}
