@@ -488,6 +488,29 @@ No new raw, image, consumer environment change, updater or push/merge.
 
 ## Remaining execution order
 
+### Source-preparation coordination —15Nov2026, after r2 observation
+
+The r2 ACTIVE observation above is historical. Only that metadata queue was
+cooperatively stopped to settle its serial PROBE before F3/F4 source work.
+Actual r2 is terminal MainPID0/exit1/NRestarts0, CPU7.920223s; its handler
+retains the FULL900CPU/8GiBread/4MiBout, no refund/reset. The private append-only
+CPU erratum preserves the original erroneous admission literal as non-evidence.
+No A1/data-worker signal, raw deletion, manifest or endpoint change occurred.
+
+F3 prep1 reserves1000CPU/256MiBread/16MiBout inside F3, worker starts0.
+Four new artifact/reference source and test modules have52 generated tests
+PASS, not native or release acceptance; see `OKX_F3_F4_PREPARATION_20261115.md`.
+The exact A1 remains running at15Nov14:11:45UTC: FORWARD_RECONCILIATION,
+20967.286526CPU-s/72510544527readB/13926420480tempB, peakRSS1532400KiB,
+noOOM/restart0, acceptance/releasefalse. Its186 source pins and ZIP match;
+F2's separate206-member closure/config remains unchanged.
+
+At this observation F accounting conservatively retains8800CPU/10GiBread/
+124MiBout including the pending F3 reservation; these are reservations, not
+measured consumption. GET0/new workers0/global stop_reasonNone. F2 automatic
+coordination must be restored in a NEW separately pinned queue generation
+after source preparation; r2 is not rerun and no consumed authority renewed.
+
 F1 actual terminal/acceptance/publication -> F2 qualified canonical/native
 reader -> F3 all70 disposition + causal ATM/held -> F4 actual commissioning
 and scheduled cycle -> F5 six-group2025 pilot and capacity-qualified expansion.

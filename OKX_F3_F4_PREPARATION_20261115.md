@@ -75,3 +75,40 @@ Actual F3 native/artifact/user gates, F4 pinned-container canaries, alert and
 observed scheduled cycle remain NOT_RUN. No service/timer is installed by
 these modules. After actual A1 PASS, finish F2 first, then those gates; F5
 six-group ETH2025 pilot remains conditional on accepted applicable releases.
+
+## F3 private artifact and streaming reference preparation —15Nov2026
+
+`f_finish_f3_artifact.py` reuses N03's hash-locked offline backend, package
+validation and wheel auditor. Only a NEW private build copy gets its new
+version; the original committed project, reader dependencies and frozen A1/F2
+source are unchanged. Original and transformed input hashes are distinct.
+The caller must supply verified committed assets, not the unrelated dirty
+README. An existing released version, changed dependency/build hook, unsafe
+path, existing private work directory or wrong input pin refuses before build.
+This preparation did NOT build a wheel, change a venv or qualify rc13.
+
+`f_finish_f3_reference.py` streams both exact disjoint index grids through
+the existing confirmed-close validator: bounded400-row/64KiB owned batches,
+all-row precision/order/count checks, first/middle/last as-of comparisons and
+negative probes before/between/after coverage. A hash/manifest error is not
+accepted as proof of a coverage gap. No future bootstrap or forward fill;
+index coverage alone never certifies native book coverage or held freshness.
+Its actual public-reader adapter remains callable only in a separately
+qualified finite worker. Existing full30 policy, past-prefix/held and bounded
+replay auditors will be reused; the withdrawn H07/rc12 launcher is not run.
+
+Matching52 generated source tests PASS/zero skips/errors/failures,
+Python3.12.13, session exit0: wall0.363808s/CPU0.188915s/peakRSS34536KiB.
+Native imports/network were denied; one CPU/512MiB AS/60CPU bounds. This is
+source evidence, NOT installed-wheel/native/physical-payload/two-user proof.
+All186 A1 pins/ZIP and the separately frozen206-member F2 closure still match.
+
+F3 source preparation retains its full1000CPU/256MiBread/16MiBout reservation
+inside the existing F3 allocation; no data-worker start or provider GET.
+Metadata queue r2 was cooperatively stopped and fully charged beforehand so
+the serial F ledger can admit separate source preparations. Actual terminal
+r2 CPU is7.920223s; the admission receipt's incorrect CPU literal is corrected
+by append-only `f3-prep1-admission-erratum.json`, never by editing/refunding the
+old receipt. Restore F2 orchestration with a NEW queue generation after these
+preparations, preserving r2's full900CPU/8GiBread/4MiBout debit and all old
+receipts. A1 is still live; neither A1 nor a data worker was signalled.
