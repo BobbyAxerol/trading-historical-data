@@ -21,8 +21,10 @@
    JsonWire/DailyLedger, finite dual meter and existing native normalizers.
    Neither withdrawn native N204 entry point/receipt/ledger is activated.
 6. **Deliverables now:** f_finish_f4_venue.py/f_finish_f4_wire.py/
-   f_finish_f4_stage.py and generated tests. Existing F4 meter/profile unchanged.
-   No import-time GET/launch/write.
+   f_finish_f4_stage.py/f_finish_f4_supervisor.py and generated tests. Existing
+   F4 meter/profile unchanged. No import-time GET/launch/write. Supervisor
+   implements actual-ID lifecycle/watchdog/ACK/terminal collection, but is NOT
+   activated and does not itself authenticate F3, settle or commission F4.
 7. **Order:** source fixtures/commit → complete controller/worker/watchdog and
    freeze config → genuine predecessor/native gates → canary/reconciliation/
    actual scheduled-cycle/alert gates → only then ongoing services.
@@ -46,6 +48,11 @@
     deliberately does not claim actual source/Parquet/coverage qualification.
     Combined85PASS/0skip/0errors/0fail after order regression; CPU11.430648305s/
     RSS44712KiB INCLUDING fresh A1/F2/F3 frozen closure/config checks, unchanged.
+    Supervisor12generated lifecycle/ledger/watchdog-protocol tests PASS. Full
+    combined97PASS/0skip/0errors/0fail;CPU14.361358878s/RSS45124KiB including
+    fresh A1/F2/F3 frozen closure/config checks, unchanged. Actual read-only
+    systemctl probe of unused F4 timer returned LoadState=not-found/exit0;
+    Docker binary /usr/bin/docker exists. No timer/container was created.
     Matching-image/profile/payload/users/actual canary/scheduled/alerts NOT_RUN.
 11. **Resources:** sole pending F4 prep2=1000CPU/512MiBread/32MiBout, token
     a84ae513bd8e29422440a673be7d1e59b14450e67bf10fbe890685d12b15e78a.
@@ -60,3 +67,13 @@
     At epoch1794761804.721 volume free1085039796224B/root206326431744B;
     ownF491520allocatedB/56files/temp0 (+12288B from prior479232B), A1 live.
     Generated test directories were disposable; no raw/partial/evidence deleted.
+
+Supervisor preserves one create/start intent, same-ID observation recovery and
+UNKNOWN on continued metadata failure. Requires actual pending F4 WORKER lease,
+original source/registration, real independent finite watchdog before start,
+fresh kernel+exact Docker profile before ACK, actual clean exit and bound result.
+Only a ONE-CPU last-sample+elapsed upper bound is reported if final cgroup is
+gone; no clamp/refund or running ExitCode0 claim. Whole F/day settlement, full
+source/coverage/release chain, worker stale-ACK/resource guards, native canary,
+actual scheduled updater cycle and alert acceptance remain mandatory pending
+work; this source commit does not install services or advance any frontier.

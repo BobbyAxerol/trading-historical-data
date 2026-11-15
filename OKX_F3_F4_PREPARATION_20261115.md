@@ -528,3 +528,24 @@ native tests and actual worker/controller/commissioning remain NOT_RUN.
 Combined shared-source suite85PASS/0skip/0error/0fail, CPU11.430648305s/
 RSS44712KiB including fresh immutable A1/F2/F3 closure/config checks. Source
 only: no GET, native payload read, canonical/environment mutation or timer.
+
+## F4 actual-ID supervisor source, not activated
+
+New f_finish_f4_supervisor implements one frozen substage lifecycle under the
+ordinary Bobby slot/pending whole F4 worker lease. It checks original source/
+registration, arms+inspects a separate owned finite deadline watchdog BEFORE
+start, joins fresh worker kernel with exact actual Docker profile before ACK,
+and requires actual clean exit+bound result. Transient observations re-poll the
+SAME CID, never create/start again or manufacture terminal facts. Continued
+unknown stays retained; whole finite/day settlement and commissioning remain
+the caller's mandatory later gates. Does not invoke withdrawn N204.
+
+12new generated tests PASS, including complete lifecycle and unit/fragment
+protocol models; no actual Docker/systemd write. Combined97PASS/0skip/0error/
+0fail; CPU14.361358878s/RSS45124KiB including frozen A1/F2/F3 verification.
+Read-only actual systemctl show on unused F4 source-probe timer confirmed
+not-found/inactive/emptyFragmentPath and exit0; /usr/bin/docker exists. Prep2
+remains the sole pending source lease; no new budget/clock/start or GET.
+Remaining: frozen whole F4 worker/controller/accepted-source/scope pipeline,
+stale-ACK/resource/ledger integration, matching native tests and actual
+canary/scheduled/alerts/service qualification. No completion claim.
