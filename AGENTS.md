@@ -1,5 +1,18 @@
 # Historical Market Data — Locked Session Rules
 
+## M3 fixture start CONSUMED; corrective proposal NOT approved —15Nov2026
+
+- ActualM3 offline2CPU4GiB profile passed;104native fixtures103PASS/1ERROR,
+  zero skips. Invalid module2 SWAP bar fixture stopped BEFORE all real-part
+  measurements. Exit1/noOOM/restart0/controllerMainPID0; retain exact receipts
+  and FULL1200CPU/4GiBread/2GiBtemp/256MiBout debit, never relabel full PASS.
+- Post-terminal test now uses permitted FUTURES/ETH-USD dated instrument;
+  same missing-minute assertions, no production/endpoint/data change. Corrected
+  native test NOT_RUN. ONE corrective M3-r1 needs separate approval, proposed
+ 600TOTALCPU/2CPU4GiB/20min/SAME17:30:40UTC master, no old cost/start reset.
+  Do not register/start/retry before approval. Exact12-field proposal:
+  OKX_A1_M3_R1_CORRECTIVE_PROPOSAL_20261115.md. Broad goal remains OPEN.
+
 ## Actual V06/M2 terminal; M3 source qualified —15Nov2026
 
 - V06 settled exit0/noOOM/restart0/all116131pages; consistency audit only,

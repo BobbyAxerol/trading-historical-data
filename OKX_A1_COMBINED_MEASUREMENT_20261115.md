@@ -107,3 +107,31 @@ Expected runtime, only after the committed-source/config and terminal gates:
   M3 pins the real failed predecessor and cannot erase/relabel it as green.
   Old closures need not match the post-terminal checkout; immutable old ZIPs
   and registrations remain the authoritative execution evidence.
+
+## Actual one-start M3 fixture gate —15Nov05:49UTC, CONSUMED
+
+- Source `f07ced5`, separate config `d10a095`,148member ZIP
+  `cd49558175e626c7b3436e2d019616480b446519832a289e5aee2e648620d561`;
+  registration `d589cb89defda8cd9950380f8595ce243cecf4fc0c9413e6da0356f811a67f9f`.
+  Actual CID `a8aeddbf59ec7e0266c2b62b49a8ecd9f180398cf377d1f929a82468006b0cbd`,
+  offline2CPU4GiB actual kernel/profile passed; controller normal build slot.
+-104native tests ran,103PASS/1ERROR/0skip/0assertion-failures,26.367017wall/
+  18.22348CPU-s/258916KiB process RSS. Tests receipt SHA
+  `fe608198b7fd0a55554644b032a9667133f7eb4fdd6d411e25a831793b8554f0`.
+  Only failing test is missing-reference-minute fixture: module2 defaults
+  incorrectly used SWAP/ETH-USDT, excluded by the archive packet's bar scope.
+  All other combined/native parity/partial benchmark fixtures passed, including
+  the compact-selector regression. This is NOT all-suite PASS or real-data fit.
+- Gate stopped BEFORE any original eight-part measurement. Actual exit1 at
+  05:49:16UTC/noOOM/restart0; controller failed/MainPID0. Worker charged
+  378.719727CPU/451773104readB; all-root643072outputB/temp0. Cgroup peak is
+  UNAVAILABLE, not zero or inferred from requested4GiB. FULL1200CPU/4GiBread/
+  2GiBtemp/256MiBout MUST carry to successors, including the unused reserve.
+- Terminal SHA `89e652f87a48022151cf44c82566ea8e3e4804b910771cee6d13ddf4f13bb87a`;
+  completion SHA `9ad92c87b9cacc460981c40fc2d03bba5d817a015460fba01fd4868435747715`.
+  Old ZIP/registration/receipts/config remain immutable; no M3 restart allowed.
+- Post-terminal fixture source now uses FUTURES/ETH-USD/ETH-USD-261127 and
+  checks the SAME one missing minute/private reader assertion. No production
+  scope, coverage, checker or data changes. Corrected native fixture remains
+  NOT_RUN until the explicitly proposed single corrective run is approved.
+  See [M3-r1 proposal](OKX_A1_M3_R1_CORRECTIVE_PROPOSAL_20261115.md).

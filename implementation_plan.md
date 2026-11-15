@@ -1,5 +1,16 @@
 # _get_data Implementation Plan
 
+## Actual M3 fixture gate consumed; one corrective start proposed —15Nov2026
+
+[M3 actual receipts](OKX_A1_COMBINED_MEASUREMENT_20261115.md#actual-one-start-m3-fixture-gate-15nov0549utc-consumed):
+offline2CPU4GiB actual profile,104tests/103PASS/1invalid bar fixture ERROR/0skip;
+no real eight-part measurement. Exit1/noOOM/restart0/controllerMainPID0. Source
+fixture corrected to allowed dated FUTURES scope, native correction NOT_RUN.
+[M3-r1 exact proposal](OKX_A1_M3_R1_CORRECTIVE_PROPOSAL_20261115.md) requires
+separate ONE corrective-start approval,600newTOTALCPU, unchanged original
+master/caps and FULLoldM31200debit; NOT registered/started. No oldretry/reset/
+GET/CAS/env/timer/cleanup/push. Full S1/T1/H07/H10/H09A remain OPEN.
+
 ## V06 audit settled; M2 stopped; combined qualification next —15Nov2026
 
 [R2 closeout](OKX_V06_ZERO_WORKER_R2_20261115.md#actual-source-audit-closeout-15nov0538utc):

@@ -109,12 +109,13 @@ class BatchedPipelineNativeTests(unittest.TestCase):
     def test_missing_reference_minute_remains_missing_with_private_reader(self):
         from tools.okx_overnight.a1_benchmark import PrivateA1Harness
         with tempfile.TemporaryDirectory() as folder:
-            root=Path(folder);artifact,_=self.artifact(root,'bars',module='2')
-            expected=[dict(kind='bars',instrument='ETH-USDT-SWAP',bar='1m',start_ms=STAMP,end_ms=STAMP+120000)]
+            root=Path(folder);instrument='ETH-USD-261127'
+            artifact,_=self.artifact(root,'bars',module='2',kind='FUTURES',scope='ETH-USD',instrument=instrument)
+            expected=[dict(kind='bars',instrument=instrument,bar='1m',start_ms=STAMP,end_ms=STAMP+120000)]
             actual=build([artifact],root/'new',prefix='r',guard=lambda:None,expected=expected,prepared_exact=True)
             self.assertEqual(actual['gap_buckets'],1);self.assertFalse(actual['expected_intervals_complete'])
             reader=PrivateA1Harness(root/'new','r/candidate.json',sha(root/'new/r/candidate.json'))
-            coverage=reader.coverage(kind='bars',instrument='ETH-USDT-SWAP',bar='1m')
+            coverage=reader.coverage(kind='bars',instrument=instrument,bar='1m')
             self.assertEqual(coverage['intervals'][0]['missing'],1)
             self.assertFalse(coverage['continuity_certified'])
 
