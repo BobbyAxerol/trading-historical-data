@@ -8,10 +8,10 @@ native/wheel/two-user/terminal and single-writer publication evidence.
 import copy
 from datetime import datetime
 import hashlib
+import json
 import re
 
 from collectors.okx.catalog import strict_json
-from collectors.okx.history_ingest import encoded
 from collectors.okx.venue_bars import require
 from loaders.okx_snapshot_catalog import reference
 from storage_manifest import validate_accepted_release_manifest
@@ -62,7 +62,10 @@ def project(previous_raw,*,expected_previous_sha256,wheel,qualification,stamp):
     require(found==set(TARGETS),'F3_BOTH_ORIGINAL_DATASETS_REQUIRED_NO_PARTIAL_OR_NEW_DATASET')
     result['updated_at']=stamp
     validated=validate_accepted_release_manifest(result)
-    raw=encoded(validated)+b'\n'
+    # The actual atomic storage writer uses indented/sorted JSON. A compact
+    # semantic serialization would predict a DIFFERENT CAS hash and make
+    # shadow/post gates fail even when exactly the intended content is written.
+    raw=(json.dumps(validated,indent=2,sort_keys=True)+'\n').encode('utf-8')
     require(0<len(raw)<=4*MIB,'F3_BOUNDED_PROPOSED_MANIFEST')
     return dict(status='F3_PRIVATE_READER_POINTER_PROJECTION_NOT_PUBLICATION',
         previous_sha256=expected_previous_sha256,manifest=validated,manifest_bytes=raw,

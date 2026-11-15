@@ -232,3 +232,73 @@ still match. Actual free: volume1095265607680B; root206396809216B. This is
 actual running progress, NOT an ETA, data gate or completion claim. The F2
 metadata queue remains stopped during this serial source preparation; restore
 a NEW generation after settlement. No data worker or A1 restart occurred.
+
+## F3 authenticated successor and actual-user release path preparation
+
+Only metadata queue r5 was cooperatively stopped after verifying its exact
+main PID and active A1. Actual r5 terminal: MainPID0/failed/NRestarts0,
+CPU8.373442s. Its handler retained the FULL900CPU/8GiBread/4MiBout lease;
+no A1/data worker was signalled. New F3 prep3 is PENDING,1000CPU/512MiBread/
+32MiBout. Keep it pending until the host/release controller is ready, then
+restore a NEW queue generation once; no queue or old debit is reset.
+
+`f_finish_f3_admission.py` authenticates the ORIGINAL A1 -> F2 chain, exact
+F2 clean terminal/source/registration, settled finite lease and all four
+original user receipts. It accepts only the approved venue projection, not
+an externally advanced latest manifest. Historical timely F2 completion is
+audited at its recorded time; this grants no expired F2 execution authority.
+Actual F3 still requires its own current admission/profile/lease/clock.
+
+An actual serialization defect was fixed before release: F3's predicted
+manifest checksum now uses the SAME sorted/indented JSON plus newline as
+`write_release_manifest`, not a compact semantic encoding. A generated-file
+regression compares the real atomic writer's bytes and SHA exactly. The
+future matching native suite is now125cases (previous124 plus this case),
+still NOT_RUN in the pinned image. No A1/F2 frozen source member changed.
+
+`f_finish_f3_probe.py` now contains the actual-query program and finite unit
+descriptor for each real user's OWN pool/.venv. Before importing any reader,
+it hashes the new wheel and verifies manifest/native codec bindings. Six
+closed-index as-ofs cover BOTH separate grids; three negative probes prohibit
+bridging the unsupported interval. Noon inside/outside held legs and the
+known midnight past-bootstrap witness retain causal/native flags. A tiny
+original book prefix checks real cancel/resume and query-bound cursor; it
+never claims the whole output window was read. Original hashes remain active.
+Each unit reserves1GiB decode in16GiB read,1000CPU/1800s,1CPU2GiB/noSwap,
+no network/capabilities and the shared1CPU2GiB publication slice.
+
+The shadow descriptor binds the SAME canonical lake at a unit-private view
+and overrides ONLY its manifest with the prepared candidate file. No global
+mount, hardlink/copy of payload, or reader access to private state is implied.
+The canonical path stays writable at the mount layer so Thanhvuong must get
+real EACCES/EPERM denials, not a misleading EROFS/missing-file success. The
+actual host controller must still validate these mounts/profile/terminals,
+grant only scoped new metadata read ACLs, and compare all four query receipts.
+
+`f_finish_f3_release.py` checks actual terminal contents, timely native/source/
+wheel/result chain and retained70 dispositions, then prepares only the small
+code wheel/qualification and reader-only projection. It never rewrites book
+payload, unmasks a series, launches a user unit or performs CAS by itself.
+Host execution controller/config, actual native gates, real users, limited
+reader updates and final CAS are still NOT_RUN; source is not publication.
+
+Read-only actual environment inspection found Bobby .venv AND dedicated
+.venv-hmd-reader at0.1.0rc6, Thanhvuong's own .venv at0.1.0rc4. Their uv project
+metadata still pins those wheel versions. A manifest update alone will NOT
+upgrade notebooks. After native and shadow gates, the admitted code-only HMD
+update must preserve every other dependency and update those pins so a later
+uv sync does not undo it; no environment/project metadata was changed here.
+The initial sudo rg inspection was refused without mutation; the permitted
+own-user Python read then verified only the HMD metadata entries.
+
+Final matching source run:53PASS/zero skips/errors/failures,Python3.12.13,
+oneCPU/512MiB AS/60CPU, native/network imports denied; CPU0.756280499s,
+peakRSS34480KiB. Initial14-case run had5fixture setup errors (wrong generated
+manifest field path), corrected to storage.supported_loader_contract_versions;
+that failed result is retained, not relabeled as a production/native failure.
+
+Actual observation epoch1794757195.744: unchanged A1 running/noOOM/restart0,
+FORWARD_RECONCILIATION CPU26755.038891/read75919525269B/temp18153754624B/
+peakRSS1532400KiB, acceptance=false/release=false. All186 A1 and206 F2
+members/config still match. Free volume1091568218112B, root206366904320B.
+F2/F3 data-worker starts remain0; no GET/build image/delete/install/CAS/timer.

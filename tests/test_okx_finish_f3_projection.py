@@ -1,6 +1,8 @@
 """Generated F3 reader pointers, not an authenticated predecessor or release."""
 from copy import deepcopy
 import hashlib
+from pathlib import Path
+import tempfile
 import unittest
 
 from collectors.okx.catalog import QualificationError
@@ -88,6 +90,14 @@ class ProjectionTests(unittest.TestCase):
     def test_malformed_or_timezone_free_stamp_refuses(self):
         for stamp in ('','wrong','2026-11-15T16:00:00'):
             with self.subTest(stamp=stamp),self.assertRaises(QualificationError):self.call(stamp=stamp)
+
+    def test_predicted_cas_hash_equals_actual_atomic_writer_bytes_not_compact_json(self):
+        from storage_manifest import write_release_manifest
+        result=self.call()
+        with tempfile.TemporaryDirectory() as directory:
+            path=write_release_manifest(Path(directory),result['manifest'])
+            self.assertEqual(path.read_bytes(),result['manifest_bytes'])
+            self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(),result['manifest_sha256'])
 
 
 if __name__=='__main__':unittest.main()
