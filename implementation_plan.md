@@ -1,5 +1,17 @@
 # _get_data Implementation Plan
 
+## Combined A1 pipeline preparation —15Nov2026, source only
+
+[Combined pipeline and exact limits](OKX_A1_COMBINED_PIPELINE_PREPARATION_20261115.md):
+all-row checks + bounded transactions + native Arrow finalization explicitly
+composed; original pipeline stays differential oracle.53tiny fixtures PASS/
+0skip; real combined native/parity/throughput still NOT_RUN. Exclusive stage
+measurement includes deferred sort/Arrow work without double-charging writer
+time or dividing Python work by2CPUs. All130V06/127M2 frozen bytes unchanged.
+No worker/payload/DB/GET/CAS/env/timer/cleanup/push. Carry additional60CPU/
+64MiBread/1MiBout prep with every prior debit/UNKNOWN/original master; native
+qualification/all-stage remaining fit must precede full acceptance successor.
+
 ## A1 Arrow finalizer preparation —15Nov2026, source only
 
 [Exact evidence/limits](OKX_A1_ARROW_FINALIZATION_PREPARATION_20261115.md):

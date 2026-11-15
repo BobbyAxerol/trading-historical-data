@@ -1,5 +1,18 @@
 # Historical Market Data — Locked Session Rules
 
+## Combined A1 candidate preparation —15Nov2026, NOT activated
+
+- Explicit new pipeline composes prepared incoming, bounded transactions and
+  native Arrow writer. Original pipeline/prefix proof and all130V06/127M2
+  bytes unchanged.53tiny fixtures PASS/0skip; combined native tests NOT_RUN.
+- Real stage profile excludes nested/deferred Arrow pulls from writer costs;
+  benchmark/controller still unmeasured. No CPU-cap divisor or fit claim.
+  Carry NEW60CPU/64MiBread/1MiBout prep plus all three prior60CPU preps,
+  FULL M2 and old known/UNKNOWN costs. No old clock/cap/start/reset/retry,
+  original DB/payload, GET/CAS/env/timer/cleanup/push change. Matching native
+  all-stage qualification precedes successor. Card:
+  OKX_A1_COMBINED_PIPELINE_PREPARATION_20261115.md. Full goal remains OPEN.
+
 ## A1 Arrow finalizer preparation —15Nov2026, NOT activated
 
 - New helper receives already fully checked/deduped native Arrow; it is NOT

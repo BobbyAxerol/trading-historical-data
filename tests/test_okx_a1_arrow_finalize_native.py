@@ -13,14 +13,15 @@ from tools.okx_overnight.a1_arrow_finalize import finalize
 class NativeFinalizationTests(unittest.TestCase):
     def write(self, db, output, *, expected=None, batch_rows=2):
         output.mkdir()
-        return finalize(db, output, prefix='r', expected=expected or {},
+        destination=output/'r';destination.mkdir()
+        return finalize(db, destination, prefix='r', expected=expected or {},
             guard=lambda: None, charge=lambda n: None, budget=lambda: None,
             index_cap=4*1024**2, payload_cap=64*1024**2, max_parts=100000, batch_rows=batch_rows)
 
     def read_parts(self, root):
         import pyarrow.parquet as pq
         rows=[]
-        for path in sorted(root.glob('part-*.parquet')):
+        for path in sorted((root/'r').glob('part-*.parquet')):
             with pq.ParquetFile(path) as part: rows.extend(part.read(use_threads=False).to_pylist())
         return rows
 
@@ -43,9 +44,37 @@ class NativeFinalizationTests(unittest.TestCase):
                 db.execute(sql); result=self.write(db,root/'new')
             self.assertEqual(self.read_parts(root/'new'),helper.values(root/'original',original))
             self.assertEqual(result['rows'],original['rows'])
-            with sqlite3.connect(root/'new/index.sqlite') as got, sqlite3.connect(root/'original/r/index.sqlite') as want:
+            with sqlite3.connect(root/'new/r/index.sqlite') as got, sqlite3.connect(root/'original/r/index.sqlite') as want:
                 self.assertEqual(got.execute('SELECT * FROM series').fetchall(),want.execute('SELECT * FROM series').fetchall())
                 self.assertEqual(got.execute('SELECT * FROM coverage').fetchall(),want.execute('SELECT * FROM coverage').fetchall())
+                # Exercise the actual public-root/relative-prefix relationship,
+                # not merely a glob that can hide an invalid index reference.
+                import pyarrow.parquet as pq
+                from collectors.okx.numeric_archive import sha
+                for relative,pin,length,count in got.execute('SELECT path,sha,bytes,rows FROM parts'):
+                    part=root/'new'/relative
+                    self.assertTrue(part.is_file());self.assertEqual(part.stat().st_size,length)
+                    self.assertEqual(sha(part),pin)
+                    with pq.ParquetFile(part) as reader:self.assertEqual(reader.metadata.num_rows,count)
+            self.assertFalse((root/'new/r/candidate.json').exists())
+            # A generated PRIVATE test descriptor only. No accepted manifest,
+            # source-proof flag or real capture receipt is fabricated/changed.
+            from collectors.okx.numeric_archive import atomic_json,sha
+            from tools.okx_overnight.a1_benchmark import PrivateA1Harness
+            descriptor=deepcopy(original);index=root/'new/r/index.sqlite'
+            descriptor['index']=dict(path='r/index.sqlite',bytes=index.stat().st_size,sha256=sha(index))
+            candidate=root/'new/r/candidate.json';atomic_json(candidate,descriptor)
+            reader=PrivateA1Harness(root/'new','r/candidate.json',sha(candidate))
+            values=self.read_parts(root/'new');cursor=None;actual=[]
+            for _ in range(len(values)+1):
+                page=reader.page(kind='trades',instrument=values[0]['instrument'],
+                    start_ms=values[0]['event_ts_ms'],end_ms=values[-1]['event_ts_ms']+1,
+                    max_rows=1,max_bytes=65536,cursor=cursor)
+                actual.extend(page['table'].to_pylist());cursor=page['cursor']
+                if cursor is None:break
+            self.assertIsNone(cursor)
+            self.assertEqual(actual,values)
+            self.assertFalse(reader.release['consumer_released'])
 
     def test_all_product_fields_remain_exact_and_metadata_restored(self):
         import duckdb
@@ -64,7 +93,7 @@ class NativeFinalizationTests(unittest.TestCase):
                 result=self.write(db,root/'out')
             self.assertEqual(self.read_parts(root/'out'),values)
             self.assertFalse(result['source_proof_verified']);self.assertFalse(result['consumer_released'])
-            for path in (root/'out').glob('part-*.parquet'):
+            for path in (root/'out/r').glob('part-*.parquet'):
                 with pq.ParquetFile(path) as part:
                     self.assertTrue(part.schema_arrow.equals(table.schema,check_metadata=True))
 
@@ -112,7 +141,7 @@ class NativeFinalizationTests(unittest.TestCase):
             result=self.write(db,root/'out',batch_rows=256)
             self.assertEqual((result['rows'],result['parts']),(4097,2))
             self.assertEqual(self.read_parts(root/'out'),rows)
-            for path in (root/'out').glob('part-*.parquet'):
+            for path in (root/'out/r').glob('part-*.parquet'):
                 with pq.ParquetFile(path) as part:
                     self.assertLessEqual(part.metadata.num_rows,4096)
                     self.assertLessEqual(part.read(use_threads=False).get_total_buffer_size(),8*1024**2)
@@ -128,7 +157,7 @@ class NativeFinalizationTests(unittest.TestCase):
             root=Path(folder);db.register('input_rows',table);db.execute('SELECT * FROM input_rows')
             with self.assertRaisesRegex(QualificationError,'CANONICAL_ORDER'):
                 self.write(db,root/'out',batch_rows=1)
-            self.assertFalse((root/'out/candidate.json').exists())
+            self.assertFalse((root/'out/r/candidate.json').exists())
 
     def test_overlapping_or_precounted_intervals_are_not_accepted(self):
         import duckdb
