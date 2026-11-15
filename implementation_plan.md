@@ -1,5 +1,14 @@
 # _get_data Implementation Plan
 
+## M3-r1 corrective measurement APPROVED —15Nov2026
+
+[Exact approved packet](OKX_A1_M3_R1_CORRECTIVE_PROPOSAL_20261115.md): ONE
+offline2CPU4GiB corrective start/zero retries;20min/600TOTALCPU with original
+17:30:40UTC master and FULLoldM3debit. Separately freeze source/config, then
+normal-slot full matching suite before eight whole-part/all-field comparisons
+and six private partial queries. No full-A1/release/fetch/env/timer/cleanup.
+Old proposal-only notes below remain historical; all broad goal gates OPEN.
+
 ## A1 successor metadata/context source prepared —15Nov2026
 
 [Post-terminal source evidence](OKX_A1_COMBINED_MEASUREMENT_20261115.md#explicit-successor-context-preparation-15nov2026-not-activation):

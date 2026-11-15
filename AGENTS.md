@@ -1,5 +1,18 @@
 # Historical Market Data — Locked Session Rules
 
+## M3-r1 explicitly APPROVED —15Nov2026
+
+- Owner approved ONE corrective start/zero retries, offline2CPU4GiB,
+ 20min/600TOTALCPU/4GiBread/2GiBtemp/256MiBout, original17:30:40UTC master.
+ 120CPU+128MiB prep and120CPU+128MiB controller INCLUDED. Full old1200M3
+ debit and every prior debit/UNKNOWN retained. No budget/clock/start reset.
+- Separate source/config/new immutable root; normal build slot/five leases.
+ Full matching native suite/zero skips BEFORE SAME8wholeparts/77089rows and
+ six private partial queries. No GET/originalDB/fullA1/CAS/image/env/timer/
+ deletion/push/merge. Any failure stops, no retry. Exact12-field authority:
+ OKX_A1_M3_R1_CORRECTIVE_PROPOSAL_20261115.md. Earlier proposal-only entries
+ below are historical, superseded ONLY for this exact approved finite packet.
+
 ## A1 successor context preparation —15Nov2026, NO new activation
 
 - Combined controller helpers/entrypoints now take explicit context; current

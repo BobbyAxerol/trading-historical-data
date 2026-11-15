@@ -1,9 +1,19 @@
-# M3-r1 — one technical corrective qualification, PROPOSED / NOT STARTED
+# M3-r1 — one technical corrective qualification, APPROVED / PREPARING
+
+Approved preparation15Nov06:31:01UTC: separate context/root/unit/env and exact
+eight-file M3 receipt pins; authenticate consumed104-test failure and actual
+old2CPU4GiB profile without relabelling it PASS. Full matching suite retained,
+including context/corrective regressions; source-only selection35tests PASS,
+0skips,0.080s, no Arrow/DuckDB/pandas/numpy import. Prep test bounded1CPU/
+512MiBAS/30CPU/60wall inside the120CPU preparation reserve. This is not a
+native qualification or eight-part result. Source/config freeze precedes
+registration; existing old receipts and unrelated dirty work stay untouched.
 
 1. **Authority:** owner ordered goal remains active. This is an explicit
    request for ONE corrective start after M3's one-start fixture gate was
    consumed, not implicit permission to restart its launcher. Approval asked
-   separately; do not register or start before a positive owner response.
+   separately; owner explicitly replied: "Duyệt một lượt M3-r1 trong đúng
+   giới hạn trên". This approval does not renew old starts or broaden scope.
 2. **Objective:** rerun the matching suite with its bar fixture corrected,
    then, ONLY if every test passes, qualify the SAME eight whole input parts
    and six bounded private reader queries already specified by M3.
