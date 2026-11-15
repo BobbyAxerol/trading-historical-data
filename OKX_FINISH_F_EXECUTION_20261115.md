@@ -463,6 +463,29 @@ match. F0 prep11 reserves and retains300CPU/128MiBread/8MiBout. New r2 must
 freeze this source and a separately committed config before actual admission;
 all prior costs are included, and no old worker or queue generation is reused.
 
+### Actual r2 queue admission — 15Nov13:48UTC
+
+Source31d5c50 and separate config829ae37 are committed; source ZIP
+99499690f2285a35296eb75396424672239cb3278aa869660170f432e74474df,
+161members, config9811839b75500f013fa615167109bf6d9be88d9f71b7d54fb3e8c1da6124198a.
+Actual `primus-hmd-okx-f2-queue-20261115-r2.service` is active/running,
+PID1582476/NRestarts0. Kernel cgroup confirms25000/100000CPU,
+268435456B memory/noSwap/64PIDs, unchanged shared300000/100000CPU/8GiB;
+onlylo is present and no ordinary build-slot FD is held. Its private actual
+admission receipt records the real unit/profile, initial2545poll/510host
+whole-wait fit,833000CPU-ms/5143265280readB with2x margin and durable budget.
+
+Actual heartbeat is F2_QUEUE_WAIT against live original A1 PID3773137;
+no F2 generation, native data worker, acceptance or publication occurred.
+F accounting includes7800CPU/9.75GiBread/108MiBout with one expected pending
+queue PROBE, GET0/response0/new workers0/no stop_reason. These include FULL
+conservative reservations, not claims that7800CPU or9.75GiB was consumed.
+Immediately before this receipt the whole F private namespace held19files,
+226110logicalB/282624allocatedB/temp0; the additional receipt is small
+metadata. Queue read allowance does NOT allocate8GiB on disk. Real mount
+guard PASS; available volume1102751694848B/root206427258880B, above floors.
+No new raw, image, consumer environment change, updater or push/merge.
+
 ## Remaining execution order
 
 F1 actual terminal/acceptance/publication -> F2 qualified canonical/native
