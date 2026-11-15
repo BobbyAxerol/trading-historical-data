@@ -356,3 +356,49 @@ no timer, new stage, GET, manifest, environment or market payload change.
     incremental/source/publication gates, actual native/users/alerts/scheduled
     cycle/settlement remain. All host raw/partials/evidence retained; disposable
     generated fixtures cleaned. No actual clone/canonical payload job ran.
+
+## Original H06/N04 journal observation bridge — same source preparation
+
+1. **Authority/state:** SAME sole pending F4 prep2, no fresh reserve/GET/worker,
+   matching-native run, daemon, timer, publication or environment change.
+2. **Inputs:** exact original HistoryRequest, one own-phase original journal,
+   frozen cycle and actual new-scope dual-metered VenueWire/shared Registry.
+   Accepted predecessor/frontier/scope and whole-fit remain host prerequisites.
+3. **Contract:** original eleven ETH REST series only, <=300-minute window;
+   no autonomous history expansion. Original N04 CycleLimits/cycle rows remain
+   the caller's persisted caps/deadline, not replaced by this protocol adapter.
+4. **Reuse:** original n04_cycle capture/event stage and HistoryJournal for
+   index/funding/borrow; original IncrementalNonbookJournal amount24 for six
+   bars/mark series. No changed frozen default schema or old DB migration.
+5. **Observation:** retain/replay original wire before any fresh GET; pass the
+   first actual original receipt time into journal ingest, not the generic
+   capture callback's new current time. Exact original response rows and BOTH
+   accounting settlements are required before raw/Parquet/cursor advancement.
+6. **Recovery:** pending raw must join the same original response/observation
+   BEFORE original journal recovery. Rehashed raw/new observation, missing
+   original receipt or UNKNOWN cannot fall back to a new request or new clock.
+7. **Integrity:** exact original journal classes/profiles; own physical root/
+   original regular same-inode writer lock and actual flock checked before
+   forward IO. Instance-supplied green journal method overrides refuse.
+8. **Boundary:** bridge is protocol wiring, not a source/grid/current/public
+   auditor or scheduler. Empty remains unresolved; native and global source
+   revision integration, public overlap, canonical snapshot and release remain
+   required. No bridge result becomes an accepted frontier or commissioning.
+9. **Resources:** same1000CPU/512MiB read/32MiB output pending; original F and
+   day counters retained, no reset/refund. Pending raw read uses conservative
+   MAX_PAGE_BYTES accounting; guard and same finite/global backoff stay in use.
+10. **Tests:** nine new stdlib cases include all11 scope identities, real empty
+    temp journals/SQLite/dual-wire files, original-observation recovery, UNKNOWN,
+    real lock identity and original N04 stage routing. Combined213PASS/0skip/
+    0error/0fail, CPU13.75178813s/peakRSS44132KiB INCLUDING fresh unchanged
+    frozen A1/F2/F3 checks,1CPU/512MiB/60CPU, native+real network denied.
+    Empty fixtures do NOT test codecs; three new nonempty native cases are
+    written/syntax PASS/NOT_RUN. New F4 native total25, none claimed executed.
+11. **Actual progress:** at epoch1794772100.990 original A1 remains running/
+    noOOM/restart0, FORWARD_RECONCILIATION, CPU42675.488691s,
+    read83756969643B/temp29523210240B; acceptance/release false. F still17500CPU
+    charged/reserved, pending1, GET0/new data starts0, no global stop.
+12. **Next/cleanup:** commit this source; continue whole plan/job/controller and
+    full core/non-book/liquidity source/public/canonical gates. Actual native,
+    source/profile/users/alert/genuine scheduled cycle/settlement precede any
+    updater. Disposable fixtures cleaned; host raw/partials/evidence untouched.
