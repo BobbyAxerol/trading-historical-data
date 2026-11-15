@@ -682,3 +682,40 @@ temporary-ledger evidence, not actual native/kernel/canary/scheduled/user/alert
 acceptance. Same sole prep2 reservation pending, no new F start, quota, GET,
 image, manifest, venv or timer. Public-overlap and whole job/controller remain
 pending; source work is not being presented as a commissioned updater.
+
+## F4 joined venue job path and actual-public-reader source — NOT activated
+
+Added f_finish_f4_venue_group: exact original finite stage/resume -> complete
+native/raw/current/grid/dual-wire audit per feature -> unchanged canonical
+projection. Metrics must join all four same-product/snapshot/range native
+features, preserving six supported values, units, causal flags and original
+feature lineage. Check every group pause before the first stage; if one feature
+is incomplete, retain the group without a partial canonical overwrite. Active
+original journal classes/own phase roots and original cycle/deadline/caps stay.
+
+Added f_finish_f4_public: read-only pinned CURRENT manifest/descriptor/index,
+physical same-volume shards, bounded footer/decode preflight and ORIGINAL
+unbound SDK page. Last indexed time is only a proposed <=5minute/one-day
+query. Every actual tail row/grid/native feature must pass; certificate binds
+physical rows/index/witness but does not claim full historical continuity.
+Frozen group overlap must reproduce each exact certificate; no latest re-pin.
+One original SDK read serves all four feature proofs. Conservative complete
+touched decode is charged, not merely returned bytes. Preflight and SDK each
+read a compressed copy; both charged, in addition to actual Session accounting.
+Canonical data/manifest/environment unchanged; no actual payload queried here.
+
+23new generated cases (13group/capture +10public-tail models) PASS; full
+180PASS/0skip/0error/0fail,CPU10.777473553s/peakRSS45840KiB INCLUDING fresh
+unchanged frozen A1/F2/F3 pins,1CPU/512MiB/60CPU/native imports+network denied.
+Capture models use real temporary original SQLite/flock but MOCK stage/native
+audit; public models are not real SDK/Parquet evidence. Nine new actual native
+cases written and syntax PASS, NOT_RUN. Total new-F4 native cases16 await the
+actual admitted matching-image gate. Prior166/174/176 passes/costs preserved.
+
+Same sole prep2 pending1000CPU/512MiBread/32MiBout; whole F charged/reserved
+17500CPU, GET0/new data starts0. A1 actual at1794769799.211 remains running
+same CID/PID/noOOM/restart0, FORWARD_RECONCILIATION,40233.180777CPU-s/
+82728881082readB/27929894912tempB; no acceptance/publication yet. Whole job/
+controller, all-family canonical writer/union/revision/publication, actual
+native/profile/users/alerts/scheduled cycle and terminal settlement still owed.
+No new reservation, source-pin adoption, image, timer, venv or raw deletion.

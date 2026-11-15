@@ -206,3 +206,57 @@ scheduled/user/alert/whole-job gate NOT_RUN. Same pending prep2/caps/clock and
 all earlier failures/costs retained. Public-overlap revision evidence and
 all-family native capture/release/controller integration remain unfinished;
 no timer, new stage, GET, manifest, environment or market payload change.
+
+## Venue group capture/audit/projection + pinned public overlap — source only
+
+1. **Authority/state:** SAME sole F4 prep2 token/caps/clock pending, no new
+   stage start, API call, matching native execution, timer or release.
+2. **Inputs:** exact original one-window journals, dual-metered VenueWire and
+   shared pause Registry; frozen group/cycle/deadline/pages. Public inputs are
+   the exact CURRENT manifest/snapshot/index and original SDK physical shards.
+3. **Contract:** minute/daily is one source; metrics is ALL four supported
+   native kinds at one native identity/lifecycle/snapshot/range. Never project
+   one partial feature into a replacement public joined row.
+4. **Reuse:** f_finish_f4_venue_group calls original stage -> complete original
+   native/raw/current/grid/wire audit for EVERY feature -> existing N203
+   projection/validators. No replacement codec, float tolerance or taker field.
+5. **Boundary:** exact current same-snapshot group, full grids, native buffer
+   <=16MiB/canonical<=8MiB/feature-lineage<=4MiB. Source certificates are still
+   subject to actual F predecessor/scope/lifecycle/profile admission.
+6. **Capture/recovery:** check all group pauses before any forward stage; exact
+   original journal classes/own-phase physical roots/active leases. Original
+   stage retains cycle/deadline/pages/observations. One incomplete feature
+   defers the whole group, no partial canonical join or automatic retry.
+7. **Projection:** retain base/quote/contract quantities and daily18/minute24
+   profiles. All six supported metric values plus exact per-feature original
+   lineage; unqualified taker remains NULL. Both lineage and source audits are
+   returned privately; they do not advance any public frontier.
+8. **Public proof:** f_finish_f4_public uses original unbound SDK page, not an
+   instance green callback. Last indexed time proposes only <=5minute/1day
+   query; EVERY actual grid row/native feature must then pass. New bounded-tail
+   certificate binds current descriptor/index/metadata/rows/physical witness,
+   not full-history continuity. Frozen certificates must reproduce exactly;
+   no retained/latest re-pin. Four feature overlaps reuse ONE public SDK read.
+9. **Resources/integrity:** physical same-volume pinned FD shards, exact schema
+   and all footer groups checked before decode; <=300refs/64MiB compressed per
+   pass/64MiB conservative touched decode/8MiB owned output. Preflight and SDK
+   each read their own copy and BOTH reads are charged; actual Session rchar/
+   logical decode/codec reserve and whole quota remain mandatory. Final shard/
+   index/manifest identities checked. No full month/universe materialization.
+10. **Tests:** 23new generated cases (13group/capture +10public-tail models).
+    Combined180PASS/0skip/0error/0fail;CPU10.777473553s/peakRSS45840KiB INCLUDING
+    fresh unchanged frozen A1/F2/F3 checks,1CPU/512MiB/60CPU/native imports+real
+    network denied. Actual temporary SQLite/flock for capture models, but
+    stage/native/source/projection-schema/SDK physical calls are explicitly
+    modeled in stdlib cases. Nine new matching-native cases written/syntax
+    PASS, NOT_RUN; with earlier7,16new-F4 native cases await their real gate.
+    Prior166/174/176 passes retained, no previous failure/cost reset.
+11. **Actual progress/quota:** A1 at epoch1794769799.211 remains original CID/
+    PID3773137/noOOM/restart0, FORWARD_RECONCILIATION;40233.180777CPU-s/
+    82728881082readB/27929894912tempB, acceptance=false/release=false. Whole F
+    charged/reserved17500CPU, pending1, new data starts0, GET0. This is not ETA.
+12. **Next/cleanup:** whole job/controller, canonical snapshot writer/old-union,
+    original public-overlap revision evidence/shared pause, all-family capture/
+    acceptance/publication and actual user/alert/scheduled/settlement remain.
+    Match-native/upstream/whole-fit gates cannot be waived by180 model tests.
+    Disposable temp fixtures cleaned; all market raw/partials/evidence retained.
