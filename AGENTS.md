@@ -1,5 +1,18 @@
 # Historical Market Data — Locked Session Rules
 
+## A1-M3 combined measurement preparation —15Nov2026, NOT registered
+
+- Same8WHOLEparts/77089rows; original pipeline vs batched original/prepared
+  checkers, every canonical/staging value. Fresh measurement DBs only, then
+  private partial6query benchmark; never full density/acceptance/publication.
+-59tiny stdlib fixtures PASS/0skip; native NOT_RUN. Both130V06/127M2 frozen
+  closures/registrations MATCH. Shared context/benchmark hooks MUST wait for
+  actual BOTH worker+controller terminal; api_ready deliberately false now.
+- New finite1200TOTALCPU/4GiBread/2GiBtemp/256MiBout includes240prep+120control,
+  one2CPU4GiB offline worker/zero retry, SAME17:30:40UTC master. Retain full
+  old/M2/four-prep costs and UNKNOWN; no clock/cap reset, original DB, GET/CAS/
+  env/timer/cleanup/push. Card: OKX_A1_COMBINED_MEASUREMENT_20261115.md.
+
 ## Combined A1 candidate preparation —15Nov2026, NOT activated
 
 - Explicit new pipeline composes prepared incoming, bounded transactions and

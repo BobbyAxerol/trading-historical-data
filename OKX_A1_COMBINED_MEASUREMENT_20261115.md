@@ -1,0 +1,83 @@
+# A1-M3 — combined pipeline qualification on the original eight whole parts
+
+1. **Authority/status:** finite successor measurement within the owner's
+   auto-approved ordered completion goal, not a consumed DR3/M2 retry or a
+   larger full-A1 grant. SOURCE PREPARATION ONLY; no config/registration or
+   worker exists yet. V06 and M2 retain their exact frozen source closures.
+2. **Objective:** qualify prepared exact checking, bounded transactions and
+   native Arrow finalization together against the original pipeline. Measure
+   actual per-stage CPU/wall/read and bounded reader queries before deciding
+   whether a full remaining acceptance successor fits the original envelope.
+3. **Scope/non-goals:** the SAME eight complete NORM1 parts, 77,089 rows across
+   six trade and two bar families; no clipped receipts or reduced denominator.
+   Every source row is checked. Compare all canonical values AND every staging
+   column/digest/ordinal for reference, batched/original checker and
+   batched/prepared checker. Fresh measurement DBs only: no retained original
+   DB, source replay/resume certificate, GET, image build/pull, CAS, consumer
+   environment, timer, cleanup, push or merge.
+4. **Inputs/prerequisites:** immutable NORM1/failed DR3 pins from
+   `a1_digest_packet`; current manifest
+   `754bb1421bd7b48b7f0c3a67a688ad4db94cba66fd06659f6296485108cf7284`.
+   Original M2 registration
+   `bb7aac77ebc38182a373abc81d998f2dd603823c2b685acde090cea4bb7a6def`
+   and source ZIP
+   `8876a27ee3eb530ed17bbc5d17af6d410327f7da820d46695d3f3db09cd55290`.
+   Actual V06 worker/controller and M2 worker/controller must be terminal;
+   M2 must have genuine exit0/noOOM/restart0, full eight-part parity and
+   settled costs. An absent/failed/unobserved predecessor is not PASS.
+5. **Guide/reuse:** implementation_plan H06/H07 full S1/T1 acceptance and
+   H10 release gates; reuse the original pipeline, source proof/checker,
+   prepared incoming, bounded transaction/Arrow helpers, exact kernel profile,
+   ordinary slot/five leases, shared meter/guards and the existing six-query
+   private reader benchmark. No duplicate public endpoint or fabricated
+   accepted manifest. Explicit partial reader authority remains private.
+6. **Deliverables:** `a1_combined_packet`, `a1_combined_control` and
+   `a1_combined_measurement`; fixtures, source/config commits and immutable
+   runtime receipts. The shared controller needs an explicit context API and
+   benchmark factory hook ONLY AFTER both frozen holders become terminal;
+   until then `api_ready()` deliberately refuses registration.
+7. **Ordered execution:** pure fixtures/source review → prove both holders
+   terminal → explicit shared API/default-M2 regression → focused source
+   commit → separate deterministic config commit → bounded exclusive
+   registration/ordinary slot → actual pinned offline kernel profile → all
+   matching-codec fixtures/zero skips → eight whole-part three-way comparisons
+   → joint partial six-query benchmark → actual terminal and settlement.
+   Never bypass a busy slot, stop V06/M2 early or patch a live/queued closure.
+8. **Tests/evidence:** latest preparation has 59 stdlib tests PASS/0skip,
+   0.835053936 wall seconds, 0.506032919 CPU seconds, 27,840 KiB RSS; bounded
+   one CPU affinity/512MiB AS/20CPU/40wall with socket-connect denial.
+   Arrow/DuckDB were NOT imported. New native measurement fixtures remain
+   NOT_RUN; source test PASS is not native parity, speed, acceptance or release.
+9. **Finite runtime:** fixed preparation epoch **15Nov05:03:37UTC**, SAME
+   original master **15Nov17:30:40UTC**, never renewed. ONE worker/zero retry;
+   existing image `sha256:3ebae59378b6808c001cc051eea7a90f8d63d81ae61338546bd25982dc307f45`,
+   2CPU/4GiB/noSwap/128PIDs/networknone/read-only root/dropALL/NNP. Controller
+   0.25CPU/512MiB in the unchanged aggregate 3CPU/8GiB normal build envelope.
+   TOTAL **1,200 CPU-seconds/4GiB read+decode/2GiB temp/256MiB all output**;
+   includes full 240CPU/256MiB preparation and 120CPU/128MiB controller
+   reserves. Worker at most1,200 wall seconds, soft820/hard830CPU. Require
+   full worker window plus60s at admission; tmpfs64MiB/metadata8MiB retained.
+10. **Exit/report:** genuine original-source hashes/identity and all-field
+    parity for all8/77,089; six dense/sparse 5m/1h/24h cursor queries with bounded
+    owned rows/bytes, actual noOOM/restart0/exit0 and settled charges under
+    every cap. Joint sample is explicitly NOT complete-day density or full
+    history acceptance; cache state remains uncontrolled, not cold. Benchmark
+    and controller settlement wall costs are distinct from pipeline stages.
+11. **Stop/cost retention:** any profile/fixture/hash/schema/precision/authority/
+    monitor/budget error stops once, keeps every receipt and has no retry.
+    Carry failed DR3's74,404.365589CPU and70,079,855,204new readB, separate
+    older703,834,662,837known readB PLUS UNKNOWN tail,53,144,432,640tempB and
+    529,100,800outputB; FULL M2600CPU/1GiBread/128MiBtemp/32MiBout and four
+    separate source-preparation debits totaling240CPU/256MiBread/4MiBout.
+    This makes prior CPU75,244.365589 BEFORE full new M31,200CPU. Debit the
+    full new packet to any successor even on early failure; no refund/reset.
+    All stay within original110,000CPU/256GiB newread/128GiBtemp/24GiBout.
+12. **Next gate:** M3 PASS is NOT full A1 PASS. Require a genuine original
+    prefix and measured ALL-six-stage remaining wall/CPU/read/temp/output fit
+    before registering a separately frozen full acceptance successor. Never
+    divide Python CPU by a two-CPU quota to invent wall time or treat whole
+    wrappers as separate sort/write costs. Publication, full H07, daily70,
+    H10 commissioning and H09A remain OPEN.
+
+Expected runtime, only after the committed-source/config and terminal gates:
+`state/okx_historical/phase_h06_acceptance/20261115-A1-M3-v1`.

@@ -1,5 +1,17 @@
 # _get_data Implementation Plan
 
+## A1-M3 actual whole-part qualification preparation —15Nov2026
+
+[Finite12-field measurement](OKX_A1_COMBINED_MEASUREMENT_20261115.md): original
+8wholeparts/77089rows, three-way pipeline/all-column comparison and private
+partial6query benchmark.59tiny PASS/0skip; native NOT_RUN, no registration.
+Both130V06/127M2 immutable closures/registration pins MATCH; explicit shared
+API and benchmark hook remain blocked until BOTH actual workers/controllers
+terminal. No hotpatch/slot bypass. New1200TOTALCPU/4GiBread/2GiBtemp/256MiBout,
+one2CPU4GiB offline worker/zero retry; same17:30:40UTC master/all old costs.
+Not original DB access, prefix proof, full density/fit/acceptance or release.
+All five remaining ordered-goal stages stay OPEN.
+
 ## Combined A1 pipeline preparation —15Nov2026, source only
 
 [Combined pipeline and exact limits](OKX_A1_COMBINED_PIPELINE_PREPARATION_20261115.md):

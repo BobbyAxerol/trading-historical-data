@@ -1,0 +1,81 @@
+"""M3 explicit context over shared finite controller, no copied function globals.
+
+Requires its separately committed post-quiescence context API and config. It
+cannot register/start while the original M2 closure is still live/queued.
+"""
+import hashlib
+import inspect
+from pathlib import Path
+import subprocess
+import sys
+
+from collectors.okx.nonbook_t1 import require
+from collectors.okx.numeric_archive import sha
+from tools.okx_overnight import a1_combined_packet as p,a1_digest_control as shared
+
+
+def m2_unit_terminal():
+    raw=subprocess.check_output(['sudo','-n','systemctl','show',p.old.UNIT,
+        '--property=Id,MainPID,ActiveState,SubState'],timeout=20)
+    require(len(raw)<=4096,'M3_BOUNDED_M2_UNIT')
+    value=dict(line.split('=',1) for line in raw.decode().splitlines())
+    require(value['Id']==p.old.UNIT and value['MainPID']=='0'
+        and value['ActiveState'] in ('inactive','failed'),'M3_WAIT_ACTUAL_M2_CONTROLLER_TERMINAL')
+    return value
+
+
+def metadata_inputs():
+    # Existing routine authenticates the original NORM1 selection and stopped
+    # DR3, NOT its failed data. Never read or open the retained original DB.
+    items,_=shared.pinned_metadata()
+    require(sha(p.M2_ROOT/'control/registration.json')==p.M2_REG
+        and sha(p.M2_ROOT/'source.zip')==p.M2_ZIP,'M3_EXACT_M2_REGISTRATION_AND_ZIP')
+    documents={}
+    for name in p.M2_FILES:
+        path=p.M2_ROOT/name
+        require(path.is_file() and not path.is_symlink() and path.resolve()==path
+            and 0<path.stat().st_size<=512*1024,
+            'M3_M2_BOUNDED_METADATA')
+        raw=path.read_bytes();require(len(raw)<=512*1024,'M3_M2_METADATA_READ_BOUND')
+        documents[name]=raw
+    parsed={name:shared.shared.control_json(raw) for name,raw in documents.items()}
+    actual=shared.shared.inspect_bounded(parsed['launch.json']['container_id'])
+    qualified=p.complete_m2(parsed['completion.json'],parsed['out/terminal.json'],parsed['launch.json'],actual,items)
+    worker=parsed['control/worker-registration.json']
+    require(worker['source_zip_sha256']==p.M2_ZIP and worker['selected']==items,
+        'M3_ORIGINAL_M2_WORKER_SOURCE_AND_SELECTION')
+    shared.profile(actual,worker,hashlib.sha256(documents['control/worker-registration.json']).hexdigest())
+    tests=parsed['out/tests.json']
+    require(tests['passed'] is True and tests['skipped']==0 and tests['tests_run']>=24
+        and tests['codec_versions']=={'pyarrow':'20.0.0','duckdb':'1.5.5'},'M3_GENUINE_M2_NATIVE_TESTS')
+    return items,dict(prior_costs=p.PRIOR,m2_qualified=qualified,m2_unit=m2_unit_terminal(),
+        m2_receipt_pins={name:hashlib.sha256(raw).hexdigest() for name,raw in documents.items()})
+
+
+def verify_m2_inputs(reg):
+    pins=reg['retained']['m2_receipt_pins']
+    require(set(pins)==set(p.M2_FILES),'M3_ALL_ORIGINAL_M2_METADATA_PINS')
+    for name,pin in pins.items():require(sha(Path('/m2')/name)==pin,'M3_FIXED_M2_RECEIPT:'+name)
+    parse=lambda name:shared.shared.control_json((Path('/m2')/name).read_bytes())
+    return p.complete_m2(parse('completion.json'),parse('out/terminal.json'),parse('launch.json'),
+        parse('actual-terminal.json'),reg['selected'])
+
+
+def api_ready():
+    # Source preparation cannot use a live M2 module that lacks context hooks.
+    return all('context' in inspect.signature(getattr(shared,name)).parameters
+        for name in ('source','packet','pinned_metadata','bindings','argv','profile','quiescent','register','run','inside'))
+
+
+def register():
+    require(api_ready(),'M3_POST_QUIESCENCE_SHARED_CONTEXT_REQUIRED')
+    return shared.register(context=p)
+
+
+def run(pin):return shared.run(pin,context=p)
+def inside(pin):return shared.inside(pin,context=p)
+
+
+if __name__=='__main__':
+    require(sys.argv[1:]==['--register-approved-goal'],'M3_EXACT_REGISTER_MODE')
+    register()

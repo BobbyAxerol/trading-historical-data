@@ -9,14 +9,15 @@ from unittest.mock import patch
 from collectors.okx.catalog import QualificationError
 from collectors.okx.numeric_archive import atomic_json,sha
 from collectors.okx.history_storage import NONBOOK_NUMERIC_PROFILE
-from tests.test_okx_nonbook_archive import NonbookArchiveTests,TRADE,BAR,STAMP
+from tests import test_okx_nonbook_archive as archive_fixture
+from tests.test_okx_nonbook_archive import TRADE,BAR,STAMP
 from tools.okx_overnight.a1_batched_pipeline import build,Incoming,append_bounded
 from tools.okx_overnight.a1_pipeline import build as reference
 
 
 class BatchedPipelineNativeTests(unittest.TestCase):
     def artifact(self,root,name,*,kind='SWAP',scope='ETH-USDT',instrument='ETH-USDT-SWAP',module='1',rows=None,group_rows=2):
-        helper=NonbookArchiveTests();folder=root/name;folder.mkdir()
+        helper=archive_fixture.NonbookArchiveTests();folder=root/name;folder.mkdir()
         if rows is None:
             rows=([helper.trade(identity=instrument,trade='9007199254740994'),
                    helper.trade(identity=instrument,trade='9'),
@@ -85,8 +86,8 @@ class BatchedPipelineNativeTests(unittest.TestCase):
 
     def test_conflicting_revision_stops_without_candidate_for_both_checker_modes(self):
         with tempfile.TemporaryDirectory() as folder:
-            root=Path(folder);a,_=self.artifact(root,'one',rows=[NonbookArchiveTests().trade()])
-            b,_=self.artifact(root,'two',rows=[NonbookArchiveTests().trade(price='2600')])
+            root=Path(folder);a,_=self.artifact(root,'one',rows=[archive_fixture.NonbookArchiveTests().trade()])
+            b,_=self.artifact(root,'two',rows=[archive_fixture.NonbookArchiveTests().trade(price='2600')])
             for prepared in (False,True):
                 target=root/str(prepared)
                 with self.assertRaisesRegex(QualificationError,'CONFLICTING_REVISION'):
@@ -185,7 +186,7 @@ class BatchedPipelineNativeTests(unittest.TestCase):
     def test_combined_candidate_uses_existing_private_benchmark_and_cursor(self):
         from tools.okx_overnight.a1_benchmark import benchmark
         with tempfile.TemporaryDirectory() as folder:
-            root=Path(folder);helper=NonbookArchiveTests()
+            root=Path(folder);helper=archive_fixture.NonbookArchiveTests()
             dense,_=self.artifact(root,'dense',rows=[helper.trade(trade=str(i+1)) for i in range(1026)],group_rows=128)
             sparse,_=self.artifact(root,'sparse',kind='OPTION',scope='ETH-USD',
                 instrument='ETH-USD-261127-2500-C',rows=[helper.trade(identity='ETH-USD-261127-2500-C',trade=str(i+1))
