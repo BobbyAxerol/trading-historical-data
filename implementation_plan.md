@@ -1,5 +1,18 @@
 # _get_data Implementation Plan
 
+## F — owner-approved completion goal,15Nov2026
+
+[Approved twelve-field F packet](OKX_FINISH_F_APPROVED_PACKET_20261115.md):
+fixed15Nov09:50:38UTC ->22Nov09:50:38UTC; NEW180000CPU/2TiBread/128GiBtemp/
+160GiBout/4000GET/16GiBresponse. Preserve unchanged running A1 and all old
+costs/starts/UNKNOWN. F1 actual A1 disposition -> F2 V06 canonical/reader ->
+F3 daily quarantine and causal ATM/held -> F4 qualified incremental -> F5
+six-group01Jan2025 pilot, conditional expansion through07Jan only. Gates
+auto-transition, bounded in-scope corrections; no silent repin, slot bypass,
+raw deletion, image build, BTC/pre2025 book, push/merge or other-project edits.
+Source preparation/activation is not native acceptance, publication or an
+operational timer. Each stage's actual state remains in the F execution record.
+
 ## A1-COMPLETE → RELEASE approved successor —15Nov2026
 
 [Approved execution card and accounting](OKX_A1_COMPLETE_EXECUTION_20261115.md):

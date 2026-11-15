@@ -1,0 +1,249 @@
+"""Finite F reservation ledger; authority/accounting, NOT worker admission.
+
+Only stdlib. Caller must independently prove committed source, actual profile,
+mount/health/locks, data/reader gates and one-heavy admission. Generated ledger
+tests do not prove those. Never open an original market-data database here.
+"""
+from contextlib import contextmanager
+import hashlib
+import json
+import sqlite3
+
+GIB = 1024**3
+ACTIVATED = 1794736238
+DEADLINE = ACTIVATED + 7*86400
+APPROVAL = ('Duyệt toàn bộ gói F và bắt đầu goal; tự chuyển bước, sửa lỗi và '
+            'commissioning updater trong đúng phạm vi, quota và điều kiện dừng nêu trên.')
+BASELINE = '754bb1421bd7b48b7f0c3a67a688ad4db94cba66fd06659f6296485108cf7284'
+CAPS = dict(cpu_millis=180000000, read_bytes=2048*GIB, output_bytes=160*GIB,
+            requests=4000, response_bytes=16*GIB)
+STAGES = dict(F0=(10000000, 64*GIB, 8*GIB),
+              F2=(60000000, 768*GIB, 56*GIB),
+              F3=(30000000, 384*GIB, 16*GIB),
+              F4=(15000000, 192*GIB, 16*GIB),
+              F5=(65000000, 640*GIB, 64*GIB))
+TEMP_CAP = 128*GIB
+CORRECTIONS = frozenset(('HARNESS', 'IMPORT', 'PATH', 'SAME_MOUNT_RENAME',
+                         'BATCHING', 'STREAMING', 'SQLITE', 'CONTROLLER', 'REPORT'))
+HARD_FAILURES = frozenset(('OOM', 'EXIT_137', 'FORCED_KILL', 'REBOOT', 'MOUNT',
+                           'HASH', 'ACCOUNTING', 'DISK_FLOOR', 'MEMORY_FLOOR'))
+
+
+class Refused(RuntimeError):
+    pass
+
+
+def require(value, reason):
+    if not value:
+        raise Refused(reason)
+
+
+def encoded(value):
+    return json.dumps(value, sort_keys=True, separators=(',', ':'),
+                      ensure_ascii=False, allow_nan=False).encode()
+
+
+def digest(value):
+    require(type(value) is str and len(value) == 64
+            and all(c in '0123456789abcdef' for c in value), 'F_EXACT_SHA256')
+    return value
+
+
+def costs(**values):
+    require(not set(values)-set(CAPS), 'F_KNOWN_EXACT_COST_FIELDS')
+    out = {key: values.get(key, 0) for key in CAPS}
+    require(all(type(n) is int and 0 <= n <= 2**63-1 for n in out.values()),
+            'F_NONNEGATIVE_INTEGER_COSTS')
+    return out
+
+
+def policy():
+    return dict(schema='HMD_OKX_FINISH_F_BUDGET_V1', activated=ACTIVATED,
+        deadline=DEADLINE, caps=CAPS, stages=STAGES, temp_peak_bytes=TEMP_CAP,
+        max_new_worker_starts=3, a1_new_full_starts=0,
+        corrections=sorted(CORRECTIONS), hard_failures=sorted(HARD_FAILURES),
+        get_interval_millis=1000, pending_blocks_new_reservation=True,
+        raw_delete=False, worker_or_publication_authority=False)
+
+
+def policy_sha():
+    return hashlib.sha256(encoded(policy())).hexdigest()
+
+
+@contextmanager
+def transaction(db):
+    db.execute('BEGIN IMMEDIATE')
+    try:
+        yield
+        db.execute('COMMIT')
+    except BaseException:
+        if db.in_transaction:
+            db.execute('ROLLBACK')
+        raise
+
+
+def create(db, *, binding, now_ms):
+    """Caller supplies a NEW explicit private DB; never reset an existing one."""
+    digest(binding)
+    require(type(now_ms) is int and ACTIVATED*1000 <= now_ms < DEADLINE*1000,
+            'F_FIXED_CLOCK_AT_CREATION')
+    require(not db.in_transaction and not db.execute(
+        "SELECT 1 FROM sqlite_master WHERE type='table'").fetchone(), 'F_NEW_DB_ONLY')
+    with transaction(db):
+        db.execute('CREATE TABLE meta(id INTEGER PRIMARY KEY CHECK(id=1),'
+            'binding TEXT NOT NULL,policy TEXT NOT NULL,last_ms INTEGER NOT NULL,'
+            'last_get_ms INTEGER,temp_peak INTEGER NOT NULL,stop_reason TEXT)')
+        db.execute('CREATE TABLE reservations(token TEXT PRIMARY KEY,stage TEXT NOT NULL,'
+            'kind TEXT NOT NULL,source_sha TEXT NOT NULL,reserved TEXT NOT NULL,'
+            'actual TEXT,state TEXT NOT NULL,fault TEXT,started_ms INTEGER NOT NULL,'
+            'ended_ms INTEGER,gets INTEGER NOT NULL,response INTEGER NOT NULL)')
+        db.execute('INSERT INTO meta VALUES(1,?,?,?,?,?,NULL)',
+            (binding, policy_sha(), now_ms, None, 0))
+
+
+def _meta(db, binding, now_ms, *, active=True):
+    digest(binding)
+    row = db.execute('SELECT binding,policy,last_ms,last_get_ms,temp_peak,stop_reason '
+                     'FROM meta WHERE id=1').fetchone()
+    require(row is not None and row[0] == binding and row[1] == policy_sha(),
+            'F_IMMUTABLE_BINDING_AND_POLICY')
+    require(type(now_ms) is int and row[2] <= now_ms, 'F_NO_BACKDATED_CLOCK')
+    if active:
+        require(ACTIVATED*1000 <= now_ms < DEADLINE*1000, 'F_FIXED_DEADLINE')
+        require(row[5] is None, 'F_STOPPED_RETAINED_LEDGER')
+    return row
+
+
+def _totals(db, stage=None):
+    totals = costs()
+    query = 'SELECT reserved,actual,gets,response FROM reservations'
+    args = ()
+    if stage is not None:
+        query += ' WHERE stage=?'; args = (stage,)
+    for reserved, actual, gets, response in db.execute(query, args):
+        item = costs(**json.loads(actual or reserved))
+        # Observed traffic overruns cannot disappear behind an unsettled lease.
+        item['requests'] = max(item['requests'], gets)
+        item['response_bytes'] = max(item['response_bytes'], response)
+        for key in totals:
+            totals[key] += item[key]
+    return totals
+
+
+def _limits(totals, stage=None):
+    caps = CAPS if stage is None else dict(zip(
+        ('cpu_millis', 'read_bytes', 'output_bytes'), STAGES[stage]))
+    return all(totals[key] <= value for key, value in caps.items())
+
+
+def reserve(db, *, binding, token, stage, kind, source_sha, budget, now_ms,
+            temp_peak_bytes=0):
+    """Reserve BEFORE IO/start. One unresolved lease blocks every successor."""
+    digest(token); digest(source_sha); budget = costs(**budget)
+    require(stage in STAGES and kind in {'PREP', 'WORKER', 'PROBE'}, 'F_KNOWN_NEW_STAGE_KIND')
+    require(not (stage == 'F0' and kind == 'WORKER'), 'F_CONTROL_NEVER_FULL_A1')
+    require(type(temp_peak_bytes) is int and 0 <= temp_peak_bytes <= TEMP_CAP,
+            'F_TEMP_RESERVATION_CAP')
+    with transaction(db):
+        _meta(db, binding, now_ms)
+        require(not db.execute("SELECT 1 FROM reservations WHERE state='PENDING'").fetchone(),
+                'F_PENDING_RESERVATION_NOT_SETTLED')
+        require(not db.execute('SELECT 1 FROM reservations WHERE token=?', (token,)).fetchone(),
+                'F_NO_REUSED_RESERVATION_TOKEN')
+        if kind == 'WORKER':
+            previous = db.execute("SELECT state,fault FROM reservations WHERE stage=? AND kind='WORKER' "
+                                  'ORDER BY started_ms, rowid', (stage,)).fetchall()
+            require(len(previous) < 3, 'F_THREE_NEW_STARTS_TOTAL')
+            require(not previous or (previous[-1][0] == 'FAILED'
+                and previous[-1][1] in CORRECTIONS), 'F_ONLY_SETTLED_TECHNICAL_CORRECTION')
+        total, local = _totals(db), _totals(db, stage)
+        for key in CAPS:
+            total[key] += budget[key]; local[key] += budget[key]
+        require(_limits(total) and _limits(local, stage), 'F_INCLUSIVE_REMAINING_CAPS')
+        db.execute('INSERT INTO reservations VALUES(?,?,?,?,?,NULL,?,NULL,?,NULL,0,0)',
+                   (token, stage, kind, source_sha, encoded(budget).decode(), 'PENDING', now_ms))
+        db.execute('UPDATE meta SET last_ms=? WHERE id=1', (now_ms,))
+
+
+def note_get(db, *, binding, token, now_ms):
+    """Global per-request admission before transport, including failed GETs."""
+    with transaction(db):
+        row = _meta(db, binding, now_ms)
+        item = db.execute('SELECT state,reserved,gets FROM reservations WHERE token=?',
+                          (token,)).fetchone()
+        require(item is not None and item[0] == 'PENDING', 'F_LIVE_GET_RESERVATION')
+        require(item[2] < json.loads(item[1])['requests'], 'F_RESERVED_REQUEST_CAP')
+        require(row[3] is None or now_ms-row[3] >= 1000, 'F_SHARED_ONE_GET_PER_SECOND')
+        db.execute('UPDATE reservations SET gets=gets+1 WHERE token=?', (token,))
+        db.execute('UPDATE meta SET last_ms=?,last_get_ms=? WHERE id=1', (now_ms, now_ms))
+
+
+def note_response(db, *, binding, token, size, now_ms):
+    require(type(size) is int and 0 <= size <= 2**63-1, 'F_EXACT_RESPONSE_BYTES')
+    overrun = False
+    with transaction(db):
+        _meta(db, binding, now_ms)
+        item = db.execute('SELECT state,reserved,response,gets FROM reservations WHERE token=?',
+                          (token,)).fetchone()
+        require(item is not None and item[0] == 'PENDING' and item[3] > 0,
+                'F_LIVE_RESPONSE_AFTER_REQUEST')
+        used = item[2]+size
+        overrun = used > json.loads(item[1])['response_bytes']
+        db.execute('UPDATE reservations SET response=? WHERE token=?', (used, token))
+        db.execute('UPDATE meta SET last_ms=?,stop_reason=coalesce(stop_reason,?) WHERE id=1',
+                   (now_ms, 'RESPONSE_OVERRUN' if overrun else None))
+    require(not overrun, 'F_RESPONSE_OVERRUN_RETAINED_NO_NEXT_IO')
+
+
+def settle(db, *, binding, token, actual, outcome, fault=None, now_ms,
+           temp_peak_bytes=0):
+    """Even late/overrun settlement is recorded; it NEVER renews authority."""
+    actual = costs(**actual)
+    require(outcome in {'PASS', 'FAILED', 'BLOCKED'} and
+        (fault is None if outcome == 'PASS' else type(fault) is str and 0 < len(fault) <= 96),
+        'F_EXPLICIT_TERMINAL_DISPOSITION')
+    require(type(temp_peak_bytes) is int and temp_peak_bytes >= 0, 'F_EXACT_TEMP_MEASUREMENT')
+    with transaction(db):
+        meta = _meta(db, binding, now_ms, active=False)
+        item = db.execute('SELECT stage,state,reserved,gets,response FROM reservations WHERE token=?',
+                          (token,)).fetchone()
+        require(item is not None and item[1] == 'PENDING', 'F_SETTLE_ONCE_ONLY')
+        require(actual['requests'] >= item[3] and actual['response_bytes'] >= item[4],
+                'F_CANNOT_REFUND_LIVE_REQUESTS_RESPONSES')
+        reserved = json.loads(item[2])
+        overrun = any(actual[k] > reserved[k] for k in CAPS)
+        reason = meta[5]
+        if fault in HARD_FAILURES:
+            reason = fault
+        elif now_ms >= DEADLINE*1000:
+            reason = reason or 'DEADLINE'
+        elif overrun or temp_peak_bytes > TEMP_CAP:
+            reason = reason or 'ACCOUNTING_OVERRUN'
+        db.execute('UPDATE reservations SET actual=?,state=?,fault=?,ended_ms=? WHERE token=?',
+                   (encoded(actual).decode(), outcome, fault, now_ms, token))
+        if not _limits(_totals(db)) or not _limits(_totals(db, item[0]), item[0]):
+            reason = reason or 'ACCOUNTING_OVERRUN'
+        db.execute('UPDATE meta SET last_ms=?,temp_peak=?,stop_reason=? WHERE id=1',
+                   (now_ms, max(meta[4], temp_peak_bytes), reason))
+
+
+def status(db, *, binding, now_ms):
+    """Consistent read-only snapshot. Never advances clocks or creates tables."""
+    require(not db.in_transaction, 'F_STATUS_READ_TRANSACTION_ONLY')
+    db.execute('BEGIN')
+    try:
+        meta = _meta(db, binding, now_ms, active=False)
+        pending = db.execute("SELECT count(*) FROM reservations WHERE state='PENDING'").fetchone()[0]
+        starts = {s: db.execute("SELECT count(*) FROM reservations WHERE stage=? AND kind='WORKER'",
+                               (s,)).fetchone()[0] for s in STAGES}
+        return dict(status='STOPPED_RETAINED' if meta[5] or now_ms >= DEADLINE*1000
+                    else 'PENDING_RESERVED' if pending else 'LEDGER_READY_NOT_WORKER_AUTHORITY',
+            binding=meta[0], policy_sha256=meta[1], activated_epoch=ACTIVATED,
+            deadline_epoch=DEADLINE, charged=_totals(db), caps=CAPS,
+            per_stage={s: _totals(db, s) for s in STAGES}, pending=pending,
+            new_worker_starts=starts, temp_peak_bytes=meta[4], stop_reason=meta[5],
+            old_budgets_reset=False, new_a1_full_starts=0,
+            worker_admitted=False, data_accepted=False, consumer_released=False,
+            updater_commissioned=False, raw_deleted=0)
+    finally:
+        db.execute('ROLLBACK')

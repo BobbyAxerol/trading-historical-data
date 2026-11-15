@@ -1,5 +1,21 @@
 # Historical Market Data — Locked Session Rules
 
+## F completion goal explicitly approved —15Nov2026
+
+- Exact authority/card: OKX_FINISH_F_APPROVED_PACKET_20261115.md. Fixed first
+  prep15Nov09:50:38UTC, deadline22Nov09:50:38UTC; NEW180000CPU/2TiBread/
+  128GiBtemp/160GiBout/4000GET/16GiBresponse. Preserve ALL old debits/UNKNOWN.
+- F1 unchanged A1 actual disposition -> F2 V06 -> F3 daily/causal ATM -> F4
+  actual container commissioning -> F5 six-group01Jan2025/conditional07Jan.
+  Automatic gates and at mostinitial+2technical corrections/new stage; NEVER
+  another A1 full start, hotpatch, cap/clock reset, data-gate waiver or slot bypass.
+- Only qualified released scopes may enter capped ongoing shared-day service:
+  3000GET/1GiBresponse/8000CPU-s/64GiBread/4GiBout,32GiBgrowth stop. Finite
+  canary charged to BOTH ledgers. No timer before actual qualified canary.
+- No image build/pull, raw deletion, BTC/pre2025 book, QuantBT/Portal edits,
+  dependency-wide upgrade, external manifest auto-repin, push/merge or global
+  host changes. F1 source/pins/worker and existing A1 authority stay immutable.
+
 ## A1-COMPLETE → RELEASE owner approved —15Nov2026
 
 - Supersedes the proposal-only status immediately below, not historical costs.
