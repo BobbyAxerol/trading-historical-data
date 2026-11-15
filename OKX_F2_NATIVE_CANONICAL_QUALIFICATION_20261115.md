@@ -7,6 +7,12 @@ matching native tests/actual qualification NOT_RUN, no controller or container
 started. Fixed F first prep15Nov09:50:38UTC/deadline22Nov09:50:38UTC applies.
 Parent authority: `OKX_FINISH_F_APPROVED_PACKET_20261115.md`.
 
+Prepared standalone qualification source5b39d70 was NEVER activated. It is
+now an inner substep of ONE F2 worker: qualification -> measured remaining
+fit -> original full scan/canonical. The frozen parent ledger permits only
+one successful worker plus technical corrections, not a PASS followed by a
+second successful worker. No old ledger/config/policy is changed or reset.
+
 ## 2. Objective
 
 Qualify exact native schema/Decimal/provenance, bounded Parquet write/readback
@@ -16,7 +22,10 @@ qualification remains private, never a full-source/canonical/release PASS.
 
 ## 3. Scope/non-goals
 
-Only retained V06 minute data, four eligible BTC/ETH/BNB/DOGE USDT swaps.
+Qualification uses four largest complete windows; the same worker can then
+process ALL289 eligible windows of retained BTC/ETH/BNB/DOGE USDT swaps after
+actual fit. It also freshly checks every original committed minute window/
+page/current/global count; unselected/pending/quarantined data remain private.
 No GET, capture4, data repair, source write, mask removal, whole-plan EOF,
 image build/pull, updater, manifest/wheel/environment change or deletion.
 Keep existing accepted SOL/core history; this pilot is not a replacement
@@ -62,17 +71,21 @@ in implementation_plan.md. No active A1 or original auditor source modified.
 
 ## 7. Inclusive suballocation
 
-Qualification worker<=2CPU/4GiB/noSwap/128PIDs/offline/readonly/cap-drop ALL/
+Single worker<=2CPU/4GiB/noSwap/128PIDs/offline/readonly/cap-drop ALL/
 no-new-privileges/existing pinned image/pull never/restart no. At most2000CPU-s,
-32GiBread-decode,256MiB peak scratch,1GiBout,7200s within FIXED F deadline.
-Source prep and future controller costs remain additional debits INSIDE F2/
-F0, never borrowed from A1. This is part of F2's60,000CPU/768GiBread/56GiBout,
+32GiBread-decode,256MiB peak scratch,1GiBout,7200s for the qualification
+SUBSTEP. The single full worker context caps50,000CPU/700GiBread/32GiB peak
+scratch/48GiBout/24h inclusive of that substep. Source prep2400CPU, controller
+600CPU and publication6000CPU give59,000TOTALCPU inside60,000; corresponding
+read/output reserves also fit768/56GiB. No successful-worker relaunch.
+These remain additional debits INSIDE F2/F0, never borrowed from A1.
+This is part of F2's60,000CPU/768GiBread/56GiBout,
 not extra quota. Overall floor volume305GiB/root105GiB/inodes100k and host
 memory8GiB admission/4GiB runtime remain mandatory. Normal slot, no exception.
 
 ## 8. Private outputs
 
-Future new physical F/f2-qualification-1: source/config/worker-registration,
+Future new physical F/f2-stage-1: source/config/worker-registration,
 actual profile/kernel/guard, tests/failure/terminal/cost receipts, same-volume
 private candidate SQLite, bounded Parquet shards and physical witness stream.
 <=4096rows/8MiB encoded/16MiB Arrow+rowgroup+file per shard; exclusive create,
@@ -91,14 +104,23 @@ conversion; not an installed reader/real-user acceptance substitute.
 
 ## 10. Execution/fit gate
 
-Registration/controller is still to be completed and tested; DO NOT run the
-inside entrypoint or Docker factory directly. It requires immutable source
-config and finite F ledger reservation plus actual host/profile ACKs. A1 owns
+Registration/controller and publication preparation still need completion;
+DO NOT run the inside entrypoint or Docker factory directly. They require
+immutable WHOLE-pipeline source/config, finite F lease and actual host/profile
+ACKs. Admission will refuse a missing publication preparation/reserve. A1 owns
 the normal slot now. No actual F2 worker, queued waiter or native PASS claim.
-Clean terminal qualification/actual costs precede whole remaining-pipeline
-2x-margin fit and a separately frozen bulk run through the original GLOBAL
-auditor. All289 windows, old public overlap, partials/lifecycle, native reader,
+Measured native qualification costs precede2x-margin whole remaining fit in
+the SAME worker, then original GLOBAL audit and queries for ALL289 windows.
+The fit charges twice the old whole-scan cost for extra current lookups BEFORE
+applying the separate2x uncertainty factor, plus1500CPU remaining reserves.
+Old public overlap, partials/lifecycle, native reader,
 real Bobby/Thanhvuong queries and single-writer CAS are still required.
+
+`f_finish_f2_admission.py` checks the exact successful A1 full/actual/CAS/
+four-user-probe receipt chain and one-dataset additive projection. A live A1
+returns actual WAIT; missing/failing receipts or external manifest drift never
+become latest-repin, a new A1 grant or proof from a filename. Current tests
+only exercise generated projections, not a future actual completed A1.
 
 ## 11. Failure/recovery
 

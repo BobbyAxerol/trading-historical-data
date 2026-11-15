@@ -15,6 +15,7 @@ import os
 from pathlib import Path
 import resource
 import signal
+import sys
 import time
 import unittest
 
@@ -68,14 +69,16 @@ def qualification_plan(plan,capture,audit,reports):
     expected=sum((request.end_ms-request.start_ms)//MINUTE for request in kept.values())
     return dict(status='F2_METADATA_NOMINATION_NOT_PHYSICAL_ACCEPTANCE',
         review=review,eligible_windows=len(kept),eligible_rows=expected,
-        pilots=pilots,selected_pilot_rows=sum((r.end_ms-r.start_ms)//MINUTE for r in pilots.values()),
+        pilots=pilots,eligible_requests=kept,
+        selected_pilot_rows=sum((r.end_ms-r.start_ms)//MINUTE for r in pilots.values()),
         consumer_released=False,data_accepted=False)
 
 
-def validate_registration(reg,*,now):
-    require(isinstance(reg,dict) and reg.get('schema')=='HMD_OKX_FINISH_F2_QUALIFICATION_V1'
-        and reg.get('caps')==CAPS and all(type(n) is int for n in reg['caps'].values())
-        and reg.get('tests')==TESTS
+def validate_registration(reg,*,now,schema='HMD_OKX_FINISH_F2_QUALIFICATION_V1',caps=CAPS,tests=TESTS,
+                          bulk_authorized=False):
+    require(isinstance(reg,dict) and reg.get('schema')==schema
+        and reg.get('caps')==caps and all(type(n) is int for n in reg['caps'].values())
+        and reg.get('tests')==tests
         and reg.get('f_binding')==reg.get('activation_binding')
         and reg.get('f_policy_sha256')==f.policy_sha()
         and reg.get('stage')=='F2' and reg.get('kind')=='WORKER'
@@ -83,12 +86,12 @@ def validate_registration(reg,*,now):
         and type(reg.get('starts_consumed')) is int
         and type(reg.get('provider_gets')) is int and reg['provider_gets']==0
         and reg.get('consumer_released') is False
-        and reg.get('bulk_authorized') is False
+        and reg.get('bulk_authorized') is bulk_authorized
         and type(reg.get('worker_started_epoch')) in (int,float)
         and type(reg.get('worker_deadline_epoch')) in (int,float)
         and math.isfinite(reg['worker_started_epoch']) and math.isfinite(reg['worker_deadline_epoch'])
         and f.ACTIVATED<=reg['worker_started_epoch']<=now<reg['worker_deadline_epoch']<=f.DEADLINE
-        and reg['worker_deadline_epoch']-reg['worker_started_epoch']<=CAPS['worker_wall_seconds']
+        and reg['worker_deadline_epoch']-reg['worker_started_epoch']<=caps['worker_wall_seconds']
         and reg['worker_deadline_epoch']-now>60,
         'F2_QUAL_EXACT_ACTIVE_REGISTRATION_CLOCK_SCOPE')
     for key in ('f_binding','activation_binding','source_zip_sha256','manifest_sha256',
@@ -208,7 +211,7 @@ def query_windows(root,db,windows,*,guard,charge,scratch):
                 charge('read_bytes',size);require(sha(path)==digest,'F2_QUAL_QUERY_PHYSICAL_SHA')
                 signatures[path]=(info.st_dev,info.st_ino,info.st_size,info.st_mtime_ns,info.st_ctime_ns)
                 paths.append(str(path))
-            before=time.monotonic();physical=sum(p[2] for p in parts)
+            before=time.monotonic();cpu_before=time.process_time();physical=sum(p[2] for p in parts)
             charge('read_bytes',physical)
             counted=query('SELECT count(*),count(DISTINCT time),min(time),max(time) '
                 'FROM read_parquet(?) WHERE time>=? AND time<?',[paths,start,end])[0]
@@ -232,12 +235,13 @@ def query_windows(root,db,windows,*,guard,charge,scratch):
                     'F2_QUAL_QUERY_UNCHANGED_SHARD_IDENTITY')
             results.append(dict(binding=binding,symbol=window['symbol'],count=window['rows'],
                 sample_rows=page_rows,wall_seconds=time.monotonic()-before,
+                process_cpu_seconds=time.process_time()-cpu_before,
                 query_source_bytes_charged=4*physical,private_query_pass=True,installed_reader_tested=False))
     finally:connection.close()
     return results
 
 
-def inside(registration_pin):
+def inside(registration_pin,*,context=None):
     """Exact frozen, offline2CPU4GiB worker; controller supplies fresh ACK.
 
     No controller/registration is created by this entrypoint. All output is
@@ -250,21 +254,25 @@ def inside(registration_pin):
     from tools.okx_overnight.authority import exclusive_json,host_admission
     from tools.okx_overnight.v06_audit_runtime import database_pin,physical_witness,control_json
     from tools.okx_overnight.night_n2_release_data import create_index
+    p=sys.modules[__name__] if context is None else context
+    caps,tests=p.CAPS,p.TESTS
+    phase_caps=CAPS
     out=Path('/out');os.umask(0o077)
     require(sha('/control/worker-registration.json')==registration_pin,'F2_QUAL_PINNED_WORKER_BYTES')
-    reg=validate_registration(control_json(Path('/control/worker-registration.json').read_bytes()),now=time.time())
+    reg=p.validate_registration(control_json(Path('/control/worker-registration.json').read_bytes()),now=time.time())
+    phase_deadline=min(reg['worker_deadline_epoch'],reg['worker_started_epoch']+CAPS['worker_wall_seconds'])
     require(sha('/source.zip')==reg['source_zip_sha256'],'F2_QUAL_PINNED_SOURCE_ZIP')
     for name,expected in reg['source_sha256'].items():
         require(sha(Path('/tmp/source')/name)==expected,'F2_QUAL_FROZEN_SOURCE_MEMBER')
-    logical=0;last=-float('inf');latest={};group=own_cgroup()
+    logical=0;last=-float('inf');latest={};group=own_cgroup();phase='QUALIFICATION'
     def guard():
         nonlocal last,latest
-        require(time.time()<reg['worker_deadline_epoch']-60 and logical<CAPS['read_bytes']-MIB,
+        require(time.time()<phase_deadline-60 and logical<phase_caps['read_bytes']-MIB,
             'F2_QUAL_FAST_FIXED_CAP')
         if time.monotonic()-last<1:return
         last=time.monotonic();facts=dict(process_measurement(),**cgroup_measurement(),**allocation(out))
-        latest=fence(facts,now=time.time(),deadline_epoch=reg['worker_deadline_epoch'],
-            logical_reads=logical,hard_deadline=f.DEADLINE,caps=CAPS)
+        latest=fence(facts,now=time.time(),deadline_epoch=phase_deadline,
+            logical_reads=logical,hard_deadline=f.DEADLINE,caps=phase_caps)
         ack=control_json(Path('/control/guard.json').read_bytes())
         require(0<=time.time()-ack['epoch']<=120 and ack['registration_sha256']==registration_pin
             and ack['actual_source_writer_terminal'] is True and ack['actual_a1_terminal'] is True
@@ -276,7 +284,8 @@ def inside(registration_pin):
         require(monitor_health(Path('/monitor/discord_monitor.json'),time.time())['healthy'],
             'F2_QUAL_HEALTHY_MONITOR')
         host_admission(bulk=out,local='/local-check',headroom=False)
-        atomic_json(out/'progress.json',dict(status='F2_QUAL_PRIVATE_RUNNING',updated_epoch=time.time(),**latest))
+        atomic_json(out/'progress.json',dict(status=getattr(p,'PROGRESS_STATUS','F2_QUAL_PRIVATE_RUNNING'),
+            stage=phase,updated_epoch=time.time(),**latest))
     def charge(kind,size):
         nonlocal logical
         require(kind in {'read_bytes','decode_bytes','output_bytes'} and type(size) is int and size>=0,
@@ -285,7 +294,7 @@ def inside(registration_pin):
         guard()
     def abort(*args):raise TimeoutError('F2_QUAL_FINITE_STOP_RETAIN_EVIDENCE')
     for sig in (signal.SIGALRM,signal.SIGXCPU,signal.SIGUSR1,signal.SIGTERM):signal.signal(sig,abort)
-    resource.setrlimit(resource.RLIMIT_CPU,(CAPS['cpu_seconds']-60,CAPS['cpu_seconds']-30))
+    resource.setrlimit(resource.RLIMIT_CPU,(caps['cpu_seconds']-60,caps['cpu_seconds']-30))
     signal.alarm(max(1,int(reg['worker_deadline_epoch']-time.time()-60)))
     try:
         guard();facts=kernel_facts(reg['source_zip_sha256'])
@@ -308,13 +317,13 @@ def inside(registration_pin):
             'F2_QUAL_EXACT_PROFILE_ACK')
         before=time.process_time();log=io.StringIO()
         tested=unittest.TextTestRunner(stream=log,verbosity=1).run(
-            unittest.defaultTestLoader.loadTestsFromNames(TESTS))
+            unittest.defaultTestLoader.loadTestsFromNames(tests))
         require(len(log.getvalue().encode())<=MIB,'F2_QUAL_TEST_LOG_BOUND')
-        tests=dict(passed=tested.wasSuccessful() and not tested.skipped,tests_run=tested.testsRun,
+        test_result=dict(passed=tested.wasSuccessful() and not tested.skipped,tests_run=tested.testsRun,
             skipped=len(tested.skipped),failures=len(tested.failures),errors=len(tested.errors),
             process_cpu_seconds=time.process_time()-before,log=log.getvalue())
-        exclusive_json(out/'tests.json',tests)
-        require(tests['passed'] and tests['tests_run']>0,'F2_QUAL_FRESH_NATIVE_FIXTURES_ZERO_SKIP')
+        exclusive_json(out/'tests.json',test_result)
+        require(test_result['passed'] and test_result['tests_run']>0,'F2_QUAL_FRESH_NATIVE_FIXTURES_ZERO_SKIP')
         with ExitStack() as stack:
             for name in ('/heavy.lock',*[f'/lease-{i}.lock' for i in range(4)]):
                 handle=stack.enter_context(os.fdopen(os.open(name,os.O_RDWR|os.O_NOFOLLOW),'r+'))
@@ -362,10 +371,20 @@ def inside(registration_pin):
                 'F2_QUAL_SOURCE_UNCHANGED_AFTER_WHOLE_WINDOWS')
             result['private_queries']=query_windows(payload,db,result['windows'],guard=guard,
                 charge=charge,scratch=out/'_scratch/duckdb')
+            guard();result['charged_resources']=dict(latest)
+            exclusive_json(out/'qualification.json',result)
+            if context is not None:
+                # Same admitted process/start/whole-packet lease. Qualification
+                # remains a bounded substep, not a PASS followed by a new run.
+                phase_caps=caps
+                phase_deadline=reg['worker_deadline_epoch']
+                phase='FULL_ORIGINAL_CANONICAL'
+                result=p.after_qualification(reg,root,pin,nomination,result,
+                    guard=guard,charge=charge)
             require(sha('/control/worker-registration.json')==registration_pin,
                 'F2_QUAL_FINAL_REGISTRATION_UNCHANGED')
             guard();result.update(registration_sha256=registration_pin,charged_resources=latest,
-                native_tests=dict(tests_run=tests['tests_run'],skipped=tests['skipped'],passed=tests['passed']))
+                native_tests=dict(tests_run=test_result['tests_run'],skipped=test_result['skipped'],passed=test_result['passed']))
             exclusive_json(out/'result.json',result)
     except BaseException as exc:
         exclusive_json(out/'failure.json',dict(status='F2_QUAL_NOT_ACCEPTED',error_type=type(exc).__name__,

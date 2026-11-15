@@ -112,6 +112,40 @@ config are still required; no F2 worker, waiter or endpoint is active.
 Third F2 source-prep600CPU/64MiBread/8MiBout is charged separately INSIDE F2;
 conservative prep debits are not represented as measured native CPU/time.
 
+## F2 — single-worker stage and predecessor-admission correction
+
+The parent F ledger intentionally refuses a second worker after PASS. Before
+any F2 start, the prepared qualification-only factory is therefore superseded
+by ONE worker context: native qualification -> actual remaining fit -> original
+full minute/current/global audit -> ALL289 eligible-window canonical/readback
+queries. No frozen ledger/activation/A1 source changed and no old costs/start
+or config were reset. The four-window output stays qualification evidence,
+not a full release or a separate successful worker grant.
+
+New stage context50,000CPU/700GiBread/32GiB scratch/48GiBout/24h includes the
+qualification substep2000CPU/32GiBread/256MiBscratch/1GiBout/2h. Together with
+2400prep/600controller/6000publication,59,000CPU fits existing F2 allocation;
+read/output remain inside768/56GiB. No additional quota was granted/spent.
+Full pipeline publication preparation/reserves must be frozen before admission;
+currently no executable config, controller, bulk or publication was activated.
+
+New predecessor admission authenticates the genuine approved successful A1,
+original full/native benchmark result and actual container/controller clean
+terminal, four real-user receipts, CAS and exact one-dataset addition. A live
+A1 is WAIT; external drift is never adopted. The actual post-completion chain
+cannot be proved now because A1 is still running. This is source preparation,
+not acceptance or installation of a new endpoint.
+
+138tiny generated tests PASS/zero skips, wall2.201529s/processCPU1.159998s/
+peakRSS33092KiB, with native imports and network denied. Native codec/full
+source/reader/user gates are NOT_RUN for this new context. Fourth F2 prep
+600CPU/128MiBread/8MiBout retains the full conservative debit INSIDE F2.
+An earlier supplemental tiny-suite invocation returned no terminal/output and
+is NOT counted as PASS; its bounded60CPU allowance remains covered by the
+same full prep reservation. The successful138-case run has actual exit0.
+Actual new admission inspection at11:11:40UTC returned WAIT for exact A1 CID,
+PID3773137/controller3768968 still live; no manifest adoption/reservation/start.
+
 ## Remaining execution order
 
 F1 actual terminal/acceptance/publication -> F2 qualified canonical/native

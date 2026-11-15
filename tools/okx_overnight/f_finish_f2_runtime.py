@@ -11,8 +11,8 @@ from collectors.okx.venue_bars import require
 from tools.okx_overnight import f_finish_activation as a,f_finish_f2_qualification as q
 from tools.run_okx_nonbook_t1_20261112 import IMAGE,IDENTITY,LEASES
 
-RUN=a.RUN/'f2-qualification-1'
-NAME='primus-hmd-okx-f2-qual-20261115-1'
+RUN=a.RUN/'f2-stage-1'
+NAME='primus-hmd-okx-f2-stage-20261115-1'
 INPUT=a.PHYSICAL/'state/okx_historical/phase_venue_compat/20261114-v06-v1'
 PRIOR=a.PHYSICAL/'state/okx_historical/phase_venue_acceptance/20261115-source-r2/out'
 
@@ -36,7 +36,7 @@ def bootstrap(source_pin,registration_pin):
         "assert all(not Path(n).is_absolute() and '..' not in Path(n).parts and '\\\\' not in n for n in names);"
         "assert sum(i.file_size for i in z.infolist())<=4194304;"
         "z.extractall('/tmp/source');os.chdir('/tmp/source');sys.path.insert(0,'/tmp/source');"
-        "from tools.okx_overnight.f_finish_f2_qualification import inside;"
+        "from tools.okx_overnight.f_finish_f2_stage import inside;"
         f"inside({registration_pin!r})")
     return ['-I','-B','-c',code]
 
