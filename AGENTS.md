@@ -1,5 +1,16 @@
 # Historical Market Data — Locked Session Rules
 
+## Whole A1 → release budget proposal —15Nov2026, NOT activated
+
+- Owner requested whole-pipeline costing, not another execution grant. Card:
+  OKX_A1_WHOLE_PIPELINE_BUDGET_AND_RELEASE_PROPOSAL_20261115.md.
+- Estimate129010CPU/44.13h including2×margin/reserves; PROPOSED140000CPU/48h,
+  2TiBread/128GiBtemp/24GiBout, unchanged2CPU4GiB. Explicit new aggregate
+  CPU220000/temp192GiB/output28GiB and18Nov00:30:40VN master need approval.
+- Preserve all prior debits/UNKNOWN; no original DB/payload access, runtime
+  activation, GET/CAS/env/timer/deletion/push/merge.30tiny fixtures PASS/0skip.
+  Planning fit is NOT full-density qualification, worker authority or release.
+
 ## A1-FINAL actual preflight STOP —15Nov14:21:33VN
 
 - Sourceb127c6d/config8a2cf9e;38tiny stdlib PASS/0skip. Pinned inventory and

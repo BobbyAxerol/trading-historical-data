@@ -1,5 +1,17 @@
 # _get_data Implementation Plan
 
+## Whole-pipeline A1-COMPLETE → RELEASE proposal —15Nov2026
+
+[Complete costing and twelve-field approval card](OKX_A1_WHOLE_PIPELINE_BUDGET_AND_RELEASE_PROPOSAL_20261115.md):
+all remaining source/prefix checks, normalization, staging, global sort,
+canonical write/readback, benchmark, reader/two-user ACL and one-dataset CAS
+included. Estimate129010CPU/44.13h; proposed140000CPU/48h/2TiBread/128GiBtemp/
+24GiBout, worker2CPU4GiB unchanged. Explicit aggregate/master amendments and
+bounded fixture/publication corrections are in the SAME proposal, NOT active.
+30tiny stdlib fixtures PASS/0skip,8small evidence JSON pins authenticated;
+no payload/native acceptance/worker/GET/CAS/env/timer/cleanup/push. Old costs
+and UNKNOWN retained. V06/70daily/H07/H10incremental/H09A remain separate.
+
 ## A1-FINAL admission stopped before all workers —15Nov14:21:33VN
 
 [Actual source-pinned preflight](OKX_A1_FINAL_PREFLIGHT_RESULT_20261115.md):
