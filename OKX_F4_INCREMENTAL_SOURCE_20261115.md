@@ -21,8 +21,8 @@
    JsonWire/DailyLedger, finite dual meter and existing native normalizers.
    Neither withdrawn native N204 entry point/receipt/ledger is activated.
 6. **Deliverables now:** f_finish_f4_venue.py/f_finish_f4_wire.py/
-   f_finish_f4_stage.py/f_finish_f4_supervisor.py/f_finish_f4_worker.py and
-   generated tests. Existing
+   f_finish_f4_stage.py/f_finish_f4_supervisor.py/f_finish_f4_worker.py/
+   f_finish_f4_acceptance.py and generated tests. Existing
    F4 meter/profile unchanged. No import-time GET/launch/write. Supervisor
    implements actual-ID lifecycle/watchdog/ACK/terminal collection, but is NOT
    activated and does not itself authenticate F3, settle or commission F4.
@@ -60,6 +60,12 @@
     worker13(at that revision)+supervisor12,CPU0.910809854s/RSS35624KiB.
     Initial new-input fixture exposed an FD-close/type issue; corrected before
     the successful reruns. No previous failure/cost/start is reset or waived.
+    Acceptance14new generated cases PASS (9raw/current/grid +5physical/control
+    models with MOCKED native footer/value calls). Combined126PASS/0skip/
+    0error/0fail;CPU10.399837654s/RSS45628KiB INCLUDING fresh unchanged frozen
+    A1/F2/F3 checks. Seven separate native codec cases written/syntax-checked,
+    NOT_RUN. Initial new acceptance fixture confused native ratio request
+    kinds with public column names; fixed fixture only, no API/scope change.
     Matching-image/profile/payload/users/actual canary/scheduled/alerts NOT_RUN.
 11. **Resources:** sole pending F4 prep2=1000CPU/512MiBread/32MiBout, token
     a84ae513bd8e29422440a673be7d1e59b14450e67bf10fbe890685d12b15e78a.
@@ -100,3 +106,22 @@ fixtures cannot. No automatic job body/entrypoint/controller configuration,
 work settlement, actual source coverage, service or timer is added by Session.
 Caller still owes all accepted-source/predecessor/user/alert/scheduling gates,
 healthy root/memory/monitor admission before fresh ACK and whole-pipeline fit.
+
+The bounded venue acceptance adapter now calls the exact original class
+Arrow/native value auditor, plus full raw-cursor/current locator/cardinality/
+revision/grid reconciliation for ONE private window of at most3pages/300unique
+rows/8MiB normalized buffer. It supports minute, four native metric request
+kinds and daily V2's exact amount18 schema. No widening of frozen V06's
+minute/core5-metrics-only auditor. Checks physical FD/root/path/hash identity,
+an actual idempotent flock on the original writer lock, exact eight journal/
+control tables and read-transaction/no-mutation evidence. Footer preflight
+bounds original native decode; native value comparison is original unbound
+class code, not an instance-supplied green callback. Physical identities are
+rechecked afterward. Raw/current/grid proof alone explicitly still requires
+the native audit; neither helper return advances public coverage/frontiers.
+
+Remaining integration includes actual accepted frontiers and pinned plan,
+whole worker job/controller, publication/reconciliation for all source
+families and a cross-cycle global pause on a revised series. A per-window
+private pause cannot by itself qualify ongoing incremental operation. No
+actual helper/native/canary/scheduled/alert/service is claimed executed here.

@@ -577,3 +577,33 @@ F4 prep2 remains the same sole pending1000CPU/512MiBread/32MiBout source lease;
 no new grant/start/clock or settlement. Whole frozen job/controller/accepted
 source/reader/reconciliation/schedule/alert pipeline and actual matching native
 gates remain unfinished. Goal F stays ACTIVE; A1 continues unchanged.
+
+## F4 original native/daily source acceptance adapter — not executed natively
+
+New f_finish_f4_acceptance.py connects bounded raw/page/current/cursor/grid
+reconciliation with the ORIGINAL native journal class Arrow value auditor.
+One original private journal/window,<=3pages/300unique rows/8MiB normalized
+buffer. Supports minute, original four native metric kinds and daily V2;
+does not widen or edit V06's frozen minute/core5-only physical auditor. Before
+any native decode: physical source hashes/paths, exact original/control
+schema, original cycle/deadline/page cap, no pending/revision, full cardinality,
+true idempotent flock on the original physical writer FD, bounded footer.
+Then original unbound class value auditor, unchanged SQL transaction/data
+version and final physical identity checks. No repair, WAL checkpoint, new
+writer, old V06 source opening, public endpoint or frontier advance.
+
+14new generated tests PASS:9raw/current/grid and5physical/control wrapper
+models. Wrapper models use real temporary SQLite/path/stat/flock but MOCK
+native footer and value calls; not native evidence. Combined126PASS/0skip/
+0error/0fail,CPU10.399837654s/RSS45628KiB INCLUDING fresh A1/F2/F3 frozen
+closure/config checks, unchanged;1CPU/512MiB/60CPU/Python3.12.13/real-network
+and native imports denied. Initial fixture-only ratio-kind/column-name error
+was corrected without changing any request scope. Seven separate actual
+native codec tests are written and syntax-checked but NOT_RUN while A1 owns
+the ordinary build slot; none counted as a passing generated/native gate.
+
+Same F4 prep2 lease remains pending. Remaining actual accepted-frontier plan,
+cross-cycle revision pause, complete job/controller and all-family/public
+overlap/release/reader/user/alert/scheduled gates are NOT_RUN/unfinished. In
+particular a per-window pause is not a persistent whole-updater series pause.
+No new F budget/start, GET, build image, CAS, venv change or raw deletion.
