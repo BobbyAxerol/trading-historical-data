@@ -81,30 +81,71 @@ def select_native_asof(root, *, venue, underlying, settlement_scope, as_of,
         _require(doc.get('status') == 'NATIVE_ETH_DERIVATIVE_DAY_PASS'
                  and doc.get('profile') == native_profile()
                  and doc.get('logical_readback') in {'PASS', 'PASS_REHASHED_ALL_NUMERIC_GROUPS'}
+                 and type(doc.get('start_ms')) is int and type(doc.get('end_ms')) is int
+                 and doc['start_ms'] % 86400000 == 0
+                 and doc['end_ms'] == doc['start_ms']+86400000
+                 and isinstance(doc.get('members'), dict) and len(doc['members']) <= 8192
                  and _day(doc['start_ms']) == _day_of_ref(ref), 'NATIVE_OPTION_DAY_NOT_ACCEPTED')
         return doc
+
+    def member_state(name, member, current, ref, *, bootstrap=False):
+        identity = derivative_identity(name)
+        _require(identity is not None and identity['inst_type'] == 'OPTION'
+                 and isinstance(member, dict) and member.get('status') == 'PASS'
+                 and type(member.get('first_ms')) is int and type(member.get('last_ms')) is int
+                 and current['start_ms'] <= member['first_ms'] <= member['last_ms'] < current['end_ms']
+                 and name in book['instruments'] and ref in book['instruments'][name]['segments'],
+                 'NATIVE_MEMBER_BUNDLE_BINDING_MISMATCH')
+        first_snapshot = None
+        if bootstrap:
+            snapshots = member.get('snapshots')
+            _require(isinstance(snapshots, list) and all(isinstance(s, dict)
+                     and type(s.get('ts_ms')) is int
+                     and member['first_ms'] <= s['ts_ms'] <= member['last_ms'] for s in snapshots),
+                     'HELD_NATIVE_REPLAY_INVALID_BOOTSTRAP')
+            first_snapshot = min((s['ts_ms'] for s in snapshots), default=None)
+        return identity, first_snapshot
+
     today = [r for r in references.values() if _day_of_ref(r) == _day(at)]
     _require(len(today) == 1, 'NATIVE_OPTION_DAY_NOT_RELEASED')
-    doc = read(today[0])
+    # Native identity does not disappear at a UTC partition boundary. Build a
+    # compact PAST prefix, not a future survivor universe or a book-state cache.
+    # Keep only one full day dictionary and at most8192 observed identities;
+    # byte admission above still charges every immutable day reference read.
+    prefix = sorted((r for r in references.values() if _day_of_ref(r) <= _day(at)),
+                    key=_day_of_ref)
+    presence, held_days = {}, {name: {} for name in held_instruments}
+    previous_end = None
+    for ref in prefix:
+        doc = read(ref)
+        _require(previous_end is None or doc['start_ms'] == previous_end,
+                 'NATIVE_OPTION_PRESENCE_DAY_GAP_OR_DUPLICATE')
+        previous_end = doc['end_ms']
+        for name, member in doc['members'].items():
+            identity, snapshot = member_state(name, member, doc, ref, bootstrap=name in held_days)
+            state = presence.setdefault(name, dict(identity=identity, first_ms=member['first_ms']))
+            state['first_ms'] = min(state['first_ms'], member['first_ms'])
+            _require(len(presence) <= 8192, 'NATIVE_SELECTION_METADATA_TOO_LARGE; no silent truncation')
+            if name in held_days:
+                held_days[name][doc['start_ms']] = snapshot
+        if ref != today[0]:
+            del doc
     _require(doc['start_ms'] <= at < doc['end_ms'], 'NATIVE_OPTION_DAY_INTERVAL_MISMATCH')
     with localcontext() as context:
         context.prec = 90
         price = Decimal(reference['price']); low, high = price*Decimal('.8'), price*Decimal('1.2')
     selected = []
     eligible = set()
-    for name, member in doc['members'].items():
-        identity = derivative_identity(name)
-        if (identity is None or identity['inst_type'] != 'OPTION'
-                or member.get('status') != 'PASS' or member['first_ms'] > at
-                or at >= identity['nominal_expiry_ms']):
+    for name, state in presence.items():
+        identity = state['identity']
+        if state['first_ms'] > at or at >= identity['nominal_expiry_ms']:
             continue
-        _require(name in book['instruments'] and today[0] in book['instruments'][name]['segments'],
-                 'NATIVE_MEMBER_BUNDLE_BINDING_MISMATCH')
         eligible.add(name)
         inside = low <= Decimal(identity['strike']) <= high
         if inside or name in held_instruments:
             selected.append(dict(identity, entry_eligible=inside, held_pin=name in held_instruments,
-                identity_basis=IDENTITY_BASIS, observed_in_day_from_ms=member['first_ms'],
+                identity_basis=IDENTITY_BASIS, first_observed_ms=state['first_ms'],
+                observed_in_day_from_ms=doc['members'].get(name, {}).get('first_ms'),
                 reference_event_ms=reference['event_ms'], reference_known_ms=reference['known_ms']))
     _require(set(held_instruments) <= eligible, 'HELD_ID_ABSENT_FUTURE_OR_EXPIRED_NO_FORCED_CLOSE')
     _require(len(selected) <= 8192, 'NATIVE_SELECTION_METADATA_TOO_LARGE; no silent truncation')
@@ -113,7 +154,14 @@ def select_native_asof(root, *, venue, underlying, settlement_scope, as_of,
         for name in held_instruments:
             identity = derivative_identity(name)
             _require(end <= identity['nominal_expiry_ms'], 'HELD_PREFLIGHT_CROSSES_EXPIRY_LIFECYCLE_UNRESOLVED')
-            held[name] = dict(cursor=at, start_ms=at, end_ms=end, source_days=0)
+            seeds = [day for day, snapshot in held_days[name].items()
+                     if snapshot is not None and snapshot <= at]
+            _require(bool(seeds), 'HELD_NATIVE_REPLAY_PAST_BOOTSTRAP_MISSING')
+            seed, current_day = max(seeds), at//86400000*86400000
+            _require(all(day in held_days[name] for day in range(seed, current_day+1, 86400000)),
+                     'HELD_NATIVE_REPLAY_DAY_GAP_NO_FORCED_CLOSE')
+            held[name] = dict(cursor=at, start_ms=at, end_ms=end, source_days=0,
+                              bootstrap_preroll_days=(current_day-seed)//86400000)
         # At most ONE day-index dictionary retained, not a full-month JSON tree.
         needed = sorted((r for r in references.values() if _day(at) <= _day_of_ref(r) <= _day(end-1)),
                         key=_day_of_ref)
@@ -126,10 +174,6 @@ def select_native_asof(root, *, venue, underlying, settlement_scope, as_of,
                 _require(left < right and member is not None and member.get('status') == 'PASS'
                          and ref in book['instruments'][name]['segments']
                          and left <= proof['cursor'], 'HELD_NATIVE_REPLAY_DAY_GAP_NO_FORCED_CLOSE')
-                if proof['cursor'] == at:
-                    _require(member['first_ms'] <= at
-                             and any(s['ts_ms'] <= at for s in member['snapshots']),
-                             'HELD_NATIVE_REPLAY_PAST_BOOTSTRAP_MISSING')
                 proof['cursor'] = right; proof['source_days'] += 1
             if ref != today[0]:
                 del current

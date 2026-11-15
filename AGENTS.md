@@ -1,5 +1,19 @@
 # Historical Market Data — Locked Session Rules
 
+## H07 past-prefix source correction after actual audit quiescence —15Nov2026
+
+- Four exact DR3/DR2/DR1/V06 holders are terminal/Pid0. R1 audit failed before
+  worker creation on V06_AUDIT_UNCHANGED_MANIFEST; no launch/worker registration.
+- Source selector now carries bounded PAST known IDs across UTC days and uses
+  a past held bootstrap only across continuous member days. No future seed,
+  delisting inference, forced close, fresh-quote/factor or full-H07 certificate.
+-56tiny fixtures PASS/0skip; ONE new source diagnostic H07-D2 uses normal slot,
+  fixed03UTC15Nov,180TOTALCPU/1GiBread/8MiBout; no old M1/W1/cost reset. Exact
+  scope/command/card: OKX_H07_PREFIX_READER_FIX_20261115.md. Public rc12 unchanged.
+- Canonical754bb142… differs from olddfdf…; old preimage not recovered. Never
+  silently repin R1/P1 or publish failed DR3. P1 old reader closure is now stale.
+  No GET/image/env/CAS/timer/raw cleanup/push. Entire goal remains incomplete.
+
 ## DR3 actual STOP and wall-admission correction —15Nov2026
 
 - Actual DR3 exited1/noOOM/restart0 at02:10:41UTC; terminal/completion retained,

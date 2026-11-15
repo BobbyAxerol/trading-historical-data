@@ -1,5 +1,18 @@
 # _get_data Implementation Plan
 
+## H07 midnight source fixed; actual DR3/R1 stopped —15Nov2026
+
+[Exact source/diagnostic card](OKX_H07_PREFIX_READER_FIX_20261115.md):56tiny
+regressions PASS/0skip. Past-known IDs no longer reset at UTC midnight; held
+inventory accepts an adjacent past seed but rejects gaps/future/expiry. This
+is source-only, public rc12 unchanged. ONE finite normal-slot H07-D2 checks
+two actual public metadata days/six index minutes; not full30/user acceptance.
+Four exact audit holders are terminal. R1 failed02:17:19UTC BEFORE any worker
+on manifest mismatch; olddfdf… remains immutable, canonical now754bb142….
+Do not silently repin/rollback/retry. DR3 still failed/non-publishable; P1 old
+reader source declaration is stale after this fix. Acceptance→publication→
+operations→finiteETH2025 remain outstanding; no timers or new fetch enabled.
+
 ## DR3 actual terminal and measured-wall admission gap —15Nov2026
 
 [Closeout and source-only correction](OKX_A1_DR3_CLOSEOUT_AND_WALL_ADMISSION_20261115.md):
