@@ -112,3 +112,30 @@ by append-only `f3-prep1-admission-erratum.json`, never by editing/refunding the
 old receipt. Restore F2 orchestration with a NEW queue generation after these
 preparations, preserving r2's full900CPU/8GiBread/4MiBout debit and all old
 receipts. A1 is still live; neither A1 nor a data worker was signalled.
+
+## F4 pinned-container profile preparation
+
+`f_finish_f4_profile.py` renders CREATE-only argv for the existing exact image
+ID, --pull never, Bobby1000:1000,1CPU/2GiB/noSwap/128PIDs/restartno,
+read-only root/cap-dropALL/NNP. Fixtures use networknone; future scoped public
+canary/scheduled workers use bridge. It reuses commissioning_readiness's
+independent exact-ID inspect + kernel checks, not the withdrawn N204 runner.
+
+The single private RW mount is explicitly the WHOLE approved F control root
+so finite and shared-day SQLite ledgers keep their original physical paths.
+It is NOT described as a child-only writable mount; canonical and source
+remain RO. No hardlink/copy/reset of the live budget database. Actual host
+device/ACL/identity, frozen command/source, monitor, finite/shared-day debit,
+route allowlist and watchdogs remain separate mandatory controller gates.
+
+A running container with default ExitCode0 cannot pass the terminal check.
+Even supplied clean terminal facts return NOT_COMMISSIONED: generated content
+is not actual collection, source acceptance, a scheduled cycle or a timer.
+No docker command was executed and no service descriptor installed here.
+
+Combined77 generated tests PASS/zero skips/errors/failures, Python3.12.13:
+wall1.633438s/CPU0.717016s/peakRSS30416KiB, one CPU/512MiB AS/60CPU caps,
+native imports/network denied. Includes existing commissioning kernel/profile,
+F4 dual metering and shared N04 budget/wire fixtures. F4 prep1 retains its
+full1000CPU/256MiBread/16MiBout inside the existing15000CPU allocation.
+Actual native canaries/scheduled execution/publication remain NOT_RUN.

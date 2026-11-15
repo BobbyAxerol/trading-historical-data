@@ -511,6 +511,18 @@ measured consumption. GET0/new workers0/global stop_reasonNone. F2 automatic
 coordination must be restored in a NEW separately pinned queue generation
 after source preparation; r2 is not rerun and no consumed authority renewed.
 
+F3 source/test/docs commit1e65eb5 is focused and local, no push/merge.
+Fresh matching52 tests PASS/zero skips/errors/failures, wall0.539194s/
+CPU0.470039s/peakRSS34652KiB. Immutable f3-prep1-complete records its full
+1000CPU/256MiBread/16MiBout debit,52-member source closure and append-only
+queue CPU erratum. Native/wheel/user/publication gates remain false.
+
+F4 prep1 then separately reserved1000CPU/256MiBread/16MiBout; the serial
+ledger has exactly one pending preparation, no new data worker or provider
+request. Its CREATE-only pinned-container profile and reused evidence checks
+have77 generated tests PASS; this is not a started container/canary/timer.
+See preparation guide for actual test measurements and remaining gates.
+
 F1 actual terminal/acceptance/publication -> F2 qualified canonical/native
 reader -> F3 all70 disposition + causal ATM/held -> F4 actual commissioning
 and scheduled cycle -> F5 six-group2025 pilot and capacity-qualified expansion.
