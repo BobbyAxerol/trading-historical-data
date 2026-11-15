@@ -1,47 +1,16 @@
 {
-  "a1_container_id": "60fff3e7adf735e67d780497908a5a34140a89f86ab8d727abdd0d1ea21a6c7d",
-  "a1_registration_sha256": "8ef4615612a02bb50ec0e75b73fd4667d246ce5807470a56339ab2ab6990a620",
-  "a1_unit": "primus-hmd-okx-a1-complete-20261115.service",
-  "baseline_manifest_sha256": "754bb1421bd7b48b7f0c3a67a688ad4db94cba66fd06659f6296485108cf7284",
-  "packet_sha256": "b29cc432a4614536f6c4be7b0600e62ae27f979fde13c957497217c50517329f",
+  "schema": "HMD_OKX_FINISH_F_ACTIVATION_V1",
   "policy": {
-    "a1_new_full_starts": 0,
+    "schema": "HMD_OKX_FINISH_F_BUDGET_V1",
     "activated": 1794736238,
+    "deadline": 1795341038,
     "caps": {
       "cpu_millis": 180000000,
-      "output_bytes": 171798691840,
       "read_bytes": 2199023255552,
+      "output_bytes": 171798691840,
       "requests": 4000,
       "response_bytes": 17179869184
     },
-    "corrections": [
-      "BATCHING",
-      "CONTROLLER",
-      "HARNESS",
-      "IMPORT",
-      "PATH",
-      "REPORT",
-      "SAME_MOUNT_RENAME",
-      "SQLITE",
-      "STREAMING"
-    ],
-    "deadline": 1795341038,
-    "get_interval_millis": 1000,
-    "hard_failures": [
-      "ACCOUNTING",
-      "DISK_FLOOR",
-      "EXIT_137",
-      "FORCED_KILL",
-      "HASH",
-      "MEMORY_FLOOR",
-      "MOUNT",
-      "OOM",
-      "REBOOT"
-    ],
-    "max_new_worker_starts": 3,
-    "pending_blocks_new_reservation": true,
-    "raw_delete": false,
-    "schema": "HMD_OKX_FINISH_F_BUDGET_V1",
     "stages": {
       "F0": [
         10000000,
@@ -70,11 +39,38 @@
       ]
     },
     "temp_peak_bytes": 137438953472,
+    "max_new_worker_starts": 3,
+    "a1_new_full_starts": 0,
+    "corrections": [
+      "BATCHING",
+      "CONTROLLER",
+      "HARNESS",
+      "IMPORT",
+      "PATH",
+      "REPORT",
+      "SAME_MOUNT_RENAME",
+      "SQLITE",
+      "STREAMING"
+    ],
+    "hard_failures": [
+      "ACCOUNTING",
+      "DISK_FLOOR",
+      "EXIT_137",
+      "FORCED_KILL",
+      "HASH",
+      "MEMORY_FLOOR",
+      "MOUNT",
+      "OOM",
+      "REBOOT"
+    ],
+    "get_interval_millis": 1000,
+    "pending_blocks_new_reservation": true,
+    "raw_delete": false,
     "worker_or_publication_authority": false
   },
   "policy_sha256": "8fb3660fa551ff3cd3ac11a6868c698db0e278800ac0855751d8b3550c505fe7",
-  "schema": "HMD_OKX_FINISH_F_ACTIVATION_V1",
-  "source_members": 19,
+  "packet_sha256": "b29cc432a4614536f6c4be7b0600e62ae27f979fde13c957497217c50517329f",
+  "source_zip_sha256": "c79e61ebfc87c6c6cf0c1fa94653ed0ad1f2a641fb01fe886abcfaa15e191427",
   "source_sha256": {
     "collectors/__init__.py": "0ace00b2923e0691bd9e603e53d778aad7d3b347b032585fbb005d163cf26125",
     "collectors/okx/__init__.py": "f39f947ad7dddfd3cd9a895f9dba18e86322741e5d39e07c4c8d5498cbb7be2d",
@@ -87,15 +83,19 @@
     "collectors/okx/nonbook_t1.py": "a324449bc72f0e9cfe3519bbff24eff61021485b8ee01bcd1adb610022ba2534",
     "collectors/okx/numeric_archive.py": "3e9f0c45c196091024ea32e5485da8374771d73c9b5f2dff8c8f6a7266bf437e",
     "collectors/okx/supplement_plan.py": "6d022647f9004710276f2a2a051cc2d290fd06505efef148b0d587eff995f5f0",
-    "tests/test_okx_finish_f_activation.py": "23cf300755f81896b310df3bfe54383ca6e2c437ed30beaab07cf0a52321ea52",
+    "tests/test_okx_finish_f_activation.py": "0f79fbadd020c8872d8c5ccf02073c061e8f008d26f701ae778d8141f70cdef6",
     "tests/test_okx_finish_f_budget.py": "d10b8e94b90c7de18b1ab21c8d23e000da28989023043ed962782a18ae6468ae",
     "tools/__init__.py": "6973c3cca3a2789c020b8abb67da4e905491dd1016e52c3f074e22e8a8e54e34",
     "tools/okx_overnight/__init__.py": "166d26859a62b81cde051d0b9f91fcdbfde9fa6f220a0bad66692e9ec51d4b5e",
     "tools/okx_overnight/authority.py": "705f6d2ca7450755a0ced1abe4a8dbbc4958e512b88687b08d7ff8490b22486e",
-    "tools/okx_overnight/f_finish_activation.py": "1058e000042ca4b744c488aea497b38dadf243bc31e624d8d646431e375b0eeb",
+    "tools/okx_overnight/f_finish_activation.py": "458e8ee7edf99cce5f77798803795b86d3ed665731265319847181771a54d2e9",
     "tools/okx_overnight/f_finish_budget.py": "438cbc0c89a593a6d27f9758da97eb419da1b2179e9fa388c15af04de83c1208",
     "tools/okx_overnight/n02_bundle.py": "00bb81fdfd966b76a737704c24353d487f739c79737448e3176f05d34dc52eb5"
   },
-  "source_zip_sha256": "7a17209cfaed07a0677f411ed07311edf64727693f30b1a558cf2b484bae8bf0",
+  "source_members": 19,
+  "baseline_manifest_sha256": "754bb1421bd7b48b7f0c3a67a688ad4db94cba66fd06659f6296485108cf7284",
+  "a1_registration_sha256": "8ef4615612a02bb50ec0e75b73fd4667d246ce5807470a56339ab2ab6990a620",
+  "a1_container_id": "60fff3e7adf735e67d780497908a5a34140a89f86ab8d727abdd0d1ea21a6c7d",
+  "a1_unit": "primus-hmd-okx-a1-complete-20261115.service",
   "worker_launch_authority": false
 }
