@@ -1,5 +1,19 @@
 # Historical Market Data — Locked Session Rules
 
+## A1 Arrow finalizer preparation —15Nov2026, NOT activated
+
+- New helper receives already fully checked/deduped native Arrow; it is NOT
+  source/revision/prefix proof or a caller switch. Only seven metadata columns
+  become Python, no numeric dict/JSON rebuild. Exact schema, every ordering/
+  unit key,4096row8MiB parts,16MiB physical, full readback/hash/fsync unchanged.
+-44tiny fixtures PASS/0skip; seven native fixtures NOT_RUN until ordinary slot.
+  All130V06/127M2 source members/ZIPs still MATCH; no frozen module changed.
+- Carry another60CPU/64MiBread/1MiBout prep PLUS the two preceding60CPU
+  prep debits/FULL M2/old costs+UNKNOWN. No original cap/clock/start/retry,
+  DB/payload/GET/CAS/env/timer/cleanup/push change. Require new all-stage fit;
+  CAL1 whole-pipeline wrappers are not separate sort/write wall measurements.
+  Card: OKX_A1_ARROW_FINALIZATION_PREPARATION_20261115.md; full goal OPEN.
+
 ## A1 bounded transaction preparation —15Nov2026, NOT activated
 
 - Helper consumes fully checked Arrow groups without retaining their buffers;

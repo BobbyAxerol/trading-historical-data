@@ -1,5 +1,16 @@
 # _get_data Implementation Plan
 
+## A1 Arrow finalizer preparation —15Nov2026, source only
+
+[Exact evidence/limits](OKX_A1_ARROW_FINALIZATION_PREPARATION_20261115.md):
+105.24M/144.85M T1rows are swap trades. Whole-part CAL1 shows nontrivial
+finalize cost; proposed native Arrow preserves all fields/schema/order/units
+and full readback while avoiding full-row Python numeric/JSON reconstruction.
+44tiny fixtures PASS/0skip; seven native fixtures NOT_RUN, no speedup claim.
+All130V06/127M2 bytes unchanged; no original DB/payload/pipeline/runtime/CAS/
+env/timer/cleanup mutation. Additional60CPU/64MiBread/1MiBout prep is carried
+with all earlier debits/UNKNOWN and original master; whole-stage fit still due.
+
 ## A1 bounded transaction preparation —15Nov2026, source only
 
 [Finite helper and limits](OKX_A1_TRANSACTION_PREPARATION_20261115.md): bounded
