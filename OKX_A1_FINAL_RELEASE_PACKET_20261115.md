@@ -1,5 +1,12 @@
 # A1-FINAL → RELEASE — owner approved, finite conditional packet
 
+Actual14:21:33VN15Nov: **PREFLIGHT_STOP_NO_WORKER_NO_PUBLICATION**. Necessary
+normalization projection57,562CPU/16.17h with existing margin exceeds the
+30,000CPU/8h packet before remaining stages.0/3starts used, no checkpoint DB
+or market payload scan, current manifest unchanged. [Exact receipt/accounting
+and next gate](OKX_A1_FINAL_PREFLIGHT_RESULT_20261115.md). Earlier preparing
+state below is historical; do not call full A1 running or this packet PASS.
+
 1. **Authority/status:** Bobby explicitly approved: “Duyệt gói A1-FINAL →
    RELEASE trong các giới hạn trên; tự chuyển bước khi gate PASS”. This is
    a new conditional packet, not a retry or reset of DR3/M2/M3/M3-r1.

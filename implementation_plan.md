@@ -1,5 +1,15 @@
 # _get_data Implementation Plan
 
+## A1-FINAL admission stopped before all workers —15Nov14:21:33VN
+
+[Actual source-pinned preflight](OKX_A1_FINAL_PREFLIGHT_RESULT_20261115.md):
+38tiny stdlib fixtures PASS/0skip; original248inventory/M3-r1 measurements
+authenticated. Normalization alone projects57,562CPU/16.17h with unchanged
+margin, exceeding approved30,000CPU/8h; full remaining stages not yet priced.
+0/3starts used, original DB/payload untouched, no publication. Preserve600CPU
+prep debit/all old costs/UNKNOWN. Revise whole-pipeline budget/deadline before
+full admission; not another equal-sized retry or a full-goal PASS.
+
 ## A1-FINAL → RELEASE conditional packet approved —15Nov2026
 
 [Exact12-field packet](OKX_A1_FINAL_RELEASE_PACKET_20261115.md): owner

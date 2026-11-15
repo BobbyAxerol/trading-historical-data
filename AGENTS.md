@@ -1,5 +1,20 @@
 # Historical Market Data — Locked Session Rules
 
+## A1-FINAL actual preflight STOP —15Nov14:21:33VN
+
+- Sourceb127c6d/config8a2cf9e;38tiny stdlib PASS/0skip. Pinned inventory and
+ actual successful M3-r1 all-field measurements authenticated. Necessary
+ normalization estimate57,562CPU/16.17h incl unchanged2×margin already exceeds
+ new30,000CPU/8h. Full remaining stages still unpriced; NEVER use this partial
+ number as total completion cost, waive margin or invent prefix savings.
+-0/3container starts, no worker/controller, no original DB/raw/Parquet open,
+ no GET/CAS/env/timer/deletion/push/merge. Retain600CPU/128MiBread/8MiBout
+ prep debit inside packet plus all old77,044.365589CPU/costs/UNKNOWN. About
+ 0.508MiB runtime metadata retained; no budget/deadline renewal.
+- Full A1/publication NOT authorized past failed fit. Revised whole-pipeline
+ resource/deadline plan needed before any new full run. Exact receipts:
+ OKX_A1_FINAL_PREFLIGHT_RESULT_20261115.md. Broad goal remains OPEN.
+
 ## A1-FINAL → RELEASE explicitly approved —15Nov2026
 
 - New conditional packet30,000TOTALCPU/160GiBread/64GiBtemp/22GiBout;
