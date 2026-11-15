@@ -514,3 +514,17 @@ Final raw-response identity/TOCTOU hardening rerun:71PASS/0skip/0error/0fail,
 CPU10.127541960s/RSS44528KiB including fresh immutable A1/F2/F3 source/config
 checks. F4 prep2 remains pending for the whole independent source preparation;
 these source-only fixtures are not commissioning or an advanced data frontier.
+
+F4 stage now calls original journals with original received observation times,
+recovers pending journal/wire responses before GET and persists original
+cycle/deadline/page allowance plus per-series revision pauses. Known cooldowns
+are not rearmed, UNKNOWN stays reserved. Exact projected overlap compares ALL
+economic/causal/quality fields while retaining dual acquisition digests; input
+is bounded to300rows/8MiB, missing/duplicate/float/product/order drift refuses.
+Generated14stage/boundary fixtures PASS/0skip/0error/0fail, CPU0.411971668s/
+RSS26980KiB; no native codec/source/publication qualification claimed. Matching
+native tests and actual worker/controller/commissioning remain NOT_RUN.
+
+Combined shared-source suite85PASS/0skip/0error/0fail, CPU11.430648305s/
+RSS44712KiB including fresh immutable A1/F2/F3 closure/config checks. Source
+only: no GET, native payload read, canonical/environment mutation or timer.

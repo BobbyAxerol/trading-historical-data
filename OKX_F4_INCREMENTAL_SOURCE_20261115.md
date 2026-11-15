@@ -20,8 +20,9 @@
    existing incremental/service contracts. Reuse VenueJournal/native requests,
    JsonWire/DailyLedger, finite dual meter and existing native normalizers.
    Neither withdrawn native N204 entry point/receipt/ledger is activated.
-6. **Deliverables now:** f_finish_f4_venue.py/f_finish_f4_wire.py and generated
-   tests. Existing F4 meter/profile unchanged. No import-time GET/launch/write.
+6. **Deliverables now:** f_finish_f4_venue.py/f_finish_f4_wire.py/
+   f_finish_f4_stage.py and generated tests. Existing F4 meter/profile unchanged.
+   No import-time GET/launch/write.
 7. **Order:** source fixtures/commit → complete controller/worker/watchdog and
    freeze config → genuine predecessor/native gates → canary/reconciliation/
    actual scheduled-cycle/alert gates → only then ongoing services.
@@ -40,6 +41,11 @@
     imports and real network denied. All186A1/206F2/216F3 frozen pins match.
     Final hardening rerun71PASS/0skip/0errors/0fail; CPU10.127541960s/
     peakRSS44528KiB INCLUDING fresh immutable A1/F2/F3 closure checks.
+    Stage/boundary14additional generated fixtures PASS/0skip/0errors/0fail;
+    CPU0.411971668s/RSS26980KiB. The journal fixture models orchestration,
+    deliberately does not claim actual source/Parquet/coverage qualification.
+    Combined85PASS/0skip/0errors/0fail after order regression; CPU11.430648305s/
+    RSS44712KiB INCLUDING fresh A1/F2/F3 frozen closure/config checks, unchanged.
     Matching-image/profile/payload/users/actual canary/scheduled/alerts NOT_RUN.
 11. **Resources:** sole pending F4 prep2=1000CPU/512MiBread/32MiBout, token
     a84ae513bd8e29422440a673be7d1e59b14450e67bf10fbe890685d12b15e78a.
