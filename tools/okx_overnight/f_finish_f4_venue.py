@@ -1,0 +1,138 @@
+"""Bounded published-venue incremental windows and shared-metered transport.
+
+The host must authenticate certificates against the actual F release chain;
+supplied hashes are not source proof. No launcher, GET, repair, publication or
+timer runs on import. Reuse the native request/parser and N04 fsync/backoff/
+ledger wire, never a withdrawn N204 runner or archive-volume substitution.
+"""
+from dataclasses import asdict,dataclass
+import re
+
+from collectors.okx.venue_bars import DAY,MINUTE,Instrument,RATIO_FIELDS,require
+from collectors.okx.venue_journal import Request
+from collectors.okx.venue_native_rest import CORE5,MinuteRequest
+from tools.okx_overnight.n04_wire import JsonWire
+from tools.okx_overnight.f_finish_f4_wire import ReplayWire
+
+DATASETS={'minute':'okx_ohlcv_1m_v1','daily':'okx_daily_universe_v1',
+    **{kind:'okx_futures_metrics_5m_v1' for kind in ('open_interest',*RATIO_FIELDS)}}
+
+
+def pin(value):
+    require(type(value) is str and bool(re.fullmatch('[0-9a-f]{64}',value)),
+        'F4_VENUE_ORIGINAL_SNAPSHOT_AND_COVERAGE_CERTIFICATE_SHA256')
+    return value
+
+
+@dataclass(frozen=True)
+class Frontier:
+    kind:str
+    instrument:Instrument
+    covered_from_ms:int
+    certified_end_ms:int  # EXCLUSIVE, accepted coverage, not last observed row.
+    snapshot_sha256:str
+    certificate_sha256:str
+
+    def validate(self):
+        require(self.kind in DATASETS and type(self.instrument) is Instrument,
+            'F4_VENUE_EXACT_PUBLISHED_NATIVE_SERIES_KIND')
+        inst=self.instrument.validate();pin(self.snapshot_sha256);pin(self.certificate_sha256)
+        step=DAY if self.kind=='daily' else MINUTE if self.kind=='minute' else 5*MINUTE
+        require(type(self.covered_from_ms) is type(self.certified_end_ms) is int
+            and 0<self.covered_from_ms<self.certified_end_ms
+            and self.covered_from_ms%step==self.certified_end_ms%step==0,
+            'F4_VENUE_CERTIFIED_HALF_OPEN_GRID_NOT_MAX_TIMESTAMP')
+        if self.kind not in {'minute','daily'}:
+            require(inst.inst_type=='SWAP' and inst.inst_id in {base+'-USDT-SWAP' for base in CORE5},
+                'F4_VENUE_ONLY_PUBLISHED_CORE5_NATIVE_METRICS')
+        if self.kind=='minute':
+            # Keep the exact already implemented spot/core5/BTC-ETH delivery
+            # source scope. Lifecycle/accepted membership still host gates.
+            MinuteRequest('minute',asdict(inst),self.covered_from_ms,self.certified_end_ms).params()
+        return step
+
+
+@dataclass(frozen=True)
+class Window:
+    frontier:Frontier
+    start_ms:int
+    end_ms:int
+
+    def request(self):
+        step=self.frontier.validate()
+        require(type(self.start_ms) is type(self.end_ms) is int
+            and self.frontier.covered_from_ms<=self.start_ms<self.end_ms
+            and self.start_ms%step==self.end_ms%step==0,'F4_VENUE_EXACT_INCREMENTAL_GRID')
+        require(self.start_ms>=self.frontier.certified_end_ms-(DAY if step==DAY else 5*MINUTE)
+            and self.end_ms>self.frontier.certified_end_ms
+            and self.end_ms-self.start_ms<=step*(300 if self.frontier.kind in {'daily','minute'} else 100),
+            'F4_VENUE_BOUNDED_OVERLAP_NO_HISTORICAL_EXPANSION_OR_BACKLOG_JUMP')
+        inst=self.frontier.instrument
+        require(inst.expiry_ms is None or self.end_ms<=inst.expiry_ms,'F4_VENUE_NO_POST_EXPIRY_FETCH')
+        if self.frontier.kind=='minute':
+            value=MinuteRequest('minute',asdict(inst),self.start_ms,self.end_ms)
+        else:
+            # Existing Rubik API upper bound is inclusive, our range exclusive.
+            upper=self.end_ms if self.frontier.kind=='daily' else self.end_ms-1
+            value=Request(self.frontier.kind,asdict(inst),self.start_ms,upper)
+        value.params();return value
+
+    def document(self):
+        self.request()
+        return dict(dataset_id=DATASETS[self.frontier.kind],frontier=asdict(self.frontier),
+            start_ms=self.start_ms,end_ms=self.end_ms,window_end_exclusive=True,
+            source_snapshot_sha256=self.frontier.snapshot_sha256,
+            coverage_certificate_sha256=self.frontier.certificate_sha256,
+            exact_overlap_comparison_required=True,source_empty_is_eof=False,
+            accepted_frontier_advanced=False,consumer_released=False)
+
+
+def next_window(frontier,*,now_ms,count=None):
+    require(type(frontier) is Frontier,'F4_VENUE_FROZEN_FRONTIER_REQUIRED');step=frontier.validate()
+    maximum=300 if frontier.kind in {'minute','daily'} else 100
+    if count is None:count=maximum
+    require(type(now_ms) is int and now_ms>=frontier.certified_end_ms
+        and type(count) is int and 1<=count<=maximum,'F4_VENUE_NATIVE_PAGE_CAP_AND_CLOCK')
+    # Two-minute closed-bar lag applies even on a UTC daily boundary.
+    eligible=max(0,now_ms-2*MINUTE)//step*step
+    inst=frontier.instrument
+    if inst.expiry_ms is not None:eligible=min(eligible,inst.expiry_ms//step*step)
+    if eligible<=frontier.certified_end_ms:return None
+    overlap=DAY if step==DAY else 5*MINUTE
+    start=max(frontier.covered_from_ms,frontier.certified_end_ms-overlap)
+    end=min(eligible,start+count*step)
+    require(end>frontier.certified_end_ms,'F4_VENUE_PAGE_TOO_SMALL_FOR_OVERLAP_AND_NEW_BUCKET')
+    return Window(frontier,start,end)
+
+
+class VenueWire(ReplayWire):
+    """Extend only one N04 validator hook with exact frozen venue windows.
+
+    All pacing, dual finite/day admissions, bounded raw fsync, response hashes,
+    unknown reservations, two attempts and global Retry-After remain N04's.
+    Before passing windows here, authenticate their original certificate,
+    snapshot, lifecycle and quarantine membership. Not a generic HTTP client.
+    """
+    def __init__(self,*,venue_windows,**kwargs):
+        require(type(venue_windows) is tuple and len(venue_windows)<=4096
+            and all(type(value) is Window for value in venue_windows),'F4_VENUE_FROZEN_BOUNDED_WINDOWS')
+        keys=[]
+        for value in venue_windows:
+            value.request();keys.append((value.frontier.kind,value.frontier.instrument.inst_id))
+        require(len(keys)==len(set(keys)),'F4_VENUE_AMBIGUOUS_SERIES_WINDOW')
+        self.venue_windows=venue_windows
+        super().__init__(**kwargs)
+
+    def _validate(self,path,params):
+        require(type(path) is str and type(params) is dict,'F4_VENUE_EXACT_PUBLIC_PARAMETERS')
+        for window in self.venue_windows:
+            request=window.request()
+            if path!=request.path or params.get('instId')!=window.frontier.instrument.inst_id:continue
+            key='after' if window.frontier.kind in {'minute','daily'} else 'end'
+            cursor=params.get(key)
+            if type(cursor) is not str or not re.fullmatch('[1-9][0-9]{0,18}',cursor):continue
+            value=int(cursor)
+            if window.start_ms<value<=request.end_ms and params==request.params(value):return
+        # The old ETH core/RFQ/released-spread/archive scope stays CLOSED and
+        # unchanged; it cannot admit our extra fields/native daily or metrics.
+        return super()._validate(path,params)

@@ -489,3 +489,28 @@ Next automatic step is genuine A1 success/terminal -> ordinary-slot F2.
 F3 native/user/env gates still NOT_RUN. F4 commissioning/timers and F5 pilot
 remain NOT_RUN; no endpoint/environment/updater completion is inferred from
 source commits. Goal F stays active, not complete and not approval-blocked.
+
+## Independent F4 venue/checkpoint implementation, before commissioning
+
+Only metadata queue r6 was cooperatively stopped after exactPID2580604 and
+WAIT/no-worker checks. ActualMainPID0/restarts0/CPU9.068324s; retain its FULL
+900CPU/8GiBread/4MiBout and all old costs. A1 was never signalled/restarted.
+F4 prep2=1000CPU/512MiBread/32MiBout is now the sole pending source lease;
+F0 remaining400CPU is for final lighter queue prep/restore, not another900CPU.
+
+New published-venue windows require certified coverage/snapshot/certificate
+inputs. New retained-wire adoption verifies/reuses exact original responses
+before another GET; preserves unknowns, first observations and revisions.
+Existing native normalizers, dual accounting, response caps/backoff reused.
+Detailed12-field source card: OKX_F4_INCREMENTAL_SOURCE_20261115.md.
+
+Generated shared-source suite71PASS/0skip/0error/0fail, oneCPU/512MiB/60CPU/
+Python3.12.13/native imports and network denied; CPU2.559692419s/RSS30876KiB.
+All frozen A1/F2/F3 pins still match. Native/profile/data/users/actual canary/
+alert/scheduled-cycle gates remain NOT_RUN. No provider request, new endpoint,
+environment change, service/timer, image build/pull or raw deletion.
+
+Final raw-response identity/TOCTOU hardening rerun:71PASS/0skip/0error/0fail,
+CPU10.127541960s/RSS44528KiB including fresh immutable A1/F2/F3 source/config
+checks. F4 prep2 remains pending for the whole independent source preparation;
+these source-only fixtures are not commissioning or an advanced data frontier.
