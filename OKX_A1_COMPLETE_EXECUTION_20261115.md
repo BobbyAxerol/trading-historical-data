@@ -76,3 +76,40 @@ fixture must still pass separately before the ONE full worker is started.
 This record links the approved card; it does not declare H06–H10 complete.
 V06,70 daily quarantines, causal ATM/held-leg, permanent incremental and H09A
 retain their separate gates. Full-density fit remains an estimate until A1.
+
+## Activation and observed handoff —15Nov2026 08:30 UTC
+
+- Functional source commit `e5949b3`; separate config commit `c402794`.
+  Exact committed closure186 modules; ZIP SHA256
+  `c7770512eae8e8120425b732bc127450ae4dd94f3ba22864f75ad6be0307088c`.
+  Existing unrelated dirty worktree changes were not included.
+- Registered once at08:28:07UTC. Transient coordinator
+  `primus-hmd-okx-a1-complete-20261115.service`, observed MainPID3768968,
+  active/running, using ordinary Bobby primus-build slot.
+- Fresh IMAGE fixture **101/101 PASS, zero skips, actual exit0/noOOM/restart0**;
+  observed15.390332CPU-seconds,20.379s worker wall,77,048,884read bytes.
+  Fixture CID `c0fc9936a888f829121e8c81dd8cc7a9ed6c29aa9150775c1eeb01c8ae0e8ad5`.
+- Coordinator automatically started the ONLY full worker:
+  `60fff3e7adf735e67d780497908a5a34140a89f86ab8d727abdd0d1ea21a6c7d`.
+  Actual profile2CPU/4GiB/noSwap/networknone, noOOM/restart0. Two container
+  starts used; full1/1 consumed. No manual second full run is allowed.
+- Current stage `ALL248_RAW_LEDGER_PART_HASHES`, not acceptance PASS.
+  At08:30:11UTC:37.862854CPU-seconds,5,359,917,806read bytes,
+  current Docker memory67.89MiB. Conversion/checkpoint reconciliation and
+  full-density benchmark have NOT yet completed; no release claim is made.
+- Manifest remains the exact approved754bb142…7284 pin. No fetch/build,
+  environment install, raw deletion, updater/timer or push/merge performed.
+  Observed available physical volume1021.76GiB, root192.35GiB, above floors.
+
+Runtime receipts and changing status, not this static note, are authoritative:
+
+```text
+/srv/primus/historical-market-data/state/okx_historical/phase_h06_acceptance/20261115-A1-COMPLETE-v1/progress.json
+/srv/primus/historical-market-data/state/okx_historical/phase_h06_acceptance/20261115-A1-COMPLETE-v1/full/progress.json
+/srv/primus/historical-market-data/state/okx_historical/phase_h06_acceptance/20261115-A1-COMPLETE-v1/completion.json
+```
+
+The last path is created only when the finite coordinator terminates. The
+worker/controller keep running independently of this chat response; deadline,
+quota and quality failures must stop and preserve all receipts. Publication
+remains conditional on genuine full A1/benchmark and actual native user gates.
