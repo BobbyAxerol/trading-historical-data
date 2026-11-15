@@ -631,3 +631,34 @@ Initial missing-attempt fixture hit the original unique constraint; narrowed
 the fixture mutation, did not bypass/change that constraint. Seven matching
 native codec tests still NOT_RUN. Same pending prep2, original clocks/caps and
 all failures/costs retained; actual updater/canary/schedule not commissioned.
+
+## F4 shared cross-cycle/day series pause — source integrated, NOT commissioned
+
+f_finish_f4_pauses now keeps first immutable STOP/evidence for a scoped series
+inside the SAME new-F4 DailyLedger. No per-journal/day/snapshot/cycle reset,
+replacement budget, auto-unpause or scope authority. Session constructs it
+after actual ACK/ledger checks. VenueWire checks before retained recovery/GET;
+native stage checks before opening/recovering a new journal. Native revisions
+retain original local stop plus fsynced evidence, then shared pause; a crash
+between commits recovers the SAME observation/evidence before network IO.
+An independently proved series is not globally muted. Old/foreign binding,
+policy, trigger/schema/key corruption, clock rollback, capacity or global
+STOP refuses without migrating/evicting/resetting evidence. Unknown GET stays
+reserved across day rollover even when reopening this shared pause registry.
+
+16new generated cases; combined152PASS/0skip/0error/0fail under1CPU/512MiB/
+60CPU/Python3.12.13/native imports+real network denied. CPU10.593864258s/
+peakRSS45500KiB INCLUDING fresh frozen A1/F2/F3 source/config checks, unchanged.
+Actual temporary SQLite/fsync/files; injected transport/model kernel and codec
+are NOT native/profile/canary/operations evidence. Two initial fixtures used
+the wrong expected exception class for existing liquidity allowlist; corrected
+fixture expectations only. Retain those failures/costs and earlier151PASS.
+
+Same prep2 remains sole pending1000CPU/512MiBread/32MiBout. No new worker/start,
+GET, image, source pin, manifest/endpoint, venv or timer change. Native7tests
+and whole live commissioning still NOT_RUN. Whole job must connect original
+wire/public-overlap revision evidence to this shared API, accepted source/
+frontier plan, publication/readers/users/alerts and genuine scheduled cycle.
+A1 observed live at epoch1794767489.943, original CID/noOOM/restart0; stage
+FORWARD_RECONCILIATION,37798.120519CPU-s/81663860518readB/26321117184tempB,
+acceptance=false/publication=false. Not a final disposition or ETA promise.

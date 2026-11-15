@@ -13,6 +13,8 @@ from collectors.okx.venue_bars import MINUTE,Instrument
 from collectors.okx.venue_journal import encoded
 from collectors.okx.venue_native_rest import MinuteRequest
 from tools.okx_overnight import f_finish_f4_stage as s
+from tools.okx_overnight import f_finish_f4_meter as dual
+from tools.okx_overnight.f_finish_f4_pauses import Registry
 from tools.okx_overnight.f_finish_f4_venue import Frontier,VenueWire,next_window
 from tools.okx_overnight.n04_budget import DailyLedger
 
@@ -60,8 +62,10 @@ class StageTests(unittest.TestCase):
             START,START+30*MINUTE,'a'*64,'b'*64)
         self.window=next_window(self.frontier,now_ms=self.now,count=20)
         self.journal=JournalFixture(root);self.addCleanup(self.journal.db.close)
-        self.shared=DailyLedger(root/'shared.sqlite',binding='d'*64,now_ms=self.now)
+        self.shared=DailyLedger(root/'shared.sqlite',binding=dual.binding('a'*64,'b'*64),
+            policy_digest=dual.policy('b'*64),now_ms=self.now)
         self.addCleanup(self.shared.__exit__,None,None,None)
+        self.pauses=Registry(self.shared,activation='a'*64,scope='b'*64)
         (root/'wire').mkdir();self.calls=[];self.messages=[];self.slept=[]
         self.data=[[str(self.window.start_ms),'1','1','1','1','2','3','4','1']]
         self.transport_error=None;self.status=200
@@ -69,12 +73,12 @@ class StageTests(unittest.TestCase):
             self.calls.append(args)
             if self.transport_error:raise self.transport_error
             return encoded({'code':'0','data':self.data}),dict(http_status=self.status,retry_after=3)
-        self.wire=VenueWire(venue_windows=(self.window,),ledger=self.shared,root=root/'wire',
+        self.wire=VenueWire(venue_windows=(self.window,),pauses=self.pauses,ledger=self.shared,root=root/'wire',
             cycle=CYCLE,clock_ms=lambda:self.now,guard=lambda n:None,growth=lambda:4096,transport=transport)
 
     def run_stage(self,**changes):
         def sleep(seconds):self.slept.append(seconds);self.now+=round(seconds*1000)
-        kwargs=dict(cycle=CYCLE,wire=self.wire,deadline_ms=START+200*MINUTE,max_pages=3,
+        kwargs=dict(cycle=CYCLE,wire=self.wire,pauses=self.pauses,deadline_ms=START+200*MINUTE,max_pages=3,
             guard=lambda:None,emit=self.messages.append,now_ms=lambda:self.now,sleep=sleep)
         kwargs.update(changes)
         return s.stage(self.journal,self.window,**kwargs)
@@ -106,8 +110,54 @@ class StageTests(unittest.TestCase):
             self.fixture(folder);self.journal.revision=True
             with self.assertRaises(s.SeriesPaused):self.run_stage()
             self.journal.revision=False
-            with self.assertRaisesRegex(QualificationError,'PAUSED_SERIES'):self.run_stage()
+            with self.assertRaisesRegex(QualificationError,'STOPPED_ACROSS_ALL_CYCLES'):self.run_stage()
             self.assertEqual(len(self.calls),1)
+
+    def test_revision_blocks_new_journal_cycle_and_next_day_before_recovery_or_get(self):
+        with tempfile.TemporaryDirectory() as folder:
+            self.fixture(folder);self.journal.revision=True
+            with self.assertRaises(s.SeriesPaused):self.run_stage()
+            next_root=Path(folder)/'next';next_root.mkdir()
+            self.journal=JournalFixture(next_root);self.addCleanup(self.journal.db.close)
+            self.now+=24*60*MINUTE
+            self.wire.cycle='e'*64
+            with self.assertRaisesRegex(QualificationError,'STOPPED_ACROSS_ALL_CYCLES'):
+                self.run_stage(cycle='e'*64,deadline_ms=self.now+100*MINUTE)
+            self.assertEqual(self.journal.db.execute('SELECT count(*) FROM windows').fetchone()[0],0)
+            self.assertEqual(self.journal.recoveries,0);self.assertEqual(len(self.calls),1)
+
+    def test_local_revision_crash_gap_recovers_same_stop_evidence_before_get(self):
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as folder:
+            self.fixture(folder);self.journal.revision=True
+            with patch.object(self.pauses,'pause',side_effect=RuntimeError('GENERATED_CRASH_BEFORE_SHARED_STOP')):
+                with self.assertRaisesRegex(RuntimeError,'GENERATED_CRASH'):self.run_stage()
+            path=next(Path(folder).glob('f4-revision-stop-*.json'));original=path.read_bytes()
+            self.now+=MINUTE;self.journal.revision=False
+            with self.assertRaises(s.SeriesPaused):self.run_stage()
+            self.assertEqual(path.read_bytes(),original);self.assertEqual(len(self.calls),1)
+            self.assertEqual(self.pauses.first(s.venue_series(self.window),now_ms=self.now)['observed_ms'],START+100*MINUTE)
+
+    def test_local_stop_evidence_change_is_not_overwritten_or_rearmed(self):
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as folder:
+            self.fixture(folder);self.journal.revision=True
+            with patch.object(self.pauses,'pause',side_effect=RuntimeError('GENERATED_CRASH')):
+                with self.assertRaises(RuntimeError):self.run_stage()
+            path=next(Path(folder).glob('f4-revision-stop-*.json'));path.write_bytes(b'GENERATED_CHANGED_STOP_EVIDENCE')
+            with self.assertRaisesRegex(QualificationError,'EVIDENCE_CANNOT_CHANGE'):self.run_stage()
+            self.assertEqual(path.read_bytes(),b'GENERATED_CHANGED_STOP_EVIDENCE');self.assertEqual(len(self.calls),1)
+
+    def test_other_registry_cannot_replace_shared_stop_state(self):
+        with tempfile.TemporaryDirectory() as folder:
+            self.fixture(folder)
+            other=DailyLedger(Path(folder)/'other.sqlite',binding=dual.binding('a'*64,'b'*64),
+                policy_digest=dual.policy('b'*64),now_ms=self.now)
+            self.addCleanup(other.__exit__,None,None,None)
+            registry=Registry(other,activation='a'*64,scope='b'*64)
+            with self.assertRaisesRegex(QualificationError,'SHARED_PAUSE_PROFILE'):self.run_stage(pauses=registry)
+            self.assertEqual(self.calls,[])
+            self.assertEqual(self.journal.db.execute('SELECT count(*) FROM windows').fetchone()[0],0)
 
     def test_cycle_deadline_and_page_allowance_cannot_reset_on_resume(self):
         with tempfile.TemporaryDirectory() as folder:

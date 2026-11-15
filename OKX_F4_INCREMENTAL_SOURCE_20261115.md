@@ -141,3 +141,45 @@ No wire leaves the explicit required gate TRUE, so the future whole worker
 must supply its real Session wire before qualification/publication. Fixture
 integration uses actual temporary ledgers/files and simulated transport but
 MOCKED codec; actual kernel/native/canary/user/source/whole-F gates NOT_RUN.
+
+## Durable shared series stop — same F4 prep2, no activation
+
+1. **State/authority:** source-only continuation under the SAME sole pending
+   F4 prep2 token/caps above; no new worker, GET, timer or phase start.
+2. **Input:** exact new-F4-scope original DailyLedger, activation/scope policy,
+   bounded original series identity, first cycle/time and retained evidence SHA.
+3. **Contract:** one f4_series_pauses table in that SAME ledger; no per-cycle,
+   per-day, per-journal or separate replacement budget DB. Keys exclude window,
+   snapshot, cycle and day; registry is STOP state, not accepted membership.
+4. **Reuse:** original DailyLedger FULL-sync transaction/clock/binding; original
+   API allowlists still run before legacy route-to-series mapping. No scope
+   expansion, old ledger migration or withdrawn updater entry point.
+5. **Boundary:** venue/core/non-book/liquidity identities only; first stop is
+   immutable, independent safe series remain open. No automatic unpause/repair.
+6. **Runtime:** Session constructs registry only AFTER original kernel/ACK and
+   both ledger checks. VenueWire checks it before recovery/GET admission;
+   native stage checks before touching a new journal or recovering pending IO.
+7. **Revision:** native private revision persists its original local stop plus
+   bounded fsynced evidence and shared registry stop. A crash between local and
+   shared commits resumes that SAME evidence, before any GET, never re-observes
+   or overwrites it. Full economic/native/public audit remains separately owed.
+8. **Integrity:** bounded <=4096 stop rows, exact columns/PK/no trigger, original
+   scope/binding/clock/global stop. Reopening validates all retained keys so a
+   damaged key cannot masquerade as an unpaused series. No eviction/reset.
+9. **Recovery:** next day/restart retains both series stop and UNKNOWN pending
+   GET/costs. Registry writes grant no work/network reservation or refund.
+10. **Tests:** 16 new generated cases; combined152PASS/0skip/0error/0fail,
+    CPU10.593864258s/peakRSS45500KiB INCLUDING fresh unchanged frozen A1/F2/F3
+    checks,1CPU/512MiB/60CPU/native imports and real network denied. Actual temp
+    SQLite/fsync/files; transport/kernel/native codec remain modeled/NOT_RUN.
+    Two initial new fixtures expected QualificationError where original ETH
+    allowlist raises liquidity.Stop; fixtures now assert original exception,
+    no production exception/allowlist waiver. Earlier151PASS also retained.
+11. **Resources:** same prep2 reservation1000CPU/512MiBread/32MiBout pending;
+    no reset/refund. Prior source errors/costs remain. No market payload written.
+12. **Next/cleanup:** complete actual accepted-frontier plan and whole job/
+    controller, source/public-overlap/reader/actual-terminal/user/alert/schedule
+    gates before commissioning. Wire-source and public-overlap revision sites
+    still need to persist their own original evidence through this shared API;
+    this native-stage connection does NOT claim all source families complete.
+    Test temporary directories disposed; raw/partials/acceptance retained.

@@ -22,6 +22,7 @@ from collectors.okx.venue_bars import require
 from tools.okx_overnight import a1_meter as meter,f_finish_budget as finite
 from tools.okx_overnight import f_finish_f4_meter as dual,f_finish_f4_profile as profile
 from tools.okx_overnight.f_finish_f4_venue import VenueWire
+from tools.okx_overnight.f_finish_f4_pauses import Registry
 from tools.okx_overnight.n04_budget import CAPS,DAY,GROWTH_CAP,DailyLedger,costs
 
 ROOT=Path('/output')
@@ -262,6 +263,7 @@ class Session:
             work_lease(self.shared,self.reg,now_ms=int(time.time()*1000))
             self.ledger=dual.CommissionLedger(self.shared,self.fdb,activation=self.reg['activation_binding'],
                 token=self.reg['finite_token'],scope=self.reg['scope_sha256'],now_ms=int(time.time()*1000))
+            self.pauses=Registry(self.shared,activation=self.reg['activation_binding'],scope=self.reg['scope_sha256'])
             self.guard(force=True)
         except BaseException:self.close();raise
 
@@ -324,6 +326,6 @@ class Session:
             'F4_WORKER_ONLY_EXACT_ADMITTED_FROZEN_VENUE_AND_LIQUIDITY_PLAN')
         root=self.folder/'wire'
         require(root.is_dir() and root.resolve()==root,'F4_WORKER_PREPARED_PHYSICAL_WIRE_ROOT')
-        return VenueWire(venue_windows=venue_windows,catalogue=catalogue,spreads=spreads,
+        return VenueWire(venue_windows=venue_windows,pauses=self.pauses,catalogue=catalogue,spreads=spreads,
             ledger=self.ledger,root=root,cycle=self.reg['cycle_sha256'],clock_ms=lambda:int(time.time()*1000),
             guard=self.guard,growth=self.growth)

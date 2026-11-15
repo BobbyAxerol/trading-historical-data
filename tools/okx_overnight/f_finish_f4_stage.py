@@ -11,7 +11,9 @@ import time
 from collectors.okx.client import SourceError
 from collectors.okx.venue_bars import require
 from collectors.okx.venue_journal import encoded
+from collectors.okx.history_ingest import exclusive_file
 from tools.okx_overnight.f_finish_f4_venue import Window
+from tools.okx_overnight.f_finish_f4_pauses import Registry,venue_series
 from tools.okx_overnight.n04_budget import SharedBackoff,identifier
 
 ACQUISITION=frozenset(('source','source_sha256','ingested_at'))
@@ -24,13 +26,27 @@ def _series(window):
     return encoded([window.frontier.kind,window.frontier.instrument.inst_id]).decode()
 
 
-def _pause(journal,series,cycle,now):
+def _pause(journal,series,cycle,now,*,binding,pauses,key):
     with journal.db:
         journal.db.execute('INSERT OR IGNORE INTO f4_paused_series VALUES(?,?,?)',(series,cycle,now))
+    original=journal.db.execute('SELECT cycle,observed_ms FROM f4_paused_series WHERE series=?',(series,)).fetchone()
+    count=journal.db.execute('SELECT count(*) FROM revisions WHERE series=?',(series,)).fetchone()[0]
+    require(count>0,'F4_PAUSE_ORIGINAL_PRIVATE_REVISION_EVIDENCE_MISSING')
+    body=encoded(dict(schema='HMD_F4_ORIGINAL_PRIVATE_REVISION_STOP_V1',series=series,
+        cycle=original[0],observed_ms=original[1],revision_rows=count,binding=binding,state=journal.state(binding),
+        full_native_revision_and_public_audit_still_required=True))
+    require(len(body)<=65536,'F4_PAUSE_BOUNDED_STOP_EVIDENCE')
+    path=journal.root/('f4-revision-stop-'+hashlib.sha256(series.encode()).hexdigest()+'.json')
+    if path.exists():
+        require(path.resolve()==path and not path.is_symlink() and path.stat().st_size==len(body)
+            and path.read_bytes()==body,'F4_PAUSE_ORIGINAL_STOP_EVIDENCE_CANNOT_CHANGE')
+    else:exclusive_file(path,body)
+    pauses.pause(key,cycle=original[0],evidence_sha256=hashlib.sha256(body).hexdigest(),
+        reason='NATIVE_SOURCE_REVISION',observed_ms=original[1],now_ms=now)
     raise SeriesPaused('F4_NATIVE_SOURCE_REVISION_RETAINED_NO_AUTOMATIC_UNPAUSE')
 
 
-def stage(journal,window,*,cycle,wire,deadline_ms,max_pages,guard,emit,now_ms,sleep=time.sleep):
+def stage(journal,window,*,cycle,wire,pauses,deadline_ms,max_pages,guard,emit,now_ms,sleep=time.sleep):
     """Resume ONE frozen window before GET, preserving original observations.
 
     A window's cycle/page cap cannot be changed after a process restart. Exact
@@ -42,11 +58,14 @@ def stage(journal,window,*,cycle,wire,deadline_ms,max_pages,guard,emit,now_ms,sl
     require(type(window) is Window,'F4_STAGE_FROZEN_WINDOW');request=window.request()
     identifier(cycle)
     require(wire.cycle==cycle and window in wire.venue_windows
-        and journal.REQUEST_TYPE is type(request),'F4_STAGE_EXACT_WIRE_AND_JOURNAL_PROFILE')
+        and journal.REQUEST_TYPE is type(request) and type(pauses) is Registry
+        and pauses.db is wire.ledger.db and wire.pauses is pauses,
+        'F4_STAGE_EXACT_WIRE_JOURNAL_AND_SHARED_PAUSE_PROFILE')
     require(type(max_pages) is int and 1<=max_pages<=3 and type(deadline_ms) is int
         and now_ms()<deadline_ms,'F4_STAGE_FINITE_ORIGINAL_DEADLINE_AND_PAGE_CAP')
     require(all(callable(fn) for fn in (guard,emit,now_ms,sleep)),'F4_STAGE_EXPLICIT_GUARDS')
-    guard();binding=journal.window(request);series=_series(window)
+    guard();key=venue_series(window);pauses.assert_open(key,now_ms=now_ms())
+    binding=journal.window(request);series=_series(window)
     with journal.db:
         journal.db.execute('CREATE TABLE IF NOT EXISTS f4_window_cycles('
             'binding TEXT PRIMARY KEY,cycle TEXT,deadline INTEGER,max_pages INTEGER)')
@@ -57,13 +76,13 @@ def stage(journal,window,*,cycle,wire,deadline_ms,max_pages,guard,emit,now_ms,sl
     original=journal.db.execute('SELECT cycle,deadline,max_pages FROM f4_window_cycles WHERE binding=?',
         (binding,)).fetchone()
     require(tuple(original)==(cycle,deadline_ms,max_pages),'F4_STAGE_ORIGINAL_CYCLE_CLOCK_CAP_NOT_RESET')
-    require(journal.db.execute('SELECT 1 FROM f4_paused_series WHERE series=?',(series,)).fetchone() is None,
-        'F4_STAGE_PAUSED_SERIES_NO_RETRY')
+    if journal.db.execute('SELECT 1 FROM f4_paused_series WHERE series=?',(series,)).fetchone():
+        _pause(journal,series,cycle,now_ms(),binding=binding,pauses=pauses,key=key)
 
     def observe(status,**extra):
         guard();require(now_ms()<deadline_ms,'F4_STAGE_ORIGINAL_DEADLINE')
         revisions=journal.db.execute('SELECT count(*) FROM revisions WHERE series=?',(series,)).fetchone()[0]
-        if revisions:_pause(journal,series,cycle,now_ms())
+        if revisions:_pause(journal,series,cycle,now_ms(),binding=binding,pauses=pauses,key=key)
         state=journal.state(binding)
         result=dict(status=status,binding=binding,cycle=cycle,state=state,
             heartbeat_ms=now_ms(),source_empty_is_eof=False,source_page_audit_required=True,
@@ -77,6 +96,7 @@ def stage(journal,window,*,cycle,wire,deadline_ms,max_pages,guard,emit,now_ms,sl
         journal.recover(binding);observe('F4_ORIGINAL_PENDING_PAGE_RECOVERED_BEFORE_GET')
     while True:
         guard();require(now_ms()<deadline_ms,'F4_STAGE_ORIGINAL_DEADLINE')
+        pauses.assert_open(key,now_ms=now_ms())
         params=journal.next_params(binding)
         if params is None:
             state=journal.state(binding)

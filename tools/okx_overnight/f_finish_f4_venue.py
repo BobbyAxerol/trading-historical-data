@@ -113,14 +113,18 @@ class VenueWire(ReplayWire):
     Before passing windows here, authenticate their original certificate,
     snapshot, lifecycle and quarantine membership. Not a generic HTTP client.
     """
-    def __init__(self,*,venue_windows,**kwargs):
+    def __init__(self,*,venue_windows,pauses=None,**kwargs):
         require(type(venue_windows) is tuple and len(venue_windows)<=4096
             and all(type(value) is Window for value in venue_windows),'F4_VENUE_FROZEN_BOUNDED_WINDOWS')
         keys=[]
         for value in venue_windows:
             value.request();keys.append((value.frontier.kind,value.frontier.instrument.inst_id))
         require(len(keys)==len(set(keys)),'F4_VENUE_AMBIGUOUS_SERIES_WINDOW')
-        self.venue_windows=venue_windows
+        if pauses is not None:
+            from tools.okx_overnight.f_finish_f4_pauses import Registry
+            require(type(pauses) is Registry and pauses.db is kwargs['ledger'].db,
+                'F4_WIRE_ORIGINAL_SHARED_GLOBAL_PAUSE_REGISTRY')
+        self.venue_windows=venue_windows;self.pauses=pauses
         super().__init__(**kwargs)
 
     def _validate(self,path,params):
@@ -132,7 +136,14 @@ class VenueWire(ReplayWire):
             cursor=params.get(key)
             if type(cursor) is not str or not re.fullmatch('[1-9][0-9]{0,18}',cursor):continue
             value=int(cursor)
-            if window.start_ms<value<=request.end_ms and params==request.params(value):return
+            if window.start_ms<value<=request.end_ms and params==request.params(value):
+                if self.pauses is not None:
+                    from tools.okx_overnight.f_finish_f4_pauses import venue_series
+                    self.pauses.assert_open(venue_series(window),now_ms=self.clock_ms())
+                return
         # The old ETH core/RFQ/released-spread/archive scope stays CLOSED and
         # unchanged; it cannot admit our extra fields/native daily or metrics.
-        return super()._validate(path,params)
+        super()._validate(path,params)
+        if self.pauses is not None:
+            from tools.okx_overnight.f_finish_f4_pauses import legacy_request_series
+            self.pauses.assert_open(legacy_request_series(path,params),now_ms=self.clock_ms())
