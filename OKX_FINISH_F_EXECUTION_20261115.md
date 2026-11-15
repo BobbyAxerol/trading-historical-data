@@ -386,6 +386,40 @@ and A1's186 source/ZIP members remain unchanged. The correction still may
 handoff only through the original normal build launcher and authentic A1
 success; it is not a new data-worker retry or broader system privilege.
 
+### Actual corrected queue admission — 15Nov13:30UTC
+
+The separately committed correction is NOW active, not merely prepared:
+`primus-hmd-okx-f2-queue-20261115-r1.service`, actual MainPID1450565,
+active/running, NRestarts0, actual CPU8.295779s and MemoryCurrent29937664B.
+The queue's 13:30:09UTC receipt is `F2_QUEUE_WAIT`, actual predecessor
+PID3773137 with the original A1 controller active. No F2 generation exists;
+the queue explicitly reports worker_started=false/consumer_released=false.
+This is metadata orchestration, NOT a native acceptance, a data-worker start
+or evidence that F2/F3/F4/F5 have completed.
+
+At the same read-only observation A1 is still FORWARD_RECONCILIATION,
+18268.130410CPU-s/read70826527821B/temp11802791936B, peakRSS1532400KiB,
+noOOM/restart0. All186 frozen source members and the original ZIP match.
+Its own old authority and costs are untouched. Acceptance and release are
+false; a running container's ExitCode0 is NOT treated as a clean terminal.
+
+F accounting retains6600CPU/1664MiBread/96MiBout, including the full active
+queue reservation. Exactly ONE pending F0 PROBE is expected while waiting;
+all new data-worker starts remain0, GET0/response0/tempPeak0. Other new F
+reservations remain serialized behind this queue; the queue itself does not
+hold the ordinary build slot. On genuine handoff it settles its full debit
+and execs the ordinary launcher; the frozen F2 controller performs fresh
+admission and its own whole-pipeline reservation. No quota is borrowed from
+A1 and no externally changed manifest is adopted.
+
+Real escalated-host mount guard is ACTIVE_BINDINGS_VERIFIED. Available
+volume1105174433792B/root206808567808B, free inodes42819530/76026961;
+both remain above approved floors. No image, raw or checkpoint was deleted,
+no consumer environment changed, no permanent updater enabled and no push
+or merge performed. Corrected combined generated-source suite96PASS and
+F2 source suite188PASS are retained;15 native F2 fixtures and42 installed
+wheel regressions still require the future ordinary-slot execution.
+
 ## Remaining execution order
 
 F1 actual terminal/acceptance/publication -> F2 qualified canonical/native
