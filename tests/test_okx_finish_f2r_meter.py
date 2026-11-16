@@ -1,9 +1,24 @@
 """Generated pure accounting/transport plan fixtures, no real sockets/native."""
 import unittest
+from unittest.mock import patch
 from tools.okx_overnight import f_finish_f2r_meter as m,f_finish_f2r_budget as b
 
 
 class ControllerMeterTests(unittest.TestCase):
+    def test_mount_order_only_is_not_drift_but_every_field_is_preserved(self):
+        value=dict(State={},Image='x',RestartCount=0,HostConfig={},Config={},
+            Mounts=[dict(Destination='/b',Source='/s2',RW=False),dict(Destination='/a',Source='/s1',RW=False)])
+        self.assertEqual(m.terminal_identity(value),m.terminal_identity(dict(value,Mounts=value['Mounts'][::-1])))
+        changed=dict(value,Mounts=[dict(value['Mounts'][0],RW=True),value['Mounts'][1]])
+        self.assertNotEqual(m.terminal_identity(value),m.terminal_identity(changed))
+
+    def test_only_exact_privileged_inspect_no_socket_permission_change(self):
+        with patch.object(m.subprocess,'check_output',return_value=b'[{"Id":"'+b'a'*64+b'"}]') as run:
+            inspector=m.Inspector();self.assertEqual(inspector.inspect('a'*64)['Id'],'a'*64)
+            run.assert_called_once_with(['sudo','-n','docker','inspect','a'*64],timeout=20)
+            with self.assertRaises(b.original.Refused):inspector.inspect('a'*64+'/start')
+            self.assertEqual(run.call_count,1)
+
     def values(self):
         return dict(started=b.FIRST,now=b.FIRST+1,cpu_seconds=1,rchar_bytes=100,
             logical_bytes=200,output_bytes=100,deadline=b.DEADLINE)
@@ -46,6 +61,11 @@ class ControllerMeterTests(unittest.TestCase):
     def test_cold_read_spike_can_stop_before_worker(self):
         result=self.plan(measurements=[dict(name='slow',period_seconds=60,samples=[
             dict(cpu_seconds=1,read_bytes=16*m.MIB),dict(cpu_seconds=.1,read_bytes=m.MIB)])])
+        self.assertEqual(result['status'],'F2R_CONTROLLER_FIT_STOP')
+
+    def test_rounded_bound_must_fit_not_only_fractional_internal_estimate(self):
+        result=self.plan(window_seconds=1,setup_cpu=2259.01,setup_read=0)
+        self.assertEqual(result['cpu_seconds_upper'],2440)
         self.assertEqual(result['status'],'F2R_CONTROLLER_FIT_STOP')
 
     def test_no_single_sample_zero_missing_or_backdated_lifetime_proof(self):

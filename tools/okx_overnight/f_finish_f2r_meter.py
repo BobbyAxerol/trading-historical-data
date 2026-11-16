@@ -1,23 +1,21 @@
 """Bounded host inspection and separate durable F2-R accounting operands.
 
 No worker launch/adoption, mutation endpoint, TCP/DNS, budget reset or grant.
-Reuse original bounded HTTP decoder; direct local inspect avoids repeated CLI
-startup. Process rchar includes waited descendants on Linux, and recv bytes
-are explicitly reserved ALSO, since socket reads may omit syscall rchar.
+Use the EXISTING sudo Docker CLI, never alter socket permissions or install a
+broker. Linux process rchar includes waited descendants; response wire bytes
+are explicitly reserved ALSO, since socket recv may omit syscall rchar.
 """
-import http.client
+import json
 import math
 from pathlib import Path
 import resource
-import socket
-import stat
+import subprocess
 
 from tools.okx_overnight import f_finish_f2r_budget as b
-from tools.okx_overnight.a1_supervision import InspectionBudget,WireBoundedSocket,inspect_read_only
+from tools.okx_overnight.a1_supervision import InspectionBudget,BODY_CAP
 
 MIB=1024**2
 CAPS=dict(cpu_seconds=2500,read_bytes=28*b.GIB,output_bytes=16*MIB)
-SOCKET=Path('/run/docker.sock')
 
 
 def cpu():
@@ -58,25 +56,30 @@ def checked(*,persist,**values):
 
 
 class Inspector:
-    """Only a real local socket and exact-ID GET, with pre-reserved wire reads."""
+    """Existing privileged exact-ID inspect; no arbitrary args or socket grant."""
     def __init__(self,cap=2*b.GIB):
         self.budget=InspectionBudget(cap)
-        before=SOCKET.stat()
-        b.require(stat.S_ISSOCK(before.st_mode),'F2R_LOCAL_DOCKER_SOCKET_ONLY')
-        self.identity=(before.st_dev,before.st_ino,before.st_uid,before.st_gid,before.st_mode)
 
     def inspect(self,cid):
         b.original.digest(cid)
-        before=SOCKET.stat()
-        b.require((before.st_dev,before.st_ino,before.st_uid,before.st_gid,before.st_mode)==self.identity,
-            'F2R_LOCAL_SOCKET_IDENTITY_UNCHANGED')
-        stream=socket.socket(socket.AF_UNIX,socket.SOCK_STREAM);stream.settimeout(10)
-        connection=http.client.HTTPConnection('localhost',timeout=10)
-        try:
-            stream.connect(str(SOCKET));connection.sock=WireBoundedSocket(stream)
-            return inspect_read_only(connection,container_id=cid,budget=self.budget)
-        finally:
-            connection.close();stream.close()
+        self.budget.reserve()
+        raw=subprocess.check_output(['sudo','-n','docker','inspect',cid],timeout=20)
+        self.budget.observed_wire_bytes+=len(raw)
+        b.require(0<len(raw)<=BODY_CAP,'F2R_BOUNDED_ACTUAL_INSPECT_RESPONSE')
+        result=json.loads(raw)
+        b.require(type(result) is list and len(result)==1 and result[0]['Id']==cid,
+            'F2R_ONE_EXACT_ACTUAL_INSPECT_ID')
+        return result[0]
+
+
+def terminal_identity(actual):
+    """Mount records are an unordered Docker map; NEVER ignore their content."""
+    value={key:actual[key] for key in ('State','Image','RestartCount','HostConfig','Config','Mounts')}
+    mounts=value['Mounts']
+    b.require(type(mounts) is list and len(mounts)<=64
+        and all(type(item) is dict and type(item.get('Destination')) is str for item in mounts)
+        and len({item['Destination'] for item in mounts})==len(mounts),'F2R_UNIQUE_ACTUAL_MOUNT_DESTINATIONS')
+    return dict(value,Mounts=sorted(mounts,key=lambda item:item['Destination']))
 
 
 def remaining_plan(measurements,*,window_seconds,setup_cpu,setup_read,final_cpu=180,final_read=128*MIB):
@@ -101,8 +104,9 @@ def remaining_plan(measurements,*,window_seconds,setup_cpu,setup_read,final_cpu=
         read_bound=2*max(65536,max(s['read_bytes'] for s in samples))
         total_cpu+=calls*cpu_bound;total_read+=calls*read_bound
         rows.append(dict(name=name,calls=calls,cpu_per_call_upper=cpu_bound,read_per_call_upper=read_bound))
+    upper_cpu,upper_read=math.ceil(total_cpu),math.ceil(total_read)
     return dict(status='F2R_CONTROLLER_MEASURED_PLAN_FITS_NOT_RUNTIME_ADMISSION' if
-        total_cpu<CAPS['cpu_seconds']-60 and total_read<=CAPS['read_bytes'] else 'F2R_CONTROLLER_FIT_STOP',
-        cpu_seconds_upper=math.ceil(total_cpu),read_bytes_upper=math.ceil(total_read),
+        upper_cpu<CAPS['cpu_seconds']-60 and upper_read<=CAPS['read_bytes'] else 'F2R_CONTROLLER_FIT_STOP',
+        cpu_seconds_upper=upper_cpu,read_bytes_upper=upper_read,
         window_seconds=window_seconds,uncertainty_multiplier=2,probes=rows,
         consumer_released=False,worker_admitted=False)

@@ -60,6 +60,39 @@ A1 remains `BLOCKED_RETAINED`. F3–F5 retain their original gates/quota.
 
 ## Current disposition
 
-Authority and prep reservation created; source preparation is in progress.
-No new F2 data worker, recovery acceptance, publication or timer is implied by
-this document. Later factual receipts must distinguish these gates explicitly.
+Authority and PREP1 reservation adopted verbatim into the additive ledger.
+F4 trades bridge was separately committed as `4a4c606`:295 stdlib/44 native
+PASS, not commissioning or a timer. Its full original-F PREP7 charge remains.
+
+F2-R frozen-candidate fixtures: **254 native tests PASS, zero skips/failures/
+errors**, existing pinned Arrow20.0.0/DuckDB1.5.5/pandas2.2.3 image, offline
+source-only container,1CPU/2GiB, actual exit0/noOOM/restart0. Suite wall2.264s,
+processCPU3.079s, peakRSS173,748KiB. Source ZIP222 members,
+`52b5a90246878920fdca99796465b7a0530cb20e4e6be39293fb94a15b4ed0c3`.
+Earlier251/253-test source fixtures and preparation failures remain retained;
+their costs are included, not refunded or relabelled market-data successes.
+
+Cold/repeated complete-controller measurement (27h, unchanged2× margin):
+**2,003CPU-s /12,776,309,038read bytes**, inside2,500CPU-s/28GiB reserve.
+This includes existing sudo Docker CLI/children, wire reservations, full mount
+guard, actual prior systemd status, source/control stat and operand writes.
+Removed one redundant metadata scan; no accounting or health check removed.
+Clock/CPU/read/output refusals persist separate operands first; signal stops
+also retain final measurements. Direct Docker socket access was refused and
+abandoned; no socket permission, broker or privilege change was made.
+
+Fresh immutable checks passed for both original210/218 source maps/configs
+and original F2 source ZIP. Explicit new runtime/stage/release/publication
+modules preserve original audits, actual-profile checks and CAS/user gates;
+host validation passes exact authority bytes rather than a container path.
+
+Evidence is under `20261116-F2-R-v1/prep-1/`: `native-fixtures-frozen/`,
+`controller-measurement-final.json`, `old-frozen-sources.json`, and
+`early-prep-diagnostics.json`. Neither fixture PASS nor measured controller
+fit admits bulk work: the actual fresh worker must still pass kernel/profile,
+matching native fixtures and four-window whole no-savings remaining fit.
+
+No recovery acceptance/publication or timer is implied here. F3 still needs
+a separate recovery-aware frozen admission/queue authenticating the OWN
+successful F2-R ledger, CAS and both user probes; the failed old queue cannot
+consume a copied/relabelled success. A1 remains `BLOCKED_RETAINED`.
