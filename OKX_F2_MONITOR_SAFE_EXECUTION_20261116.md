@@ -105,3 +105,46 @@ market GET, manifest repin, old retry, raw deletion, venv edit or push/merge.
 
 This guide records approved execution/preparation. It does not itself assert
 that a new worker has started, a dataset is accepted or an endpoint published.
+
+## 5. Actual startup and first bulk observation —16Nov09:19UTC
+
+The above finalization gates are now complete for PREPARATION, not release:
+
+- Functional commits:`886a353`, `78b305b`, conservative no-intent correction
+  `336fa2f`; separate final configuration commit:`195366a`.
+- Final frozen source ZIP:
+  `20e46148c201fb961011de222626f8b31afae5befce77ee171670f15f3c269f4`;
+  config:`33961058619368c7ab2b48cee578a68dc72d54b2204b87e710f5e9e0b08242e9`.
+- Final matching-image fixture **343/343PASS**, zero skips/errors/failures.
+  The actual data worker independently ran **343/343PASS** as well.
+- Prep1 settled its full1,500CPU-s/8GiB/256MiB; all failed preparation and
+  source agents remain included. Three completed source-only fixture
+  containers were removed after preserving their source, logs, actual
+  terminal inspections and reports. No market data/image/raw was deleted.
+- Controller:`primus-hmd-okx-f2m-20261116.service`, ordinary Bobby slot.
+  Actual ONE new worker CID:
+  `37a4757dff88bafcbd24cd0cef8a96f25f579208c35e74cf44480ab787c2a3ec`,
+  started09:13:37UTC, running/noOOM/restart0. Actual kernel CPU quota
+  `200000 100000`, memory4,294,967,296bytes; pinned profile passed.
+- Fresh four-whole-window qualification and no-savings fit PASS; the SAME
+  worker advanced to `FULL_ORIGINAL_CANONICAL`. Fit upper estimates:
+  47,292workerCPU-s,310,523,550,935read bytes,10,886,150,153output bytes;
+  unchanged2x uncertainty plus1,500CPU-s extra remaining reserve. These are
+  fit estimates, not resources already consumed or a completeness claim.
+- First bulk progress sample:261.206chargedCPU-s/35,741,625,119chargedread
+  bytes/13,250,560output bytes; forward allowed. Controller10.514CPU-s/
+  62,608,154chargedread bytes; no refused operand. Samples are not terminal
+  usage and cannot refund reservations or imply acceptance.
+
+Canonical manifest remains
+`c11c2c061cb987a7d3d2c42e3f4f3018c7829eaf78241ebd0ead5d033f83174f`.
+No additional fetch or endpoint publication occurred. `startup-observation.json`
+retains actual start/profile/kernel/test evidence in the new private runtime.
+
+F3/F4/F5 have NOT started from this worker. The old F3 inspector cannot consume
+F2M by copying/relabeling a PASS. An attempted early F3 preparation reservation
+was refused by the execution safety layer BEFORE running; no F3 ledger row,
+new namespace or worker was created. The unused temporary launcher was removed.
+Wait for genuine F2 acceptance/publication, then prepare/authenticate the new
+explicit F3 handoff inside its unchanged remaining allowance. The active goal
+is not complete; current F2 background work retains its fixed guards/deadline.
