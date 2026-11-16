@@ -33,3 +33,30 @@ Next necessary authority: approve a separately frozen read/CAS baseline at
 the EXACT observed `c11c2c06…` after validating the changed audit metadata.
 Preserve both manifest versions and all old source/config/debits; no current/
 latest lookup, runtime overwrite, quota renewal or deadline extension.
+
+## Read-only follow-up: audit metadata reconciled, pin still NOT adopted
+
+- Canonical hash remains exactly `c11c2c061cb987a7d3d2c42e3f4f3018c7829eaf78241ebd0ead5d033f83174f`.
+- Current audit JSON SHA256 matches the changed manifest field exactly:
+  `916114013941393206ea5995fd93032d34e19208b9dce09b1b30f879d11aab27`.
+  It reports PASS/errors=[], 2511 daily rows, 356 symbols, all five features,
+  01 Jan 2020–15 Nov 2026; zero continuity gaps, incomplete OHLC or OHLC-bound
+  errors. This is the retained report's assertion, not a fresh Parquet audit.
+- Maintenance receipt reports PASS at 01:12:41 UTC; all five payload hashes,
+  row/symbol counts and date bounds agree with that audit. Its JSON SHA256 is
+  `edea959fbe81f0e339a005e9b69d0037d630af2e0d394a265f03502a8e1bf3b1`.
+- Existing `data_health_maintenance.publish_references('binance_daily')`
+  updates exactly `audit_sha256` and `updated_at` after the daily PASS. The
+  source explains the observed change; it is not independent proof of which
+  running image wrote the manifest. No other project or writer was changed.
+- No Parquet/native imports, full payload scan, GET, config activation,
+  manifest adoption/publication or worker start. Private evidence:
+  `phase_f_finish/20261115-F-v1/direction-a-binance-audit-metadata-20261116.json`.
+- Follow-up reserves/retains a further 100 CPU-s / 64 MiB read / 4 MiB output
+  INSIDE F2. Total F debit is now 18400 CPU-s / 39795556352 read B /
+  310378496 output B; no pending lease or starts. F2 prep 3300 + original
+  whole pipeline 56600 = 59900 CPU-s, below its unchanged 60000 CPU-s cap.
+- Necessary owner decision remains narrow: permit exact `c11c2c06…` as the
+  new separately frozen read/CAS preimage, preserving original `754bb142…`,
+  all old costs and every original source/native/user/release gate. No generic
+  latest repin, original policy mutation, new quota or extended deadline.
