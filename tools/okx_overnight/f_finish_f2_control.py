@@ -80,7 +80,9 @@ def candidate_config():
     return dict(schema='HMD_FINISH_F2_EXECUTION_V1',f_deadline_epoch=f.DEADLINE,
         direction_a_document_sha256=sha(a.REPO/direction.DOCUMENT),
         f_policy_sha256=f.policy_sha(),f_activation_sha256=sha(a.RUN/'activation.json'),
-        baseline_manifest_sha256=f.BASELINE,source_zip_sha256=hashlib.sha256(raw).hexdigest(),
+        baseline_manifest_sha256=direction.baseline.PIN,original_f_baseline_sha256=f.BASELINE,
+        baseline_amendment_sha256=sha(a.REPO/direction.baseline.DOCUMENT),
+        source_zip_sha256=hashlib.sha256(raw).hexdigest(),
         source_sha256=pins,worker_tests=stage.TESTS,native_test_count=test_count(),
         native_package_tests=list(package.READER_TESTS),worker_caps=stage.CAPS,
         qualification_caps=stage.q.CAPS,publication_caps=publication.CAPS,controller_caps=CONTROL_CAPS,
@@ -234,13 +236,15 @@ def stage_registration(config,predecessor,*,now,host,reader,identities,inputs,so
         'F2_CONTROL_WHOLE_WORKER_AND_PUBLICATION_REMAINING_WINDOW')
     manifest=predecessor['manifest_sha256'];f.digest(manifest)
     if predecessor['status']==direction.STATUS:
-        require(manifest==f.BASELINE and predecessor.get('a1_disposition')=='BLOCKED_RETAINED'
+        require(manifest==direction.baseline.PIN and predecessor.get('original_f_baseline_sha256')==f.BASELINE
+            and predecessor.get('a1_disposition')=='BLOCKED_RETAINED'
             and predecessor.get('a1_retry_authorized') is False
             and predecessor.get('failed_output_accepted') is False
             and predecessor.get('a1_completion_sha256')==direction.PINS['completion.json']
             and predecessor.get('full_terminal_sha256')==direction.PINS['full/terminal.json'],
             'F2_CONTROL_EXACT_APPROVED_INDEPENDENT_BASELINE_AND_RETAINED_FAILURE')
         f.digest(predecessor.get('approval_sha256'))
+        f.digest(predecessor.get('baseline_approval_sha256'))
     return dict(schema=stage.SCHEMA,stage='F2',kind='WORKER',starts_consumed=1,
         f_binding=host['binding'],activation_binding=host['binding'],f_policy_sha256=f.policy_sha(),
         caps=stage.CAPS,tests=stage.TESTS,native_test_count=config['native_test_count'],

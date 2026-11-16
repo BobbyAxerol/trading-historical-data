@@ -75,7 +75,10 @@ def preimage(reg):
         facts=direction.inspect_retained()
         require(all(reg['predecessor'].get(key)==value for key,value in facts.items()),
             'F3_ADMIT_ORIGINAL_RETAINED_FAILURE_NOT_FAKE_A1_SUCCESS')
-        a1_raw=a.read(a.RUN/'baseline-manifest.json')
+        require(reg['predecessor'].get('baseline_approval_sha256')==
+            direction.baseline.approval(reg['predecessor']['approval_sha256']),
+            'F3_ADMIT_SAME_EXACT_NEW_BASELINE_APPROVAL')
+        a1_raw=direction.baseline.saved()
         direction.exact_baseline(a1_raw,a1_raw)
     else:
         require(reg.get('predecessor',{}).get('status')==

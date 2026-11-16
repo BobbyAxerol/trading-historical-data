@@ -53,7 +53,7 @@ class DirectionATests(unittest.TestCase):
 
     def test_exact_baseline_bytes_only(self):
         raw=b'generated-control-only';pin=hashlib.sha256(raw).hexdigest()
-        with patch.object(f,'BASELINE',pin):
+        with patch.object(d.baseline,'PIN',pin):
             self.assertEqual(d.exact_baseline(raw,raw),pin)
             for changed in (raw+b' ',b'',raw.decode()):
                 with self.assertRaises(QualificationError):d.exact_baseline(raw,changed)
@@ -72,7 +72,8 @@ class DirectionATests(unittest.TestCase):
 
     def test_registration_preserves_full_worker_gates_and_baseline(self):
         args=registration();args['predecessor']=dict(d.retained_actual(*retained()),
-            status=d.STATUS,manifest_sha256=f.BASELINE,approval_sha256='a'*64)
+            status=d.STATUS,manifest_sha256=d.baseline.PIN,approval_sha256='a'*64,
+            baseline_approval_sha256='b'*64,original_f_baseline_sha256=f.BASELINE)
         value=c2.stage_registration(**args)
         self.assertIs(c2.stage.validate_registration(value,now=f.ACTIVATED+101),value)
         self.assertEqual(value['caps'],c2.stage.CAPS);self.assertFalse(value['consumer_released'])
@@ -83,13 +84,15 @@ class DirectionATests(unittest.TestCase):
                 c2.stage_registration(**changed)
 
     def test_f3_independent_preimage_never_opens_failed_a1_publication(self):
-        facts=d.retained_actual(*retained());reg=dict(predecessor=dict(facts,status=d.STATUS,approval_sha256='a'*64))
+        facts=d.retained_actual(*retained());reg=dict(predecessor=dict(facts,status=d.STATUS,
+            approval_sha256='a'*64,baseline_approval_sha256='b'*64))
         raw=b'generated-baseline';pin=hashlib.sha256(raw).hexdigest()
         with (patch.object(d,'approval',return_value='a'*64),patch.object(d,'inspect_retained',return_value=facts),
-            patch.object(a3.a,'read',return_value=raw) as read,patch.object(f,'BASELINE',pin),
+            patch.object(d.baseline,'saved',return_value=raw) as read,patch.object(d.baseline,'PIN',pin),
+            patch.object(d.baseline,'approval',return_value='b'*64),
             patch.object(a3.a,'document',side_effect=AssertionError('no failed A1 publication'))):
             self.assertEqual(a3.preimage(reg),raw)
-            read.assert_called_once_with(a3.a.RUN/'baseline-manifest.json')
+            read.assert_called_once_with()
 
     def test_f3_approval_or_failed_evidence_drift_refused(self):
         reg=dict(predecessor=dict(status=d.STATUS,approval_sha256='a'*64))
@@ -103,6 +106,27 @@ class DirectionATests(unittest.TestCase):
                 a3.preimage(dict(predecessor=dict(status=status)))
 
     def test_budget_still_fits_whole_f2_including_new_preparation(self):
-        self.assertEqual(c2.RESERVATION['cpu_millis']+3200000,59800000)
-        self.assertLessEqual(59800000,f.STAGES['F2'][0])
+        self.assertEqual(c2.RESERVATION['cpu_millis']+3400000,60000000)
+        self.assertLessEqual(60000000,f.STAGES['F2'][0])
         self.assertEqual(f.DEADLINE,1795341038)
+
+    def test_exact_transition_refuses_even_another_unrelated_dataset_change(self):
+        import json
+        old=dict(updated_at='old',datasets=[dict(dataset_id='binance_daily_matrix',audit_sha256='old'),
+            dict(dataset_id='okx_other',unchanged=True)])
+        new=deepcopy(old);new['updated_at']='2026-11-16T01:12:41+00:00'
+        new['datasets'][0]['audit_sha256']=d.baseline.AUDIT
+        original=json.dumps(old).encode();approved=json.dumps(new).encode()
+        with (patch.object(f,'BASELINE',hashlib.sha256(original).hexdigest()),
+            patch.object(d.baseline,'PIN',hashlib.sha256(approved).hexdigest())):
+            self.assertEqual(d.baseline.transition(original,approved),approved)
+            new['datasets'][1]['unchanged']=False;changed=json.dumps(new).encode()
+            with patch.object(d.baseline,'PIN',hashlib.sha256(changed).hexdigest()),self.assertRaises(QualificationError):
+                d.baseline.transition(original,changed)
+
+    def test_f3_refuses_a_different_new_baseline_approval(self):
+        facts=d.retained_actual(*retained());reg=dict(predecessor=dict(facts,status=d.STATUS,
+            approval_sha256='a'*64,baseline_approval_sha256='b'*64))
+        with (patch.object(d,'approval',return_value='a'*64),patch.object(d,'inspect_retained',return_value=facts),
+            patch.object(d.baseline,'approval',return_value='c'*64),self.assertRaises(QualificationError)):
+            a3.preimage(reg)

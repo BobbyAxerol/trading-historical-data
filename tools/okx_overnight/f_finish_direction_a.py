@@ -10,6 +10,7 @@ import time
 
 from collectors.okx.venue_bars import require
 from tools.okx_overnight import f_finish_activation as a,f_finish_budget as f
+from tools.okx_overnight import f_finish_baseline_c11 as baseline
 
 STATUS='F2_APPROVED_DIRECTION_A_BASELINE_NOT_WORKER_ADMISSION'
 DOCUMENT='OKX_F_DIRECTION_A_APPROVED_20261116.md'
@@ -72,9 +73,9 @@ def inspect_retained():
 
 def exact_baseline(previous_raw,current_raw):
     require(all(type(value) is bytes and 0<len(value)<=4*1024**2 for value in (previous_raw,current_raw))
-        and previous_raw==current_raw and hashlib.sha256(previous_raw).hexdigest()==f.BASELINE,
+        and previous_raw==current_raw and hashlib.sha256(previous_raw).hexdigest()==baseline.PIN,
         'F_A_EXACT_INITIAL_BASELINE_NO_LATEST_OR_FAILED_A1_REPIN')
-    return f.BASELINE
+    return baseline.PIN
 
 
 def approval():
@@ -99,7 +100,9 @@ def approval():
 
 def inspect_predecessor():
     approval_sha=approval();facts=inspect_retained()
-    pin=exact_baseline(a.read(a.RUN/'baseline-manifest.json'),
+    baseline_approval_sha=baseline.approval(approval_sha)
+    pin=exact_baseline(baseline.saved(),
         a.read(a.PHYSICAL/'storage/_primus_metadata/release_manifest.json'))
     return dict(facts,status=STATUS,manifest_sha256=pin,approval_sha256=approval_sha,
+        baseline_approval_sha256=baseline_approval_sha,original_f_baseline_sha256=f.BASELINE,
         observed_epoch=time.time(),manifest_adopted=False,worker_started=False)
