@@ -63,3 +63,21 @@ pidfd POLLIN terminal mới chấp nhận inaccessible IO. LIVE vẫn fail-close
 Prep successor dùng child reserve512MiB (nhỏ hơn cap production4GiB), bao gồm
 fixture subprocess lồng nhau; không bỏ fixture để tránh lỗi. Attempt prep cap
 1.200CPU/2GiB đọc vẫn nằm trong tổng prep2.400CPU/8GiB. Không refund ledger cũ.
+
+## Native/package PASS; finalization controller correction1
+
+Prep có3 lượt (hai lỗi harness đã giữ), lượt cuối **80/80 native PASS/zero
+skips**, package **42/42 matching wheel PASS** và full3.155part/12.623.268row
+post-ACL SHA/native readback PASS; unit exit0/noOOM. Payload901.371.135bytes.
+Shadow Bobby actual unit exit0/sáu query PASS. Controller parse nhầm trailer
+systemd thành JSON; chưa CAS, giữ nguyên completion thất bại ở attempt-3.
+
+Chốt cùng publication bằng parser có kiểm exact unit/terminal/duy nhất JSON.
+Giữ và xác thực lại receipt Bobby gốc (không relabel/reexecute); chỉ còn3 user
+starts Thanhvuong shadow + Bobby/Thanhvuong post. **Không có package start
+thứ2**, không hash/download/convert lại; tất cả witness phải giữ identity.
+Finalization là correction1 của controller publication theo original F
+initial+2/per-stage, không phải prep thứ4 hay packet mới. CPU<=1.000/read20GiB/
+metadata256MiB nằm trong N3 tổng8.000/80GiB/6GiB đã reserve một lần. Các
+settlement của attempt trỏ CÙNG global reservation, không cộng/refund một
+debit8.000 mới mỗi attempt. Global settlement chỉ ghi một lần khi chốt gói.
