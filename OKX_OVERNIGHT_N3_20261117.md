@@ -94,3 +94,13 @@ finalization9.000CPU và controller500CPU; toàn bộ gate/source/data giữ ngu
 Native codec overlay chỉ riêng job/offline, không image/uservenv upgrade.
 Hard stop03UTC17Nov/10VN không dời theo lúc khởi chạy. Native fixtures trước
 worker; worker PASS mới reader-pointer CAS, qualified code-only env finalize.
+
+## Actual F3 stop; no quota renewal
+
+F3 native prep180/180 và worker139/139 fixture PASS, sau đó synthetic Arrow
+round-trip lỗiLIST item/element; worker exit1/noOOM/restart0, chưa đọc audit
+thị trường hay sửa manifest. Bản sửa additive có8/8 native regression PASS.
+Read debit bảo thủ của failed worker đã settle352.5GiB; F3 chỉ còn27.25GiB,
+không đủ whole pipeline. Không hoàn/refund/reset old rows hay tự tăng cap.
+F4/F5 chưa chạy. Chi tiết và đề xuất CHƯA KÍCH HOẠT:
+[F3 recovery decision](OKX_N3_F3_RECOVERY_REQUIRED_20261117.md).
