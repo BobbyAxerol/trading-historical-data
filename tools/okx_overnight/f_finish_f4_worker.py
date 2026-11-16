@@ -15,6 +15,7 @@ import sqlite3
 import stat
 import sys
 import time
+from dataclasses import asdict,replace
 
 from collectors.okx.commissioning_kernel import kernel_facts
 from collectors.okx.numeric_archive import atomic_json
@@ -160,6 +161,39 @@ def work_lease(shared,reg,*,now_ms):
     require(not meta['stop_reason'] and meta['last_ms']<=now_ms
         and meta['growth_highwater']<=GROWTH_CAP,'F4_WORKER_SHARED_STOP_CLOCK_AND_GROWTH_GUARDS')
     return row
+
+
+def wire_plan(plan,*,venue_windows,catalogue,spreads,native_pages,native_authenticate):
+    """Exact frozen window admission, not certificate or cursor authentication.
+
+    Trade continuation IDs do not exist at first registration. Freeze ONLY
+    window skeletons (cursor=None), then require actual journal authentication
+    for each immutable one-page wire. Never mutate a frozen plan after GET.
+    """
+    from tools.okx_overnight.f_finish_f4_native_page import NativePage
+    fields={'schema','venue_windows','catalogue','spreads'}
+    require(type(plan) is dict and set(plan) in (fields,fields|{'native_windows'})
+        and plan.get('schema')=='HMD_F4_FROZEN_REQUEST_PLAN_V1'
+        and type(venue_windows) is type(catalogue) is type(spreads) is type(native_pages) is tuple
+        and len(venue_windows)+len(native_pages)<=4096
+        and all(type(page) is NativePage for page in native_pages),
+        'F4_WORKER_EXACT_FROZEN_PLAN_SHAPE_AND_IMMUTABLE_NATIVE_PAGES')
+    frozen=plan.get('native_windows',[])
+    require(type(frozen) is list and len(frozen)<=4096
+        and all(type(doc) is dict and set(doc)=={'kind','identity','start_ms','end_ms','cursor'} for doc in frozen),
+        'F4_WORKER_NATIVE_WINDOW_SKELETONS_NOT_MUTABLE_CURSOR_PLANS')
+    identities=set()
+    for doc in frozen:
+        page=NativePage(**doc);page.request()
+        require(page.cursor is None and page.item() not in identities,
+            'F4_WORKER_ORIGINAL_UNIQUE_NATIVE_WINDOWS_WITHOUT_CAPTURED_CONTINUATION')
+        identities.add(page.item())
+    require(plan.get('venue_windows')==[w.document() for w in venue_windows]
+        and plan.get('catalogue')==list(catalogue) and plan.get('spreads')==list(spreads)
+        and all(asdict(replace(page,cursor=None)) in frozen for page in native_pages),
+        'F4_WORKER_ONLY_EXACT_ADMITTED_FROZEN_VENUE_AND_LIQUIDITY_PLAN')
+    require(not native_pages or callable(native_authenticate),
+        'F4_WORKER_NATIVE_PAGE_REQUIRES_ORIGINAL_JOURNAL_CURSOR_AUTHENTICATOR')
 
 
 def measured(reg,*,now,cpu,rchar,logical,allocation,output_highwater,growth_highwater,reserved):
@@ -316,16 +350,15 @@ class Session:
             source_zip_sha256=self.reg['source_zip_sha256'],epoch=now,measured=self.latest,
             work_reservation_pending=True,finite_reservation_pending=True,commissioned=False))
 
-    def wire(self,*,venue_windows=(),catalogue=(),spreads=()):
+    def wire(self,*,venue_windows=(),catalogue=(),spreads=(),native_pages=(),native_authenticate=None):
         require(self.reg['mode']!='fixtures','F4_OFFLINE_FIXTURES_CANNOT_ACQUIRE_PROVIDER_WIRE')
         self.guard(force=True)
         plan=json.loads(pinned(self.folder/'request-plan.json',self.reg['request_plan_sha256'],4*MIB))
-        require(plan.get('schema')=='HMD_F4_FROZEN_REQUEST_PLAN_V1'
-            and plan.get('venue_windows')==[w.document() for w in venue_windows]
-            and plan.get('catalogue')==list(catalogue) and plan.get('spreads')==list(spreads),
-            'F4_WORKER_ONLY_EXACT_ADMITTED_FROZEN_VENUE_AND_LIQUIDITY_PLAN')
+        wire_plan(plan,venue_windows=venue_windows,catalogue=catalogue,spreads=spreads,
+            native_pages=native_pages,native_authenticate=native_authenticate)
         root=self.folder/'wire'
         require(root.is_dir() and root.resolve()==root,'F4_WORKER_PREPARED_PHYSICAL_WIRE_ROOT')
         return VenueWire(venue_windows=venue_windows,pauses=self.pauses,catalogue=catalogue,spreads=spreads,
+            native_pages=native_pages,native_authenticate=native_authenticate,
             ledger=self.ledger,root=root,cycle=self.reg['cycle_sha256'],clock_ms=lambda:int(time.time()*1000),
             guard=self.guard,growth=self.growth)

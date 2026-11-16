@@ -251,6 +251,70 @@ class SessionModelTests(unittest.TestCase):
                 session.wire();self.assertEqual(transport.call_count,1)
                 self.assertIs(transport.call_args.kwargs['ledger'],session.ledger)
 
+    def test_actual_session_wire_keeps_frozen_window_while_native_trade_id_advances(self):
+        from dataclasses import asdict,replace
+        from tools.okx_overnight.f_finish_f4_native_page import NativePage
+        with session_model() as model:
+            page=NativePage('trades','ETH-USDT',(NOW-600)*1000,(NOW-180)*1000)
+            plan=dict(schema='HMD_F4_FROZEN_REQUEST_PLAN_V1',venue_windows=[],catalogue=[],spreads=[],
+                native_windows=[asdict(page)])
+            raw=f.encoded(plan);(model.folder/'request-plan.json').write_bytes(raw)
+            model.reg['request_plan_sha256']=sha(raw)
+            regraw=f.encoded(model.reg);model.pin=sha(regraw)
+            (model.folder/'registration.json').write_bytes(regraw)
+            model.ack['registration_sha256']=model.pin
+            (model.folder/'guard.json').write_bytes(f.encoded(model.ack))
+            with w.Session(RELATIVE,model.pin) as session:
+                session.reg['mode']='canary'  # MODELED profile only, never actual attestation.
+                checked=[]
+                for current in (page,replace(page,cursor=9999999999999999)):
+                    wire=session.wire(native_pages=(current,),native_authenticate=lambda value:checked.append(value))
+                    self.assertEqual(wire._validate(*current.request()),current.series())
+                    self.assertIs(wire.ledger,session.ledger)
+                self.assertEqual(checked,[page,replace(page,cursor=9999999999999999)])
+                self.assertEqual((model.folder/'request-plan.json').read_bytes(),raw)
+                self.assertEqual(session.shared.db.execute("SELECT count(*) FROM reservations WHERE kind='get'").fetchone()[0],0)
+                with self.assertRaisesRegex(QualificationError,'JOURNAL_CURSOR_AUTHENTICATOR'):
+                    session.wire(native_pages=(page,))
+                with self.assertRaisesRegex(QualificationError,'ONLY_EXACT_ADMITTED'):
+                    session.wire(native_pages=(replace(page,end_ms=page.end_ms-1),),native_authenticate=lambda p:None)
+
+
+class FrozenNativePlanTests(unittest.TestCase):
+    def test_missing_optional_native_windows_preserves_old_plan_and_no_plan_mutation(self):
+        plan=dict(schema='HMD_F4_FROZEN_REQUEST_PLAN_V1',venue_windows=[],catalogue=[],spreads=[])
+        before=deepcopy(plan)
+        w.wire_plan(plan,venue_windows=(),catalogue=(),spreads=(),native_pages=(),native_authenticate=None)
+        self.assertEqual(plan,before)
+
+    def test_window_plan_rejects_unknown_fields_duplicate_windows_captured_id_or_wrong_shape(self):
+        from dataclasses import asdict,replace
+        from tools.okx_overnight.f_finish_f4_native_page import NativePage
+        page=NativePage('trades','ETH-USDT',(NOW-600)*1000,(NOW-180)*1000)
+        original=dict(schema='HMD_F4_FROZEN_REQUEST_PLAN_V1',venue_windows=[],catalogue=[],spreads=[],
+            native_windows=[asdict(page)])
+        for mutate in (lambda p:p.update(arbitrary=True),
+                lambda p:p['native_windows'].append(asdict(page)),
+                lambda p:p.update(native_windows=[asdict(replace(page,cursor=123))]),
+                lambda p:p.update(native_windows=[dict(asdict(page),extra=1)]),
+                lambda p:p.update(native_windows={}),lambda p:p.update(schema='other')):
+            plan=deepcopy(original);mutate(plan)
+            with self.subTest(plan=plan),self.assertRaises(QualificationError):
+                w.wire_plan(plan,venue_windows=(),catalogue=(),spreads=(),native_pages=(page,),native_authenticate=lambda p:None)
+
+    def test_native_callback_cannot_be_green_boolean_and_unfrozen_page_is_refused(self):
+        from dataclasses import asdict,replace
+        from tools.okx_overnight.f_finish_f4_native_page import NativePage
+        page=NativePage('trades','ETH-USDT',(NOW-600)*1000,(NOW-180)*1000)
+        plan=dict(schema='HMD_F4_FROZEN_REQUEST_PLAN_V1',venue_windows=[],catalogue=[],spreads=[],
+            native_windows=[asdict(page)])
+        for callback in (None,True):
+            with self.assertRaisesRegex(QualificationError,'JOURNAL_CURSOR_AUTHENTICATOR'):
+                w.wire_plan(plan,venue_windows=(),catalogue=(),spreads=(),native_pages=(page,),native_authenticate=callback)
+        with self.assertRaisesRegex(QualificationError,'ONLY_EXACT_ADMITTED'):
+            w.wire_plan(plan,venue_windows=(),catalogue=(),spreads=(),native_pages=(replace(page,identity='BETH-ETH'),),native_authenticate=lambda p:None)
+
+class SessionGuardModelTests(unittest.TestCase):
     def test_ack_is_checked_between_expensive_host_checks_and_disk_floor_is_not_waived(self):
         with session_model() as model,w.Session(RELATIVE,model.pin) as session:
             session.last-=1
