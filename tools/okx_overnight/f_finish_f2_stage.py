@@ -23,6 +23,7 @@ from tools.okx_overnight import f_finish_f2_qualification as q
 CAPS=dict(cpu_seconds=50000,read_bytes=700*q.GIB,temp_bytes=32*q.GIB,
     output_bytes=48*q.GIB,worker_wall_seconds=24*3600)
 TESTS=[*q.TESTS,'tests.test_okx_finish_f2_stage','tests.test_okx_finish_f2_admission',
+    'tests.test_okx_finish_direction_a',
     'tests.test_okx_venue_canonical_union','tests.test_okx_finish_f2_union',
     'tests.test_okx_finish_f2_union_native','tests.test_okx_finish_f2_release',
     'tests.test_okx_finish_f2_probe','tests.test_okx_finish_f2_package',

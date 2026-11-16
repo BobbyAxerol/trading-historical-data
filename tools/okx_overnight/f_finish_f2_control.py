@@ -31,6 +31,7 @@ from collectors.okx.snapshot_catalog import project_advance
 from loaders.okx_venue import OHLCV_ID,CONTRACT
 from storage_manifest import read_release_manifest,write_release_manifest
 from tools.okx_overnight import f_finish_activation as a,f_finish_budget as f
+from tools.okx_overnight import f_finish_direction_a as direction
 from tools.okx_overnight import f_finish_f2_admission as admission,f_finish_f2_stage as stage
 from tools.okx_overnight import f_finish_f2_runtime as runtime,f_finish_f2_release as release
 from tools.okx_overnight import f_finish_f2_probe as probe,f_finish_f2_package as package,f_finish_f2_publish as publication
@@ -42,7 +43,7 @@ from tools.okx_overnight.n02_tests import normal_slot
 from tools.run_okx_nonbook_t1_20261112 import IMAGE,IDENTITY,LEASES
 
 MIB,GIB=1024**2,1024**3
-CONFIG=a.REPO/'configs/okx_finish_f2_execution_20261115.json'
+CONFIG=a.REPO/'configs'/direction.CONFIG_NAME
 CONTROL_CAPS=dict(cpu_seconds=600,read_bytes=512*MIB,output_bytes=16*MIB)
 RESERVATION=f.costs(cpu_millis=(stage.CAPS['cpu_seconds']+publication.CAPS['publication_cpu_seconds']+600)*1000,
     read_bytes=stage.CAPS['read_bytes']+publication.READ_CAP+CONTROL_CAPS['read_bytes'],
@@ -57,6 +58,7 @@ def source():
     readers=['data_loader.py','storage_manifest.py']+[path.relative_to(a.REPO).as_posix()
         for folder in ('loaders','primus') for path in sorted((a.REPO/folder).rglob('*.py'))]
     roots=[*readers,'tools/okx_overnight/f_finish_f2_control.py',
+        'tests/test_okx_finish_direction_a.py',
         *[name.replace('.','/')+'.py' for name in (*stage.TESTS,*package.READER_TESTS)]]
     return pack(closure(a.REPO,roots))
 
@@ -76,6 +78,7 @@ def test_count():
 def candidate_config():
     raw,pins=source()
     return dict(schema='HMD_FINISH_F2_EXECUTION_V1',f_deadline_epoch=f.DEADLINE,
+        direction_a_document_sha256=sha(a.REPO/direction.DOCUMENT),
         f_policy_sha256=f.policy_sha(),f_activation_sha256=sha(a.RUN/'activation.json'),
         baseline_manifest_sha256=f.BASELINE,source_zip_sha256=hashlib.sha256(raw).hexdigest(),
         source_sha256=pins,worker_tests=stage.TESTS,native_test_count=test_count(),
@@ -130,11 +133,16 @@ def clean_prior():
     raw=subprocess.check_output(['sudo','-n','systemctl','show',a.A1_UNIT,'-p','MainPID','-p','ActiveState',
         '-p','SubState','-p','Result','-p','ExecMainStatus'],text=True,timeout=20)
     unit=dict(line.split('=',1) for line in raw.splitlines())
-    require(unit==dict(MainPID='0',ActiveState='inactive',SubState='dead',Result='success',ExecMainStatus='0')
+    if actual['State'].get('ExitCode')==1:
+        completion,full=direction.receipts()
+        direction.retained_actual(actual['State'],unit,completion,full)
+        require(actual['RestartCount']==0,'F2_CONTROL_RETAINED_A1_NO_RESTART')
+    else:
+        require(unit==dict(MainPID='0',ActiveState='inactive',SubState='dead',Result='success',ExecMainStatus='0')
         and actual['State']['Status']=='exited' and not actual['State']['Running']
         and actual['State']['ExitCode']==0 and actual['RestartCount']==0
         and not any(actual['State'][key] for key in ('OOMKilled','Dead','Paused','Restarting')),
-        'F2_CONTROL_A1_ACTUAL_CLEAN_NOT_ONLY_COMPLETION_FILE')
+            'F2_CONTROL_A1_ACTUAL_CLEAN_NOT_ONLY_COMPLETION_FILE')
     from tools import run_okx_venue_v06_20261114 as launch
     writer=inspect(v06.WRITER);old=json.loads(a.read(v06.INPUT/'attempt-3/registration.json'))
     require(sha(v06.INPUT/'attempt-3/registration.json')==v06.INPUT_PINS['attempt-3/registration.json'],
@@ -220,11 +228,19 @@ def probe_report(value,params):
 
 def stage_registration(config,predecessor,*,now,host,reader,identities,inputs,source_pin):
     """Pure registration projection; actual controller separately owns facts."""
-    require(predecessor['status']=='F2_AUTHENTICATED_APPROVED_A1_SUCCESSOR_NOT_WORKER_ADMISSION'
+    require(predecessor['status'] in {'F2_AUTHENTICATED_APPROVED_A1_SUCCESSOR_NOT_WORKER_ADMISSION',direction.STATUS}
         and f.ACTIVATED<=now<min(f.DEADLINE-27*3600,f.DEADLINE-120)
         and config['source_zip_sha256']==source_pin and config['f_deadline_epoch']==f.DEADLINE,
         'F2_CONTROL_WHOLE_WORKER_AND_PUBLICATION_REMAINING_WINDOW')
     manifest=predecessor['manifest_sha256'];f.digest(manifest)
+    if predecessor['status']==direction.STATUS:
+        require(manifest==f.BASELINE and predecessor.get('a1_disposition')=='BLOCKED_RETAINED'
+            and predecessor.get('a1_retry_authorized') is False
+            and predecessor.get('failed_output_accepted') is False
+            and predecessor.get('a1_completion_sha256')==direction.PINS['completion.json']
+            and predecessor.get('full_terminal_sha256')==direction.PINS['full/terminal.json'],
+            'F2_CONTROL_EXACT_APPROVED_INDEPENDENT_BASELINE_AND_RETAINED_FAILURE')
+        f.digest(predecessor.get('approval_sha256'))
     return dict(schema=stage.SCHEMA,stage='F2',kind='WORKER',starts_consumed=1,
         f_binding=host['binding'],activation_binding=host['binding'],f_policy_sha256=f.policy_sha(),
         caps=stage.CAPS,tests=stage.TESTS,native_test_count=config['native_test_count'],

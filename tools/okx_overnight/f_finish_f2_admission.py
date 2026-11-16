@@ -11,6 +11,7 @@ import time
 from collectors.okx.venue_bars import require
 from tools.okx_overnight import f_finish_activation as a,f_finish_budget as f
 from tools.okx_overnight import a1_complete as predecessor
+from tools.okx_overnight import f_finish_direction_a as direction
 from tools.okx_overnight.n03_projection import additive_manifest
 from tools.okx_overnight.v06_audit_runtime import control_json
 
@@ -69,6 +70,8 @@ def inspect_predecessor():
         return dict(status=state['status'],observed_epoch=state['observed_epoch'],
             actual_container_id=state['container_id'],actual_pid=state['actual_state']['Pid'],
             unit=state['unit'],worker_started=False,manifest_adopted=False)
+    if state['status']=='BLOCKED_A1_FAILED_NO_NEW_START':
+        return direction.inspect_predecessor()
     require(state['status']=='A1_REPORTED_RELEASE_REQUIRES_PREDECESSOR_AUTHENTICATION',
         'F2_ADMIT_A1_NOT_SETTLED_SUCCESS_NO_NEW_START')
     raw=subprocess.check_output(['sudo','-n','systemctl','show',a.A1_UNIT,'-p','MainPID',

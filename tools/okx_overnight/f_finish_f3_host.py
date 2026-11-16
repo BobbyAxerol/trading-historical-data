@@ -29,7 +29,7 @@ from tools.okx_overnight.n02_tests import normal_slot
 from tools.run_okx_nonbook_t1_20261112 import IDENTITY
 
 MIB,GIB=1024**2,1024**3
-CONFIG=a.REPO/'configs/okx_finish_f3_execution_20261115.json'
+CONFIG=a.REPO/'configs/okx_finish_f3_direction_a_20261116.json'
 ASSET_COMMIT='4d869fb9206a72f38c2e417494b20c35344c379a'
 VERSION='0.1.0rc13'
 CONTROLLER=dict(cpu_seconds=500,read_bytes=512*MIB,output_bytes=8*MIB)

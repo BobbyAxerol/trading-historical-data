@@ -14,6 +14,7 @@ from collectors.okx.snapshot_catalog import project_advance
 from loaders.okx_venue import OHLCV_ID,CONTRACT
 from tools.okx_overnight import f_finish_activation as a,f_finish_budget as f
 from tools.okx_overnight import f_finish_f2_admission as a1,f_finish_f2_control as c2
+from tools.okx_overnight import f_finish_direction_a as direction
 from tools.okx_overnight import f_finish_f2_runtime as r2,f_finish_f2_release as release
 
 PROBES={mode+'-'+user for mode in ('shadow','post') for user in ('bobby','thanhvuong')}
@@ -66,19 +67,35 @@ def projection(previous_raw,current_raw,reg,prepared,released,cas,completion,*,n
         consumer_released=False,worker_started=False)
 
 
+def preimage(reg):
+    """Explicit ancestry: exact F baseline OR genuine successful A1 CAS."""
+    if reg.get('predecessor',{}).get('status')==direction.STATUS:
+        require(reg['predecessor']['approval_sha256']==direction.approval(),
+            'F3_ADMIT_SAME_EXPLICIT_DIRECTION_A_APPROVAL')
+        facts=direction.inspect_retained()
+        require(all(reg['predecessor'].get(key)==value for key,value in facts.items()),
+            'F3_ADMIT_ORIGINAL_RETAINED_FAILURE_NOT_FAKE_A1_SUCCESS')
+        a1_raw=a.read(a.RUN/'baseline-manifest.json')
+        direction.exact_baseline(a1_raw,a1_raw)
+    else:
+        require(reg.get('predecessor',{}).get('status')==
+            'F2_AUTHENTICATED_APPROVED_A1_SUCCESSOR_NOT_WORKER_ADMISSION',
+            'F3_ADMIT_KNOWN_APPROVED_PREDECESSOR_MODE')
+        a1_raw=canonical_bytes(a.document(a.A1/'publication/work/proposed-manifest.json'))
+        a1.authenticated_projection(a.read(a.RUN/'baseline-manifest.json'),a1_raw,
+            a.document(a.A1/'completion.json'),a.document(a.A1/'publication/cas.json'),
+            a.document(a.A1/'publication/prepared.json'),baseline_sha=f.BASELINE,now=time.time())
+    return a1_raw
+
+
 def inspect_predecessor():
     """Read ONLY settled receipts, actual exact CIDs and frozen source/config."""
     c2.clean_prior();a.frozen_a1();config=c2.checked_config()
     complete=a.document(r2.RUN/'completion.json')
     require(complete.get('status')=='F2_RELEASE_ACTUAL_BOTH_USERS_PASS'
         and complete.get('failure') is None,'F3_ADMIT_F2_NOT_SUCCESSFULLY_TERMINAL')
-    a1_current=a.document(a.A1/'publication/work/proposed-manifest.json')
-    a1_raw=canonical_bytes(a1_current)
-    a1_completion=a.document(a.A1/'completion.json')
-    a1.authenticated_projection(a.read(a.RUN/'baseline-manifest.json'),a1_raw,a1_completion,
-        a.document(a.A1/'publication/cas.json'),a.document(a.A1/'publication/prepared.json'),
-        baseline_sha=f.BASELINE,now=time.time())
     reg=a.document(r2.RUN/'control/worker-registration.json')
+    a1_raw=preimage(reg)
     reg['registration_sha256']=hashlib.sha256(a.read(r2.RUN/'control/worker-registration.json')).hexdigest()
     require(reg['source_zip_sha256']==config['source_zip_sha256']
         and reg['source_sha256']==config['source_sha256']
