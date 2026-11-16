@@ -119,5 +119,12 @@ class NativeAcceptanceTests(unittest.TestCase):
             retained=path.with_suffix('.retained');path.rename(retained);path.symlink_to(retained)
             with self.assertRaises((QualificationError,OSError)):self.audit(journal,window)
 
+    def test_extra_sqlite_prefix_lookalike_table_is_not_an_internal_object(self):
+        with tempfile.TemporaryDirectory() as directory,ExitStack() as contexts:
+            journal,window=self.prepared(Path(directory).resolve(),contexts=contexts)
+            with journal.db:journal.db.execute('CREATE TABLE sqliteXunexpected(value INTEGER)')
+            with self.assertRaisesRegex(QualificationError,'EXACT_JOURNAL_AND_CONTROL_TABLES'):
+                self.audit(journal,window)
+
 
 if __name__=='__main__':unittest.main()

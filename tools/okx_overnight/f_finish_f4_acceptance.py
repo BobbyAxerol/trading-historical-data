@@ -160,7 +160,7 @@ def audit_venue(journal,window,*,cycle,deadline_ms,max_pages,guard,charge,wire=N
     binding=hashlib.sha256(encoded(asdict(request))).hexdigest();records=[];proofs=[]
     journal.db.execute('BEGIN')
     try:
-        objects=list(journal.db.execute("SELECT type,name FROM sqlite_schema WHERE name NOT LIKE 'sqlite_%'"))
+        objects=list(journal.db.execute("SELECT type,name FROM sqlite_schema WHERE name NOT GLOB 'sqlite_*'"))
         require(len(objects)==len(TABLES)+len(EXTRA) and {tuple(v) for v in objects}
             =={('table',k) for k in (*TABLES,*EXTRA)},'F4_AUDIT_EXACT_JOURNAL_AND_CONTROL_TABLES')
         for name,columns in {**TABLES,**EXTRA}.items():
