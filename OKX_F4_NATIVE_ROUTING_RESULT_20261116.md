@@ -100,3 +100,17 @@ controller copies. Cleanup targets only the exact terminal test container
 and copied disposable `/tmp` scripts; no original payload/partial/checkpoint,
 image or other project's resource may be deleted. Final closeout receipt
 records the actual removal result, evidence hashes, stage totals and disk.
+
+Closeout at16Nov06:46:45UTC: exact fixture container removed, all evidence
+and controller copies retained; about0.50MiB allocated metadata, no market
+payload added/removed. F4 conservative debit4,200/15,000CPU-s; whole F77,700/
+180,000CPU-s; zero pending reservation and zero provider GET. Original F2/F0
+allocations remain exhausted, not refunded by the light fixture telemetry.
+Disk available about205.89GB on root and1.092TB on the market-data volume;
+these are measured free bytes, not an attribution of all host disk changes.
+
+| Final evidence | SHA256 |
+|---|---|
+| `stdlib-final-result.json` | `1f143f715a45a430f156c7d82ca566aa27e09acc0610f664f6cd6ccba862355e` |
+| `native/result.json` | `25d4cb7ab672cf79af4c8f3ecd366300f6d038240feb67e6c2e9dbd3d0cf46f7` |
+| Native84-member source ZIP | `e841ac6803a1dd5cc31fe7dc1af7fb4f1038eda341e939662eeb93341671bd7d` |
