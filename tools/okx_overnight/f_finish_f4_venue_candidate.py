@@ -93,7 +93,8 @@ def reconcile(current,public,windows,*,wire,cycle,guard,charge):
         raise
 
 
-def prepare(candidate,journals,windows,*,storage,manifest_sha256,wire,cycle,deadline_ms,max_pages,guard,charge):
+def prepare(candidate,journals,windows,*,storage,manifest_sha256,wire,cycle,deadline_ms,max_pages,guard,charge,
+            read_context=None):
     """Original full audits -> immutable old-preserving PRIVATE candidate.
 
     No instance green auditor/page/writer callback is accepted. Caller still
@@ -112,7 +113,8 @@ def prepare(candidate,journals,windows,*,storage,manifest_sha256,wire,cycle,dead
     for window in windows:wire.pauses.assert_open(venue_series(window),now_ms=wire.clock_ms())
     current=grouped.audit_project(journals,windows,wire=wire,cycle=cycle,deadline_ms=deadline_ms,
         max_pages=max_pages,guard=guard,charge=charge)
-    public=published.overlap(storage,windows,manifest_sha256=manifest_sha256,guard=guard,charge=charge)
+    options={} if read_context is None else dict(context=read_context)
+    public=published.overlap(storage,windows,manifest_sha256=manifest_sha256,guard=guard,charge=charge,**options)
     comparison=reconcile(current,public,windows,wire=wire,cycle=cycle,guard=guard,charge=charge)
     require(public['certificates'][0]['index']==candidate.old_index,'F4_CANDIDATE_EXACT_PRIOR_INDEX_NOT_LATEST')
     fresh=[row for row in current['rows'] if row['time']>=windows[0].frontier.certified_end_ms]

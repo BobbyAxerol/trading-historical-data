@@ -26,6 +26,86 @@ from tools.okx_overnight.night_n2_release_data import validate_row
 MIB=1024**2
 
 
+def _identity(path):
+    st=path.stat(follow_symlinks=False)
+    return st.st_dev,st.st_ino,st.st_size,st.st_mtime_ns,st.st_ctime_ns
+
+
+class CycleReaders:
+    """Cycle-local ORIGINAL SDK instances, not cached rows or a release grant.
+
+    Each immutable dataset/product profile is constructed/hash-checked once:
+    at most three daily, three minute and one joined-metrics readers. There
+    is no per-series index rehash, unbounded row cache or SDK modification.
+    Manifest, descriptors and every index identity are fenced before/after
+    each query. Use a NEW context after a separately authenticated own CAS;
+    this object never follows the current/latest manifest automatically.
+    """
+    def __init__(self,storage,*,manifest_sha256,guard,charge):
+        require(callable(guard) and callable(charge),'F4_PUBLIC_EXPLICIT_CYCLE_METER')
+        self.root=Path(storage);self.guard=guard;self.charge=charge;self.pin=manifest_sha256
+        self.readers={};self.references={};self.closed=False;self.index_hash_bytes=0
+        require(self.root.is_absolute() and self.root.resolve()==self.root,
+            'F4_PUBLIC_PHYSICAL_CANONICAL_ROOT')
+        guard();self.manifest=self.root/'_primus_metadata/release_manifest.json'
+        self.raw=pinned(self.manifest,self.pin,4*MIB);charge('read_bytes',len(self.raw))
+        self.manifest_identity=_identity(self.manifest)
+        st=self.root.stat();self.root_identity=(st.st_dev,st.st_ino)
+        self.entries=json.loads(self.raw)['datasets']
+        require(type(self.entries) is list and len(self.entries)<=128,
+            'F4_PUBLIC_BOUNDED_FROZEN_MANIFEST_DATASETS')
+
+    def check(self):
+        require(not self.closed,'F4_PUBLIC_CLOSED_CYCLE_CANNOT_BE_REUSED');self.guard()
+        st=self.root.stat()
+        require((st.st_dev,st.st_ino)==self.root_identity
+            and _identity(self.manifest)==self.manifest_identity,
+            'F4_PUBLIC_CYCLE_ROOT_OR_MANIFEST_IDENTITY_CHANGED')
+        raw=pinned(self.manifest,self.pin,4*MIB);self.charge('read_bytes',len(raw))
+        require(raw==self.raw,'F4_PUBLIC_MANIFEST_CHANGED_DURING_TAIL_READ')
+        for path,identity in self.references.values():
+            require(path.resolve()==path and _identity(path)==identity,
+                'F4_PUBLIC_CYCLE_DESCRIPTOR_IDENTITY_CHANGED')
+        for reader in self.readers.values():
+            require(_VenueReader._signature(reader)==reader.index_signature,
+                'F4_PUBLIC_CYCLE_IMMUTABLE_INDEX_IDENTITY_CHANGED')
+
+    def reader(self,kind,instrument):
+        require(kind in DATASETS and type(instrument) is Instrument,
+            'F4_PUBLIC_EXACT_CYCLE_NATIVE_PRODUCT');instrument.validate();self.check()
+        key=(DATASETS[kind],instrument.inst_type)
+        if key not in self.readers:
+            require(len(self.readers)<7,'F4_PUBLIC_BOUNDED_SEVEN_PRODUCT_PROFILES')
+            entries=[item for item in self.entries if item['dataset_id']==key[0]]
+            require(len(entries)==1,'F4_PUBLIC_CURRENT_DATASET_ALREADY_RELEASED')
+            ref=entries[0]['release_index_reference'];path=_path(self.root,ref['path'])
+            raw=pinned(path,ref['sha256'],MIB);self.charge('read_bytes',len(raw))
+            identity=_identity(path);index=json.loads(raw)['index']
+            require(type(index['bytes']) is int and 0<index['bytes']<=256*MIB,
+                'F4_PUBLIC_EXISTING_INDEX_HASH_READ_CAP')
+            self.charge('read_bytes',index['bytes']);self.guard()
+            reader=_reader(kind,instrument,self.root)
+            require(type(reader) in {CryptoOKX1m,CryptoOKXSpot1m,CryptoOKXDelivery1m,
+                    OKXDailyMatrix,OKXFuturesMetrics5m}
+                and reader.DATASET_ID==key[0] and reader.MARKET==instrument.inst_type
+                and reader.snapshot_id==ref['sha256'] and reader.release['index']==index
+                and reader.release['amount_scale']==(18 if kind=='daily' else 24),
+                'F4_PUBLIC_EXACT_CURRENT_NATIVE_PRODUCT_SNAPSHOT_NOT_RETAINED_LATEST_REPIN')
+            require(_identity(path)==identity,'F4_PUBLIC_DESCRIPTOR_CHANGED_DURING_SDK_INIT')
+            if key[0] in self.references:
+                require(self.references[key[0]]==(path,identity),
+                    'F4_PUBLIC_SAME_DATASET_DESCRIPTOR_FOR_ALL_PRODUCTS')
+            self.references[key[0]]=(path,identity);self.readers[key]=reader
+            self.index_hash_bytes+=index['bytes'];self.check()
+        return self.readers[key]
+
+    def close(self):
+        if not self.closed:self.check();self.closed=True
+
+    def __enter__(self):self.check();return self
+    def __exit__(self,*args):self.close()
+
+
 def _range(kind,series):
     require(kind in DATASETS and type(series) in {tuple,list} and len(series)==9
         and all(type(series[k]) is int and series[k]>=0 for k in (0,1,2,3))
@@ -134,7 +214,7 @@ def _rows(reader,instrument,start,end,*,guard,charge):
         original_sdk_exercised=True,index_identity=list(reader.index_signature))
 
 
-def probe(storage,kind,instrument,*,manifest_sha256,guard,charge):
+def probe(storage,kind,instrument,*,manifest_sha256,guard,charge,context=None):
     """Read-only CURRENT SDK tail/certificate. No accepted-source admission.
 
     Call only inside the original qualified Session/host scope and quota.
@@ -143,24 +223,16 @@ def probe(storage,kind,instrument,*,manifest_sha256,guard,charge):
     require(kind in DATASETS and type(instrument) is Instrument and callable(guard) and callable(charge),
         'F4_PUBLIC_EXACT_SCOPE_AND_METERED_READER');instrument.validate()
     root=Path(storage);require(root.is_absolute() and root.resolve()==root,'F4_PUBLIC_PHYSICAL_CANONICAL_ROOT')
-    guard();manifest=root/'_primus_metadata/release_manifest.json'
-    before=pinned(manifest,manifest_sha256,4*MIB);charge('read_bytes',len(before))
-    entries=[item for item in json.loads(before)['datasets'] if item['dataset_id']==DATASETS[kind]]
-    require(len(entries)==1,'F4_PUBLIC_CURRENT_DATASET_ALREADY_RELEASED')
-    reference=entries[0]['release_index_reference'];descriptor=_path(root,reference['path'])
-    raw=pinned(descriptor,reference['sha256'],MIB);charge('read_bytes',len(raw))
-    index=json.loads(raw)['index']
-    require(type(index['bytes']) is int and 0<index['bytes']<=256*MIB,'F4_PUBLIC_EXISTING_INDEX_HASH_READ_CAP')
-    charge('read_bytes',index['bytes']);guard();reader=_reader(kind,instrument,root)
-    require(type(reader) in {CryptoOKX1m,CryptoOKXSpot1m,CryptoOKXDelivery1m,OKXDailyMatrix,OKXFuturesMetrics5m}
-        and reader.DATASET_ID==DATASETS[kind] and reader.MARKET==instrument.inst_type
-        and reader.snapshot_id==reference['sha256'] and reader.release['index']==index
-        and reader.release['amount_scale']==(18 if kind=='daily' else 24),
-        'F4_PUBLIC_EXACT_CURRENT_NATIVE_PRODUCT_SNAPSHOT_NOT_RETAINED_LATEST_REPIN')
+    if context is None:
+        with CycleReaders(root,manifest_sha256=manifest_sha256,guard=guard,charge=charge) as current:
+            return probe(root,kind,instrument,manifest_sha256=manifest_sha256,guard=guard,charge=charge,context=current)
+    require(type(context) is CycleReaders and context.root==root and context.pin==manifest_sha256
+        and context.guard==guard and context.charge==charge,'F4_PUBLIC_SAME_CYCLE_ROOT_PIN_AND_METER')
+    reader=context.reader(kind,instrument);index=reader.release['index']
     with closing(_VenueReader._db(reader)) as db:series=_VenueReader._series(reader,db,instrument.inst_id)
     start,end,step=_range(kind,series)
     rows,witness=_rows(reader,instrument.inst_id,start,end,guard=guard,charge=charge)
-    require(pinned(manifest,manifest_sha256,4*MIB)==before,'F4_PUBLIC_MANIFEST_CHANGED_DURING_TAIL_READ')
+    context.check()
     frontier,certificate=_certificate(kind,instrument,series,rows,snapshot=reader.snapshot_id,index=index,witness=witness)
     return dict(frontier=frontier,certificate=certificate,rows=rows,physical=witness,
         report=dict(status='F4_CURRENT_PUBLIC_PHYSICAL_TAIL_NOT_WORKER_ACCEPTANCE',
@@ -168,7 +240,7 @@ def probe(storage,kind,instrument,*,manifest_sha256,guard,charge):
             accepted_frontier_advanced=False,consumer_released=False,provider_requests=0))
 
 
-def overlap(storage,windows,*,manifest_sha256,guard,charge):
+def overlap(storage,windows,*,manifest_sha256,guard,charge,context=None):
     """ONE original SDK read, even for four feature windows; no latest repin.
 
     Must exactly reproduce each frozen native certificate from the actual
@@ -176,8 +248,9 @@ def overlap(storage,windows,*,manifest_sha256,guard,charge):
     the already fully audited/projected group, not to one partial feature.
     """
     shape=group(windows);first=windows[0]
+    options={} if context is None else dict(context=context)
     actual=probe(storage,first.frontier.kind,first.frontier.instrument,
-        manifest_sha256=manifest_sha256,guard=guard,charge=charge)
+        manifest_sha256=manifest_sha256,guard=guard,charge=charge,**options)
     certificate=actual['certificate'];proofs=[]
     for window in windows:
         guard();frontier,proof=_certificate(window.frontier.kind,window.frontier.instrument,
