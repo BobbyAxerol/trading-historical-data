@@ -53,3 +53,13 @@ Các khoản F3/F4/F5 là dư trần gốc, không cộng lại như ngân sách
 A1 vẫn BLOCKED_RETAINED. Ordinary collectors được giữ nguyên. Không có lý do
 để khởi chạy lại dữ liệu F2 đã hoàn tất.
 
+## Sửa kỹ thuật lần1, cùng quota/deadline
+
+Native prep đầu kết thúc lỗi session tree; chưa start package/CAS. Full logs
+và212 frozen members giữ nguyên. Debit prep bảo thủ600CPU/4GiB+128MiB đọc/
+64MiB output; native thực2,753CPU-s. Successor ở attempt-2, không cấp quota mới.
+Theo dõi root bằng actual waitpid; descendant có lineage/starttime hợp lệ và
+pidfd POLLIN terminal mới chấp nhận inaccessible IO. LIVE vẫn fail-closed.
+Prep successor dùng child reserve512MiB (nhỏ hơn cap production4GiB), bao gồm
+fixture subprocess lồng nhau; không bỏ fixture để tránh lỗi. Attempt prep cap
+1.200CPU/2GiB đọc vẫn nằm trong tổng prep2.400CPU/8GiB. Không refund ledger cũ.
