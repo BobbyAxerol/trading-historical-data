@@ -81,3 +81,16 @@ initial+2/per-stage, không phải prep thứ4 hay packet mới. CPU<=1.000/read
 metadata256MiB nằm trong N3 tổng8.000/80GiB/6GiB đã reserve một lần. Các
 settlement của attempt trỏ CÙNG global reservation, không cộng/refund một
 debit8.000 mới mỗi attempt. Global settlement chỉ ghi một lần khi chốt gói.
+
+## F2 genuine release hoàn tất; F3 trong dư trần gốc
+
+F2 finalizer PASS lúc18:11:33UTC16Nov, canonical SHA039919a1356361afd2924b790bb93dab082014653f481d74dff6b5ee18ee6db4.
+Hai user shadow/post query, cursor, ACL PASS;12.623.268row/3.155part đã public.
+Không sửa venv, tải lại hay convert lại. Ledger N3 đã settle full8.000CPU một lần.
+
+F3 context mới chỉ chấp nhận đúng genuine completion và manifest trên. Prep
+reserve500CPU/2GiB/64MiB được tính trong26.500CPU dư gốc. Worker16.500CPU,
+finalization9.000CPU và controller500CPU; toàn bộ gate/source/data giữ nguyên.
+Native codec overlay chỉ riêng job/offline, không image/uservenv upgrade.
+Hard stop03UTC17Nov/10VN không dời theo lúc khởi chạy. Native fixtures trước
+worker; worker PASS mới reader-pointer CAS, qualified code-only env finalize.
