@@ -14,7 +14,7 @@ import re
 import sqlite3
 import stat
 
-from collectors.okx.venue_bars import require
+from collectors.okx.venue_bars import DAY,require
 from collectors.okx.venue_journal import encoded
 from loaders.okx_liquidity import _path
 from loaders.okx_venue import OHLCV_ID,DAILY_ID,METRICS_ID
@@ -78,9 +78,14 @@ class TailIndex:
     Constructor never authenticates supplied CURRENT/predecessor/certificates.
     It pins the nominated immutable bytes and preserves all their metadata.
     A helper-success/certificate hash alone never admits network or release.
+    ranking_day_ms opts in to exactly ONE new daily bar per product and all
+    six next-day presets, requiring EVERY eligible released USDT product.
+    Default mode preserves old membership without claiming it was extended.
     """
-    def __init__(self,storage,root,*,dataset_id,snapshot_sha256,index,prefix,guard,charge):
+    def __init__(self,storage,root,*,dataset_id,snapshot_sha256,index,prefix,guard,charge,
+                 ranking_day_ms=None):
         self.db=None;self.closed=False;self.touched={};self.part_identities={};self.highwater=0
+        self._membership=None;self._membership_failed=False
         require(callable(guard) and callable(charge),'F4_INDEX_MANDATORY_ORIGINAL_METERS')
         self.guard,self.charge=guard,charge;guard()
         require(dataset_id in {OHLCV_ID,DAILY_ID,METRICS_ID} and type(snapshot_sha256) is str
@@ -127,6 +132,13 @@ class TailIndex:
             self.db.execute('PRAGMA cache_size=-4096');self.db.execute('PRAGMA temp_store=FILE')
             require(_schema(self.db)==self.counts and self.db.execute('PRAGMA integrity_check').fetchall()==[('ok',)],
                 'F4_INDEX_ORIGINAL_ALL_FOUR_TABLES_COPIED_ONCE')
+            if ranking_day_ms is not None:
+                require(dataset_id==DAILY_ID,'F4_INDEX_MEMBERSHIP_ONLY_DAILY_DATASET')
+                from tools.okx_overnight.f_finish_f4_membership import DailyMembership
+                series=self.db.execute('SELECT market,instrument,kind,interval,base,quote,expiry_ms '
+                    'FROM series ORDER BY id LIMIT 1001').fetchall()
+                self.charge('read_bytes',len(encoded(series)))
+                self._membership=DailyMembership(ranking_day_ms,series)
             self._unchanged();self._account()
         except BaseException:
             if self.db is not None:self.db.close();self.db=None
@@ -149,6 +161,9 @@ class TailIndex:
         """Append ONE exact new tail; no unqualified source/overlap authority."""
         require(self.db is not None and not self.closed,'F4_INDEX_SAME_OPEN_CANDIDATE')
         self._unchanged();shape=validate_tail(windows,rows);first=windows[0];frontier=first.frontier
+        if self._membership is not None:
+            require(len(rows)==1 and rows[0]['time']==self._membership.ranking_day_ms,
+                'F4_INDEX_MEMBERSHIP_ONE_DAY_TAIL_ONLY_NO_UNRANKED_MULTI_DAY_EXTENSION')
         require(shape['dataset_id']==self.dataset_id and frontier.snapshot_sha256==self.snapshot
             and certificate.get('schema')=='HMD_F4_PINNED_PUBLIC_BOUNDED_TAIL_V1'
             and hashlib.sha256(encoded(certificate)).hexdigest()==frontier.certificate_sha256
@@ -203,10 +218,24 @@ class TailIndex:
         self.part_identities[relative]=identity
         self.touched[key]=dict(series_id=sid,old_rows=old[0][1],new_rows=len(rows),old_first_ms=old[0][2],
             first_new_ms=start,last_new_ms=rows[-1]['time'],group_sha256=shape['group_sha256'])
+        if self._membership is not None:
+            try:
+                series=(*key,inst.base,inst.quote,inst.expiry_ms)
+                if self._membership.eligible(series):
+                    # ONE nominated closed day, not 1000 x 300 daily rows.
+                    # These exact rows have already passed original projection,
+                    # overlap, typed-readback context and physical shard hash.
+                    for row in rows:
+                        if row['time']==self._membership.ranking_day_ms:
+                            self._membership.accept(row,series=series)
+            except BaseException:
+                self._membership_failed=True
+                raise
         require(len(self.touched)<=1000,'F4_INDEX_BOUNDED_TOUCHED_SERIES');self._account();self._unchanged()
 
     def finish(self):
         require(self.db is not None and not self.closed and self.touched,'F4_INDEX_NONEMPTY_OPEN_CANDIDATE')
+        require(not self._membership_failed,'F4_INDEX_FAILED_MEMBERSHIP_CANDIDATE_RETAINED')
         self._unchanged();counts=_schema(self.db)
         require(counts['series']==self.counts['series'] and counts['universe']==self.counts['universe']
             and counts['parts']==self.counts['parts']+len(self.touched)
@@ -216,6 +245,34 @@ class TailIndex:
             row=self.db.execute('SELECT rows,first_ms,last_ms FROM series WHERE id=?',(value['series_id'],)).fetchone()
             require(row==(value['old_rows']+value['new_rows'],value['old_first_ms'],value['last_new_ms']),
                 'F4_INDEX_EVERY_OLD_ROW_COUNT_PLUS_NEW_TAIL_CONSERVED')
+        membership=None
+        if self._membership is not None:
+            # Missing even one released eligible product refuses ALL rankings.
+            # Never rescan the old Parquet or regenerate old universe history.
+            membership=self._membership.build()
+            additions=membership['memberships']
+            for preset in {row[0] for row in additions}:
+                latest=self.db.execute('SELECT MAX(effective_from_ms) FROM universe WHERE preset=?',
+                    (preset,)).fetchone()[0]
+                require(latest==self._membership.ranking_day_ms,
+                    'F4_INDEX_MEMBERSHIP_NEXT_DAY_ONLY_NO_GAP_OR_OVERWRITE')
+                previous=self.db.execute('SELECT instrument,effective_to_ms,ranking_day_ms,proof_verified '
+                    'FROM universe WHERE preset=? AND effective_from_ms=? LIMIT 1001',
+                    (preset,latest)).fetchall()
+                self.charge('read_bytes',len(encoded(previous)))
+                require(0<len(previous)<=1000 and len({row[0] for row in previous})==len(previous)
+                    and all(row[1]==latest+DAY and row[2]==latest-DAY
+                        and type(row[3]) is int and row[3] in (0,1) for row in previous),
+                    'F4_INDEX_PRIOR_MEMBERSHIP_EXACT_CLOSED_DAY_NO_DUPLICATES')
+            require(counts['universe']+len(additions)<=CAPS['universe'],
+                'F4_INDEX_TOTAL_MEMBERSHIP_CAP')
+            self.guard();self.charge('output_bytes',len(encoded(additions)))
+            with self.db:
+                self.db.executemany('INSERT INTO universe VALUES(?,?,?,?,?,?)',additions)
+                self._account();self._unchanged()
+            counts=_schema(self.db)
+            require(counts['universe']==self.counts['universe']+len(additions),
+                'F4_INDEX_EXACT_NEW_MEMBERSHIP_COUNT')
         self.db.close();self.db=None;self.closed=True;self._account();self._unchanged()
         digest,_=hash_file(self.path,expected_size=self.path.stat().st_size,maximum=256*MIB,
             guard=self.guard,charge=self.charge)
@@ -226,7 +283,9 @@ class TailIndex:
             index=dict(path=self.prefix+'/index.sqlite',sha256=digest,bytes=self.path.stat().st_size),
             prior_snapshot_sha256=self.snapshot,prior_index=self.old_index,prior_metadata_counts=self.counts,
             new_metadata_counts=counts,tails=list(self.touched.values()),old_market_shards_rewritten=0,
-            new_universe_rankings_created=0,daily_membership_coverage_not_extended=True,
+            new_universe_rankings_created=6 if membership is not None else 0,
+            daily_membership_coverage_not_extended=membership is None,
+            daily_membership=membership,
             original_source_audit_and_public_overlap_required=True,unified_shadow_reader_and_real_users_required=True,
             accepted_frontier_advanced=False,consumer_released=False,provider_gets=0,raw_deleted=0)
 

@@ -28,9 +28,9 @@ from tests.test_okx_venue_reader import VenueReaderTests
 
 
 @contextmanager
-def prepared(kind='minute',*,changed_old=False):
+def prepared(kind='minute',*,changed_old=False,membership=False):
     kinds=(kind,) if kind in {'minute','daily'} else c.grouped.METRIC_KINDS
-    with native_group(kinds) as (model,journals,original,wire):
+    with native_group(kinds,count=2 if membership else 8) as (model,journals,original,wire):
         case=VenueReaderTests();case.setUp()
         try:
             value=project(journals,original,wire);old=deepcopy([r for r in value['rows']
@@ -48,6 +48,12 @@ def prepared(kind='minute',*,changed_old=False):
             with sqlite3.connect(source) as db:
                 db.execute('UPDATE coverage SET end_ms=?,expected=?,observed=?,missing=0',
                     (original[0].frontier.certified_end_ms,len(old),len(old)))
+                if membership:
+                    from collectors.okx.venue_views import DAILY_PRESETS,DAY
+                    day=original[0].frontier.certified_end_ms
+                    db.executemany('INSERT INTO universe VALUES(?,?,?,?,?,?)',
+                        [(preset,day,day+DAY,old[0]['symbol'],day-DAY,0)
+                         for preset in DAILY_PRESETS if not preset.endswith('_spot')])
             destination=case.root/(base+'snapshot=GENERATED_OLD/index.sqlite');destination.parent.mkdir(parents=True)
             source.rename(destination)
             report['index']=dict(path=str(destination.relative_to(case.root)),
@@ -69,7 +75,8 @@ def prepared(kind='minute',*,changed_old=False):
                 cycle=CYCLE,clock_ms=lambda:model.now,guard=lambda n:None,growth=lambda:4096,transport=model.wire.transport)
             private=wire.root.parent/'canonical';private.mkdir()
             index=TailIndex(case.root.resolve(),private,dataset_id=dataset,snapshot_sha256=proof['frontier'].snapshot_sha256,
-                index=proof['certificate']['index'],prefix=base+'snapshot=GENERATED_NEW',guard=lambda:None,charge=lambda *a:None)
+                index=proof['certificate']['index'],prefix=base+'snapshot=GENERATED_NEW',guard=lambda:None,charge=lambda *a:None,
+                ranking_day_ms=windows[0].frontier.certified_end_ms if membership else None)
             try:
                 def run():return c.prepare(index,journals,windows,storage=case.root.resolve(),manifest_sha256=pin,
                     wire=actual,cycle=CYCLE,deadline_ms=DEADLINE,max_pages=3,guard=lambda:None,charge=lambda *a:None)
@@ -125,6 +132,51 @@ class NativeCandidateChainTests(unittest.TestCase):
                 end_ms=windows[0].end_ms,max_rows=300,max_bytes=8*1024**2)
             self.assertEqual(result['table'].to_pylist(),projection['rows'])
             self.assertIsNone(result['cursor']);self.assertFalse(receipt['consumer_released'])
+
+    def test_native_daily_tail_and_new_previous_close_membership_are_read_by_original_sdk(self):
+        import datetime as dt
+        from collectors.okx.venue_views import DAY
+        from loaders.okx_venue import OKXDailyMatrix
+        with prepared('daily',membership=True) as (case,model,index,windows,projection,run):
+            old_manifest=(case.root/'_primus_metadata/release_manifest.json').read_bytes()
+            before=len(model.calls);run();receipt=index.finish()
+            self.assertEqual(len(model.calls),before)
+            self.assertEqual(receipt['new_universe_rankings_created'],6)
+            self.assertFalse(receipt['consumer_released'])
+            self.assertEqual((case.root/'_primus_metadata/release_manifest.json').read_bytes(),old_manifest)
+            # Disposable generated shadow ONLY, never a host/runtime CAS.
+            for source in index.folder.rglob('*'):
+                if source.is_file():
+                    target=case.root/source.relative_to(index.root);target.parent.mkdir(parents=True,exist_ok=True)
+                    os.link(source,target)
+            manifest=json.loads(old_manifest)
+            descriptor=case.root/manifest['datasets'][0]['release_index_reference']['path']
+            report=json.loads(descriptor.read_bytes());report['index']=receipt['index'];descriptor.write_text(json.dumps(report))
+            manifest['datasets'][0]['release_index_reference']['sha256']=hashlib.sha256(descriptor.read_bytes()).hexdigest()
+            write_release_manifest(case.root,manifest)
+            reader=OKXDailyMatrix(storage_root=case.root)
+            # The new membership is for the NEXT day. Inspect it through
+            # the original SDK separately from today's one-day tail value.
+            start=windows[0].frontier.certified_end_ms
+            begin=dt.datetime.fromtimestamp(start//1000,dt.timezone.utc)
+            end=dt.datetime.fromtimestamp((start+DAY)//1000,dt.timezone.utc)
+            newday=start+DAY
+            selected=reader._membership('top25_usdt_swap_previous_close',
+                [(windows[0].frontier.instrument.inst_id,newday,newday+DAY)],False)
+            self.assertEqual(selected,{(newday,windows[0].frontier.instrument.inst_id):True})
+            result=reader.load('quote_volume',symbols=windows[0].frontier.instrument.inst_id,
+                start_date=begin,end_date=end,universe='top25_usdt_swap_previous_close',strict_pit=False)
+            self.assertEqual(result.shape,(1,1))
+            expected=next(row['quote_volume'] for row in projection['rows'] if row['time']==start)
+            # Existing pandas compatibility view is floating; the canonical
+            # Arrow page must independently retain exact Decimal values.
+            page=reader.page(windows[0].frontier.instrument.inst_id,start_ms=start,end_ms=start+DAY,
+                max_rows=1,max_bytes=8*1024**2)
+            self.assertEqual(page['table'].column('quote_volume').to_pylist(),[expected])
+            self.assertEqual(result.iloc[0,0],float(expected))
+            with self.assertRaisesRegex(ValueError,'PIT membership is not verified'):
+                reader.load('quote_volume',symbols=windows[0].frontier.instrument.inst_id,
+                    start_date=begin,end_date=end,universe='top25_usdt_swap_previous_close',strict_pit=True)
 
 
 if __name__=='__main__':unittest.main()

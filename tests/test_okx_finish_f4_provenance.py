@@ -21,10 +21,10 @@ ACT='a'*64;SCOPE='b'*64;TOKEN='7'*64
 
 
 @contextmanager
-def captured(kind='minute'):
+def captured(kind='minute',*,count=8):
     """Each fixture gets its OWN temporary budget, never the host F ledger."""
     with tempfile.TemporaryDirectory() as directory:
-        root=Path(directory).resolve();window,state,records,current=fixture(kind,split=True)
+        root=Path(directory).resolve();window,state,records,current=fixture(kind,split=True,count=count)
         docs=[p.strict_json(record['raw']) for record in records]
         model=SimpleNamespace(window=window,records=records,docs=docs,now=docs[0]['observed_at_ms'],calls=[],body=None)
         with closing(sqlite3.connect(root/'finite.sqlite',isolation_level=None)) as finite:

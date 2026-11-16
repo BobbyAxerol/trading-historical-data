@@ -21,15 +21,16 @@ def original(kind,stamp):
     return [str(stamp),'3000','3002','2999','3001','10','.1','300.1','1']
 
 
-def fixture(kind='minute',*,split=False):
+def fixture(kind='minute',*,split=False,count=8):
     step=DAY if kind=='daily' else MINUTE if kind=='minute' else 5*MINUTE
     inst=Instrument('ETH-USDT-SWAP','SWAP','ETH','USDT',listed_ms=START-30*DAY)
     frontier=Frontier(kind,inst,START,START+5*step,'a'*64,'b'*64)
-    window=next_window(frontier,now_ms=START+20*step,count=8)
+    window=next_window(frontier,now_ms=START+20*step,count=count)
     request=window.request();binding=hashlib.sha256(encoded(asdict(request))).hexdigest()
     series=encoded([kind,inst.inst_id]).decode()
     stamps=list(reversed(range(window.start_ms,window.end_ms,step)))
-    groups=[stamps] if not split else [stamps[:4],stamps[3:]]
+    cut=min(4,len(stamps))
+    groups=[stamps] if not split or len(stamps)<=4 else [stamps[:cut],stamps[cut-1:]]
     records=[];current={};cursor=None
     for ordinal,group in enumerate(groups):
         data=[original(kind,stamp) for stamp in group]
