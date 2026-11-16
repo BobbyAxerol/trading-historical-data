@@ -31,7 +31,7 @@
     "tests.test_okx_venue_reader",
     "tests.test_okx_snapshot_catalog"
   ],
-  "native_test_count": 342,
+  "native_test_count": 343,
   "original_f_baseline_sha256": "754bb1421bd7b48b7f0c3a67a688ad4db94cba66fd06659f6296485108cf7284",
   "original_input_sha256": {
     "attempt-3/registration.json": "4d26ea1da35f57e378fc1a98ed9a554ace002658973b98ce7cd9b246a7098650",
@@ -174,7 +174,7 @@
     "tests/test_okx_finish_f2m_budget.py": "e4914bcde9ce32291f30a62769988d9e12fd64a1809fe3d6f0a4cdf9016f4017",
     "tests/test_okx_finish_f2m_metadata.py": "68efe1cc8f13b5b1a5cf086ed2c5bccb28269aac556dc7ef078a082693545e90",
     "tests/test_okx_finish_f2m_monitor.py": "e64b01f630d9dd6455d48fdb4d9005d6234c4f3df755809bfeb75d7c2fa2d5c2",
-    "tests/test_okx_finish_f2m_pipeline.py": "4570ba53372833dd867ad5900adfa5e3e9885dc876f2c709e24e75f086d2ac66",
+    "tests/test_okx_finish_f2m_pipeline.py": "4abe5bed3398618b1f8c63d065f652d6616c96b39e1ce15a98be69c72019979c",
     "tests/test_okx_finish_f2m_probe.py": "d432e7a64a848b4df1e692c6a46bca84aa5e1d738fe85659b3126cb1aa66ef5c",
     "tests/test_okx_finish_f2m_terminal.py": "b5238995183afda8712d8eae324a221f40625b32955cd669911892e12c31ab96",
     "tests/test_okx_finish_f2r_budget.py": "ea97b18d95427dac4191dcb20229fb4e61a632fef372d2d17243159b6e403643",
@@ -257,7 +257,7 @@
     "tools/okx_overnight/f_finish_f2_stage.py": "821b6d8e5279068b1ed787b24ffd836c34d0efa39e1d2fd17e53bdd530612371",
     "tools/okx_overnight/f_finish_f2_union.py": "91c26e76c238176168fa381f72a1f4592113a6c5c54b9061319f1eb7592a6c7e",
     "tools/okx_overnight/f_finish_f2m_budget.py": "98e5a787947f5e1ba2b308bd0cd553d207abc1945b5fe3b888ae47d64c0068d0",
-    "tools/okx_overnight/f_finish_f2m_control.py": "430a957d3ba143bb8e40209e49a0bd59fab30cca4252ada59abf89e98b3b8d4c",
+    "tools/okx_overnight/f_finish_f2m_control.py": "1e21ceaa609c1326a34186e04a1be09318619e9434028d88ce7a7d1925a983a7",
     "tools/okx_overnight/f_finish_f2m_metadata.py": "76f45b5f9685573b5a59c76857ca7f555d7c5e42b6c89651a48b4e774e2bd66a",
     "tools/okx_overnight/f_finish_f2m_monitor.py": "0f550d2be488fcf36f68d9378e4082ea700b63cd644c257aa6a833dda6f53724",
     "tools/okx_overnight/f_finish_f2m_probe.py": "e7ef4729128f129e44cb4da665caf104674b2814ae9ded4c40f36d620ff72f12",
@@ -309,7 +309,7 @@
     "tools/run_okx_nonbook_t1_20261112.py": "1178dba7c839f7eff3f4d77ea949250e7269272c7c35e2f5cd8f494104e5a125",
     "tools/run_okx_venue_v06_20261114.py": "f2361617b5e3bb28582325cd6c98077edb7fceb54d968ae30de2d5eaef46fa40"
   },
-  "source_zip_sha256": "1548e8daa54d44779c84b729b7ab88fb3a2c2989f0673ebe63572e7ba14cc18b",
+  "source_zip_sha256": "20e46148c201fb961011de222626f8b31afae5befce77ee171670f15f3c269f4",
   "updater": false,
   "worker_caps": {
     "cpu_seconds": 50000,
