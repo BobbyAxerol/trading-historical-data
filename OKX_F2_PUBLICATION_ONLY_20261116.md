@@ -62,3 +62,75 @@ on the active market-data volume. `authority.json` and `reservation.json`
 were registered before new source edits; historical accounting is read-only.
 Implementation and fixture preparation are NOT consumer publication. Append
 actual frozen hashes, tests, native/users/CAS/settlement results after execution.
+
+## Actual terminal result —16Nov17:18:51UTC /17Nov00:18:51VN
+
+**STOPPED_RETAINED, not published.** No automatic restart remains in this
+generation. Source `1466cf0`, separate config `b615375`, source ZIP
+`d2955688d33db88375d66202791e2df9463657fb9c5cd6bc6de17cc50638768f`.
+
+- Tiny source regression18/18PASS. Actual offline matching-wheel preflight
+  **60/60PASS**, zero skip/error/failure, native CPU2.635035s,29MB rchar,
+  peak172128KiB. DuckDB1.5.5/pandas2.3.3/Arrow24.0.0 exactly.
+- New controller `primus-hmd-okx-f2p-20261116.service` is failed/MainPID0,
+  exit1. The ONE package unit started and then exited1, not OOM. Shared
+  publication memory.events remained max0/oom0/oom_kill0.
+- The exact package reader fixture log independently completed **42/42PASS**,
+  zero skip/error/failure. This fixes the original missing dynamic alias.
+  It is NOT a full package PASS: immediately afterward the parent sampler
+  raised PermissionError reading `/proc/1339486/io` in
+  `n03_package.live_child_reads`. The systemd terminal receipt reports
+  package5.322CPU-s/6.745s wall, NOT8,000CPU-s physically spent.
+- Preflight executed the wheel fixture program directly; it did not exercise
+  the production child-process sampler. This integration qualification gap
+  is ours. A corrective preflight must exercise that exact child path and
+  controlled terminal/unreadable-proc races before admitting publication.
+- No fresh full-shard ACL/hash/readback, actual-user probes or CAS completed.
+  All candidate files, logs, failure, source ZIP and settlements remain.
+  The data worker remains exit0/noOOM/restart0 and its exact result SHA matches.
+- Manifest remains `c11c2c061cb987a7d3d2c42e3f4f3018c7829eaf78241ebd0ead5d033f83174f`.
+  Full conservative packet debit8,000CPU-s/48GiB/6GiB was settled and is NOT
+  refundable or permission for another attempt. Preserve all older debits too.
+- Metadata-only allocation audit:3,870,720bytes confined to new namespace;
+  908,832,768bytes are existing externally hardlinked inodes, NOT new copied
+  market payload. Root free203,666,276,352bytes; volume free1,091,195,629,568.
+  Other workloads can change df; do not attribute their deltas to this packet.
+
+F2 publication and F3/F4/F5 therefore remain incomplete. A1 stays separately
+BLOCKED_RETAINED. No fetch, data conversion, raw deletion or environment edit.
+
+## Proposed single corrective completion packet — NOT approved or started
+
+Do NOT restart F2P or edit any of its204 frozen source members. A future
+successor requires a new explicit context and added authority, not a refund.
+
+1. Add **8,000TOTAL CPU-s/80GiB read/6GiB retained output**, all source,
+   native integration fixtures, failures, supervisor, users and cleanup included.
+   No new GET, data worker, market conversion, image or user installation.
+2. Maximum **2h from its new first preparation**, also strictly before the
+   existing F2M publication deadline **17Nov12:13:35UTC/19:13:35VN** and the
+   original F deadline. This expressly creates a new packet window, NOT a
+   restart of either failed packet's spent clock or accounting.
+3. Within that total: preparation2,400CPU-s/8GiB read; at most3 native package
+   attempts1,400CPU-s/16GiB each; four real users400CPU-s/16GiB total;
+   controller1,000CPU-s/4GiB. Remaining4GiB read is finalization headroom.
+   Retained output6GiB is aggregate across ALL new attempts, not per attempt.
+4. At most initial+2 corrections ONLY for demonstrated technical orchestration
+   defects, each fresh frozen namespace/config. No data/precision/quality
+   bypass, old pin replacement, automatic OOM retry or stage-gate weakening.
+5. Preserve ALL previous full debits. For NEW reservations only, actual owned
+   unit/cgroup terminal facts may prove CPU; unknown child read remains fully
+   charged per reserved component. Never charge zero for unreadable proc IO or
+   refund a historical row. Stop when any aggregate cap or clock is exhausted.
+6. Fix the additive child supervisor: fail on unreadable LIVE/unowned process;
+   terminal-race handling requires actual owned-child terminal/generation proof,
+   full pre-reserved read allowance and exact successful fixture completion.
+   No global ptrace/proc policy change and no runtime monkeypatch.
+7. Fresh production-path native integration PASS → reuse the3,155 existing
+   indexed payloads → full hash/ACL/readback → both real users' shadow queries
+   → exact one-dataset CAS → both post queries. Preserve failure artifacts.
+8. Only genuine publication success unlocks F3, still within F3/F4/F5's original
+   remaining stage caps. A1, BTC/pre2025 and all other scope exclusions remain.
+
+This section proposes future authority only. It has created no new execution
+reservation, source candidate, native unit, manifest change or ongoing timer.
