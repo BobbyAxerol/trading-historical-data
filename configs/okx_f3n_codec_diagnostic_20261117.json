@@ -1,0 +1,17 @@
+{
+  "cpu_seconds": 250,
+  "deadline_epoch": 1794884400,
+  "native_unit_cpu": 1,
+  "native_unit_memory_bytes": 1073741824,
+  "network_requests": 0,
+  "new_worker_starts": 0,
+  "output_bytes": 16777216,
+  "prior_config_sha256": "03cc933244538d9eac2bfeae2f546e1b1eea204ca9ae1ce872d19a0880dffc3f",
+  "publication": false,
+  "read_bytes": 1073741824,
+  "schema": "HMD_F3N_CODEC_DIAGNOSTIC_ONLY_V1",
+  "source_sha256": {
+    "tests/test_okx_nested_parquet_codec.py": "652f6bb38fd23e051b81aa376fc3c48766b5713b5e0869c066f894ab11a89a25",
+    "tools/okx_overnight/f3_nested_codec.py": "291a9c66546577f1f93672348f3442e1b531753573a0be18f05b369e9b2e0230"
+  }
+}
