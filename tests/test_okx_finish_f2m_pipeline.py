@@ -55,5 +55,10 @@ class MonitorSafePipelineTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             c.validate_preflight(dict(status='F2M_TWO_MONITOR_CYCLES_PREFLIGHT_PASS_NOT_WORKER_ADMISSION',
                 observation=dict(ready=True,observations=1,elapsed_seconds=1,sample=dict(healthy=True))))
+    def test_volatile_no_intent_never_proves_zero_component_cost(self):
+        source=inspect.getsource(c.run)
+        self.assertIn('debit=RESERVATION\n',source)
+        self.assertNotIn('debit=RESERVATION if launch_intent else',source)
+        self.assertIn('terminal.settlement(worker=worker_facts,publication=None,control=None)',source)
 
 if __name__=='__main__':unittest.main()

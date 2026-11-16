@@ -586,7 +586,10 @@ def run():
                 except (subprocess.TimeoutExpired,subprocess.CalledProcessError):terminal_known=False
             if phase is not None:terminal_known=terminal_known and 'populated 0' in (phase/'cgroup.events').read_text()
             fault=None if failure is None else failure_fault(failure,actual)
-            debit=RESERVATION if launch_intent else f.costs(cpu_millis=2500000,read_bytes=CONTROL_CAPS['read_bytes'],output_bytes=CONTROL_CAPS['output_bytes'])
+            # A volatile no-intent flag is NOT a durable closed-namespace
+            # absence proof. Until authenticated terminal facts exist, retain
+            # every reserved component, including a pre-launch failure.
+            debit=RESERVATION
             if launch_intent and terminal_known:
                 from tools.okx_overnight import f_finish_f2m_terminal as terminal
                 worker_facts=None
