@@ -58,3 +58,25 @@ At preparation, actual F2 remained running/noOOM/restart0 in
 `FULL_ORIGINAL_CANONICAL`; latest recorded checkpoint was 3,584 audited pages,
 nine closed windows and 352,800 private rows. This is historical preparation
 evidence, not current health, full acceptance or consumer release.
+
+## Actual queue admitted and observed
+
+- The finite transient unit was created successfully, MainPID **1768203**.
+  Actual `wchan=locks_lock_inode_wait` and command line confirmed the normal
+  `primus-build --wait` slot wait, NOT a second native worker. Actual cgroup
+  remains inside the existing build aggregate's HMD queue slice.
+- Observed limits: 0.25 CPU, 256 MiB, no swap; inherited CPU soft/hard
+  500/515 seconds. Queue used about 5 MiB and 0.0831 CPU-seconds when checked.
+  Outer lifetime is 1 day 10 hours 40 minutes 21 seconds from this launch,
+  fixed from original predecessor/finalization clocks, not a renewed deadline.
+- Exact launch intent/result: original private F root,
+  `f3-auto-after-f2-intent-20261116.json` and
+  `f3-auto-after-f2-launch-20261116.json`.
+- The same original F2 CID/PID **1684652** remained running/noOOM/restart0.
+  Its next recorded checkpoint reached **5,376 pages / 15 closed windows /
+  636,800 private rows**; full acceptance and consumer release remained false.
+- F3 data-generation directory was absent: **zero F3 native starts** at this
+  observation. F4/F5 were not launched or commissioned by this handoff.
+- Fresh read-only source checks matched all **210 F2 / 218 F3** frozen
+  members and both separately committed config bytes. No native test rerun,
+  payload query, manifest/venv change, provider call or raw deletion here.
