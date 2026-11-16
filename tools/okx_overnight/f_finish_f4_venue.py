@@ -113,9 +113,19 @@ class VenueWire(ReplayWire):
     Before passing windows here, authenticate their original certificate,
     snapshot, lifecycle and quarantine membership. Not a generic HTTP client.
     """
-    def __init__(self,*,venue_windows,pauses=None,**kwargs):
+    def __init__(self,*,venue_windows,pauses=None,native_pages=(),native_authenticate=None,**kwargs):
+        from tools.okx_overnight.f_finish_f4_native_page import NativePage
+        require(type(native_pages) is tuple and len(native_pages)<=4096
+            and all(type(value) is NativePage for value in native_pages),
+            'F4_WIRE_ONLY_EXPLICIT_IMMUTABLE_NATIVE_PAGE_PLANS')
+        items=[value.item() for value in native_pages]
+        require(len(items)==len(set(items)),'F4_WIRE_NO_DUPLICATE_NATIVE_REQUEST_PLAN')
+        require(native_authenticate is None or callable(native_authenticate),
+            'F4_WIRE_NATIVE_REVALIDATION_CALLBACK_NOT_BOOLEAN')
+        self.native_pages=native_pages;self.native_authenticate=native_authenticate
         require(type(venue_windows) is tuple and len(venue_windows)<=4096
             and all(type(value) is Window for value in venue_windows),'F4_VENUE_FROZEN_BOUNDED_WINDOWS')
+        require(len(venue_windows)+len(native_pages)<=4096,'F4_WIRE_COMBINED_PAGE_PLAN_CAP')
         keys=[]
         for value in venue_windows:
             value.request();keys.append((value.frontier.kind,value.frontier.instrument.inst_id))
@@ -129,6 +139,14 @@ class VenueWire(ReplayWire):
 
     def _validate(self,path,params):
         require(type(path) is str and type(params) is dict,'F4_VENUE_EXACT_PUBLIC_PARAMETERS')
+        for page in self.native_pages:
+            if (path,params)!=page.request():continue
+            series=page.admit(now_ms=self.clock_ms(),spreads=self.spreads)
+            if self.pauses is not None:self.pauses.assert_open(series,now_ms=self.clock_ms())
+            if self.native_authenticate is not None:
+                require(self.native_authenticate(page) is None,
+                    'F4_WIRE_NATIVE_VALIDATOR_MUST_RAISE_NOT_GREEN_BOOLEAN')
+            return series
         for window in self.venue_windows:
             request=window.request()
             if path!=request.path or params.get('instId')!=window.frontier.instrument.inst_id:continue

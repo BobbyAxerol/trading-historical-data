@@ -42,13 +42,15 @@ class Series:
         if self.family=='venue':
             valid=self.dataset==DATASETS.get(self.kind) and re.fullmatch('[A-Z0-9]+(?:-[A-Z0-9]+){1,7}',self.identity)
         elif self.family=='core':
-            valid=self.dataset=='okx_core_history_v1' and (self.kind,self.identity) in REST_SCOPE
+            from tools.okx_overnight.f_finish_f4_native_page import ETH_TRADES
+            valid=self.dataset=='okx_core_history_v1' and ((self.kind,self.identity) in REST_SCOPE
+                or self.kind=='trades' and self.identity in ETH_TRADES)
         elif self.family=='nonbook':
             valid=self.dataset=='okx_nonbook_history_v1' and self.kind=='archive' and self.identity in {
                 group_id(group) for group in ARCHIVE_SCOPE}
         elif self.family=='liquidity':
             valid=(self.dataset=='okx_rfq_public_executions_v1' and self.kind=='packages' and self.identity=='ETH') or (
-                self.dataset=='okx_nitro_market_history_v1' and self.kind in {'candles_1m','public_trades'}
+                self.dataset=='okx_nitro_market_history_v1' and self.kind in {'candles_1m','candles_1Dutc','public_trades'}
                 and spread_id(self.identity)==self.identity)
         else:valid=False
         require(bool(valid),'F4_PAUSE_ONLY_DECLARED_FAMILY_AND_SERIES_SYNTAX_NOT_SCOPE_AUTHORITY')
@@ -71,8 +73,11 @@ def legacy_request_series(path,params):
     if path=='/api/v5/rfq/public-trades':return Series('liquidity','okx_rfq_public_executions_v1','packages','ETH')
     require(path in {'/api/v5/market/sprd-history-candles','/api/v5/market/sprd-candles','/api/v5/sprd/public-trades'},
         'F4_PAUSE_NO_OTHER_LEGACY_ROUTE')
-    return Series('liquidity','okx_nitro_market_history_v1',
-        'public_trades' if path=='/api/v5/sprd/public-trades' else 'candles_1m',params.get('sprdId'))
+    if path=='/api/v5/sprd/public-trades':kind='public_trades'
+    else:
+        require(params.get('bar') in {'1m','1Dutc'},'F4_PAUSE_EXPLICIT_NATIVE_NITRO_INTERVAL')
+        kind='candles_'+params['bar']
+    return Series('liquidity','okx_nitro_market_history_v1',kind,params.get('sprdId'))
 
 
 class Registry:

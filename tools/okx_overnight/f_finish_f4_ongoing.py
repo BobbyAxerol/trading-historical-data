@@ -11,9 +11,9 @@ membership remains explicit: release of a dataset never authorizes arbitrary
 instruments/endpoints. Callers still validate native request plans, fsynced wire
 receipts, publication/CAS and actual terminal resource measurements. No reader
 or existing finite transport silently acquires ongoing authority from this API.
-The current shared Registry still lacks native observed-trades and Nitro 1D
-keys: callers must extend/review that routing before whole-job commissioning;
-they must NOT relabel either as another series or omit required capabilities.
+Native trades and Nitro 1D have distinct shared Registry identities and an
+exact one-page wire binding below. Actual source/journal/release validation
+and whole-job commissioning remain required; this is not an updater grant.
 """
 from dataclasses import dataclass
 import hashlib
@@ -336,3 +336,31 @@ class RequestLedger:
         # fsynced receipt verification; accounting alone proves no market data.
         self._original(token)
         return self.shared.settle(token, actual=actual, growth_bytes=growth_bytes, now_ms=now_ms)
+
+
+def native_page_wire(admission, work, page, *, root, clock_ms, guard, growth,
+        authenticate_request, transport):
+    """Bind ONE reviewed native request to original ongoing accounting/wire.
+
+    authenticate_request(page, *, certificate, work) must prove the exact
+    immutable published scope/frontier and ORIGINAL next journal cursor;
+    hashing params or a green boolean is not evidence. No default transport
+    or callback, no new ledger, and no finite CommissionLedger substitution.
+    The original event/UTC-bar normalizers, Parquet and release gates remain
+    separate; in particular the old N04 stage still cannot process trades.
+    """
+    from tools.okx_overnight.f_finish_f4_native_page import NativePage
+    from tools.okx_overnight.f_finish_f4_venue import VenueWire
+    require(type(admission) is Admission and type(page) is NativePage
+        and callable(authenticate_request), 'F4_ONGOING_NATIVE_EXACT_REVIEWED_PAGE_REQUIRED')
+    spreads=(page.identity,) if page.kind=='candles_1Dutc' else ()
+    series=page.admit(now_ms=clock_ms(),spreads=spreads)
+    require(authenticate_request(page,certificate=admission.frozen,work=work) is None,
+        'F4_ONGOING_NATIVE_REQUEST_VALIDATOR_MUST_RAISE_NOT_GREEN_BOOLEAN')
+    ledger=admission.request_ledger(work,series=series,request_sha256=page.item(),now_ms=clock_ms())
+    def revalidate(candidate):
+        require(candidate==page,'F4_ONGOING_NATIVE_UNCHANGED_ONE_PAGE_PLAN')
+        return authenticate_request(candidate,certificate=admission.frozen,work=work)
+    return VenueWire(venue_windows=(),native_pages=(page,),pauses=admission.registry,
+        ledger=ledger,root=root,cycle=work.cycle,clock_ms=clock_ms,
+        guard=guard,growth=growth,spreads=spreads,transport=transport,native_authenticate=revalidate)
