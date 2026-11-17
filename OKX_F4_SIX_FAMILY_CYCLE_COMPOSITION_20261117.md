@@ -1034,3 +1034,23 @@ Native configuration is separately frozen before execution:
    No raw/checkpoint/image deletion, canonical ACL/CAS, user unit or timer.
 7. F4 has0/3market-worker starts. After full PREP charge it has4740CPU-s
    remaining; no canary from this test receipt or a partial fit estimate.
+
+#### PREP22 retained temporary-sort correction —same cap/clock
+
+Initial source89bfae… actual CIDc400de0810602a92fd31f0c170859567ceca060211c96123e6948132daecd269
+ran182cases:180PASS/2ERROR/0skip; exit1/PID0/noOOM/restart0,24.001629CPU,
+639699376rcharB. Both errors were SQLite temporary sort ENOSPC under tmpfs64MiB,
+not invalid source data, host disk exhaustion or OOM. Original evidence retained.
+
+Functional e3cd537 reads the bounded THREE-window capture with `NOT INDEXED`
+in original INTEGER PRIMARY KEY order. Same WHERE/payload/IDs/16385 limit and
+independent16MiB bound; avoids planner sorting/copying large RFQ JSON in temp.
+Small stdlib query-plan/equality regression PASS; no public-history table scan.
+
+ONE corrective native-r1, same pending PREP180CPU/4GiBread/64MiBout/temp64MiB/
+22:32:22UTC; preserve24.001629CPU and all initial evidence, no reset. Initial
+CPU +3.861406pure +25inclusive prep/control reserve +120nexthard cap <180.
+Same native profile/source-only binds;183cases expected including new plan test.
+Committed265member ZIP799dbce4149ecbb3ea36f1b2629836db1e45bfc119ae42e2890ae0fe7c7a7b85;
+configf8b3c38fb5ffe1700bdc83aeb6e75f6f1ff3c70ce6efda05b9b19fb458f7a712.
+No market GET/start, canonical ACL/CAS, user probe or permanent updater.
