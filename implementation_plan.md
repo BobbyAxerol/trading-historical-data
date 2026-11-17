@@ -1,5 +1,15 @@
 # _get_data Implementation Plan
 
+## F4 host placement and actual-user orchestration —17Nov2026, qualification pending
+
+[Finite PREP21 configuration](OKX_F4_SIX_FAMILY_CYCLE_COMPOSITION_20261117.md#prep21--host-placement-and-actual-user-orchestration-configuration):
+Functionala8f0905/598ab1b; original-inventory completeness, scoped NEW-node ACL,
+atomic no-overwrite placement, inode/ACL witnesses and original-projector CAS
+mechanics. Actual-user runner requires original pending F4 WORKER + normal
+slot; live PID/argv/profile/exit and all-three-env equality, no green fallback.
+386matching/32focused stdlib PASS,zero skips;178case native fixture pending.
+No market/user units,API,CAS,environment/timer/deletion;goal OPEN,not commissioned.
+
 ## F4 future shadow safety fences —17Nov2026, source-only PASS
 
 [Exact changes/evidence and next gate](OKX_F4_SIX_FAMILY_CYCLE_COMPOSITION_20261117.md#prep20--future-shadow-query-fences-source-only-pass):

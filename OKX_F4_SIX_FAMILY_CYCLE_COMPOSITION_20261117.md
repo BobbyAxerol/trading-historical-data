@@ -882,3 +882,49 @@ is actual whole-host integration/remaining fit and a fresh NEW-candidate native/
 three-environment gate before CAS/scheduled/alert/updater qualification. No
 new approval needed within original F scope/quota; goal remains OPEN, B0
 pass_with_accepted_waivers unchanged. F5 still waits for actual operations.
+
+### PREP21 — host placement and actual-user orchestration configuration
+
+Original F source-only reservation1fd4053ff38db276c1052b3a999b925b2f9c553fa092ca181101e3fd9dc7efd6;
+runtime `phase_f_finish/20261115-F-v1/f4-prep21-host-publication-20261117`.
+This prepares the ORIGINAL controller, not another market-worker grant.
+
+1. Scope: six already qualified F4 families only; A1 BLOCKED_RETAINED and
+   70 daily quarantines unchanged. No provider GET, actual market/user units,
+   canonical ACL/CAS, wheel/env update, permanent timer or F5 in this PREP.
+2. First prep is the immutable reservation epoch1794949638.3278003;
+   deadline1794953238.3278003 (17Nov22:07:18UTC), bounded by original F end.
+3. Inclusive120CPU-s/512MiBread/16MiBout/16MiBtemp, zeroGET/response, full
+   nonrefundable PREP debit; preserve all old costs/UNKNOWN. Pending original
+   reservation, not a reset/new F4 WORKER or borrowed F5/day quota.
+4. Functionala8f0905: explicit <=5 NEW fixed cycle prefixes, original frozen
+   inventory + catalogue completeness, same physical device only. Original
+   manifest flock, Linux atomic RENAME_NOREPLACE, no copy/overwrite fallback.
+5. New nodes only receive original scoped reader GID996 ACL projection;
+   per-inode/stat/ACL witnesses fence pre-ACL drift and post-placement changes.
+   Old public nodes never receive ACL changes. Partial/inactive output stays.
+6. Pure original projector CAS preserves unrelated datasets and distinct
+   reader provenance. One CAS attempt only; fsync parent + hash readback.
+   Real native and three-user shadow PASS MUST precede caller invoking CAS;
+   actual post-user PASS follows. This mechanics API cannot grant those gates.
+7. Functional598ab1b: actual finite user runner reuses frozen consumer/F3
+   authenticator; requires normal Bobby slot + ORIGINAL pending F4 WORKER.
+   It cannot run under this PREP, an old successful worker or a new fake lease.
+8. Run three existing envs in fixed order: Bobby .venv/.venv-hmd-reader,
+   Thanhvuong .venv. Observe actual live PID/frozen argv/UID/profile and
+   actual systemd-run exit; compare all six query requests/hashes/codecs/code.
+   No receipt/config-only green fallback; no foreign-unit signal or retry.
+9. Source tests:386 matching stdlib PASS before actual-host helper;32 focused
+   placement/consumer/host tests PASS after it, zero skips/native imports.
+   Generated mechanics fixtures explicitly are NOT real payload/user release.
+10. Freeze only committed closure in separate native config after this commit.
+    ONE offline existing-image fixture, expected178 cases, zero skips/errors.
+    Reuse prior146 native selectors plus17 placement/8 consumer/7 host cases.
+11. Ordinary primus-build; existing3ebae593… image1CPU/2GiB/noSwap/128PIDs/
+    ROroot/no-network/capdropALL/NNP/tmp128MiB/soleROsourceZIP. CPU45soft50hard,
+    wall120s/read512MiB INCLUSIVE in this PREP. No image pull/build. Actual
+    terminal/PID0/noOOM/restart0/source/profile required; retain all evidence.
+12. Settle once at full PREP cap after qualification and exact owned terminal
+    fixture cleanup without force. Final remaining whole-pipeline fit and
+    integrated controller still precede canary; placement/user source tests
+    alone are NOT whole-fit, real candidate acceptance or commissioning.
