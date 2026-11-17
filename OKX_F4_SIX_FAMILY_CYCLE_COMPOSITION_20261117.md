@@ -410,3 +410,30 @@ Host still prices ALL remaining steps with original2x margin and final reserves
 before finite canary admission, and must keep ONE F4 worker reservation across
 commissioning substages. Original first-canary manifest de00e259… stays pinned;
 scheduled successor requires independently verified OWN prior-CAS proof.
+
+### PREP16 correction — strict same-ms native pagination
+
+Initial matching fixture actually ran95cases:94PASS/1ERROR, zero skips,
+exit1/noOOM/restart0,9.989CPU-s. Retain its exact171memberZIPd62d127b…,
+CID47db9c14a0149209f968198c36506f506ae85965f62468af2faa67064a61842e,
+all logs/inspect/result. This was a REAL source defect, not a fixture typo:
+legacy HistoryJournal declares terminal at timestamp EQUALITY, so a dense
+overlap ending the first page at start_ms cannot paginate remaining same-ms
+IDs. Original F4 strict-older audit correctly refused the incomplete capture.
+No provider request, canonical mount or market-worker start was consumed.
+
+Correction source836613f: new explicit strict_trade_boundary opt-in only for
+NEW F4 trades journals. A durable immutable native-trade-boundary.json policy
+precedes DB creation; legacy-journal migration, wrong-mode reopen, nontrade
+request and policy mutation refuse. Existing default/equality behavior and
+SQLite layout remain unchanged. Strict capture follows original ID cursor
+past EQUALITY and stops only on an OLDER timestamp; still at most3pages,
+original raw/pending/Parquet/commit recovery/audit. Audit identifies this policy.
+
+347pure PASS/0skip after correction. ONE finite corrected source-only fixture
+uses a new native-r1 directory/container and separately committed config,
+SAME PREP16 deadline/caps/no refunds. Rebuild only the code ZIP from committed
+source (NOT image); run original matching cases plus2new policy fixtures and
+all18legacy journal tests:115native cases total, require zero skips/errors.
+Same actual profile/55soft60hardCPU/120wall/512MiBread and terminal gates.
+Preserve the initial failure and all costs; no new market start or admission.
