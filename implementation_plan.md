@@ -1,5 +1,19 @@
 # _get_data Implementation Plan
 
+## F4 actual whole-index density —17Nov2026, measured PASS
+
+[Actual counts/timings, exact evidence and next gates](OKX_F4_SIX_FAMILY_CYCLE_COMPOSITION_20261117.md#prep15-actual-closeout--whole-index-measurement-pass):
+341pure/89native PASS;actual six-family541tails/556plans,all3whole venue indexes
+and whole1,361,637-row liquidity union measured:81.73wall-s/78.70CPU-s/156.8MiB
+peakRSS/5.34GiBread-decode. Synthetic ONE metadata row has NO payload, private
+NOT_FOR_RELEASE marker;never use benchmark as a release candidate. Exact host
+manifest-pin context replaces scheduled hardcoding;no implicit repin. Full360CPU/
+8GiB/1GiB prep settled once;F4 remaining6360CPU,0of3market starts;two own terminal
+containers removed,raw/images/manifest/envs unchanged. Actual trade density
+(800ETHswap rows/26.045s) still needs smaller native windows/private checkpoints;
+qualify caught-up IDLE,then host/controller/whole-pipeline fit/users-CAS/scheduled.
+No live updater/F5 or new publication;existing F authority continues,goal OPEN.
+
 ## F4 sparse-event progress —17Nov2026, offline/native PASS
 
 [Exact source/config, evidence and remaining gates](OKX_F4_SIX_FAMILY_CYCLE_COMPOSITION_20261117.md#prep14-actual-closeout--pass-not-commissioning):

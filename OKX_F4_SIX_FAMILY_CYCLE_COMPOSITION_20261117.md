@@ -298,3 +298,67 @@ metadata generations, actual profile/log/inspect/result and source hashes.
 On failure stop with evidence/debits, never infer PASS/EOF/coverage. No provider
 dispatch/user/CAS/scheduled/alert or full remaining-pipeline fit claim from this
 benchmark alone. Success informs that whole-pipeline fit; it cannot open a timer.
+
+### PREP15 actual closeout — whole-index measurement PASS
+
+Sourcea1ac3cf/config45df474;341pure/89native PASS, zero skips/errors.
+Same retained image, actual1CPU/2GiB/noSwap/NNP/capdropALL/networknone/read-only
+root/source hashes and exact source/canonical/output mounts all verified.
+Both native/probe actual exit0/PID0/noOOM/restart0; source unchanged.
+
+| Actual measured phase | CPU-s | Wall-s | rchar B |
+|---|---:|---:|---:|
+| Whole six-family freeze,541physical tails/556native plans |41.474169|44.244327|1,074,522,895|
+| Full OHLCV index backup |0.015099|0.032553|1,844,833|
+| Full metrics index backup |0.007116|0.015296|67,125|
+| Full daily index backup |1.984234|2.238357|669,505,909|
+| Full liquidity allocator metadata validation |7.476604|7.591548|434,670,626|
+| Original whole-locator union |26.611137|26.974961|1,359,630,429|
+
+Whole probe78.7034cgroupCPU-s/81.728666wall-s/160,592KiB peakRSS,
+5,733,840,724conservatively charged read+decodeB. Actual daily index has531
+series/531parts/1,036,421universe rows/135,770,112bytes. Original liquidity
+union preserves ALL1,361,637old locator rows and adds ONE synthetic metadata
+row (no payload) in a164,663,296byte PRIVATE index. Old full capture watermark
+1,407,540 is preserved as allocation floor, not replaced by indexed max1,407,318.
+These are real whole metadata counts/timings, not tiny-fixture extrapolations.
+They are NOT provider dispatch, new-data quality, acceptance or commissioning.
+
+Final ZIP170members SHA0c255e46bade5c72dee82c1041a9b7c6fbc1a0581702f0c64466b0ea1c6252d4.
+Terminal `terminal-whole-density-audit.json` SHA
+9dcdda4691abe048e99969fee3b2f3d60ce9e8be85fbcbc451bd561e0379aaa0.
+Runtime `phase_f_finish/20261115-F-v1/f4-prep15-whole-density-20261117`.
+Private benchmark has NOT_FOR_RELEASE marker and intentionally absent synthetic
+payload; never adopt its descriptor/index into any publication/shadow candidate.
+
+Settled ONCE PASS at full360CPU/8GiBread/1GiBout/2GiBtemp cap, no refund.
+Original F pending0/stopnull. F4 cumulative8,640CPU-s/50,197,430,272readB/
+1,728,053,248outB, remaining6,360CPU-s;0of3market-worker starts. Whole F
+including successors240,396.661CPU-s/5,309,217,112,064readB/207,193,374,720outB;
+GET/response0. All historical failures, UNKNOWN and successor costs retained.
+
+Retained evidence304,353,280allocatedB before terminal (includes private whole
+metadata benchmark). Physical free root185,874,206,720B/volume1,089,176,276,992B.
+Both exact own terminal test/probe containers removed without force after
+complete evidence/fresh actual checks; no image/raw/market-data removed.
+Manifest de00e259…, endpoints and three installed environments unchanged.
+
+### Critical next source work before market admission
+
+Actual stored trade profiles reveal why a generic300-minute target is unsuitable:
+800ETH-USDT-SWAP rows span only26,045ms (ETH-USDT228,581ms,
+ETH-USD-SWAP400,753ms). Original native trade page is100rows, at most3pages.
+The current generic five-hour trade plan is therefore NOT qualified to finish;
+do not waste a market-worker start on it. Keep the300-minute maximum ceiling,
+but implement density-bounded native-event windows with original durable
+private capture/checkpoint evidence. Preserve ALL same-ms IDs and original
+public overlap; no timestamp+1pagination, fake EOF or public frontier advance
+from quiet/unqualified captures. The benchmark did not fetch provider trades.
+
+Also qualify no-new-closed-window IDLE behavior for core/Nitro-daily, rather than
+crashing a caught-up cycle or inventing continuity. Then finish host admission,
+unified six-family shadow/users/CAS and real scheduled/heartbeat/Discord flow.
+Price EVERY remaining step with original2× uncertainty/finalization reserves
+before admission. Metadata benchmark alone is not whole-pipeline FIT.
+Existing F technical/commissioning authority continues; no new micro-approval
+requested, market worker/controller/timer/F5 still NOT_STARTED. Goal OPEN.
