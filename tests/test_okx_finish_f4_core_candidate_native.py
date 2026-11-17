@@ -97,7 +97,7 @@ class NativeCoreCandidateTests(unittest.TestCase):
             epoch=dt.datetime(1970,1,1,tzinfo=dt.timezone.utc)
             actual=[r for batch in _History(storage_root=shadow).iter_batches(kind='index',identities=['ETH-USD'],
                 start_date=epoch+dt.timedelta(milliseconds=START),end_date=epoch+dt.timedelta(milliseconds=request.end_ms),
-                end_exclusive=True,check_val=True,bar='1m',price_role='index') for r in batch.to_pylist()]
+                end_exclusive=True,check_val=True,bar='1m',price_role=profile['price_role']) for r in batch.to_pylist()]
             self.assertEqual(actual[:5],old);self.assertEqual(actual[5:],[numeric_row(r) for r in rows[5:]])
             self.assertFalse(final['consumer_released']);self.assertTrue(any(k=='read_bytes' and n==32*1024**2 for k,n in charges))
 
