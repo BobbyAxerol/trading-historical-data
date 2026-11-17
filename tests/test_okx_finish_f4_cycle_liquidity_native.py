@@ -87,7 +87,9 @@ class NativeCycleLiquidityTests(unittest.TestCase):
             for base in (case.shadow,model.root/'candidate/delta-shadow'):
                 for path in base.rglob('*.parquet'):
                     target=shadow/path.relative_to(base);target.parent.mkdir(parents=True,exist_ok=True);os.link(path,target)
-            folder=shadow/PREFIX;folder.mkdir(parents=True)
+            # Linking delta payload already created this parent; descriptor
+            # and locator files themselves still use os.link (no overwrite).
+            folder=shadow/PREFIX;folder.mkdir(parents=True,exist_ok=True)
             for path in (model.root/'candidate/union').iterdir():os.link(path,folder/path.name)
             release=json.loads((case.shadow/'_primus_metadata/release_manifest.json').read_bytes())
             for entry in release['datasets']:
