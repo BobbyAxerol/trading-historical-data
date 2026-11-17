@@ -218,3 +218,41 @@ Allow ONE bounded offline `native-r1` correction, same89cases/source-only
 profile and fixed PREP14 deadline/caps. Debit the failed9.656444CPU-s and
 67,596,578readB plus all preparation/control; no reserve/reset/refund or market
 start. Fresh committed closure/pins and full actual terminal checks required.
+
+### PREP14 actual closeout — PASS, not commissioning
+
+Fresh final pure340PASS (8.199768CPU-s/19.564129wall-s/32,681,692readB,
+88,516KiB RSS). Corrected native89PASS/0skip/0error (9.322185CPU-s/
+8.857384wall-s/67,953,989readB/149,452KiB RSS). Retained image/kernel/profile
+and actual exit0/PID0/noOOM/restart0 match. Memory.peak unavailable is reported
+unavailable, not invented. Final ZIP169members SHA
+`000c48a0de33c719b3c18bf73c103cb0ec2c4e12be94d83fd29f863e8d84ed52`.
+
+Eight-hour funding now passes original capture, dual first-response accounting,
+native source/current audit, public economic overlap and exact delta projector;
+old Parquet hash unchanged. Other cases still reject widening/foreign identity,
+grid/trade301minutes, events beyond14days, empty source and synthetic coverage.
+The existing all-overlap fixture still writes no delta and advances no frontier.
+No full provider Cycle/whole-density performance claim is made by these tests.
+
+PREP14 settled ONCE PASS at full180CPU/2GiBread/64MiBout/128MiBtemp cap, not
+measured low fixture cost. Failed initial evidence/costs remain. Original ledger
+pending0/stopnull; F4 cumulative8,280CPU-s/41,607,495,680readB/654,311,424outB,
+remaining6,720CPU-s and0of3market-worker starts used. Whole F including successors
+240,036.661CPU-s/5,300,627,177,472readB/206,119,632,896outB; GET/response0.
+
+Terminal `terminal-native-event-audit.json` SHA
+`31aa7266d9c6f4919cada12a0e8c8f7b515e24445efcb6ed6a0b151a8114266c`.
+Retained evidence1,449,984allocatedB before terminal. Fresh physical free
+root185,878,118,400B/volume1,089,480,704,000B; changes include other host work.
+Both exact own terminal fixture containers removed without force only after
+log/inspect/ZIP/config/result plus fresh terminal evidence. No raw/image/data
+removed. Manifest remainsde00e259…, environments/endpoints unchanged.
+
+Next: whole-density plan/index/guard benchmark and host admission/finalization,
+then real canary → users/reader/CAS → real scheduled cycle/heartbeat/Discord.
+Scheduled admission must bind the exact independently verified OWN promoted
+manifest; it must not reuse a hardcoded first-canary pin or auto-follow an
+external manifest. Original finite reservation spans commissioning substages;
+no second successful stage reservation/cap reset is implied. No live F4 worker,
+permanent updater or F5 pilot yet; existing F authority continues, goal OPEN.

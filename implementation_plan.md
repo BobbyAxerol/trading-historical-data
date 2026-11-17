@@ -1,5 +1,17 @@
 # _get_data Implementation Plan
 
+## F4 sparse-event progress —17Nov2026, offline/native PASS
+
+[Exact source/config, evidence and remaining gates](OKX_F4_SIX_FAMILY_CYCLE_COMPOSITION_20261117.md#prep14-actual-closeout--pass-not-commissioning):
+Funding/borrow use original N04 <=14day event bound; index/trades retain300min,
+all page/row/byte/overlap/precision guards unchanged. Eight-hour funding crosses
+original capture/audit/projector; all-overlap never advances a public frontier.
+Cycle uses original throttled row guard,forced pre-IO guards retained. Source
+1bd13ad/fixture7be0dd0;340fresh stdlib/89native PASS,initial fixture-clock error
+retained. Full180CPU/2GiB/64MiB prep settled once; F4 remaining6720CPU,0of3market
+starts. Two own terminal fixtures removed; raw/images/manifest/envs unchanged.
+Whole-density fit/controller/canary/user-CAS/scheduled/alert remain OPEN; no timer.
+
 ## F4 six-family cycle composition —17Nov2026, source/generated PASS
 
 [Implementation, exact evidence, accounting and remaining gates](OKX_F4_SIX_FAMILY_CYCLE_COMPOSITION_20261117.md):
