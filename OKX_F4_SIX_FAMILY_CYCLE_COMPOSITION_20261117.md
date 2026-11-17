@@ -733,3 +733,38 @@ Original F authority remains active; no new micro-approval required.
     never multiply an8row case or assume every series finishes on one page.
 12. Settle original PREP ONCE at full cap after actual evidence/cleanup; all
     old costs/UNKNOWN stay charged. One finite F4WORKER spans later phases.
+
+### PREP19 — baseline installed-reader measurement config
+
+Functional39467f0 adds a generic finite F4 consumer probe, reusing the EXACT
+original F3 installed_reader/bounded/deny_write source in a private namespace;
+no change to old frozen F3 bytes, installed wheel or module global state.
+Initial pure fixture wrongly rejected Bobby's primary-group-only configuration;
+retained refusal, corrected fixture to duplicate groups. Production policy
+unchanged. Matching suite must PASS zero skips before actual-unit execution.
+
+Within the SAME PREP19 original clock/cap/token, allow at most ONE baseline
+probe EACH for Bobby .venv and Thanhvuong .venv, sequential in the normal
+Bobby primus-build slot. Existing canonical de00e259…/rc13/f72ffa72… only,
+six exact original descriptor pins, all25 installed code members checked
+before/after. Third .venv-hmd-reader cost can be reserved from measured identical
+reader; its future NEW-candidate query remains mandatory, not claimed here.
+
+Each unit1CPU/2GiB/noSwap/128PIDs/no-network/NNP/empty capabilities/ROpool,
+45soft50hardCPU/180wall/768MiBread incl128MiB decode reserve. Both units plus
+all old PREP19 work fit the original300CPU/2GiBread/128MiBout; no new quota,
+clock, market-worker start or exception to shared3CPU/8GiB. Unique unit names,
+frozen source/config and actual unit/kernel/exit/resource evidence required.
+
+Explicit bounded positive ETH swap bars/metrics/daily, core index and RFQ/Nitro
+queries through public data_loader aliases; one/two rows, actual cursor cancel/
+resume and wrong-query rejection where a cursor exists. Native exact Decimal,
+half-open time and original codec/schema validators, not a float compatibility
+view. No eager full history. Small public fixed SQL only nominates a range;
+original SDK hash/source/coverage checks remain mandatory before payload IO.
+
+Thanhvuong must fail writes by actual native ACL (not merely RO mount) and
+fail private-state access. No ACL/grant, env/install, manifest, payload, timer,
+GET or image action. Baseline/current-user measurement is NOT a new candidate
+qualification or actual F4 commissioning. Any failure retained, no silent retry.
+Future shadow uses only UNIT-private bind mounts; no global mount/state access.
