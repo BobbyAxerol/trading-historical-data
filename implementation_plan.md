@@ -1,5 +1,16 @@
 # _get_data Implementation Plan
 
+## F4 RFQ incremental bridge — 17Nov2026, offline PASS (not commissioning)
+
+[Source, exact scope and actual closeout](OKX_F4_RFQ_INCREMENTAL_BRIDGE_20261117.md#actual-closeout--pass18nov001147vietnam):
+319stdlib/50native PASS; native opaque-ID RFQ checkpoint, whole mixed legs,
+first-receipt recovery without duplicate GET/debit, exact Parquet decimals,
+overlap/revision/provenance gates. Source `cc298cf`, terminal exit0/noOOM/
+restart0; own fixture container removed after evidence retained,600KiB disk.
+PREP9 full300CPU/2GiB/16MiB settled; F4 cumulative6600CPU,8400CPU and0/3
+market-worker starts remain. Manifest/envs unchanged; no updater/F5. Still
+requires full-cycle/public-overlap/user/CAS/scheduled/alert gates and fit.
+
 ## F4 current-input readiness — 17Nov2026, PASS (not commissioning)
 
 [Committed source, actual input checks, accounting and next gate](OKX_F4_CURRENT_INPUT_READINESS_20261117.md#actual-closeout--pass17nov235051-vietnam):

@@ -67,3 +67,37 @@ adapter. Actual public overlap/source/reader/two-user/CAS/terminal/canary,
 scheduled-cycle/alert proof and whole-pipeline fit remain required. Full F4
 retains0/3 market-data worker starts. No timer or F5 starts here. Failed A1
 data and70 daily quarantines remain excluded/unresolved as before.
+
+## Actual closeout — PASS,18Nov00:11:47Vietnam
+
+Source commit `cc298cf`; all131 frozen closure members matched committed
+source before AND after execution. ZIP SHA
+`026b20cdebcbd94e0a4cf73be927ce26426357001a861abfc9c14455bdec9a6f`.
+319stdlib/50native tests PASS,zero errors/failures/skips. The three new native
+RFQ cases exercise ORIGINAL materialization, decimal128(38,18), all legs,
+overlap anomaly and rehashed typed-price counterfeit refusal. Old47 native
+F4 cases passed unchanged, including original Nitro source/receipt checks.
+
+Actual native run5.431s wall/5.848CPU-s/134868KiB peak process RSS,43691157B
+read. Kernel memory.peak absent: UNAVAILABLE_NOT_INVENTED,notzero. Actual
+container c4f8420f6f0381fdb37cad6daa80433196bae44cd00bd06867f2aab37376d95b
+profile/kernel/hostname/source/mount pins matched; exit0/PID0/noOOM/restart0.
+Only source ZIP mounted; no market data mounted/read by these native fixtures.
+Removed that exact terminal container without force AFTER retaining all logs,
+inspection/source/config; no images/raw or running collector removed.
+
+Terminal receipt `terminal-bridge-audit.json` SHA
+`5fd846b68e30298a73c9d58f7fc142f430071fdb6038e90d47354cbf5a8d9076`.
+Allocated runtime evidence614400B (600KiB) before final receipt; container
+tmpfs evaporated on removal. Physical free bytes at closeout: root186967629824,
+market volume1089490223104. Host free-space variation is not attributed solely
+to this prep. No claim of retaining or authorizing deleted market payload.
+
+Settled PASS once with FULL300CPU-s/2GiBread/16MiBout conservative debit,
+not claimed as measured workload. Original F4 cumulative6600CPU-s,
+24427626496readB/234881024outB:8400CPU-s and0/3 market worker starts remain.
+Original F ledger81045.555CPU-s/1231950970880readB/59682848768outB;whole F
+238356.661CPU-s/5283447308288readB/205700202496outB retains ALL successor
+charges. Pending0,stopnull; no cap/clock reset. Manifest still `de00e259…`,
+zero GET/CAS/env/install/image/timer/F5. F4 remains NOT_COMMISSIONED; the
+whole-cycle gates above are the next implementation work under original F.
