@@ -162,3 +162,45 @@ Continue those in-scope technical tasks under the existing F authority; no
 repeat micro-approval is needed. There is currently **no live F4 worker,
 controller, permanent timer or F5 pilot**. Current manifest, endpoints and all
 three installed environments stay unchanged. Goal remains OPEN.
+
+## 13. PREP14 — native cadence correction / offline configuration
+
+Functional source **1bd13ad**, followed by this separate configuration commit.
+This is an in-scope F technical correction, not a new market-worker start or
+an increase to any F/day quota. Original N04 already bounds sparse event REST
+windows to14days. The new F4 convenience300-minute cap was inappropriate for
+eight-hour funding: it could repeatedly capture only the old event forever.
+
+One shared bound now applies at planner, frozen wire, original bridge, source
+auditor and private projector: funding/borrow <=14days; index/trades (and the
+unchanged legacy minute-grid checks) <=300minutes. Exact overlap, first wire
+receipt, native financial fields, <=3pages/6MiB response, <=1200rows and all
+existing projection limits remain mandatory. Nonempty source silence is not
+EOF; all-overlap writes nothing and advances no public frontier. Borrow and
+funding remain observed event histories, never invented calendar continuity.
+
+Cycle row guards now call the ORIGINAL Session's0.5-second-throttled guard;
+forced checks before wire/decode/output IO remain unchanged. This removes
+forced whole-phase allocation scans per row, not the host/resource gates.
+Whole-density performance and actual commissioning are still outstanding.
+
+Configuration: original F4 PREP14 token
+`723a394efc0db03101fb90f2795ebe8c9c94aaa9ba8fb9338445a829c6d9ece4`,
+firstprep17Nov19:17:29UTC, fixed deadline17Nov21:17:29UTC;
+180TOTALCPU-s/2GiBread/64MiBout/128MiBtemp, all technical failures included.
+Source/generated fixtures ONLY: zero canonical mounts, GET, CAS, env or timer.
+The exact epoch in immutable authority.json is authoritative over display.
+Use Bobby's ordinary primus-build slot; no bypass. Pure340test suite already
+PASS/0skip. Freeze committed dependency closure to source.zip, verify every
+member against git HEAD. Then ONE initial native fixture using all PREP13
+CLASSES, now89tests including real eight-hour funding capture/audit/projector.
+Profile: retained pinned image;1CPU/2GiB/noSwap/128PIDs/read-onlyroot/capdropALL/
+no-new-privileges/networknone/sourceZIP-only/tmp128MiB/120s alarm/60CPU-s.
+Require actual exit0/PID0/noOOM/restart0, matching source hash and89PASS/0skip;
+retain failure/UNKNOWN and stop, never relabel as passed or commissioning.
+Save config/log/inspect/result, remove ONLY the own terminal fixture container
+without force after evidence, then settle conservatively at the reserved cap.
+
+Runtime `phase_f_finish/20261115-F-v1/f4-prep14-native-event-window-20261117`.
+Before full provider canary, still qualify whole dispatch/density and price
+the ENTIRE remaining six-family/user/CAS/scheduled/alert pipeline with2×margin.
