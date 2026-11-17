@@ -556,3 +556,53 @@ authority continues without a new micro-approval. Broad goal remains OPEN.
     →post-release probes→scheduled/heartbeat/Discord costing with2x margin
     and final reserves. Keep ONE finite F4 WORKER reservation across all stages
     and shared-day totals; do not claim this generated fixture is commissioning.
+
+### PREP17 actual closeout — private release composition PASS, NOT commissioning
+
+Functional d863bfa/config d95d8d4. Fresh366matching stdlib PASS/zero skips,
+7.185CPU-s/16.429wall-s; native imports refused. Fresh134matching native
+PASS/zero errors/failures/skips,10.168CPU-s/9.907wall-s/150604KiB peakRSS.
+Actual exact image/profile/soleROsourceZIP inspected: exit0/PID0/noOOM/
+restart0,1CPU/2GiB/noSwap/128PIDs/no-network/ROroot/NNP/capdropALL.
+
+178committed dependency members/1941031uncompressed bytes; source ZIP SHA
+54634a60f7f81eaf8425264fa7c6b4d8c8534a8ff1fbf354b9082df0b85ffecc.
+Terminal `terminal-release-composition-audit.json` SHA
+fbeb3ac78a4756b71b5e0934f8391d0cba78d3106f754b180fbb2fa85c248ba5.
+Runtime `phase_f_finish/20261115-F-v1/f4-prep17-release-composition-20261117`.
+
+Generated all-six catalogue SDK selection retains old/current identities;
+partial venue changes preserve five others, all-IDLE keeps exact old document.
+Duplicate/unknown family, half-liquidity/different shared pointer, stale
+whole-manifest proof, tampered descriptor, path/origin conflict, mutable WAL,
+view pretending to be parts, cap overflow and private proof all refuse.
+Native original core projector/bundle/SDK now proves public source evidence
+omits private projection paths while its SHA commits the retained complete
+private change. Existing public financial rows and legacy readers unchanged.
+
+Initial HOST pre-start assertion expected capitalized 'No such object' while
+Docker returned lowercase; it refused BEFORE any start. The exact refusal is
+retained in prestart-case-check.json; only case-insensitive exact absent-object
+metadata matching changed. One native start, no native correction/retry.
+
+Settled ONCE PASS at FULL300CPU-s/4GiBread/128MiBout/128MiBtemp, including
+prep, tests, packaging, refused preflight, control, cleanup and final evidence;
+no refund/reset. Original ledger pending0/stopnull;F4 cumulative9300CPU-s/
+58787364864readB/1996488704outB,5700CPU-s remaining,0of3market starts.
+Whole F incl successors241056.661CPU-s/5317807046656readB/207461810176outB,
+GET0/response0. Preserve all earlier costs/failures/UNKNOWN and original expiry.
+
+One exact own terminal fixture removed WITHOUT force after fresh inspection;
+all ZIP/config/log/inspect/result evidence retained,872448allocated bytes before
+terminal (~0.83MiB). Physical free root185852014592B/volume1089172975616B;
+host-wide variation is not wholly attributable to this prep. No raw, image or
+canonical payload deleted; no private market store mounted by native fixture.
+
+Manifest de00e259… and three installed environments remain unchanged. This
+does NOT attest actual provider capture, six-family production candidate,
+real installed-user shadow/ACL/CAS or scheduled/heartbeat/Discord operation.
+Next: admitted whole-host composition and conservative ENTIRE remaining fit,
+then finite canary through original dual ledgers and original publisher/probes.
+Keep2x uncertainty/final reserves,ONE finite F4WORKER reservation through all
+substages,shared-day totals/exact own-CAS successor pin. No updater/F5 yet.
+Existing F authority continues; goal OPEN, no new micro-approval required.

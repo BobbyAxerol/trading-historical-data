@@ -1,5 +1,17 @@
 # _get_data Implementation Plan
 
+## F4 six-family private release composition —17Nov2026, native PASS
+
+[Exact source/config and actual closeout](OKX_F4_SIX_FAMILY_CYCLE_COMPOSITION_20261117.md#prep17-actual-closeout--private-release-composition-pass-not-commissioning):
+Source d863bfa/config d95d8d4;366pure/134native PASS/zero skips. Original
+catalogue projections merge from ONE pinned manifest; RFQ/Nitro advance
+together. Bounded SQLite inventory/hash/inode links preserve payloads and old
+snapshots; public proof rejects private control paths. Full300CPU/4GiB/128MiB
+prep settled once,pending0;F4 remaining5700CPU,0of3market starts. Own terminal
+fixture removed without force,0.83MiB retained evidence; no image/raw deletion.
+Manifest/envs/endpoints unchanged. Host whole-pipeline fit/controller,actual
+canary/user-CAS/scheduled/alerts still required; no updater/F5 yet. Goal OPEN.
+
 ## F4 dense native trades / caught-up IDLE —17Nov2026, qualified PASS
 
 [Exact corrections, native evidence and next gates](OKX_F4_SIX_FAMILY_CYCLE_COMPOSITION_20261117.md#prep16-actual-closeout--dense-tradesidle-pass-not-commissioning):
