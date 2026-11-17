@@ -1054,3 +1054,25 @@ Same native profile/source-only binds;183cases expected including new plan test.
 Committed265member ZIP799dbce4149ecbb3ea36f1b2629836db1e45bfc119ae42e2890ae0fe7c7a7b85;
 configf8b3c38fb5ffe1700bdc83aeb6e75f6f1ff3c70ce6efda05b9b19fb458f7a712.
 No market GET/start, canonical ACL/CAS, user probe or permanent updater.
+
+#### PREP22 final bounded correction r2 —all old evidence retained
+
+r1 actually ran183cases:181PASS/2ERROR/0skip,exit1/noOOM/restart0,
+25.853778CPU/649326373rcharB. Primary-key selection no longer spills; the
+unchanged original writer's SECOND delta materialization and retained audit
+still exceeded fixture tmpfs64MiB for the larger generated shapes. Not host
+disk exhaustion and not a grant to increase caps or delete captured evidence.
+
+Functional4789755 applies temp_store=MEMORY ONLY to the NEW private delta
+connection, bounded by three independently row/16MiB-limited windows. It does
+not change the original writer/capture database or full public locator. Native
+regression asserts that scope. Fit generated shapes to1600two-leg packages
+and4dense128-leg packages; report their actual cap fractions, not a maximum.
+
+Last corrective native-r2, same pending PREP/source-only profile/clock/caps;
+no fourth fixture start. Expected183/zero skips, CPU85soft90hard,wall240s.
+Retain FULL49.855407actual native CPU +3.861406pure +25prep/control reserve;
+plus90next hard <180original. Old1.289GBnative read retained inside4GiB cap.
+265member ZIP255b7ca1585b3a1f081ab39593c715d6c028cd8e9fa099b95bd09cbe4ca2cd0b;
+config227798bb446987e71ae3b557269a380e3d34231f166410b696ac1e968615ff44.
+No retry/reset/new quota, provider GET, market worker, canonical ACL/CAS or timer.
