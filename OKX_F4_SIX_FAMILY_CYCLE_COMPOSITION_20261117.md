@@ -654,3 +654,44 @@ Existing F authority continues; goal OPEN, no new micro-approval required.
     This adapter/metadata screen is NOT whole-pipeline market admission.
     Actual host/controller/native-shadow/users/publication/scheduled/alerts
     remain mandatory; remaining CPU/read/output and same-day GET must ALL fit.
+
+### PREP18 actual closeout — fixed-layout shadow PASS, NOT commissioning
+
+Functional7ef0b3a/config8babc76;375matching stdlib PASS/zero skips,7.269CPU-s/
+16.486wall-s. Native143PASS/zero errors/failures/skips,10.055CPU-s/9.657wall-s/
+149432KiB peakRSS. Exact actual existing image/profile inspected: exit0/PID0/
+noOOM/restart0;1CPU/2GiB/noSwap/128PIDs/ROroot/no-network/NNP/capdropALL,
+only committed source ZIP mounted read-only. New adapter tests use explicitly
+modeled metadata, NOT real Parquet/provider/user/publication acceptance.
+
+180committed members; ZIP SHA
+aa5733d66ed550062befd9aee1a3a3c44d4cca15a6c2b0d9b8a52fb1dce22010.
+Terminal `terminal-host-shadow-audit.json` SHA
+d3535d7e4c6307a9df08237e23bb961558c7b86eaeda2f1089f3bc375ecc043f,
+runtime `phase_f_finish/20261115-F-v1/f4-prep18-host-shadow-20261117`.
+
+Measured six-family metadata:301441024B unique indices and1109021838B
+referenced payload, counting shared RFQ/Nitro once. No payload was opened;
+this excludes orderbook/options tape/A1 and is NOT total OKX disk or H09
+capacity. Both disjoint core index intervals remain separate.
+
+Closeout initially compared settled-before totals to status, which already
+includes the PENDING reservation. It refused BEFORE settlement; retained
+`settlement-preflight-refusal.json` records this. Verified the original lease
+still PENDING, then settled ONCE at FULL300CPU-s/8GiBread/256MiBout/128MiBtemp.
+No refund/reset/retry; original pending0/stopnull,F4 cumulative9600CPU-s/
+67377299456readB/2264924160outB,5400CPU-s remaining,0of3market starts.
+Whole F241356.661CPU-s/5326396981248readB/207730245632outB/GET0/response0.
+
+Removed only exact own terminal fixture WITHOUT force after retained fresh
+actual inspection. All source/config/log/results/evidence remain,892928B
+allocated before terminal (~0.85MiB). Physical free root185844359168B and
+volume1089172062208B; host-wide variation is not solely this work. No image,
+raw, checkpoint or canonical payload deletion. Manifest de00e259… and all
+three installed environments unchanged. No live worker/controller/updater/F5.
+
+Next: whole-host admission/controller and ENTIRE remaining pipeline pricing,
+including native shadow, installed users/ACL, CAS/postqueries and a scheduled
+cycle/heartbeat/Discord. Keep2x uncertainty/final reserves and ONE original
+finite WORKER reservation across stages, with shared-day dual accounting.
+Original F authority remains active; no new micro-approval required.

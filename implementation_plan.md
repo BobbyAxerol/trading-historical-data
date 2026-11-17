@@ -1,5 +1,17 @@
 # _get_data Implementation Plan
 
+## F4 fixed-layout shadow adapter —17Nov2026, native PASS
+
+[Exact source/config and actual closeout](OKX_F4_SIX_FAMILY_CYCLE_COMPOSITION_20261117.md#prep18-actual-closeout--fixed-layout-shadow-pass-not-commissioning):
+375stdlib/143native PASS,zero skips;actual exit0/noOOM/restart0. Fixed original
+cycle paths, old/new index inventory and independent catalogues staged without
+payload copies or private ownership-path trust. Metadata measured301441024B
+indices/1109021838B referenced payload for ONLY six F4families,not book/A1.
+Full300CPU/8GiBread/256MiBout prep settled once,pending0;F4 remaining5400CPU,
+0of3market starts. Own fixture removed,no image/raw/data deletion. Manifest/
+three environments unchanged;host/whole-fit/native-users/CAS/scheduled/alerts
+still required. No updater/F5;original authority continues,goal OPEN.
+
 ## F4 six-family private release composition —17Nov2026, native PASS
 
 [Exact source/config and actual closeout](OKX_F4_SIX_FAMILY_CYCLE_COMPOSITION_20261117.md#prep17-actual-closeout--private-release-composition-pass-not-commissioning):
