@@ -44,7 +44,8 @@ def digest(raw): return hashlib.sha256(raw).hexdigest()
 def config(p, *, now):
     require(type(p) is dict and set(p) == {'username', 'uid', 'gid', 'groups', 'venv',
         'mode', 'cycle', 'manifest_sha256', 'canonical_manifest_sha256', 'references',
-        'artifact_reference', 'deadline_epoch', 'probe_source_sha256', 'authenticator_sha256'},
+        'artifact_reference', 'reader_artifact_references', 'deadline_epoch',
+        'probe_source_sha256', 'authenticator_sha256'},
         'F4_USER_EXACT_CONFIG')
     uid = {'bobby': 1000, 'thanhvuong': 1001}.get(p['username'])
     require(uid is not None and type(p['uid']) is type(p['gid']) is int
@@ -67,6 +68,12 @@ def config(p, *, now):
     require(type(artifact) is dict and set(artifact) == {'path', 'sha256', 'version'}
         and artifact['version'] == '0.1.0rc13', 'F4_USER_UNCHANGED_QUALIFIED_READER')
     relative(artifact['path']);pin(artifact['sha256'])
+    artifacts=p['reader_artifact_references']
+    require(type(artifacts) is dict and set(artifacts) == set(IDS), 'F4_USER_ALL_HISTORICAL_READER_PINS')
+    for ref in artifacts.values():
+        require(type(ref) is dict and set(ref) == {'path','sha256','version'}
+            and ref['version'] in {'0.1.0rc9','0.1.0rc12','0.1.0rc13'}, 'F4_USER_EXACT_QUALIFIED_HISTORICAL_READER')
+        relative(ref['path']);pin(ref['sha256'])
     name='primus-hmd-okx-f4-user-'+p['cycle'][:16]+'-'+p['mode']+'-'+p['username']
     if p['venv'] == '.venv-hmd-reader': name += '-reader'
     root=STORAGE/('crypto/okx/reader_qualification/f4-'+p['cycle']+'/_reader_shadow') if p['mode']=='shadow' else STORAGE
@@ -187,7 +194,8 @@ def run(params, authenticator_source):
     entries={e['dataset_id']:e for e in json.loads(raw)['datasets']}
     for dataset in IDS:
         require(entries[dataset]['release_index_reference'] == params['references'][dataset]
-            and entries[dataset]['reader_artifact_reference'] == params['artifact_reference'], 'F4_USER_ALL_SIX_RELEASE_AND_WHEEL_PINS')
+            and entries[dataset]['reader_artifact_reference'] == params['reader_artifact_references'][dataset],
+            'F4_USER_ALL_SIX_RELEASE_AND_HISTORICAL_READER_PINS')
     artifact=STORAGE/params['artifact_reference']['path']
     require(digest(original['bounded'](artifact,2*MIB)) == params['artifact_reference']['sha256'], 'F4_USER_EXISTING_PUBLIC_WHEEL_HASH')
     site,pins=original['installed_reader'](artifact,params['artifact_reference']['version'])

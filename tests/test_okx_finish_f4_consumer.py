@@ -7,11 +7,13 @@ from tools.okx_overnight import f_finish_f4_consumer as c
 
 
 def parameters():
-    return dict(username='bobby',uid=1000,gid=1000,groups=[996,1000],venv='.venv',mode='baseline',
+    value=dict(username='bobby',uid=1000,gid=1000,groups=[996,1000],venv='.venv',mode='baseline',
         cycle='a'*64,manifest_sha256='b'*64,canonical_manifest_sha256='b'*64,
         references={name:dict(path='crypto/okx/'+name+'/release.json',sha256='c'*64) for name in c.IDS},
         artifact_reference=dict(path='crypto/okx/reader/primus_historical_market_data-0.1.0rc13-py3-none-any.whl',sha256='d'*64,version='0.1.0rc13'),
         deadline_epoch=c.FINISH,probe_source_sha256='e'*64,authenticator_sha256='f'*64)
+    value['reader_artifact_references']={key:deepcopy(value['artifact_reference']) for key in c.IDS}
+    return value
 
 
 class ConsumerTests(unittest.TestCase):
@@ -33,6 +35,15 @@ class ConsumerTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'ALL_SIX'):c.config(p,now=c.FINISH-600)
         p=parameters();p['artifact_reference']['version']='0.1.0rc14'
         with self.assertRaisesRegex(ValueError,'UNCHANGED'):c.config(p,now=c.FINISH-600)
+
+    def test_distinct_historical_release_readers_preserved_without_environment_downgrade(self):
+        p=parameters()
+        for key,version in zip(c.IDS,('0.1.0rc12','0.1.0rc12','0.1.0rc12','0.1.0rc13','0.1.0rc9','0.1.0rc9')):
+            p['reader_artifact_references'][key]['version']=version
+        c.config(p,now=c.FINISH-600)
+        self.assertEqual(p['artifact_reference']['version'],'0.1.0rc13')
+        p['reader_artifact_references'][c.IDS[0]]['version']='0.1.0rc14'
+        with self.assertRaisesRegex(ValueError,'HISTORICAL_READER'):c.config(p,now=c.FINISH-600)
 
     def test_relative_paths_and_finite_exact_financial_values(self):
         for path in ('/srv/a','../a','a/../b','a//b','a/./b','a\\b','a\x00b'):
