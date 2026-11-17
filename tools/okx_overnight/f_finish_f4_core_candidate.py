@@ -6,7 +6,7 @@ Old accepted intervals/parts/acquisition rows remain byte-for-byte metadata;
 only the latest interval of an exact role may receive an audited adjacent tail.
 """
 from copy import deepcopy
-from dataclasses import replace
+from dataclasses import asdict,replace
 import hashlib
 import json
 from pathlib import Path, PurePosixPath
@@ -23,6 +23,7 @@ from tools.okx_overnight.f_finish_f4_core_window import bounded_window
 from tools.okx_overnight.f_finish_f4_history_public import (
     PublicHistory,CORE_ID,filters,reconcile_core)
 from tools.okx_overnight.f_finish_f4_trades import TradesBridge
+from tools.okx_overnight.f_finish_f4_trade_window import sizing_hint
 
 MIB=1024**2
 
@@ -68,7 +69,7 @@ def prepare(bridge,public,profile,destination,*,prefix,guard,charge,limits=None)
     overlap=reconcile_core(request,audit['rows'],old['rows'],old_end_ms=profile['end_ms'])
     delta=overlap['new_rows']
     result=dict(status='F4_PRIVATE_CORE_DELTA_NOT_RELEASE',predecessor_bundle_sha256=pin,
-        predecessor_profile=deepcopy(profile),source_audit=audit['report'],
+        predecessor_profile=deepcopy(profile),source_audit=audit['report'],source_request=asdict(request),
         public_overlap=dict(snapshot_sha256=old['snapshot_sha256'],physical=old['physical'],
             rows=len(old['rows']),original_sdk_exercised=old['original_sdk_exercised']),
         overlap_rows=overlap['overlap_rows'],new_rows=len(delta),new_profile=None,
@@ -76,6 +77,7 @@ def prepare(bridge,public,profile,destination,*,prefix,guard,charge,limits=None)
         actual_terminal_user_cas_gates_required=True,consumer_released=False,
         accepted_frontier_advanced=False)
     if not delta:
+        if request.kind=='trades':result['next_trade_sizing_hint']=sizing_hint(profile,request,audit['report'])
         public.check();guard();return result
     target=Path(destination)
     require(target.is_absolute() and not target.exists() and not target.is_symlink()

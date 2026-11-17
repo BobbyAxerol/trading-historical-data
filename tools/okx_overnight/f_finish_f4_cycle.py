@@ -31,6 +31,7 @@ from tools.okx_overnight import f_finish_f4_venue_candidate as venue_candidate
 from tools.okx_overnight import f_finish_f4_core_candidate as core_candidate
 from tools.okx_overnight.f_finish_f4_core_bridge import Bridge as CoreBridge
 from tools.okx_overnight.f_finish_f4_core_window import span_limit
+from tools.okx_overnight import f_finish_f4_trade_window as trade_window
 from tools.okx_overnight.f_finish_f4_cycle_liquidity import CycleLiquidity
 from tools.okx_overnight.f_finish_f4_history_public import PublicHistory,CORE_SCOPE,filters
 from tools.okx_overnight.f_finish_f4_index import TailIndex
@@ -49,14 +50,21 @@ SPREAD='ETH-USDT_ETH-USDT-SWAP'
 VENUE_COUNTS={OHLCV_ID:5,METRICS_ID:5,DAILY_ID:531}
 
 
-def core_request(profile,*,now_ms):
+def core_request(profile,*,now_ms,trade_hint=None):
     """Older-first exact overlap. Sparse native events are NOT minute grids."""
     filters(profile)
-    require(type(now_ms) is int and now_ms>=profile['end_ms']+2*MINUTE,
+    require(type(now_ms) is int and all(type(profile[k]) is int for k in
+        ('start_ms','last_event_ms','end_ms')) and
+        0<profile['start_ms']<=profile['last_event_ms']<profile['end_ms']<=now_ms,
         'F4_CYCLE_CORE_CLOSED_CLOCK')
+    closed=(now_ms-2*MINUTE)//MINUTE*MINUTE
+    if closed<=profile['end_ms']:return None
+    if profile['kind']=='trades':
+        return trade_window.request(profile,closed_ms=closed,hint=trade_hint)
+    require(trade_hint is None,'F4_CYCLE_TRADE_HINT_NOT_FOR_OTHER_CORE_ROLE')
     last=profile['last_event_ms']
     start=max(profile['start_ms'],min(last//MINUTE*MINUTE,profile['end_ms']-5*MINUTE))
-    end=min((now_ms-2*MINUTE)//MINUTE*MINUTE,start+span_limit(profile['kind']))
+    end=min(closed,start+span_limit(profile['kind']))
     require(profile['start_ms']<=start<=last<profile['end_ms']<end,
         'F4_CYCLE_CORE_NATIVE_OVERLAP_AND_BOUNDED_NEW_RANGE_REQUIRED')
     request=HistoryRequest(profile['kind'],profile['identity'],start,end)
@@ -77,22 +85,27 @@ def native_windows(public,*,now_ms):
     rfq=PublicHistory.liquidity_tail(public,'rfq_package','ETH_PACKAGE')
     stamp=rfq['last_observed_event_ms'];start=max(1,stamp-5*MINUTE)
     end=min(now_ms-15*MINUTE,stamp+15*MINUTE)
-    require(start<=stamp<end and end-start<=14*DAY,'F4_CYCLE_RFQ_NATIVE_TAIL_OVERLAP')
-    pages=[NativePage('rfq_packages','ETH',start,end)]
+    require(type(now_ms) is int and 0<stamp<=now_ms,'F4_CYCLE_RFQ_NATIVE_TAIL_OVERLAP')
+    pages=[]
+    if end>stamp:
+        require(start<=stamp<end and end-start<=14*DAY,'F4_CYCLE_RFQ_NATIVE_TAIL_OVERLAP')
+        pages.append(NativePage('rfq_packages','ETH',start,end))
     proofs=[dict(kind='rfq_packages',last_observed_event_ms=stamp,physical=rfq['physical'],
+        status='ACTIVE' if end>stamp else 'IDLE_NO_NEW_CLOSED_WINDOW',
         original_sdk_exercised=True,maximum_is_not_complete_through=True)]
     for bar,step,count in (('1m',MINUTE,8),('1Dutc',DAY,2)):
         old=PublicHistory.liquidity_tail(public,'nitro_candle',SPREAD,bar=bar);stamp=old['last_observed_event_ms']
         end=min((now_ms-2*MINUTE)//step*step,stamp+count*step)
-        require(stamp%step==0 and end>stamp+step,'F4_CYCLE_NITRO_NATIVE_OVERLAP_AND_NEW_CLOSED_BAR')
-        pages.append(NativePage('candles_'+bar,SPREAD,stamp,end))
+        require(0<stamp<=now_ms and stamp%step==0,'F4_CYCLE_NITRO_NATIVE_OVERLAP_AND_NEW_CLOSED_BAR')
+        if end>stamp+step:pages.append(NativePage('candles_'+bar,SPREAD,stamp,end))
         proofs.append(dict(kind='candles_'+bar,last_observed_event_ms=stamp,physical=old['physical'],
+            status='ACTIVE' if end>stamp+step else 'IDLE_NO_NEW_CLOSED_WINDOW',
             original_sdk_exercised=True,maximum_is_not_complete_through=True))
     for page in pages:page.admit(now_ms=now_ms,spreads=(SPREAD,))
     return tuple(pages),proofs
 
 
-def freeze(storage,*,now_ms,guard,charge,emit,manifest_sha256=readiness.MANIFEST):
+def freeze(storage,*,now_ms,guard,charge,emit,manifest_sha256=readiness.MANIFEST,trade_sizing_hints=None):
     """Read-only actual six-family source plan, no network or admission grant.
 
     Default baseline de00e259 is deliberate. A scheduled cycle can use only
@@ -100,6 +113,9 @@ def freeze(storage,*,now_ms,guard,charge,emit,manifest_sha256=readiness.MANIFEST
     this function never discovers, follows or authorizes a later manifest.
     ALL 531 daily products are checked, including expired/no-new-window ones.
     """
+    hints={} if trade_sizing_hints is None else trade_sizing_hints
+    require(type(hints) is dict and not set(hints)-{i for k,i in CORE_SCOPE if k=='trades'},
+        'F4_CYCLE_EXACT_NATIVE_TRADE_HINT_IDENTITIES')
     entries,descriptors=readiness.release_manifest(storage,guard=guard,charge=charge,manifest_sha256=manifest_sha256)
     venues=readiness.venue_inputs(storage,now_ms=now_ms,guard=guard,charge=charge,emit=emit,manifest_sha256=manifest_sha256)
     require(venues['series_counts']==VENUE_COUNTS and venues['physical_sdk_tails']==541
@@ -110,7 +126,8 @@ def freeze(storage,*,now_ms,guard,charge,emit,manifest_sha256=readiness.MANIFEST
         require(len(selected)==8 and {(v['profile']['kind'],v['profile']['identity']) for v in selected}==CORE_SCOPE,
             'F4_CYCLE_ALL_EIGHT_ORIGINAL_CORE_ROLES_NO_A1_OR_2025_GAP_STITCH')
         profiles=[v['profile'] for v in selected]
-        requests=tuple(core_request(p,now_ms=now_ms) for p in profiles)
+        requests=tuple(r for p in profiles if (r:=core_request(p,now_ms=now_ms,
+            trade_hint=hints.get(p['identity']) if p['kind']=='trades' else None)) is not None)
         pages,liquidity_proofs=native_windows(public,now_ms=now_ms)
     core=tuple(r for r in requests if r.kind!='trades')
     native=tuple(NativePage('trades',r.identity,r.start_ms,r.end_ms) for r in requests if r.kind=='trades')+pages
@@ -119,6 +136,7 @@ def freeze(storage,*,now_ms,guard,charge,emit,manifest_sha256=readiness.MANIFEST
     require(len(encoded(plan))<=4*MIB,'F4_CYCLE_FROZEN_COMPLETE_PLAN_BOUND')
     proof=dict(status='F4_ACTUAL_SIX_FAMILY_PLAN_NOT_COMMISSIONING',now_ms=now_ms,manifest_sha256=manifest_sha256,venues=venues,
         core_profiles=profiles,core_original_physical_proofs=[dict(profile=v['profile'],physical=v['physical']) for v in selected],
+        trade_sizing_hints=deepcopy(hints),
         liquidity=liquidity_proofs,eligible_datasets=sorted(entries),source_history_complete=False,
         consumer_released=False,provider_requests=0)
     return plan,proof,entries,descriptors
@@ -218,10 +236,17 @@ class Cycle:
 
     def history(self,profiles):
         results=[]
+        hints=self.s.reg.get('trade_sizing_hints',{})
+        requests=[(p,core_request(p,now_ms=self.plan_clock,
+            trade_hint=hints.get(p['identity']) if p['kind']=='trades' else None)) for p in profiles]
+        if not any(r is not None for _,r in requests):
+            return dict(status='IDLE_NO_NEW_CLOSED_WINDOW',bundle=None,changes=[],
+                next_trade_sizing_hints={},accepted_frontier_advanced=False,consumer_released=False)
         with PublicHistory(CANONICAL,manifest_sha256=self.s.reg['manifest_sha256'],guard=self.guard,charge=self.charge) as public:
             bundle=core_candidate.CoreBundle(public)
-            for number,profile in enumerate(profiles):
-                request=core_request(profile,now_ms=self.plan_clock);box={}
+            for number,(profile,request) in enumerate(requests):
+                if request is None:continue
+                box={}
                 with HistoryJournal(self.root/('core-'+str(number)),guard=self.guard) as journal:
                     if request.kind=='trades':
                         bridge=TradesBridge(journal,request,cycle=self.cycle,wire_factory=lambda p:self.wire(p,box['bridge']),
@@ -240,9 +265,15 @@ class Cycle:
                     bundle.append(result);results.append(result)
             final=bundle.finish(self.root/'core-bundle',prefix=f'crypto/okx/core_history/version=v1/snapshot=f4-{self.cycle}',
                 guard=self.guard,charge=self.charge)
-        return dict(bundle=final,changes=results,private_metadata_path=str(self.root/'core-bundle'))
+        next_hints={r['predecessor_profile']['identity']:r['next_trade_sizing_hint']
+            for r in results if r.get('next_trade_sizing_hint') is not None}
+        return dict(bundle=final,changes=results,next_trade_sizing_hints=next_hints,
+            private_metadata_path=str(self.root/'core-bundle'))
 
     def liquidity(self):
+        if not any(p.kind!='trades' for p in self.native):
+            return dict(status='IDLE_NO_NEW_CLOSED_WINDOW',new_rows=0,
+                accepted_frontier_advanced=False,consumer_released=False)
         store=IncrementalLiquidityStore(self.root/'liquidity-source',dict(kind='F4_ADMITTED_ORIGINAL_CYCLE',cycle=self.cycle))
         try:
             with PublicHistory(CANONICAL,manifest_sha256=self.s.reg['manifest_sha256'],guard=self.guard,charge=self.charge) as public:
@@ -274,7 +305,8 @@ class Cycle:
         self.guard()
         expected=json.loads(pinned(self.s.folder/'request-plan.json',self.s.reg['request_plan_sha256'],4*MIB))
         actual,proof,entries,descriptors=freeze(CANONICAL,now_ms=self.plan_clock,
-            guard=self.guard,charge=self.charge,emit=self.emit,manifest_sha256=self.s.reg['manifest_sha256'])
+            guard=self.guard,charge=self.charge,emit=self.emit,manifest_sha256=self.s.reg['manifest_sha256'],
+            trade_sizing_hints=self.s.reg.get('trade_sizing_hints',{}))
         require(actual==expected,'F4_CYCLE_ACTUAL_ALL_PUBLIC_INPUTS_MUST_MATCH_FROZEN_PLAN_BEFORE_GET')
         self.windows=tuple(window(v) for v in actual['venue_windows'])
         self.core=tuple(HistoryRequest(**v) for v in actual['core_windows'])

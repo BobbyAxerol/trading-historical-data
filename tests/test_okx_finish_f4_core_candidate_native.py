@@ -10,6 +10,7 @@ import tempfile
 import unittest
 
 from collectors.okx.catalog import QualificationError
+from collectors.okx.core_history import HistoryRequest
 from collectors.okx.history_operations import CycleLimits
 from collectors.okx.history_storage import numeric_row,schema
 from collectors.okx.numeric_archive import atomic_json,sha
@@ -24,6 +25,7 @@ from tests.test_okx_finish_f4_acceptance import START,CYCLE
 from tools.okx_overnight import n04_cycle
 from tools.okx_overnight.f_finish_f4_history_public import PublicHistory,CORE_ID
 from tools.okx_overnight import f_finish_f4_core_candidate as c
+from tools.okx_overnight.f_finish_f4_cycle import core_request
 
 
 class NativeCoreCandidateTests(unittest.TestCase):
@@ -133,6 +135,40 @@ class NativeCoreCandidateTests(unittest.TestCase):
             self.assertEqual(value['new_rows'],2);self.assertEqual(value['projection']['rows'],2)
             self.assertEqual(value['projection']['parts'][0]['min_trade_id'],12)
             self.assertEqual(value['projection']['parts'][0]['max_trade_id'],13)
+
+    def test_dense_native_window_pages_all_same_ms_ids_and_projects_exact_delta(self):
+        request=HistoryRequest('trades','ETH-USDT',START+1000,START+1501)
+        with trades_fixture(request=request) as (model,journal,request,bridge,box,factory):
+            rows=[trade(i,START+1500 if i>111 else START+1000) for i in range(171,1,-1)]
+            rows.append(trade(1,START+999))
+            model.body=encoded(dict(code='0',data=rows[:100]));bridge.step();model.now+=2000
+            model.body=encoded(dict(code='0',data=rows[100:]));bridge.step()
+            audited=bridge.audit_source()['rows'];self.assertEqual(len(audited),170)
+            base,public,profile,charges,old=self.public(audited,request,START+1500)
+            old_pin=sha(public.root/'old.parquet')
+            planned=core_request(profile,now_ms=model.now)
+            self.assertEqual(planned,request)
+            value=self.prepare(bridge,public,profile,base/'tail',charges)
+            self.assertEqual((value['overlap_rows'],value['new_rows']),(110,60))
+            self.assertEqual(value['source_request']['start_ms'],profile['last_event_ms'])
+            self.assertEqual(value['projection']['parts'][0]['min_trade_id'],112)
+            self.assertEqual(value['projection']['parts'][0]['max_trade_id'],171)
+            self.assertEqual(sha(public.root/'old.parquet'),old_pin)
+            self.assertEqual(len(model.calls),4)
+
+    def test_audited_quiet_trade_capture_retains_private_hint_without_projection(self):
+        request=HistoryRequest('trades','ETH-USDT',START+1000,START+1501)
+        with trades_fixture(request=request) as (model,journal,request,bridge,box,factory):
+            model.body=encoded(dict(code='0',data=[trade(3,START+1000),trade(2,START+1000),trade(1,START+999)]))
+            bridge.step();audited=bridge.audit_source()['rows']
+            base,public,profile,charges,old=self.public(audited,request,START+1500)
+            dest=base/'tail';old_pin=sha(public.root/'old.parquet');before=len(model.calls)
+            value=self.prepare(bridge,public,profile,dest,charges)
+            hint=value['next_trade_sizing_hint'];again=core_request(profile,now_ms=model.now,trade_hint=hint)
+            self.assertEqual(again.start_ms,request.start_ms);self.assertGreater(again.end_ms,request.end_ms)
+            self.assertEqual(value['new_rows'],0);self.assertIsNone(value['new_profile']);self.assertFalse(dest.exists())
+            self.assertFalse(hint['accepted_frontier_advanced']);self.assertFalse(hint['consumer_released'])
+            self.assertEqual(len(model.calls),before);self.assertEqual(sha(public.root/'old.parquet'),old_pin)
 
     def test_all_overlap_writes_nothing_and_advances_no_frontier(self):
         with fixture('borrow','ETH') as (model,wire,journal,request,bridge,binding,get):

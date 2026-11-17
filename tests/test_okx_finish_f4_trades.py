@@ -20,11 +20,11 @@ def trade(ident, stamp, *, price='3000.000000000000000001', quantity='0.00000000
 
 
 @contextmanager
-def fixture(*, fault=lambda point:None, max_pages=3):
+def fixture(*, fault=lambda point:None, max_pages=3, request=None):
     with captured() as model:
         model.body=encoded(dict(code='0',data=[]))
         with HistoryJournal(model.wire.root.parent/'trades',guard=lambda:None,fault=fault) as journal:
-            request=HistoryRequest('trades','ETH-USDT',START,START+8*60000)
+            request=request or HistoryRequest('trades','ETH-USDT',START,START+8*60000)
             box={}
             def factory(page):
                 return VenueWire(venue_windows=(),native_pages=(page,),native_authenticate=box['bridge'].authenticate_page,
