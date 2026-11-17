@@ -1125,3 +1125,21 @@ and uncertainty before one finite F4 WORKER. It must span canary and genuinely
 scheduled cycle, real three-env shadow/CAS/post, heartbeat/alert/finalization;
 do not settle a successful substage and reserve another successful worker.
 Full original quota/deadline remain; no new micro-approval or automatic reset.
+
+### PREP23 source composition —not market execution
+
+`f_finish_f4_publish.py` composes the actual terminal collector, original
+Assembly/Inventory and Placement, installed three-user shadow probes, ONE
+manifest CAS and identical post-CAS probes. It runs only under the SAME pending
+original finite F4 WORKER and shared-day work leases. No additional successful
+worker reservation, supplied green receipt, auto-repin, retry or rollback.
+Frozen consumer/authenticator sources come from the exact original source ZIP;
+the rc13 installed artifact and each distinct rc9/12/13 historical dataset
+artifact remain independently pinned. Only NEW inactive paths get read ACLs.
+
+12 focused stdlib tests PASS/0skip (publish + host collector), 0.008s. This is
+source wiring, NOT actual terminal collector, native container/user/CAS or
+commissioning evidence. PREP23's inclusive 240CPU/16GiBread/3GiBout/2GiBtemp,
+fixed first22:06:09UTC and deadline23:36:09UTC17Nov, are already reserved in
+the original ledger; no market worker, GET, timer or canonical change yet.
+Whole remaining cost qualification must precede original WORKER admission.
