@@ -1143,3 +1143,22 @@ commissioning evidence. PREP23's inclusive 240CPU/16GiBread/3GiBout/2GiBtemp,
 fixed first22:06:09UTC and deadline23:36:09UTC17Nov, are already reserved in
 the original ledger; no market worker, GET, timer or canonical change yet.
 Whole remaining cost qualification must precede original WORKER admission.
+
+#### PREP23 frozen offline measurement configuration
+
+Functional sourcecf42c7d,272committed members/1049794compressed bytes.
+ZIPeb657e25e3d103c2e6bc4da33812a674f7b3e8175739963452a02c84af2b2931;
+configede022151be23825d9406be30411aec4932c05ea07f345db55d4ae011fbf6089.
+ONE initial offline fixture: existing3ebae593…image,1CPU/2GiB/noSwap/128PIDs,
+ROroot/capdropALL/NNP/networknone,64MiBtmpfs,420wall/145soft150hardCPU.
+Normal Bobby build slot covers full lifecycle. Exact RO source ZIP + RO
+canonical + sole RW PREP23 mount.199matching tests/zero skips must PASS
+BEFORE full OLD six-family plan/index/locator density;14GiBread native cap.
+All native/controller/source costs remain INSIDE original240CPU/16GiBread/
+3GiBout/2GiBtemp and fixed23:36:09UTC17Nov. No reset or market-worker grant.
+
+The separate same-mount HOST hash/hardlink/SDK benchmark uses only OLD
+already-accepted files, never a supplied worker PASS/candidate or new data.
+Canonical payload/manifest bytes remain unchanged; intentional link ctime
+changes are not claimed as zero metadata mutation. Retain its own incomplete
+output on failure. Three-user/native/CAS/ongoing gates are still required.
