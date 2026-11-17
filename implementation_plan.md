@@ -1,5 +1,17 @@
 # _get_data Implementation Plan
 
+## F4 dense native trades / caught-up IDLE —17Nov2026, qualified PASS
+
+[Exact corrections, native evidence and next gates](OKX_F4_SIX_FAMILY_CYCLE_COMPOSITION_20261117.md#prep16-actual-closeout--dense-tradesidle-pass-not-commissioning):
+347pure/115native PASS; dense170trades/two ID pages/110overlap/60delta preserve
+same-ms IDs. Opt-in NEW strict journal continues equality; legacy unchanged,
+no old migration. Quiet hints affect END only,never frontier; caught-up roles
+IDLE without GET/output. Source2b58653/836613f; genuine source/harness failures
+retained. Full360CPU/4GiB/128MiB prep settled once,pending0; F4 remaining6000CPU,
+0of3market starts. Three own terminal fixtures removed,2.25MiB new evidence;
+raw/images/manifest/envs untouched. Host whole-pipeline fit/controller/shadow/
+users/CAS then real canary/scheduled/alerts remain; no updater/F5 yet. Goal OPEN.
+
 ## F4 actual whole-index density —17Nov2026, measured PASS
 
 [Actual counts/timings, exact evidence and next gates](OKX_F4_SIX_FAMILY_CYCLE_COMPOSITION_20261117.md#prep15-actual-closeout--whole-index-measurement-pass):

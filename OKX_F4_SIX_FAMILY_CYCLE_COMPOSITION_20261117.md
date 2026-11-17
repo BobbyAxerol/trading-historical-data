@@ -454,3 +454,54 @@ the TWO missing policy test methods to113selectors and assert actual loaded
 count115 BEFORE running. SAME115pass/55soft60hardCPU/120wall/512MiBread/
 actual-terminal/profile/source gates, no image rebuild, provider/canonical IO,
 market start, new clock, cap or refunds. Existing F technical authority applies.
+
+### PREP16 actual closeout — dense trades/IDLE PASS, NOT commissioning
+
+Final functional commits2b58653/836613f; separate final configce141d2.
+347pure PASS/zero skips; final115matching native PASS/zero errors/failures/
+skips in9.241wall-s/9.634CPU-s/149,080KiB peakRSS. Actual retained image,
+1CPU/2GiB/noSwap/128PIDs/no-network/read-onlyroot/NNP/capdropALL/source-only
+mount all verified; actual exit0/PID0/noOOM/restart0/source unchanged.
+Initial genuine source-boundary error and next harness-count STOP remain
+retained and charged, not overwritten or relabelled clean success.
+
+Native dense capture retains170rows across TWO native ID pages,110same-ms
+public overlap and exactly60new projected rows, unchanged old Parquet hash.
+Quiet audited capture creates no projection/new profile/frontier; private
+sizing receipt extends only the next END while keeping exact public START.
+All18original journal regressions include default legacy equality unchanged
+and strict opt-in continuation; immutable policy/migration guards PASS.
+
+Derived from authenticated PREP15 retained physical-profile metadata (NOT a
+new live-source/fresh-overlap audit), new request tails are39,440msETH-USDT,
+58,735msETH-USD-SWAP and2,753msETH-USDT-SWAP rather than five hours. Exact
+starts remain last actual public event, including all same-ms IDs. Actual
+provider responses may still exceed bounded native pages: retain STOP, never
+silently enlarge caps, skip IDs, infer EOF/quiet continuity or bless revision.
+
+Final172memberZIP SHA49865191895a63ddfcc2b1764242ae8a58339dd413ded7bd55d979b6d8eacf9d.
+Terminal `terminal-dense-trades-idle-audit.json` SHA
+ffa12a4c06b83bcb5a851d8673ea3b567ecd3fd52f0835ae76d94be9465c8f31.
+Runtime `phase_f_finish/20261115-F-v1/f4-prep16-trades-idle-20261117`.
+Three exact own terminal fixture containers removed WITHOUT force after
+complete evidence/fresh actual checks; ZIPs/logs/inspect/results retained.
+No image/raw/market payload removed. New retained runtime evidence2,359,296
+allocated bytes before terminal; physical free root185,859,825,664B and
+volume1,089,173,872,640B. No4GiB disk-growth claim from a read-budget debit.
+
+Settled ONCE PASS at full360CPU/4GiBread/128MiBout/128MiBtemp, no refund.
+Original F pending0/stopnull; F4 cumulative9,000CPU/54,492,397,568readB/
+1,862,270,976outB, remaining6,000CPU;0of3market starts. Whole F incl all
+successors240,756.661CPU/5,313,512,079,360readB/207,327,592,448outB;GET0/
+response0. All historical failures/costs/UNKNOWN retained. B0 remains
+pass_with_accepted_waivers; manifest de00e259…, endpoints/three envs unchanged.
+
+Next: complete host whole-pipeline admission/pricing/controller and six-family
+shadow/native/user/CAS finalization by REUSING original publisher/probe helpers;
+then finite real canary and real scheduled/heartbeat/Discord commissioning.
+Maintain2x uncertainty/final reserves, both finite and shared-day ledgers,
+one F4 worker reservation across all substages and exact own-CAS successor pin.
+Daily/metrics/native-trades cadence and shared-day GET caps must be priced
+together; canary success does not auto-grant a second same-day over-cap run.
+No live F4 updater/controller or F5 yet, no GET/CAS/timer; existing F technical
+authority continues without a new micro-approval. Broad goal remains OPEN.
