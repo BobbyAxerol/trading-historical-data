@@ -45,7 +45,12 @@ def _rows(store,window):
     else:
         clause="WHERE dataset='nitro_candle' AND instrument=? AND event_ms>=? AND event_ms<? AND json_extract(payload,'$.bar')=?"
         args=(window.identity,window.start_ms,window.end_ms,'1m' if window.kind=='candles_1m' else '1Dutc')
-    cursor=store.db.execute(SELECT+clause+' ORDER BY id LIMIT 16385',args)
+    # This is the bounded THREE-window private capture, not the full public
+    # history. Walk its INTEGER PRIMARY KEY in exact ID order. The dataset
+    # index otherwise makes SQLite sort/copy every large payload into a temp
+    # B-tree before LIMIT, multiplying disk/IO for dense RFQ package JSON.
+    # Selection, original IDs and the independent row/byte caps are unchanged.
+    cursor=store.db.execute(SELECT+'NOT INDEXED '+clause+' ORDER BY id LIMIT 16385',args)
     try:
         rows=[];size=0
         for row in cursor:
