@@ -1,4 +1,4 @@
-"""Immutable ONE-page F4 plans for native trades and Nitro UTC daily.
+"""Immutable ONE-page F4 plans for native trades and Nitro 1m/UTC daily.
 
 Syntax/window bounds only, NOT published membership or frontier authority.
 The host must prove the plan against its pinned accepted snapshot and the
@@ -48,12 +48,13 @@ class NativePage:
             # Native timestamp seek ONCE; subsequent cursor is a trade ID, NOT
             # a timestamp. Never infer timestamp+1 or collapse same-ms trades.
             return PATHS['trades'], request.params(self.cursor)
-        require(self.kind == 'candles_1Dutc' and spread_id(self.identity) == self.identity
-            and self.start_ms % DAY == self.end_ms % DAY == 0
-            and self.end_ms-self.start_ms <= 2*DAY
+        step=MINUTE if self.kind=='candles_1m' else DAY
+        require(self.kind in {'candles_1m','candles_1Dutc'} and spread_id(self.identity) == self.identity
+            and self.start_ms % step == self.end_ms % step == 0
+            and self.end_ms-self.start_ms <= (8*MINUTE if step==MINUTE else 2*DAY)
             and (self.cursor is None or self.start_ms < self.cursor <= self.end_ms),
             'F4_PAGE_NITRO_EXACT_UTC_DAILY_OVERLAP_PLUS_NEW_DAY')
-        params = dict(sprdId=self.identity, bar='1Dutc', limit='100',
+        params = dict(sprdId=self.identity, bar='1m' if step==MINUTE else '1Dutc', limit='100',
             after=str(self.end_ms if self.cursor is None else self.cursor))
         validate_request(NITRO_DAILY, params)
         return NITRO_DAILY, params
@@ -77,7 +78,7 @@ class NativePage:
         if self.kind == 'rfq_packages':
             require(self.end_ms <= now_ms-15*MINUTE,
                 'F4_PAGE_RFQ_MODELED_PUBLICATION_LAG_NOT_FUTURE_OR_RECENT_EXECUTIONS')
-        if self.kind == 'candles_1Dutc':
+        if self.kind in {'candles_1m','candles_1Dutc'}:
             require(type(spreads) is tuple and self.identity in spreads,
                 'F4_PAGE_NITRO_REQUIRES_ORIGINAL_RELEASED_SPREAD_MEMBERSHIP')
         return self.series()

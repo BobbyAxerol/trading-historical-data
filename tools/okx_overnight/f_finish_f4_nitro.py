@@ -1,4 +1,4 @@
-"""Bounded native Nitro UTC-daily -> ORIGINAL private Store bridge.
+"""Bounded native Nitro 1m/UTC-daily -> ORIGINAL private Store bridge.
 
 One admitted overlap/new-day window, <=3 original wire pages. This is a usable
 capture/recovery/source-audit component, NOT a launcher or commissioning gate.
@@ -28,7 +28,7 @@ from collectors.okx.catalog import strict_json
 from collectors.okx.client import decode_envelope
 from collectors.okx.liquidity_pilot.liquidity import Store, Stop, candle_rows, digest, encoded
 from collectors.okx.liquidity_pilot.public_snapshot import _verify_value
-from collectors.okx.venue_bars import DAY, require
+from collectors.okx.venue_bars import DAY, MINUTE, require
 from loaders.okx_liquidity import expected_schema, _path
 from tools.okx_overnight.f_finish_f4_liquidity_union import (
     ALLOCATOR_KEY, IdBase, _allocator_state, append_records)
@@ -47,6 +47,13 @@ PREFIX = 'f4_cursor:nitro_daily:'
 SCHEMA = 'HMD_F4_PRIVATE_NATIVE_NITRO_DAILY_V1'
 
 
+def cadence(window):
+    """Separate identities/checkpoints; never downsample a native minute bar."""
+    window.request()
+    require(window.kind in {'candles_1m','candles_1Dutc'},'F4_NITRO_NATIVE_CANDLE_CADENCE')
+    return ('1m',MINUTE,8) if window.kind=='candles_1m' else ('1Dutc',DAY,2)
+
+
 def semantic(row):
     return {k: v for k, v in row.items() if k not in
             {'received_ts_ms', 'ingested_ts_ms', 'source_sha256', 'source_row'}}
@@ -60,7 +67,8 @@ def normalize(page, raw, receipt, *, ingested_ms):
     Ingest time is the recorded actual capture clock, never the audit's clock.
     """
     page.request()
-    require(page.kind == 'candles_1Dutc' and type(raw) is bytes and 0 < len(raw) <= MAX_RESPONSE,
+    bar,step,maximum=cadence(page)
+    require(type(raw) is bytes and 0 < len(raw) <= MAX_RESPONSE,
             'F4_NITRO_EXACT_BOUNDED_NATIVE_DAILY_BODY')
     require(type(receipt) is dict and receipt.get('http_status') == 200
             and type(receipt.get('bytes')) is int and receipt['bytes'] == len(raw)
@@ -70,19 +78,19 @@ def normalize(page, raw, receipt, *, ingested_ms):
             'F4_NITRO_ORIGINAL_FIRST_RECEIPT_AND_ACTUAL_INGEST_CLOCK')
     source = decode_envelope(raw)
     require(type(source) is list and len(source) <= 100, 'F4_NITRO_ORIGINAL_NATIVE_100_ROW_PAGE_CAP')
-    values = candle_rows(source, page.identity, '1Dutc', receipt['observed_at_ms'], receipt['response_sha256'])
+    values = candle_rows(source, page.identity, bar, receipt['observed_at_ms'], receipt['response_sha256'])
     stamps = []
     for item in source:
         # candle_rows validated native syntax/numbers even for excluded rows.
         stamp = int(item[0]); stamps.append(stamp)
     upper = page.end_ms if page.cursor is None else page.cursor
     require(stamps == sorted(set(stamps), reverse=True)
-            and all(0 <= stamp < upper and stamp % DAY == 0 for stamp in stamps),
+            and all(0 <= stamp < upper and stamp % step == 0 for stamp in stamps),
             'F4_NITRO_STRICTLY_OLDER_UNIQUE_DESCENDING_NATIVE_UTC_DAYS')
     for value in values:
         value['ingested_ts_ms'] = ingested_ms
     selected = [value for value in values if page.start_ms <= value['event_ts_ms'] < page.end_ms]
-    require(len(selected) <= 2, 'F4_NITRO_ONLY_TWO_CLOSED_NATIVE_DAYS_NOT_FULL_HISTORY')
+    require(len(selected) <= maximum, 'F4_NITRO_ONLY_BOUNDED_NATIVE_CLOSED_WINDOW_NOT_FULL_HISTORY')
     return dict(rows=selected, source_rows=len(source), confirmed_rows=len(values),
                 excluded_rows=len(values)-len(selected), next_cursor=min(stamps) if stamps else page.cursor,
                 boundary_reached=bool(stamps) and min(stamps) <= page.start_ms,
@@ -103,19 +111,23 @@ class Bridge:
     def __init__(self, store, window, *, base, cycle, wire_factory, guard, charge,
                  max_pages=3, fault=lambda point: None):
         require(type(store) is IncrementalLiquidityStore and type(window) is NativePage
-                and window.kind == 'candles_1Dutc' and window.cursor is None
+                and window.kind in {'candles_1m','candles_1Dutc'} and window.cursor is None
                 and type(base) is IdBase and callable(wire_factory) and callable(guard)
                 and callable(charge) and callable(fault) and type(max_pages) is int and 1 <= max_pages <= 3,
                 'F4_NITRO_ORIGINAL_STORE_EXACT_WINDOW_FACTORY_AND_FINITE_THREE_PAGES')
         window.request(); base.validate(); identifier(cycle)
+        self.bar,self.step,self.maximum=cadence(window)
+        self.schema=SCHEMA if self.step==DAY else 'HMD_F4_PRIVATE_NATIVE_NITRO_MINUTE_V1'
+        self.prefix=PREFIX if self.step==DAY else 'f4_cursor:nitro_minute:'
+        self.RAW_KIND='f4_nitro_daily' if self.step==DAY else 'f4_nitro_minute'
         self.store, self.window, self.base, self.cycle = store, window, base, cycle
         self.wire_factory, self.guard, self.charge, self.max_pages, self.fault = wire_factory, guard, charge, max_pages, fault
         root = Path(store.root)
         require(root.is_absolute() and root.resolve() == root and not root.is_symlink()
                 and not store.db.in_transaction, 'F4_NITRO_OWN_PHYSICAL_PRIVATE_STORE')
         self.root_identity = (root.stat().st_dev, root.stat().st_ino)
-        self.binding = digest([SCHEMA, asdict(window), cycle, base.document(), max_pages])
-        self.key = PREFIX+self.binding; self.wire_identity = None
+        self.binding = digest([self.schema, asdict(window), cycle, base.document(), max_pages])
+        self.key = self.prefix+self.binding; self.wire_identity = None
         self._retained_scope = threading.local()
         self.lock_path = root/'f4-nitro-writer.lock'
         self.lock = os.open(self.lock_path, os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW | os.O_NONBLOCK, 0o600)
@@ -132,9 +144,9 @@ class Bridge:
                 _allocator_state(store.db, base, allocation)
                 current = Store.get(store, self.key)
                 if current is None:
-                    require(store.db.execute("SELECT count(*) FROM meta WHERE k LIKE ?", (PREFIX+'%',)).fetchone()[0] < 4096,
+                    require(store.db.execute("SELECT count(*) FROM meta WHERE k LIKE ?", (self.prefix+'%',)).fetchone()[0] < 4096,
                             'F4_NITRO_BOUNDED_PRIVATE_WINDOW_METADATA')
-                    current = dict(schema=SCHEMA, binding=self.binding, window=asdict(window), cycle=cycle,
+                    current = dict(schema=self.schema, binding=self.binding, window=asdict(window), cycle=cycle,
                         base=base.document(), max_pages=max_pages, pages=[], next_cursor=None, status='OPEN', stop=None)
                     Store.set(store, self.key, current)
                 self._state(current)
@@ -164,7 +176,7 @@ class Bridge:
     def _state(self, value=None):
         state = Store.get(self.store, self.key) if value is None else value
         require(type(state) is dict and set(state) == {'schema','binding','window','cycle','base','max_pages','pages','next_cursor','status','stop'}
-                and state['schema'] == SCHEMA and state['binding'] == self.binding
+                and state['schema'] == self.schema and state['binding'] == self.binding
                 and state['window'] == asdict(self.window) and state['cycle'] == self.cycle
                 and state['base'] == self.base.document() and state['max_pages'] == self.max_pages
                 and type(state['pages']) is list and len(state['pages']) <= self.max_pages
@@ -176,7 +188,7 @@ class Bridge:
                     'observed_ms','ingested_ms','raw_path','source_rows','confirmed_rows','excluded_rows','refs'}
                     and page.get('ordinal') == ordinal and page.get('cursor') == expected
                     and page.get('item') == replace(self.window, cursor=expected).item()
-                    and type(page.get('refs')) is list and len(page['refs']) <= 2
+                    and type(page.get('refs')) is list and len(page['refs']) <= self.maximum
                     and type(page['source_rows']) is int and 0 <= page['source_rows'] <= 100
                     and type(page['confirmed_rows']) is int and 0 <= page['confirmed_rows'] <= page['source_rows']
                     and type(page['excluded_rows']) is int and page['confirmed_rows']-page['excluded_rows'] == len(page['refs'])
@@ -402,10 +414,10 @@ class Bridge:
                     require(type(actual[7]) is str,'F4_NITRO_ORIGINAL_NATIVE_MATERIALIZATION_REQUIRED')
                     parts[actual[7]]=True
             lineage.update(encoded(entry)+b'\n')
-        require(sorted(stamps)==list(range(self.window.start_ms,self.window.end_ms,DAY)),
+        require(sorted(stamps)==list(range(self.window.start_ms,self.window.end_ms,self.step)),
                 'F4_NITRO_EXACT_REQUESTED_UTC_DAILY_GRID_NOT_MIN_MAX_OR_EOF')
-        actual_ids=self.store.db.execute("SELECT id FROM records WHERE dataset='nitro_candle' AND instrument=? AND event_ms>=? AND event_ms<? AND json_extract(payload,'$.bar')='1Dutc' ORDER BY id LIMIT 4",
-            (self.window.identity,self.window.start_ms,self.window.end_ms)).fetchall()
+        actual_ids=self.store.db.execute("SELECT id FROM records WHERE dataset='nitro_candle' AND instrument=? AND event_ms>=? AND event_ms<? AND json_extract(payload,'$.bar')=? ORDER BY id LIMIT ?",
+            (self.window.identity,self.window.start_ms,self.window.end_ms,self.bar,self.maximum+1)).fetchall()
         require({item[0] for item in actual_ids}==expected_ids,'F4_NITRO_NO_ORPHAN_OR_EXTRA_CURRENT_WINDOW_ROWS')
         typed_rows=0
         if native:

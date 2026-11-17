@@ -353,7 +353,7 @@ def native_page_wire(admission, work, page, *, root, clock_ms, guard, growth,
     from tools.okx_overnight.f_finish_f4_venue import VenueWire
     require(type(admission) is Admission and type(page) is NativePage
         and callable(authenticate_request), 'F4_ONGOING_NATIVE_EXACT_REVIEWED_PAGE_REQUIRED')
-    spreads=(page.identity,) if page.kind=='candles_1Dutc' else ()
+    spreads=(page.identity,) if page.kind in {'candles_1m','candles_1Dutc'} else ()
     series=page.admit(now_ms=clock_ms(),spreads=spreads)
     require(authenticate_request(page,certificate=admission.frozen,work=work) is None,
         'F4_ONGOING_NATIVE_REQUEST_VALIDATOR_MUST_RAISE_NOT_GREEN_BOOLEAN')

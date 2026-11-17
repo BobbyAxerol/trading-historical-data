@@ -34,7 +34,7 @@ def body(*stamps, confirm='1'):
 
 
 @contextmanager
-def generated(*, max_pages=3):
+def generated(*, max_pages=3, bar='1Dutc'):
     """Own temp ledgers/Store/locator only; transport cannot touch the network."""
     with tempfile.TemporaryDirectory() as directory:
         root=Path(directory).resolve(); index=root/'original.sqlite'
@@ -50,9 +50,12 @@ def generated(*, max_pages=3):
             index=dict(path='crypto/okx/liquidity/generated/original.sqlite',sha256=sha,bytes=len(raw)),
             watermarks=[27,3]))
         pin=u.LocatorPin(index,sha,len(raw),hashlib.sha256(descriptor).hexdigest(),descriptor)
-        window=NativePage('candles_1Dutc',SPREAD,START,START+2*DAY)
+        step=60000 if bar=='1m' else DAY
+        start=(f.ACTIVATED*1000//60000+1)*60000 if bar=='1m' else START
+        end=start+(8 if bar=='1m' else 2)*step
+        window=NativePage('candles_'+bar,SPREAD,start,end)
         model=SimpleNamespace(root=root,window=window,now=window.end_ms+180000,calls=[],wires=[],charges=[],
-            body=body(START+DAY,START,START-DAY),fault=None)
+            body=body(*reversed(range(start-step,end,step))),fault=None)
         def guard():pass
         def charge(key,amount):model.charges.append((key,amount))
         with closing(sqlite3.connect(root/'finite.sqlite',isolation_level=None)) as finite:
