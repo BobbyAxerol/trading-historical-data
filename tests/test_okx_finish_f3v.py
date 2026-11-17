@@ -7,6 +7,7 @@ from tools.okx_overnight import f_finish_f3v_budget as b,f_finish_budget as f
 from tools.okx_overnight import f_finish_f3v_protocol as p,f_finish_f3v_worker as w
 from tools.okx_overnight import f_finish_f3v_host as h,f_finish_f3v_runtime as r
 from tools.okx_overnight import f3v_env_host as env
+from tools.okx_overnight import f_finish_f3v_admission as admission
 from tests.test_okx_finish_f3u import registration as previous
 
 def registration():
@@ -94,6 +95,11 @@ class SuccessorTests(unittest.TestCase):
         with self.assertRaises(f.Refused):b.check_authority(b'{}',b'{}')
         self.assertIn('whole_cpu_clarification_sha256',inspect.getsource(h.candidate_config))
         self.assertIn('validate_whole_history()',inspect.getsource(b.validate_predecessors))
+        old=dict(worker_started_epoch=10,publication_deadline_epoch=500)
+        completed=dict(finished_epoch=20,reservation_settled=True,consumer_released=False)
+        self.assertEqual(admission.historical_clock(old,completed,observed_now=1000),20)
+        with self.assertRaises(ValueError):admission.historical_clock(old,completed,observed_now=19)
+        with self.assertRaises(ValueError):admission.historical_clock(old,dict(completed,finished_epoch=499),observed_now=1000)
 
     def test_one_start_guard_cannot_be_refunded(self):
         source=inspect.getsource(b.reserve)

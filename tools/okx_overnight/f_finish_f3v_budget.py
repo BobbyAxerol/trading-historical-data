@@ -151,6 +151,14 @@ def _meta(db,now_ms,*,active):
     if active:f.require(PREP_STARTED*1000<=now_ms<(WORKER_DEADLINE-120)*1000
         and row[2] is None,'F3V_FIXED_END_OR_STOP')
 
+def existing_preparation(db,*,now_ms):
+    """Continue technical prep ONLY; never reset SQL or reuse a data start."""
+    validate_predecessors();_meta(db,now_ms,active=True)
+    rows=db.execute('SELECT token,kind,reserved,actual,state,started_ms FROM reservations').fetchall()
+    f.require(rows==[(PREP_TOKEN,'PREP',f.encoded(PREP).decode(),None,'PENDING',int(PREP_STARTED*1000))]
+        and not (ROOT/'stage-1').exists() and not (ROOT/'prep-1').exists(),
+        'F3V_ONLY_UNSETTLED_ORIGINAL_PREP_ZERO_FIXTURE_OR_WORKER_START')
+
 def reserve(db,*,binding,token,stage,kind,source_sha,budget,now_ms,temp_peak_bytes=0):
     validate_predecessors();f.digest(binding);f.digest(token);f.digest(source_sha)
     f.require(stage=='F3' and kind=='WORKER' and 0<=temp_peak_bytes<=GIB,'F3V_FINITE_PRIVATE_WORKER_ONLY')

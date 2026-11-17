@@ -22,6 +22,35 @@ from tools.okx_overnight import f_finish_f2q3_control as actual_f2
 MANIFEST='9933bdc780fab81acf99d5dfd0418552c92431267ad2ef0b17f0a888d89d31e1'
 COMPLETION=prior.COMPLETION
 
+def historical_clock(reg,completion,*,observed_now):
+    """Validate an already completed predecessor, not a current launch clock."""
+    finished=completion['finished_epoch']
+    require(reg['worker_started_epoch']<=finished<reg['publication_deadline_epoch']-60
+        and finished<=observed_now and completion['reservation_settled'] is True
+        and completion['consumer_released'] is False,'F3V_PINNED_HISTORICAL_TERMINAL_CLOCK')
+    return finished
+
+def historical_f2_inputs():
+    """Same complete original result/profile validator at PINNED past completion.
+
+    Fresh exact Docker inspection is still required NOW. New F3V authority,
+    resource and deadline gates use NOW, never this historical timestamp.
+    """
+    pins={'control/worker-registration.json':'9cd173dda1e969220c846f4ca91c909d3ce923d9b766296fed2013b4176ff968',
+        'control/actual-terminal.json':'11b6866358b44eb69873e1ebb7e5d3d5e200dd50431e615ca8b0dbab25ea53ec',
+        'completion.json':'66cc97e6ec6ab91f92232ef3887c774ccd7ee263112dceec0e190cd899ac2c3e',
+        'out/result.json':c.RESULT}
+    for name,pin in pins.items():require(sha(c.OLD/name)==pin,'F3V_EXACT_HISTORICAL_F2_INPUT_PINS')
+    reg=a.document(c.OLD/'control/worker-registration.json')
+    reg=dict(reg,registration_sha256=pins['control/worker-registration.json'],
+        result_sha256=c.RESULT,actual_terminal_sha256=pins['control/actual-terminal.json'])
+    complete=a.document(c.OLD/'completion.json');result=a.document(c.OLD/'out/result.json')
+    actual=actual_f2.inspect(c.CID)
+    at=historical_clock(reg,complete,observed_now=time.time())
+    actual_f2.release.settled_result(reg,result,actual,cid=c.CID,now=at)
+    return dict(historical_finished_epoch=at,completion_sha256=pins['completion.json'],
+        actual_predecessor_terminal_verified_now=True,new_worker_clock_changed=False)
+
 def approved_projection(current,previous):
     require(hashlib.sha256(current).hexdigest()==MANIFEST
         and hashlib.sha256(previous).hexdigest()==prior.MANIFEST,'F3R_EXACT_TWO_OWNER_APPROVED_PINS')
@@ -52,7 +81,7 @@ def inspect_predecessor():
     frozen.checkout_map(a.document(old/'config.json')['source_sha256'],lambda name:a.read(a.REPO/name))
     require(a.document(budget.ROOT/'authority.json')['manifest_sha256']==MANIFEST,'F3V_OWNER_APPROVED_SAME_READ_PIN')
     actual_f2.prior.clean_prior();frozen.frozen_configs()
-    actual_f2.old_inputs();frozen.frozen_a1()
+    historical=historical_f2_inputs();frozen.frozen_a1()
     for path,pin in ((final.WORK/'completion.json',COMPLETION),
         (final.WORK/'released.json',prior.RELEASED),(c.ROOT/'publication/prepared.json',prior.PREPARED),
         (c.PACKET/'settlement.json',prior.SETTLED)):
@@ -79,4 +108,5 @@ def inspect_predecessor():
     return dict(status='F3N_AUTHENTICATED_GENUINE_N3_F2_RELEASE_NOT_WORKER_ADMISSION',
         manifest_sha256=MANIFEST,predecessor_receipt_sha256=COMPLETION,
         actual_container_id=c.CID,observed_epoch=time.time(),manifest_adopted=True,
+        historical_f2=historical,
         explicit_owner_approved_pin_only=True)
