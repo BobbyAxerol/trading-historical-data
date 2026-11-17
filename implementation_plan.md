@@ -1,5 +1,17 @@
 # _get_data Implementation Plan
 
+## F4 maximum native windows + actual two-user reader —17Nov2026, PASS
+
+[Exact native/user evidence and accounting](OKX_F4_SIX_FAMILY_CYCLE_COMPOSITION_20261117.md#prep19-actual-closeout--maximum-native-and-two-real-users-pass):
+146native PASS/0skip incl300minute/100joined-metric/2daily maximum windows.
+Bobby/Thanhvuong each actual all-six public data_loader queries PASS,identical
+hashes,~3.1–3.2CPU-s/~131–132MiB RSS;native reader ACL/private-state denials PASS.
+Distinct rc9/rc12/rc13 release provenance and installed rc13 preserved;no env/
+manifest/ACL change. Full300CPU/2GiBread/128MiBout prep settled once,pending0;
+F4 remaining5100CPU,0of3market starts. Own exited fixture removed,evidence kept.
+Measured partial costs are NOT whole commissioning fit;host/publication/
+scheduled/alerts still mandatory. No updater/F5;original authority continues.
+
 ## F4 fixed-layout shadow adapter —17Nov2026, native PASS
 
 [Exact source/config and actual closeout](OKX_F4_SIX_FAMILY_CYCLE_COMPOSITION_20261117.md#prep18-actual-closeout--fixed-layout-shadow-pass-not-commissioning):

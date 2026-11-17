@@ -784,3 +784,62 @@ and independently authenticates the installed rc13 wheel/all25code members;
 no downgrade, provenance rewrite or grant. Six focused pure cases PASS/0skip,
 including mixed versions and unknown-version refusal. Same PREP19 cap/clock,
 still zero baseline unit starts before this separately frozen correction.
+
+### PREP19 actual closeout — maximum native and two real users PASS
+
+Maximum-window functional4a17c44/config1152e54,181committed native members,
+ZIP SHA8258f6e48458097a551d719ba6775cf106a3233731f68a2f219c4890491ebce5.
+146native PASS/zero errors/failures/skips,12.647CPU-s/12.281wall-s/151184KiB
+peakRSS; exact source-only Docker profile exit0/PID0/noOOM/restart0.
+375matching pure PASS before the maximum run;380matching pure PASS after
+consumer helper, six focused pure PASS after historical-reader correction.
+All initial fixture/pre-start refusals retained; no failed native/user retry.
+
+| Actual generated maximum window | Native rows | New rows | Original source → writer → SDK CPU-s | SDK pages |
+|---|---:|---:|---:|---:|
+| Minute bars |300|295|1.321|43|
+| Metrics, four original native features |100|99|0.937|15|
+| Daily, all six universe memberships |2|1|0.099|1|
+
+These are NOT tiny8row extrapolations, but their old index is explicitly small.
+Weighted5minute/5metrics/531daily basis63.768CPU/cycle must ADD PREP15 full
+actual old-index/all-tail78.703CPU/cycle. Four times that sum (two cycles,2x
+uncertainty) is569.887CPU, NOT total commissioning. Maximum RFQ/core capture,
+actual all-six shadow/native package, publication/controller/finalization,
+scheduled/heartbeat/Discord still require whole remaining fit/qualification.
+Runtime `measured-cost-basis-not-admission.json` explicitly refuses a full-fit
+claim; no market admission is inferred from these measurements.
+
+Actual baseline consumer sourcedfc0486: Bobby .venv and Thanhvuong .venv
+each PASS all six public data_loader aliases with identical query SHA values.
+All25 installed rc13 code members and unchanged native codecs checked before/
+after. Historical rc9/rc12/rc13 dataset provenance remains exact and distinct.
+
+| Actual existing environment | Cgroup CPU-s | Wall-s | Peak RSS KiB | Read+decode bytes |
+|---|---:|---:|---:|---:|
+| Bobby .venv |3.200|3.572|135648|617749035|
+| Thanhvuong .venv |3.074|3.196|133952|617745657|
+
+Both actual finite unit profiles collected live:1CPU/2GiB/noSwap/128PIDs/
+no-network/NNP/capabilities dropped/normal shared3CPU8GiB; actual exit0 and
+zeroOOM. Positive exact Decimal/half-open ranges and bounded page/cursor
+checks; Thanhvuong actual native write ACL/private-state read denials PASS.
+No environment upgrade, ACL grant or canonical change. This is CURRENT
+published data only, not a new candidate/all-three-env commissioning.
+
+Terminal `terminal-maximum-and-consumer-audit.json` SHA
+f4980aa681bff05ec8bdbbb1e76c0783fbf0dc97d1528d08b742b847d8d618c2,
+runtime `phase_f_finish/20261115-F-v1/f4-prep19-maximum-windows-20261117`.
+Full300CPU/2GiBread/128MiBout/128MiBtemp settled ONCE PASS,pending0/stopnull.
+F4 cumulative9900CPU/69524783104readB/2399141888outB,5100CPU remaining;
+0of3market starts/GET0/response0. Whole F241656.661CPU/5328544464896readB/
+207864463360outB. All old debits/UNKNOWN and original deadline retained.
+
+Only exact owned terminal fixture removed WITHOUT force; transient baseline
+units collected normally. Full evidence retained1273856allocatedB (~1.21MiB)
+before terminal. Physical free root185838628864B/volume1089170763776B; not
+all host-wide variation is this work. No image/raw/data/checkpoint deletion.
+Canonical de00e259… unchanged; B0 pass_with_accepted_waivers unchanged.
+No F4 market worker/controller/permanent updater or F5 is active yet. Goal
+OPEN; continue host integration/whole-fit then finite dual-ledger commissioning
+under original F authority, without another micro-approval.
