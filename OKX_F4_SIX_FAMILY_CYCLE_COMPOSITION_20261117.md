@@ -186,7 +186,7 @@ Whole-density performance and actual commissioning are still outstanding.
 
 Configuration: original F4 PREP14 token
 `723a394efc0db03101fb90f2795ebe8c9c94aaa9ba8fb9338445a829c6d9ece4`,
-firstprep17Nov19:17:29UTC, fixed deadline17Nov21:17:29UTC;
+firstprep17Nov18:57:29UTC, fixed deadline17Nov20:57:29UTC;
 180TOTALCPU-s/2GiBread/64MiBout/128MiBtemp, all technical failures included.
 Source/generated fixtures ONLY: zero canonical mounts, GET, CAS, env or timer.
 The exact epoch in immutable authority.json is authoritative over display.
