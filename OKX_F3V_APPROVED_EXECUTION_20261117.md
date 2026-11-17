@@ -102,3 +102,34 @@ No GET, image build/pull, raw cleanup, A1 retry, other-project edit, timer,
 push/merge or broad dependency sync. Stop with evidence on any failed gate.
 B0 stays `pass_with_accepted_waivers`; F2 remains public, F3 not yet released,
 A1 remains BLOCKED_RETAINED, and F4/F5 retain separate remaining gates.
+
+## Subsequent preparation correction and actual qualification
+
+The first dispatcher stopped before any fixture/data worker. A historical
+F2 result validator incorrectly applied its old publication deadline to NOW.
+It is not data loss or a reason to renew that predecessor's clock. Retained
+original F3V source/config/failure live in `retained-preparation-1/`.
+
+Correction commit:`1aa3925`. F3V now checks the SAME complete original result
+and actual exact Docker profile, using the immutable old completion timestamp
+only for historical timeliness. It pins old registration/result/terminal/
+completion bytes, confirms the terminal again NOW, and independently enforces
+the new F3V clocks NOW. No old worker/source/manifest/SQL was modified.
+
+The pending ORIGINAL250CPU prep was reused without resetting costs; no
+fixture or data start had yet occurred. The separately committed NEW config
+is `3f21c88`, `configs/okx_finish_f3v_20261117_r1.json`, SHA256
+`b11a8a83cb54c276185758811ea0c7953c4ccadc0f7dc09ecdde7d454abb5a5a`.
+Its317-member frozen ZIP SHA256 is
+`af424e7b9071db85ca660e2485dd346591cb84303ef23dd7db7975f7dd83335a`.
+The original config above remains immutable; it is no longer the active one.
+
+Dispatcher:`primus-hmd-okx-f3v-control-20261117-r1.service`;
+actual admission uses the ordinary `primus-build` slot.
+Fresh offline native qualification PASS:324tests,0errors,0failures,0skips;
+2.582762CPU-seconds,29,602,597rchar bytes,139,668KiB peak RSS. This is NOT
+market-data acceptance. Full conservative250CPU/1GiB-read/32MiB-output prep
+debit includes ALL source preparation and failed technical preflight costs.
+Receipt:`prep-1/qualification-1/result.json`; prep settled PASS exactly once.
+The data-worker's own matching283tests and actual full fit/acceptance/user/
+CAS/environment gates still have to run; no publication PASS is claimed here.
