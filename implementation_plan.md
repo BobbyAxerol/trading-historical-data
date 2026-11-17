@@ -1,5 +1,17 @@
 # _get_data Implementation Plan
 
+## F4 delta-only RFQ/Nitro —17Nov2026, source/native PASS
+
+[Contract, exact tests and closeout](OKX_F4_LIQUIDITY_DELTA_20261117.md#actual-closeout--pass17nov2026):
+327fresh stdlib/62native PASS. Original native source audit → delta-only
+original Store/Parquet/index → original SDK;preserve full private capture,
+all RFQ legs,original IDs and excluded-ID watermark. Generated union adds
+ONLY new rows;no old overlap duplication. Source8cd231e/harness0a2d204;
+7.017s native/148560KiB RSS/noOOM. Full360CPU/4GiB/128MiB prep settled once,
+pending0;one own terminal fixture removed after preserving evidence.
+F4 remaining7860CPU/0of3market starts;manifest/envs unchanged,no GET/timer/F5.
+Whole-cycle/actual public-overlap/user/release/scheduled gates remain open.
+
 ## F4 public-history overlap —17Nov2026, native/actual-reader PASS
 
 [Source, actual public-tail proof and closeout](OKX_F4_PUBLIC_HISTORY_OVERLAP_20261117.md#actual-closeout--pass17nov1737utc):

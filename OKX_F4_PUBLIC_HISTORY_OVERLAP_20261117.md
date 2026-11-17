@@ -121,8 +121,8 @@ attributed to this prep; no market payload was fetched/copied/deleted.
 
 Settled ONCE PASS with FULL conservative180CPU/2GiBread/16MiBout/128MiBtemp,
 including prior errors/prep/control/cleanup,not claimed as actual measurements.
-F4 cumulative6780CPU/26575110144readB/251658240outB;8220CPU-s and0/3 market
-worker starts remain. Original ledger81225.555CPU/1234098454528readB/
+F4 cumulative6780CPU/26575110144readB/251658240outB;8220CPU-s remain and0/3
+market-worker starts used. Original ledger81225.555CPU/1234098454528readB/
 59699625984outB;whole F238536.661CPU/5285594791936readB/205716979712outB.
 Pending0/stopnull; every successor debit retained, no cap/clock reset.
 Canonical manifest still `de00e259…`;zero GET/CAS/install/timer/F5. Actual

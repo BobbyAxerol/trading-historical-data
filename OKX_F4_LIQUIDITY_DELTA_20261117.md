@@ -60,3 +60,53 @@ normal primus-build slot,source-only mount,zero real market-data mount/GET.
 This is not F4 commissioning:whole controller/actual overlap and two-user/CAS/
 canary/scheduled/heartbeat/alert gates and fit remain before an updater/F5.
 A1 stays BLOCKED_RETAINED and70 daily quarantines remain unresolved.
+
+## Actual closeout — PASS,17Nov2026
+
+Source `8cd231e`,fixed fixture harness `0a2d204`;162 committed source members
+matched before/after execution. Frozen ZIP SHA
+`bd0ef11ffa8dc01fdd6853ae2ec3884bc07eb8222a227c18b7edf60ea1f63a37`.
+Fresh327stdlib and62native tests PASS,zero errors/failures/skips. Pure run
+16.962wall/7.211CPU-s. Native7.017wall/7.320CPU-s,148560KiB peak process RSS,
+55467020B read; absent kernel memory.peak reported UNAVAILABLE_NOT_INVENTED.
+These are generated data,not new provider/real canonical source acceptance.
+
+Native fixtures actually exercised whole RFQ delta+all legs through original
+SDK/exact decimal128,original signed Nitro values,and all-overlap/no-output.
+Highest excluded private ID was retained in descriptor watermark. Generated
+old-preserving union contained old event9 plus ONLY new28/29/30;no repeated
+old package. Financial changes,missing keys,bad original typed source,ambient
+writer alias and preexisting destination correctly refused. This metadata
+fixture does NOT certify any actual old public shard or its coverage.
+
+Two preparation refusals were retained:initial token-format validation,and
+inline bundle preparation confusing an entire test module with a class. Both
+were BEFORE container creation/data IO. The committed explicit harness uses
+the original module/class root resolver;only ONE native container was started.
+No old starts,quota,deadline or failure receipts were erased/renewed.
+
+Container8fcab5a945360d12be2870c6f638bc6a9f50a5ea1a31ed92d132de6d0f6fbd59
+actually exit0/PID0/noOOM/restart0;kernel/profile/source-only mount checked.
+Removed that exact terminal container without force after retaining logs,
+source/config/inspection. No image/raw or other collector removed. Generated
+Parquet/DB/tmpfs vanished with the disposable test container,not market data.
+
+Terminal `terminal-liquidity-delta-audit.json` SHA
+`389c1c6c25c3062db6c95e9f40e934b81f8120d88f19fc4b8cd3e20b0095db96`.
+Evidence allocated757760B before terminal;physical free bytes root186276761600,
+volume1089486671872. Host-space fluctuation is not attributed to this prep.
+
+Settled ONCE PASS at FULL conservative360CPU/4GiBread/128MiBout/128MiBtemp,
+including all preparation/refusals/tests/controls/cleanup,NOT measured usage.
+Original F4 cumulative7140CPU/30870077440readB/385875968outB;7860CPU-s remain,
+with0/3market-worker starts used. Original ledger81585.555CPU/1238393421824readB/
+59833843712outB;whole F238896.661CPU/5289889759232readB/205851197440outB.
+Pending0/stopnull and every prior debit retained. Manifest still `de00e259…`;
+zero GET/CAS/install/image-build/timer/F5. F4 remains NOT_COMMISSIONED.
+
+Next work under original F is composing the existing qualified components
+into the complete bounded controller/cycle,authenticating actual pinned public
+overlap before union,then actual source/readback/user/release/canary/scheduled
+heartbeat+alert gates and whole-remaining-work fit. Neither a fixture nor this
+delta helper grants a timer or an F5 start. No additional micro-approval is
+requested for work already inside F;unsafe scope/budget/identity drift stops.
