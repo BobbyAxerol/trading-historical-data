@@ -23,9 +23,9 @@ DEADLINE=START+200*DAY
 
 
 @contextmanager
-def native_group(kinds,*,count=8):
-    with captured(kinds[0],count=count) as model,ExitStack() as contexts:
-        prepared=[fixture(kind,split=True,count=count) for kind in kinds]
+def native_group(kinds,*,count=8,closed_steps=20):
+    with captured(kinds[0],count=count,closed_steps=closed_steps) as model,ExitStack() as contexts:
+        prepared=[fixture(kind,split=True,count=count,closed_steps=closed_steps) for kind in kinds]
         windows=tuple(item[0] for item in prepared)
         wire=VenueWire(venue_windows=windows,pauses=model.wire.pauses,ledger=model.meter,
             root=model.wire.root,cycle=CYCLE,clock_ms=lambda:model.now,

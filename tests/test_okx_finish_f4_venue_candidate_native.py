@@ -28,9 +28,10 @@ from tests.test_okx_venue_reader import VenueReaderTests
 
 
 @contextmanager
-def prepared(kind='minute',*,changed_old=False,membership=False):
+def prepared(kind='minute',*,changed_old=False,membership=False,count=None,closed_steps=20):
     kinds=(kind,) if kind in {'minute','daily'} else c.grouped.METRIC_KINDS
-    with native_group(kinds,count=2 if membership else 8) as (model,journals,original,wire):
+    count=(2 if membership else 8) if count is None else count
+    with native_group(kinds,count=count,closed_steps=closed_steps) as (model,journals,original,wire):
         case=VenueReaderTests();case.setUp()
         try:
             value=project(journals,original,wire);old=deepcopy([r for r in value['rows']
