@@ -1,5 +1,24 @@
 # _get_data Implementation Plan
 
+## F4 host composition / PREP23 STOP —17Nov2026, not commissioned
+
+[Actual source and retained evidence](OKX_F4_SIX_FAMILY_CYCLE_COMPOSITION_20261117.md#prep23-final-correction-stop--no-fourth-native-start):
+7180261 composes actual terminal -> original shadow -> three-user probes ->
+CAS -> post probes;12focused stdlib PASS/0skip. New whole-shadow and maximum
+core cost measurementscf42c7d are NOT full fit/commissioning. Final native
+199run/198PASS/1generated index-fixture error,actual exit1/noOOM/restart0.
+Only fixture corrected ine58800f; final corrected native NOT_RUN. All three
+fixture starts consumed, full240CPU/16GiBread/3GiBout debit settled ONCE;
+initial missing read charged full14GiB, not zero. Pending0/stopnull;F4
+remaining4500CPU/market0of3/GET0. Own evidence3.43MiB retained; three exact
+owned exited fixtures removed WITHOUT force, no images/raw/data removed.
+Canonical de00e259…unchanged, updater NOT_COMMISSIONED,A1 BLOCKED_RETAINED.
+[ONE-extra-verification proposal, not activated](OKX_F4_PREP23_EXTRA_VERIFICATION_PROPOSAL_20261117.md):
+90CPU/2GiBread/64MiBout/300inclusive seconds,1CPU/2GiB/offline/one start,
+still inside original F4 caps. Explicit extra-start approval is required;
+do not rename a fourth PREP23 retry. Whole OLD cost/ALL-stage fit and actual
+canary/scheduled/native/users/alerts remain required before F4/F5 completion.
+
 ## F4 namespace/RFQ density qualification —17Nov2026, offline PASS
 
 [PREP22 exact configuration/corrections/evidence](OKX_F4_SIX_FAMILY_CYCLE_COMPOSITION_20261117.md#prep22-original-namespace-integration-and-bounded-rfq-density):
