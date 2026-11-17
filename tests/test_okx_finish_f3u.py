@@ -1,11 +1,13 @@
 """F3U fixed amended clocks/cumulative arithmetic; fixtures are not data proof."""
 import inspect
+import hashlib
 import unittest
 from tools.okx_overnight import f_finish_f3u_budget as b,f_finish_budget as f
 from tools.okx_overnight import f_finish_f3u_protocol as p,f_finish_f3u_worker as w
 from tools.okx_overnight import f_finish_f3u_host as h,f_finish_f3u_runtime as r
 from tools.okx_overnight import f3u_env_host as env
 from tests.test_okx_finish_f3s import registration as previous
+from tools.okx_overnight import f3u_predecessor as frozen
 
 
 def registration():
@@ -63,6 +65,11 @@ class RecoveryTests(unittest.TestCase):
         self.assertIn("kind='WORKER'",inspect.getsource(b.reserve))
         self.assertIn("frozen['side_receipts']",inspect.getsource(b.validate_predecessors))
         self.assertIn("'prep-completion.json'",inspect.getsource(b.validate_predecessors))
+        frozen.checkout_map({'other.py':hashlib.sha256(b'old').hexdigest()},lambda name:b'old')
+        with self.assertRaises(ValueError):
+            frozen.checkout_map({'other.py':hashlib.sha256(b'old').hexdigest()},lambda name:b'new')
+        with self.assertRaises(ValueError):
+            frozen.checkout_map({frozen.SELECTION:frozen.OLD},lambda name:b'unapproved fix')
 
     def test_profile_private_no_retry_or_network(self):
         argv=r.create_argv('a'*64,'b'*64)

@@ -23,6 +23,7 @@ from tools.okx_overnight import f_finish_f3u_runtime as runtime,f_finish_f3n_art
 from tools.okx_overnight import f_finish_f3_env as environment
 from tools.okx_overnight import f_finish_f3u_admission as admission
 from tools.okx_overnight import f_finish_f3u_budget as recovery
+from tools.okx_overnight import f3u_predecessor as frozen_predecessor
 from tools.okx_overnight import a1_meter as meter,n03_bundle as bundle
 from tools.okx_overnight.authority import host_admission
 from tools.okx_overnight.dr1_release_package import committed_source
@@ -97,7 +98,7 @@ def checked_config():
     committed_source(a.REPO,*source())
     require(subprocess.check_output(['git','show','HEAD:'+CONFIG.relative_to(a.REPO).as_posix()],
         cwd=a.REPO,timeout=20)==actual,'F3_HOST_CONFIGURATION_ALREADY_COMMITTED')
-    c2.checked_config();a.frozen_a1()
+    frozen_predecessor.frozen_configs()
     return config
 
 
