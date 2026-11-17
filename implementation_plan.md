@@ -1,5 +1,18 @@
 # _get_data Implementation Plan
 
+## F4 core/Nitro-minute composition —17Nov2026, offline PASS
+
+[Source, exact integration tests and remaining gates](OKX_F4_CORE_CYCLE_COMPOSITION_20261117.md):
+330fresh stdlib/74final native PASS. Original core audit/public SDK overlap →
+original delta-only projector → private bundle/SDK; preserve old acquisitions
+and separate index intervals. Complete native Nitro1m alongside daily,distinct
+checkpoints/exact grids; core requests bound to immutable plan/shared pauses.
+Source8dc5ca2/653c63f,harnessdd4b6da;initial fixture role failure retained.
+Full600CPU/4GiB/64MiB prep settled once,pending0;three own terminal test
+containers removed after evidence. F4 remaining7260CPU,0of3market starts used.
+Manifest/envs unchanged,no GET/CAS/timer/F5. Whole controller/canary/fit,
+actual users/release/scheduled/alert and ongoing commissioning remain open.
+
 ## F4 delta-only RFQ/Nitro —17Nov2026, source/native PASS
 
 [Contract, exact tests and closeout](OKX_F4_LIQUIDITY_DELTA_20261117.md#actual-closeout--pass17nov2026):
