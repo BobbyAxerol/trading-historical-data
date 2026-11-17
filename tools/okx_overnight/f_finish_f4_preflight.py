@@ -44,6 +44,15 @@ CLASSES = (
 MIB, GIB = 1024**2, 1024**3
 
 
+def optional_peak(cgroup):
+    """Kernel-dependent counter: report absence, never fabricate a peak."""
+    path = Path(cgroup)/'memory.peak'
+    try:value = int(path.read_text())
+    except FileNotFoundError:return None, 'UNAVAILABLE_NOT_INVENTED'
+    require(value >= 0, 'F4_PREP8_NONNEGATIVE_ACTUAL_MEMORY_PEAK')
+    return value, 'MEASURED'
+
+
 def inside(mode, source_pin, deadline):
     """Invoked only by the frozen source bootstrap in actual offline container."""
     import signal
@@ -64,10 +73,12 @@ def inside(mode, source_pin, deadline):
     cg = own_cgroup();logical = dict(read_bytes=0, decode_bytes=0)
     def usage():
         cpu = int(dict(v.split() for v in (cg/'cpu.stat').read_text().splitlines())['usage_usec'])/1e6
+        peak, peak_status = optional_peak(cg)
         return dict(read_charged_bytes=max(logical['read_bytes'], process_io()['rchar'])
             + logical['decode_bytes'], logical=dict(logical), cgroup_cpu_seconds=cpu,
             peak_rss_kib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
-            cgroup_memory_peak_bytes=int((cg/'memory.peak').read_text()))
+            cgroup_memory_current_bytes=int((cg/'memory.current').read_text()),
+            cgroup_memory_peak_bytes=peak, cgroup_memory_peak_status=peak_status)
     def guard():
         require(time.time() < deadline-60 and time.monotonic()-started < 280,
             'F4_PREP8_FIXED_WALL_NO_RENEWAL')
@@ -114,8 +125,9 @@ def inside(mode, source_pin, deadline):
 
 
 def run(mode):
-    require(mode in {'fixtures', 'inputs'} and os.getuid() == 1000 and REPO.resolve() == REPO,
+    require(mode in {'fixtures', 'fixtures-r1', 'inputs'} and os.getuid() == 1000 and REPO.resolve() == REPO,
         'F4_PREP8_EXACT_OWNER_SOURCE_AND_MODE')
+    folder = mode;mode = 'fixtures' if mode == 'fixtures-r1' else mode
     resource.setrlimit(resource.RLIMIT_CPU, (35, 40))
     authority = json.loads((PREP/'authority.json').read_bytes())
     require(authority['token'] == TOKEN and authority['deadline_epoch'] == DEADLINE
@@ -137,12 +149,22 @@ def run(mode):
         and ledger['per_stage']['F4']['cpu_millis'] <= 15000000,
         'F4_PREP8_ORIGINAL_AND_AMENDED_WHOLE_F_INCLUSIVE_FIT')
     admission = normal_slot();host = host_admission(bulk=ROOT, local=Path('/srv/primus/historical-market-data/logs'))
+    if folder == 'fixtures-r1':
+        prior = json.loads((PREP/'fixtures/result.json').read_bytes())
+        prior_inspect = json.loads((PREP/'fixtures/inspect.json').read_bytes())
+        prior_log = (PREP/'fixtures/output.log').read_text()
+        require(prior['status'] == 'F4_PREP8_STOP_RETAINED'
+            and prior['report'] is None and not prior_inspect['State']['Running']
+            and prior_inspect['State']['ExitCode'] == 1 and not prior_inspect['State']['OOMKilled']
+            and prior_inspect['RestartCount'] == 0 and 'FileNotFoundError' in prior_log
+            and '/sys/fs/cgroup/memory.peak' in prior_log,
+            'F4_PREP8_ONLY_EXPLICIT_RETAINED_OPTIONAL_COUNTER_FIXTURE_CORRECTION')
     if mode == 'inputs':
-        fixture = json.loads((PREP/'fixtures/result.json').read_bytes())
+        fixture = json.loads((PREP/'fixtures-r1/result.json').read_bytes())
         require(fixture['failure'] is None and fixture['report']['payload']['tests_run'] >= 47
             and fixture['report']['status'] == 'F4_PREP8_OFFLINE_PASS_NOT_COMMISSIONING',
             'F4_PREP8_REAL_READ_ONLY_AFTER_MATCHING_NATIVE_PASS')
-    out = PREP/mode;require(not out.exists(), 'F4_PREP8_NO_AUTOMATIC_RETRY_OR_OVERWRITE')
+    out = PREP/folder;require(not out.exists(), 'F4_PREP8_NO_AUTOMATIC_RETRY_OR_OVERWRITE')
     roots = [name.rsplit('.', 1)[0] if not name.endswith('_native') else name for name in CLASSES]
     files = closure(REPO, ['tools/okx_overnight/f_finish_f4_preflight.py',
         *(name.replace('.', '/')+'.py' for name in roots)])
@@ -165,7 +187,7 @@ def run(mode):
         "from tools.okx_overnight.f_finish_f4_preflight import inside;"
         f"sys.exit(inside({mode!r},{source_pin!r},{DEADLINE!r}))")
     argv = ['sudo', '-n', 'docker', 'run', '-d', '--pull', 'never', '--name',
-        'primus-hmd-f4-prep8-'+mode+'-20261117', '--restart', 'no', '--read-only', '--network', 'none',
+        'primus-hmd-f4-prep8-'+folder+'-20261117', '--restart', 'no', '--read-only', '--network', 'none',
         '--ipc', 'private', '--cgroup-parent', 'primus-build.slice', '--cap-drop', 'ALL',
         '--security-opt', 'no-new-privileges', '--cpus', '1', '--memory', '2g', '--memory-swap', '2g',
         '--pids-limit', '128', '--user', '1000:1000', '--tmpfs', '/tmp:rw,nosuid,noexec,size=128m',

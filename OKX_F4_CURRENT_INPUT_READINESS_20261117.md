@@ -56,6 +56,14 @@ four metrics from one tail, bounded daily extension, corrupted shard/hash and
 snapshot change. Native/current actual-input outcomes are NOT_RUN here and
 must be recorded separately. Generated snapshots are not actual source proof.
 
+First native fixture container stopped before tests at optional `memory.peak`
+measurement: the host kernel does not expose that cgroup file. Actual exit1,
+noOOM/restart0; source ZIP only, zero market mounts/GET. Source correction
+reports a missing peak as`UNAVAILABLE_NOT_INVENTED`, keeps actual RSS/current
+memory/hard limit/OOM evidence, and permits one explicit`fixtures-r1` receipt
+only for this exact retained diagnostic. No automatic retry loop, renewed
+clock, new reservation, market worker or overwrite of original evidence.
+
 ## Remaining F4 gates
 
 This readonly readiness does not yet qualify core/RFQ/Nitro frontiers, wire
