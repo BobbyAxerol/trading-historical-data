@@ -843,3 +843,42 @@ Canonical de00e259… unchanged; B0 pass_with_accepted_waivers unchanged.
 No F4 market worker/controller/permanent updater or F5 is active yet. Goal
 OPEN; continue host integration/whole-fit then finite dual-ledger commissioning
 under original F authority, without another micro-approval.
+
+### PREP20 — future shadow-query fences, source-only PASS
+
+Original F source-only token379315f9a7983142c33b3f4bbdc590acbb210a0d5550bfb2fcb97625a5874d49;
+first17Nov20:59:52.750011UTC/deadline21:29:52.750011UTC. Inclusive60CPU-s/
+64MiBread/4MiBout/16MiBtemp reserved BEFORE edits;zeroGET/response/native
+unit starts. Functional0525a58; no live module, installed reader or endpoint edit.
+
+Two future-shadow issues corrected before any candidate/publication launch:
+
+- Construct the original installed SDK/hash-authenticate its index BEFORE
+  nomination SQL, then use its original signature-fenced readonly _db rather
+  than a separate unverified metadata connection. Core uses the exact already
+  pinned descriptor and original native SDK on payload iteration.
+- Perform native write-ACL denials through the canonical RW alias, NOT the
+  unit's read-only shadow bind. EROFS is deliberately rejected, never accepted
+  as native ACL proof. Proposed-manifest shadow queries remain UNIT-private;
+  publisher must place only its NEW inactive prefixes before pre-CAS probes.
+
+Eight focused stdlib PASS/zero skips/native imports refused,0.031CPU-s/
+715667readB. Includes missing-reader refusal BEFORE opening non-SQLite bytes,
+canonical-vs-shadow ACL routing and shared-path dedupe. This source correction
+has NOT been rerun natively; PREP19's actual two-user evidence stays pinned to
+its ORIGINAL source/manifest and is not relabeled as candidate qualification.
+
+Terminal `terminal-shadow-query-fences.json` SHA
+486c9ede8a7a69d734d7d242fc62034b1646504944e6738057cd1b0c903dd852,
+runtime `phase_f_finish/20261115-F-v1/f4-prep20-shadow-query-fences-20261117`.
+Full60CPU/64MiBread/4MiBout settled ONCE PASS,pending0/stopnull; F4 cumulative
+9960CPU/69591891968readB/2403336192outB,5040CPU remaining,0of3market starts.
+Whole F241716.661CPU/5328611573760readB/207868657664outB/GET0/response0.
+All costs/UNKNOWN/deadlines preserved. No runtime units/new temporary container
+created, no cleanup/deletion needed; tiny private source evidence retained.
+
+Canonical de00e259…/user environments/permissions unchanged. Next allowed work
+is actual whole-host integration/remaining fit and a fresh NEW-candidate native/
+three-environment gate before CAS/scheduled/alert/updater qualification. No
+new approval needed within original F scope/quota; goal remains OPEN, B0
+pass_with_accepted_waivers unchanged. F5 still waits for actual operations.

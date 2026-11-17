@@ -1,5 +1,14 @@
 # _get_data Implementation Plan
 
+## F4 future shadow safety fences —17Nov2026, source-only PASS
+
+[Exact changes/evidence and next gate](OKX_F4_SIX_FAMILY_CYCLE_COMPOSITION_20261117.md#prep20--future-shadow-query-fences-source-only-pass):
+SDK authenticates index BEFORE nomination SQL; native ACL probes use canonical
+RW alias,not a read-only shadow bind.8pure PASS/0skip;new native NOT_RUN.
+Earlier real-user results remain pinned to their original source,not relabeled.
+Full60CPU/64MiBread/4MiBout prep settled once,pending0;F4 remaining5040CPU,
+0of3market starts. No API/unit/CAS/env/ACL/deletion;goal OPEN,next host/whole-fit.
+
 ## F4 maximum native windows + actual two-user reader —17Nov2026, PASS
 
 [Exact native/user evidence and accounting](OKX_F4_SIX_FAMILY_CYCLE_COMPOSITION_20261117.md#prep19-actual-closeout--maximum-native-and-two-real-users-pass):
