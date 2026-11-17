@@ -362,3 +362,51 @@ Price EVERY remaining step with original2× uncertainty/finalization reserves
 before admission. Metadata benchmark alone is not whole-pipeline FIT.
 Existing F technical/commissioning authority continues; no new micro-approval
 requested, market worker/controller/timer/F5 still NOT_STARTED. Goal OPEN.
+
+## 15. PREP16 — dense native trades and caught-up IDLE qualification
+
+Functional source2b58653; this separately committed section freezes execution.
+Original F4 PREP tokene72e33c161f9163862d45f20f57b02360aa03e0ea677790b1bd9a3d504c4b469,
+fixed firstprep17Nov19:33:49.588702UTC/deadline17Nov21:33:49.588702UTC.
+360TOTALCPU-s/4GiBread/128MiBout/128MiBtemp, including source/tests/control/
+failure/finalization. Debit inside original F4; preserve all old costs/UNKNOWN.
+No provider GET, market worker, CAS, environment, timer, build/pull or raw delete.
+
+Trades start at EXACT last public event millisecond, preserving ALL same-ms
+IDs. Original authenticated latest-shard density targets about64events per
+new window, minimum1ms/maximum60s step, original300minute ceiling unchanged.
+Three original100-row pages, strict OLDER timestamp witness, source audit,
+economic public overlap, Decimal/unit checks and native projector stay required.
+Cap/empty/revision remains STOP, never IDLE, quiet EOF or continuity PASS.
+
+A fully source-audited/public-overlap-reconciled all-overlap capture may return
+a private profile/audit-hashed sizing hint. It enlarges ONLY the next request
+END; START stays the actual old public event. Host must authenticate original
+terminal result/audit before reuse. No second checkpoint DB, fake public
+frontier, skipped quiet range or authority from a hash-shaped hint. Request
+and next hint persist in the original exclusive cycle result/proof; stale
+profile hints refuse. New-event profile changes invalidate old hints.
+
+Core/RFQ/Nitro no-new-CLOSED-window is IDLE with no GET/projector/store/index
+creation or invented acceptance. Mixed cadences remain independent: daily
+can be idle while minute is active. Future/invalid native times still refuse.
+All eight actual core profiles and three physical liquidity proofs remain
+in the frozen input proof even when a role has no request in this cycle.
+
+345pure tests PASS/0skip. Freeze the committed dependency closure into ONE
+ZIP and run matching95native cases (original89 plus4IDLE/sizing and2native
+dense/quiet cases) with unchanged PREP15 source-only offline profile: existing
+image3ebae593…,1CPU/2GiB/noSwap/128PIDs/networknone/read-onlyroot/capdropALL/
+NNP/tmp128MiB, sole ROsourceZIP mount; ordinary Bobby build slot. CPU55soft/
+60hard,120wall,512MiBread; require actual exit0/PID0/noOOM/restart0,95PASS/
+0skip, matching source hashes and retained logs/inspect/results. If a purely
+technical fixture defect occurs, preserve it, correct source, separately
+commit corrected configuration and charge any one finite corrected fixture
+inside this SAME PREP cap/deadline; never reuse/delete the failed generation.
+
+This is source/native qualification only, not market dispatch/commissioning.
+No actual six-family candidate/user/CAS/scheduled/heartbeat/alert evidence yet.
+Host still prices ALL remaining steps with original2x margin and final reserves
+before finite canary admission, and must keep ONE F4 worker reservation across
+commissioning substages. Original first-canary manifest de00e259… stays pinned;
+scheduled successor requires independently verified OWN prior-CAS proof.
