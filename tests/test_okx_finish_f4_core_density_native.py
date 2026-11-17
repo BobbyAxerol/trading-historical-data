@@ -64,7 +64,9 @@ class NativeCoreDensityTests(unittest.TestCase):
                 guard=lambda:None,emit=lambda v:None,now_ms=lambda:model.now,sleep=sleep)
             self.assertEqual(pages,[]);self.assertEqual(len(model.calls),5)
             rows=bridge.audit_source(limits=limits)['rows'];self.assertEqual(len(rows),count)
-            return self.projected(bridge,rows,START+1,limits)
+            # One OLD observation with a valid native interval: index must
+            # end at a whole minute; sparse event windows retain ms bounds.
+            return self.projected(bridge,rows,START+step,limits)
 
     def test_three_index_pages_300_exact_minutes(self):
         self.measure('index',lambda:self.nontrade('index','ETH-USD',300,60000))

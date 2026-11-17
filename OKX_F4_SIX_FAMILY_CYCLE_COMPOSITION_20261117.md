@@ -1199,3 +1199,30 @@ Final r2 functional56b370a,272members, ZIP
 config78ccf949e7e00b3a47f52a867955599185e8add503a43f485d6207cbfe34cb9f.
 All other r1 native bounds unchanged. Missing cgroup memory.peak remains
 UNKNOWN, not fabricated. No actual publication/updater authority from fixtures.
+
+#### PREP23 final correction STOP —no fourth native start
+
+Final r2 exacteb35cb77b6fbb0ba6d1c49eea3117cf93ab9c8eaf5e7fa3a52af8a305cc46ba0
+exited1/noOOM/restart0;199run/198PASS/1error/zero skips. Actual32.805693CPU/
+610584572rcharB/230096KiBRSS;32.704666wall. The remaining generated index
+fixture used an OLD interval ending START+1ms, correctly refused by original
+EXACT_INDEX_TAIL_GRID. Change ONLY fixture end to START+step (60000forindex,
+1for sparse event shapes). That final source correction is NOT_RUN native;
+no production grid, clock, receipt or provenance check has been relaxed.
+
+R2 actual maximum original source/audit/delta readback measurements:
+borrow300source/299new,0.563239CPU/1837331rcharB;
+funding1200source/1199new,1.611891CPU/5590345rcharB;
+trades299source/298new,0.454481CPU/1798275rcharB. These are generated density
+costs, not actual provider cadence, new canonical rows or a full fit PASS.
+The index captured all300source rows but its projection benchmark failed;
+do not promote partial timing or198PASS to whole qualification.
+
+All THREE fixture starts are consumed. Preserve them, the initial UNKNOWN
+read/full14GiB ceiling, both subsequent actual reads and every old debit.
+No fourth native start, market worker, GET, full-old benchmark, ACL/CAS,
+consumer environment change, updater or F5 is admitted by this closeout.
+Settle PREP23 once at FULL240CPU/16GiBread/3GiBout with2GiB peak-temp upper
+charge; original F4 remains0of3market starts and A1 BLOCKED_RETAINED.
+Continuation needs an explicit extra bounded verification start, not a
+renamed PREP24 retry or a claim that the original whole goal is complete.
