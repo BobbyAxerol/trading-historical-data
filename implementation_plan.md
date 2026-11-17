@@ -1,5 +1,18 @@
 # _get_data Implementation Plan
 
+## F3Y installed-environment closeout — 17Nov2026, PASS
+
+[Approved card, actual gates, consumer example and accounting](OKX_F3Y_EXECUTION_20261117.md#actual-final-certification--pass-17-november-2026-223114-vietnam):
+40/40 fresh offline fixtures, both unchanged-config uv lock checks and all
+three installed-default reader queries PASS. Bobby `.venv`/`.venv-hmd-reader`
+and Thanhvuong `.venv` use rc13; 9.01–9.09 s/query, <=228132 KiB peak RSS.
+Actual controller exit0/MainPID0, empty/no-OOM phase. Manifest `de00e259…`
+and four consumer configs unchanged; zero reinstall/GET/new publication.
+Retain X's partial failure and every old debit. Own charged193.852CPU/50GiB/
+128MiB; cumulative F3 read cap2466GiB now fully charged. This closes the
+installed-environment gate, not daily quarantine/A1/full-H07/F4/F5. No later
+stage was started or authorized by this finite certification-only packet.
+
 ## F — owner-approved completion goal,15Nov2026
 
 [Approved twelve-field F packet](OKX_FINISH_F_APPROVED_PACKET_20261115.md):

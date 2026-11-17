@@ -64,3 +64,119 @@ the installed inventories against all three successful X installation proofs.
 Five new pure certification fixtures passed before source freeze; the full
 matching-source/profile suite and real-user final gates are NOT yet run.
 All frozen diagnostic/X/W/V source and settled predecessor pins still match.
+
+## Actual final certification — PASS, 17 November 2026 22:31:14 Vietnam
+
+The preparation paragraph immediately above records the pre-run state, not
+the final result. Functional source `a2a9c53`, separate final config `b7ee0ce`;
+exact certification ZIP
+`da318c12c67be77e48367ee9cfb35c74b21bd1730c5e0a706097c8c67e30ffa7`,
+239 members. Exactly ONE final controller started through Bobby's normal
+`primus-build --wait` slot. No diagnostic or final retry was used.
+
+| Final gate | Actual result |
+| --- | --- |
+| Fresh isolated matching-source fixtures | 40/40 PASS, zero errors/failures/skips; includes actual offline uv fixture |
+| Bobby unchanged-config offline lock | PASS, uv exit 0; both installed inventories unchanged |
+| Thanhvuong unchanged-config offline lock | PASS, uv exit 0; installed inventory unchanged |
+| Bobby `.venv`, default installed reader | PASS, 9.074 s wall, 227,152 KiB peak RSS |
+| Bobby `.venv-hmd-reader`, default installed reader | PASS, 9.089 s wall, 227,180 KiB peak RSS |
+| Thanhvuong `.venv`, default installed reader | PASS, 9.015 s wall, 228,132 KiB peak RSS; actual write/private-state denial PASS |
+| Four existing consumer configuration hashes | Unchanged, rechecked after controller exit |
+| Canonical manifest and original snapshots | Unchanged; no new publication or data writes |
+| Actual controller / phase terminal | Exit 0, MainPID 0, inactive; phase populated 0, oom/oom_kill 0 |
+
+All three real queries authenticated all 25 installed wheel code members,
+used their own `site-packages` (not a checkout or prepended wheel), and
+matched the six reference witnesses, both disjoint grids, selection hashes,
+inside/outside held-leg and midnight bootstrap results. Native replay
+cancel/resume and changed-query cursor rejection passed. Each query charged
+approximately 2.981 GB read/decode, including its conservative 1 GiB decode
+reserve; this is not a claim that a whole month was loaded into RAM.
+
+This completes the previously missing installed-environment gates following
+the genuine V native qualification and X publication/installations. It does
+NOT change the immutable X failure, qualify the 70 quarantined daily series,
+prove historical factor vintages/continuous executable quotes/full H07, or
+complete A1/F4/F5. Historical qualification documents keep their original
+pre-publication flags; current publication is attested by the manifest and
+separate actual-user/terminal receipts, not by rewriting those documents.
+
+### Consumer handoff — existing environments, no reinstall
+
+Reader `0.1.0rc13` is now actually installed AND qualified in all three
+environments above. Bobby uses `/home/bobby/pool_alpha/.venv/bin/python`
+(or `.venv-hmd-reader/bin/python`); Thanhvuong uses
+`/home/thanhvuong/pool_alpha/.venv/bin/python` under Thanhvuong's own account.
+No researcher needs access to private runtime state. Restart a notebook
+kernel that had imported an older reader before X installed rc13.
+
+Public wheel, unchanged:
+`/srv/primus/historical-market-data/storage/crypto/okx/reader_qualification/version=v1/snapshot=20261115F3v1/primus_historical_market_data-0.1.0rc13-py3-none-any.whl`,
+SHA256 `f72ffa72b836796caf444edbac4e082558fccee9ade22b0c94bf1467edcb8a20`.
+Only the existing `okx_core_history_v1` and
+`okx_eth_coin_derivatives_v1` reader pointers were promoted by X. F3Y changed
+neither those pointers nor any other dataset.
+
+The following is the same bounded native-ID selection exercised by the
+installed-user gates (timestamps UTC; hold interval end-exclusive):
+
+```python
+from data_loader import HistoricalOptionChain
+
+view = HistoricalOptionChain().select_asof(
+    venue="OKX", underlying="ETH", settlement_scope="coin",
+    as_of="2026-10-05T12:00:00Z",
+    held_instruments=["ETH-USD-261006-2450-C", "ETH-USD-261009-2050-C"],
+    hold_end="2026-10-06T02:00:00Z",
+    reference_snapshot_id="fa3b8ad3b99de98fbdeddaac7543848f72a504867daf6596875c5f19631aea3e",
+    book_snapshot_id="30819a5c6fd804f67a12421fa6d0db2b7750693086d7f24c00351c48069ced84",
+    check_val=True,
+)
+```
+
+This is causal native-ID ATM +/-20% metadata plus held-leg preflight, not
+an economic-factor chain or an executable quote guarantee. Held legs outside
+the corridor remain pinned, never silently force-closed. Use explicit IDs
+with the existing bounded replay/observed-quote APIs; verify quote freshness
+and quality flags there. Selection reads one day-index body at a time; its
+automatically planned metadata-read cap remains at most 512 MiB. A read cap
+is not a RAM allocation and no second durable ATM lake is created.
+
+Accepted index as-of intervals are disjoint and half-open: UTC
+`[2025-01-01T00:00:00Z, 2025-01-08T00:01:00Z)` and
+`[2026-10-05T00:00:00Z, 2026-11-04T00:01:00Z)`.
+Options book remains the accepted 30 UTC days, 5 October–3 November 2026.
+No forward-fill or synthetic bridge across unsupported reference history.
+Confirmed index close uses `bar_open_ms=as_of_ms-60000`,
+`event_ms=as_of_ms-1`, `known_ms=as_of_ms`; availability is the disclosed
+lag-zero confirmed-bar MODEL, not observed venue publication latency.
+
+### Accounting, disk and immutable evidence
+
+Settled own debit **193.852 CPU-s / 50 GiB reads / 128 MiB output** within
+the approved 1,200 CPU-s/50 GiB/128 MiB. CPU includes the full 150 CPU-s
+preparation reserve; reads/output conservatively charge their full approved
+reserves, NOT actual payload growth. Final controller measured 12.872 CPU-s;
+sequential fixture/lock/query phase 29.981 CPU-s.
+
+Cumulative F3: **28,143.086 CPU-s / 2,466 GiB reads /
+24,290,263,040 output bytes**. F3 read headroom is now zero; no later work
+may borrow this settled packet's authority. Whole F:
+**237,456.661 CPU-s / 5,277,004,857,344 read bytes /
+205,649,870,848 output bytes**. All predecessor failed costs remain charged.
+
+Measured own retained metadata before terminal audit: **12,656,640 bytes
+(12.07 MiB)**; temporary allocation 0. No market payload was duplicated.
+Observed free disk: root **175.00 GiB**, market volume **1,014.67 GiB**.
+
+Private runtime root:
+`/mnt/primus_market_data_01/primus/historical-market-data/state/okx_historical/phase_f_finish/20261117-F3Y-v1`.
+Authoritative completion `certification-completion.json` has status
+`F3Y_INSTALLED_ENV_CERTIFICATION_PASS`. Post-exit `terminal-audit.json`
+SHA256 `5f7d5824d4b79aca593864c3a2f6e7a058e12b7df1930f4bdfde830f8206dfb7`
+pins the per-gate receipts, exact four configs, source, predecessor accounting,
+settled own SQL, canonical manifest and actual empty/no-OOM phase.
+
+No new GET, native worker, build/pull, reinstall, manifest write, raw deletion,
+timer, F4/F5 start, push or merge occurred in F3Y.

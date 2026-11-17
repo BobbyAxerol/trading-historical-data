@@ -1,5 +1,19 @@
 # Canonical Consumer Endpoints
 
+## F3 reader rc13 — installed qualification PASS, 17Nov2026
+
+The already-published `okx_core_history_v1` and
+`okx_eth_coin_derivatives_v1` reader is rc13. F3Y now PASSes both real-user
+offline locks and default installed queries in Bobby `.venv`, Bobby
+`.venv-hmd-reader` and Thanhvuong's OWN `.venv`. No reinstall or manifest
+change in F3Y. Existing imports remain stable; restart kernels that had
+already imported an older version. Native-ID causal ATM +/-20%, held-leg
+preflight and bounded replay/cursor are qualified within the accepted scopes;
+not historical-factor vintages, continuous executable quotes or all history.
+The 70 daily quarantines remain blocked. Older release notes below preserve
+their historical pre-install status; they do not override this narrow update.
+[Exact artifact, own-user paths, example, intervals, measured RAM and proofs](OKX_F3Y_EXECUTION_20261117.md#consumer-handoff--existing-environments-no-reinstall).
+
 ## N2 native OKX venue release —14Nov2026, published
 
 rc12 publishes `CryptoOKX1m` core5 native SWAP1m (38days/273,600rows),
