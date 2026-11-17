@@ -173,3 +173,74 @@ publication. The controller keeps full acceptance -> actual clean terminal
 -> both-user shadow/post/CAS -> exact HMD environment finalization gated.
 At this record, canonical manifest and all three installed environments are
 unchanged. No extra worker, fetch, image, raw deletion or timer was started.
+
+## Actual terminal: native PASS, publication STOPPED
+
+The preceding active-worker statements are historical. The sole native worker
+ran17Nov12:31:52.309823–12:50:25.538568UTC /19:31:52–19:50:25VN, then exited0,
+OOMKilledfalse,RestartCount0. It is NOT still running and must NOT be retried.
+
+Actual native acceptance completed all30days/43,200reference minutes,
+23,910member-days,120causal reader views,30held-leg pairs, midnight bootstrap
+and3original-file cursor/replay witnesses. Native result CPU1,101.317962s;
+read/decode charged75,706,618,690bytes; allocated output208,809,984bytes;
+temp0; native-process peak RSS334,020KiB. Cgroup memory peak is unavailable,
+not invented. Actual host/kernel/clean-terminal settlement also passed.
+
+| Immutable evidence | SHA256 |
+| --- | --- |
+| `out/native-result.json` |`633b12ac5b2bd8466518624b909e399f44065242da8bcb3e2749b237f385ab37` |
+| `control/native-settlement.json` |`ae8f5603750673267a54dd88d2c72dbd7ad231fa80ba4aaf0d1147642f265ae0` |
+| `control/actual-terminal.json` |`5130c91dae968406359003275f8f6bcf1b30433246c0cd149458b1a173aef5b9` |
+| `completion.json` |`2c8a499721e2581bc9699cb674dd4c0b477063ab8e7bc4787b9279cfaf8d452d` |
+
+Publication preparation then failed with
+`TypeError: Object of type Decimal is not JSON serializable`.
+The read-only reproduction locates it at `f_finish_f3_projection.py:68`.
+`strict_json` parses six existing Deribit quantile metadata values as Decimal
+(default0.75, supported0.5/0.6/0.75/0.9/0.95). The standard manifest JSON
+writer cannot encode these objects. This is controller serialization of
+UNCHANGED unrelated manifest fields, NOT option price/data precision damage.
+No public candidate directory was created; no shadow user unit, CAS, consumer
+environment edit, timer, fetch or raw deletion occurred. Canonical pin stays
+`9933bdc780fab81acf99d5dfd0418552c92431267ad2ef0b17f0a888d89d31e1`.
+
+Controller is terminal/MainPID0. Its ledger correctly settled FAILED, rather
+than retaining a fictitious active lease: worker CPU debit1,162.855seconds
+(1,108native terminal upper bound +controller/rounding), FULL384.5GiB read
+and3GiB+8MiB output; original250CPU/1GiB/32MiB prep remains fully charged.
+These are conservative accounting, not actual disk growth. No old debit is
+refunded and no settled SQL/receipt/source is reopened or overwritten.
+
+Cumulative F3 is now8,449.234CPU-seconds /2,158GiB read /
+19,777,191,936output bytes. Whole F is217,762.809CPU-seconds. Only1GiB of F3
+read headroom remains; it cannot fund the previously priced128GiB user/env
+finalization. Therefore publication cannot be silently restarted under the
+now-settled lease. The successful native work and qualified rc13 wheel are
+retained for a publication-only successor, not repeated downloading/testing.
+
+## Proposed publication-only closeout — NOT APPROVED / NOT RUNNING
+
+This card requests only a finite closeout of the saved native PASS. It does
+NOT authorize another native data-worker or reuse a consumed/settled start.
+
+| Card field | Proposed value |
+| --- | --- |
+|1. Objective |Fix manifest representation/serialization; finish exact F3 reader publication and three HMD-only installed-environment checks from retained native PASS |
+|2. Source/entry |New independent closeout source/context, functional then separate exact config commits; publish exact entrypoint before activation; no editing frozen predecessor source |
+|3. Proof/input pins |Exact four terminal receipts above, qualified wheel SHA`f72ffa72b836796caf444edbac4e082558fccee9ade22b0c94bf1467edcb8a20`, old source ZIP`af424e7b…`, unchanged canonical pin`9933bdc7…`, original core/book/payload bindings |
+|4. Implementation/fixtures |Strict duplicate/nonfinite validation plus writer-compatible original manifest representation; preserve all unrelated fields/types and native price precision; regression uses real fractional quantile metadata; fresh offline matching source/wheel/user-profile tests |
+|5. Starts |ZERO data-worker starts; ONE publication/closeout attempt, no automatic retry; authenticate actual exited CID again; no native rebuild/backfill/acceptance rerun |
+|6. CPU/RAM/slot |New9,750CPU-seconds total=250prep+9,000finalization+500controller; user phase1CPU/2GiB, controller0.25CPU/256MiB; normal exclusive slot, aggregate3CPU/8GiB/no swap/network |
+|7. IO/temp |New129GiB read=0.5prep+128finalization+0.5controller;2GiB+40MiB output; temp at most2GiB sequential; no payload copy |
+|8. Cap amendments |F3 read2,159→2,288GiB and output20→21GiB ONLY; F3 CPU35,000 unchanged; whole-F316,000CPU/5,487GiB read/284GiB output unchanged; old FAILED costs retained in full |
+|9. Clocks |At most4hours INCLUDING prep/queue, and no later than existing18Nov07:05:29VN phase end; record one approval instant, no renewal on wait/recovery |
+|10. Conditional release |Native/source/wheel pins -> both real-user shadow/hash/ACL -> exact two-pointer CAS -> both post probes -> exact apply_patch HMD-only plans/offline no-deps installs/default-import checks; genuine PASS only |
+|11. Exclusions |No GET, image or wheel build/pull, raw deletion, A1 recovery, source/latest-manifest adoption, broad uv sync, other-project edit, timer, push/merge; F4/F5 remain separately gated |
+|12. Stops |Any fixture/hash/identity/native/health/resource/clock/user/CAS failure stops with evidence and full conservative debits; do not repeat the native PASS or reset SQL |
+
+With full proposed reservation: F3 CPU18,199.234seconds/read2,287GiB/output
+21,966,618,624bytes; whole F CPU227,512.809seconds/read5,084,805,070,848bytes/
+output203,326,226,432bytes. All fit the expressly proposed ceilings without
+refunding V or increasing the already approved whole-F316,000CPU ceiling.
+This is reservation arithmetic, NOT approval or an executed release.
