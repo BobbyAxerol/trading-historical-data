@@ -995,3 +995,42 @@ scheduled/heartbeat/alert qualification. The partial569.887CPU basis is NOT
 whole-fit; no auto-admission from this offline PASS. Original F authority
 continues without another micro-approval inside quota/deadline. Goal OPEN;
 A1 BLOCKED_RETAINED,70 daily quarantines and B0 accepted waivers unchanged.
+
+### PREP22 —original namespace integration and bounded RFQ density
+
+Original pending PREP token36a39872fbb3d3a9a69896ef35d0f0800f3fc97223e7deba28bd8f5e24e441fe,
+runtime `f4-prep22-native-host-integration-20261117`. First1794951142.7914848,
+fixed deadline1794954742.7914848 (17Nov22:32:22UTC). Inclusive FULL180CPU-s/
+4GiBread/64MiBout/64MiBtemp, zeroGET/response; retain ALL old debit/UNKNOWN.
+This is source preparation, NOT another F4 market-worker or day-ledger grant.
+
+Functionalb2cc004 fixes the actual host/container path mismatch: original
+physical CONTROL/f4-stage-[1-3]/(canary|scheduled) alone derives /output alias.
+JSON cannot supply an arbitrary ownership root. Actual IO still uses the
+physical host folder. Public proofs additionally reject /output,/canonical,
+/source.zip; API /api/v5 remains allowed.90matching stdlib PASS/zero skips,
+errors/failures and no Arrow/pandas/DuckDB import.
+
+Native configuration is separately frozen before execution:
+
+1. ONE offline existing-image fixture, same1CPU/2GiB/noSwap/128PIDs/ROroot/
+   NNP/capdropALL/networknone/soleROsourceZIP, within normal primus-build slot.
+   No canonical/runtime data bind, installation, image pull/build or market GET.
+2. Immutable264member committed closure, ZIP89bfae2476f734f059328796fa4d15e32be1834563752d21d39efa180cd9adfe;
+   runtime config7a29ccd7522eb4cdd536a730ec3bab11630e5ad879d849be33f94724c54b0650.
+   Require182collected/executed/zero skips. Retain all actual logs/inspect.
+3. Process CPU115soft/120hard, wall240s, totalread4GiB and tmpfs64MiB; all
+   prep/test/control output and CPU remain within original PREP22 caps/clock.
+4. New density shapes:2400two-leg packages and6packages with128legs each.
+   ORIGINAL bounded writer/native source auditor/one delta+union and original
+   SDK compare every NEW row, exact payload, Decimal and original IDs.
+   Generated64GET fixture ledger ONLY; no public API/network fallback.
+5. Report actual rows/source bytes/calls/CPU/read/RSS/temp, explicit measured
+   fraction of16MiB cap. These are NOT every possible source shape or real
+   old-index density; whole-fit must retain the separate original-density
+   measurement, scaling/uncertainty and all remaining controller/user stages.
+6. Full source/actual terminal exit0/PID0/noOOM/restart0 required. Exact owned
+   terminal container only may be removed WITHOUT force after evidence saved.
+   No raw/checkpoint/image deletion, canonical ACL/CAS, user unit or timer.
+7. F4 has0/3market-worker starts. After full PREP charge it has4740CPU-s
+   remaining; no canary from this test receipt or a partial fit estimate.
