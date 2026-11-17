@@ -19,3 +19,9 @@ def require_bootstrap_window(*,now,**clocks):
     if type(now) not in (int,float) or not math.isfinite(now) or not clocks['worker_admitted']<=now<end:
         raise ValueError('F3_BOOTSTRAP_ONLY_ACTUAL_ADMISSION_WINDOW_NO_RENEWAL')
     return end
+
+def registration_window(reg,*,now):
+    """Use the sealed admission; neither ACK refresh nor probe resets it."""
+    return require_bootstrap_window(now=now,phase_started=reg['phase_started_epoch'],
+        worker_admitted=reg['worker_admitted_epoch'],worker_deadline=reg['worker_deadline_epoch'],
+        phase_deadline=reg['deadline_epoch'])
