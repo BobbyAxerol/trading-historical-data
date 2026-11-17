@@ -98,3 +98,20 @@ gates yet. F4/F5 remain unstarted and need their original remaining budgets
 and gates; do not infer their PASS from a queue or fixture receipt. A1 remains
 BLOCKED_RETAINED. No GET, new image build/pull, raw deletion, external project
 edit, timer enable, push/merge or broad dependency sync is authorized here.
+
+## Subsequent actual terminal —17November09:17UTC
+
+The07:58 queue state above is historical, NOT the current state. The normal
+slot was admitted at09:11:39UTC. Preparation passed284 tests; the ONE native
+worker then passed243 matching tests and the actual late-period30-day-prefix
+query. That worker stopped at the whole-remaining CPU/read fit gate, exit1,
+noOOM/restart0; controller terminal/MainPID0. Its start is CONSUMED.
+
+No full acceptance, publication or environment upgrade happened. Original
+failure is `F3_WHOLE_REMAINING_NATIVE_PIPELINE_DOES_NOT_FIT`; the outer missing
+`out/result.json` is secondary. The failed estimate's complete inputs were
+not saved, so CPU-vs-read attribution is UNKNOWN, not an invented estimate.
+
+See [terminal evidence and unactivated successor proposal](OKX_F3U_TERMINAL_AND_F3V_PROPOSAL_20261117.md).
+The original fixed clocks, source bundle, SQL/receipts and full conservative
+read/output debit remain unchanged. An unused deadline is NOT another start.
