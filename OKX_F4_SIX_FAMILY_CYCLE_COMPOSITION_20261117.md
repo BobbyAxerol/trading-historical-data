@@ -437,3 +437,20 @@ source (NOT image); run original matching cases plus2new policy fixtures and
 all18legacy journal tests:115native cases total, require zero skips/errors.
 Same actual profile/55soft60hardCPU/120wall/512MiBread and terminal gates.
 Preserve the initial failure and all costs; no new market start or admission.
+
+### PREP16 fixture-count correction — SAME cap/deadline, no source retry
+
+Actual native-r1 ran113tests, ALL PASS/0skip/0error,9.620CPU-s, then correctly
+STOPPED at the frozen115count guard; exit1/noOOM/restart0. Two policy methods
+are in the pure TradesBridgeTests class, not the loaded native classes, so
+the configured selectors omitted them. This is a harness-count mistake, not
+a data/source failure. Preserve172memberZIP49865191… and allr1receipts.
+Dense170rows/two ID pages/110overlap/60delta and audited quiet sizing tests
+actually PASS, alongside all18legacy tests. No result is relabelled terminal0.
+
+ONE final finite technical fixture within SAME PREP16 (initial+2corrections),
+native-r2/new exact container only: reuse byte-identical r1ZIP; explicitly add
+the TWO missing policy test methods to113selectors and assert actual loaded
+count115 BEFORE running. SAME115pass/55soft60hardCPU/120wall/512MiBread/
+actual-terminal/profile/source gates, no image rebuild, provider/canonical IO,
+market start, new clock, cap or refunds. Existing F technical authority applies.
