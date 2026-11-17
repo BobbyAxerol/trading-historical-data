@@ -21,14 +21,14 @@ from tests.test_okx_finish_f4_acceptance import CYCLE,START
 
 
 @contextmanager
-def fixture(kind='index',identity='ETH-USD',*,fault=lambda point:None):
+def fixture(kind='index',identity='ETH-USD',*,fault=lambda point:None,span_minutes=8):
     with captured() as model:
         model.body=b'{"code":"0","data":[]}'
         wire=VenueWire(venue_windows=(),pauses=model.wire.pauses,ledger=model.meter,root=model.wire.root,
             cycle=CYCLE,clock_ms=lambda:model.now,guard=lambda n:None,growth=lambda:4096,transport=model.wire.transport)
         cls=IncrementalNonbookJournal if kind in {'bars','mark'} else HistoryJournal
         with cls(wire.root.parent/'core',guard=lambda:None,fault=fault) as journal:
-            request=HistoryRequest(kind,identity,START,START+8*60000)
+            request=HistoryRequest(kind,identity,START,START+span_minutes*60000)
             bridge=b.Bridge(journal,request,wire=wire,cycle=CYCLE,guard=lambda:None,charge=lambda *a:None)
             binding=bridge.journal.window(request,capture_id=CYCLE)
             def get():return bridge.wire.get(PATHS[kind],request.params())

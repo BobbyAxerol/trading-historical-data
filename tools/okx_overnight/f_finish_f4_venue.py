@@ -13,6 +13,7 @@ from collectors.okx.venue_journal import Request
 from collectors.okx.venue_native_rest import CORE5,MinuteRequest
 from tools.okx_overnight.n04_wire import JsonWire
 from tools.okx_overnight.f_finish_f4_wire import ReplayWire
+from tools.okx_overnight.f_finish_f4_core_window import bounded_window
 
 DATASETS={'minute':'okx_ohlcv_1m_v1','daily':'okx_daily_universe_v1',
     **{kind:'okx_futures_metrics_5m_v1' for kind in ('open_interest',*RATIO_FIELDS)}}
@@ -118,7 +119,7 @@ class VenueWire(ReplayWire):
         from collectors.okx.core_history import HistoryRequest
         require(type(core_windows) is tuple and len(core_windows)<=8
             and all(type(r) is HistoryRequest and r.kind in {'index','funding','borrow'}
-                and r.end_ms-r.start_ms<=300*MINUTE for r in core_windows)
+                and bounded_window(r) for r in core_windows)
             and len({(r.kind,r.identity) for r in core_windows})==len(core_windows),
             'F4_WIRE_FROZEN_CORE_WINDOWS_NOT_FAILED_A1_OR_GENERIC_TRADES')
         for request in core_windows:request.params()

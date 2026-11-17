@@ -110,6 +110,20 @@ class NativeCoreCandidateTests(unittest.TestCase):
             self.assertEqual(value['new_profile']['coverage_basis'],'OBSERVED_EVENTS_ONLY_NO_SCHEDULE_PROOF')
             self.assertFalse(value['source_history_complete'])
 
+    def test_eight_hour_funding_reaches_new_event_through_original_capture_audit_and_projection(self):
+        with fixture('funding','ETH-USDT-SWAP',span_minutes=8*60+2) as (model,wire,journal,request,bridge,binding,get):
+            model.now=request.end_ms+60000
+            limits,rows=self.capture(model,bridge,[source('funding',request.identity,START+8*60*60000),
+                source('funding',request.identity,START)])
+            base,public,profile,charges,old=self.public(rows,request,START+90*60000)
+            old_pin=sha(public.root/'old.parquet')
+            value=self.prepare(bridge,public,profile,base/'tail',charges,limits)
+            self.assertEqual((value['overlap_rows'],value['new_rows']),(1,1))
+            self.assertEqual(value['new_profile']['last_event_ms'],START+8*60*60000)
+            self.assertEqual(value['new_profile']['coverage_basis'],'OBSERVED_EVENTS_ONLY_NO_SCHEDULE_PROOF')
+            self.assertEqual(sha(public.root/'old.parquet'),old_pin)
+            self.assertFalse(value['source_history_complete']);self.assertFalse(value['consumer_released'])
+
     def test_original_trades_same_ms_ids_retained_in_delta_without_rewriting_old_event(self):
         with trades_fixture() as (model,journal,request,bridge,box,factory):
             model.body=encoded(dict(code='0',data=[trade(13,START+45000),trade(12,START+45000),

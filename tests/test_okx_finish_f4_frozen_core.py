@@ -4,6 +4,8 @@ import unittest
 
 from collectors.okx.catalog import QualificationError
 from collectors.okx.core_history import HistoryRequest,PATHS
+from collectors.okx.venue_bars import DAY,MINUTE
+from tools.okx_overnight.f_finish_f4_core_window import bounded_window,span_limit
 from tools.okx_overnight.f_finish_f4_venue import VenueWire
 from tools.okx_overnight.f_finish_f4_worker import wire_plan
 from tests.test_okx_finish_f4_provenance import captured
@@ -49,6 +51,29 @@ class FrozenCoreTests(unittest.TestCase):
             wire.pauses.pause(key,cycle=CYCLE,evidence_sha256='a'*64,reason='NATIVE_SOURCE_REVISION',
                 observed_ms=model.now,now_ms=model.now)
             with self.assertRaises(QualificationError):wire._validate(PATHS['index'],request.params())
+
+    def test_sparse_native_window_is_frozen_exactly_and_does_not_relax_grid_or_trade_bounds(self):
+        for kind,identity in (('funding','ETH-USDT-SWAP'),('borrow','ETH')):
+            request=HistoryRequest(kind,identity,START,START+14*DAY)
+            with captured() as model:
+                wire=self.wire(model,request);before=len(model.calls)
+                wire._validate(PATHS[kind],request.params())
+                self.assertEqual(len(model.calls),before)
+                with self.assertRaises(QualificationError):self.wire(model,replace(request,end_ms=request.end_ms+1))
+            self.assertTrue(bounded_window(request));self.assertEqual(span_limit(kind),14*DAY)
+        for kind in ('index','trades','bars','mark'):
+            self.assertEqual(span_limit(kind),300*MINUTE)
+            self.assertFalse(bounded_window(HistoryRequest(kind,'ETH-USDT',START,START+301*MINUTE)))
+        self.assertFalse(bounded_window(HistoryRequest('borrow','ETH',START,START)))
+
+    def test_sparse_core_windows_still_deny_changed_identity_and_unfrozen_after(self):
+        request=HistoryRequest('funding','ETH-USDT-SWAP',START,START+8*60*MINUTE+MINUTE)
+        with captured() as model:
+            wire=self.wire(model,request);before=len(model.calls)
+            for params in (dict(request.params(),instId='BTC-USDT-SWAP'),
+                    dict(request.params(),after=str(request.end_ms+1))):
+                with self.assertRaises(QualificationError):wire._validate(PATHS['funding'],params)
+            self.assertEqual(len(model.calls),before)
 
 
 if __name__=='__main__':unittest.main()

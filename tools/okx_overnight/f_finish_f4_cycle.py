@@ -30,6 +30,7 @@ from tools.okx_overnight import f_finish_f4_stage as venue_stage
 from tools.okx_overnight import f_finish_f4_venue_candidate as venue_candidate
 from tools.okx_overnight import f_finish_f4_core_candidate as core_candidate
 from tools.okx_overnight.f_finish_f4_core_bridge import Bridge as CoreBridge
+from tools.okx_overnight.f_finish_f4_core_window import span_limit
 from tools.okx_overnight.f_finish_f4_cycle_liquidity import CycleLiquidity
 from tools.okx_overnight.f_finish_f4_history_public import PublicHistory,CORE_SCOPE,filters
 from tools.okx_overnight.f_finish_f4_index import TailIndex
@@ -55,7 +56,7 @@ def core_request(profile,*,now_ms):
         'F4_CYCLE_CORE_CLOSED_CLOCK')
     last=profile['last_event_ms']
     start=max(profile['start_ms'],min(last//MINUTE*MINUTE,profile['end_ms']-5*MINUTE))
-    end=min((now_ms-2*MINUTE)//MINUTE*MINUTE,start+300*MINUTE)
+    end=min((now_ms-2*MINUTE)//MINUTE*MINUTE,start+span_limit(profile['kind']))
     require(profile['start_ms']<=start<=last<profile['end_ms']<end,
         'F4_CYCLE_CORE_NATIVE_OVERLAP_AND_BOUNDED_NEW_RANGE_REQUIRED')
     request=HistoryRequest(profile['kind'],profile['identity'],start,end)
@@ -128,7 +129,9 @@ class Cycle:
         require(type(session) is Session and session.reg['mode'] in {'canary','scheduled'},
             'F4_CYCLE_ACTUAL_ADMITTED_LIVE_SESSION_REQUIRED')
         self.s=session;self.cycle=session.reg['cycle_sha256'];self.deadline=session.reg['work_deadline_ms']
-        self.guard=lambda:session.guard(force=True)
+        # Original Session throttles expensive allocation/kernel checks to
+        # 0.5s; wire, decode/output reservations still force checks before IO.
+        self.guard=session.guard
         self.root=session.folder/'cycle';self.candidate=session.folder/'candidate'
         require(not self.root.exists() and not self.candidate.exists(),
             'F4_CYCLE_NEW_CANDIDATE_NEVER_OVERWRITE_RETAINED_FAILURE')

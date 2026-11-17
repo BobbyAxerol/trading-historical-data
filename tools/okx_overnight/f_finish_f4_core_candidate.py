@@ -19,6 +19,7 @@ from collectors.okx.venue_bars import require
 from collectors.okx.venue_journal import encoded
 from tools.okx_overnight.authority import exclusive_json
 from tools.okx_overnight.f_finish_f4_core_bridge import Bridge
+from tools.okx_overnight.f_finish_f4_core_window import bounded_window
 from tools.okx_overnight.f_finish_f4_history_public import (
     PublicHistory,CORE_ID,filters,reconcile_core)
 from tools.okx_overnight.f_finish_f4_trades import TradesBridge
@@ -39,7 +40,7 @@ def _prefix(value):
 def prepare(bridge,public,profile,destination,*,prefix,guard,charge,limits=None):
     """Independently authenticate source AND public SDK; no supplied green rows.
 
-    One <=300-minute original capture, <=1200 rows/32MiB projection reads.
+    One native-cadence-bounded capture, <=1200 rows/32MiB projection reads.
     Source/overlap audits precede all output. Failed new output is retained;
     there is deliberately no overwrite, delete, retry or silent orphan adoption.
     """
@@ -49,7 +50,7 @@ def prepare(bridge,public,profile,destination,*,prefix,guard,charge,limits=None)
     request=bridge.request;profiles,pin=public.core_profiles()
     require(profile in profiles and request.kind==profile['kind'] and request.identity==profile['identity']
         and profile['start_ms']<=request.start_ms<profile['end_ms']<request.end_ms
-        and request.end_ms-request.start_ms<=300*60000,
+        and bounded_window(request),
         'F4_CORE_CANDIDATE_EXACT_ACCEPTED_OVERLAP_AND_NEW_TAIL')
     require(not any(p['kind']==profile['kind'] and p['identity']==profile['identity']
         and filters(p)==filters(profile) and p['end_ms']>profile['end_ms'] for p in profiles),

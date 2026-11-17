@@ -17,6 +17,7 @@ from collectors.okx.history_ingest import HistoryJournal,MAX_PAGE_BYTES,encoded
 from collectors.okx.incremental_journal import IncrementalNonbookJournal
 from collectors.okx.venue_bars import MINUTE,require
 from tools.okx_overnight.f_finish_f4_meter import CommissionLedger
+from tools.okx_overnight.f_finish_f4_core_window import bounded_window
 from tools.okx_overnight.f_finish_f4_pauses import Registry,Series
 from tools.okx_overnight.f_finish_f4_revision import retained
 from tools.okx_overnight.f_finish_f4_venue import VenueWire
@@ -38,8 +39,8 @@ class Bridge:
             and wire.pauses.db is wire.ledger.db and wire.cycle==cycle
             and callable(guard) and callable(charge),'F4_CORE_BRIDGE_EXACT_REQUEST_AND_ORIGINAL_DUAL_WIRE')
         identifier(cycle);series_id(request)
-        require(request.end_ms-request.start_ms<=300*MINUTE,
-            'F4_CORE_BRIDGE_FINITE_300_MINUTE_WINDOW_NOT_HISTORY_EXPANSION')
+        require(bounded_window(request),
+            'F4_CORE_BRIDGE_FINITE_NATIVE_CADENCE_WINDOW_NOT_HISTORY_EXPANSION')
         cls=IncrementalNonbookJournal if request.kind in {'bars','mark'} else HistoryJournal
         require(type(journal) is cls and not journal.lock.closed and not journal.db.in_transaction
             and journal.root.is_absolute() and journal.root.resolve()==journal.root

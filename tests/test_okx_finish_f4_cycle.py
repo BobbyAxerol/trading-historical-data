@@ -4,7 +4,7 @@ from dataclasses import asdict
 import unittest
 
 from collectors.okx.catalog import QualificationError
-from collectors.okx.venue_bars import Instrument,MINUTE
+from collectors.okx.venue_bars import Instrument,MINUTE,DAY
 from tools.okx_overnight import f_finish_f4_cycle as c
 from tools.okx_overnight.f_finish_f4_venue import Frontier,Window
 
@@ -20,8 +20,9 @@ class CyclePlanTests(unittest.TestCase):
     def test_sparse_funding_overlaps_actual_event_and_extends_without_calling_it_minute_grid(self):
         profile=self.profile('funding','ETH-USDT-SWAP')
         request=c.core_request(profile,now_ms=START+1000*MINUTE)
-        self.assertEqual(request.start_ms,START);self.assertEqual(request.end_ms,START+300*MINUTE)
+        self.assertEqual(request.start_ms,START);self.assertEqual(request.end_ms,START+998*MINUTE)
         self.assertLess(request.start_ms,profile['end_ms']);self.assertGreater(request.end_ms,profile['end_ms'])
+        self.assertLess(START+8*60*MINUTE,request.end_ms)
 
     def test_no_failed_a1_bar_mark_or_unreleased_core_identity(self):
         for kind,identity in (('bars','ETH-USDT'),('mark','ETH-USDT-SWAP'),('funding','BTC-USDT-SWAP')):
@@ -29,9 +30,17 @@ class CyclePlanTests(unittest.TestCase):
                 c.core_request(self.profile(kind,identity),now_ms=START+1000*MINUTE)
 
     def test_too_old_sparse_native_event_cannot_jump_over_unproved_overlap(self):
-        profile=self.profile('funding','ETH-USDT-SWAP');profile['end_ms']=START+301*MINUTE
+        profile=self.profile('funding','ETH-USDT-SWAP');profile['end_ms']=START+14*DAY
         with self.assertRaisesRegex(QualificationError,'OVERLAP'):
-            c.core_request(profile,now_ms=START+1000*MINUTE)
+            c.core_request(profile,now_ms=START+15*DAY)
+
+    def test_sparse_event_time_bound_is_original_n04_policy_not_a_page_or_coverage_waiver(self):
+        for kind,identity in (('funding','ETH-USDT-SWAP'),('borrow','ETH')):
+            request=c.core_request(self.profile(kind,identity),now_ms=START+20*DAY)
+            self.assertEqual(request.end_ms-request.start_ms,14*DAY)
+        for kind,identity in (('index','ETH-USD'),('trades','ETH-USDT')):
+            request=c.core_request(self.profile(kind,identity),now_ms=START+20*DAY)
+            self.assertEqual(request.end_ms-request.start_ms,300*MINUTE)
 
     def test_open_current_minute_is_not_fetch_eligible(self):
         with self.assertRaisesRegex(QualificationError,'CLOSED_CLOCK'):

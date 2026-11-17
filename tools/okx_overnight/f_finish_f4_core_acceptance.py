@@ -18,6 +18,7 @@ from collectors.okx.venue_bars import require
 from collectors.okx.venue_page_acceptance import _read,_identity
 from collectors.okx.venue_readonly_inventory import TABLES,PRIMARY_KEYS
 from tools.okx_overnight.f_finish_f4_core_bridge import Bridge
+from tools.okx_overnight.f_finish_f4_core_window import bounded_window
 from tools.okx_overnight.f_finish_f4_revision import retained
 from tools.okx_overnight.n04_cycle import series_id
 from tools.okx_overnight.n04_budget import identifier
@@ -30,7 +31,7 @@ def reconcile(request,*,cycle,state,scope,records,current,guard):
     """Pure bounded source/cursor/current proof; no physical/native claim."""
     require(type(request) is HistoryRequest and callable(guard),'F4_CORE_AUDIT_EXACT_REQUEST')
     identifier(cycle);series_id(request)
-    require(request.end_ms-request.start_ms<=300*MINUTE,'F4_CORE_AUDIT_FINITE_WINDOW')
+    require(bounded_window(request),'F4_CORE_AUDIT_FINITE_WINDOW')
     request_sha=hashlib.sha256(encoded(asdict(request))).hexdigest()
     binding=hashlib.sha256(encoded([request_sha,cycle])).hexdigest()
     grid=request.kind in {'bars','mark','index'}
