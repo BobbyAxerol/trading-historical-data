@@ -1,0 +1,293 @@
+"""Compose the original SIX released families inside ONE admitted Session.
+
+No host launcher, grant, installer, timer, CAS or implicit latest manifest.
+The original host still prices the ENTIRE remaining commissioning pipeline,
+freezes this source/plan, reserves both ledgers and inspects actual execution.
+Output is a private candidate, not a successful consumer release/updater.
+"""
+from collections import OrderedDict
+from contextlib import ExitStack
+from copy import deepcopy
+from dataclasses import asdict
+import hashlib
+import json
+from pathlib import Path
+import sqlite3
+import time
+
+from collectors.okx.core_history import HistoryRequest
+from collectors.okx.history_ingest import HistoryJournal
+from collectors.okx.history_operations import CycleLimits
+from collectors.okx.numeric_archive import sha
+from collectors.okx.venue_bars import Instrument,DAY,MINUTE,require
+from collectors.okx.venue_daily_v2 import VenueJournalDailyV2
+from collectors.okx.venue_journal import VenueJournal,encoded
+from collectors.okx.venue_native_rest import NativeMinuteJournal
+from loaders.okx_venue import OHLCV_ID,METRICS_ID,DAILY_ID
+from tools.okx_overnight.authority import exclusive_json
+from tools.okx_overnight import f_finish_f4_readiness as readiness,n04_cycle
+from tools.okx_overnight import f_finish_f4_stage as venue_stage
+from tools.okx_overnight import f_finish_f4_venue_candidate as venue_candidate
+from tools.okx_overnight import f_finish_f4_core_candidate as core_candidate
+from tools.okx_overnight.f_finish_f4_core_bridge import Bridge as CoreBridge
+from tools.okx_overnight.f_finish_f4_cycle_liquidity import CycleLiquidity
+from tools.okx_overnight.f_finish_f4_history_public import PublicHistory,CORE_SCOPE,filters
+from tools.okx_overnight.f_finish_f4_index import TailIndex
+from tools.okx_overnight.f_finish_f4_liquidity_delta import _original_writer
+from tools.okx_overnight.f_finish_f4_native_page import NativePage
+from tools.okx_overnight.f_finish_f4_nitro import Bridge as NitroBridge
+from tools.okx_overnight.f_finish_f4_public import CycleReaders
+from tools.okx_overnight.f_finish_f4_rfq import Bridge as RfqBridge
+from tools.okx_overnight.f_finish_f4_trades import TradesBridge
+from tools.okx_overnight.f_finish_f4_venue import Frontier,Window
+from tools.okx_overnight.f_finish_f4_worker import Session,CANONICAL,pinned
+from tools.okx_overnight.n04_liquidity import IncrementalLiquidityStore
+
+MIB=1024**2
+SPREAD='ETH-USDT_ETH-USDT-SWAP'
+VENUE_COUNTS={OHLCV_ID:5,METRICS_ID:5,DAILY_ID:531}
+
+
+def core_request(profile,*,now_ms):
+    """Older-first exact overlap. Sparse native events are NOT minute grids."""
+    filters(profile)
+    require(type(now_ms) is int and now_ms>=profile['end_ms']+2*MINUTE,
+        'F4_CYCLE_CORE_CLOSED_CLOCK')
+    last=profile['last_event_ms']
+    start=max(profile['start_ms'],min(last//MINUTE*MINUTE,profile['end_ms']-5*MINUTE))
+    end=min((now_ms-2*MINUTE)//MINUTE*MINUTE,start+300*MINUTE)
+    require(profile['start_ms']<=start<=last<profile['end_ms']<end,
+        'F4_CYCLE_CORE_NATIVE_OVERLAP_AND_BOUNDED_NEW_RANGE_REQUIRED')
+    request=HistoryRequest(profile['kind'],profile['identity'],start,end)
+    request.params();return request
+
+
+def window(document):
+    """Reject altered annotations as well as altered request values."""
+    require(type(document) is dict and type(document.get('frontier')) is dict,
+        'F4_CYCLE_EXACT_VENUE_DOCUMENT')
+    data=deepcopy(document['frontier']);data['instrument']=Instrument(**data['instrument'])
+    result=Window(Frontier(**data),document['start_ms'],document['end_ms'])
+    require(result.document()==document,'F4_CYCLE_VENUE_DOCUMENT_ROUNDTRIP');return result
+
+
+def native_windows(public,*,now_ms):
+    """Original SDK proves membership AND last physical rows before any GET."""
+    rfq=PublicHistory.liquidity_tail(public,'rfq_package','ETH_PACKAGE')
+    stamp=rfq['last_observed_event_ms'];start=max(1,stamp-5*MINUTE)
+    end=min(now_ms-15*MINUTE,stamp+15*MINUTE)
+    require(start<=stamp<end and end-start<=14*DAY,'F4_CYCLE_RFQ_NATIVE_TAIL_OVERLAP')
+    pages=[NativePage('rfq_packages','ETH',start,end)]
+    proofs=[dict(kind='rfq_packages',last_observed_event_ms=stamp,physical=rfq['physical'],
+        original_sdk_exercised=True,maximum_is_not_complete_through=True)]
+    for bar,step,count in (('1m',MINUTE,8),('1Dutc',DAY,2)):
+        old=PublicHistory.liquidity_tail(public,'nitro_candle',SPREAD,bar=bar);stamp=old['last_observed_event_ms']
+        end=min((now_ms-2*MINUTE)//step*step,stamp+count*step)
+        require(stamp%step==0 and end>stamp+step,'F4_CYCLE_NITRO_NATIVE_OVERLAP_AND_NEW_CLOSED_BAR')
+        pages.append(NativePage('candles_'+bar,SPREAD,stamp,end))
+        proofs.append(dict(kind='candles_'+bar,last_observed_event_ms=stamp,physical=old['physical'],
+            original_sdk_exercised=True,maximum_is_not_complete_through=True))
+    for page in pages:page.admit(now_ms=now_ms,spreads=(SPREAD,))
+    return tuple(pages),proofs
+
+
+def freeze(storage,*,now_ms,guard,charge,emit):
+    """Read-only actual six-family source plan, no network or admission grant.
+
+    Baseline de00e259 is deliberate: a later manifest must be independently
+    admitted by the host, not followed/re-pinned by this first canary path.
+    ALL 531 daily products are checked, including expired/no-new-window ones.
+    """
+    entries,descriptors=readiness.release_manifest(storage,guard=guard,charge=charge)
+    venues=readiness.venue_inputs(storage,now_ms=now_ms,guard=guard,charge=charge,emit=emit)
+    require(venues['series_counts']==VENUE_COUNTS and venues['physical_sdk_tails']==541
+        and len(venues['native_plans'])==556,'F4_CYCLE_NO_SHRINK_OF_ORIGINAL_RELEASED_VENUE_SCOPE')
+    windows=tuple(window(v['window']) for v in venues['native_plans'] if v['window'] is not None)
+    with PublicHistory(storage,manifest_sha256=readiness.MANIFEST,guard=guard,charge=charge) as public:
+        tails=PublicHistory.core_tails(public);selected=[v for v in tails if v['may_extend_latest_interval']]
+        require(len(selected)==8 and {(v['profile']['kind'],v['profile']['identity']) for v in selected}==CORE_SCOPE,
+            'F4_CYCLE_ALL_EIGHT_ORIGINAL_CORE_ROLES_NO_A1_OR_2025_GAP_STITCH')
+        profiles=[v['profile'] for v in selected]
+        requests=tuple(core_request(p,now_ms=now_ms) for p in profiles)
+        pages,liquidity_proofs=native_windows(public,now_ms=now_ms)
+    core=tuple(r for r in requests if r.kind!='trades')
+    native=tuple(NativePage('trades',r.identity,r.start_ms,r.end_ms) for r in requests if r.kind=='trades')+pages
+    plan=dict(schema='HMD_F4_FROZEN_REQUEST_PLAN_V1',venue_windows=[w.document() for w in windows],
+        catalogue=[],spreads=[SPREAD],core_windows=[asdict(r) for r in core],native_windows=[asdict(p) for p in native])
+    require(len(encoded(plan))<=4*MIB,'F4_CYCLE_FROZEN_COMPLETE_PLAN_BOUND')
+    proof=dict(status='F4_ACTUAL_SIX_FAMILY_PLAN_NOT_COMMISSIONING',now_ms=now_ms,venues=venues,
+        core_profiles=profiles,core_original_physical_proofs=[dict(profile=v['profile'],physical=v['physical']) for v in selected],
+        liquidity=liquidity_proofs,eligible_datasets=sorted(entries),source_history_complete=False,
+        consumer_released=False,provider_requests=0)
+    return plan,proof,entries,descriptors
+
+
+class Cycle:
+    """No alternate unmetered wire/green auditor injection in production."""
+    def __init__(self,session):
+        require(type(session) is Session and session.reg['mode'] in {'canary','scheduled'},
+            'F4_CYCLE_ACTUAL_ADMITTED_LIVE_SESSION_REQUIRED')
+        self.s=session;self.cycle=session.reg['cycle_sha256'];self.deadline=session.reg['work_deadline_ms']
+        self.guard=lambda:session.guard(force=True)
+        self.root=session.folder/'cycle';self.candidate=session.folder/'candidate'
+        require(not self.root.exists() and not self.candidate.exists(),
+            'F4_CYCLE_NEW_CANDIDATE_NEVER_OVERWRITE_RETAINED_FAILURE')
+        self.plan_clock=session.reg.get('plan_clock_ms')
+        require(type(self.plan_clock) is int and session.reg['phase_started_epoch']*1000<=self.plan_clock
+            <=int(time.time()*1000) and int(time.time()*1000)-self.plan_clock<=2*60*MINUTE,
+            'F4_CYCLE_HOST_FROZEN_RECENT_PLAN_CLOCK_NOT_NEW_CLOCK')
+
+    def charge(self,kind,size):
+        require(kind in {'read_bytes','decode_bytes','output_bytes'} and type(size) is int and size>=0,
+            'F4_CYCLE_EXACT_ALL_IO_METERS')
+        if kind in {'read_bytes','decode_bytes'}:self.s.charge_decode(size)
+        else:self.s.guard(size,force=True)
+
+    def emit(self,value):
+        # Atomic bounded latest observation, not an ever-growing row tape.
+        from collectors.okx.numeric_archive import atomic_json
+        self.guard();body=encoded(value);require(len(body)<=2*MIB,'F4_CYCLE_PROGRESS_BOUND')
+        atomic_json(self.s.folder/'cycle-progress.json',dict(cycle=self.cycle,epoch=time.time(),value=value,
+            accepted_frontier_advanced=False,consumer_released=False));self.guard()
+
+    def wire(self,page=None,bridge=None):
+        return self.s.wire(venue_windows=self.windows,core_windows=self.core,catalogue=(),spreads=(SPREAD,),
+            native_pages=() if page is None else (page,),
+            native_authenticate=None if bridge is None else bridge.authenticate_page)
+
+    def pace(self):
+        self.guard();last=self.s.shared.db.execute('SELECT last_get_ms FROM meta WHERE id=1').fetchone()[0]
+        now=int(time.time()*1000);delay=max(0,last+1010-now)
+        require(delay<=1010 and now+delay<self.deadline,'F4_CYCLE_GLOBAL_PACING_OR_DEADLINE_STOP')
+        if delay:time.sleep(delay/1000)
+        self.guard()
+
+    def venues(self,entries,descriptors):
+        groups=OrderedDict()
+        for w in self.windows:groups.setdefault((w.document()['dataset_id'],w.frontier.instrument.inst_id),[]).append(w)
+        results=[]
+        with ExitStack() as stack:
+            readers=stack.enter_context(CycleReaders(CANONICAL,manifest_sha256=readiness.MANIFEST,
+                guard=self.guard,charge=self.charge))
+            wire=self.wire();journals={};indexes={};reports={}
+            for dataset,identity in groups:
+                if dataset in journals:continue
+                cls=NativeMinuteJournal if dataset==OHLCV_ID else VenueJournalDailyV2 if dataset==DAILY_ID else VenueJournal
+                journals[dataset]=stack.enter_context(cls(self.root/('venue-'+dataset),guard=self.guard))
+                selected=[v[0] for (d,_),v in groups.items() if d==dataset]
+                ranking=None
+                if dataset==DAILY_ID:
+                    days={w.frontier.certified_end_ms for w in selected}
+                    require(len(days)==1,'F4_CYCLE_DAILY_ONE_SHARED_RANKING_DAY_NO_SUBSET_UNIVERSE')
+                    ranking=next(iter(days))
+                family='metrics' if dataset==METRICS_ID else 'ohlcv'
+                prefix=f'crypto/okx/{family}/dataset={dataset}/snapshot=f4-{self.cycle}'
+                index=TailIndex(CANONICAL,self.candidate,dataset_id=dataset,
+                    snapshot_sha256=entries[dataset]['release_index_reference']['sha256'],index=descriptors[dataset]['index'],
+                    prefix=prefix,ranking_day_ms=ranking,guard=self.guard,charge=self.charge)
+                indexes[dataset]=index;stack.callback(index.close);reports[dataset]=[]
+            for (dataset,identity),values in groups.items():
+                values=tuple(values);journal=journals[dataset]
+                for w in values:
+                    venue_stage.stage(journal,w,cycle=self.cycle,wire=wire,pauses=self.s.pauses,
+                        deadline_ms=self.deadline,max_pages=3,guard=self.guard,emit=self.emit,
+                        now_ms=lambda:int(time.time()*1000))
+                value=venue_candidate.prepare(indexes[dataset],tuple(journal for _ in values),values,
+                    storage=CANONICAL,manifest_sha256=readiness.MANIFEST,wire=wire,cycle=self.cycle,
+                    deadline_ms=self.deadline,max_pages=3,guard=self.guard,charge=self.charge,read_context=readers)
+                reports[dataset].append(value);self.emit(dict(dataset=dataset,instrument=identity,
+                    status=value['status'],completed_groups=sum(len(v) for v in reports.values())))
+            for dataset,index in indexes.items():
+                receipt=index.finish();body=deepcopy(descriptors[dataset])
+                proof=dict(status='F4_PRIVATE_VENUE_ORIGINAL_CAPTURE_AND_PUBLIC_OVERLAP',
+                    predecessor_sha256=index.snapshot,groups=reports[dataset],index=receipt,
+                    consumer_released=False,actual_terminal_user_cas_required=True)
+                require(len(encoded(proof))<=16*MIB,'F4_CYCLE_VENUE_SOURCE_PROOF_BOUND')
+                exclusive_json(index.folder/'incremental-source.json',proof)
+                body.update(index=receipt['index'],predecessor_sha256=index.snapshot,private_candidate_not_released=True,
+                    incremental_source_reference=dict(path=index.prefix+'/incremental-source.json',
+                        sha256=sha(index.folder/'incremental-source.json')))
+                exclusive_json(index.folder/'release.json',body)
+                results.append(dict(dataset_id=dataset,index=receipt,
+                    descriptor=dict(path=index.prefix+'/release.json',sha256=sha(index.folder/'release.json'))))
+        return results
+
+    def history(self,profiles):
+        results=[]
+        with PublicHistory(CANONICAL,manifest_sha256=readiness.MANIFEST,guard=self.guard,charge=self.charge) as public:
+            bundle=core_candidate.CoreBundle(public)
+            for number,profile in enumerate(profiles):
+                request=core_request(profile,now_ms=self.plan_clock);box={}
+                with HistoryJournal(self.root/('core-'+str(number)),guard=self.guard) as journal:
+                    if request.kind=='trades':
+                        bridge=TradesBridge(journal,request,cycle=self.cycle,wire_factory=lambda p:self.wire(p,box['bridge']),
+                            guard=self.guard,charge=self.charge,max_pages=3);box['bridge']=bridge;limits=None
+                        for _ in range(3):
+                            self.pace();bridge.step()
+                            if bridge._state()['status'] in {'REQUEST_BOUNDARY_REACHED','SOURCE_EMPTY_UNRESOLVED'}:break
+                    else:
+                        bridge=CoreBridge(journal,request,wire=self.wire(),cycle=self.cycle,guard=self.guard,charge=self.charge)
+                        limits=CycleLimits(3,6*MIB,self.deadline)
+                        n04_cycle.stage(bridge.journal,request,cycle_id=self.cycle,limits=limits,wire=bridge.wire,
+                            guard=self.guard,emit=self.emit,now_ms=lambda:int(time.time()*1000))
+                    prefix=f'crypto/okx/core_history/version=v1/snapshot=f4-{self.cycle}/tail-{number}'
+                    result=core_candidate.prepare(bridge,public,profile,self.root/('core-delta-'+str(number)),
+                        prefix=prefix,guard=self.guard,charge=self.charge,limits=limits)
+                    bundle.append(result);results.append(result)
+            final=bundle.finish(self.root/'core-bundle',prefix=f'crypto/okx/core_history/version=v1/snapshot=f4-{self.cycle}',
+                guard=self.guard,charge=self.charge)
+        return dict(bundle=final,changes=results,private_metadata_path=str(self.root/'core-bundle'))
+
+    def liquidity(self):
+        store=IncrementalLiquidityStore(self.root/'liquidity-source',dict(kind='F4_ADMITTED_ORIGINAL_CYCLE',cycle=self.cycle))
+        try:
+            with PublicHistory(CANONICAL,manifest_sha256=readiness.MANIFEST,guard=self.guard,charge=self.charge) as public:
+                with CycleLiquidity(store,public,self.root/'liquidity-candidate',cycle=self.cycle,
+                        guard=self.guard,charge=self.charge) as composed:
+                    for page in self.native:
+                        if page.kind=='trades':continue
+                        cls=RfqBridge if page.kind=='rfq_packages' else NitroBridge;box={}
+                        with cls(store,page,base=composed.base,cycle=self.cycle,
+                                wire_factory=lambda p:self.wire(p,box['bridge']),guard=self.guard,charge=self.charge,
+                                max_pages=64 if cls is RfqBridge else 3) as bridge:
+                            box['bridge']=bridge
+                            for _ in range(bridge.max_pages):
+                                next_page=bridge.next_page()
+                                if next_page is None:break
+                                self.pace();bridge.capture(next_page);self.emit(bridge._report(bridge._state(),replay=False))
+                            writer=_original_writer()
+                            for _ in range(256):
+                                self.guard()
+                                if not writer(store,self.guard,force=True):break
+                            require(not store.db.execute('SELECT 1 FROM records WHERE part IS NULL LIMIT 1').fetchone(),
+                                'F4_CYCLE_ALL_CAPTURE_NATIVE_PARTS_BEFORE_ORIGINAL_AUDIT')
+                            composed.stage(bridge)
+                    return composed.finish(prefix=f'crypto/okx/liquidity/version=v1/snapshot=f4-{self.cycle}',
+                        snapshot_id='f4-'+self.cycle)
+        finally:store.db.close()
+
+    def run(self):
+        self.guard()
+        expected=json.loads(pinned(self.s.folder/'request-plan.json',self.s.reg['request_plan_sha256'],4*MIB))
+        actual,proof,entries,descriptors=freeze(CANONICAL,now_ms=self.plan_clock,
+            guard=self.guard,charge=self.charge,emit=self.emit)
+        require(actual==expected,'F4_CYCLE_ACTUAL_ALL_PUBLIC_INPUTS_MUST_MATCH_FROZEN_PLAN_BEFORE_GET')
+        self.windows=tuple(window(v) for v in actual['venue_windows'])
+        self.core=tuple(HistoryRequest(**v) for v in actual['core_windows'])
+        self.native=tuple(NativePage(**v) for v in actual['native_windows'])
+        self.root.mkdir(mode=0o700);self.candidate.mkdir(mode=0o700)
+        exclusive_json(self.root/'input-proof.json',proof)
+        venues=self.venues(entries,descriptors);core=self.history(proof['core_profiles']);liquidity=self.liquidity()
+        self.guard();result=dict(status='F4_SIX_FAMILY_PRIVATE_CYCLE_REQUIRES_HOST_ACCEPTANCE',
+            registration_sha256=self.s.regpin,source_zip_sha256=self.s.reg['source_zip_sha256'],
+            container_id=self.s.container_id,mode=self.s.reg['mode'],cycle=self.cycle,
+            venue=venues,core=core,liquidity=liquidity,input_proof_sha256=sha(self.root/'input-proof.json'),
+            consumer_released=False,accepted_frontier_advanced=False,commissioned=False,
+            actual_terminal_shared_settlement_user_cas_and_scheduled_gates_required=True)
+        require(len(encoded(result))<=32*MIB,'F4_CYCLE_FINAL_PRIVATE_REPORT_BOUND')
+        exclusive_json(self.s.folder/'result.json',result);self.guard();return result
+
+
+def execute(relative,registration_sha256):
+    """Host-frozen bootstrap entry only; import never starts any work."""
+    with Session(relative,registration_sha256) as session:return Cycle(session).run()
