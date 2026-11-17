@@ -21,7 +21,8 @@ PREP=ROOT/'f4-prep12-core-cycle-20261117'
 TOKEN='91392725a3d881e71e53f1f36d1753e3ff661cfa2772326878618828bbf40c55'
 DEADLINE=1794945738.716589
 CLASSES=(*OLD,'tests.test_okx_finish_f4_core_candidate_native.NativeCoreCandidateTests',
-    'tests.test_okx_finish_f4_nitro_minute_native.NativeNitroMinuteTests')
+    'tests.test_okx_finish_f4_nitro_minute_native.NativeNitroMinuteTests',
+    'tests.test_okx_finish_f4_frozen_core.FrozenCoreTests')
 MIB=1024**2;GIB=1024**3
 
 
@@ -38,7 +39,7 @@ def inside(pin):
             'memory.swap.max':'0','pids.max':'128'},oom_kill=0),'PREP12_ACTUAL_SOURCE_ONLY_OFFLINE_KERNEL')
     r=unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.loadTestsFromNames(CLASSES))
     cpu=int(dict(v.split() for v in (cg/'cpu.stat').read_text().splitlines())['usage_usec'])/1e6
-    peak,status=optional_peak(cg);passed=r.wasSuccessful() and not r.skipped and r.testsRun==71 and time.time()<DEADLINE-60
+    peak,status=optional_peak(cg);passed=r.wasSuccessful() and not r.skipped and r.testsRun==74 and time.time()<DEADLINE-60
     result=dict(status='PASS' if passed else 'STOP_RETAINED',tests_run=r.testsRun,failures=len(r.failures),errors=len(r.errors),
         skips=len(r.skipped),kernel=k,cpu_seconds=cpu,read_charged_bytes=process_io()['rchar'],
         peak_rss_kib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,cgroup_memory_peak_bytes=peak,
@@ -53,8 +54,8 @@ def run(revision='initial'):
     a=json.loads((PREP/'authority.json').read_bytes());require(a['token']==TOKEN and a['deadline_epoch']==DEADLINE
         and a['budget']==finite.costs(cpu_millis=600000,read_bytes=4*GIB,output_bytes=64*MIB)
         and time.time()<DEADLINE-300 and os.getuid()==1000,'PREP12_EXACT_ORIGINAL_PREPARATION_LEASE')
-    pure=json.loads((PREP/'stdlib-result.json').read_bytes());require(pure['status']=='PASS'
-        and pure['tests_run']>=327 and pure['skips']==pure['errors']==pure['failures']==0,'PREP12_FRESH_COMPLETE_PURE_FIRST')
+    pure=json.loads((PREP/'stdlib-final.json').read_bytes());require(pure['status']=='PASS'
+        and pure['tests_run']==330 and pure['skips']==pure['errors']==pure['failures']==0,'PREP12_FRESH_COMPLETE_PURE_FIRST')
     with sqlite3.connect((ROOT/'budget.sqlite').as_uri()+'?mode=ro',uri=True) as db:
         row=db.execute('SELECT stage,kind,state,reserved FROM reservations WHERE token=?',(TOKEN,)).fetchone()
         binding=db.execute('SELECT binding FROM meta WHERE id=1').fetchone()[0]
