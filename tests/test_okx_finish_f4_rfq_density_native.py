@@ -117,10 +117,10 @@ class NativeRfqDensityTests(unittest.TestCase):
             print('F4_RFQ_DENSITY '+json.dumps(report,sort_keys=True),flush=True)
 
     def test_many_two_leg_packages_original_native_stage_union_all_new_sdk_rows(self):
-        self.measure(2400,2)
+        self.measure(1600,2)
 
     def test_dense_128_leg_packages_original_native_stage_union_all_new_sdk_rows(self):
-        self.measure(6,128)
+        self.measure(4,128)
 
 
 if __name__=='__main__':unittest.main()

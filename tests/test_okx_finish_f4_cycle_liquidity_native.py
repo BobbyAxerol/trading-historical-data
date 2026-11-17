@@ -72,6 +72,8 @@ def capture(model,composed,kind):
 class NativeCycleLiquidityTests(unittest.TestCase):
     def test_three_original_windows_one_allocator_one_delta_one_union_and_both_sdks(self):
         with cycle() as (model,case,public,composed):
+            self.assertEqual(composed.projected.db.execute('PRAGMA temp_store').fetchone()[0],2)
+            self.assertNotEqual(model.store.db.execute('PRAGMA temp_store').fetchone()[0],2)
             oldpin=sha(case.shadow/case.prefix/'locator.sqlite')
             stages=[capture(model,composed,k) for k in ('rfq_packages','candles_1m','candles_1Dutc')]
             count,high=model.store.db.execute('SELECT count(*),max(id) FROM records').fetchone()

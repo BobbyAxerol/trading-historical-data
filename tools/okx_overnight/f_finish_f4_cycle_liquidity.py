@@ -114,6 +114,12 @@ class CycleLiquidity:
         charge('output_bytes',64*MIB);guard();self.root.mkdir(mode=0o700)
         self.projected=IncrementalLiquidityStore(self.root/'projection',dict(kind='F4_CYCLE_DELTA_ONLY',
             cycle=cycle,original_id_base=self.base.document()))
+        # ORIGINAL writer stays byte-for-byte unchanged. Only this NEW bounded
+        # three-window delta connection keeps its temporary sort in the capped
+        # process RAM instead of spilling a second payload copy onto disk.
+        # Each staged window is independently <=16384 rows /16MiB; this is
+        # never applied to the full public locator or original capture DB.
+        self.projected.db.execute('PRAGMA temp_store=MEMORY')
 
     def close(self):
         if not self.closed:self.projected.db.close();self.closed=True
