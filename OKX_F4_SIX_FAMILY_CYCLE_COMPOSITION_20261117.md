@@ -695,3 +695,41 @@ including native shadow, installed users/ACL, CAS/postqueries and a scheduled
 cycle/heartbeat/Discord. Keep2x uncertainty/final reserves and ONE original
 finite WORKER reservation across stages, with shared-day dual accounting.
 Original F authority remains active; no new micro-approval required.
+
+### PREP19 — maximum-window native measurement config
+
+1. Original F technical authority; token
+   8d228aae331b86e860e05da9d58f0602d9df8f009fc6673e6e0dfd51ceadecac;
+   first17Nov20:37:37.344418UTC, fixed deadline22:37:37.344418UTC.
+2. Inclusive300CPU-s/2GiBread/128MiBout/128MiBtemp,zeroGET/response;
+   original PREP reservation precedes edits/tests. All failures/costs retained.
+3. Functional4a17c44, separate config frozen in this section. Helpers retain
+   default20closed-step fixtures; explicit400step horizon lets the existing
+   original next_window actually reach300minute/100metrics/2daily rows.
+4. Reuse original source journals/dual fake-transport ledgers/auditors,
+   four-feature join/public overlap/native writer/TailIndex and original SDK.
+   Full page/cursor rows must equal the exact projected Decimal rows; retained
+   old values and all six daily memberships remain checked. No production edit.
+5. These are GENERATED transport/native measurements, not source capture or
+   host acceptance. Old fixture index is explicitly SMALL. Actual full-index
+   backup/union/all541tail costs from PREP15 must be added independently.
+6. Matching pure suite also includes original provenance tests; no native
+   imports allowed there. Require zero skips/errors before native launch.
+7. ONE source-only native fixture: prior143selectors plus3maximum cases;
+   assert actual count146 BEFORE running. Freeze committed closure only,
+   never dirty checkout/common files. Retain every stdout/inspect/result.
+8. Exact existing image3ebae593…;1CPU/2GiB/noSwap/128PIDs/ROroot/networknone/
+   capdropALL/NNP/tmp128MiB/soleROsourceZIP; ordinary Bobby primus-build slot.
+   CPU55soft60hard/120wall/512MiBread inside the same PREP19 cap/deadline.
+9. Require146PASS/zero skips/errors, actual exit0/PID0/noOOM/restart0 and
+   exact hash/profile. Technical correction only within SAME cap/deadline,
+   preserve failure; no market start/old receipt relabel/image rebuild.
+10. Emit per-shape maximum-window costs/rows/pages/RSS; do not call them full
+    six-family commissioning. No API, real source acceptance, ACL, CAS, user
+    env, permanent updater, raw/image deletion or F5 action admitted here.
+11. Whole remaining fit must include BOTH canary/scheduled, real native/users,
+    hash/index/catalogue/CAS/postqueries/alerts/control/final reserves and2x
+    uncertainty. Shared UTC-day and original finite quotas must BOTH fit;
+    never multiply an8row case or assume every series finishes on one page.
+12. Settle original PREP ONCE at full cap after actual evidence/cleanup; all
+    old costs/UNKNOWN stay charged. One finite F4WORKER spans later phases.
