@@ -2,6 +2,8 @@
 from contextlib import contextmanager
 from dataclasses import replace
 import hashlib
+from pathlib import Path
+import tempfile
 import unittest
 from unittest.mock import patch
 
@@ -23,7 +25,8 @@ def trade(ident, stamp, *, price='3000.000000000000000001', quantity='0.00000000
 def fixture(*, fault=lambda point:None, max_pages=3, request=None):
     with captured() as model:
         model.body=encoded(dict(code='0',data=[]))
-        with HistoryJournal(model.wire.root.parent/'trades',guard=lambda:None,fault=fault) as journal:
+        with HistoryJournal(model.wire.root.parent/'trades',guard=lambda:None,fault=fault,
+                strict_trade_boundary=True) as journal:
             request=request or HistoryRequest('trades','ETH-USDT',START,START+8*60000)
             box={}
             def factory(page):
@@ -66,6 +69,29 @@ class TradesSourceTests(unittest.TestCase):
 
 
 class TradesBridgeTests(unittest.TestCase):
+    def test_strict_journal_policy_cannot_migrate_or_reopen_as_legacy(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder)/'strict'
+            with HistoryJournal(root,guard=lambda:None,strict_trade_boundary=True):pass
+            with self.assertRaisesRegex(QualificationError,'REOPEN_MISMATCH'):
+                HistoryJournal(root,guard=lambda:None)
+            with HistoryJournal(root,guard=lambda:None,strict_trade_boundary=True):pass
+            legacy=Path(folder)/'legacy'
+            with HistoryJournal(legacy,guard=lambda:None):pass
+            with self.assertRaisesRegex(QualificationError,'NO_LEGACY_JOURNAL_MIGRATION'):
+                HistoryJournal(legacy,guard=lambda:None,strict_trade_boundary=True)
+
+    def test_strict_policy_rejects_nontrade_window_and_live_policy_mutation(self):
+        with tempfile.TemporaryDirectory() as folder:
+            with HistoryJournal(folder,guard=lambda:None,strict_trade_boundary=True) as journal:
+                with self.assertRaisesRegex(QualificationError,'ONLY_TRADES'):
+                    journal.window(HistoryRequest('borrow','ETH',START,START+60000))
+                self.assertEqual(journal.db.execute('SELECT count(*) FROM windows').fetchone()[0],0)
+                # Generated fixture tamper only, never a production policy.
+                (journal.root/'native-trade-boundary.json').write_bytes(b'{}')
+                with self.assertRaisesRegex(QualificationError,'IMMUTABLE_NATIVE'):
+                    journal.window(HistoryRequest('trades','ETH-USDT',START,START+60000))
+
     def test_empty_is_durable_unresolved_not_eof_or_acceptance(self):
         with fixture() as (model,journal,request,bridge,box,factory):
             result=bridge.step();self.assertEqual(result['status'],'SOURCE_EMPTY_UNRESOLVED')

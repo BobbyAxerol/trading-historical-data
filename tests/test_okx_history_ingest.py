@@ -141,6 +141,22 @@ class HistoryJournalTests(unittest.TestCase):
         with self.assertRaisesRegex(QualificationError, "TRADE_ID_BOUNDARY"):
             journal.ingest(binding, [trade(700), trade(500)], observed_ms=200)
 
+    def test_legacy_equality_unchanged_and_opt_in_strict_equality_continues(self):
+        def trade(ident,stamp):
+            return dict(instId='ETH-USDT',ts=str(stamp),tradeId=str(ident),px='10',sz='1',side='buy')
+        for strict in (False,True):
+            with self.subTest(strict=strict),tempfile.TemporaryDirectory() as folder:
+                with HistoryJournal(folder,guard=lambda:None,strict_trade_boundary=strict) as journal:
+                    binding=journal.window(HistoryRequest('trades','ETH-USDT',10,100))
+                    first=journal.ingest(binding,[trade(3,10)],observed_ms=200)
+                    self.assertEqual(first['status'],'PAGE_COMMITTED_NOT_COMPLETE' if strict else 'REQUEST_BOUNDARY_REACHED')
+                    if strict:
+                        self.assertEqual(journal.next_params(binding)['after'],'3')
+                        last=journal.ingest(binding,[trade(2,10),trade(1,9)],observed_ms=200)
+                        self.assertEqual(last['status'],'REQUEST_BOUNDARY_REACHED')
+                        self.assertEqual(journal.audit(binding)['written'],2)
+                    else:self.assertIsNone(journal.next_params(binding))
+
     def test_newer_trade_seed_rejects_instead_of_reporting_zero_history(self):
         journal = self.journal()
         binding = journal.window(HistoryRequest("trades", "ETH-USDT", 10, 100))

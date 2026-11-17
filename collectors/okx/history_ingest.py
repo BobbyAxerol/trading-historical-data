@@ -58,7 +58,10 @@ class HistoryJournal:
     a consumer endpoint or permission to mutate an accepted snapshot.
     """
 
-    def __init__(self, root, *, guard, fault=lambda point: None):
+    def __init__(self, root, *, guard, fault=lambda point: None, strict_trade_boundary=False):
+        if type(strict_trade_boundary) is not bool:
+            raise QualificationError('EXACT_NATIVE_TRADE_BOUNDARY_POLICY')
+        self.strict_trade_boundary = strict_trade_boundary
         self.root = Path(root)
         guard()
         if self.root.is_symlink():
@@ -75,6 +78,16 @@ class HistoryJournal:
         database = self.root / "journal.sqlite"
         if database.is_symlink():
             raise QualificationError("journal database cannot be a symlink")
+        try:
+            policy=self.root/'native-trade-boundary.json'
+            if strict_trade_boundary and not policy.exists() and not policy.is_symlink():
+                if database.exists():
+                    raise QualificationError('NATIVE_TRADE_BOUNDARY_NO_LEGACY_JOURNAL_MIGRATION')
+                exclusive_file(policy,encoded(dict(policy='STRICT_OLDER_NATIVE_TRADE_TIMESTAMP_V1')))
+            HistoryJournal._boundary_policy(self)
+        except BaseException:
+            self.lock.close()
+            raise
         self.db = sqlite3.connect(database, timeout=0)
         self.db.row_factory = sqlite3.Row
         self.db.execute("PRAGMA journal_mode=WAL")
@@ -111,6 +124,17 @@ class HistoryJournal:
         """)
         self.db.commit()
 
+    def _boundary_policy(self):
+        """Immutable opt-in on a NEW journal; never retrofit a legacy capture."""
+        path=self.root/'native-trade-boundary.json'
+        if self.strict_trade_boundary:
+            expected=encoded(dict(policy='STRICT_OLDER_NATIVE_TRADE_TIMESTAMP_V1'))
+            if (path.is_symlink() or not path.is_file() or path.stat().st_size!=len(expected)
+                    or path.read_bytes()!=expected):
+                raise QualificationError('IMMUTABLE_NATIVE_TRADE_BOUNDARY_POLICY')
+        elif path.exists() or path.is_symlink():
+            raise QualificationError('NATIVE_TRADE_BOUNDARY_POLICY_REOPEN_MISMATCH')
+
     def close(self):
         self.db.close()
         self.lock.close()
@@ -129,6 +153,9 @@ class HistoryJournal:
         original deterministic binding and terminal checkpoints unchanged.
         """
         request.params()  # Existing allowlist and schema, before any writes.
+        HistoryJournal._boundary_policy(self)
+        if self.strict_trade_boundary and request.kind!='trades':
+            raise QualificationError('STRICT_NATIVE_BOUNDARY_ONLY_TRADES')
         if capture_id is not None and (not isinstance(capture_id, str) or not 1 <= len(capture_id) <= 80
                 or any(c not in "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_" for c in capture_id)):
             raise QualificationError("INVALID_CAPTURE_SCOPE")
@@ -173,6 +200,7 @@ class HistoryJournal:
 
     def ingest(self, binding, data, *, observed_ms):
         self.guard()
+        HistoryJournal._boundary_policy(self)
         state = self.state(binding)
         if state["status"] in TERMINAL:
             raise QualificationError("WINDOW_TERMINAL")
@@ -195,6 +223,7 @@ class HistoryJournal:
     def recover(self, binding):
         """Reconcile ONE uncommitted response/Parquet; no HTTP or quota reset."""
         self.guard()
+        HistoryJournal._boundary_policy(self)
         state = self.state(binding)
         request = HistoryRequest(**json.loads(state["request"]))
         raw_path = self.pending_path(binding)
@@ -230,7 +259,9 @@ class HistoryJournal:
                     raise QualificationError("NON_EXCLUSIVE_TRADE_ID_BOUNDARY")
                 if max(stamps) >= request.end_ms:
                     raise QualificationError("TRADE_TIMESTAMP_SEED_OUTSIDE_WINDOW")
-            status = "REQUEST_BOUNDARY_REACHED" if min(stamps) <= request.start_ms else "PAGE_COMMITTED_NOT_COMPLETE"
+            boundary=(min(stamps)<request.start_ms if self.strict_trade_boundary and request.kind=='trades'
+                      else min(stamps)<=request.start_ms)
+            status = "REQUEST_BOUNDARY_REACHED" if boundary else "PAGE_COMMITTED_NOT_COMPLETE"
         if len({r["event_key"] for r in rows}) != len(rows):
             raise QualificationError("DUPLICATE_OR_CONFLICTING_KEYS_WITHIN_PAGE")
         rows.sort(key=lambda r: (r["event_ts_ms"], int(r.get("trade_id", 0))))

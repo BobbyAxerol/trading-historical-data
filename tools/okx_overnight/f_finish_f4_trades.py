@@ -96,6 +96,8 @@ class TradesBridge:
 
     def check(self):
         self.guard(); journal = self.original
+        require(journal.strict_trade_boundary is True,'F4_TRADES_STRICT_NATIVE_BOUNDARY_REQUIRED')
+        HistoryJournal._boundary_policy(journal)
         require(not {'window','ingest','recover','audit','state','next_params','pending_path','_part'} & set(vars(journal)),
                 'F4_TRADES_NO_INSTANCE_GREEN_JOURNAL_METHOD_OVERRIDE')
         require(not journal.lock.closed and not journal.db.in_transaction,
@@ -299,7 +301,7 @@ class TradesBridge:
                 owned[key] = row; expected_current[key] = dict(series=state['series'],event_key=key,
                     digest=fingerprint(row),binding=self.binding,page=ordinal,row_no=row_no)
             cursor = parsed['next_cursor']
-            require(ordinal == len(pages)-1 or min(stamps) > self.request.start_ms,
+            require(ordinal == len(pages)-1 or min(stamps) >= self.request.start_ms,
                     'F4_TRADES_NO_CAPTURE_AFTER_ORIGINAL_BOUNDARY')
             if ordinal == len(pages)-1:
                 require(parsed['strict_boundary'], 'F4_TRADES_EQUAL_START_MS_NOT_PROOF_ALL_SAME_MS_IDS_PAGED')
@@ -322,6 +324,7 @@ class TradesBridge:
         return dict(rows=sorted(owned.values(),key=lambda row:(row['event_ts_ms'],int(row['trade_id']))),
             report=dict(status='F4_PRIVATE_TRADES_NATIVE_RAW_CURRENT_WIRE_PASS_NOT_RELEASE',
                 binding=self.binding,pages=len(pages),unique_rows=len(owned),wire_receipts=receipts,
+                native_boundary_policy='STRICT_OLDER_NATIVE_TRADE_TIMESTAMP_V1',
                 physical_files=files,source_page_lineage_sha256=lineage.hexdigest(),
                 continuity='NATIVE_TRADE_ID_PAGES_STRICT_OLDER_TIMESTAMP_WITNESS_NOT_MINUTE_GRID',
                 accepted_frontier_advanced=False,source_history_complete=False,consumer_released=False,

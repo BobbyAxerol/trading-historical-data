@@ -247,7 +247,8 @@ class Cycle:
             for number,(profile,request) in enumerate(requests):
                 if request is None:continue
                 box={}
-                with HistoryJournal(self.root/('core-'+str(number)),guard=self.guard) as journal:
+                with HistoryJournal(self.root/('core-'+str(number)),guard=self.guard,
+                        strict_trade_boundary=request.kind=='trades') as journal:
                     if request.kind=='trades':
                         bridge=TradesBridge(journal,request,cycle=self.cycle,wire_factory=lambda p:self.wire(p,box['bridge']),
                             guard=self.guard,charge=self.charge,max_pages=3);box['bridge']=bridge;limits=None

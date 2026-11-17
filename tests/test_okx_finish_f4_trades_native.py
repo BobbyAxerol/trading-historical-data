@@ -48,7 +48,7 @@ class NativeTradesBridgeTests(unittest.TestCase):
             self.assertEqual(len(model.calls),3)
 
     def test_equal_boundary_and_page_cap_cannot_masquerade_as_acceptance(self):
-        for stamp,status in ((START,'REQUEST_BOUNDARY_REACHED'),(START+1,'PAGE_COMMITTED_NOT_COMPLETE')):
+        for stamp,status in ((START,'PAGE_COMMITTED_NOT_COMPLETE'),(START+1,'PAGE_COMMITTED_NOT_COMPLETE')):
             with self.subTest(stamp=stamp),fixture(max_pages=1) as (model,journal,request,bridge,box,factory):
                 model.body=encoded(dict(code='0',data=[trade(10,stamp)]));self.assertEqual(bridge.step()['status'],status)
                 before=len(model.calls);bridge.step();self.assertEqual(len(model.calls),before)
