@@ -1185,3 +1185,11 @@ Sole RO source mount; no canonical/output mount or density call. Same1CPU/
 2GiB/no-network profile,199fullmatching tests,40soft45hardCPU/180wall/1GiBread.
 Print actual CPU/read/exit result even when tests fail; retain initial unknown
 14GiBread debit plus all other old costs inside the SAME pending PREP23.
+
+R1 exacta74c50ce… exited1/noOOM/restart0,199run/196PASS/3errors; actual
+28.319488CPU/602292539rcharB/230192KiBRSS. Clock defect is fixed. New fixture
+incorrectly passed the raw wire to original n04_cycle instead of the ORIGINAL
+Bridge.wire receipt adapter. Correct only that fixture argument; no production
+change or provenance waiver. Retain original14GiB UNKNOWN plus full r1 actual
+read/cost. Final permitted corrective r2 has SAME40soft45hardCPU/180wall/
+1GiBread/no canonical mount and original PREP23 caps/clock; no fourth start.

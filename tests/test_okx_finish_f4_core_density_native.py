@@ -60,7 +60,7 @@ class NativeCoreDensityTests(unittest.TestCase):
             wire.transport=transport
             limits=CycleLimits(3,6*1024**2,model.now+60000)
             def sleep(seconds):model.now+=round(seconds*1000)
-            n04_cycle.stage(bridge.journal,request,cycle_id=CYCLE,limits=limits,wire=wire,
+            n04_cycle.stage(bridge.journal,request,cycle_id=CYCLE,limits=limits,wire=bridge.wire,
                 guard=lambda:None,emit=lambda v:None,now_ms=lambda:model.now,sleep=sleep)
             self.assertEqual(pages,[]);self.assertEqual(len(model.calls),5)
             rows=bridge.audit_source(limits=limits)['rows'];self.assertEqual(len(rows),count)
