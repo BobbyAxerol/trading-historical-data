@@ -89,3 +89,42 @@ the fixture to corrupt the exact queried package shard. Production is unchanged.
 R1 exit1/noOOM/restart0 and all receipts/costs retained. This is the second and
 last automatic technical harness correction, not a new quota/deadline/start.
 New r2 exclusive receipts require the exact retained R1 failure/actual terminal.
+
+## Actual closeout — PASS,17Nov17:37UTC
+
+Final source `c130ae6`;159 members of the committed closure matched before
+and after execution. SAME ZIP for matching55 native fixtures and actual
+public input probe:
+`f7029ad90f5ce2654441eec57f48c52e08a1afc938c1a0dbc0f6d9466704ebd4`.
+327 stdlib/55 final native PASS,zero errors/failures/skips. Initial packaging
+and R1 fixture failures remain separate, not relabeled PASS or refunded.
+
+Actual original SDK+physical shard probes read19 tail rows over ALL9 released
+core profiles (two distinct index intervals,two funding,two borrow,three
+trade profiles),plus RFQ-package and both1m/1Dutc Nitro tails. Input probe
+2.372s wall/2.371CPU-s,128480KiB peak RSS,356327244B read/decode charge.
+All original page-cap/EOF/overlap quality labels remain unchanged. These are
+bounded tails, NOT a full history/source-continuity or complete-through audit.
+
+All four containers actually exited/PID0/noOOM/restart0; final fixture+input
+exit0,earlier retained failures exit1. Runtime profile/source/kernel/mount
+checks passed; input canonical mount was read-only. Aggregate native actual
+21.640CPU-s/504454739B read; highest process RSS149996KiB. memory.peak absent
+is UNAVAILABLE_NOT_INVENTED. Removed ONLY these four exact terminal containers,
+without force AFTER retaining logs/source/config/inspection; no raw/images.
+
+Terminal `terminal-public-history-audit.json` SHA
+`80d100a5903f6b463c63103dfc69237a255f8608e058710a118cf2f7fc370c33`.
+Evidence allocated2723840B before terminal. Physical free bytes at closeout:
+root186945359872;volume1089487450112. Changes in host free space are not solely
+attributed to this prep; no market payload was fetched/copied/deleted.
+
+Settled ONCE PASS with FULL conservative180CPU/2GiBread/16MiBout/128MiBtemp,
+including prior errors/prep/control/cleanup,not claimed as actual measurements.
+F4 cumulative6780CPU/26575110144readB/251658240outB;8220CPU-s and0/3 market
+worker starts remain. Original ledger81225.555CPU/1234098454528readB/
+59699625984outB;whole F238536.661CPU/5285594791936readB/205716979712outB.
+Pending0/stopnull; every successor debit retained, no cap/clock reset.
+Canonical manifest still `de00e259…`;zero GET/CAS/install/timer/F5. Actual
+delta materialization and full-cycle/canary/scheduled/release gates above
+remain the next F4 work; F4 is NOT_COMMISSIONED,not the whole goal completed.

@@ -1,5 +1,17 @@
 # _get_data Implementation Plan
 
+## F4 public-history overlap —17Nov2026, native/actual-reader PASS
+
+[Source, actual public-tail proof and closeout](OKX_F4_PUBLIC_HISTORY_OVERLAP_20261117.md#actual-closeout--pass17nov1737utc):
+327stdlib/55final native PASS; original SDK+physical shards for9 core profiles
+and RFQ/Nitro tails PASS. Preserve separate index intervals,page-cap/overlap
+labels,original old IDs/provenance and all RFQ legs; no complete-through inferred.
+Sourcec130ae6; actual probe2.372s/128480KiB RSS/356327244B read-decode. Initial
+two test-harness failures retained; full180CPU/2GiB/16MiB prep settled once,
+pending0. Only four own terminal probes removed after preserving evidence.
+F4 remaining8220CPU/0of3market starts; no GET/CAS/env/timer/F5. Delta-only
+materialization/union and whole-cycle/user/release/scheduled gates still open.
+
 ## F4 RFQ incremental bridge — 17Nov2026, offline PASS (not commissioning)
 
 [Source, exact scope and actual closeout](OKX_F4_RFQ_INCREMENTAL_BRIDGE_20261117.md#actual-closeout--pass18nov001147vietnam):
