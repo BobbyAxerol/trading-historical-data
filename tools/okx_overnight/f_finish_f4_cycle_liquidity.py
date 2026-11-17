@@ -29,6 +29,16 @@ MIB=1024**2
 SELECT='SELECT id,dataset,instrument,event_ms,record_key,revision,payload,part FROM records '
 
 
+def _record_bytes(record):
+    # ORIGINAL Store payload is a SQLite BLOB, not text. Include the storage
+    # type and exact bytes in the receipt; never silently re-encode JSON or
+    # treat a byte-for-byte-different payload as the same audited source.
+    payload=record[6]
+    require(type(payload) in {bytes,str},'F4_CYCLE_LIQUIDITY_ORIGINAL_PAYLOAD_STORAGE_TYPE')
+    return encoded([*record[:6],dict(storage='BLOB' if type(payload) is bytes else 'TEXT',
+        bytes=(payload if type(payload) is bytes else payload.encode()).hex()),record[7]])
+
+
 def _rows(store,window):
     if window.kind=='rfq_packages':
         clause="WHERE dataset IN ('rfq_package','rfq_leg','rfq_cursor_anomaly')";args=()
@@ -141,7 +151,7 @@ class CycleLiquidity:
             require(ident>self.base.original_max_row_id and (dataset,instrument,event,key_id,revision)==
                 (payload['dataset'],payload['instrument'],payload['event_ts_ms'],payload['record_id'],digest(semantic(payload)))
                 and type(part) is str,'F4_CYCLE_LIQUIDITY_EXACT_SOURCE_IDS_VALUE_AND_PROVENANCE')
-            source_hash.update(encoded(record)+b'\n')
+            source_hash.update(_record_bytes(record)+b'\n')
             meta=self.source.db.execute('SELECT sha,bytes,rows,receipt FROM parts WHERE path=?',(part,)).fetchone()
             require(meta is not None,'F4_CYCLE_LIQUIDITY_ORIGINAL_NATIVE_PART_METADATA')
             identity=_identity(self.source.root/part)
@@ -165,7 +175,7 @@ class CycleLiquidity:
         from tools.okx_overnight.f_finish_f4_native_page import NativePage
         for stage in self.stages:
             records,weight=_rows(self.source,NativePage(**stage['window']));self.charge('read_bytes',weight)
-            require(len(records)==stage['source_rows'] and hashlib.sha256(b''.join(encoded(r)+b'\n' for r in records)).hexdigest()
+            require(len(records)==stage['source_rows'] and hashlib.sha256(b''.join(_record_bytes(r)+b'\n' for r in records)).hexdigest()
                 ==stage['source_rows_sha256'],'F4_CYCLE_LIQUIDITY_SOURCE_CHANGED_AFTER_NATIVE_AUDIT')
         count,high=self.source.db.execute('SELECT count(*),coalesce(max(id),0) FROM records').fetchone()
         require(count==sum(v['source_rows'] for v in self.stages) and count<=MAX_ROWS
