@@ -66,3 +66,18 @@ both real-user shadow probes, CAS/post-publication checks, actual canary and
 scheduled-cycle/heartbeat/alert proof remain.0/3 F4 market-worker starts used,
 no updater/timer/F5. A1 stays BLOCKED_RETAINED;70 daily quarantines unresolved.
 Do not label a source test or a last-event query as complete historical data.
+
+## Initial native packaging stop and bounded correction
+
+Source4036f2a/ZIP7807cb0f… ran50 native tests PASS plus one test-module import
+ERROR; the five new native tests did NOT execute. Existing test fixture imports
+`reader_candidate` through legacy sys.path and the dynamic source was absent
+from the frozen bundle. Actual exit1/noOOM/restart0; no canonical mount or GET.
+Original source ZIP/logs/inspection/result are retained, never overwritten.
+
+The explicit r1 generation adds that ORIGINAL file as a closure root without
+changing production or original bundler behavior. Require actual original
+container terminal and exact retained import failure first. New exclusive
+r1/fixtures and r1/inputs receipts, SAME deadline/PENDING reservation and all
+old costs. Native matching tests must PASS before inputs; no loop/retry grant
+or market-data worker is created by this harness correction.

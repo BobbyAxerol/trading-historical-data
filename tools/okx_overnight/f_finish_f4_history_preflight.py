@@ -101,9 +101,10 @@ def inside(mode,pin):
     print('F4_PREP10_RESULT '+json.dumps(report,sort_keys=True),flush=True);return int(failure is not None)
 
 
-def run(mode):
+def run(mode,revision='initial'):
     resource.setrlimit(resource.RLIMIT_CPU,(25,30))
-    require(os.getuid()==1000 and mode in {'fixtures','inputs'} and time.time()<DEADLINE-180,
+    require(os.getuid()==1000 and mode in {'fixtures','inputs'} and revision in {'initial','r1'}
+        and time.time()<DEADLINE-180,
         'F4_PREP10_OWNER_EXACT_MODE_AND_FIXED_CLOCK')
     a=json.loads((PREP/'authority.json').read_bytes())
     require(a['token']==TOKEN and a['deadline_epoch']==DEADLINE and a['budget']==dict(
@@ -121,13 +122,28 @@ def run(mode):
     slot=normal_slot();host=host_admission(bulk=ROOT,local=Path('/srv/primus/historical-market-data/logs'))
     pure=json.loads((PREP/'stdlib-result.json').read_bytes());require(pure['status']=='PASS'
         and pure['errors']==pure['failures']==pure['skips']==0,'F4_PREP10_PURE_TESTS_FIRST')
+    generation=PREP
+    if revision=='r1':
+        failed=json.loads((PREP/'fixtures/result.json').read_bytes())
+        require(failed['status']=='STOP_RETAINED' and failed['report']['payload']==dict(
+            tests_run=51,errors=1,failures=0,skips=0)
+            and b"ModuleNotFoundError: No module named 'reader_candidate'" in (PREP/'fixtures/output.log').read_bytes(),
+            'F4_PREP10_R1_ONLY_RETAINED_DYNAMIC_TEST_IMPORT_CORRECTION')
+        old=json.loads(subprocess.check_output(['sudo','-n','docker','inspect',failed['container_id']],timeout=10))[0]
+        require(old['Id']==failed['container_id'] and old['State']['Status']=='exited' and old['State']['Pid']==0
+            and not old['State']['OOMKilled'] and old['RestartCount']==0,'F4_PREP10_PRIOR_ACTUALLY_TERMINAL')
+        generation=PREP/'r1';generation.mkdir(mode=0o700,exist_ok=True)
     if mode=='inputs':
-        prior=json.loads((PREP/'fixtures/result.json').read_bytes())
+        prior=json.loads((generation/'fixtures/result.json').read_bytes())
         require(prior['status']=='PASS' and prior['report']['payload']['tests_run']>=55,
             'F4_PREP10_MATCHING_NATIVE_BEFORE_ACTUAL_PUBLIC_INPUTS')
-    out=PREP/mode;require(not out.exists(),'F4_PREP10_NO_RETRY_OR_OVERWRITE')
+    out=generation/mode;require(not out.exists(),'F4_PREP10_NO_RETRY_OR_OVERWRITE')
     roots=[n.rsplit('.',1)[0] if not n.endswith('_native') else n for n in CLASSES]
-    files=closure(REPO,['tools/okx_overnight/f_finish_f4_history_preflight.py',*(n.replace('.','/')+'.py' for n in roots)])
+    # Existing public-snapshot fixtures intentionally use a legacy standalone
+    # sys.path import. Dynamic assets are explicit closure roots, never guessed
+    # by changing the original bundler or silently importing the host checkout.
+    files=closure(REPO,['tools/okx_overnight/f_finish_f4_history_preflight.py',
+        'collectors/okx/liquidity_pilot/reader_candidate.py',*(n.replace('.','/')+'.py' for n in roots)])
     head=subprocess.check_output(['git','rev-parse','HEAD'],cwd=REPO,text=True).strip()
     for name,raw in files.items():require(subprocess.check_output(['git','show',head+':'+name],cwd=REPO,timeout=10)==raw,
         'F4_PREP10_EXACT_COMMITTED_CLOSURE')
@@ -142,7 +158,7 @@ def run(mode):
         "z.extractall('/tmp/source');os.chdir('/tmp/source');sys.path.insert(0,'/tmp/source');"
         "from tools.okx_overnight.f_finish_f4_history_preflight import inside;"
         f"sys.exit(inside({mode!r},{pin!r}))")
-    argv=['sudo','-n','docker','run','-d','--pull','never','--name','primus-hmd-f4-prep10-'+mode+'-20261117',
+    argv=['sudo','-n','docker','run','-d','--pull','never','--name','primus-hmd-f4-prep10-'+revision+'-'+mode+'-20261117',
         '--restart','no','--read-only','--network','none','--ipc','private','--cgroup-parent','primus-build.slice',
         '--cap-drop','ALL','--security-opt','no-new-privileges','--cpus','1','--memory','2g','--memory-swap','2g',
         '--pids-limit','128','--user','1000:1000','--tmpfs','/tmp:rw,nosuid,noexec,size=128m',
@@ -151,7 +167,7 @@ def run(mode):
         '--mount','type=bind,src='+str(out/'source.zip')+',dst=/source.zip,readonly']
     if mode=='inputs':argv+=['--mount','type=bind,src='+str(BULK/'storage')+',dst=/canonical,readonly']
     argv+=['--entrypoint','python',IMAGE,'-I','-B','-c',code]
-    exclusive_json(out/'config.json',dict(command=argv,source_commit=head,source_sha256=pins,source_zip_sha256=pin,
+    exclusive_json(out/'config.json',dict(command=argv,source_commit=head,source_sha256=pins,source_zip_sha256=pin,revision=revision,
         parent_token=TOKEN,deadline_epoch=DEADLINE,normal_slot=slot,host=host,whole_f=whole))
     cid=None;actual=None;failure=None;report=None;log=b'';started=time.monotonic()
     try:
@@ -190,4 +206,4 @@ def run(mode):
 
 
 if __name__=='__main__':
-    require(len(sys.argv)==2,'F4_PREP10_EXPLICIT_MODE');sys.exit(run(sys.argv[1]))
+    require(len(sys.argv) in {2,3},'F4_PREP10_EXPLICIT_MODE');sys.exit(run(*sys.argv[1:]))
