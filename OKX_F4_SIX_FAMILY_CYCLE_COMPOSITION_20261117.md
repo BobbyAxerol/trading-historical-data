@@ -505,3 +505,54 @@ Daily/metrics/native-trades cadence and shared-day GET caps must be priced
 together; canary success does not auto-grant a second same-day over-cap run.
 No live F4 updater/controller or F5 yet, no GET/CAS/timer; existing F technical
 authority continues without a new micro-approval. Broad goal remains OPEN.
+
+### PREP17 — six-family private release composition, native fixture config
+
+1. Authority: original F technical preparation, no market-worker activation.
+   PREP17 token99d99555a92f610612e930a84ba23db33c2846e129c87dd0123d6dce2799fe64;
+   first prep17Nov19:52:55.491442UTC, fixed deadline21:52:55.491442UTC.
+2. Inclusive cap300CPU-s/4GiBread/128MiBout/128MiBtemp, zeroGET/response;
+   reserve original ledger BEFORE source work. No reset/refund/old receipt reuse.
+3. Source functional commitd863bfa; separate config commit is this section.
+   366matching stdlib cases PASS/0skip, native imports explicitly refused.
+4. Reuse ORIGINAL snapshot_catalog.stage_catalog/project_advance and
+   n03_shadow physical/content/link primitives. Every per-dataset proof binds
+   the SAME original manifest, so independently project each entry from that
+   manifest, then merge only its validated entry. Never chain incompatible
+   semantic-manifest proofs. All-IDLE is an exact no-op, including updated_at.
+5. All six existing families remain required. RFQ/Nitro share ONE old/new
+   descriptor pointer and must advance together, with separate immutable
+   per-dataset catalogues. Unchanged datasets, reader/build/schema and order
+   remain untouched. Original catalogue SDK selects old and new identities.
+6. Inventory is private on-disk SQLite, max200000explicit references/128MiB
+   metadata; fixed original parts SQL in64row batches. Hash every selected
+   file before exact same-device inode link; no rglob, payload copying,
+   mutable-journal discovery, origin fallback or overwrite. Close/sidecar,
+   positive typed counts, path conflicts, metadata charges and durable parent
+   sync are checked. Caller still authenticates source-root/ownership routes.
+7. Public JSON refuses physical host/control paths instead of silently
+   publishing private receipts. Core source proof deliberately omits ONLY
+   private_projection_path, commits full private change by SHA, and retains
+   original audits/financial rows. Complete worker changes stay private.
+   Venue/core/liquidity proof construction checks this boundary. A private
+   not-released boolean marker is not confused with a private filesystem path.
+8. ONE source-only native fixture: extend exact PREP16 final115selectors
+   with19new release fixtures, assert actual count134 BEFORE tests. Freeze
+   committed dependency closure into ONE bounded ZIP; no worktree dirt enters.
+   Keep original image3ebae593…/1CPU/2GiB/noSwap/128PIDs/no-network/ROroot/
+   capdropALL/NNP/tmp128MiB/soleROsourceZIP; normal Bobby primus-build slot.
+   CPU55soft/60hard,120wall,512MiBread; same PREP17 cap/deadline.
+9. Require134PASS/zero skips/errors, actual exit0/PID0/noOOM/restart0, exact
+   config/source/profile and retained stdout/inspect/results. Technical fixture
+   corrections, if needed, preserve failures and stay in SAME cap/deadline;
+   no market-worker start, old receipt relabel or image rebuild.
+10. No source/candidate dictionary grants acceptance, CAS, ACL or a timer.
+    Existing de00e259… manifest/three installed environments remain untouched.
+    No raw/data/image deletion, GET, private market-store mount or F5.
+11. After actual terminal qualification, close original PREP reservation ONCE
+    with full conservative cap, hashes/disk evidence and separate docs commit.
+12. Remaining before live admission: actual host whole-pipeline/controller,
+    independently authenticated capture→unified native shadow/real-user/ACL→CAS
+    →post-release probes→scheduled/heartbeat/Discord costing with2x margin
+    and final reserves. Keep ONE finite F4 WORKER reservation across all stages
+    and shared-day totals; do not claim this generated fixture is commissioning.
