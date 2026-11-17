@@ -17,6 +17,9 @@ from .okx_replay import _pinned_json, _utc_ms
 
 POLICY = 'atm20_native_identity'
 IDENTITY_BASIS = 'PAST_ARCHIVE_PRESENCE_AND_NATIVE_ID_NOT_HISTORICAL_FACTOR_VINTAGE'
+MIN_METADATA_BYTES = 16*1024**2
+DEFAULT_METADATA_BYTES = 64*1024**2
+MAX_METADATA_BYTES = 512*1024**2
 
 
 def _require(condition, reason):
@@ -40,16 +43,42 @@ def _day_of_ref(ref):
     return value
 
 
+def _metadata_read_plan(root, references, *, at, end, held, max_metadata_bytes):
+    """Stat only the required immutable indexes; never learn future members.
+
+    Automatic admission is a READ budget, not a RAM allocation. Every admitted
+    body is still authenticated and processed one day at a time below. Explicit
+    caller limits remain hard limits, and automatic planning never exceeds512MiB.
+    """
+    dated = sorted(((_day_of_ref(ref), ref) for ref in references.values()),
+                   key=lambda item: item[0])
+    today = [ref for day, ref in dated if day == _day(at)]
+    _require(len(today) == 1, 'NATIVE_OPTION_DAY_NOT_RELEASED')
+    prefix = [ref for day, ref in dated if day <= _day(at)]
+    needed = [ref for day, ref in dated if _day(at) <= day <= _day(end-1)] if held else []
+    unique = {ref['path']: ref for ref in (*prefix, *needed)}
+    planned = 0
+    for ref in unique.values():
+        size = (root/ref['path']).stat().st_size
+        _require(type(size) is int and size > 0, 'INVALID_NATIVE_OPTION_METADATA_SIZE')
+        planned += size
+        _require(planned <= MAX_METADATA_BYTES, 'SELECTION_METADATA_READ_BUDGET; narrow interval')
+    limit = max(DEFAULT_METADATA_BYTES, planned) if max_metadata_bytes is None else max_metadata_bytes
+    _require(planned <= limit, 'SELECTION_METADATA_READ_BUDGET; narrow interval')
+    return today[0], prefix, needed, planned, limit
+
+
 def select_native_asof(root, *, venue, underlying, settlement_scope, as_of,
                        held_instruments=(), hold_end=None, max_reference_age_ms=60001,
                        reference_snapshot_id=None, book_snapshot_id=None,
-                       check_val=True, max_metadata_bytes=64*1024**2):
+                       check_val=True, max_metadata_bytes=None):
     _require(venue == 'OKX' and underlying == 'ETH' and settlement_scope == 'coin'
              and check_val is True and isinstance(held_instruments, (list, tuple))
              and len(held_instruments) <= 64
              and all(isinstance(n, str) for n in held_instruments)
              and len(set(held_instruments)) == len(held_instruments)
-             and type(max_metadata_bytes) is int and 16*1024**2 <= max_metadata_bytes <= 512*1024**2,
+             and (max_metadata_bytes is None or (type(max_metadata_bytes) is int
+                  and MIN_METADATA_BYTES <= max_metadata_bytes <= MAX_METADATA_BYTES)),
              'EXPLICIT_BOUNDED_NATIVE_ETH_SELECTION_REQUIRED')
     at = _utc_ms(as_of)
     end = _utc_ms(hold_end) if hold_end is not None else at+1
@@ -71,12 +100,14 @@ def select_native_asof(root, *, venue, underlying, settlement_scope, as_of,
             for ref in item['segments']:
                 old = references.setdefault(ref['path'], ref)
                 _require(old == ref, 'CONFLICTING_NATIVE_OPTION_DAY_REFERENCE')
+    today, prefix, needed, planned, metadata_limit = _metadata_read_plan(root, references,
+        at=at, end=end, held=bool(held_instruments), max_metadata_bytes=max_metadata_bytes)
     charged = 0
     def read(ref):
         nonlocal charged
         size = (root/ref['path']).stat().st_size
         charged += size
-        _require(charged <= max_metadata_bytes, 'SELECTION_METADATA_READ_BUDGET; narrow interval')
+        _require(charged <= metadata_limit, 'SELECTION_METADATA_READ_BUDGET; narrow interval')
         _, doc = _pinned_json(root, ref)
         _require(doc.get('status') == 'NATIVE_ETH_DERIVATIVE_DAY_PASS'
                  and doc.get('profile') == native_profile()
@@ -106,14 +137,10 @@ def select_native_asof(root, *, venue, underlying, settlement_scope, as_of,
             first_snapshot = min((s['ts_ms'] for s in snapshots), default=None)
         return identity, first_snapshot
 
-    today = [r for r in references.values() if _day_of_ref(r) == _day(at)]
-    _require(len(today) == 1, 'NATIVE_OPTION_DAY_NOT_RELEASED')
     # Native identity does not disappear at a UTC partition boundary. Build a
     # compact PAST prefix, not a future survivor universe or a book-state cache.
     # Keep only one full day dictionary and at most8192 observed identities;
     # byte admission above still charges every immutable day reference read.
-    prefix = sorted((r for r in references.values() if _day_of_ref(r) <= _day(at)),
-                    key=_day_of_ref)
     presence, held_days = {}, {name: {} for name in held_instruments}
     previous_end = None
     for ref in prefix:
@@ -128,7 +155,7 @@ def select_native_asof(root, *, venue, underlying, settlement_scope, as_of,
             _require(len(presence) <= 8192, 'NATIVE_SELECTION_METADATA_TOO_LARGE; no silent truncation')
             if name in held_days:
                 held_days[name][doc['start_ms']] = snapshot
-        if ref != today[0]:
+        if ref != today:
             del doc
     _require(doc['start_ms'] <= at < doc['end_ms'], 'NATIVE_OPTION_DAY_INTERVAL_MISMATCH')
     with localcontext() as context:
@@ -163,10 +190,8 @@ def select_native_asof(root, *, venue, underlying, settlement_scope, as_of,
             held[name] = dict(cursor=at, start_ms=at, end_ms=end, source_days=0,
                               bootstrap_preroll_days=(current_day-seed)//86400000)
         # At most ONE day-index dictionary retained, not a full-month JSON tree.
-        needed = sorted((r for r in references.values() if _day(at) <= _day_of_ref(r) <= _day(end-1)),
-                        key=_day_of_ref)
         for ref in needed:
-            current = doc if ref == today[0] else read(ref)
+            current = doc if ref == today else read(ref)
             a, b = current['start_ms'], current['end_ms']
             for name, proof in held.items():
                 left, right = max(at, a), min(end, b)
@@ -175,8 +200,9 @@ def select_native_asof(root, *, venue, underlying, settlement_scope, as_of,
                          and ref in book['instruments'][name]['segments']
                          and left <= proof['cursor'], 'HELD_NATIVE_REPLAY_DAY_GAP_NO_FORCED_CLOSE')
                 proof['cursor'] = right; proof['source_days'] += 1
-            if ref != today[0]:
-                del current
+            if ref == today:
+                del doc
+            del current
         for proof in held.values():
             _require(proof.pop('cursor') == end, 'HELD_NATIVE_REPLAY_DAY_GAP_NO_FORCED_CLOSE')
             proof.update(status='QUALIFIED_NATIVE_REPLAY_INVENTORY_PREFLIGHT',
@@ -187,6 +213,7 @@ def select_native_asof(root, *, venue, underlying, settlement_scope, as_of,
         reference_snapshot_id=reference_pin, book_snapshot_id=book_pin,
         as_of_ms=at, reference=reference, instruments=selected, held_coverage=held,
         metadata_bytes_read=charged, book_payload_bytes_read=0,
+        metadata_bytes_planned=planned, metadata_read_budget_bytes=metadata_limit,
         universe='OBSERVED_ARCHIVE_MEMBERS_NOT_COMPLETE_VENUE_LISTINGS',
         historical_factor_vintages=False, economic_conversion=False,
         quote_payload_route='HistoricalOptionChain.load_asof(selection_policy=explicit_instruments)',
