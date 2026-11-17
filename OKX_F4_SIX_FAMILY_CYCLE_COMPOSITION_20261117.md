@@ -606,3 +606,51 @@ then finite canary through original dual ledgers and original publisher/probes.
 Keep2x uncertainty/final reserves,ONE finite F4WORKER reservation through all
 substages,shared-day totals/exact own-CAS successor pin. No updater/F5 yet.
 Existing F authority continues; goal OPEN, no new micro-approval required.
+
+### PREP18 — fixed-layout shadow adapter and actual metadata capacity
+
+1. Original F technical authority, no live admission. PREP18 token
+   4bf645f2cfdd144172b34714ebbe5c926c6895978d6ca54d2eab9a1a10fb0c88;
+   first17Nov20:14:37.414788UTC/fixed deadline22:14:37.414788UTC.
+2. Inclusive300CPU-s/8GiBread/256MiBout/128MiBtemp reserved BEFORE source IO;
+   zeroGET/response, no cap/clock reset or old receipt relabel.
+3. Functional source7ef0b3a, configuration separately frozen by this section.
+   Fresh375matching stdlib PASS/zero skips/native imports refused. Eight new
+   adapter cases plus partial-inventory retention; not native/source acceptance.
+4. Assembly authenticates nominated result bytes/registration/source/cycle,
+   derives exact venue/core/liquidity source routes from ORIGINAL Cycle layout,
+   rejects supplied private ownership paths and unknown-new-path fallback.
+   Host still authenticates actual clean CID/ledgers/source independently.
+5. Include six old descriptors/indices/payload refs, plus selected new files.
+   Core quiet capture retains old pointer; RFQ/Nitro share ONE delta/union.
+   Stream index refs into original bounded on-disk inventory, hash/inode stage,
+   stage independent original catalogues and write private shadow manifest.
+   No accepted frontier, native/user/CAS or updater grant is inferred.
+6. Partial inventory commits on close for retained evidence; no reuse/retry
+   of a failed instance. Check every new descriptor/proof and source mutation.
+   No source journal discovery, financial normalizer or alternate SQL engine.
+7. Bounded actual readonly metadata measured301441024B unique indices,
+   1109021838B referenced payload upper bound for ONLY these six F4families.
+   RFQ/Nitro count their shared locator once. Core has9profiles/592parts/
+   59422rows; older2025index interval is still separate, not stitched.
+8. OHLCV3155parts/12623268rows/901371135payloadB;metrics5parts/7190rows/
+   860435B;daily531parts/500452rows/46442702B;core12090924B;liquidity
+   5457parts/1361637rows/148256642B. NOT all OKX disk, NOT six H09book groups;
+   excludes orderbooks/options tape and blocked A1. No Parquet payload opened.
+9. Measurement1.004CPU-s/1.290wall-s/20808KiBRSS/302171478hashed-readB.
+   Initial exact-path preflight refused state/storage before canonical IO;
+   correction uses explicit physical storage, never a fallback/new source.
+   Both costs/refusal retained. Manifest de00e259… unchanged.
+10. ONE source-only offline native fixture: exact prior134selectors plus new
+    release retention case and8shadow cases, actual count143 BEFORE tests.
+    Committed closure only; same existing3ebae593… image/1CPU/2GiB/noSwap/
+    128PIDs/ROroot/no-network/NNP/capdropALL/tmp128MiB/soleROsourceZIP;
+    ordinary Bobby primus-build slot,55soft60hardCPU/120wall/512MiBread.
+11. Require143PASS/zero skips/errors and exact source/profile/terminal exit0/
+    PID0/noOOM/restart0; preserve any failure/correction in SAME cap/deadline.
+    No market store mount, GET, CAS, ACL/env/timer/raw/image changes or F5.
+12. Close original PREP once at full cap after actual inspection/evidence;
+    retain2x margin/final reserves and one finite WORKER across commissioning.
+    This adapter/metadata screen is NOT whole-pipeline market admission.
+    Actual host/controller/native-shadow/users/publication/scheduled/alerts
+    remain mandatory; remaining CPU/read/output and same-day GET must ALL fit.
