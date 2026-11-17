@@ -163,7 +163,7 @@ def work_lease(shared,reg,*,now_ms):
     return row
 
 
-def wire_plan(plan,*,venue_windows,catalogue,spreads,native_pages,native_authenticate):
+def wire_plan(plan,*,venue_windows,catalogue,spreads,native_pages,native_authenticate,core_windows=()):
     """Exact frozen window admission, not certificate or cursor authentication.
 
     Trade continuation IDs do not exist at first registration. Freeze ONLY
@@ -172,12 +172,17 @@ def wire_plan(plan,*,venue_windows,catalogue,spreads,native_pages,native_authent
     """
     from tools.okx_overnight.f_finish_f4_native_page import NativePage
     fields={'schema','venue_windows','catalogue','spreads'}
-    require(type(plan) is dict and set(plan) in (fields,fields|{'native_windows'})
+    require(type(plan) is dict and fields<=set(plan)<=fields|{'native_windows','core_windows'}
         and plan.get('schema')=='HMD_F4_FROZEN_REQUEST_PLAN_V1'
         and type(venue_windows) is type(catalogue) is type(spreads) is type(native_pages) is tuple
         and len(venue_windows)+len(native_pages)<=4096
         and all(type(page) is NativePage for page in native_pages),
         'F4_WORKER_EXACT_FROZEN_PLAN_SHAPE_AND_IMMUTABLE_NATIVE_PAGES')
+    from collectors.okx.core_history import HistoryRequest
+    require(type(core_windows) is tuple and len(core_windows)<=8
+        and all(type(r) is HistoryRequest and r.kind in {'index','funding','borrow'} for r in core_windows)
+        and plan.get('core_windows',[])==[asdict(r) for r in core_windows],
+        'F4_WORKER_EXACT_FROZEN_CORE_WINDOWS_NOT_IMPLICIT_LEGACY_RANGE')
     frozen=plan.get('native_windows',[])
     require(type(frozen) is list and len(frozen)<=4096
         and all(type(doc) is dict and set(doc)=={'kind','identity','start_ms','end_ms','cursor'} for doc in frozen),
@@ -350,15 +355,15 @@ class Session:
             source_zip_sha256=self.reg['source_zip_sha256'],epoch=now,measured=self.latest,
             work_reservation_pending=True,finite_reservation_pending=True,commissioned=False))
 
-    def wire(self,*,venue_windows=(),catalogue=(),spreads=(),native_pages=(),native_authenticate=None):
+    def wire(self,*,venue_windows=(),catalogue=(),spreads=(),native_pages=(),native_authenticate=None,core_windows=()):
         require(self.reg['mode']!='fixtures','F4_OFFLINE_FIXTURES_CANNOT_ACQUIRE_PROVIDER_WIRE')
         self.guard(force=True)
         plan=json.loads(pinned(self.folder/'request-plan.json',self.reg['request_plan_sha256'],4*MIB))
         wire_plan(plan,venue_windows=venue_windows,catalogue=catalogue,spreads=spreads,
-            native_pages=native_pages,native_authenticate=native_authenticate)
+            native_pages=native_pages,native_authenticate=native_authenticate,core_windows=core_windows)
         root=self.folder/'wire'
         require(root.is_dir() and root.resolve()==root,'F4_WORKER_PREPARED_PHYSICAL_WIRE_ROOT')
         return VenueWire(venue_windows=venue_windows,pauses=self.pauses,catalogue=catalogue,spreads=spreads,
-            native_pages=native_pages,native_authenticate=native_authenticate,
+            native_pages=native_pages,native_authenticate=native_authenticate,core_windows=core_windows,
             ledger=self.ledger,root=root,cycle=self.reg['cycle_sha256'],clock_ms=lambda:int(time.time()*1000),
             guard=self.guard,growth=self.growth)

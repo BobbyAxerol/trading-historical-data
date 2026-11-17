@@ -113,8 +113,16 @@ class VenueWire(ReplayWire):
     Before passing windows here, authenticate their original certificate,
     snapshot, lifecycle and quarantine membership. Not a generic HTTP client.
     """
-    def __init__(self,*,venue_windows,pauses=None,native_pages=(),native_authenticate=None,**kwargs):
+    def __init__(self,*,venue_windows,pauses=None,native_pages=(),native_authenticate=None,core_windows=(),**kwargs):
         from tools.okx_overnight.f_finish_f4_native_page import NativePage
+        from collectors.okx.core_history import HistoryRequest
+        require(type(core_windows) is tuple and len(core_windows)<=8
+            and all(type(r) is HistoryRequest and r.kind in {'index','funding','borrow'}
+                and r.end_ms-r.start_ms<=300*MINUTE for r in core_windows)
+            and len({(r.kind,r.identity) for r in core_windows})==len(core_windows),
+            'F4_WIRE_FROZEN_CORE_WINDOWS_NOT_FAILED_A1_OR_GENERIC_TRADES')
+        for request in core_windows:request.params()
+        self.core_windows=core_windows
         require(type(native_pages) is tuple and len(native_pages)<=4096
             and all(type(value) is NativePage for value in native_pages),
             'F4_WIRE_ONLY_EXPLICIT_IMMUTABLE_NATIVE_PAGE_PLANS')
@@ -139,6 +147,25 @@ class VenueWire(ReplayWire):
 
     def _validate(self,path,params):
         require(type(path) is str and type(params) is dict,'F4_VENUE_EXACT_PUBLIC_PARAMETERS')
+        if self.core_windows:
+            from collectors.okx.core_history import PATHS
+            for request in self.core_windows:
+                key='ccy' if request.kind=='borrow' else 'instId'
+                if path!=PATHS[request.kind] or params.get(key)!=request.identity:continue
+                cursor=params.get('after')
+                require(type(cursor) is str and re.fullmatch('[1-9][0-9]{0,18}',cursor)
+                    and request.start_ms<int(cursor)<=request.end_ms and params==request.params(int(cursor)),
+                    'F4_WIRE_EXACT_FROZEN_CORE_RANGE_AND_NATIVE_PAGE')
+                # Original allowlist and shared pause Registry still run.
+                super()._validate(path,params)
+                if self.pauses is not None:
+                    from tools.okx_overnight.f_finish_f4_pauses import legacy_request_series
+                    series=legacy_request_series(path,params)
+                    self.pauses.assert_open(series,now_ms=self.clock_ms())
+                    return series
+                return
+            require(path not in {PATHS[k] for k in ('index','funding','borrow')},
+                'F4_WIRE_CORE_REQUEST_NOT_IN_FROZEN_SCOPE')
         for page in self.native_pages:
             if (path,params)!=page.request():continue
             series=page.admit(now_ms=self.clock_ms(),spreads=self.spreads)
@@ -163,6 +190,9 @@ class VenueWire(ReplayWire):
                 return
         # The old ETH core/RFQ/released-spread/archive scope stays CLOSED and
         # unchanged; it cannot admit our extra fields/native daily or metrics.
+        if self.core_windows:
+            from collectors.okx.core_history import PATHS
+            require(path not in PATHS.values(),'F4_WIRE_NO_UNPLANNED_CORE_OR_FAILED_A1_LEGACY_FALLBACK')
         require(path != '/api/v5/rfq/public-trades' or not any(
             page.kind == 'rfq_packages' for page in self.native_pages),
             'F4_WIRE_RFQ_EXACT_ORIGINAL_PAGE_NO_LEGACY_CURSOR_FALLBACK')
