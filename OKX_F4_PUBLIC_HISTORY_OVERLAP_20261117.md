@@ -81,3 +81,11 @@ container terminal and exact retained import failure first. New exclusive
 r1/fixtures and r1/inputs receipts, SAME deadline/PENDING reservation and all
 old costs. Native matching tests must PASS before inputs; no loop/retry grant
 or market-data worker is created by this harness correction.
+
+R1 actually ran55 tests:54PASS,one subtest failure. The corruption fixture
+modified the first arbitrary part (an RFQ LEG), then queried RFQ PACKAGE;
+correct bounded SDK reading did not touch that unrelated shard. R2 corrects
+the fixture to corrupt the exact queried package shard. Production is unchanged.
+R1 exit1/noOOM/restart0 and all receipts/costs retained. This is the second and
+last automatic technical harness correction, not a new quota/deadline/start.
+New r2 exclusive receipts require the exact retained R1 failure/actual terminal.

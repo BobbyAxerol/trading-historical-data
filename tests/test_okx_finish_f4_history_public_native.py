@@ -88,7 +88,12 @@ class NativeHistoryPublicTests(unittest.TestCase):
                 elif target=='descriptor':path=case.shadow/case.prefix/'release.json'
                 elif target=='index':path=reader.index
                 else:
-                    with reader._db() as db:relative=db.execute("SELECT path FROM parts ORDER BY id LIMIT 1").fetchone()[0]
+                    # Corrupt the part this package query actually touches,
+                    # not an unrelated leg shard (bounded readers do not scan
+                    # every other instrument/dataset as a global audit).
+                    with reader._db() as db:relative=db.execute('''SELECT p.path FROM parts p
+                        JOIN events e ON e.part_id=p.id JOIN series s ON s.id=e.series_id
+                        WHERE s.dataset='rfq_package' ORDER BY p.id LIMIT 1''').fetchone()[0]
                     path=case.shadow/relative
                 saved=path.read_bytes();path.write_bytes(saved+b'generated changed pin')
                 with self.assertRaises((QualificationError,ValueError)):

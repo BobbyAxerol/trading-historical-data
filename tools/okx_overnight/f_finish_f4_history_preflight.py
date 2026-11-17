@@ -103,7 +103,7 @@ def inside(mode,pin):
 
 def run(mode,revision='initial'):
     resource.setrlimit(resource.RLIMIT_CPU,(25,30))
-    require(os.getuid()==1000 and mode in {'fixtures','inputs'} and revision in {'initial','r1'}
+    require(os.getuid()==1000 and mode in {'fixtures','inputs'} and revision in {'initial','r1','r2'}
         and time.time()<DEADLINE-180,
         'F4_PREP10_OWNER_EXACT_MODE_AND_FIXED_CLOCK')
     a=json.loads((PREP/'authority.json').read_bytes())
@@ -123,16 +123,19 @@ def run(mode,revision='initial'):
     pure=json.loads((PREP/'stdlib-result.json').read_bytes());require(pure['status']=='PASS'
         and pure['errors']==pure['failures']==pure['skips']==0,'F4_PREP10_PURE_TESTS_FIRST')
     generation=PREP
-    if revision=='r1':
-        failed=json.loads((PREP/'fixtures/result.json').read_bytes())
-        require(failed['status']=='STOP_RETAINED' and failed['report']['payload']==dict(
-            tests_run=51,errors=1,failures=0,skips=0)
-            and b"ModuleNotFoundError: No module named 'reader_candidate'" in (PREP/'fixtures/output.log').read_bytes(),
-            'F4_PREP10_R1_ONLY_RETAINED_DYNAMIC_TEST_IMPORT_CORRECTION')
+    if revision!='initial':
+        old_root=PREP if revision=='r1' else PREP/'r1'
+        failed=json.loads((old_root/'fixtures/result.json').read_bytes())
+        expected=dict(tests_run=51,errors=1,failures=0,skips=0) if revision=='r1' else dict(
+            tests_run=55,errors=0,failures=1,skips=0)
+        witness=b"ModuleNotFoundError: No module named 'reader_candidate'" if revision=='r1' else b"(target='part') ... FAIL"
+        require(failed['status']=='STOP_RETAINED' and failed['report']['payload']==expected
+            and witness in (old_root/'fixtures/output.log').read_bytes(),
+            'F4_PREP10_ONLY_TWO_RETAINED_TEST_HARNESS_CORRECTIONS')
         old=json.loads(subprocess.check_output(['sudo','-n','docker','inspect',failed['container_id']],timeout=10))[0]
         require(old['Id']==failed['container_id'] and old['State']['Status']=='exited' and old['State']['Pid']==0
             and not old['State']['OOMKilled'] and old['RestartCount']==0,'F4_PREP10_PRIOR_ACTUALLY_TERMINAL')
-        generation=PREP/'r1';generation.mkdir(mode=0o700,exist_ok=True)
+        generation=PREP/revision;generation.mkdir(mode=0o700,exist_ok=True)
     if mode=='inputs':
         prior=json.loads((generation/'fixtures/result.json').read_bytes())
         require(prior['status']=='PASS' and prior['report']['payload']['tests_run']>=55,
