@@ -1177,3 +1177,11 @@ no real-store density access in that correction. Inclusive240CPU/16GiBread/
 3GiBout/2GiBtemp/deadline remain. Whole OLD cost measurement must use a NEW
 separately debited original-F4 PREP after this pending lease is settled; it
 cannot borrow/reset PREP23's spent read capacity or admit a market worker.
+
+Corrective source d3af34b,272members, ZIP
+47b9b7117aed665802356a6ffbf50584c5b8e8e8989a7944bf00856ead81cf6d;
+config52eb68a6618802ba740a1cdeb10bb4fa1453128bcdeefca507c80355b74c8d67.
+Sole RO source mount; no canonical/output mount or density call. Same1CPU/
+2GiB/no-network profile,199fullmatching tests,40soft45hardCPU/180wall/1GiBread.
+Print actual CPU/read/exit result even when tests fail; retain initial unknown
+14GiBread debit plus all other old costs inside the SAME pending PREP23.
