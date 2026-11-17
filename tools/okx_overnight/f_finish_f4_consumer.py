@@ -178,6 +178,8 @@ def run(params, authenticator_source):
         require(time.time() < params['deadline_epoch']-30 and time.monotonic()-start < WALL-15
             and time.process_time()-cpu < CPU-5 and reads()-before+DECODE < READ,
             'F4_USER_FINITE_CPU_READ_DECODE_WALL_STOP')
+        require(dict(line.split() for line in (cg/'memory.events').read_text().splitlines())['oom_kill'] == '0',
+            'F4_USER_ACTUAL_NO_OOM')
     guard();manifest=original['bounded'](STORAGE/'_primus_metadata/release_manifest.json',4*MIB)
     require(digest(manifest) == params['canonical_manifest_sha256'], 'F4_USER_CANONICAL_PREIMAGE_UNCHANGED')
     raw=original['bounded'](root/'_primus_metadata/release_manifest.json',4*MIB)
@@ -234,6 +236,8 @@ def run(params, authenticator_source):
         results=results,codec_versions=codecs,installed_code_sha256=pins,actual_cgroup=relative_cgroup,
         cpu_seconds=time.process_time()-cpu,wall_seconds=time.monotonic()-start,
         peak_rss_kib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
+        cgroup_cpu_seconds=int(dict(line.split() for line in (cg/'cpu.stat').read_text().splitlines())['usage_usec'])/1e6,
+        actual_oom_kills=0,
         read_decode_charged_bytes=reads()-before+DECODE,decode_reserve_bytes=DECODE,
         actual_reader_acl_denials=params['username']=='thanhvuong',environment_changed=False,
         provider_requests=0,consumer_released=False,commissioned=False)
