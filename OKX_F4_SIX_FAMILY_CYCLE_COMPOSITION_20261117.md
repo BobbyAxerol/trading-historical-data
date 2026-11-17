@@ -1076,3 +1076,52 @@ plus90next hard <180original. Old1.289GBnative read retained inside4GiB cap.
 265member ZIP255b7ca1585b3a1f081ab39593c715d6c028cd8e9fa099b95bd09cbe4ca2cd0b;
 config227798bb446987e71ae3b557269a380e3d34231f166410b696ac1e968615ff44.
 No retry/reset/new quota, provider GET, market worker, canonical ACL/CAS or timer.
+
+### PREP22 actual closeout —namespace and RFQ density qualified offline
+
+FULL180CPU/4GiBread/64MiBout/temp64MiB debit settled ONCE; pending0/stopnull,
+all initial/r1 errors and costs retained. Native r2 source4789755/config17f6e15,
+183PASS/0skip/error/failure,actual exit0/PID0/noOOM/restart0.28.004642cgroupCPU/
+27.772165wall/228624KiBRSS/600077666rcharB. Cgroup memory.peak unavailable,
+explicitly NOT invented. Across ALL three attempts77.860049observedCPU and
+1889103415rcharB; full PREP debit additionally covers prep/control/source work.
+
+| Generated RFQ shape | New/source rows | Source payload | CPU / wall | SDK pages | Temp retained, inode-deduped |
+| --- | --- | --- | --- | --- | --- |
+|1600packages x2legs|4800/4803|6494774B of16MiB|9.003682/9.084170s|63|48427008B|
+|4packages x128legs|516/519|8850350B of16MiB|5.036306/5.118985s|75|37998592B|
+
+Every NEW package and mixed ETH/BTC leg kept its original ID, full payload,
+first-observation provenance and exact Decimal via ORIGINAL native source
+audit/writer, ONE delta/union, original bounded SDK. OLD first observation was
+not rewritten.17/1 generated wire calls, ZERO provider calls. These measured
+38.7%/52.8%byte-cap samples are explicitly NOT all possible source shapes,
+maximum-density certification, real full old-index cost or whole-fit evidence.
+
+Additional functional15dd887 connects a fresh actual-host terminal collector:
+exact pending ORIGINAL finite WORKER + scoped shared-day WORK, original
+physical DB paths/no aliases, fresh actual Docker inspection/kernel/profile,
+source/request/result/input-proof pins and unchanged canonical manifest.
+It does not accept a supplied PASS boolean, settle/re-reserve a successful
+worker, start units or grant publication.6focused pure tests PASS/0skip;
+actual collector NOT_RUN and NOT part of r2's frozen source/native receipt.
+
+Fresh exact-ID/profile/full logs saved, then ONLY all three OWNED EXITED
+fixture containers removed WITHOUT force/volume removal. No image/raw/shard/
+checkpoint deletion. Retained own evidence3506176allocatedB (~3.35MiB) before
+terminal, plus source commits; physical free root184594866176B and volume
+1089164771328B. Concurrent host disk variation is not wholly this packet.
+
+Terminal `terminal-native-host-integration.json` SHA
+ba0a0f68f199a65b93c14ac6ba484a50c88bc361d8cd0021c8deed1756b68775.
+F4 cumulative10260CPU/74423730176readB/2487222272outB,remaining4740CPU;
+0of3market starts/GET0/response0. Whole F including successors242016.661CPU/
+5333443411968readB/207952543744outB. Canonicalde00e259…unchanged,no actual
+new-user query/ACL/CAS/env/timer/F5. A1 BLOCKED_RETAINED,70quarantines unchanged.
+
+Next automatic work within original F authority: finish actual integrated host
+control, independently price/qualify ALL remaining stages with old-index costs
+and uncertainty before one finite F4 WORKER. It must span canary and genuinely
+scheduled cycle, real three-env shadow/CAS/post, heartbeat/alert/finalization;
+do not settle a successful substage and reserve another successful worker.
+Full original quota/deadline remain; no new micro-approval or automatic reset.

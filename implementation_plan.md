@@ -1,5 +1,22 @@
 # _get_data Implementation Plan
 
+## F4 namespace/RFQ density qualification —17Nov2026, offline PASS
+
+[PREP22 exact configuration/corrections/evidence](OKX_F4_SIX_FAMILY_CYCLE_COMPOSITION_20261117.md#prep22-original-namespace-integration-and-bounded-rfq-density):
+functionalb2cc004/e3cd537/4789755 fix the real /output-versus-physical ownership
+mapping and bounded private RFQ sort spill, preserving native writer/IDs/schema.
+90stdlib +183native PASS/zero skips; two ENOSPC fixture failures retained,
+final actual exit0/noOOM/restart0. Real dense shapes4800/516new rows were read
+back through original SDK/Decimal/union; not whole possible source density.
+Host terminal collector15dd887 adds fresh actual Docker/profile plus original
+finite/day leases;6pure tests PASS,actual collector/new native NOT_RUN.
+FULL180CPU/4GiBread/64MiBout settled ONCE,pending0;F4 remaining4740CPU,
+0of3market starts/GET0. Three owned terminal fixtures removed WITHOUT force;
+images/raw/checkpoints/manifest/envs/timer unchanged. Goal OPEN,not commissioned.
+Next: finish integrated controller and ALL-stage fit before ONE pending F4
+WORKER spans canary/three-user shadow/CAS/post/scheduled/heartbeat/alerts.
+Keep separate full old-index density costs; no launch from partial estimates.
+
 ## F4 host placement and actual-user orchestration —17Nov2026, offline PASS
 
 [Finite PREP21 configuration](OKX_F4_SIX_FAMILY_CYCLE_COMPOSITION_20261117.md#prep21--host-placement-and-actual-user-orchestration-configuration):
