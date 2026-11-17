@@ -30,8 +30,8 @@ PREFIX='crypto/okx/liquidity/version=v1/snapshot=cycle-fixture'
 
 
 @contextmanager
-def cycle():
-    with generated() as model:
+def cycle(*, get_budget=8):
+    with generated(get_budget=get_budget) as model:
         model.bridge.close()
         case=PublicSnapshotTests();case.setUp()
         try:

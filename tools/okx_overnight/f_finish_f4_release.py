@@ -29,7 +29,7 @@ MIB = 1024**2
 CONTRACTS = {'okx_core_history_v1': CORE_CONTRACT, OHLCV_ID: VENUE_CONTRACT,
     METRICS_ID: VENUE_CONTRACT, DAILY_ID: VENUE_CONTRACT,
     RFQ_ID: LIQUIDITY_CONTRACT, NITRO_ID: LIQUIDITY_CONTRACT}
-HOST_PATH = re.compile(r'(?:^|[\s\"\'=])/(?:home|srv|mnt|root|tmp|proc|run|var|etc|dev)(?:/|$)')
+HOST_PATH = re.compile(r'(?:^|[\s\"\'=])/(?:home|srv|mnt|root|tmp|proc|run|var|etc|dev|output|canonical|source\.zip)(?:/|$)')
 
 
 def public_json(raw):

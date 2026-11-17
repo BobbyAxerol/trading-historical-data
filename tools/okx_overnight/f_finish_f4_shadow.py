@@ -16,6 +16,7 @@ from collectors.okx.venue_bars import require
 from storage_manifest import read_release_manifest, release_manifest_path, write_release_manifest
 from tools.okx_overnight import f_finish_f4_release as release
 from tools.okx_overnight import n03_shadow as original
+from tools.okx_overnight.f_finish_f4_profile import CONTROL
 
 MIB = 1024**2
 CORE = 'okx_core_history_v1'
@@ -28,12 +29,31 @@ def _digest(value):
     return value
 
 
+def reported_folder(folder):
+    """Derive the ORIGINAL container namespace, never trust a JSON alias.
+
+    Real Session.folder is /output/<relative>, while the host independently
+    pins the corresponding physical CONTROL/<relative> mount. Generated
+    standalone fixtures outside CONTROL keep their physical namespace.
+    Unknown/control-root aliases inside the real authority root are refused.
+    """
+    folder=Path(folder);root=Path(CONTROL)
+    require(folder.is_absolute(),'F4_SHADOW_ABSOLUTE_ORIGINAL_FOLDER')
+    if folder.is_relative_to(root):
+        relative=folder.relative_to(root).as_posix()
+        require(re.fullmatch(r'f4-stage-[1-3]/(canary|scheduled)',relative) is not None,
+            'F4_SHADOW_EXACT_ORIGINAL_SESSION_MOUNT_RELATIVE')
+        return Path('/output')/relative
+    return folder
+
+
 class Assembly:
     """Private fixed-layout adapter. No supplied PASS can grant publication."""
     def __init__(self, storage, folder, work, *, cycle, manifest_sha256,
             result_sha256, registration_sha256, source_zip_sha256, guard, charge):
         self.storage, self.folder, self.work = map(Path, (storage, folder, work))
         self.cycle = _digest(cycle); self.guard, self.charge = guard, charge
+        self.reported_folder=reported_folder(self.folder)
         self.manifest_pin = _digest(manifest_sha256)
         require(all(p.is_absolute() and p.resolve() == p and p.is_dir()
             for p in (self.storage, self.folder, self.work))
@@ -165,7 +185,7 @@ class Assembly:
             prefix = f'crypto/okx/core_history/version=v1/snapshot=f4-{self.cycle}'
             require(bundle['descriptor']['path'] == prefix+'/bundle.json'
                 and bundle['predecessor_bundle_sha256'] == self.entries[CORE]['release_index_reference']['sha256']
-                and core['private_metadata_path'] == str(self.folder/'cycle/core-bundle'),
+                and core['private_metadata_path'] == str(self.reported_folder/'cycle/core-bundle'),
                 'F4_SHADOW_ORIGINAL_CORE_METADATA_LOCATION')
             for name in ('bundle.json', 'incremental-source.json'):
                 self.routes[prefix+'/'+name] = 'cycle/core-bundle/'+name
@@ -174,7 +194,7 @@ class Assembly:
                 public = change['public_prefix']; match = re.fullmatch(re.escape(prefix)+r'/tail-([0-7])', public)
                 require(match is not None, 'F4_SHADOW_EXACT_CORE_TAIL_NUMBER')
                 relative = 'cycle/core-delta-'+match[1]
-                require(change['private_projection_path'] == str(self.folder/relative)
+                require(change['private_projection_path'] == str(self.reported_folder/relative)
                     and public not in self.prefixes, 'F4_SHADOW_DERIVED_NOT_SUPPLIED_CORE_OWNERSHIP')
                 self.prefixes[public] = relative
             new[CORE] = bundle['descriptor']
@@ -185,8 +205,8 @@ class Assembly:
         if liquidity['new_rows']:
             prefix = f'crypto/okx/liquidity/version=v1/snapshot=f4-{self.cycle}'
             relative = 'cycle/liquidity-candidate/union'
-            require(liquidity['private_union_path'] == str(self.folder/relative)
-                and liquidity['private_delta_shadow'] == str(self.folder/'cycle/liquidity-candidate/delta-shadow')
+            require(liquidity['private_union_path'] == str(self.reported_folder/relative)
+                and liquidity['private_delta_shadow'] == str(self.reported_folder/'cycle/liquidity-candidate/delta-shadow')
                 and liquidity['descriptor']['predecessor_descriptor_sha256'] ==
                     self.entries[release.NITRO_ID]['release_index_reference']['sha256'],
                 'F4_SHADOW_ORIGINAL_ONE_LIQUIDITY_UNION_AND_DELTA_LOCATION')

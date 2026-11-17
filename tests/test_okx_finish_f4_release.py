@@ -18,6 +18,14 @@ STAMP = '2026-11-17T20:00:00Z'
 
 
 class CompositionTests(unittest.TestCase):
+    def test_container_private_roots_are_not_public_provenance(self):
+        for value in ('/output/f4-stage-1/canary','/canonical/crypto/a','/source.zip',
+                'read /output/private/input'):
+            with self.subTest(value=value),self.assertRaisesRegex(QualificationError,'PRIVATE_HOST_PATH'):
+                r.public_json(json.dumps(dict(provenance=value)).encode())
+        self.assertEqual(r.public_json(b'{"path":"/api/v5/market/history-candles"}'),
+            dict(path='/api/v5/market/history-candles'))
+
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory(); self.addCleanup(self.tmp.cleanup)
         self.base = Path(self.tmp.name); self.storage = self.base/'storage'; self.storage.mkdir()

@@ -34,8 +34,9 @@ def body(*stamps, confirm='1'):
 
 
 @contextmanager
-def generated(*, max_pages=3, bar='1Dutc'):
+def generated(*, max_pages=3, bar='1Dutc', get_budget=8):
     """Own temp ledgers/Store/locator only; transport cannot touch the network."""
+    assert type(get_budget) is int and 1 <= get_budget <= 64
     with tempfile.TemporaryDirectory() as directory:
         root=Path(directory).resolve(); index=root/'original.sqlite'
         with sqlite3.connect(index) as db:
@@ -62,7 +63,7 @@ def generated(*, max_pages=3, bar='1Dutc'):
             f.create(finite,binding=ACT,now_ms=model.now)
             f.reserve(finite,binding=ACT,token=TOKEN,stage='F4',kind='WORKER',source_sha='d'*64,
                 budget=f.costs(cpu_millis=1000000,read_bytes=1024**3,output_bytes=16*1024**2,
-                    requests=8,response_bytes=8*1024**2),now_ms=model.now)
+                    requests=get_budget,response_bytes=get_budget*1024**2),now_ms=model.now)
             with DailyLedger(root/'daily.sqlite',binding=m.binding(ACT,SCOPE),
                     policy_digest=m.policy(SCOPE),now_ms=model.now) as shared:
                 meter=m.CommissionLedger(shared,finite,activation=ACT,token=TOKEN,scope=SCOPE,now_ms=model.now)

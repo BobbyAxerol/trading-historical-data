@@ -18,6 +18,18 @@ CYCLE = 'c'*64
 
 
 class ShadowAssemblyTests(unittest.TestCase):
+    def test_real_container_namespace_derived_only_from_original_stage_mount(self):
+        for stage in (1,2,3):
+            for mode in ('canary','scheduled'):
+                relative=f'f4-stage-{stage}/{mode}'
+                self.assertEqual(s.reported_folder(Path(s.CONTROL)/relative),Path('/output')/relative)
+        self.assertEqual(s.reported_folder(Path('/tmp/generated/worker')),Path('/tmp/generated/worker'))
+        for relative in ('','f4-stage-0/canary','f4-stage-4/scheduled','f4-stage-1/fixtures',
+                'f4-stage-1/canary/cycle','f4-prep22/worker'):
+            with self.subTest(relative=relative),self.assertRaisesRegex(QualificationError,'SESSION_MOUNT'):
+                s.reported_folder(Path(s.CONTROL)/relative)
+        with self.assertRaises(QualificationError):s.reported_folder(Path('relative-worker'))
+
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory(); self.addCleanup(self.tmp.cleanup)
         self.base = Path(self.tmp.name); self.storage = self.base/'canonical'; self.folder = self.base/'worker'
