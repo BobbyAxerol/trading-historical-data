@@ -928,3 +928,22 @@ This prepares the ORIGINAL controller, not another market-worker grant.
     fixture cleanup without force. Final remaining whole-pipeline fit and
     integrated controller still precede canary; placement/user source tests
     alone are NOT whole-fit, real candidate acceptance or commissioning.
+
+#### PREP21 retained bootstrap IMPORT correction —same quota/clock
+
+Initial native CID44431b2497571d25a53a49fe393764a71246f064cecd92b4c0d9915be019cda8
+actually exited1/PID0/noOOM/restart0 BEFORE any tests: collection count171
+instead of178. Do NOT lower the expected count. Normal-slot frozen-ZIP
+collection diagnosed two import failures from a dynamic unqualified
+`reader_candidate` fixture dependency; the generic static closure missed it.
+Old PREP19 explicitly included that file and primus package init files.
+
+One technical IMPORT correction is within original F automatic-correction
+authority, SAME pending PREP21/120CPU/512MiBread/16MiBout/temp16MiB/deadline;
+no costs/attempts reset. Preserve first source/config/logs/inspect and diagnostic.
+Freeze successor `native-r1` separately using ALL committed prior181 source
+members as explicit roots plus the new placement/consumer/host selectors,
+then original static closure. Every byte must match git HEAD; no dirty fallback.
+Emit loader errors/count before assertion; require178/zero loader errors BEFORE
+running tests. Same exact offline profile, no new market/user start or GET.
+No second corrective container is admitted by this config; failure is retained.
