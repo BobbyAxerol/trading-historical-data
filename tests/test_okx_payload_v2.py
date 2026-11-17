@@ -5,7 +5,7 @@ import unittest
 from unittest.mock import patch
 from collectors.okx.numeric_archive import atomic_json,sha,table_for
 from loaders.okx_derivative_books import DATASET_ID,native_profile,DerivativeBookReader
-from loaders.okx_replay import CONTRACT,OkxArchiveError
+from loaders.okx_replay import CONTRACT,OkxArchiveError,BookReplayUnavailable
 from storage_manifest import write_release_manifest
 from tests.test_storage_manifest import manifest
 from tools.okx_overnight import f3_payload_v2 as p
@@ -57,6 +57,6 @@ class PayloadV2Tests(unittest.TestCase):
 
     def test_index_tamper_never_waives_original_pin(self):
         with (self.root/'day0.json').open('ab') as out:out.write(b' ')
-        with self.assertRaises(OkxArchiveError):self.run_plan()
+        with self.assertRaises(BookReplayUnavailable):self.run_plan()
 
 if __name__=='__main__':unittest.main()
