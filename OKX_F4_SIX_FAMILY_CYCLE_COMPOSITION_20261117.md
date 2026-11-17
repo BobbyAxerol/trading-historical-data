@@ -775,3 +775,12 @@ Matching380pure PASS/0skip before it. Same configuration/clock/quota, no prior
 baseline native unit was started or retried. Original F3 authenticator remains
 unchanged. Runtime config must freeze current committed source SHA plus exact
 root-collected live unit properties and stdout/stderr/terminal return status.
+
+Baseline host preflight then refused BEFORE creating any unit: existing
+dataset reader provenance intentionally differs (venue rc12/liquidity rc9/
+core rc13), while the installed compatible reader is rc13. No manifest drift.
+Correction8a7fd25 preserves every exact historical per-dataset artifact pin
+and independently authenticates the installed rc13 wheel/all25code members;
+no downgrade, provenance rewrite or grant. Six focused pure cases PASS/0skip,
+including mixed versions and unknown-version refusal. Same PREP19 cap/clock,
+still zero baseline unit starts before this separately frozen correction.
