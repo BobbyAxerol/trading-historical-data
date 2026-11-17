@@ -768,3 +768,10 @@ fail private-state access. No ACL/grant, env/install, manifest, payload, timer,
 GET or image action. Baseline/current-user measurement is NOT a new candidate
 qualification or actual F4 commissioning. Any failure retained, no silent retry.
 Future shadow uses only UNIT-private bind mounts; no global mount/state access.
+
+Baseline final source ec72625 adds actual cgroup CPU and zero-oom checks before
+each forward phase; focused5pure PASS/0skip after this4line correction.
+Matching380pure PASS/0skip before it. Same configuration/clock/quota, no prior
+baseline native unit was started or retried. Original F3 authenticator remains
+unchanged. Runtime config must freeze current committed source SHA plus exact
+root-collected live unit properties and stdout/stderr/terminal return status.
