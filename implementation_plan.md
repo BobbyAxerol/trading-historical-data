@@ -1,5 +1,19 @@
 # _get_data Implementation Plan
 
+## F4 six-family cycle composition —17Nov2026, source/generated PASS
+
+[Implementation, exact evidence, accounting and remaining gates](OKX_F4_SIX_FAMILY_CYCLE_COMPOSITION_20261117.md):
+337fresh stdlib/85final native PASS. Venue/core/RFQ/Nitro compose behind original
+Session/frozen complete plan; ONE liquidity Store/allocator/delta/old-locator
+union, all mixed legs and old IDs/provenance preserved. New BLOB hash defect
+and generated shadow-parent fixture error fixed; failed receipts/costs retained.
+Source6e58d6f/67d6d04,harness7268620/finalfixturea8f5aa8. Full360CPU/4GiB/
+128MiB prep settled ONCE,pending0. F4 remaining6900CPU,0of3market starts used.
+Three own terminal test containers removed after evidence; raw/images untouched.
+Manifest/envs unchanged,no GET/CAS/timer/F5. Whole production dispatch/sparse
+event progress,whole-pipeline fit,host controller,users/release/scheduled/alert
+and actual ongoing commissioning remain OPEN; offline PASS is not release.
+
 ## F4 core/Nitro-minute composition —17Nov2026, offline PASS
 
 [Source, exact integration tests and remaining gates](OKX_F4_CORE_CYCLE_COMPOSITION_20261117.md):

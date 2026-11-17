@@ -1,0 +1,164 @@
+# F4 — six-family cycle composition, 17/11/2026
+
+## 1. Status / authority
+
+**Source/generated offline PASS; actual commissioning NOT_DONE.** Original
+owner-approved F continues to 22/11/2026 09:50:38 UTC; this is an in-scope
+technical preparation, not renewal of any old quota/start. PREP13 fixed start
+17/11 18:23:22.097 UTC, deadline 20:23:22.097 UTC. Token
+`093f4472c9c528f792a479ed64cdcb33fa1c8cf3046ae39009397d5e0ce18891`.
+
+## 2. Objective / scope
+
+Compose original venue minute/metrics/daily, core history, RFQ and Nitro in
+one admitted Session. All source acquisition goes through original journals,
+shared pauses, dual finite/day accounting and frozen request plans. Private
+candidate assembly is not publication, installed-user proof or commissioning.
+No GET, canonical data mount, CAS, environment change, updater or F5 in PREP13.
+
+## 3. Inputs / non-goals
+
+Predecessor PREP12 terminal SHA
+`1823c648ca5571c80cec347d94bbb923881de972ba5d42beee54c3104de08041`.
+Canonical manifest remains
+`de00e259266aad585976da006b6cb4220c33f9378b75ed7fc02394d289739c86`.
+A1 remains BLOCKED_RETAINED; 70 daily quarantines remain unsupported. No
+recovery/unquarantine, BTC/pre2025 book expansion, Portal/QuantBT changes,
+push/merge, image build/pull, raw deletion or dependency installation.
+
+## 4. Guides / reuse
+
+`OKX_FINISH_F_APPROVED_PACKET_20261115.md`, H06/H07/H09A/H10 in
+`implementation_plan.md`; prior F4 core, public-history, venue index and
+liquidity-delta guides. Reuse original SDK/native schemas/writers/auditors;
+do not create a second OHLCV/financial normalizer or in-memory market lake.
+
+## 5. Source / configuration commits
+
+- `6e58d6f`: six-family cycle and one liquidity allocator/projection/union.
+- `7268620`: separately frozen PREP13 source-only native harness.
+- `67d6d04`: preserve exact original SQLite BLOB bytes in source hash.
+- `a8f5aa8`: generated reader-shadow fixture parent correction.
+
+New orchestration: `tools/okx_overnight/f_finish_f4_cycle.py`.
+Liquidity composition: `tools/okx_overnight/f_finish_f4_cycle_liquidity.py`.
+No market work happens on import. `execute()` requires the actual original
+Session/profile/leases/ACK and a matching host-frozen plan; no alternative
+unmetered wire or caller-supplied green source auditor is admitted.
+
+## 6. Implementation
+
+- Baseline plan requires all 541 public venue tails / 556 native plans:
+  5 minute, 5 metrics products with four native features each, 531 daily
+  products including expired/no-new-window dispositions. These are required
+  baseline counts, **not a new real-data scan performed by PREP13**.
+- Plan derivation uses original physical SDK reads; compares the complete
+  frozen plan before GET. Preserve separate 2025/2026 index intervals, only
+  latest roles extend; never admit failed A1 bars/mark.
+- Original venue stage → source/public overlap → typed tail/TailIndex. One
+  private copied index per dataset, not per product. Daily membership retains
+  all six presets and refuses subset ranking/mismatched ranking days.
+- Core runs original capture/TradesBridge, source auditor, delta-only original
+  projector and CoreBundle. Exact trade IDs, sparse-event labels and old
+  acquisition rows stay intact. Bounds are not silently enlarged.
+- RFQ, Nitro native 1m and Nitro native daily use **ONE source Store and one
+  authenticated row-ID allocator**, sequential original writer locks. Each
+  stage independently calls original native source audit and pinned public
+  SDK. RFQ queries all legs of mixed packages, including non-ETH legs.
+- Only genuinely new logical keys enter one delta Store. Original writer and
+  snapshot builder produce exact typed Parquet/locator; **one** old-locator
+  union per cycle preserves all old paths, IDs and acquisition. Full capture
+  watermark also reserves excluded overlap IDs. No second full history copy.
+- Metadata reflects actual union payload bytes and carries a physically
+  present source-proof file/hash. Old acceptance is predecessor evidence,
+  never relabeled as a fresh all-history audit. Private output stays private.
+
+## 7. Tests / actual results
+
+Fresh final **337 stdlib PASS / 0 skips / 0 errors**, native imports refused.
+Final **85 native PASS / 0 skips / 0 errors** in the existing pinned image,
+1 CPU / 2 GiB / no swap / no network / read-only root / cap-drop ALL / 128 PIDs.
+Only source ZIP is mounted; no real canonical/private market store is mounted.
+
+Native integration captures generated RFQ + Nitro 1m + Nitro daily in both
+orders, audits original source and original public overlap, creates one delta
+and union, then queries both original SDKs. Sixteen source rows include five
+old overlaps and eleven new rows; public union contains sixteen distinct IDs,
+not twenty-one. Exact signed Decimal and mixed legs remain intact. Financial
+revision or post-audit source mutation stops before union without another GET.
+
+Initial native run retained three errors from hashing original BLOB payload
+as JSON; this was a real new composition defect and was fixed. r1 retained one
+fixture FileExistsError because delta linking had already created its parent;
+only fixture parent creation changed. r2 passed all85. Never relabel those
+earlier failed results or reset their costs.
+
+Final native: **8.842282 s wall / 9.159738 CPU-s / 150,684 KiB peak RSS /
+67,533,820 B process reads**. Kernel memory.peak unavailable, explicitly
+reported UNAVAILABLE_NOT_INVENTED. Actual container exit0/PID0/noOOM/restart0.
+This does not benchmark the whole six-family production job or attest actual
+provider data, full final shadow, installed users, CAS or a scheduled cycle.
+
+## 8. Inclusive budget / settlement
+
+PREP13 settled ONCE PASS at full conservative **360 CPU-s / 4 GiB read /
+128 MiB output / 128 MiB temp**, including both failures, source/hash/tests,
+controller/cleanup/terminal evidence. No refund from low measured fixture CPU.
+All previous debits retained; original F ledger pending0 / stop reason null.
+
+| Accounting | CPU-s | Read B | Output B |
+|---|---:|---:|---:|
+| F4 cumulative | 8,100 | 39,460,012,032 | 587,202,560 |
+| Original F ledger | 82,545.555 | 1,246,983,356,416 | 60,035,170,304 |
+| Whole F including successors | 239,856.661 | 5,298,479,693,824 | 206,052,524,032 |
+
+F4 has **6,900 CPU-s remaining; 0/3 market-worker starts used**. The amended
+whole-F CPU cap316,000 and fixed F expiry remain unchanged. Remaining quota
+is not evidence that the entire completion pipeline fits; price that pipeline
+with original 2× uncertainty and finalization reserves before admission.
+
+## 9. Evidence / disk / cleanup
+
+Runtime:
+`/mnt/primus_market_data_01/primus/historical-market-data/state/okx_historical/phase_f_finish/20261115-F-v1/f4-prep13-cycle-engine-20261117/`.
+Final ZIP172 committed members, SHA
+`4a0119e9d4412c6d5aab9da2407b299a07e171a5fa135fb61e053d70a5f34112`.
+Terminal `terminal-cycle-composition-audit.json`, SHA
+`a5f20cea4a9668694875f7780754bd510dc7fbb37d53f75f3031f5776ec49cd5`.
+
+Retained evidence allocated **2,187,264 B before terminal**. At closeout physical
+free root185,886,801,920 B / volume1,089,482,178,560 B. Host free-space changes
+cannot be wholly attributed to this preparation. Three own terminal fixture
+containers removed, without force, after storing full ZIP/config/log/inspect
+and fresh exact-ID terminal checks. These ephemeral containers can be recreated
+from retained source/image; no raw, image, canonical data or collector removed.
+
+## 10. Failure / rollback policy
+
+Source/financial revision, missing overlap, source mutation, wrong ID base,
+plan drift, unknown response or resource/health failure retains evidence and
+stops admission. No automatic public repin, old payload rewrite or optimistic
+success/frontier. Unpublished candidate failure leaves current endpoints intact.
+
+## 11. Remaining acceptance / release gates
+
+The full production Cycle body has **not** run end-to-end. Before live admission:
+qualify bounded full dispatch and sparse-event progress (funding cadence can
+exceed a300-minute capture; an all-overlap result must not become an endlessly
+repeated frontier or a fabricated continuity claim). Benchmark guard/index/
+metadata work at whole-cycle density; do not force expensive host scans per
+row or infer total cost from the tiny native fixture.
+
+Then complete the independently admitted host controller and entire pipeline
+fit: actual captured candidate → unified old/new reader shadow/readback →
+actual clean terminal/dual settlement → both Linux users/ACL → atomic CAS →
+post-publication probes → real scheduled cycle/heartbeat/Discord. Only genuine
+commissioning proof grants ongoing authority/timer. F5 follows operations and
+six-group capacity gates, never this offline PASS alone.
+
+## 12. Next action / approvals
+
+Continue those in-scope technical tasks under the existing F authority; no
+repeat micro-approval is needed. There is currently **no live F4 worker,
+controller, permanent timer or F5 pilot**. Current manifest, endpoints and all
+three installed environments stay unchanged. Goal remains OPEN.
