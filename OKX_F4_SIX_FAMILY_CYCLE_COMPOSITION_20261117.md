@@ -256,3 +256,45 @@ manifest; it must not reuse a hardcoded first-canary pin or auto-follow an
 external manifest. Original finite reservation spans commissioning substages;
 no second successful stage reservation/cap reset is implied. No live F4 worker,
 permanent updater or F5 pilot yet; existing F authority continues, goal OPEN.
+
+## 14. PREP15 — actual whole-metadata density, NOT release
+
+Functional sourcea1ac3cf; separate configuration commit is this section.
+Original F4 PREP token6337337c11a59ba3b770b043e527ccf8cebb5e03f7f805cb0de5f36f17f5ef1e,
+firstprep17Nov19:08:13UTC/deadline17Nov21:08:13UTC;360TOTALCPU-s/8GiBread/
+1GiBout/2GiBtemp, including source/tests/controller/failure/finalization.
+No new approval/cap reset: debit inside original F4; zero GET or market starts.
+
+Fix remaining scheduled-context plumbing: every component takes the exact
+host-frozen manifest pin, never a discovered latest release. Default first
+canary de00e259 is unchanged. A scheduled successor requires independently
+verified OWN prior-CAS proof from its host, not this API or a hash-shaped pin.
+Historical F3Y certificate remains bound to its original de00e259 manifest.
+Fixture no longer monkeypatches the module manifest constant. Pure341PASS.
+
+Freeze committed dependency closure, including density.py and original89native
+cases, to ONE sourceZIP. ONE source-only offline fixture first, same actual
+PREP14 profile/no canonical mount; require89PASS/0skip and actual clean terminal.
+Only after PASS run ONE actual probe, same pinned image/1CPU/2GiB/noSwap/128PIDs/
+read-onlyroot/capdropALL/NNP/networknone/tmp128MiB, with sourceZIPreadonly,
+actual physical storage mounted READONLY at /canonical and a NEW private
+PREP15 output mount at /evidence. No existing runtime DB or manifest writable.
+Original ordinary Bobby build slot/host memory/disk/mount gates remain mandatory.
+
+Probe:180CPU hard/300wall seconds, guard before170CPU/7GiBread-decode/768MiB
+physical output; entire PREP remains360CPU/8GiBread/1GiBout with reserves.
+1. Actual six-family freeze:541physical venue tails/556native plans,8latest
+   core roles and RFQ/Nitro native windows, unchanged source pins/SDKs.
+2. Original TailIndex backup/integrity/counts for ALL three whole venue indexes,
+   preserving every old table/universe; no market shards copied or rewritten.
+3. Original full liquidity allocator validation and actual WHOLE old-locator
+   union path with ONE explicitly synthetic index-only metadata event. No
+   synthetic Parquet payload exists. Output has NOT_FOR_RELEASE marker,
+   no verified source audit/native readback, and cannot be a release candidate.
+   This measures whole indexed row-copy/validation, not tiny-fixture scaling.
+
+Retain phase CPU/wall/rchar/RSS plus complete immutable plans and private
+metadata generations, actual profile/log/inspect/result and source hashes.
+On failure stop with evidence/debits, never infer PASS/EOF/coverage. No provider
+dispatch/user/CAS/scheduled/alert or full remaining-pipeline fit claim from this
+benchmark alone. Success informs that whole-pipeline fit; it cannot open a timer.
