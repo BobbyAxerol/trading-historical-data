@@ -163,11 +163,20 @@ class CoreBundle:
         require(path.is_absolute() and not path.exists() and path.parent.resolve()==path.parent
             and path.parent.stat().st_dev==self.public.root.stat().st_dev and not path.is_relative_to(self.public.root),
             'F4_CORE_BUNDLE_NEW_PRIVATE_SAME_VOLUME_METADATA')
+        # Worker terminal retains complete private changes, including output
+        # ownership paths. Public source evidence keeps exact original audits
+        # and a hash commitment, never those private filesystem addresses.
+        from tools.okx_overnight.f_finish_f4_release import public_json
+        changes=[]
+        for change in self.changes:
+            value=deepcopy(change);value.pop('private_projection_path',None)
+            value['retained_capture_evidence_sha256']=hashlib.sha256(encoded(change)).hexdigest()
+            changes.append(value)
         proof=dict(status='F4_PRIVATE_INCREMENTAL_CORE_SOURCE_OVERLAP_NOT_RELEASE',
-            predecessor_bundle_sha256=self.pin,changes=self.changes,
+            predecessor_bundle_sha256=self.pin,changes=changes,
             original_qualification_reference_preserved=True,fresh_all_history_readback=False,
             actual_terminal_user_cas_gates_required=True,consumer_released=False)
-        raw=encoded(proof);require(len(raw)<=2*MIB,'F4_CORE_BUNDLE_PROOF_BOUND')
+        raw=encoded(proof);require(len(raw)<=2*MIB,'F4_CORE_BUNDLE_PROOF_BOUND');public_json(raw)
         self.body.update(predecessor_bundle_sha256=self.pin,
             incremental_source_reference=dict(path=prefix+'/incremental-source.json',sha256=hashlib.sha256(raw).hexdigest()))
         require(len(encoded(self.body))<=4*MIB,'F4_CORE_BUNDLE_DESCRIPTOR_BOUND')

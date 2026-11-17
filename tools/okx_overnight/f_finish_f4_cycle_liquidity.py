@@ -213,7 +213,8 @@ class CycleLiquidity:
             require(len(coverage)<=65536,'F4_CYCLE_LIQUIDITY_CATALOGUE_BOUND')
             part_watermark=db.execute('SELECT max(id) FROM parts').fetchone()[0]
             payload_bytes=db.execute('SELECT coalesce(sum(bytes),0) FROM parts').fetchone()[0]
-        proof=encoded(audit);exclusive_bytes(folder/'source-audit.json',proof)
+        from tools.okx_overnight.f_finish_f4_release import public_json
+        proof=encoded(audit);public_json(proof);exclusive_bytes(folder/'source-audit.json',proof)
         report.update(snapshot_id=snapshot_id,index=dict(path=prefix+'/locator.sqlite',**merged['index']),
             rows=merged['rows'],selected_parts=merged['parts'],payload_bytes=payload_bytes,
             watermarks=[high,part_watermark],coverage=coverage,

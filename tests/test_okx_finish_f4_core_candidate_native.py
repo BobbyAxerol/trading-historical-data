@@ -87,6 +87,12 @@ class NativeCoreCandidateTests(unittest.TestCase):
             self.assertEqual(body['series'][0],bundle.original['series'][0])
             self.assertEqual(body['series'][1]['parts'][0],profile['parts'][0]);self.assertEqual(sha(public.root/'old.parquet'),old_pin)
             proof=body['incremental_source_reference'];self.assertEqual(sha(base/'metadata/incremental-source.json'),proof['sha256'])
+            from tools.okx_overnight.f_finish_f4_release import public_json
+            evidence=public_json((base/'metadata/incremental-source.json').read_bytes())
+            self.assertNotIn('private_projection_path',evidence['changes'][0])
+            self.assertIn('private_projection_path',bundle.changes[0])
+            self.assertEqual(evidence['changes'][0]['retained_capture_evidence_sha256'],
+                hashlib.sha256(encoded(bundle.changes[0])).hexdigest())
             shadow=base/'shadow';shadow.mkdir();os.link(public.root/'old.parquet',shadow/'old.parquet')
             for ref in result['projection']['parts']:
                 dest=shadow/result['public_prefix']/ref['path'];dest.parent.mkdir(parents=True,exist_ok=True)

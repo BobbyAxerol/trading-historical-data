@@ -225,6 +225,8 @@ class Cycle:
                     predecessor_sha256=index.snapshot,groups=reports[dataset],index=receipt,
                     consumer_released=False,actual_terminal_user_cas_required=True)
                 require(len(encoded(proof))<=16*MIB,'F4_CYCLE_VENUE_SOURCE_PROOF_BOUND')
+                from tools.okx_overnight.f_finish_f4_release import public_json
+                public_json(encoded(proof))
                 exclusive_json(index.folder/'incremental-source.json',proof)
                 body.update(index=receipt['index'],predecessor_sha256=index.snapshot,private_candidate_not_released=True,
                     incremental_source_reference=dict(path=index.prefix+'/incremental-source.json',
