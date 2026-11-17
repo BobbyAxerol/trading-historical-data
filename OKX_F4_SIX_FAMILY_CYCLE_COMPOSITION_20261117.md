@@ -204,3 +204,17 @@ without force after evidence, then settle conservatively at the reserved cap.
 Runtime `phase_f_finish/20261115-F-v1/f4-prep14-native-event-window-20261117`.
 Before full provider canary, still qualify whole dispatch/density and price
 the ENTIRE remaining six-family/user/CAS/scheduled/alert pipeline with2×margin.
+
+### PREP14 native initial terminal / one technical correction
+
+Initial89tests:88PASS/1ERROR, actual exit1/noOOM/restart0/PID0. Retain
+`native/` source ZIP/config/log/inspect/result unmodified. The new test moved
+its clock to the historical eight-hour interval, older than its original
+generated control ledger: the REAL monotonic-clock guard correctly refused.
+This is a fixture bug, not a production clock exception. Source7be0dd0 uses
+max(existing_clock, interval_end+1minute); the original guard is unchanged.
+
+Allow ONE bounded offline `native-r1` correction, same89cases/source-only
+profile and fixed PREP14 deadline/caps. Debit the failed9.656444CPU-s and
+67,596,578readB plus all preparation/control; no reserve/reset/refund or market
+start. Fresh committed closure/pins and full actual terminal checks required.
