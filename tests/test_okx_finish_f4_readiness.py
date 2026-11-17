@@ -1,11 +1,16 @@
 """Pure readiness policy fixtures; never actual host/native commissioning."""
 from dataclasses import replace
+import hashlib
+from pathlib import Path
+import tempfile
 import unittest
 
 from collectors.okx.catalog import QualificationError
 from collectors.okx.venue_bars import DAY, MINUTE, Instrument
 from tools.okx_overnight import f_finish_f4_readiness as r
 from tools.okx_overnight.f_finish_f4_venue import Frontier
+from tools.okx_overnight.authority import exclusive_json
+from collectors.okx.venue_journal import encoded
 
 
 class ReadinessTests(unittest.TestCase):
@@ -52,6 +57,23 @@ class ReadinessTests(unittest.TestCase):
     def test_f3y_certificate_is_fixed_and_has_all_three_existing_environments(self):
         self.assertEqual(len(r.F3Y_AUDIT), 64)
         self.assertEqual(r.ENVIRONMENTS, {'bobby/.venv', 'bobby/.venv-hmd-reader', 'thanhvuong/.venv'})
+
+    def test_explicit_manifest_pin_is_checked_not_implicitly_followed_or_green_authority(self):
+        with tempfile.TemporaryDirectory() as name:
+            root=Path(name);(root/'_primus_metadata').mkdir();(root/'crypto/okx').mkdir(parents=True)
+            descriptor=dict(fixture_only=True,not_commissioning=True)
+            exclusive_json(root/'crypto/okx/fixture.json',descriptor)
+            entries=[dict(dataset_id=value,release_index_reference=dict(path='crypto/okx/fixture.json',
+                sha256=hashlib.sha256(encoded(descriptor)).hexdigest())) for value in sorted(r.ELIGIBLE)]
+            manifest=dict(status='pass',datasets=entries);exclusive_json(root/'_primus_metadata/release_manifest.json',manifest)
+            pin=hashlib.sha256(encoded(manifest)).hexdigest();charges=[]
+            kwargs=dict(guard=lambda:None,charge=lambda k,n:charges.append((k,n)))
+            with self.assertRaisesRegex(QualificationError,'HASH_OR_IDENTITY_DRIFT'):
+                r.release_manifest(root,**kwargs)  # default remains original first-canary pin
+            selected,descriptors=r.release_manifest(root,manifest_sha256=pin,**kwargs)
+            self.assertEqual(set(selected),r.ELIGIBLE);self.assertEqual(set(descriptors),r.ELIGIBLE)
+            self.assertTrue(charges)
+            with self.assertRaises(QualificationError):r.release_manifest(root,manifest_sha256='b'*64,**kwargs)
 
 
 if __name__ == '__main__':unittest.main()

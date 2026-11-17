@@ -86,11 +86,11 @@ def predecessor(root, *, guard, charge):
         f3y_restart_authorized=False, commissioning_authorized=False)
 
 
-def release_manifest(storage, *, guard, charge):
+def release_manifest(storage, *, guard, charge, manifest_sha256=MANIFEST):
     """Pin only the six released eligible datasets; never admit failed A1."""
     guard();root = Path(storage)
     require(root.resolve() == root, 'F4_CURRENT_INPUT_PHYSICAL_STORAGE')
-    raw = pinned(root/'_primus_metadata/release_manifest.json', MANIFEST, 4*MIB)
+    raw = pinned(root/'_primus_metadata/release_manifest.json', manifest_sha256, 4*MIB)
     charge('read_bytes', len(raw));body = json.loads(raw)
     values = body.get('datasets')
     require(body.get('status') == 'pass' and type(values) is list
@@ -121,7 +121,7 @@ def window_plan(frontier, *, now_ms):
     return None if window is None else window.document()
 
 
-def venue_inputs(storage, *, now_ms, guard, charge, emit):
+def venue_inputs(storage, *, now_ms, guard, charge, emit, manifest_sha256=MANIFEST):
     """Actually re-read EVERY released venue tail once per native series.
 
     All four metrics certificates reuse the SAME original physical SDK read.
@@ -132,7 +132,7 @@ def venue_inputs(storage, *, now_ms, guard, charge, emit):
     require(type(now_ms) is int and now_ms > 0 and callable(emit),
         'F4_PUBLIC_INPUT_FIXED_CLOCK_AND_REPORTER')
     output = [];counts = {};physical_reads = 0
-    with public.CycleReaders(storage, manifest_sha256=MANIFEST,
+    with public.CycleReaders(storage, manifest_sha256=manifest_sha256,
             guard=guard, charge=charge) as context:
         for kind, dataset in VENUES:
             entry = next(v for v in context.entries if v['dataset_id'] == dataset)
@@ -165,7 +165,7 @@ def venue_inputs(storage, *, now_ms, guard, charge, emit):
                     and interval == ('5m' if kind == 'open_interest' else '1Dutc' if kind == 'daily' else '1m'),
                     'F4_RELEASED_SERIES_ORIGINAL_KIND_AND_GRID')
                 inst = Instrument(identity, market, base, quote, expiry);inst.validate()
-                value = public.probe(context.root, kind, inst, manifest_sha256=MANIFEST,
+                value = public.probe(context.root, kind, inst, manifest_sha256=manifest_sha256,
                     guard=guard, charge=charge, context=context)
                 physical_reads += 1;certificate = value['certificate']
                 kinds = ('open_interest', *RATIO_FIELDS) if kind == 'open_interest' else (kind,)

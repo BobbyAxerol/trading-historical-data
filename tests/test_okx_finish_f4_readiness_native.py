@@ -1,7 +1,7 @@
 """Generated three-dataset native SDK fixtures, NOT actual F4 commissioning.
 
-Run only in the admitted pinned image/ordinary slot. Mocked manifest pin is
-limited to a synthetic temp storage; never admission for production data.
+Run only in the admitted pinned image/ordinary slot. Explicit manifest pin is
+limited to synthetic temp storage; never admission for production data.
 """
 import hashlib
 import json
@@ -36,10 +36,9 @@ class NativeReadinessTests(unittest.TestCase):
 
     def invoke(self, root, pin, *, emit=None):
         charges = [];progress = []
-        with patch.object(r, 'MANIFEST', pin):
-            result = r.venue_inputs(root, now_ms=30_000*DAY, guard=lambda: None,
-                charge=lambda key, value: charges.append((key, value)),
-                emit=emit or progress.append)
+        result = r.venue_inputs(root, now_ms=30_000*DAY, guard=lambda: None,
+            charge=lambda key, value: charges.append((key, value)),
+            emit=emit or progress.append,manifest_sha256=pin)
         return result, charges, progress
 
     def test_three_original_readers_read_each_tail_once_and_derive_all_four_metrics(self):

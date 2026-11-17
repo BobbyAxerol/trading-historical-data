@@ -92,19 +92,20 @@ def native_windows(public,*,now_ms):
     return tuple(pages),proofs
 
 
-def freeze(storage,*,now_ms,guard,charge,emit):
+def freeze(storage,*,now_ms,guard,charge,emit,manifest_sha256=readiness.MANIFEST):
     """Read-only actual six-family source plan, no network or admission grant.
 
-    Baseline de00e259 is deliberate: a later manifest must be independently
-    admitted by the host, not followed/re-pinned by this first canary path.
+    Default baseline de00e259 is deliberate. A scheduled cycle can use only
+    an explicit independently admitted host pin after its own prior CAS;
+    this function never discovers, follows or authorizes a later manifest.
     ALL 531 daily products are checked, including expired/no-new-window ones.
     """
-    entries,descriptors=readiness.release_manifest(storage,guard=guard,charge=charge)
-    venues=readiness.venue_inputs(storage,now_ms=now_ms,guard=guard,charge=charge,emit=emit)
+    entries,descriptors=readiness.release_manifest(storage,guard=guard,charge=charge,manifest_sha256=manifest_sha256)
+    venues=readiness.venue_inputs(storage,now_ms=now_ms,guard=guard,charge=charge,emit=emit,manifest_sha256=manifest_sha256)
     require(venues['series_counts']==VENUE_COUNTS and venues['physical_sdk_tails']==541
         and len(venues['native_plans'])==556,'F4_CYCLE_NO_SHRINK_OF_ORIGINAL_RELEASED_VENUE_SCOPE')
     windows=tuple(window(v['window']) for v in venues['native_plans'] if v['window'] is not None)
-    with PublicHistory(storage,manifest_sha256=readiness.MANIFEST,guard=guard,charge=charge) as public:
+    with PublicHistory(storage,manifest_sha256=manifest_sha256,guard=guard,charge=charge) as public:
         tails=PublicHistory.core_tails(public);selected=[v for v in tails if v['may_extend_latest_interval']]
         require(len(selected)==8 and {(v['profile']['kind'],v['profile']['identity']) for v in selected}==CORE_SCOPE,
             'F4_CYCLE_ALL_EIGHT_ORIGINAL_CORE_ROLES_NO_A1_OR_2025_GAP_STITCH')
@@ -116,7 +117,7 @@ def freeze(storage,*,now_ms,guard,charge,emit):
     plan=dict(schema='HMD_F4_FROZEN_REQUEST_PLAN_V1',venue_windows=[w.document() for w in windows],
         catalogue=[],spreads=[SPREAD],core_windows=[asdict(r) for r in core],native_windows=[asdict(p) for p in native])
     require(len(encoded(plan))<=4*MIB,'F4_CYCLE_FROZEN_COMPLETE_PLAN_BOUND')
-    proof=dict(status='F4_ACTUAL_SIX_FAMILY_PLAN_NOT_COMMISSIONING',now_ms=now_ms,venues=venues,
+    proof=dict(status='F4_ACTUAL_SIX_FAMILY_PLAN_NOT_COMMISSIONING',now_ms=now_ms,manifest_sha256=manifest_sha256,venues=venues,
         core_profiles=profiles,core_original_physical_proofs=[dict(profile=v['profile'],physical=v['physical']) for v in selected],
         liquidity=liquidity_proofs,eligible_datasets=sorted(entries),source_history_complete=False,
         consumer_released=False,provider_requests=0)
@@ -170,7 +171,7 @@ class Cycle:
         for w in self.windows:groups.setdefault((w.document()['dataset_id'],w.frontier.instrument.inst_id),[]).append(w)
         results=[]
         with ExitStack() as stack:
-            readers=stack.enter_context(CycleReaders(CANONICAL,manifest_sha256=readiness.MANIFEST,
+            readers=stack.enter_context(CycleReaders(CANONICAL,manifest_sha256=self.s.reg['manifest_sha256'],
                 guard=self.guard,charge=self.charge))
             wire=self.wire();journals={};indexes={};reports={}
             for dataset,identity in groups:
@@ -196,7 +197,7 @@ class Cycle:
                         deadline_ms=self.deadline,max_pages=3,guard=self.guard,emit=self.emit,
                         now_ms=lambda:int(time.time()*1000))
                 value=venue_candidate.prepare(indexes[dataset],tuple(journal for _ in values),values,
-                    storage=CANONICAL,manifest_sha256=readiness.MANIFEST,wire=wire,cycle=self.cycle,
+                    storage=CANONICAL,manifest_sha256=self.s.reg['manifest_sha256'],wire=wire,cycle=self.cycle,
                     deadline_ms=self.deadline,max_pages=3,guard=self.guard,charge=self.charge,read_context=readers)
                 reports[dataset].append(value);self.emit(dict(dataset=dataset,instrument=identity,
                     status=value['status'],completed_groups=sum(len(v) for v in reports.values())))
@@ -217,7 +218,7 @@ class Cycle:
 
     def history(self,profiles):
         results=[]
-        with PublicHistory(CANONICAL,manifest_sha256=readiness.MANIFEST,guard=self.guard,charge=self.charge) as public:
+        with PublicHistory(CANONICAL,manifest_sha256=self.s.reg['manifest_sha256'],guard=self.guard,charge=self.charge) as public:
             bundle=core_candidate.CoreBundle(public)
             for number,profile in enumerate(profiles):
                 request=core_request(profile,now_ms=self.plan_clock);box={}
@@ -244,7 +245,7 @@ class Cycle:
     def liquidity(self):
         store=IncrementalLiquidityStore(self.root/'liquidity-source',dict(kind='F4_ADMITTED_ORIGINAL_CYCLE',cycle=self.cycle))
         try:
-            with PublicHistory(CANONICAL,manifest_sha256=readiness.MANIFEST,guard=self.guard,charge=self.charge) as public:
+            with PublicHistory(CANONICAL,manifest_sha256=self.s.reg['manifest_sha256'],guard=self.guard,charge=self.charge) as public:
                 with CycleLiquidity(store,public,self.root/'liquidity-candidate',cycle=self.cycle,
                         guard=self.guard,charge=self.charge) as composed:
                     for page in self.native:
@@ -273,7 +274,7 @@ class Cycle:
         self.guard()
         expected=json.loads(pinned(self.s.folder/'request-plan.json',self.s.reg['request_plan_sha256'],4*MIB))
         actual,proof,entries,descriptors=freeze(CANONICAL,now_ms=self.plan_clock,
-            guard=self.guard,charge=self.charge,emit=self.emit)
+            guard=self.guard,charge=self.charge,emit=self.emit,manifest_sha256=self.s.reg['manifest_sha256'])
         require(actual==expected,'F4_CYCLE_ACTUAL_ALL_PUBLIC_INPUTS_MUST_MATCH_FROZEN_PLAN_BEFORE_GET')
         self.windows=tuple(window(v) for v in actual['venue_windows'])
         self.core=tuple(HistoryRequest(**v) for v in actual['core_windows'])
