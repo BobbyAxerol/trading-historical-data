@@ -947,3 +947,51 @@ then original static closure. Every byte must match git HEAD; no dirty fallback.
 Emit loader errors/count before assertion; require178/zero loader errors BEFORE
 running tests. Same exact offline profile, no new market/user start or GET.
 No second corrective container is admitted by this config; failure is retained.
+
+### PREP21 actual closeout —host placement/user runner qualified offline
+
+Functionala8f0905/598ab1b, configurationa81866d/40f14ed. Original pending
+PREP settled ONCE at FULL120CPU/512MiBread/16MiBout/temp16MiB; no reset/refund
+of the initial bootstrap failure or any older costs/UNKNOWN. Pending0/stopnull.
+
+-386matching stdlib PASS before the actual-user host helper,32focused PASS
+  after it, zero skips/native imports. These generated-file/profile tests do
+  not attest any live financial candidate or installed-user unit.
+-Initial fixture actually exited1/noOOM/restart0 before tests because TWO
+  dynamic fixture imports were absent; original ZIP/config/trace retained.
+  Frozen diagnostic named reader_candidate rather than reducing178 to171.
+-Corrective committed closure263members, ZIP SHA
+  4c431d9b08abee37514df1a8b6a4f7d4dd542890288a82101f2204bdc395c0a4.
+  ALL old explicitly included dynamic roots restored; all bytes matched HEAD.
+  Separate normal-slot collection178/zero errors, then178native PASS/zero
+  skips/errors/failures on exact existing image/profile. Actual exit0/PID0/
+  noOOM/restart0;14.215146cgroupCPU/13.867885wall/152688KiBRSS/93778944rcharB.
+
+Placement qualification includes real Linux NOREPLACE refusing an occupied
+empty directory, complete original inventory/catalogue matching, old-origin
+refusal, original flock contention/replacement, scoped NEW-node ACL witnesses,
+missing/extra/tampered output and no retry after uncertain CAS. All filesystem
+writes were GENERATED fixtures in container tmpfs; canonical was not mounted.
+The actual-unit runner's content/config/result fences were tested, but its
+real three-user execution is STILL required after genuine candidate acceptance.
+
+Fresh exact-ID inspections and complete stdout/stderr/config/source retained,
+then ONLY both owned terminal fixtures removed WITHOUT force. No image, raw,
+checkpoint or market shard deletion. All new runtime evidence2363392allocatedB
+(~2.25MiB) before terminal. Physical free root185822343168B/volume1089168318464B;
+host-wide variation is not wholly attributed to this PREP.
+
+Terminal `terminal-host-publication-qualification.json` SHA
+b6147ff97c1b45935dfff6254d703726e6f340a0cf6bc75bd8db74cb59b2a402.
+F4 cumulative10080CPU/70128762880readB/2420113408outB;4920CPU remaining,
+0of3market starts/GET0/response0. Whole F incl successors241836.661CPU/
+5329148444672readB/207885434880outB. Canonical de00e259… unchanged; no real
+user environment, canonical ACL, publication, updater or F5 action performed.
+
+Next: compose the actual admitted host lifecycle with these qualified
+mechanics and original terminal/source/native gates, price ALL remaining
+stages before one finite F4WORKER, then three-user pre/CAS/post and real
+scheduled/heartbeat/alert qualification. The partial569.887CPU basis is NOT
+whole-fit; no auto-admission from this offline PASS. Original F authority
+continues without another micro-approval inside quota/deadline. Goal OPEN;
+A1 BLOCKED_RETAINED,70 daily quarantines and B0 accepted waivers unchanged.
