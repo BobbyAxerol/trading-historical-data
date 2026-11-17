@@ -1162,3 +1162,18 @@ already-accepted files, never a supplied worker PASS/candidate or new data.
 Canonical payload/manifest bytes remain unchanged; intentional link ctime
 changes are not claimed as zero metadata mutation. Retain its own incomplete
 output on failure. Three-user/native/CAS/ongoing gates are still required.
+
+PREP23 initial actual container542aef5556b47e5bd8fbad97825e332d7918475eff608ebe8942a9cd243e5c44
+exited1/noOOM/restart0:196of199tests PASS, three new nontrade-density fixtures
+incorrectly backdated the generated shared clock. Whole OLD measurement was
+NOT entered. Original source/manifest unchanged. Fixture now uses max of the
+existing generated clock and requested bound, without changing production
+clock/source guards. Exact failed ZIP/config/logs remain immutable.
+
+Failed bootstrap did not print final rchar before its assertion. It is UNKNOWN,
+not zero: carry its FULL14GiB read ceiling inside PREP23, not an invented
+measurement/refund. One corrective full199 fixture has1GiBread/40CPU/180wall;
+no real-store density access in that correction. Inclusive240CPU/16GiBread/
+3GiBout/2GiBtemp/deadline remain. Whole OLD cost measurement must use a NEW
+separately debited original-F4 PREP after this pending lease is settled; it
+cannot borrow/reset PREP23's spent read capacity or admit a market worker.

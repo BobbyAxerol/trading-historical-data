@@ -48,7 +48,9 @@ class NativeCoreDensityTests(unittest.TestCase):
 
     def nontrade(self,kind,identity,count,step):
         with fixture(kind,identity,span_minutes=300) as (model,wire,journal,request,bridge,binding,get):
-            model.now=request.end_ms+60000
+            # captured() already observed real generated venue pages. Never
+            # backdate their shared durable clock for this new native scope.
+            model.now=max(model.now,request.end_ms+60000)
             width=count//3
             values=[source(kind,identity,START+i*step) for i in reversed(range(count))]
             pages=[values[i:i+width] for i in range(0,count,width)]
