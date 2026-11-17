@@ -98,6 +98,8 @@ class Bridge:
     spread membership/accepted overlap independently. A fresh per-cycle Store
     avoids silently treating older stored provenance as this response's receipt.
     """
+    RAW_KIND = 'f4_nitro_daily'
+
     def __init__(self, store, window, *, base, cycle, wire_factory, guard, charge,
                  max_pages=3, fault=lambda point: None):
         require(type(store) is IncrementalLiquidityStore and type(window) is NativePage
@@ -266,10 +268,10 @@ class Bridge:
             if not existing:
                 self.charge('output_bytes', len(raw)); self.guard()
                 with store.db:
-                    path, observed_sha = Store.persist_raw(store, raw, 'f4_nitro_daily')
+                    path, observed_sha = Store.persist_raw(store, raw, self.RAW_KIND)
                 require(observed_sha == sha, 'F4_NITRO_ORIGINAL_STORE_RAW_HASH')
             else:
-                require(len(existing) == 1 and existing[0] == ('raw/'+sha,len(raw),'f4_nitro_daily'),
+                require(len(existing) == 1 and existing[0] == ('raw/'+sha,len(raw),self.RAW_KIND),
                         'F4_NITRO_EXACT_ORIGINAL_PRIVATE_RAW_METADATA')
                 path = existing[0][0]
                 self.charge('read_bytes', len(raw))
@@ -381,7 +383,7 @@ class Bridge:
             self.charge('read_bytes',entry['bytes']);raw=bounded(_path(self.store.root,entry['raw_path']),MAX_RESPONSE)
             require(raw==value['raw'],'F4_NITRO_AUDIT_EXACT_ORIGINAL_PRIVATE_RAW')
             raw_metadata=self.store.db.execute('SELECT path,bytes,kind FROM raw WHERE sha=? LIMIT 2',(entry['response_sha256'],)).fetchall()
-            require(raw_metadata==[(entry['raw_path'],len(raw),'f4_nitro_daily')],'F4_NITRO_AUDIT_ALL_ORIGINAL_RAW_LOCATORS')
+            require(raw_metadata==[(entry['raw_path'],len(raw),self.RAW_KIND)],'F4_NITRO_AUDIT_ALL_ORIGINAL_RAW_LOCATORS')
             result=normalize(page,raw,value['receipt'],ingested_ms=entry['ingested_ms'])
             require(len(result['rows'])==len(entry['refs']) and (result['next_cursor'],result['source_rows'],result['confirmed_rows'],result['excluded_rows'])==
                 (entry['next_cursor'],entry['source_rows'],entry['confirmed_rows'],entry['excluded_rows']),
@@ -418,10 +420,11 @@ class Bridge:
             old_public_overlap_reader_user_terminal_gates_still_required=True,accepted_frontier_advanced=False,
             consumer_released=False,provider_requests_performed_by_audit=0)
 
-    def _audit_part(self,relative):
+    def _audit_part(self,relative,dataset='nitro_candle'):
         import pyarrow as pa
         import pyarrow.parquet as pq
-        self.guard();require(type(relative) is str and relative.startswith('parquet/dataset=nitro_candle/'),
+        self.guard();require(dataset in {'nitro_candle','rfq_package','rfq_leg','rfq_cursor_anomaly'}
+            and type(relative) is str and relative.startswith('parquet/dataset='+dataset+'/'),
             'F4_NITRO_ONLY_ORIGINAL_PRIVATE_DAILY_MATERIALIZED_PARTS')
         metadata=self.store.db.execute('SELECT sha,bytes,rows,receipt FROM parts WHERE path=?',(relative,)).fetchone()
         require(metadata is not None,'F4_NITRO_ORIGINAL_PART_RECEIPT_REQUIRED')
@@ -436,7 +439,7 @@ class Bridge:
         self.charge('read_bytes',size);raw=bounded(_path(self.store.root,relative),32*MIB)
         require(len(raw)==size and hashlib.sha256(raw).hexdigest()==sha,'F4_NITRO_PHYSICAL_PART_SHA_AND_BYTES')
         with pq.ParquetFile(pa.BufferReader(raw),thrift_string_size_limit=MIB,thrift_container_size_limit=8192) as reader:
-            require(reader.schema_arrow.equals(expected_schema('nitro_candle'),check_metadata=True)
+            require(reader.schema_arrow.equals(expected_schema(dataset),check_metadata=True)
                 and reader.metadata.num_rows==count and 0<reader.num_row_groups<=4
                 and sum(reader.metadata.row_group(i).total_byte_size for i in range(reader.num_row_groups))<=48*MIB,
                 'F4_NITRO_ORIGINAL_EXACT_NATIVE_SCHEMA_AND_BOUNDED_FOOTER')
@@ -451,7 +454,7 @@ class Bridge:
             'F4_NITRO_ALL_PART_STORE_ROW_CONSERVATION')
         for value,locator in zip(table.to_pylist(),locators):
             row_id,event,instrument,revision,payload=locator
-            _verify_value(value,'nitro_candle',(row_id,event,instrument,strict_json(payload).get('bar') or '',bytes.fromhex(revision)))
+            _verify_value(value,dataset,(row_id,event,instrument,strict_json(payload).get('bar') or '',bytes.fromhex(revision)))
             require(encoded(strict_json(value['payload_json']))==encoded(strict_json(payload)),
                 'F4_NITRO_ALL_PART_TYPED_VALUES_AND_ORIGINAL_STORE_PAYLOAD')
         return count

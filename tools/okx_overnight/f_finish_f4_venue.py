@@ -163,6 +163,9 @@ class VenueWire(ReplayWire):
                 return
         # The old ETH core/RFQ/released-spread/archive scope stays CLOSED and
         # unchanged; it cannot admit our extra fields/native daily or metrics.
+        require(path != '/api/v5/rfq/public-trades' or not any(
+            page.kind == 'rfq_packages' for page in self.native_pages),
+            'F4_WIRE_RFQ_EXACT_ORIGINAL_PAGE_NO_LEGACY_CURSOR_FALLBACK')
         super()._validate(path,params)
         if self.pauses is not None:
             from tools.okx_overnight.f_finish_f4_pauses import legacy_request_series

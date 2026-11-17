@@ -6,6 +6,7 @@ original journal's next cursor. No normalizer, journal, GET or timer here.
 """
 from dataclasses import dataclass
 import hashlib
+import re
 
 from collectors.okx.core_history import HistoryRequest, PATHS
 from collectors.okx.liquidity_pilot.liquidity import spread_id, validate_request
@@ -22,9 +23,20 @@ class NativePage:
     identity: str
     start_ms: int
     end_ms: int
-    cursor: int | None = None
+    cursor: int | str | None = None
 
     def request(self):
+        if self.kind == 'rfq_packages':
+            require(self.identity == 'ETH'
+                and type(self.start_ms) is type(self.end_ms) is int
+                and 0 < self.start_ms < self.end_ms <= self.start_ms+14*DAY
+                and (self.cursor is None or type(self.cursor) is str
+                    and re.fullmatch('[1-9][0-9]{0,29}', self.cursor)),
+                'F4_PAGE_RFQ_ETH_EXACT_WINDOW_AND_OPAQUE_NATIVE_ID_NOT_TIMESTAMP')
+            params = dict(limit='100')
+            if self.cursor is not None:params['endId'] = self.cursor
+            path = '/api/v5/rfq/public-trades';validate_request(path, params)
+            return path, params
         require(type(self.start_ms) is type(self.end_ms) is int
             and 0 < self.start_ms < self.end_ms
             and (self.cursor is None or type(self.cursor) is int and 0 < self.cursor < 10**16),
@@ -49,6 +61,8 @@ class NativePage:
     def series(self):
         from tools.okx_overnight.f_finish_f4_pauses import Series
         self.request()
+        if self.kind == 'rfq_packages':
+            return Series('liquidity', 'okx_rfq_public_executions_v1', 'packages', 'ETH')
         return Series('core', 'okx_core_history_v1', 'trades', self.identity) if self.kind == 'trades' else (
             Series('liquidity', 'okx_nitro_market_history_v1', self.kind, self.identity))
 
@@ -60,6 +74,9 @@ class NativePage:
         self.request()
         require(type(now_ms) is int and self.end_ms <= now_ms-2*MINUTE,
             'F4_PAGE_NO_OPEN_OR_FUTURE_WINDOW')
+        if self.kind == 'rfq_packages':
+            require(self.end_ms <= now_ms-15*MINUTE,
+                'F4_PAGE_RFQ_MODELED_PUBLICATION_LAG_NOT_FUTURE_OR_RECENT_EXECUTIONS')
         if self.kind == 'candles_1Dutc':
             require(type(spreads) is tuple and self.identity in spreads,
                 'F4_PAGE_NITRO_REQUIRES_ORIGINAL_RELEASED_SPREAD_MEMBERSHIP')
