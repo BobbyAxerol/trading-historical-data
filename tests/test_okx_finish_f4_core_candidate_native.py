@@ -112,7 +112,7 @@ class NativeCoreCandidateTests(unittest.TestCase):
 
     def test_eight_hour_funding_reaches_new_event_through_original_capture_audit_and_projection(self):
         with fixture('funding','ETH-USDT-SWAP',span_minutes=8*60+2) as (model,wire,journal,request,bridge,binding,get):
-            model.now=request.end_ms+60000
+            model.now=max(model.now,request.end_ms+60000)
             limits,rows=self.capture(model,bridge,[source('funding',request.identity,START+8*60*60000),
                 source('funding',request.identity,START)])
             base,public,profile,charges,old=self.public(rows,request,START+90*60000)
