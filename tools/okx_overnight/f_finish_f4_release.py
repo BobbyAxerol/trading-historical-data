@@ -177,7 +177,11 @@ class Inventory:
         self.count = 0; self.closed = False; self.staged = False
 
     def close(self):
-        if not self.closed: self.db.close(); self.closed = True
+        if not self.closed:
+            # Preserve even a failed partial inventory, never roll its accepted
+            # path/pin evidence back merely because the context is leaving.
+            try: self.db.commit()
+            finally: self.db.close(); self.closed = True
     def __enter__(self): return self
     def __exit__(self, *args): self.close()
 

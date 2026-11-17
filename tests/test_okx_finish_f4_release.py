@@ -220,5 +220,14 @@ class InventoryTests(unittest.TestCase):
         body=dict(private_candidate_not_released=True,consumer_released=False)
         self.assertEqual(r.public_json(json.dumps(body).encode()),body)
 
+    def test_failed_partial_inventory_is_retained_on_close(self):
+        _, args = self.add()
+        with self.assertRaisesRegex(QualificationError, 'CONFLICT'):
+            self.inventory.add('crypto/old.parquet', **dict(args, sha256='b'*64))
+        self.inventory.close()
+        with sqlite3.connect(self.inventory.path) as db:
+            self.assertEqual(db.execute('SELECT public,sha FROM files').fetchall(),
+                [('crypto/old.parquet', args['sha256'])])
+
 
 if __name__ == '__main__': unittest.main()
