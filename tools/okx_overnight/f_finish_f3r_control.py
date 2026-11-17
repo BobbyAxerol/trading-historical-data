@@ -75,7 +75,7 @@ def run():
         'F3_CONTROL_APPROVED_BOBBY_PHYSICAL_PROJECT_ONLY')
     host.cap_controller();predecessor=admission.inspect_predecessor()
     config=host.checked_config()
-    prep=a.document(a.RUN.parent/'20261117-F3R-v1/prep/completion.json')
+    prep=a.document(a.RUN.parent/'20261117-F3R-v1/prep/completion-matching2.json')
     require(prep.get('status')=='F3N_PREP_PASS_NOT_WORKER_ADMISSION'
         and prep.get('source_zip_sha256')==config['source_zip_sha256']
         and prep.get('failure') is None and prep.get('exact_native_exit')==0,

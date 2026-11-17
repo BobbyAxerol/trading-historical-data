@@ -367,7 +367,7 @@ def native_argv(params,source,*,source_sha256,proposed_path,now,installed=False,
     require(type(source) is bytes and 0<len(source)<=65536 and sha(source)==pin(source_sha256),
         'F3_USER_FROZEN_SOURCE_REQUIRED')
     proposed=Path(proposed_path)
-    physical=Path('/mnt/primus_market_data_01/primus/historical-market-data/state/okx_historical/phase_f_finish/20261115-F-v1/f3-stage-1/publication/proposed-manifest.json')
+    physical=Path('/mnt/primus_market_data_01/primus/historical-market-data/state/okx_historical/phase_f_finish/20261117-F3R-v1/stage-1/publication/proposed-manifest.json')
     require(proposed==physical,'F3_USER_ONLY_OWN_PREPARED_MANIFEST_BIND')
     argument=json.dumps(params,sort_keys=True,separators=(',',':'))
     require(len(argument.encode())<=16384,'F3_USER_BOUNDED_SOURCE_ARGUMENT')

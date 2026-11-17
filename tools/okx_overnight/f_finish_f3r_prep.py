@@ -8,6 +8,7 @@ import sqlite3
 import subprocess
 import time
 import zipfile
+import sys
 
 from tools.okx_overnight import f_finish_activation as a,f_finish_budget as f
 from tools.okx_overnight import f_finish_f3r_host as host,f_finish_f3r_protocol as p
@@ -21,10 +22,18 @@ NAME='primus-hmd-okx-f3r-prep-20261117'
 TOKEN='6adbaa0663c6ba6e1616e0414de346b6d8a3dd03aaee86d9f3c73b32182a2bbf'
 DEBIT=f.costs(cpu_millis=500000,read_bytes=2*1024**3,output_bytes=64*1024**2)
 
-def run():
+def run(*,matching_verification=False):
     assert os.getuid()==os.geteuid()==1000 and Path.cwd().resolve()==a.REPO
     normal_slot();config=host.checked_config();admission.inspect_predecessor()
-    target=ROOT/'qualification-1';ROOT.mkdir(mode=0o700);target.mkdir(mode=0o700)
+    name=NAME+('-matching2' if matching_verification else '')
+    if matching_verification:
+        prior=a.document(ROOT/'qualification-1/result.json')
+        assert prior['status']=='PASS' and prior['cpu_seconds']<50 and prior['read_rchar_bytes']<128*1024**2
+        with sqlite3.connect(recovery.ROOT/'budget.sqlite') as check:
+            assert check.execute('SELECT state,actual FROM reservations WHERE token=?',(TOKEN,)).fetchone()==('PASS',f.encoded(DEBIT).decode())
+            assert not check.execute("SELECT 1 FROM reservations WHERE kind='WORKER'").fetchone()
+    else:ROOT.mkdir(mode=0o700)
+    target=ROOT/('qualification-matching2' if matching_verification else 'qualification-1');target.mkdir(mode=0o700)
     raw,pins=host.source();exclusive_bytes(target/'source.zip',raw)
     with zipfile.ZipFile(io.BytesIO(raw)) as archive:archive.extractall(target/'source')
     (target/'tmp').mkdir(mode=0o700)
@@ -53,8 +62,8 @@ report=dict(status='PASS' if passed else 'FAILED',tests=result.testsRun,errors=l
 with (root/'result.json').open('x') as out:json.dump(report,out);out.flush();os.fsync(out.fileno())
 assert cpu<300 and reads<1024**3
 raise SystemExit(0 if passed else 1)
-"""%(str(target),p.DEADLINE,NAME,pins,tests,p.EXPECTED_TESTS,config['source_zip_sha256'])
-    argv=['sudo','-n','systemd-run','--unit',NAME,'--wait','--pipe',
+"""%(str(target),p.DEADLINE,name,pins,tests,p.EXPECTED_TESTS,config['source_zip_sha256'])
+    argv=['sudo','-n','systemd-run','--unit',name,'--wait','--pipe',
         '-p','User=bobby','-p','Group=bobby','-p','Slice=primus-build.slice',
         '-p','CPUQuota=100%','-p','MemoryMax=2G','-p','MemorySwapMax=0',
         '-p','TasksMax=128','-p','RuntimeMaxSec=240','-p','PrivateNetwork=yes',
@@ -73,13 +82,23 @@ raise SystemExit(0 if passed else 1)
         assert a.document(target/'result.json')['status']=='PASS'
     except BaseException as exc:failure=dict(error_type=type(exc).__name__,reason=str(exc)[:300])
     db=sqlite3.connect(recovery.ROOT/'budget.sqlite',isolation_level=None)
-    recovery.settle(db,binding=a.document(a.RUN/'activation.json')['config_sha256'],token=TOKEN,
-        actual=DEBIT,outcome='PASS' if failure is None else 'FAILED',
-        fault=None if failure is None else 'HARNESS',now_ms=int(time.time()*1000))
+    if not matching_verification:
+        recovery.settle(db,binding=a.document(a.RUN/'activation.json')['config_sha256'],token=TOKEN,
+            actual=DEBIT,outcome='PASS' if failure is None else 'FAILED',
+            fault=None if failure is None else 'HARNESS',now_ms=int(time.time()*1000))
+    else:
+        actual=a.document(target/'result.json')
+        assert actual['cpu_seconds']+prior['cpu_seconds']<100
+        assert actual['read_rchar_bytes']+prior['read_rchar_bytes']<256*1024**2
+        # Already prepaid at the complete500CPU/2GiB/64MiB preparation ceiling.
+        # No second ledger debit, refund, worker start or renewed phase clock.
     receipt=dict(status='F3N_PREP_PASS_NOT_WORKER_ADMISSION' if failure is None else 'STOP_RETAINED',
         failure=failure,source_zip_sha256=config['source_zip_sha256'],debit=DEBIT,
         exact_native_exit=None if result is None else result.returncode,old_budgets_reset=False)
-    exclusive_json(ROOT/'completion.json',receipt);print(json.dumps(receipt))
+    receipt['same_full_prepaid_preparation_allocation']=matching_verification
+    exclusive_json(ROOT/('completion-matching2.json' if matching_verification else 'completion.json'),receipt);print(json.dumps(receipt))
     return 0 if failure is None else 1
 
-if __name__=='__main__':raise SystemExit(run())
+if __name__=='__main__':
+    assert sys.argv[1:] in ([],['--matching-verification'])
+    raise SystemExit(run(matching_verification=bool(sys.argv[1:])))

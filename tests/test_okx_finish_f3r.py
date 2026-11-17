@@ -7,6 +7,7 @@ from tools.okx_overnight import f_finish_f3r_budget as b
 from tools.okx_overnight import f_finish_f3r_protocol as p
 from tools.okx_overnight import f_finish_f3r_runtime as runtime
 from tools.okx_overnight import f_finish_f3r_worker as worker
+from tools.okx_overnight import f_finish_f3r_probe as probe
 from tools.okx_overnight import f_finish_f3r_admission as admission
 from tools.okx_overnight import f_finish_budget as f
 
@@ -50,6 +51,7 @@ class RecoveryTests(unittest.TestCase):
         code=runtime.bootstrap('a'*64,'b'*64)[-1]
         self.assertIn('f_finish_f3n_codecs',code)
         self.assertIn('f_finish_f3r_worker',code)
+        self.assertIn(str(runtime.RUN/'publication/proposed-manifest.json'),inspect.getsource(probe.native_argv))
         compile(code,'<new-bootstrap>','exec')
 
     def test_fixed_codec_only_payload_cases_reused(self):
