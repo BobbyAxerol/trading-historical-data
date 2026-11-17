@@ -1,5 +1,18 @@
 # _get_data Implementation Plan
 
+## F4 current-input readiness — 17Nov2026, PASS (not commissioning)
+
+[Committed source, actual input checks, accounting and next gate](OKX_F4_CURRENT_INPUT_READINESS_20261117.md#actual-closeout--pass17nov235051-vietnam):
+305stdlib/47native fixtures PASS; original SDK+physical Parquet541tails
+(5minute/5metrics/531daily),556 bounded older-first native plans. Real-input
+42.30s/171128KiB RSS/823443641B read-decode; exit0/noOOM/restart0. Current
+manifest/envs unchanged, zero GET/image build/publish/updater/F5. Six public
+descriptors authenticated; core/RFQ/Nitro frontiers and actual whole-cycle
+canary/scheduled/user/CAS/alert gates remain open. PREP8 full600CPU/4GiB/32MiB
+settled, no pending; original F4 has8700CPU-s and0/3 worker starts remaining.
+All prior amended whole-F charges retained. Three own terminal containers
+removed after preserving logs; no raw/image or running collector deleted.
+
 ## F3Y installed-environment closeout — 17Nov2026, PASS
 
 [Approved card, actual gates, consumer example and accounting](OKX_F3Y_EXECUTION_20261117.md#actual-final-certification--pass-17-november-2026-223114-vietnam):
