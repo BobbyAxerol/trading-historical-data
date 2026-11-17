@@ -5,6 +5,7 @@ its module/global state. The host freezes BOTH sources and collects actual
 unit exit/profile/costs. A supplied success/config cannot grant CAS or timer.
 """
 from datetime import datetime, timezone
+from contextlib import closing
 from decimal import Decimal
 import errno
 import hashlib
@@ -16,7 +17,6 @@ from pathlib import Path
 import pwd
 import resource
 import signal
-import sqlite3
 import sys
 import time
 
@@ -93,7 +93,7 @@ def document(root, ref, original):
     return json.loads(raw)
 
 
-def selector(root, dataset, body):
+def selector(root, dataset, body, *, reader=None):
     """Read only fixed public index metadata, never mutable/private journals."""
     if dataset == IDS[3]:
         profiles=[v for v in body['series'] if v.get('kind') == 'index'
@@ -106,10 +106,13 @@ def selector(root, dataset, body):
     require(path.resolve() == path and path.is_file() and not path.is_symlink()
         and path.stat().st_size == ref['bytes'] and path.stat().st_size <= 256*MIB,
         'F4_USER_BOUNDED_PHYSICAL_PUBLIC_INDEX')
-    # Original SDK subsequently authenticates the index hash before payload IO.
-    # This SELECT only nominates a range; it cannot certify market coverage.
-    with sqlite3.connect(path.as_uri()+'?mode=ro&immutable=1',uri=True) as db:
-        db.execute('PRAGMA query_only=ON');db.execute('PRAGMA trusted_schema=OFF')
+    require(reader is not None and reader.index == path and reader.release == body,
+        'F4_USER_ORIGINAL_AUTHENTICATED_SDK_BEFORE_INDEX_SQL')
+    # Construct the original installed SDK BEFORE this nomination SELECT: its
+    # constructor authenticates the descriptor/index SHA, and _db checks the
+    # same inode/signature again. Never inspect an unverified SQLite file.
+    with closing(reader._db()) as db:
+        db.execute('PRAGMA trusted_schema=OFF')
         if dataset in IDS[:3]:
             rows=db.execute('SELECT market,first_ms,last_ms FROM series WHERE instrument=?',
                 ('ETH-USDT-SWAP',)).fetchall()
@@ -134,6 +137,18 @@ def exact(value):
     if type(value) is list:return [exact(v) for v in value]
     require(type(value) in {str,int,bool,type(None)}, 'F4_USER_NO_FLOAT_FINANCIAL_COERCION')
     return value
+
+
+def public_acl_files(params):
+    """ACL checks use the canonical RW view, not a read-only shadow mount.
+
+    Shadow queries still use the proposed manifest in the unit-private view.
+    The publisher must place only its NEW inactive prefixes before pre-CAS
+    probes. Read-only bind EROFS is deliberately not accepted as ACL proof.
+    """
+    return list(dict.fromkeys([STORAGE/'_primus_metadata/release_manifest.json',
+        STORAGE/relative(params['artifact_reference']['path']),
+        *[STORAGE/relative(params['references'][key]['path']) for key in IDS]]))
 
 
 def page_probe(reader, request, guard):
@@ -204,10 +219,11 @@ def run(params, authenticator_source):
     from data_loader import (CryptoOKX1m, OKXFuturesMetrics5m, OKXDailyMatrix,
         OkxMarketHistory, HistoricalRfqExecutions, HistoricalNitroHistory)
     classes=(CryptoOKX1m,OKXFuturesMetrics5m,OKXDailyMatrix,OkxMarketHistory,HistoricalRfqExecutions,HistoricalNitroHistory)
-    results=[];public_files=[STORAGE/'_primus_metadata/release_manifest.json',artifact]
+    results=[];public_files=public_acl_files(params)
     for dataset,cls in zip(IDS,classes):
-        guard();body=document(root,params['references'][dataset],original);request=selector(root,dataset,body)
+        guard();body=document(root,params['references'][dataset],original)
         reader=cls(storage_root=root)
+        request=selector(root,dataset,body,reader=reader)
         if dataset == IDS[3]:
             stamp=lambda n:datetime.fromtimestamp(n/1000,timezone.utc).isoformat()
             iterator=reader.iter_batches(kind=request['kind'],identities=[request['identity']],
@@ -226,7 +242,6 @@ def run(params, authenticator_source):
         encoded=json.dumps(exact(rows),sort_keys=True,separators=(',',':')).encode()
         require(len(encoded) <= 2*MIB, 'F4_USER_RETAINED_SMALL_QUERY_PROOF')
         results.append(dict(dataset_id=dataset,request=request,sha256=digest(encoded),**paging))
-        public_files.append(root/params['references'][dataset]['path'])
     guard();require(original['installed_reader'](artifact,params['artifact_reference']['version']) == (site,pins),
         'F4_USER_INSTALLED_CODE_CHANGED_DURING_QUERY')
     require(digest(original['bounded'](STORAGE/'_primus_metadata/release_manifest.json',4*MIB))

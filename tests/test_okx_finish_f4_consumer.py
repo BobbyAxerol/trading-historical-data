@@ -52,6 +52,22 @@ class ConsumerTests(unittest.TestCase):
         for value in (1.1,Decimal('NaN'),b'bytes'):
             with self.assertRaises(ValueError):c.exact([value])
 
+    def test_shadow_acl_checks_use_canonical_rw_alias_not_readonly_bind(self):
+        p=parameters();p['mode']='shadow'
+        root,_=c.config(p,now=c.FINISH-600);files=c.public_acl_files(p)
+        self.assertTrue(all(c.STORAGE in path.parents and root not in path.parents for path in files))
+        self.assertFalse(any('_reader_shadow' in str(path) for path in files))
+        p['references'][c.IDS[-1]]=deepcopy(p['references'][c.IDS[-2]])
+        self.assertEqual(len(c.public_acl_files(p)),7)
+
+    def test_nomination_sql_requires_prior_original_reader_index_authentication(self):
+        from pathlib import Path
+        import tempfile
+        with tempfile.TemporaryDirectory() as temp:
+            root=Path(temp).resolve();index=root/'locator.sqlite';index.write_bytes(b'not-sqlite')
+            with self.assertRaisesRegex(ValueError,'AUTHENTICATED_SDK_BEFORE_INDEX_SQL'):
+                c.selector(root,c.IDS[4],dict(index=dict(path='locator.sqlite',bytes=10)))
+
     def test_cursor_cancel_resume_exact_and_query_mutation_rejected(self):
         class Table:
             def __init__(self,rows):self.rows=rows;self.num_rows=len(rows)
