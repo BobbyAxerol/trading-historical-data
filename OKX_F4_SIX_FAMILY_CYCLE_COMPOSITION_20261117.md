@@ -1193,3 +1193,9 @@ Bridge.wire receipt adapter. Correct only that fixture argument; no production
 change or provenance waiver. Retain original14GiB UNKNOWN plus full r1 actual
 read/cost. Final permitted corrective r2 has SAME40soft45hardCPU/180wall/
 1GiBread/no canonical mount and original PREP23 caps/clock; no fourth start.
+
+Final r2 functional56b370a,272members, ZIP
+37f688f18d3604c45916a4c22d9993faeba9dc409d3f38561efc8612519d6e22;
+config78ccf949e7e00b3a47f52a867955599185e8add503a43f485d6207cbfe34cb9f.
+All other r1 native bounds unchanged. Missing cgroup memory.peak remains
+UNKNOWN, not fabricated. No actual publication/updater authority from fixtures.
