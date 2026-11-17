@@ -133,3 +133,43 @@ debit includes ALL source preparation and failed technical preflight costs.
 Receipt:`prep-1/qualification-1/result.json`; prep settled PASS exactly once.
 The data-worker's own matching283tests and actual full fit/acceptance/user/
 CAS/environment gates still have to run; no publication PASS is claimed here.
+
+## Actual native start and full-remaining fit
+
+The single approved data worker is now CONSUMED and active, not a retry:
+`b15a3e5df284d34b47a79c4b1e2f27608e5b9096ba74d130a2052c9f4f644339`,
+`primus-hmd-okx-f3v-native-20261117-1`. Actual kernel/controller profile
+qualification passed; normal slot retained,1CPU/2GiB/no network/no swap.
+Fresh wheel native suite:283tests PASS,0skip. These repeat the worker subset
+of the324preparation tests; they are NOT607distinct tests.
+
+Actual late causal query selects352instruments and authenticates264,577,092
+metadata bytes from the30pinned daily indexes, with0book payload bytes read.
+Actual first-day population736; policy6.900448411CPU-seconds;
+late-selection6.303131939CPU-seconds; original-file payload/replay pilot
+26.791229029CPU-seconds. Original first/two-day payload sizes remain
+540,294,525 /907,417,313bytes. Inputs were persisted BEFORE evaluation.
+
+At17Nov12:35:42UTC /19:35:42VN, full-remaining fit passed all four CPU/read/
+native-wall/finalization-wall checks, with NO exceeded limits:
+
+| Fit component | Conservative estimate/reserve |
+| --- | ---: |
+| Native total CPU estimate |10,498seconds, below18,000 |
+| Native total read estimate |173,181,324,314bytes (~161.29GiB), below256GiB |
+| Remaining native CPU estimate |10,212seconds |
+| Measured pilot wall/CPU ratio |1.3587577064 |
+| Remaining native wall estimate |13,875.634seconds (~3h51m), NOT a guaranteed ETA |
+| Uncertainty multiplier |2, unchanged |
+| Separate finalization reserve |9,000CPU-seconds /128GiB read /6,300wall-seconds |
+
+Receipts: `stage-1/out/fit-inputs.json`, `fit-estimates.json` and
+`whole-remaining-fit.json`. The active8-hour end is the earlier
+17Nov20:31:50.593UTC /18Nov03:31:50.593VN; the later absolute native deadline
+does not extend it. The full phase deadline remains18Nov07:05:29VN.
+
+This is fit qualification, NOT full native policy/held/replay acceptance or
+publication. The controller keeps full acceptance -> actual clean terminal
+-> both-user shadow/post/CAS -> exact HMD environment finalization gated.
+At this record, canonical manifest and all three installed environments are
+unchanged. No extra worker, fetch, image, raw deletion or timer was started.
