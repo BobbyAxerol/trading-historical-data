@@ -170,3 +170,22 @@ không phải toàn bộ tài nguyên đã đo tiêu thực tế hoặc dung lư
 PREP1500CPU/8GiBread/256MiBout/512MiBtemp và hạn19/11 17:33:54Việt Nam
 không đổi. Mọi debit/UNKNOWN cũ giữ nguyên; metadata checks round này nằm
 trong PREP đó, không phải một pool quota mới.
+
+## 11. Source correction mới — chưa kích hoạt runtime
+
+Commit `b551700` đã sửa dependency Python3.10 của root protocol, đưa thời
+gian chạy vào đủ6field của shared-day fit, và thêm source hard-stop cộng
+dồn transport/pacing cùng giới hạn publication/user probe.122test nhẹ PASS;
+5protocol test PASS riêng trên Python3.10 thực tế. Không cài thêm thư viện.
+
+Đây là source candidate, không phải successor native qualification hay F4
+commissioning. Các receipt654/654 cũ vẫn thuộc đúng ZIP cũ. Không lấy chúng
+chứng nhận source mới, không chạy lại `prepare` vào hai JSON cost cũ đã tồn
+tại. Quota runtime vẫn tổng4offline, pending original PREP1, market0/GET0;
+ba timer vẫn inactive và manifest không đổi.
+
+Lớp an toàn đã từ chối tăng quota từ câu duyệt chung. Câu hỏi xác nhận cụ thể
+800CPU/5GiB/128MiBout/512MiBtemp và2offline bổ sung (tổng6) đã gửi; chưa
+ghi amendment/reservation hay chạy container. Giữ mọi chi phí cũ và cửa sổ
+sửa kết thúc19/11 00:26:37Việt Nam, không tính lại. Chi tiết và next gate:
+[execution record](OKX_F4_POST_QUALIFICATION_RECOVERY_EXECUTION_20261118.md).

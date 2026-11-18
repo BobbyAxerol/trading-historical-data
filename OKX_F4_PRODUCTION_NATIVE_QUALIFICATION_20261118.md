@@ -183,3 +183,13 @@ cap. Actual system3.10 import-only compatibility exposed missing `tomllib`
 in the planned root ongoing closure. These do not negate the actual native
 test results, but DO prevent commissioning. No fifth start/retry is allowed.
 See the [complete unapproved recovery proposal](OKX_F4_POST_QUALIFICATION_RECOVERY_PROPOSAL_20261118.md).
+
+### Successor source only, NOT native-qualified
+
+Commit `b551700` corrects root metadata dependency isolation and complete
+shared-day wall accounting, with cumulative source STOP envelopes.122tiny
+tests PASS and the same5protocol tests PASS under system3.10.12; neither is
+a new native profile result. Original configs/ZIPs/results remain unchanged.
+Native count authority is still4: no fifth start or new PREP was activated.
+Explicit quota confirmation is pending safety review; see the separate
+[execution record](OKX_F4_POST_QUALIFICATION_RECOVERY_EXECUTION_20261118.md).
