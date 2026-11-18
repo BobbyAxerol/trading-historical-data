@@ -333,14 +333,22 @@ class ProfileAndCycleTests(unittest.TestCase):
         self.assertTrue(w.check_execution(document,kernel,terminal=True,**args)['terminal_content_checked'])
 
     def test_shared_first_get_without_last_timestamp_paces_zero_not_typeerror(self):
+        import sqlite3
+        from tools.okx_overnight.f4_production18_wire_wall import TABLE
         value = object.__new__(cycle.Cycle)
-        value.guard = Mock();value.deadline = NOW+10000
-        db = Mock();db.execute.return_value.fetchone.return_value = [None]
-        value.s = SimpleNamespace(shared=SimpleNamespace(db=db))
-        with patch.object(cycle.time,'time',return_value=NOW/1000),patch.object(cycle.time,'sleep') as sleep:
-            value.pace();sleep.assert_not_called()
-            db.execute.return_value.fetchone.return_value = [NOW-500]
-            value.pace();sleep.assert_called_once_with(.510)
+        value.guard = Mock();value.deadline = NOW+10000;value.cycle=CYCLE
+        # Model the actual same-cycle original SQLite DB, not an unconfigured
+        # Mock which lacks the cumulative meter's transaction/row contract.
+        with sqlite3.connect(':memory:',isolation_level=None) as db:
+            db.execute('CREATE TABLE meta(id INTEGER PRIMARY KEY,last_get_ms INTEGER)')
+            db.execute('INSERT INTO meta VALUES(1,NULL)')
+            value.s = SimpleNamespace(shared=SimpleNamespace(db=db))
+            with patch.object(cycle.time,'time',return_value=NOW/1000),patch.object(cycle.time,'sleep') as sleep:
+                value.pace();sleep.assert_not_called()
+                db.execute('UPDATE meta SET last_get_ms=?',(NOW-500,))
+                value.pace();sleep.assert_called_once_with(.510)
+            self.assertEqual(db.execute('SELECT active,failed FROM '+TABLE+' WHERE cycle=?',
+                (CYCLE,)).fetchone(),(0,0))
 
     def test_exact_ongoing_cycle_and_archive_idle_never_fake_market_or_publish(self):
         with session_model() as f:

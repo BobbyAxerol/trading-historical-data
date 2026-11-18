@@ -173,4 +173,44 @@ def begin():
         sha256=result['sha256'],budget=PREP,deadline_epoch=night.DEADLINE)))
 
 
-if __name__=='__main__':begin()
+def close_failed():
+    """Full conservative BLOCKED settlement after genuine terminal test failure.
+
+    This only closes the existing correction; no new reservation/count/start.
+    Never settle a running/unknown container from an assistant's status claim.
+    """
+    resource.setrlimit(resource.RLIMIT_CPU,(10,15))
+    finite.require(os.getuid()==os.geteuid()==1000,'F4_RECOVERY_BOBBY_FAILED_CLOSEOUT')
+    folder=packet.ROOT/'native-5-2g';raw=packet.read(folder/'result.json',16*1024**2)
+    result=json.loads(raw)
+    actual=json.loads(packet.command(['sudo','-n','docker','inspect',result['container_id']]))[0]
+    finite.require(result['status']=='STOP_RETAINED' and result['failure'] is not None
+        and result['provider_requests']==result['market_worker_starts']==0
+        and result['report']['errors']+result['report']['failures']>0
+        and actual['Id']==result['container_id'] and actual['State']['Status']=='exited'
+        and actual['State']['Pid']==0 and actual['State']['ExitCode']==1
+        and not actual['State']['OOMKilled'] and actual['RestartCount']==0
+        and not (packet.ROOT/'native-6-1g/native-start-intent.json').exists(),
+        'F4_RECOVERY_GENUINE_TEST_FAILURE_TERMINAL_NO_SECOND_PROFILE_OR_MARKET')
+    with sqlite3.connect((packet.activation.RUN/'budget.sqlite').as_uri()+'?mode=rw',
+            uri=True,isolation_level=None) as db:
+        value=pending(db,now_ms=int(time.time()*1000))
+        finite.settle(db,binding=value['binding'],token=TOKEN,actual=PREP,
+            outcome='BLOCKED',fault='NATIVE_TEST_FIXTURE',now_ms=int(time.time()*1000),
+            temp_peak_bytes=512*1024**2)
+        state=finite.status(db,binding=value['binding'],now_ms=int(time.time()*1000))
+    closed=dict(status='FULL800_BLOCKED_RETAINED_NO_RETRY',actual=PREP,
+        basis='FULL_RESERVED_CORRECTION_INCLUDES_ALL_PREP_FAILURE_AND_UNKNOWN_COST',
+        native_result_sha256=sha(raw),container_id=result['container_id'],
+        observed_native_cpu_seconds=result['report']['cpu_seconds'],
+        observed_native_read_decode_bytes=result['report']['read_decode_bytes'],
+        original_ledger=state,provider_requests=0,market_worker_starts=0)
+    exclusive_json(packet.ROOT/'correction800-blocked-settlement.json',closed)
+    print(json.dumps(dict(status=closed['status'],charged=PREP,pending=state['pending'],
+        f4_market_starts=state['new_worker_starts']['F4'])))
+
+
+if __name__=='__main__':
+    import sys
+    finite.require(sys.argv[1:] in ([],['close-failed']),'F4_RECOVERY_EXACT_MODE')
+    close_failed() if sys.argv[1:] else begin()

@@ -214,3 +214,25 @@ Frozen attempt5,1CPU/2GiB:
 - This card precedes start; profile6 may run only after5PASS, SAME ZIP/suite.
 
 Status at configuration commit: **FROZEN / NOT_RUN**, not commissioning.
+
+### Actual attempt5 STOP, not OOM or market failure
+
+Actual frozen systemPython3.10 preflight PASS,9 metadata modules and protected
+config validation. Actual674-test suite:673PASS/1ERROR/0skip. The failing
+generated pacing fixture constructed Cycle without a cycle ID and used a
+generic DB mock, incompatible with the new same-cycle durable wall meter.
+This fixture was missing from the138-test pre-freeze selection; this was an
+agent verification omission, not a provider/data/server fault.
+
+Container `89616b2529df33a6a109f64247f54d61b3ed741eb9f2da1a2bd02f503c3fc433`
+actually exited1/Pid0/noOOM/restart0.69.410560native CPU-seconds,
+1,407,417,431native read/decode bytes,303,872KiB peak RSS; these are NOT the
+total preparation costs. Both RFQ envelope shapes and ongoing Nitro original
+path passed. Original result/log/source/config/system3.10 receipt retained.
+Attempt5 is consumed;6 was NOT started. No successor native qualification.
+
+After terminal confirmation, the fixture now uses generated real SQLite
+with original last_get_ms and explicit cycle ID. Expanded155stdlib tests
+PASS/0skip in2.200seconds. No production relaxation or old result relabel.
+The failed pair cannot admit production; no seventh start is authorized by
+the explicit total6 quota or the automatic in-scope overnight transitions.
