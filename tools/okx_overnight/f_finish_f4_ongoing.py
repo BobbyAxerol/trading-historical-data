@@ -19,6 +19,7 @@ from dataclasses import dataclass
 import hashlib
 from pathlib import Path
 import stat
+import time
 
 from collectors.okx.catalog import strict_json
 from collectors.okx.venue_bars import require
@@ -132,7 +133,7 @@ class Admission:
     boolean/dict; a return value is NOT evidence of successful commissioning.
     Construction performs reads only and never certifies or starts an updater.
     """
-    def __init__(self, shared, registry, *, frozen, authenticate, now_ms):
+    def __init__(self, shared, registry, *, frozen, authenticate, now_ms, work=None):
         require(type(shared) is daily.DailyLedger and type(registry) is Registry
             and registry.shared is shared and registry.db is shared.db
             and type(frozen) is Certificate and callable(authenticate),
@@ -143,7 +144,11 @@ class Admission:
         self._certificate_sha256 = frozen.sha256
         self.shared = shared; self.db = shared.db; self.registry = registry
         self.authenticate = authenticate
-        self._guard(now_ms, phase='admission')
+        # A worker may attach ONLY the original host-reserved Work. This does
+        # not reserve/reset it and the default admission still rejects pending
+        # work. Unknown GETs cannot be adopted by constructing an Admission.
+        require(work is None or type(work) is Work, 'F4_ONGOING_EXACT_HOST_RESERVED_WORK_ATTACHMENT')
+        self._guard(now_ms, phase='admission', work=work)
 
     def _guard(self, now_ms, *, phase, work=None, get_token=None):
         body = self.frozen.document()
@@ -282,8 +287,8 @@ class Admission:
 class RequestLedger:
     """N04 JsonWire accounting protocol for ONE externally validated request.
 
-    No transport authority by itself. Existing exact-type finite transports need
-    an explicit, tested integration before accepting this different adapter.
+    No transport authority by itself. CycleLedger supplies an explicit exact
+    ongoing dispatcher, never substitution for a finite CommissionLedger.
     """
     admission: Admission
     work: Work
@@ -336,6 +341,110 @@ class RequestLedger:
         # fsynced receipt verification; accounting alone proves no market data.
         self._original(token)
         return self.shared.settle(token, actual=actual, growth_bytes=growth_bytes, now_ms=now_ms)
+
+
+class CycleLedger:
+    """Explicit ongoing accounting dispatcher for an ORIGINAL VenueWire.
+
+    This is NOT a transport, finite CommissionLedger or native request grant.
+    VenueWire binds each exact validated path/params/Series before reserve or
+    recovery. Its immutable plan and original journal cursor checks still run.
+    Every request keeps its own RequestLedger and shared daily attempt limit.
+    """
+    __slots__ = ('admission', 'work', 'clock_ms', '_bound', '_work_token', '_certificate')
+
+    def __init__(self, admission, work, *, clock_ms=None):
+        require(type(admission) is Admission and type(work) is Work
+            and (clock_ms is None or callable(clock_ms)),
+            'F4_ONGOING_CYCLE_EXACT_ADMISSION_WORK_AND_CLOCK')
+        self.admission, self.work = admission, work
+        self.clock_ms = clock_ms if clock_ms is not None else lambda: time.time_ns()//1000000
+        self._bound = None; self._work_token = work.token
+        self._certificate = admission.frozen.sha256
+        self.guard(self.clock_ms(), phase='cycle_attachment')
+
+    @property
+    def shared(self): return self.admission.shared
+
+    @property
+    def db(self): return self.admission.db
+
+    @property
+    def registry(self): return self.admission.registry
+
+    def _pending(self):
+        rows = list(self.db.execute("SELECT id,cycle,item FROM reservations "
+            "WHERE kind='get' AND state='PENDING' LIMIT 2"))
+        require(len(rows) <= 1 and all(row['cycle'] == self.work.cycle for row in rows),
+            'F4_ONGOING_NO_FOREIGN_OR_MULTIPLE_PENDING_GET')
+        return rows[0] if rows else None
+
+    def guard(self, now_ms=None, *, phase='cycle'):
+        require(type(self.admission) is Admission and type(self.work) is Work
+            and self.work.token == self._work_token
+            and self.admission.frozen.sha256 == self._certificate,
+            'F4_ONGOING_CYCLE_UNCHANGED_ORIGINAL_ADMISSION_WORK_AND_CERTIFICATE')
+        now_ms = self.clock_ms() if now_ms is None else now_ms
+        pending = self._pending()
+        if pending is not None:
+            require(type(self._bound) is RequestLedger
+                and self._bound.request_sha256 == pending['item'],
+                'F4_ONGOING_PENDING_GET_MUST_HAVE_EXACT_OWN_BOUND_REQUEST')
+            self._bound._original(pending['id'])
+        self.admission._guard(now_ms, phase=phase, work=self.work,
+            get_token=None if pending is None else pending['id'])
+
+    def bind_request(self, path, params, *, series):
+        """Accounting binding AFTER exact VenueWire validation; never an ACL."""
+        require(type(path) is str and path.startswith('/api/v5/') and len(path) <= 128
+            and type(params) is dict and 0 < len(params) <= 16
+            and all(type(k) is type(v) is str and 0 < len(k) <= 64 and 0 < len(v) <= 256
+                for k, v in params.items()) and type(series) is Series
+            and [series.family, series.dataset, series.kind, series.identity]
+                in self.admission.frozen.document()['series'],
+            'F4_ONGOING_CYCLE_EXACT_VALIDATED_PUBLIC_REQUEST_AND_QUALIFIED_SERIES')
+        series.key()
+        request = hashlib.sha256(encoded([path, params])).hexdigest()
+        bound = RequestLedger(self.admission, self.work, series, request)
+        pending = self._pending()
+        if pending is not None:
+            require(pending['item'] == request,
+                'F4_ONGOING_PENDING_REQUEST_CANNOT_BE_REBOUND_TO_ANOTHER_PAGE')
+            bound._original(pending['id'])
+        self.admission._guard(self.clock_ms(), phase='cycle_request_binding', work=self.work,
+            get_token=None if pending is None else pending['id'])
+        self.admission.registry.assert_open(series, now_ms=self.clock_ms())
+        self._bound = bound
+
+    def _request(self, *, token=None):
+        require(type(self._bound) is RequestLedger
+            and self._bound.admission is self.admission and self._bound.work is self.work,
+            'F4_ONGOING_EXACT_VALIDATED_REQUEST_REQUIRED_BEFORE_ACCOUNTING')
+        if token is not None: self._bound._original(token)
+        return self._bound
+
+    def reserve(self, *, kind, cycle, item, limits, now_ms):
+        self.guard(now_ms, phase='cycle_get_admission')
+        return self._request().reserve(kind=kind, cycle=cycle, item=item, limits=limits, now_ms=now_ms)
+
+    def defer_get(self, token, **kwargs):
+        return self._request(token=token).defer_get(token, **kwargs)
+
+    def settle(self, token, *, actual, growth_bytes, now_ms):
+        # Original durable response debit is owed even after a pause/expiry;
+        # RequestLedger independently verifies original reservation ownership.
+        return self._request(token=token).settle(token, actual=actual,
+            growth_bytes=growth_bytes, now_ms=now_ms)
+
+    def response_proof(self, token, *, response_bytes):
+        require(type(response_bytes) is int and response_bytes >= 0,
+            'F4_ONGOING_EXACT_ORIGINAL_RESPONSE_BYTE_COUNT')
+        row = self._request(token=token)._original(token)
+        require(row['state'] == 'SETTLED' and row['actual'] is not None
+            and daily.costs(**strict_json(row['actual'])) == daily.costs(requests=1,response_bytes=response_bytes),
+            'F4_ONGOING_ORIGINAL_SETTLED_SHARED_RESPONSE_REQUIRED')
+        return dict(original_accounting_mode='ongoing', original_shared_state='SETTLED',
+            original_work_token=self.work.token, commissioning_certificate_sha256=self._certificate)
 
 
 def native_page_wire(admission, work, page, *, root, clock_ms, guard, growth,

@@ -16,7 +16,7 @@ from tools.okx_overnight import f_finish_f4_venue_group as grouped
 from tools.okx_overnight import f_finish_f4_public as published
 from tools.okx_overnight import f_finish_f4_canonical as canonical
 from tools.okx_overnight.f_finish_f4_index import TailIndex,hash_file
-from tools.okx_overnight.f_finish_f4_meter import CommissionLedger
+from tools.okx_overnight.f_finish_f4_provenance import wire_identity,check_attempt
 from tools.okx_overnight.f_finish_f4_pauses import Registry,venue_series
 from tools.okx_overnight.f_finish_f4_stage import reconcile_projected
 from tools.okx_overnight.f_finish_f4_venue import VenueWire
@@ -28,10 +28,11 @@ MIB=1024**2
 
 
 def _wire(wire,windows,cycle):
-    require(type(wire) is VenueWire and type(wire.ledger) is CommissionLedger
+    require(type(wire) is VenueWire
         and type(wire.pauses) is Registry and wire.pauses.db is wire.ledger.db
         and wire.cycle==cycle and all(window in wire.venue_windows for window in windows),
         'F4_CANDIDATE_ORIGINAL_DUAL_WIRE_SHARED_PAUSES_AND_FROZEN_GROUP')
+    wire_identity(wire,cycle=cycle)
 
 
 def _revision(wire,windows,current,public,*,cycle,guard,charge):
@@ -60,9 +61,9 @@ def _revision(wire,windows,current,public,*,cycle,guard,charge):
             'F4_CANDIDATE_ORIGINAL_AUDITED_WIRE_OBSERVATIONS_BEFORE_REVISION_STOP')
         for attempt in attempts:
             require(attempt.get('cycle')==cycle and type(attempt.get('received_ms')) is int
-                and attempt['received_ms']>0 and attempt.get('original_shared_state')=='SETTLED'
-                and attempt.get('original_finite_link_state')=='RESPONSE_DEBITED',
+                and attempt['received_ms']>0 and attempt.get('original_shared_state')=='SETTLED',
                 'F4_CANDIDATE_ORIGINAL_DUAL_DEBITED_RECEIPT_CLOCKS')
+            check_attempt(wire,attempt)
             observations.append(attempt['received_ms'])
         original.append(dict(kind=window.frontier.kind,original_source_audit_sha256=hashlib.sha256(encoded(report)).hexdigest(),
             wire_journal=joined))

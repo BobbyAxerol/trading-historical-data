@@ -119,16 +119,17 @@ def capture_audit_project(journals,windows,*,wire,cycle,deadline_ms,max_pages,gu
     from collectors.okx.venue_journal import VenueJournal
     from collectors.okx.venue_native_rest import NativeMinuteJournal
     from tools.okx_overnight.f_finish_f4_venue import VenueWire
-    from tools.okx_overnight.f_finish_f4_meter import CommissionLedger
+    from tools.okx_overnight.f_finish_f4_provenance import wire_identity
     from tools.okx_overnight.f_finish_f4_pauses import Registry,venue_series
     from tools.okx_overnight import f_finish_f4_stage as staging
     shape=group(windows)
     require(type(journals) is tuple and len(journals)==len(windows)
-        and type(wire) is VenueWire and type(wire.ledger) is CommissionLedger
+        and type(wire) is VenueWire
         and type(wire.pauses) is Registry and wire.pauses.db is wire.ledger.db
         and wire.cycle==cycle and all(window in wire.venue_windows for window in windows)
         and all(callable(fn) for fn in (guard,charge,emit,now_ms,sleep)),
         'F4_GROUP_EXACT_DUAL_WIRE_SHARED_PAUSE_AND_ACCOUNTED_FROZEN_PLAN')
+    wire_identity(wire,cycle=cycle)
     guard();roots=[]
     for journal,window in zip(journals,windows):
         cls=NativeMinuteJournal if window.frontier.kind=='minute' else VenueJournalDailyV2 if window.frontier.kind=='daily' else VenueJournal

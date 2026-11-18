@@ -10,9 +10,9 @@ audit_source(native=True), original build_snapshot and old-preserving
 union_locators. No old ledger/Parquet/source rewrite, automatic retry, EOF,
 public coverage, release or timer is inferred here.
 
-This bridge deliberately requires finite CommissionLedger (canary/scheduled
-commissioning packets), NOT ongoing RequestLedger. Ongoing/timer integration
-and every external F4 acceptance gate remain the host's independent work.
+This bridge requires original finite CommissionLedger OR qualified ongoing
+CycleLedger, never a bare RequestLedger/duck-typed adapter or fake finite link.
+Actual host/timer and every external acceptance gate remain independent.
 """
 from dataclasses import asdict, replace
 from contextlib import contextmanager
@@ -32,13 +32,13 @@ from collectors.okx.venue_bars import DAY, MINUTE, require
 from loaders.okx_liquidity import expected_schema, _path
 from tools.okx_overnight.f_finish_f4_liquidity_union import (
     ALLOCATOR_KEY, IdBase, _allocator_state, append_records)
-from tools.okx_overnight.f_finish_f4_meter import CommissionLedger
+from tools.okx_overnight.f_finish_f4_provenance import wire_identity,response_settlement
 from tools.okx_overnight.f_finish_f4_native_page import NativePage
 from tools.okx_overnight.f_finish_f4_pauses import Registry
 from tools.okx_overnight.f_finish_f4_revision import retained
 from tools.okx_overnight.f_finish_f4_venue import VenueWire
 from tools.okx_overnight.f_finish_f4_worker import bounded
-from tools.okx_overnight.n04_budget import costs, identifier
+from tools.okx_overnight.n04_budget import identifier
 from tools.okx_overnight.n04_liquidity import IncrementalLiquidityStore
 from tools.okx_overnight.n04_wire import MAX_RESPONSE
 
@@ -239,14 +239,13 @@ class Bridge:
                     'F4_NITRO_ONLY_STOPPED_ORIGINAL_CURSOR_CAN_RESTORE_PAUSE')
         else:self.authenticate_page(page)
         wire = self.wire_factory(page)
-        require(type(wire) is VenueWire and type(wire.ledger) is CommissionLedger
+        require(type(wire) is VenueWire
                 and type(wire.pauses) is Registry and wire.pauses.db is wire.ledger.db
                 and wire.cycle == self.cycle and wire.native_pages == (page,)
                 and wire.native_authenticate == self.authenticate_page and page.identity in wire.spreads
                 and wire.root.parent in self.store.root.parents,
                 'F4_NITRO_EXACT_SESSION_NATIVE_WIRE_ORIGINAL_DUAL_REGISTRY_AND_OWN_PHASE_ROOT')
-        identity = (wire.root, wire.ledger.activation, wire.ledger.token, wire.ledger.shared.binding,
-                    wire.ledger.db, wire.ledger.fdb, wire.pauses.expected_binding)
+        identity = wire_identity(wire,cycle=self.cycle)
         require(self.wire_identity is None or self.wire_identity == identity,
                 'F4_NITRO_SAME_ORIGINAL_WIRE_AND_BOTH_LEDGERS_ALL_CURSORS')
         self.wire_identity = identity
@@ -264,11 +263,8 @@ class Bridge:
                 and encoded(value['rows']) == encoded(decode_envelope(original['raw'])),
                 'F4_NITRO_EXACT_FIRST_ORIGINAL_FSYNCED_RESPONSE_NO_GET_FALLBACK')
         token = identifier(original['token']); receipt = original['receipt']
-        link = wire.ledger._link(token)
-        shared = wire.ledger.db.execute('SELECT state,actual FROM reservations WHERE id=?', (token,)).fetchone()
-        require(link['state'] == 'RESPONSE_DEBITED' and link['response_bytes'] == len(original['raw'])
-                and shared['state'] == 'SETTLED' and strict_json(shared['actual']) == costs(requests=1,response_bytes=len(original['raw']))
-                and type(receipt['observed_at_ms']) is int and 0 < receipt['observed_at_ms'] <= wire.clock_ms(),
+        response_settlement(wire,token,response_bytes=len(original['raw']))
+        require(type(receipt['observed_at_ms']) is int and 0 < receipt['observed_at_ms'] <= wire.clock_ms(),
                 'F4_NITRO_BOTH_ORIGINAL_DAY_AND_FINITE_SETTLEMENTS')
         self.charge('read_bytes', 3*len(original['raw']))
         return original

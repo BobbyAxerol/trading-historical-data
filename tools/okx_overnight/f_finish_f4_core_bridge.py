@@ -16,13 +16,13 @@ from collectors.okx.core_history import HistoryRequest,PATHS
 from collectors.okx.history_ingest import HistoryJournal,MAX_PAGE_BYTES,encoded
 from collectors.okx.incremental_journal import IncrementalNonbookJournal
 from collectors.okx.venue_bars import MINUTE,require
-from tools.okx_overnight.f_finish_f4_meter import CommissionLedger
 from tools.okx_overnight.f_finish_f4_core_window import bounded_window
 from tools.okx_overnight.f_finish_f4_pauses import Registry,Series
 from tools.okx_overnight.f_finish_f4_revision import retained
+from tools.okx_overnight.f_finish_f4_provenance import wire_identity,response_settlement
 from tools.okx_overnight.f_finish_f4_venue import VenueWire
 from tools.okx_overnight.f_finish_f4_worker import bounded
-from tools.okx_overnight.n04_budget import costs,identifier
+from tools.okx_overnight.n04_budget import identifier
 from tools.okx_overnight.n04_cycle import series_id
 
 
@@ -35,9 +35,10 @@ class Bridge:
     """
     def __init__(self,journal,request,*,wire,cycle,guard,charge):
         require(type(request) is HistoryRequest and type(wire) is VenueWire
-            and type(wire.ledger) is CommissionLedger and type(wire.pauses) is Registry
+            and type(wire.pauses) is Registry
             and wire.pauses.db is wire.ledger.db and wire.cycle==cycle
             and callable(guard) and callable(charge),'F4_CORE_BRIDGE_EXACT_REQUEST_AND_ORIGINAL_DUAL_WIRE')
+        wire_identity(wire,cycle=cycle)
         identifier(cycle);series_id(request)
         require(bounded_window(request),
             'F4_CORE_BRIDGE_FINITE_NATIVE_CADENCE_WINDOW_NOT_HISTORY_EXPANSION')
@@ -69,7 +70,7 @@ class Bridge:
         self.original_wire.pauses.assert_open(self.series,now_ms=self.original_wire.clock_ms())
 
     def proof(self,value):
-        """BOTH actual settlements and original first body/observation required."""
+        """Original first body plus exact finite OR qualified ongoing debit."""
         self.check();wire=self.original_wire;receipt=value['receipt'];token=identifier(value['token'])
         require(type(value['raw']) is bytes and receipt.get('http_status')==200
             and type(receipt.get('bytes')) is int and receipt['bytes']==len(value['raw'])
@@ -77,11 +78,7 @@ class Bridge:
             and type(receipt.get('observed_at_ms')) is int and 0<receipt['observed_at_ms']<=wire.clock_ms()
             and encoded(decode_envelope(value['raw']))==encoded(value['rows']),
             'F4_CORE_BRIDGE_EXACT_ORIGINAL_BODY_ROWS_AND_RECEIPT')
-        link=wire.ledger._link(token)
-        original=wire.ledger.db.execute('SELECT state,actual FROM reservations WHERE id=?',(token,)).fetchone()
-        require(link['state']=='RESPONSE_DEBITED' and link['response_bytes']==len(value['raw'])
-            and original['state']=='SETTLED' and strict_json(original['actual'])==costs(requests=1,response_bytes=len(value['raw'])),
-            'F4_CORE_BRIDGE_BOTH_ORIGINAL_ACCOUNTING_SETTLEMENTS')
+        response_settlement(wire,token,response_bytes=len(value['raw']))
         return receipt['observed_at_ms']
 
     def recover_pending(self,binding):

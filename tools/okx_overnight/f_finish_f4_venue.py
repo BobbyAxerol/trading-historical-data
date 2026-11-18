@@ -147,6 +147,16 @@ class VenueWire(ReplayWire):
         super().__init__(**kwargs)
 
     def _validate(self,path,params):
+        # Keep the original finite validator unchanged. An ongoing dispatcher
+        # acquires only this exact validated request/Series, never a wildcard
+        # item hash or a fake CommissionLedger; the same hook runs in recovery.
+        series=self._validate_plan(path,params)
+        from tools.okx_overnight.f_finish_f4_ongoing import CycleLedger
+        if type(self.ledger) is CycleLedger:
+            self.ledger.bind_request(path,params,series=series)
+        return series
+
+    def _validate_plan(self,path,params):
         require(type(path) is str and type(params) is dict,'F4_VENUE_EXACT_PUBLIC_PARAMETERS')
         if self.core_windows:
             from collectors.okx.core_history import PATHS

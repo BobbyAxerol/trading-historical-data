@@ -4,7 +4,8 @@ Use a fresh private per-cycle journal and Session.wire(native_pages=(page,),
 native_authenticate=bridge.authenticate_page) from wire_factory(page). Each
 step recovers the original fsynced response before any GET. Same-ms trades
 keep their distinct source IDs; the continuation is an ID, never a timestamp.
-This finite bridge requires the original CommissionLedger plus shared Registry.
+The original finite CommissionLedger OR explicit qualified ongoing CycleLedger
+is required, with the same shared Registry and distinct accounting evidence.
 Source audit is fresh-window only; public overlap/users/CAS and commissioning
 remain independent gates. An empty/short/capped page never proves EOF.
 """
@@ -23,13 +24,13 @@ from collectors.okx.history_ingest import HistoryJournal, MAX_PAGE_BYTES, encode
 from collectors.okx.venue_bars import require
 from collectors.okx.venue_page_acceptance import _read, _identity
 from collectors.okx.venue_readonly_inventory import TABLES, PRIMARY_KEYS
-from tools.okx_overnight.f_finish_f4_meter import CommissionLedger
+from tools.okx_overnight.f_finish_f4_provenance import wire_identity,response_settlement
 from tools.okx_overnight.f_finish_f4_native_page import NativePage
 from tools.okx_overnight.f_finish_f4_pauses import Registry
 from tools.okx_overnight.f_finish_f4_revision import retained
 from tools.okx_overnight.f_finish_f4_venue import VenueWire
 from tools.okx_overnight.f_finish_f4_worker import bounded
-from tools.okx_overnight.n04_budget import costs, identifier
+from tools.okx_overnight.n04_budget import identifier
 from tools.okx_overnight.n04_wire import exclusive
 
 MIB = 1024**2
@@ -163,14 +164,13 @@ class TradesBridge:
 
     def _wire(self, page, *, restore_only=False):
         self.check(); wire = self.wire_factory(page)
-        require(type(wire) is VenueWire and type(wire.ledger) is CommissionLedger
+        require(type(wire) is VenueWire
                 and type(wire.pauses) is Registry and wire.pauses.db is wire.ledger.db
                 and wire.cycle == self.cycle and wire.native_pages == (page,)
                 and wire.native_authenticate == self.authenticate_page
                 and wire.root.parent != self.original.root and wire.root.parent in self.original.root.parents,
                 'F4_TRADES_EXACT_SESSION_DUAL_WIRE_AND_SAME_PRIVATE_PHASE_ROOT')
-        identity = (wire.root,wire.ledger.activation,wire.ledger.token,wire.ledger.shared.binding,
-                    wire.ledger.db,wire.ledger.fdb,wire.pauses.expected_binding)
+        identity = wire_identity(wire,cycle=self.cycle)
         require(self.wire_identity is None or self.wire_identity == identity,
                 'F4_TRADES_SAME_ORIGINAL_WIRE_BOTH_LEDGERS_ALL_PAGES')
         self.wire_identity = identity
@@ -193,11 +193,7 @@ class TradesBridge:
                 and type(receipt.get('observed_at_ms')) is int
                 and self.request.end_ms <= receipt['observed_at_ms'] <= wire.clock_ms(),
                 'F4_TRADES_EXACT_SOURCE_BYTES_AND_ORIGINAL_OBSERVATION')
-        link = wire.ledger._link(token)
-        shared = wire.ledger.db.execute('SELECT state,actual FROM reservations WHERE id=?', (token,)).fetchone()
-        require(link['state'] == 'RESPONSE_DEBITED' and link['response_bytes'] == len(raw)
-                and shared['state'] == 'SETTLED' and strict_json(shared['actual']) == costs(requests=1,response_bytes=len(raw)),
-                'F4_TRADES_BOTH_ORIGINAL_FINITE_AND_SHARED_DAY_SETTLEMENTS')
+        response_settlement(wire,token,response_bytes=len(raw))
         self.charge('read_bytes', 3*len(raw))
         source_rows(self.request, page, original['rows'], observed_ms=receipt['observed_at_ms'])
         return original
