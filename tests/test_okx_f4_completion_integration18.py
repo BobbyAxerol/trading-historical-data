@@ -8,6 +8,15 @@ from tools.okx_overnight import f4_completion_integration18 as harness
 
 
 class HarnessTests(unittest.TestCase):
+    def test_revision_paths_never_overwrite_original_success(self):
+        self.assertEqual(harness.folder_for('initial'), harness.ROOT)
+        self.assertEqual(harness.folder_for('rfq-split-r1'), harness.ROOT/'rfq-cost-split-r1')
+        for value in ('retry', '../canary', 'scheduled', True):
+            with self.assertRaises(AssertionError):harness.folder_for(value)
+
+    def test_original_path_needs_no_relabelled_prior_receipt(self):
+        self.assertIsNone(harness.prior_for('initial'))
+
     def test_regular_physical_bounded_source_only(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory).resolve()/'source';path.write_bytes(b'abc')

@@ -81,8 +81,33 @@ def bootstrap(pin, params):
         f'sys.exit(inside({pin!r},{params!r}))')
 
 
-def freeze():
+def folder_for(revision):
+    assert revision in {'initial', 'rfq-split-r1'}
+    return ROOT if revision == 'initial' else ROOT/'rfq-cost-split-r1'
+
+
+def prior_for(revision):
+    if revision == 'initial':return None
+    value = json.loads(read(ROOT/'result.json'))
+    actual = json.loads(read(ROOT/'inspect.json'))
+    assert value['status'] == 'PASS' and value['failure'] is None
+    assert value['report']['tests_run'] == 274 and value['report']['skips'] == 0
+    assert value['report']['cpu_seconds'] < 48 and value['report']['read_decode_bytes'] < 750*MIB
+    assert actual['Id'] == value['container_id'] and actual['State']['Status'] == 'exited'
+    assert actual['State']['ExitCode'] == 0 and not actual['State']['OOMKilled'] and actual['RestartCount'] == 0
+    # Inclusive original PREP: first actual native <=48CPU + this hard95CPU
+    # + all source/std/control/closeout <=90CPU remains below240CPU. Original
+    # full240CPU debit is NEVER refunded. Same2GiB read total, not per start:
+    # first<=750MiB + second<=1024MiB +256MiB controls <2048MiB.
+    return dict(result_sha256=sha(read(ROOT/'result.json')), native_cpu_bound=48,
+        native_read_bound=750*MIB, remaining_native_cpu_hard=95,
+        remaining_native_read_decode=GIB, inclusive_control_read_reserve=256*MIB)
+
+
+def freeze(revision='initial'):
     resource.setrlimit(resource.RLIMIT_CPU, (35, 40));authority()
+    prior = prior_for(revision);folder = folder_for(revision)
+    if revision != 'initial':folder.mkdir(mode=0o700)
     previous = json.loads(read(activation.RUN/'f4-whole-old-measure-20261118-v1/config.json'))
     old = previous['params']['classes']
     head = call(['git', 'rev-parse', 'HEAD']).decode().strip()
@@ -98,9 +123,10 @@ def freeze():
         and child.name.startswith('test_') for node in ast.walk(ast.parse(files[name.replace('.', '/')+'.py']))
         if isinstance(node, ast.ClassDef) for child in node.body) for name in NEW}
     params = dict(classes=list(old)+list(NEW), expected_tests=200+sum(counts.values()),
-        expected_new=counts, deadline_epoch=DEADLINE)
+        expected_new=counts, deadline_epoch=DEADLINE,
+        native_cpu_soft=90 if prior else 115, read_cap_bytes=GIB if prior else 1536*MIB)
     argv = ['sudo', '-n', 'docker', 'create', '--pull', 'never', '--name',
-        'primus-hmd-okx-f4-integration-20261118-v1', '--restart', 'no', '--read-only',
+        'primus-hmd-okx-f4-integration-20261118-v1'+('-rfq-r1' if prior else ''), '--restart', 'no', '--read-only',
         '--network', 'none', '--ipc', 'private', '--cgroup-parent', 'primus-build.slice',
         '--cap-drop', 'ALL', '--security-opt', 'no-new-privileges', '--cpus', '1',
         '--memory', str(2*GIB), '--memory-swap', str(2*GIB), '--pids-limit', '128',
@@ -108,17 +134,18 @@ def freeze():
         '--log-opt', 'max-size=4m', '--log-opt', 'max-file=1',
         '-e', 'PYTHONDONTWRITEBYTECODE=1', '-e', 'OMP_NUM_THREADS=1',
         '-e', 'OPENBLAS_NUM_THREADS=1', '-e', 'MALLOC_ARENA_MAX=2',
-        '--mount', 'type=bind,src='+str(ROOT/'source.zip')+',dst=/source.zip,readonly',
+        '--mount', 'type=bind,src='+str(folder/'source.zip')+',dst=/source.zip,readonly',
         '--entrypoint', 'python', IMAGE, '-I', '-B', '-c', bootstrap(pin, params)]
-    exclusive_bytes(ROOT/'source.zip', raw)
+    exclusive_bytes(folder/'source.zip', raw)
     config = dict(source_commit=head, source_sha256=members, source_zip_sha256=pin,
         params=params, command=argv, parent_token=TOKEN, deadline_epoch=DEADLINE,
-        native_cpu_hard=120, native_wall_hard=300, controller_cpu_hard=60,
-        native_read_decode_bytes=1536*MIB, output_cap_bytes=128*MIB,
+        native_cpu_hard=95 if prior else 120, native_wall_hard=300, controller_cpu_hard=60,
+        native_read_decode_bytes=params['read_cap_bytes'], output_cap_bytes=128*MIB,
+        revision=revision, retained_original=prior,
         temp_cap_bytes=128*MIB, provider_requests=0, market_worker_starts=0)
-    exclusive_json(ROOT/'config.json', config)
+    exclusive_json(folder/'config.json', config)
     print(json.dumps(dict(source_commit=head, members=len(files), expected_tests=params['expected_tests'],
-        source_zip_sha256=pin, config_sha256=sha(read(ROOT/'config.json')))))
+        source_zip_sha256=pin, config_sha256=sha(read(folder/'config.json')))))
 
 
 def inside(pin, params):
@@ -126,7 +153,8 @@ def inside(pin, params):
     from collectors.okx.commissioning_kernel import kernel_facts
     from tools.okx_overnight.a1_meter import own_cgroup, process_io
     from tools.okx_overnight.f_finish_f4_rfq_preflight import optional_peak
-    signal.alarm(300);resource.setrlimit(resource.RLIMIT_CPU, (115, 120))
+    soft = params['native_cpu_soft'];assert soft in {90, 115}
+    signal.alarm(300);resource.setrlimit(resource.RLIMIT_CPU, (soft, soft+5))
     start = time.monotonic();kernel = kernel_facts(pin);cg = own_cgroup()
     assert params['deadline_epoch'] == DEADLINE and time.time() < DEADLINE-120
     assert kernel['uid'] == kernel['euid'] == 1000 and kernel['interfaces'] == ['lo']
@@ -142,8 +170,8 @@ def inside(pin, params):
     reads = process_io()['rchar']+128*MIB
     peak, peak_status = optional_peak(cg)
     events = dict(line.split() for line in (cg/'memory.events').read_text().splitlines())
-    passed = (result.wasSuccessful() and not result.skipped and cpu < 115
-        and reads < 1536*MIB and events['oom_kill'] == '0' and time.time() < DEADLINE-60)
+    passed = (result.wasSuccessful() and not result.skipped and cpu < soft
+        and reads < params['read_cap_bytes'] and events['oom_kill'] == '0' and time.time() < DEADLINE-60)
     report = dict(status='FRESH_OFFLINE_INTEGRATION_PASS_NOT_COMMISSIONING' if passed else 'STOP_RETAINED',
         tests_run=result.testsRun, failures=len(result.failures), errors=len(result.errors),
         skips=len(result.skipped), kernel=kernel, source_zip_sha256=pin,
@@ -156,19 +184,20 @@ def inside(pin, params):
     return int(not passed)
 
 
-def run():
+def run(revision='initial'):
     normal_slot();resource.setrlimit(resource.RLIMIT_CPU, (55, 60))
-    authority();config = json.loads(read(ROOT/'config.json'));raw = read(ROOT/'source.zip')
+    authority();prior_for(revision);folder = folder_for(revision)
+    config = json.loads(read(folder/'config.json'));raw = read(folder/'source.zip')
     card = call(['git', 'show', 'HEAD:'+DOC]).decode()
-    assert sha(raw) == config['source_zip_sha256'] and sha(read(ROOT/'config.json')) in card
+    assert sha(raw) == config['source_zip_sha256'] and sha(read(folder/'config.json')) in card
     assert config['source_zip_sha256'] in card and config['parent_token'] == TOKEN
     host_admission(bulk=ROOT, local=activation.RUNTIME/'logs');activation.host()
-    intent = ROOT/'native-start-intent.json'
-    exclusive_json(intent, dict(config_sha256=sha(read(ROOT/'config.json')), epoch=time.time()))
+    intent = folder/'native-start-intent.json'
+    exclusive_json(intent, dict(config_sha256=sha(read(folder/'config.json')), epoch=time.time()))
     cid = None;actual = None;report = None;failure = None;log = b'';start = time.monotonic()
     try:
         cid = call(config['command']).decode().strip();assert len(cid) == 64
-        exclusive_json(ROOT/'launch.json', dict(container_id=cid, epoch=time.time()))
+        exclusive_json(folder/'launch.json', dict(container_id=cid, epoch=time.time()))
         call(['sudo', '-n', 'docker', 'start', cid])
         while True:
             actual = json.loads(call(['sudo', '-n', 'docker', 'inspect', cid]))[0]
@@ -188,7 +217,7 @@ def run():
         assert h['CapDrop'] == ['ALL'] and h['SecurityOpt'] == ['no-new-privileges']
         assert h['CgroupParent'] == 'primus-build.slice' and h['RestartPolicy']['Name'] == 'no'
         assert actual['Config']['User'] == '1000:1000' and len(actual['Mounts']) == 1
-        assert actual['Mounts'][0]['Source'] == str(ROOT/'source.zip')
+        assert actual['Mounts'][0]['Source'] == str(folder/'source.zip')
         assert actual['Mounts'][0]['Destination'] == '/source.zip' and not actual['Mounts'][0]['RW']
         assert report['status'] == 'FRESH_OFFLINE_INTEGRATION_PASS_NOT_COMMISSIONING'
         assert report['source_zip_sha256'] == config['source_zip_sha256']
@@ -201,16 +230,17 @@ def run():
                 subprocess.run(['sudo', '-n', 'docker', 'stop', '--time', '5', cid], timeout=15, check=False)
             log = subprocess.check_output(['sudo', '-n', 'docker', 'logs', cid], stderr=subprocess.STDOUT, timeout=15)
             actual = json.loads(call(['sudo', '-n', 'docker', 'inspect', cid]))[0]
-    exclusive_bytes(ROOT/'output.log', log);exclusive_json(ROOT/'inspect.json', actual)
+    exclusive_bytes(folder/'output.log', log);exclusive_json(folder/'inspect.json', actual)
     result = dict(status='PASS' if failure is None else 'STOP_RETAINED', failure=failure,
         report=report, container_id=cid, elapsed_seconds=time.monotonic()-start,
         source_zip_sha256=config['source_zip_sha256'], provider_requests=0,
         market_worker_starts=0, updater_commissioned=False)
-    exclusive_json(ROOT/'result.json', result)
+    exclusive_json(folder/'result.json', result)
     print(json.dumps(result, sort_keys=True), flush=True)
     return int(failure is not None)
 
 
 if __name__ == '__main__':
-    assert len(sys.argv) == 2 and sys.argv[1] in {'freeze', 'run'}
-    sys.exit(freeze() if sys.argv[1] == 'freeze' else run())
+    assert len(sys.argv) in {2, 3} and sys.argv[1] in {'freeze', 'run'}
+    revision = sys.argv[2] if len(sys.argv) == 3 else 'initial'
+    sys.exit(freeze(revision) if sys.argv[1] == 'freeze' else run(revision))

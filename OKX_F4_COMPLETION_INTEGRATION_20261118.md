@@ -134,3 +134,32 @@ Frozen configuration is recorded in this SEPARATE commit before execution.
 Expected native suite: original 200 selectors/cases plus the 74 matching cases above,
 **274 cases**, zero skips required. This is not yet a native PASS, admission,
 consumer release or commissioned updater.
+
+### Actual first result and RFQ cost-model correction
+
+First actual run **274/274 PASS**, zero skips/errors/failures, actual exit0,
+noOOM/restart0, CID
+`84b44a0e76159120ddc753453cca17e8785508cb4ab818a24040cb06779addef`.
+45.069587 cgroup CPU-seconds / 45.781542 wall-seconds / 746,563,638 read-decode
+bytes / 228,720 KiB peak RSS. Kernel memory.peak is unavailable and is not
+invented. Receipt SHA
+`9b345fcbd102c3430b794e91a789242f3b807e68cf156be8517b1813b8b9a542`;
+log SHA `7eb447961ad2dc8c638794ef643ae13accaea002824fc8ce6ea8ee8d3e146dcd`.
+
+Whole-cost gate remains incomplete, NOT a failed native test: the RFQ fixture
+previously aggregated capture/audit/union with exhaustive SDK traversal of
+every row. That exhaustive traversal is not a bounded production user query;
+blind per-row extrapolation would overstate both CPU and reads. Correct only
+the measurement by recording nonoverlapping step CPU/rchar/wall timings.
+Production code, raw/source fields, native financial assertions and consumer
+contracts stay unchanged. Every original value/assertion is retained.
+
+One fresh offline `rfq-split-r1` source/config is allowed as this technical
+cost-model correction inside the SAME existing PREP/three-start ceiling.
+Original success/config/ZIP/log/receipt remain untouched in the parent root.
+New child `rfq-cost-split-r1` uses at most95 native CPU-seconds and1GiB reads;
+first run bounds48CPU/750MiB plus child95CPU/1024MiB and inclusive all controls
+90CPU/256MiB remain below original240CPU/2048MiB. This is not a second240CPU
+or2GiB pool. Same128MiB output/temp and fixed17:07:33VN deadline. No API,
+canonical mount, market worker, CAS or updater. Fresh exact suite is276cases
+(two new path-safety fixtures); normal build slot remains mandatory.
