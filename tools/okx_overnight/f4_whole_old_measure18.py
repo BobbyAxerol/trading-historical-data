@@ -129,9 +129,15 @@ def inside(mode,p,pin):
     from collectors.okx.commissioning_kernel import kernel_facts
     from tools.okx_overnight.f_finish_f4_rfq_preflight import optional_peak
     assert mode in {'native','shadow'};native=mode=='native';start=time.monotonic()
-    resource.setrlimit(resource.RLIMIT_CPU,(135,140) if native else (28,30));signal.alarm(600 if native else 150)
     root=Path('/output') if native else Path(p.get('host_output',str(ROOT)))
-    assert native or root in {ROOT,a.RUN/'f4-whole-old-shadow-correction-20261118-v1'}
+    final_host=root==a.RUN/'f4-whole-old-shadow-final-20261118-v1'
+    assert native or root in {ROOT,a.RUN/'f4-whole-old-shadow-correction-20261118-v1',
+        a.RUN/'f4-whole-old-shadow-final-20261118-v1'}
+    cpu_limit=135 if native else (175 if final_host else 28)
+    wall_limit=570 if native else (340 if final_host else 140)
+    resource.setrlimit(resource.RLIMIT_CORE,(0,0))
+    resource.setrlimit(resource.RLIMIT_CPU,(135,140) if native else ((185,190) if final_host else (28,30)))
+    signal.alarm(600 if native else (350 if final_host else 150))
     kernel=kernel_facts(pin) if native else host_kernel(pin,root);cg=own_cgroup()
     assert kernel['uid']==kernel['euid']==1000 and kernel['interfaces']==['lo']
     assert kernel['no_new_privileges']=='1' and all(kernel[n]=='0000000000000000' for n in (
@@ -143,10 +149,14 @@ def inside(mode,p,pin):
     def guard(force=False):
         nonlocal last,latest
         if not force and time.monotonic()-last<.5:return
-        last=time.monotonic();cpu=int(dict(v.split() for v in (cg/'cpu.stat').read_text().splitlines())['usage_usec'])/1e6
+        cpu=int(dict(v.split() for v in (cg/'cpu.stat').read_text().splitlines())['usage_usec'])/1e6
         reads=max(logical['read_bytes'],process_io()['rchar'])+logical['decode_bytes'];size=allocation(root)
-        assert time.time()<p['deadline_epoch']-60 and time.monotonic()-start<(570 if native else 140)
-        assert cpu<(135 if native else 28) and reads<(7 if native else 5)*GIB
+        # Metering the growing hash/link tree itself costs CPU. Sample after
+        # that work too, and throttle from its END: a scan taking >0.5s must
+        # not make every subsequent file callback immediately rescan the tree.
+        cpu=int(dict(v.split() for v in (cg/'cpu.stat').read_text().splitlines())['usage_usec'])/1e6
+        assert time.time()<p['deadline_epoch']-60 and time.monotonic()-start<wall_limit
+        assert cpu<cpu_limit and reads<(7 if native else 5)*GIB
         assert size['temp_bytes']<2*GIB and max(size['output_bytes'],logical['output_bytes'])<(1 if native else 2)*GIB
         assert int(dict(v.split() for v in (cg/'memory.events').read_text().splitlines())['oom_kill'])==0
         available=int(Path('/proc/meminfo').read_text().split('MemAvailable:')[1].split()[0])*1024
@@ -156,6 +166,7 @@ def inside(mode,p,pin):
             if path==Path('/') and native:continue # host independently checks its actual root FS
             assert v.f_bavail*v.f_frsize>=floor and v.f_favail>=100000
         latest=dict(cpu_seconds=cpu,read_decode_bytes=reads,allocation=size)
+        last=time.monotonic()
     def charge(kind,size):
         assert kind in logical and type(size) is int and size>=0
         logical[kind]+=size;guard()
