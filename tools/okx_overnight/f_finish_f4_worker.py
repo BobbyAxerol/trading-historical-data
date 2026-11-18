@@ -323,12 +323,18 @@ class Session:
         require(type(reserved) is int and reserved>=0 and type(force) is bool,'F4_WORKER_EXACT_RESPONSE_RESERVATION')
         mono=time.monotonic()
         if not force and reserved==0 and mono-self.last<.5:return
-        self.last=mono;now=time.time()
+        now=time.time()
         self.ledger._finite(int(now*1000));work_lease(self.shared,self.reg,now_ms=int(now*1000))
         cpu=int(dict(row.split() for row in (self.cgroup/'cpu.stat').read_text().splitlines())['usage_usec'])/1e6
         require(int(dict(row.split() for row in (self.cgroup/'memory.events').read_text().splitlines())['oom_kill'])==0,
             'F4_WORKER_ACTUAL_OOM_STOP_RETAIN_PENDING')
         sizes=allocation()
+        # Include the walk itself in the current fence. On a large accepted
+        # shadow the metadata walk can exceed the throttle interval; sampling
+        # its start as the last check would rescan on every following file.
+        now=time.time()
+        cpu=int(dict(row.split() for row in (self.cgroup/'cpu.stat').read_text().splitlines())['usage_usec'])/1e6
+        self.ledger._finite(int(now*1000));work_lease(self.shared,self.reg,now_ms=int(now*1000))
         previous_growth=self.shared.db.execute('SELECT growth_highwater FROM meta WHERE id=1').fetchone()[0]
         self.latest=measured(self.reg,now=now,cpu=cpu,rchar=meter.process_io()['rchar'],logical=self.logical,
             allocation=sizes,output_highwater=self.output_highwater,
@@ -338,6 +344,7 @@ class Session:
         document=json.loads(bounded(self.folder/'guard.json'))
         require(ack(document,self.reg,self.regpin,self.kernel,now=now)==self.container_id,
             'F4_WORKER_SAME_ACTUAL_CID_ACK')
+        self.last=time.monotonic()
         if mono-self.last_host<15 and not force and reserved==0:return
         self.last_host=mono
         pinned(self.folder/'registration.json',self.regpin)
@@ -354,6 +361,7 @@ class Session:
             mode=self.reg['mode'],container_id=self.container_id,registration_sha256=self.regpin,
             source_zip_sha256=self.reg['source_zip_sha256'],epoch=now,measured=self.latest,
             work_reservation_pending=True,finite_reservation_pending=True,commissioned=False))
+        self.last=time.monotonic()
 
     def wire(self,*,venue_windows=(),catalogue=(),spreads=(),native_pages=(),native_authenticate=None,core_windows=()):
         require(self.reg['mode']!='fixtures','F4_OFFLINE_FIXTURES_CANNOT_ACQUIRE_PROVIDER_WIRE')

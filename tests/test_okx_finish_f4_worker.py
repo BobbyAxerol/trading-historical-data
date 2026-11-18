@@ -184,6 +184,28 @@ class ArithmeticTests(unittest.TestCase):
 
 
 class SessionModelTests(unittest.TestCase):
+    def test_slow_metadata_walk_throttles_from_end_not_from_start(self):
+        with session_model() as model:
+            clock=[100.0];original=w.allocation
+            def slow_walk():
+                value=original();clock[0]+=1.0;return value
+            with patch.object(w.time,'monotonic',side_effect=lambda:clock[0]),\
+                    patch.object(w,'allocation',side_effect=slow_walk) as walk:
+                with w.Session(RELATIVE,model.pin) as session:
+                    first=walk.call_count;session.guard();self.assertEqual(walk.call_count,first)
+                    clock[0]+=.6;session.guard();self.assertEqual(walk.call_count,first+1)
+                    session.guard();self.assertEqual(walk.call_count,first+1)
+
+    def test_metadata_walk_cpu_is_in_same_fence_not_next_callback(self):
+        with session_model() as model:
+            with w.Session(RELATIVE,model.pin) as session:
+                original=w.allocation
+                def expensive_walk():
+                    value=original();(model.cgroup/'cpu.stat').write_text('usage_usec 70000000\n');return value
+                with patch.object(w,'allocation',side_effect=expensive_walk):
+                    with self.assertRaisesRegex(QualificationError,'CPU_READ_TEMP_OUTPUT_GROWTH_OR_TIME_STOP'):
+                        session.guard(force=True)
+
     def test_modeled_session_opens_existing_dual_ledgers_and_exit_leaves_both_pending(self):
         with session_model() as model:
             with w.Session(RELATIVE,model.pin) as session:
