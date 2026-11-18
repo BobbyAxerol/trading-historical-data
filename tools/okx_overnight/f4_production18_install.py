@@ -1,0 +1,820 @@
+"""Root installer/foreman for the six approved F4 updater unit names.
+
+No import side effects. Installation requires genuine original canary,
+scheduled publication, alert and settled original ledger. The foreman has
+only local DBus/Docker sockets; network/decoding run in bounded Bobby workers.
+Root owns the exact accepted frontier and never follows an external manifest.
+"""
+import argparse
+import fcntl
+import hashlib
+import json
+import math
+import os
+from pathlib import Path
+from datetime import datetime
+import resource
+import selectors
+import sqlite3
+import stat
+import subprocess
+import time
+
+from collectors.okx.catalog import strict_json
+from collectors.okx.venue_bars import require
+from collectors.okx.venue_journal import encoded
+from tools.okx_overnight.authority import exclusive_bytes,exclusive_json
+from tools.okx_overnight import f_finish_f4_operations as operations
+from tools.okx_overnight import f_finish_f4_ongoing as ongoing
+from tools.okx_overnight import f_finish_f4_profile as profile
+from tools.okx_overnight import n04_budget as daily,n2_services
+from tools.okx_overnight.f_finish_f4_worker import bounded
+
+ROOT=Path(operations.CONTROL)
+STATE=Path(profile.CONTROL)
+PACKET=STATE/'f4-production-completion-20261118-v1'
+STORAGE=Path(profile.PHYSICAL)/'storage'
+REPO='/srv/primus/src/historical-market-data'
+PYTHON='/home/bobby/pool_alpha/.venv-hmd-reader/bin/python'
+MIB,GIB=1024**2,1024**3
+FINAL_LIMITS=daily.costs(cpu_millis=30000,read_bytes=512*MIB,output_bytes=2*MIB)
+FINAL_FIELDS=('cpu_millis','read_bytes','output_bytes')
+_meter=None
+
+
+class Finalization:
+    """Actual root self/children metadata cost; never a fresh market budget.
+
+    The coordinator already reserved this exact upper bound in its original
+    day Work. Its terminal-phase consumption MUST be supplied, not reset to
+    zero. A preflight checks writes before the first irreversible operation.
+    Root install has the same independent envelope, not a larger copy grant.
+    """
+    def __init__(self,prior=None,*,own_limits=None):
+        self.prior=daily.costs(**(prior or {}))
+        self.own_limits=daily.costs(**(own_limits or FINAL_LIMITS))
+        require(all(0<self.own_limits[k]<=FINAL_LIMITS[k] for k in FINAL_FIELDS),
+            'F4_ROOT_EXACT_SUBRESERVE_INSIDE_ORIGINAL_FINALIZATION')
+        require(self.prior['requests']==self.prior['response_bytes']==0
+            and all(self.prior[k]<=FINAL_LIMITS[k] for k in FINAL_FIELDS),
+            'F4_ROOT_ORIGINAL_FINALIZATION_COST_NOT_RENEWED')
+        # Include this root process's bootstrap/imports too. A freshly forked
+        # installer/foreman cannot make its initial source reads disappear.
+        self.cpu0=0;self.io0=0;self.reads=self.written=0
+        from tools.okx_overnight.a1_meter import own_cgroup
+        self.cgroup=own_cgroup()
+        self.group0=max(0,self.group_cpu()-self.cpu())
+        self.guard()
+
+    @staticmethod
+    def cpu():
+        own=resource.getrusage(resource.RUSAGE_SELF);child=resource.getrusage(resource.RUSAGE_CHILDREN)
+        return own.ru_utime+own.ru_stime+child.ru_utime+child.ru_stime
+
+    @staticmethod
+    def io():
+        with open('/proc/self/io','rb') as stream:raw=stream.read(8192)
+        return int(dict(line.split(b': ',1) for line in raw.splitlines())[b'rchar'])
+
+    def group_cpu(self):
+        # Includes currently live metadata CLI children, before wait()/rusage
+        # can see them. Separately admitted worker/user units are not children
+        # of this root foreman's cgroup and are priced by their real host.
+        with (self.cgroup/'cpu.stat').open('rb') as stream:raw=stream.read(16384)
+        return int(dict(line.split() for line in raw.splitlines())[b'usage_usec'])/1_000_000
+
+    def guard(self,*,read_bytes=0,output_bytes=0):
+        require(type(read_bytes) is int and type(output_bytes) is int
+            and read_bytes>=0 and output_bytes>=0,'F4_ROOT_EXACT_METADATA_COST')
+        self.reads+=read_bytes;self.written+=output_bytes
+        current=daily.costs(cpu_millis=math.ceil(max(0,self.cpu()-self.cpu0,
+                self.group_cpu()-self.group0)*1000),
+            read_bytes=max(self.reads,max(0,self.io()-self.io0)),output_bytes=self.written)
+        require(self.prior['requests']==self.prior['response_bytes']==0
+            and all(current[k]<=self.own_limits[k]
+                and current[k]+self.prior[k]<=FINAL_LIMITS[k] for k in FINAL_FIELDS),
+            'F4_ROOT_INCLUSIVE_FINALIZATION_RESOURCE_STOP')
+        return current
+
+
+def guard(**cost):
+    if _meter is not None:return _meter.guard(**cost)
+
+
+def sha(raw):return hashlib.sha256(raw).hexdigest()
+def read(path,cap=4*MIB):
+    path=Path(path);guard(read_bytes=min(path.stat().st_size,cap+1))
+    raw=bounded(path,cap);guard();return raw
+def doc(path,cap=4*MIB):return strict_json(read(path,cap))
+
+
+def protected(path,*,directory=False):
+    path=Path(path);st=path.lstat()
+    require(path.resolve()==path and not path.is_symlink() and st.st_uid==0
+        and not st.st_mode&0o022 and (stat.S_ISDIR(st.st_mode) if directory else
+            stat.S_ISREG(st.st_mode) and st.st_nlink==1),'F4_ROOT_EXACT_PROTECTED_NODE')
+    return st
+
+
+def install_bytes(path,raw,mode=0o640):
+    require(os.getuid()==os.geteuid()==0,'F4_INSTALL_ROOT_ONLY')
+    guard(output_bytes=len(raw))
+    exclusive_bytes(path,raw);os.chown(path,0,1000);os.chmod(path,mode)
+    protected(path);guard()
+
+
+def write_document(path,value):
+    raw=encoded(value);guard(output_bytes=len(raw));exclusive_bytes(path,raw);guard()
+
+
+def command(argv,*,maximum=65536,timeout=15):
+    """Bound BOTH pipes while collecting, with no shell or retry."""
+    guard();process=subprocess.Popen(argv,stdin=subprocess.DEVNULL,
+        stdout=subprocess.PIPE,stderr=subprocess.PIPE)
+    chunks={'out':bytearray(),'err':bytearray()};deadline=time.monotonic()+timeout
+    try:
+        with selectors.DefaultSelector() as selected:
+            for stream,key in ((process.stdout,'out'),(process.stderr,'err')):
+                os.set_blocking(stream.fileno(),False);selected.register(stream,selectors.EVENT_READ,key)
+            while selected.get_map():
+                guard();require(time.monotonic()<deadline,'F4_ROOT_METADATA_COMMAND_TIMEOUT')
+                for key,_ in selected.select(min(.05,max(0,deadline-time.monotonic()))):
+                    target=chunks[key.data];cap=maximum if key.data=='out' else 16384
+                    raw=os.read(key.fileobj.fileno(),min(8192,cap-len(target)+1))
+                    if not raw:selected.unregister(key.fileobj);continue
+                    target.extend(raw);guard(read_bytes=len(raw))
+                    require(len(target)<=cap,'F4_ROOT_METADATA_COMMAND_OUTPUT_CAP')
+            process.wait(timeout=max(.01,deadline-time.monotonic()))
+        require(process.returncode==0,'F4_ROOT_ACTUAL_METADATA_COMMAND_FAILED')
+        guard();return bytes(chunks['out'])
+    finally:
+        if process.poll() is None:process.kill();process.wait(timeout=2)
+        process.stdout.close();process.stderr.close()
+
+
+def show(name,*fields):
+    raw=command(['/usr/bin/systemctl','show',name,*['-p'+k for k in fields]])
+    rows=[line.split('=',1) for line in raw.decode().splitlines()]
+    require(all(len(row)==2 for row in rows) and len(rows)==len(fields)
+        and {row[0] for row in rows}==set(fields),'F4_ROOT_EXACT_MANAGER_FIELDS_NOT_DUPLICATES')
+    return dict(rows)
+
+
+def frontier(value):
+    keys={'schema','initial_manifest_sha256','current_manifest_sha256','previous_cycle',
+        'publication_sha256','settlement_sha256','certificate_sha256'}
+    require(type(value) is dict and set(value)==keys and value['schema']=='HMD_F4_ONGOING_FRONTIER_V1',
+        'F4_FOREMAN_EXACT_ROOT_FRONTIER')
+    for key in ('initial_manifest_sha256','current_manifest_sha256','certificate_sha256'):
+        daily.identifier(value[key])
+    other=[value[k] for k in ('previous_cycle','publication_sha256','settlement_sha256')]
+    require(all(v is None for v in other) or all(type(v) is str for v in other),
+        'F4_FOREMAN_COMPLETE_OWN_CAS_CHAIN_NOT_PARTIAL_LATEST')
+    for pin in other:
+        if pin is not None:daily.identifier(pin)
+    require(other[0] is not None or value['current_manifest_sha256']==value['initial_manifest_sha256'],
+        'F4_FOREMAN_SEED_NOT_EXTERNAL_LATEST')
+    return value
+
+
+def root_bootstrap(source_sha):
+    daily.identifier(source_sha)
+    return ("import hashlib,sys;from pathlib import Path;\n"
+        "base=Path('/etc/primus-hmd-volume/okx-f4-v1');p=base/'source.zip';r=p.read_bytes();\n"
+        f"assert len(r)<=4194304 and hashlib.sha256(r).hexdigest()=={source_sha!r};\n"
+        "sys.path.insert(0,str(p));\n"
+        "from tools.okx_overnight.f4_production18_install import main;main()\n").encode()
+
+
+def current():
+    protected(ROOT,directory=True)
+    for name in ('accepted.json','certificate.json','runtime-config.json','source.zip','frontier.json','control.py'):
+        protected(ROOT/name)
+    accepted_raw=read(ROOT/'accepted.json',65536);accepted=strict_json(accepted_raw)
+    cfg=doc(ROOT/'runtime-config.json',65536)
+    from tools.okx_overnight.f4_production18_ongoing import checked_config,checked_frontier
+    checked_config(cfg)
+    require(type(accepted) is dict and set(accepted)=={'schema','certificate_sha256','source_zip_sha256',
+        'activation_binding','scope_sha256','growth_baseline_sha256','proof_files'}
+        and accepted['schema']=='HMD_F4_ONGOING_ACCEPTED_CONTROL_V1'
+        and cfg['accepted_control_sha256']==sha(accepted_raw)
+        and cfg['source_zip_sha256']==accepted['source_zip_sha256']
+        and cfg['commissioning_certificate_sha256']==accepted['certificate_sha256']
+        and all(cfg[k]==accepted[k] for k in ('activation_binding','scope_sha256','growth_baseline_sha256'))
+        and sha(read(ROOT/'source.zip'))==cfg['source_zip_sha256'],
+        'F4_FOREMAN_FROZEN_ROOT_SOURCE_AND_ACCEPTED_CONFIGURATION')
+    frozen=ongoing.certificate(read(ROOT/'certificate.json',ongoing.MAX_CERTIFICATE),
+        expected_sha256=cfg['commissioning_certificate_sha256'],activation=cfg['activation_binding'],
+        scope=cfg['scope_sha256'],source_sha256=cfg['source_zip_sha256'])
+    protected(ROOT/'proofs',directory=True);documents={}
+    for pin,name in accepted['proof_files'].items():
+        daily.identifier(pin);require(name==pin+'.json','F4_ROOT_EXACT_PROTECTED_PROOF_BASENAME')
+        path=ROOT/'proofs'/name;protected(path);documents[pin]=read(path,operations.MAX_PROOF_BYTES)
+    operations.commissioning_bindings(frozen,documents=documents)
+    chain=doc(ROOT/'frontier.json',65536);frontier(chain)
+    checked_frontier(chain,cfg)
+    require(chain['initial_manifest_sha256']==cfg['manifest_sha256']
+        and chain['certificate_sha256']==cfg['commissioning_certificate_sha256']
+        and sha(read(STORAGE/'_primus_metadata/release_manifest.json'))==chain['current_manifest_sha256'],
+        'F4_FOREMAN_EXACT_OWN_ACCEPTED_CHAIN_NO_EXTERNAL_AUTOFOLLOW')
+    return cfg,chain
+
+
+def bobby_command(mode,cfg):
+    n2_services.name(mode)
+    return [PYTHON,'-I','-B','-c',
+        'import hashlib,sys;from pathlib import Path;'
+        f'p=Path({str(ROOT / "source.zip")!r});r=p.read_bytes();'
+        f'assert len(r)<=4194304 and hashlib.sha256(r).hexdigest()=={cfg["source_zip_sha256"]!r};'
+        'sys.path.insert(0,str(p));'
+        'from tools.okx_overnight.f4_production18_ongoing import run;'
+        'import json;'
+        f'v=run({mode!r});print("F4_ONGOING_HOST_RESULT "+json.dumps(v,sort_keys=True),flush=True)']
+
+
+def _database(path):
+    path=Path(path);node=path.lstat()
+    require(path.resolve()==path and not path.is_symlink() and stat.S_ISREG(node.st_mode)
+        and node.st_nlink==1 and 0<node.st_size<=256*MIB,'F4_ROOT_ORIGINAL_PHYSICAL_LEDGER')
+    return sqlite3.connect(path.as_uri()+'?mode=ro',uri=True,timeout=0)
+
+
+def _original_settlement(db,reg,receipt):
+    expected_item=reg['source_zip_sha256'];work=None
+    if reg.get('schema')=='HMD_F4_ONGOING_CONTAINER_SESSION_V1':
+        from tools.okx_overnight.f_finish_f4_ongoing_worker import registered_work
+        from tools.okx_overnight.f_finish_f4_meter import binding
+        work=registered_work(reg['work'])
+        expected_item=sha(encoded([ongoing.SCHEMA,work.certificate_sha256,
+            work.source_sha256,work.cycle,work.day,strict_json(work.limits)]))
+        require(work.token==reg['daily_work_token']==sha(encoded([
+            binding(reg['activation_binding'],reg['scope_sha256']),'work',work.cycle,expected_item,0])),
+            'F4_ROOT_ORIGINAL_ONGOING_WORK_DERIVED_ITEM_AND_TOKEN')
+    row=db.execute('SELECT kind,cycle,item,state,reserved,actual FROM reservations WHERE id=?',
+        (reg['daily_work_token'],)).fetchone()
+    require(row is not None and tuple(row[:4])==('work',reg['cycle_sha256'],
+        expected_item,'SETTLED') and row[5] is not None,
+        'F4_ROOT_ACTUAL_ORIGINAL_WORK_SETTLED')
+    actual=daily.costs(**strict_json(row[5]));reserved=daily.costs(**strict_json(row[4]))
+    require(actual==receipt['actual'] and all(actual[k]<=reserved[k] for k in daily.CAPS)
+        and (work is None or reserved==strict_json(work.limits)),
+        'F4_ROOT_ORIGINAL_SETTLEMENT_NO_OVERRUN_OR_RECEIPT_SUBSTITUTION')
+
+
+def _fresh_inspect(cid):
+    daily.identifier(cid)
+    actual=strict_json(command(['/usr/bin/docker','inspect',cid],maximum=2*MIB,timeout=20))
+    require(type(actual) is list and len(actual)==1 and actual[0].get('Id')==cid,
+        'F4_ROOT_ONE_FRESH_EXACT_CONTAINER')
+    return actual[0]
+
+
+def _actual_users(stage,mode,pub):
+    """Rejoin original six queries with actual retained manager terminals.
+
+    No rerun/query/install; a GC'd or changed user unit is unknown and blocks.
+    The original runner's full PID/argv/ACL records stay required as well.
+    """
+    from tools.okx_overnight import f_finish_f4_user_host as users
+    from tools.okx_overnight import f_finish_f4_publish as publish
+    reports={}
+    for view in ('shadow','post'):
+        reports[view]=[]
+        for username,venv in users.ENVIRONMENTS:
+            tag=view+'-'+username+('-reader' if venv=='.venv-hmd-reader' else '')
+            folder=stage/('host-'+mode)/'users'/tag
+            config=doc(folder/'config.json',256*1024);params=config['params']
+            require((params['mode'],params['username'],params['venv'],params['cycle'],params['manifest_sha256'])
+                ==(view,username,venv,pub['cycle'],pub['manifest_sha256']),
+                'F4_ROOT_USERS_EXACT_CYCLE_VIEW_ACCOUNT_AND_MANIFEST')
+            intent=doc(folder/'start-intent.json',65536);unit=intent['unit']
+            require(type(unit) is str and unit.endswith('.service') and '/' not in unit,
+                'F4_ROOT_EXACT_ORIGINAL_USER_UNIT_NAME')
+            name=unit[:-8];live=doc(folder/'actual-live-unit.json',256*1024)
+            require(live['exact_frozen_argv_observed'] is True,'F4_ROOT_USERS_ACTUAL_ARGV_REQUIRED')
+            users.profile(live['properties'],params,name=name)
+            terminal=doc(folder/'terminal.json',65536)
+            require(terminal['status']=='ACTUAL_USER_UNIT_PASS' and terminal['failure'] is None
+                and terminal['actual_systemd_run_returncode']==0
+                and terminal['actual_live_profile_collected'] is True
+                and terminal['exact_owned_argv_observed'] is True,'F4_ROOT_ORIGINAL_ACTUAL_USER_TERMINAL')
+            fresh=show(unit,'Id','Result','ExecMainStatus','NRestarts','ExecStart','User','Group')
+            require(fresh['Id']==unit and fresh['Result']=='success' and fresh['ExecMainStatus']=='0'
+                and fresh['NRestarts']=='0' and fresh['ExecStart']==live['properties']['ExecStart']
+                and fresh['User']==str(params['uid']) and fresh['Group']==str(params['gid']),
+                'F4_ROOT_FRESH_USER_MANAGER_TERMINAL_AND_SAME_EXEC')
+            result=users.result(doc(folder/'result.json',2*MIB),params,name=name)
+            reports[view].append(result)
+        users.equality(reports[view])
+    publish.cross_view(reports['shadow'],reports['post'])
+    return {view:[sha(encoded(row)) for row in values] for view,values in reports.items()}
+
+
+def _scheduled(reg,stage):
+    from tools.okx_overnight import f_finish_f4_schedule as schedule
+    evidence=doc(stage/'scheduled/scheduled-trigger-evidence.json',2*MIB)
+    require(type(evidence) is dict and set(evidence)=={'schema','registration_sha256','actual'}
+        and evidence['schema']=='HMD_F4_ACTUAL_SCHEDULED_TRIGGER_V1'
+        and evidence['registration_sha256']==sha(read(stage/'scheduled/registration.json',65536)),
+        'F4_ROOT_ORIGINAL_SCHEDULED_REGISTRATION_EVIDENCE')
+    actual=evidence['actual']
+    for item in actual['fragments'].values():
+        require(type(item['raw']) is str,'F4_ROOT_SCHEDULE_LITERAL_FRAGMENT_BYTES')
+        item['raw']=item['raw'].encode()
+        path=Path(item['path']);protected(path)
+        require(read(path,65536)==item['raw'],'F4_ROOT_FRESH_ORIGINAL_SCHEDULE_FRAGMENT')
+    require(type(actual['journal']) is str,'F4_ROOT_SCHEDULE_JOURNAL_TEXT')
+    actual['journal']=actual['journal'].encode();schedule._validate(reg,actual)
+    # A Bobby-supplied manager row cannot substitute for the real PID1 journal.
+    invocation=actual['invocation'];boot=actual['boot']
+    raw=command(['/usr/bin/journalctl','--no-pager','--quiet','--output=json','--all',
+        '--boot='+boot,'UNIT='+reg['scheduled_trigger_reference']['service'],
+        'INVOCATION_ID='+invocation,'MESSAGE_ID='+schedule.STARTING,'_PID=1','_UID=0','--lines=16'],
+        maximum=128*1024)
+    matches=[strict_json(line) for line in raw.splitlines() if line.strip()]
+    original=[strict_json(line) for line in actual['journal'].splitlines() if line.strip()
+        and strict_json(line).get('INVOCATION_ID')==invocation]
+    require(len(matches)==len(original)==1 and all(matches[0].get(k)==v for k,v in original[0].items()),
+        'F4_ROOT_FRESH_TRUSTED_PID1_SCHEDULE_RECORD_NOT_SUPPLIED_GREEN')
+    return sha(read(stage/'scheduled/scheduled-trigger-evidence.json',2*MIB))
+
+
+def _native_profiles(config):
+    """Re-observe both original offline containers, never execute a test."""
+    from tools.okx_overnight import f4_production18_native as native
+    pins={};identity=None
+    expected=dict(finite=str(PACKET/'native-1-2g'),ongoing=str(PACKET/'native-2-1g'))
+    require(config['native_profiles']==expected,'F4_ROOT_ONLY_ORIGINAL_TWO_NATIVE_QUALIFICATIONS')
+    for role,memory in (('finite',2*GIB),('ongoing',GIB)):
+        folder=Path(expected[role]);cfg=doc(folder/'config.json');result=doc(folder/'result.json',16*MIB)
+        report=result['report'];params=cfg['params'];cid=result['container_id']
+        require(cfg['source_zip_sha256']==config['source_zip_sha256']==result['source_zip_sha256']
+            and sha(read(folder/'source.zip'))==config['source_zip_sha256']
+            and result['status']=='PASS' and result['failure'] is None
+            and report['status']=='FROZEN_NATIVE_PASS_NOT_COMMISSIONING'
+            and report['source_zip_sha256']==config['source_zip_sha256']
+            and report['tests_run']==params['expected_tests']==len(params['expected_test_ids'])
+            and report['expected_test_ids_sha256']==params['expected_test_ids_sha256']
+                ==sha(json.dumps(params['expected_test_ids'],separators=(',',':')).encode())
+            and report['failures']==report['errors']==report['skips']==0,
+            'F4_ROOT_GENUINE_SAME_SOURCE_FULL_NATIVE_NO_SKIP_RESULT')
+        exact=(cfg['source_sha256'],params['expected_test_ids'])
+        require(identity is None or identity==exact,'F4_ROOT_BOTH_NATIVE_PROFILES_SAME_SOURCE_AND_SUITE')
+        identity=exact;actual=_fresh_inspect(cid);host=actual['HostConfig'];state=actual['State']
+        require(actual['Image']==native.IMAGE and actual['RestartCount']==0
+            and state['Status']=='exited' and state['Pid']==state['ExitCode']==0
+            and not state['OOMKilled'] and not state['Error'] and not state['Running']
+            and host['ReadonlyRootfs'] and host['NetworkMode']=='none' and host['NanoCpus']==10**9
+            and host['Memory']==host['MemorySwap']==memory and host['PidsLimit']==128
+            and host['CapDrop']==['ALL'] and host['SecurityOpt']==['no-new-privileges']
+            and host['CgroupParent']=='primus-build.slice' and host['RestartPolicy']['Name']=='no'
+            and actual['Config']['User']=='1000:1000' and actual['Config']['Entrypoint']==['python']
+            and actual['Config']['Cmd']==['-I','-B','-c',native.bootstrap(config['source_zip_sha256'],params)]
+            and len(actual['Mounts'])==1 and actual['Mounts'][0]['Source']==str(folder/'source.zip')
+            and actual['Mounts'][0]['Destination']=='/source.zip' and actual['Mounts'][0]['RW'] is False,
+            'F4_ROOT_ACTUAL_ORIGINAL_NATIVE_PROFILE_MOUNT_AND_FROZEN_COMMAND')
+        logs=command(['/usr/bin/docker','logs',cid],maximum=4*MIB,timeout=20)
+        records=[strict_json(line.split(b' ',1)[1]) for line in logs.splitlines()
+            if line.startswith(b'F4_PRODUCTION_NATIVE_RESULT ')]
+        require(records==[report],'F4_ROOT_ACTUAL_NATIVE_LOG_NOT_WRITABLE_GREEN_RESULT')
+        pins[role]=sha(encoded(dict(container_id=cid,config_sha256=sha(read(folder/'config.json')),
+            result_sha256=sha(read(folder/'result.json',16*MIB)),report_sha256=sha(encoded(report)))))
+    return pins
+
+
+def verify_commissioning(config,*,allow_pending_finite=False):
+    """Independent original physical gates, before certificate construction.
+
+    Root is mandatory. Generated fixtures/content_bindings alone NEVER pass:
+    exact live manager/terminal Docker, original ledgers, root transport proof
+    and trusted PID1 records are collected here. No market payload is scanned.
+    """
+    require(os.getuid()==os.geteuid()==0 and type(allow_pending_finite) is bool,
+        'F4_ROOT_INDEPENDENT_COMMISSIONING_ONLY')
+    native_qualification=_native_profiles(config)
+    stage=STATE/'f4-stage-1';cycles={};regs={};settlements={};actual_users={}
+    source=Path(config['source_path'])
+    require(source==stage/'source.zip' and sha(read(source))==config['source_zip_sha256'],
+        'F4_ROOT_EXACT_QUALIFIED_ORIGINAL_SOURCE')
+    from tools.okx_overnight import f_finish_f4_worker as finite_worker
+    from tools.okx_overnight import f_finish_f4_host_cycle as host_cycle
+    shared_path=STATE/'f4-shared/ledger.sqlite';shared=_database(shared_path)
+    finite=_database(STATE/'budget.sqlite')
+    try:
+        for mode in ('canary','scheduled'):
+            folder=stage/mode;raw=read(folder/'registration.json',65536);reg=strict_json(raw);pin=sha(raw)
+            require(all(reg[k]==config[k] for k in ('source_zip_sha256','finite_token',
+                'activation_binding','scope_sha256')) and reg['mode']==mode
+                and reg['relative_folder']=='f4-stage-1/'+mode,'F4_ROOT_SAME_ORIGINAL_FINITE_CYCLES')
+            kernel=doc(folder/'kernel.json',128*1024)
+            # Completed original leases are evidence, not fresh admission.
+            # Validate at the actual kernel clock; do not renew/reuse them.
+            kernel_at=kernel['collected_epoch_ns']/1_000_000_000
+            finite_worker.registration(reg,relative=reg['relative_folder'],now=kernel_at)
+            launch=doc(folder/'launch-intent.json',65536);argv=launch['argv']
+            from tools.okx_overnight.f4_production18_runtime import frozen_bootstrap
+            cmd=frozen_bootstrap(config['source_zip_sha256'],reg['relative_folder'],pin)
+            require(argv==profile.create_argv(mode=mode,name=reg['container_name'],source=str(source),command=cmd)
+                and launch['registration_sha256']==pin and launch['source_sha256']==config['source_zip_sha256'],
+                'F4_ROOT_EXACT_ORIGINAL_WORKER_LAUNCH_NOT_RELABELED_CANARY')
+            cid=doc(folder/'container.json',65536)['container_id'];actual=_fresh_inspect(cid)
+            profile.check_execution(actual,kernel,mode=mode,container_id=cid,command=cmd,
+                source_zip_sha256=config['source_zip_sha256'],source=str(source),
+                host_namespaces=reg['host_namespaces'],terminal=True)
+            terminal=doc(folder/'terminal.json',4*MIB);result=doc(folder/'result.json',4*MIB)
+            host_cycle.envelope(result,terminal,reg,registration_pin=pin,cid=cid)
+            require(kernel['registration_sha256']==pin,'F4_ROOT_ORIGINAL_KERNEL_REGISTRATION')
+            pub=doc(stage/('host-'+mode)/'cycle-publication.json',MIB)
+            require(pub['status']==operations.PUBLICATION and pub['mode']==mode
+                and pub['cycle']==reg['cycle_sha256'] and pub['container_id']==cid
+                and pub['source_zip_sha256']==config['source_zip_sha256']
+                and pub['previous_manifest_sha256']==reg['manifest_sha256']
+                and all(pub[k] is True for k in ('original_native_source_cycle_authenticated',
+                    'actual_three_environments_pre_and_post_passed','consumer_released')),
+                'F4_ROOT_ORIGINAL_FULL_SIX_FAMILY_PUBLICATION')
+            completion=doc(folder/'host-cycle-result.json',MIB)
+            require(completion['publication_sha256']==sha(encoded(pub))
+                and completion['registration_sha256']==pin and completion['container_id']==cid
+                and reg['phase_started_epoch']<=kernel_at
+                <=datetime.fromisoformat(actual['State']['FinishedAt'].removesuffix('Z')+'+00:00').timestamp()
+                <=terminal['finished_epoch']<=completion['completed_ms']/1000
+                <min(reg['deadline_epoch'],reg['work_deadline_ms']/1000),
+                'F4_ROOT_EXACT_ORIGINAL_COMPLETION_BYTES')
+            receipt=doc(folder/'inclusive-host-settlement.json',MIB);_original_settlement(shared,reg,receipt)
+            actual_users[mode]=_actual_users(stage,mode,pub)
+            cycles[mode]=pub;regs[mode]=reg;settlements[mode]=sha(encoded(receipt))
+        require(cycles['scheduled']['previous_manifest_sha256']==cycles['canary']['manifest_sha256']
+            and cycles['canary']['cycle']!=cycles['scheduled']['cycle']
+            and cycles['canary']['container_id']!=cycles['scheduled']['container_id']
+            and regs['canary']['daily_work_token']!=regs['scheduled']['daily_work_token'],
+            'F4_ROOT_DISTINCT_GENUINE_SCHEDULED_SUCCESSOR')
+        scheduled_pin=_scheduled(regs['scheduled'],stage)
+        row=finite.execute('SELECT stage,kind,source_sha,state,actual FROM reservations WHERE token=?',
+            (config['finite_token'],)).fetchone()
+        expected='PENDING' if allow_pending_finite else 'PASS'
+        require(row is not None and tuple(row[:4])==('F4','WORKER',config['source_zip_sha256'],expected)
+            and (allow_pending_finite or row[4] is not None)
+            and finite.execute("SELECT count(*) FROM reservations WHERE state='PENDING' AND token!=?",
+                (config['finite_token'],)).fetchone()[0]==0,
+            'F4_ROOT_EXACT_ORIGINAL_FINITE_DISPOSITION_NO_FOREIGN_PENDING')
+        require(shared.execute("SELECT count(*) FROM reservations WHERE state!='SETTLED' OR actual IS NULL").fetchone()[0]==0
+            and not shared.execute('SELECT stop_reason FROM meta WHERE id=1').fetchone()[0],
+            'F4_ROOT_ALL_ORIGINAL_DAY_ROWS_SETTLED_NO_UNKNOWN_OR_STOP')
+        baseline=read(STATE/'f4-shared/baseline.json',65536);base=strict_json(baseline)
+        require(base==dict(schema='HMD_F4_IMMUTABLE_GROWTH_BASELINE_V1',
+            activation_binding=config['activation_binding'],scope_sha256=config['scope_sha256'],
+            allocation_bytes=base.get('allocation_bytes')) and type(base['allocation_bytes']) is int
+            and base['allocation_bytes']>=0 and all(reg['growth_baseline_sha256']==sha(baseline)
+                for reg in regs.values()),'F4_ROOT_SAME_ORIGINAL_IMMUTABLE_GROWTH_BASELINE')
+        heartbeat=read(PACKET/'heartbeat.json',65536);beat=operations.checked_heartbeat(strict_json(heartbeat))
+        scheduled=cycles['scheduled']
+        require(beat['cycle']==scheduled['cycle'] and beat['source_sha256']==config['source_zip_sha256']
+            and beat['manifest_sha256']==scheduled['manifest_sha256']
+            and beat['phase']=='SCHEDULED_COMPLETE' and beat['pending_rows']==beat['paused_series']==0,
+            'F4_ROOT_ACTUAL_SCHEDULED_HEARTBEAT_BINDING')
+        transport=PACKET/'alert-transport.json';protected(transport);alert=doc(transport,65536)
+        payload=read(PACKET/'discord-payload.json',65536)
+        require(alert['schema']=='HMD_F4_ACTUAL_DISCORD_TRANSPORT_V1' and alert['status']=='DELIVERED'
+            and alert.get('http_success_observed') is True
+            and alert['heartbeat_sha256']==sha(heartbeat) and alert['payload_sha256']==sha(payload)
+            and alert['source_zip_sha256']==config['source_zip_sha256'] and alert['cycle']==scheduled['cycle']
+            and strict_json(payload)==operations.discord_payload(beat,reason='COMMISSIONING_TEST'),
+            'F4_ROOT_ACTUAL_PROTECTED_HTTP_DELIVERY_NOT_BOBBY_GREEN')
+        observed=show(alert['unit'],'Id','Result','ExecMainStatus','NRestarts','InvocationID')
+        require(observed==alert['actual_unit'] and observed['Id']==alert['unit']
+            and observed['Result']=='success' and observed['ExecMainStatus']==observed['NRestarts']=='0'
+            and len(observed['InvocationID'])==32,'F4_ROOT_FRESH_ACTUAL_ALERT_UNIT_TERMINAL')
+        manifest=sha(read(STORAGE/'_primus_metadata/release_manifest.json'))
+        require(manifest==scheduled['manifest_sha256'],'F4_ROOT_ONLY_OWN_SCHEDULED_MANIFEST')
+        st=shared_path.stat();guard()
+        return dict(status='F4_ROOT_INDEPENDENT_COMMISSIONING_VERIFIED',source_zip_sha256=config['source_zip_sha256'],
+            manifest_sha256=manifest,cycle_publications=cycles,cycle_registrations=regs,
+            cycle_settlement_sha256=settlements,actual_users=actual_users,
+            scheduled_trigger_sha256=scheduled_pin,alert_transport_sha256=sha(encoded(alert)),
+            native_qualification_sha256=native_qualification,
+            heartbeat_sha256=sha(heartbeat),growth_baseline_sha256=sha(baseline),
+            ledger_identity=dict(path=str(shared_path),device=st.st_dev,inode=st.st_ino),
+            finite_state=expected,finite_actual=None if row[4] is None else strict_json(row[4]),
+            observed_ms=int(time.time()*1000))
+    finally:shared.close();finite.close()
+
+
+def _actual_foreman(mode,invocation):
+    service=n2_services.name(mode)+'.service';timer=n2_services.name(mode)+'.timer'
+    actual=show(service,'Id','User','MainPID','ExecMainPID','InvocationID','TriggeredBy',
+        'RefuseManualStart','NRestarts','Restart')
+    require(actual['Id']==service and actual['User']=='root'
+        and actual['MainPID']==actual['ExecMainPID']==str(os.getpid())
+        and actual['InvocationID']==invocation and actual['TriggeredBy']==timer
+        and actual['RefuseManualStart']=='yes' and actual['NRestarts']=='0' and actual['Restart']=='no',
+        'F4_FOREMAN_REAL_OWN_ROOT_TIMER_INVOCATION_NO_MANUAL_LABEL')
+    linked=show(timer,'Id','LoadState','ActiveState','Unit','LastTriggerUSecMonotonic')
+    require(linked['Id']==timer and linked['LoadState']=='loaded' and linked['ActiveState']=='active'
+        and linked['Unit']==service and linked['LastTriggerUSecMonotonic'].isdigit()
+        and int(linked['LastTriggerUSecMonotonic'])>0,'F4_FOREMAN_REAL_LINKED_TIMER_TRIGGER')
+    return dict(service=actual,timer=linked)
+
+
+def foreman(mode):
+    """One timer invocation; no retry, market IO, backfill or cap reset."""
+    global _meter
+    require(os.getuid()==os.geteuid()==0,'F4_ROOT_FOREMAN_ONLY')
+    from tools.okx_overnight.f4_production18_ongoing import ROOT_FINALIZATION_RESERVE
+    _meter=Finalization(own_limits=ROOT_FINALIZATION_RESERVE)
+    name=n2_services.name(mode);cfg,chain=current()
+    p=n2_services.worker_profile(mode)
+    events=STATE/'f4-shared/foreman'
+    require(events.is_dir() and events.resolve()==events,'F4_FOREMAN_EXISTING_OWN_EVENT_ROOT')
+    invocation=os.environ.get('INVOCATION_ID','')
+    require(len(invocation)==32 and all(c in '0123456789abcdef' for c in invocation),
+        'F4_FOREMAN_ACTUAL_SYSTEMD_INVOCATION')
+    trigger=_actual_foreman(mode,invocation)
+    unit='primus-hmd-okx-f4-host-'+mode+'-'+invocation[:16]
+    event=events/(mode+'-'+invocation)
+    require(not event.exists(),'F4_FOREMAN_ONE_ACTUAL_INVOCATION_NO_REPLAY')
+    event.mkdir(mode=0o750);os.chown(event,0,1000)
+    argv=['/usr/bin/systemd-run','--wait','--pipe','--unit='+unit,
+        '--property=User=bobby','--property=Group=bobby','--property=WorkingDirectory='+REPO,
+        '--property=Slice=primus-build.slice','--property=CPUQuota=100%',
+        '--property=MemoryMax='+str(2*GIB),'--property=MemorySwapMax=0','--property=TasksMax=128',
+        '--property=NoNewPrivileges=yes','--property=PrivateNetwork=yes',
+        '--property=RestrictAddressFamilies=AF_UNIX','--property=Restart=no',
+        '--property=BindReadOnlyPaths='+str(ROOT),
+        '--property=RuntimeMaxSec='+str(p['wall_seconds']+30),
+        '/usr/local/bin/primus-build','--',*bobby_command(mode,cfg)]
+    write_document(event/'intent.json',dict(unit=unit,mode=mode,argv=argv,
+        accepted_control_sha256=cfg['accepted_control_sha256'],frontier=chain,
+        actual_invocation=invocation,actual_trigger=trigger,epoch=time.time()))
+    # Bound root-owned output WHILE the child runs. A completed log above the
+    # debit cannot be repaired by checking size only after an unbounded wait.
+    deadline=time.monotonic()+p['wall_seconds']+60
+    with (event/'stdout.log').open('xb') as out,(event/'stderr.log').open('xb') as err:
+        process=subprocess.Popen(argv,stdout=out,stderr=err,stdin=subprocess.DEVNULL)
+        try:
+            while process.poll() is None:
+                guard();require(time.monotonic()<deadline,'F4_FOREMAN_ACTUAL_COORDINATOR_WALL_STOP')
+                require(sum((event/n).stat().st_size for n in ('stdout.log','stderr.log'))<=65536,
+                    'F4_FOREMAN_BOUNDED_LOGS_WITHIN_ORIGINAL_FINALIZATION')
+                time.sleep(.1)
+            result=process
+        finally:
+            if process.poll() is None:process.kill();process.wait(timeout=2)
+    facts=show(unit+'.service','Id','Result','ExecMainStatus','ActiveState','SubState',
+        'NRestarts','MemoryMax','MemorySwapMax','CPUQuotaPerSecUSec','User','BindReadOnlyPaths')
+    write_document(event/'actual-terminal-unit.json',facts)
+    log_size=sum((event/n).stat().st_size for n in ('stdout.log','stderr.log'));guard(output_bytes=log_size)
+    require(log_size<=65536,
+        'F4_FOREMAN_ACTUAL_LOG_CAP')
+    if facts.get('ExecMainStatus')=='75':
+        write_document(event/'result.json',dict(status='WAITING_NORMAL_SHARED_SLOT_NO_WORK_STARTED',
+            actual_unit=facts,provider_requests=0,updater_cycle_complete=False))
+        return
+    require(result.returncode==0 and facts.get('Result')=='success'
+        and facts.get('ExecMainStatus')=='0' and facts.get('NRestarts')=='0'
+        and facts.get('User')=='bobby' and facts.get('MemoryMax')==str(2*GIB)
+        and facts.get('MemorySwapMax')=='0' and facts.get('CPUQuotaPerSecUSec')=='1s',
+        'F4_FOREMAN_ACTUAL_BOBBY_TERMINAL_PROFILE_NOT_DESCRIPTOR')
+    raw=read(event/'stdout.log',4*MIB)
+    rows=[strict_json(line.split(b' ',1)[1]) for line in raw.splitlines()
+        if line.startswith(b'F4_ONGOING_HOST_RESULT ')]
+    require(len(rows)==1,'F4_FOREMAN_ONE_ACTUAL_BOBBY_CYCLE_RESULT')
+    report=rows[0]
+    require(type(report.get('finalization_consumed')) is dict
+        and report.get('finalization_upper_bound')==FINAL_LIMITS,
+        'F4_FOREMAN_INCLUSIVE_COORDINATOR_FINALIZATION_MUST_BE_MEASURED')
+    from tools.okx_overnight.f4_production18_ongoing import COMPLETION_RESERVE
+    require(report.get('finalization_completion_reserve')==COMPLETION_RESERVE
+        and report.get('finalization_root_reserve')==ROOT_FINALIZATION_RESERVE,
+        'F4_FOREMAN_EXPLICIT_COMPLETION_RESERVE_NOT_ZERO_PRICED')
+    used=daily.costs(**report['finalization_consumed'])
+    _meter.prior=daily.costs(**{k:used[k]+COMPLETION_RESERVE[k] for k in daily.CAPS});guard()
+    promote(cfg,chain,report)
+    write_document(event/'result.json',dict(status='F4_ACTUAL_SCHEDULED_ONGOING_CYCLE_SETTLED',
+        cycle=report['cycle'],mode=mode,actual_unit=facts,report=report,
+        scheduled_execution_observed=True,epoch=time.time()))
+
+
+def promote(cfg,before,report):
+    """Independently rejoin actual terminal + same settled original Work."""
+    require(type(report) is dict and report['status']=='F4_ONGOING_CYCLE_SETTLED_REQUIRES_ROOT_FRONTIER_PROMOTION'
+        and report['source_zip_sha256']==cfg['source_zip_sha256']
+        and report['commissioning_certificate_sha256']==cfg['commissioning_certificate_sha256']
+        and report['previous_manifest_sha256']==before['current_manifest_sha256']
+        and report['root_frontier_promoted'] is False,
+        'F4_FOREMAN_EXACT_ORIGINAL_WORK_SOURCE_CERTIFICATE')
+    cycle=daily.identifier(report['cycle']);folder=STATE/'f4-ongoing'/cycle
+    require(folder.resolve()==folder and folder.is_dir() and not folder.is_symlink(),
+        'F4_FOREMAN_ORIGINAL_PHYSICAL_ONGOING_CYCLE')
+    require(doc(folder/'completion.json',65536)==report,
+        'F4_FOREMAN_STDOUT_REJOINS_EXACT_DURABLE_COORDINATOR_COMPLETION')
+    regraw=read(folder/'registration.json',65536);reg=strict_json(regraw)
+    require(reg['cycle_sha256']==cycle and reg['manifest_sha256']==before['current_manifest_sha256']
+        and reg['accepted_control_sha256']==cfg['accepted_control_sha256']
+        and all(reg[key]==cfg[key] for key in ('source_zip_sha256','commissioning_certificate_sha256',
+            'activation_binding','scope_sha256','growth_baseline_sha256'))
+        and report['registration_path']==str(folder/'registration.json')
+        and report['registration_sha256']==sha(regraw)
+        and report['daily_work_token']==reg['daily_work_token'] and report['mode']==reg['mode'],
+        'F4_FOREMAN_NO_EXTERNAL_PREDECESSOR_ADOPTION')
+    cid=daily.identifier(report['container_id'])
+    actual=_fresh_inspect(cid)
+    from tools.okx_overnight import f_finish_f4_ongoing_worker as worker
+    kernel=doc(folder/'kernel.json',128*1024)
+    worker.registration(reg,relative=reg['relative_folder'],now_ms=kernel['collected_epoch_ns']//1_000_000)
+    cfg_report=doc(folder/'launch-intent.json',65536)
+    exact_command=['-I','-B','-c',"import sys;sys.path.insert(0,'/source.zip');from tools.okx_overnight."
+        "f_finish_f4_cycle import execute_ongoing;execute_ongoing("+repr(reg['relative_folder'])+','
+        +repr(sha(regraw))+')']
+    source=str(folder/'source.zip');argv=cfg_report['argv']
+    require(cfg_report['registration_sha256']==sha(regraw)
+        and cfg_report['source_sha256']==cfg['source_zip_sha256']
+        and sha(read(Path(source)))==cfg['source_zip_sha256']
+        and argv==worker.create_argv(mode=reg['mode'],name=actual['Name'].removeprefix('/'),
+            source=source,command=exact_command),'F4_FOREMAN_EXACT_REAL_LAUNCH_COMMAND')
+    worker.check_execution(actual,kernel,mode=reg['mode'],
+        container_id=cid,command=exact_command,source_zip_sha256=cfg['source_zip_sha256'],
+        source=source,host_namespaces=reg['host_namespaces'],terminal=True)
+    settlement_raw=read(folder/'settlement.json',MIB)
+    require(report['settlement_path']==str(folder/'settlement.json')
+        and sha(settlement_raw)==report['settlement_sha256'],
+        'F4_FOREMAN_ORIGINAL_HOST_SETTLEMENT_BYTES')
+    settlement=strict_json(settlement_raw)
+    require(settlement['schema']=='HMD_F4_ONGOING_ACTUAL_WORK_SETTLEMENT_V1'
+        and settlement['cycle']==cycle and settlement['daily_work_token']==reg['daily_work_token']
+        and settlement['source_zip_sha256']==cfg['source_zip_sha256']
+        and settlement['commissioning_certificate_sha256']==cfg['commissioning_certificate_sha256'],
+        'F4_FOREMAN_EXACT_ORIGINAL_SETTLEMENT_BINDING')
+    dbpath=STATE/'f4-shared/ledger.sqlite'
+    cert=doc(ROOT/'certificate.json',ongoing.MAX_CERTIFICATE)
+    st=dbpath.stat()
+    require(cert['ledger_identity']==dict(path=str(dbpath),device=st.st_dev,inode=st.st_ino),
+        'F4_FOREMAN_SAME_ORIGINAL_LEDGER_INODE')
+    db=_database(dbpath)
+    try:
+        _original_settlement(db,reg,settlement)
+        require(db.execute("SELECT count(*) FROM reservations WHERE state!='SETTLED' OR actual IS NULL").fetchone()[0]==0,
+            'F4_FOREMAN_ORIGINAL_SETTLED_DAY_WORK_NO_UNKNOWN_PENDING')
+    finally:db.close()
+    if reg['mode']=='eth-archive':
+        require(report['publication_path'] is report['publication_sha256'] is None
+            and report['manifest_sha256']==before['current_manifest_sha256']
+            and report['actual_archive_idle'] is True,'F4_FOREMAN_ARCHIVE_HONEST_IDLE_NO_A1_PUBLICATION')
+        result=doc(folder/'result.json',65536)
+        require(result['status']=='F4_ONGOING_ARCHIVE_GUARDED_IDLE_NO_APPROVED_DAY_WORK'
+            and result['provider_requests']==0 and result['archive_work_performed'] is False
+            and result['consumer_released'] is False and result['accepted_frontier_advanced'] is False,
+            'F4_FOREMAN_ARCHIVE_IDLE_IS_NOT_MARKET_UPDATE_OR_PUBLICATION')
+        require(doc(ROOT/'frontier.json',65536)==before
+            and sha(read(STORAGE/'_primus_metadata/release_manifest.json'))==before['current_manifest_sha256'],
+            'F4_FOREMAN_ARCHIVE_MUST_NOT_ADOPT_EXTERNAL_FRONTIER')
+        return
+    pubpath=folder.parent/('host-'+cycle)/'cycle-publication.json';pubraw=read(pubpath,MIB)
+    require(report['publication_path']==str(pubpath) and sha(pubraw)==report['publication_sha256'],
+        'F4_FOREMAN_ACTUAL_PUBLICATION_RECEIPT_BYTES')
+    pub=strict_json(pubraw)
+    require(pub['container_id']==cid and pub['cycle']==cycle
+        and pub['previous_manifest_sha256']==before['current_manifest_sha256']
+        and pub['manifest_sha256']==report['manifest_sha256']
+        and pub['actual_three_environments_pre_and_post_passed'] is True
+        and pub['original_native_source_cycle_authenticated'] is True
+        and pub['commissioning_certificate_sha256']==cfg['commissioning_certificate_sha256']
+        and pub['ongoing_day_work_token']==reg['daily_work_token']
+        and sha(read(STORAGE/'_primus_metadata/release_manifest.json'))==pub['manifest_sha256'],
+        'F4_FOREMAN_ACTUAL_OWN_CAS_AND_THREE_USERS_NO_FOLLOW_LATEST')
+    after=dict(before,current_manifest_sha256=pub['manifest_sha256'],previous_cycle=cycle,
+        publication_sha256=sha(pubraw),settlement_sha256=sha(settlement_raw))
+    frontier(after)
+    # A root-owned same-directory atomic replacement, no accepted/source pin
+    # mutation. Every successor Bobby namespace sees a fresh read-only bind.
+    pending=ROOT/'frontier.json.pending'
+    require(not pending.exists(),'F4_FOREMAN_NO_UNRESOLVED_FRONTIER_TRANSACTION')
+    # An actual root file lock serializes all three timer modes. A stale or
+    # unrelated frontier never becomes the next accepted pin after settlement.
+    lock=os.open(ROOT,os.O_RDONLY|os.O_DIRECTORY)
+    try:
+        fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        require(doc(ROOT/'frontier.json',65536)==before,'F4_FOREMAN_ROOT_FRONTIER_CAS_CHANGED')
+        install_bytes(pending,encoded(after));guard();os.replace(pending,ROOT/'frontier.json')
+    finally:os.close(lock)
+    fd=os.open(ROOT,os.O_RDONLY|os.O_DIRECTORY)
+    try:os.fsync(fd)
+    finally:os.close(fd)
+
+
+def install():
+    global _meter
+    require(os.getuid()==os.geteuid()==0 and not ROOT.exists(),
+        'F4_INSTALL_ONE_NEW_PROTECTED_CONTROL_ROOT')
+    _meter=Finalization()
+    protected(ROOT.parent,directory=True)
+    config=doc(PACKET/'production-config.json')
+    completed=doc(PACKET/'commissioning-completion.json')
+    require(completed['status']=='F4_ACTUAL_ORIGINAL_COMMISSIONING_PASS_READY_TO_INSTALL'
+        and completed['source_zip_sha256']==config['source_zip_sha256'],
+        'F4_INSTALL_GENUINE_COMMISSIONING_BEFORE_INSTALL')
+    # This collects real manager/Docker/ledger/root-HTTP evidence. Neither the
+    # writable completion summary nor commissioning_bindings grants install.
+    facts=verify_commissioning(config)
+    cert_raw=read(PACKET/'certificate.json',ongoing.MAX_CERTIFICATE)
+    frozen=ongoing.certificate(cert_raw,expected_sha256=completed['certificate_sha256'],
+        activation=config['activation_binding'],scope=config['scope_sha256'],source_sha256=config['source_zip_sha256'])
+    proof_dir=PACKET/'commissioning-proofs'
+    body=frozen.document();pins={body[k] for k in ('growth_baseline_sha256','commissioning_sha256',
+        'host_profile_sha256','finite_settlement_sha256')}
+    for item in body['datasets']:pins.update(item[k] for k in ongoing.PROOFS)
+    documents={pin:read(proof_dir/(pin+'.json'),operations.MAX_PROOF_BYTES) for pin in pins}
+    operations.commissioning_bindings(frozen,documents=documents)
+    body=frozen.document()
+    require(completed['manifest_sha256']==facts['manifest_sha256']
+        and body['ledger_identity']==facts['ledger_identity']
+        and body['growth_baseline_sha256']==facts['growth_baseline_sha256']
+        and body['finite_worker_tokens']==[config['finite_token']],
+        'F4_INSTALL_CERTIFICATE_REJOINS_REAL_ORIGINAL_LEDGER_GROWTH_AND_WORKER')
+    commissioning=strict_json(documents[body['commissioning_sha256']])
+    stable=set(facts)-{'observed_ms','finite_state','finite_actual'}
+    require(all(commissioning.get(k)==facts[k] for k in stable),
+        'F4_INSTALL_NO_SYNTHETIC_COMMISSIONING_PROOF_SUBSTITUTION')
+    finite_proof=strict_json(documents[body['finite_settlement_sha256']])
+    require(finite_proof.get('schema')=='HMD_F4_ORIGINAL_FINITE_SETTLEMENT_V1'
+        and finite_proof.get('token')==config['finite_token'] and finite_proof.get('state')=='PASS'
+        and finite_proof.get('source_zip_sha256')==config['source_zip_sha256']
+        and finite_proof.get('actual')==facts['finite_actual'],
+        'F4_INSTALL_EXACT_PHYSICAL_FINITE_PASS_NOT_CONTENT_GREEN')
+    for item in body['datasets']:
+        require(item['canary_sha256']==sha(encoded(facts['cycle_publications']['canary']))
+            and item['scheduled_cycle_sha256']==sha(encoded(facts['cycle_publications']['scheduled']))
+            and item['heartbeat_sha256']==facts['heartbeat_sha256'],
+            'F4_INSTALL_ALL_SIX_PROOFS_BIND_ACTUAL_ORIGINAL_CYCLES')
+    require(sha(read(STORAGE/'_primus_metadata/release_manifest.json'))==completed['manifest_sha256'],
+        'F4_INSTALL_EXACT_OWN_SCHEDULED_MANIFEST')
+    files=operations.descriptors()['files']
+    for filename in files:
+        path=Path(filename)
+        require(not path.exists() and show(path.name,'LoadState')['LoadState']=='not-found',
+            'F4_INSTALL_ONLY_UNUSED_SIX_APPROVED_UNIT_NAMES')
+    source=read(Path(config['source_path']))
+    require(sha(source)==config['source_zip_sha256'],'F4_INSTALL_QUALIFIED_SOURCE_PIN')
+    accepted=dict(schema='HMD_F4_ONGOING_ACCEPTED_CONTROL_V1',certificate_sha256=frozen.sha256,
+        source_zip_sha256=config['source_zip_sha256'],activation_binding=config['activation_binding'],
+        scope_sha256=config['scope_sha256'],growth_baseline_sha256=body['growth_baseline_sha256'],
+        proof_files={pin:pin+'.json' for pin in pins})
+    accepted_raw=encoded(accepted)
+    ongoing_config=dict(schema='HMD_F4_ONGOING_RUNTIME_CONFIG_V1',
+        source_zip_sha256=config['source_zip_sha256'],accepted_control_sha256=sha(accepted_raw),
+        commissioning_certificate_sha256=frozen.sha256,activation_binding=config['activation_binding'],
+        scope_sha256=config['scope_sha256'],growth_baseline_sha256=body['growth_baseline_sha256'],
+        manifest_sha256=completed['manifest_sha256'],work_limits=config['ongoing_work_limits'])
+    from tools.okx_overnight.f4_production18_ongoing import checked_config
+    checked_config(ongoing_config)
+    initial_frontier=dict(schema='HMD_F4_ONGOING_FRONTIER_V1',
+        initial_manifest_sha256=completed['manifest_sha256'],current_manifest_sha256=completed['manifest_sha256'],
+        previous_cycle=None,publication_sha256=None,settlement_sha256=None,certificate_sha256=frozen.sha256)
+    planned={ROOT/'proofs'/(pin+'.json'):(raw,0o640) for pin,raw in documents.items()}
+    planned.update({ROOT/'certificate.json':(cert_raw,0o640),ROOT/'source.zip':(source,0o640),
+        ROOT/'accepted.json':(accepted_raw,0o640),ROOT/'runtime-config.json':(encoded(ongoing_config),0o640),
+        ROOT/'frontier.json':(encoded(initial_frontier),0o640),
+        ROOT/'control.py':(root_bootstrap(config['source_zip_sha256']),0o640)})
+    for filename,content in files.items():
+        # Only this protected foreman's root frontier is writable; source,
+        # certificate and accepted pins are never replaced by foreman code.
+        content=content.replace('ReadWritePaths='+str(STATE)+'\n',
+            'ReadWritePaths='+str(STATE)+' '+str(ROOT)+'\n')
+        content=content.replace('[Service]\n','RefuseManualStart=yes\n\n[Service]\n')
+        planned[Path(filename)]=(content.encode(),0o644)
+    preflight_output(planned,reserve=65536)
+    ROOT.mkdir(mode=0o750);os.chown(ROOT,0,1000)
+    (ROOT/'proofs').mkdir(mode=0o750);os.chown(ROOT/'proofs',0,1000)
+    for path,(raw,mode) in planned.items():install_bytes(path,raw,mode)
+    command(['/usr/bin/systemctl','daemon-reload'],timeout=20)
+    for mode in n2_services.MODES:
+        command(['/usr/bin/systemctl','enable','--now',n2_services.name(mode)+'.timer'],timeout=20)
+    observed={mode:show(n2_services.name(mode)+'.timer','LoadState','ActiveState','SubState',
+        'Unit','NextElapseUSecRealtime','UnitFileState') for mode in n2_services.MODES}
+    require(all(v.get('LoadState')=='loaded' and v.get('ActiveState')=='active'
+        and v.get('UnitFileState')=='enabled' and v.get('Unit')==n2_services.name(mode)+'.service'
+        for mode,v in observed.items()),
+        'F4_INSTALL_ACTUAL_ENABLED_TIMERS_NOT_RENDERED_DESCRIPTOR')
+    write_document(PACKET/'installation-observed.json',dict(status='INSTALLED_ENABLED_REQUIRES_ACTUAL_SCHEDULED_OBSERVATION',
+        certificate_sha256=frozen.sha256,actual_timers=observed,epoch=time.time()))
+
+
+def preflight_output(planned,*,reserve):
+    require(type(planned) is dict and type(reserve) is int and reserve>=0
+        and all(type(raw) is bytes and type(mode) is int for raw,mode in planned.values()),
+        'F4_INSTALL_EXACT_BOUNDED_WRITE_PLAN')
+    require(sum(len(raw) for raw,_ in planned.values())+reserve<=FINAL_LIMITS['output_bytes'],
+        'F4_INSTALL_WHOLE_ROOT_OUTPUT_FITS_BEFORE_FIRST_WRITE')
+    guard()
+
+
+def main():
+    parser=argparse.ArgumentParser();parser.add_argument('--mode',choices=n2_services.MODES)
+    parser.add_argument('--accepted');parser.add_argument('--install',action='store_true')
+    args=parser.parse_args()
+    require((args.install and args.mode is None and args.accepted is None)
+        or (not args.install and args.mode in n2_services.MODES and args.accepted==str(ROOT/'accepted.json')),
+        'F4_INSTALL_EXACT_CLI_MODE')
+    install() if args.install else foreman(args.mode)
+
+
+if __name__=='__main__':main()
