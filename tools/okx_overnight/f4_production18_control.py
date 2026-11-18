@@ -1,0 +1,427 @@
+"""One approved production transition group, never an import-time grant.
+
+Frozen qualification, whole-cost admission and original ledger settlement come
+before market work. Unknown cost, drift or a failed gate retains evidence and
+never calls the next stage. There is no automatic retry or new quota here.
+"""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import resource
+import sqlite3
+import subprocess
+import time
+from functools import wraps
+
+from collectors.okx.catalog import strict_json
+from collectors.okx.venue_bars import require
+from collectors.okx.venue_journal import encoded
+from tools.okx_overnight.authority import exclusive_bytes,exclusive_json
+from tools.okx_overnight import f4_production18 as packet
+from tools.okx_overnight import f4_production18_runtime as runtime
+from tools.okx_overnight import f_finish_f4_amendment as amendment
+from tools.okx_overnight import f_finish_f4_ongoing as ongoing
+from tools.okx_overnight import f_finish_f4_operations as operations
+from tools.okx_overnight import f_finish_f4_schedule as schedule
+from tools.okx_overnight import f_finish_f4_whole_fit as fit
+from tools.okx_overnight import f_finish_budget as finite,n04_budget as daily,n2_services
+from tools.okx_overnight.n02_tests import normal_slot
+from tools.okx_overnight.f4_production18_bounds import HostPhases
+
+ROOT,STAGE,SHARED=packet.ROOT,runtime.STAGE,runtime.SHARED
+MIB,GIB=1024**2,1024**3
+NATIVE=ROOT/'native-1-2g'
+LOWER=ROOT/'native-2-1g'
+
+
+def sha(raw):return hashlib.sha256(raw).hexdigest()
+def read(path,cap=4*MIB):return packet.read(Path(path),cap)
+def doc(path,cap=4*MIB):return strict_json(read(path,cap))
+def now_ms():return int(time.time()*1000)
+
+
+def phase_bound(name):
+    """Actual named source envelope, not a caller's qualification callback."""
+    def decorate(function):
+        @wraps(function)
+        def run(*args,**kwargs):
+            bounds=HostPhases(guard=lambda:require(time.time()<amendment.DEADLINE,
+                'F4_CONTROL_FIXED_PACKET_DEADLINE'),charge=lambda kind,amount:None)
+            with bounds.phase(name):return function(*args,**kwargs)
+        return run
+    return decorate
+
+
+def qualified_source():
+    """Actual same-ZIP offline terminal proofs, not a supplied PASS flag."""
+    from tools.okx_overnight import f4_production18_native as native
+    first=doc(NATIVE/'config.json');second=doc(LOWER/'config.json')
+    require(first['source_zip_sha256']==second['source_zip_sha256']
+        and first['source_sha256']==second['source_sha256']
+        and first['params']['expected_test_ids']==second['params']['expected_test_ids'],
+        'F4_CONTROL_EXACT_SAME_SOURCE_AND_FULL_SUITE_IN_BOTH_PROFILES')
+    for folder,cfg,memory in ((NATIVE,first,2*GIB),(LOWER,second,GIB)):
+        result=doc(folder/'result.json',16*MIB)
+        require(result['status']=='PASS' and result['failure'] is None
+            and result['source_zip_sha256']==first['source_zip_sha256']
+            and sha(read(folder/'source.zip'))==first['source_zip_sha256'],
+            'F4_CONTROL_GENUINE_MATCHING_NATIVE_PASS_REQUIRED')
+        report=result['report']
+        require(report['status']=='FROZEN_NATIVE_PASS_NOT_COMMISSIONING'
+            and report['tests_run']==cfg['params']['expected_tests']
+            and report['failures']==report['errors']==report['skips']==0,
+            'F4_CONTROL_FULL_NATIVE_INVENTORY_NO_SKIPS')
+        actual=json.loads(subprocess.check_output(['sudo','-n','docker','inspect',result['container_id']],timeout=20))[0]
+        require(actual['Id']==result['container_id'] and actual['Image']==native.IMAGE
+            and actual['RestartCount']==0 and actual['State']['Status']=='exited'
+            and actual['State']['Pid']==actual['State']['ExitCode']==0
+            and not actual['State']['OOMKilled'] and actual['HostConfig']['NetworkMode']=='none'
+            and actual['HostConfig']['Memory']==actual['HostConfig']['MemorySwap']==memory
+            and actual['HostConfig']['NanoCpus']==1000000000,
+            'F4_CONTROL_INDEPENDENT_ACTUAL_NATIVE_TERMINAL_PROFILE')
+    head=subprocess.check_output(['git','rev-parse','HEAD'],cwd=packet.REPO).decode().strip()
+    for name,pin in first['source_sha256'].items():
+        require(sha(read(packet.REPO/name))==pin
+            and sha(subprocess.check_output(['git','show',head+':'+name],cwd=packet.REPO))==pin,
+            'F4_CONTROL_ALL_FROZEN_SOURCE_STILL_COMMITTED_UNCHANGED')
+    return first
+
+
+def headrooms(authority,state):
+    stage=state['per_stage']['F4'];cap=state['effective_stage_caps']['F4']
+    f4=finite.costs(cpu_millis=cap[0]-stage['cpu_millis'],read_bytes=cap[1]-stage['read_bytes'],
+        output_bytes=cap[2]-stage['output_bytes'],
+        requests=finite.CAPS['requests']-state['charged']['requests'],
+        response_bytes=finite.CAPS['response_bytes']-state['charged']['response_bytes'])
+    used={k:authority['whole_amended_before'][k]+state['charged'][k]
+        -authority['original_ledger_before']['charged'][k] for k in packet.WHOLE_CAPS}
+    return f4,finite.costs(**{k:packet.WHOLE_CAPS[k]-used[k] for k in used})
+
+
+def work_limits(priced):
+    """Two disjoint work leases inside the admitted original two-cycle cost."""
+    result=daily.costs(**{k:(priced[k]+1)//2 for k in
+        ('cpu_millis','read_bytes','output_bytes','wall_millis')})
+    require(result['cpu_millis']>60000 and result['read_bytes']>512*MIB
+        and result['output_bytes']>MIB and result['wall_millis']>120000
+        and all(result[k]<=daily.CAPS[k] for k in daily.CAPS),
+        'F4_CONTROL_EACH_CYCLE_INSIDE_ORIGINAL_SHARED_DAY')
+    return result
+
+
+def prepare():
+    """Close original PREP once and reserve ONE WORKER only after whole FIT."""
+    normal_slot();resource.setrlimit(resource.RLIMIT_CPU,(55,60))
+    authority,state=packet.authority();packet.activation.host();cfg=qualified_source()
+    require(sha(read(runtime.STORAGE/'_primus_metadata/release_manifest.json'))==packet.MANIFEST,
+        'F4_CONTROL_ORIGINAL_EXPLICIT_MANIFEST_NO_REPIN')
+    scope=sha(encoded(dict(schema='HMD_F4_ORIGINAL_SIX_FAMILY_PRODUCTION_SCOPE_V1',
+        scope=fit.SCOPE,datasets=sorted(ongoing.ELIGIBLE),failed_a1_excluded=True)))
+    config=dict(schema='HMD_F4_PRODUCTION_CONFIG_20261118_V1',
+        activation_binding=authority['binding'],scope_sha256=scope,
+        first_preparation_epoch=amendment.FIRST,deadline_epoch=amendment.DEADLINE,
+        finite_token=runtime.WORKER_TOKEN,source_zip_sha256=cfg['source_zip_sha256'],
+        source_path=str(STAGE/'source.zip'),manifest_sha256=packet.MANIFEST,
+        native_profiles=dict(finite=str(NATIVE),ongoing=str(LOWER)))
+    from tools.okx_overnight import f4_production18_costs as costing
+    costs=costing.build(config)
+    # Preserve even a refusal, but never create a new stage/day or market hold
+    # to turn unknown terms into executable authority.
+    exclusive_json(ROOT/'whole-cost-observation.json',costs)
+    f4,whole=headrooms(authority,state)
+    report=fit.screen(terms=costs['terms'],pins=costs['pins'],scope=fit.SCOPE,
+        f4_remaining=f4,whole_remaining=whole,
+        daily_remaining=finite.costs(**{k:daily.CAPS[k] for k in finite.costs()}),
+        available_wall_millis=max(0,int((amendment.DEADLINE-time.time()-180)*1000)),
+        temp_cap_bytes=4*GIB)
+    exclusive_json(ROOT/'whole-fit-before-admission.json',report);fit.require_fit(report)
+    limits=work_limits(report['priced_subset_with_margin'])
+    config['per_cycle_work_limits']=limits
+    config['ongoing_work_limits']={mode:dict(limits,wall_millis=min(limits['wall_millis'],
+        n2_services.worker_profile(mode)['wall_seconds']*1000)) for mode in n2_services.MODES}
+    runtime.prepare_shared(config)
+    (SHARED/'foreman').mkdir(mode=0o750)
+    exclusive_bytes(STAGE/'source.zip',read(NATIVE/'source.zip'))
+    exclusive_json(ROOT/'qualified-costs.json',costs)
+    exclusive_json(ROOT/'production-config.json',config)
+    # Full PREP reservation is conservatively debited, not relabelled measured
+    # CPU. It covers coding/controllers/native/failed preparation too.
+    with runtime.original_db() as db:
+        finite.settle(db,binding=authority['binding'],token=packet.TOKEN,
+            actual=amendment.PREP,outcome='PASS',now_ms=now_ms(),temp_peak_bytes=512*MIB)
+        exclusive_json(ROOT/'preparation-settlement.json',dict(status='PASS',
+            basis='FULL_APPROVED_PREP_CONSERVATIVE_DEBIT_NOT_FAKE_MEASUREMENT',
+            actual=amendment.PREP,original_token=packet.TOKEN))
+        budget=finite.costs(**{k:report['priced_subset_with_margin'][k] for k in finite.costs()})
+        finite.reserve(db,binding=authority['binding'],token=runtime.WORKER_TOKEN,
+            stage='F4',kind='WORKER',source_sha=cfg['source_zip_sha256'],budget=budget,
+            now_ms=now_ms(),temp_peak_bytes=report['priced_subset_with_margin']['temp_peak_bytes'])
+        exclusive_json(ROOT/'market-admission.json',dict(status='ONE_ORIGINAL_F4_WORKER_RESERVED',
+            token=runtime.WORKER_TOKEN,source_zip_sha256=cfg['source_zip_sha256'],
+            budget=budget,whole_fit_sha256=sha(read(ROOT/'whole-fit-before-admission.json'))))
+    print(json.dumps(dict(status='READY_FOR_ONE_REAL_CANARY',source_zip_sha256=cfg['source_zip_sha256'])))
+
+
+def queue_scheduled():
+    """Real root-owned timer; distinct work reserved only after canary settles."""
+    normal_slot();config=runtime.approved_config();db=runtime.original_db()
+    meter=runtime.HostMeter(config['per_cycle_work_limits'],amendment.DEADLINE)
+    bounds=HostPhases(guard=meter.guard,charge=meter.charge)
+    with runtime.shared_open(config) as shared:
+      with bounds.phase('scheduled_queue'):
+        runtime.lease_guard(config,db,shared)
+        require(shared.report(now_ms=now_ms())['pending_reservations']==0,
+            'F4_CONTROL_CANARY_INCLUSIVE_DAY_SETTLED_BEFORE_SCHEDULE')
+        result=doc(STAGE/'canary/host-cycle-result.json')
+        require(result['mode']=='canary' and result['same_finite_worker_pending'] is True,
+            'F4_CONTROL_REAL_CANARY_COMPLETE_BEFORE_TIMER')
+        unit='primus-hmd-okx-f4-stage-1-scheduled'
+        for suffix in ('.service','.timer'):
+            raw=subprocess.check_output(['sudo','-n','systemctl','show',unit+suffix,'-pLoadState'],timeout=15)
+            require(raw.strip()==b'LoadState=not-found','F4_CONTROL_ONLY_UNUSED_OWN_TRANSIENT_PAIR')
+        exclusive_json(ROOT/'scheduled-queue-intent.json',dict(unit=unit,
+            canary_result_sha256=sha(read(STAGE/'canary/host-cycle-result.json')),delay_seconds=600))
+        argv=['sudo','-n','systemd-run','--unit='+unit,'--on-active=600s',
+            '--timer-property=AccuracySec=1s','--timer-property=RandomizedDelaySec=0',
+            '--property=RefuseManualStart=yes','--property=User=bobby','--property=Group=bobby',
+            '--property=WorkingDirectory='+str(packet.REPO),'--property=Slice=primus-build.slice',
+            '--property=CPUQuota=100%','--property=MemoryMax='+str(2*GIB),
+            '--property=MemorySwapMax=0','--property=TasksMax=128','--property=Restart=no',
+            '--property=RuntimeMaxSec='+str(config['per_cycle_work_limits']['wall_millis']//1000),
+            '--setenv=PRIMUS_HMD_FINISH_F_APPROVED=approved',
+            '/usr/local/bin/primus-build','--',*runtime.host_bootstrap(
+                STAGE/'source.zip',config['source_zip_sha256'],'scheduled')]
+        subprocess.run(argv,check=True,timeout=20)
+        reference=dict(service=unit+'.service',timer=unit+'.timer')
+        for suffix in ('service','timer'):
+            reference[suffix+'_fragment_sha256']=sha(read(Path('/run/systemd/transient')/reference[suffix],128*1024))
+        # The separately priced original host OLD freeze must not be hidden
+        # inside this tiny metadata envelope, nor re-counted as timer wait.
+        with bounds.suspend():
+            reg,pin=runtime.register_cycle('scheduled',config,db,shared,meter,schedule_reference=reference)
+        # Preparation in this coordinator is already part of scheduled work;
+        # the actual timer process incorporates it before settlement.
+        exclusive_json(STAGE/'scheduled/pre-trigger-host-cost.json',dict(
+            actual=meter.guard(force=True),registration_sha256=pin,
+            original_same_work_token=reg['daily_work_token'],trigger_reference=reference))
+    db.close()
+    print(json.dumps(dict(status='REAL_TIMER_QUEUED_NOT_SCHEDULED_PASS',reference=reference)))
+
+
+@phase_bound('scheduled_heartbeat')
+def heartbeat():
+    """A progress document only; not a synthetic commissioning certificate."""
+    normal_slot();config=runtime.approved_config();db=runtime.original_db()
+    with runtime.shared_open(config) as shared:
+        runtime.lease_guard(config,db,shared)
+        publication=doc(STAGE/'host-scheduled/cycle-publication.json')
+        state=shared.report(now_ms=now_ms())
+        require(state['pending_reservations']==0 and state['stop_reason'] is None,
+            'F4_CONTROL_ALL_INCLUSIVE_WORKS_SETTLED_BEFORE_HEARTBEAT')
+        from tools.okx_overnight.f_finish_f4_pauses import TABLE
+        paused=shared.db.execute('SELECT count(*) FROM '+TABLE).fetchone()[0]
+        require(paused==0,'F4_CONTROL_NO_PAUSED_SOURCE_CAN_COMMISSION')
+        original=db.execute('SELECT gets,response FROM reservations WHERE token=?',
+            (config['finite_token'],)).fetchone()
+        stamp=now_ms()
+        beat=operations.heartbeat(activation=config['activation_binding'],scope=config['scope_sha256'],
+            source_sha256=config['source_zip_sha256'],cycle=publication['cycle'],mode='eth-rest',
+            phase='SCHEDULED_COMPLETE',manifest_sha256=publication['manifest_sha256'],
+            observed_ms=stamp,last_progress_ms=stamp,requests=original[0],response_bytes=original[1],
+            pending_rows=0,paused_series=0)
+        exclusive_json(ROOT/'heartbeat.json',beat)
+        exclusive_json(ROOT/'discord-payload.json',operations.discord_payload(beat,reason='COMMISSIONING_TEST'))
+    db.close()
+    print(json.dumps(dict(status='ACTUAL_SCHEDULED_PROGRESS_READY_FOR_HTTP_NOT_COMMISSIONED')))
+
+
+def discord_child_code(config,payload):
+    """Fixed safe transport with actual whole-process CPU/read STOP guards."""
+    return '\n'.join((
+        'import hashlib,json,os,resource,sys;from pathlib import Path',
+        'resource.setrlimit(resource.RLIMIT_CPU,(3,4))',
+        'def measured():',
+        '    u=resource.getrusage(resource.RUSAGE_SELF)',
+        '    with open("/proc/self/io","rb") as f: raw=f.read(8192)',
+        '    n=int(dict(v.split(b": ",1) for v in raw.splitlines())[b"rchar"])',
+        '    assert u.ru_utime+u.ru_stime<3 and n<=67108864',
+        '    return {"cpu_millis":int((u.ru_utime+u.ru_stime)*1000)+1,"read_bytes":n}',
+        'measured()',
+        f'p=Path({config["source_path"]!r});r=p.read_bytes()',
+        f'assert len(r)<=4194304 and hashlib.sha256(r).hexdigest()=={config["source_zip_sha256"]!r}',
+        'sys.path.insert(0,str(p))',
+        'from collectors.b0_discord_monitor import load_discord_webhook_url,send_discord_message',
+        f'b=Path({str(ROOT/"discord-payload.json")!r}).read_bytes()',
+        f'assert len(b)<=65536 and hashlib.sha256(b).hexdigest()=={sha(encoded(payload))!r}',
+        'v=json.loads(b);assert v["allowed_mentions"]=={"parse":[]}',
+        'measured()',
+        'try:',
+        f'    url=load_discord_webhook_url(Path({str(packet.activation.PHYSICAL/"secrets/discord-webhook")!r}))',
+        '    send_discord_message(url,v["content"],timeout_seconds=10)',
+        'except BaseException: raise SystemExit("F4_DISCORD_TRANSPORT_FAILED_SECRET_REDACTED") from None',
+        'actual=measured()',
+        'print("F4_DISCORD_CHILD_COST "+json.dumps(actual,sort_keys=True),flush=True)',
+        f'print("F4_DISCORD_HTTP_SUCCESS "+{sha(encoded(payload))!r},flush=True)',
+    ))
+
+
+@phase_bound('scheduled_alert')
+def alert():
+    """Root witnesses a real bounded Discord child; secret never enters output."""
+    require(os.getuid()==os.geteuid()==0,'F4_CONTROL_REAL_ROOT_TRANSPORT_WITNESS')
+    resource.setrlimit(resource.RLIMIT_CPU,(2,3))
+    config=runtime.approved_config();beat=doc(ROOT/'heartbeat.json',65536)
+    payload=doc(ROOT/'discord-payload.json',65536)
+    require(payload==operations.discord_payload(beat,reason='COMMISSIONING_TEST'),
+        'F4_CONTROL_EXACT_NO_MENTION_COMMISSIONING_PAYLOAD')
+    require(time.time()<amendment.DEADLINE-60 and not (ROOT/'alert-transport.json').exists(),
+        'F4_CONTROL_ONE_REAL_ALERT_NO_RETRY_OR_DEADLINE_RESET')
+    unit='primus-hmd-okx-f4-production18-discord.service'
+    # Only this bounded Bobby child can reach the public transport; the root
+    # ongoing foreman's AF_UNIX/no-network policy is unchanged.
+    code=discord_child_code(config,payload)
+    argv=['/usr/bin/systemd-run','--wait','--pipe','--unit='+unit,
+        '--property=User=bobby','--property=Group=bobby','--property=Slice=primus-build.slice',
+        '--property=CPUQuota=100%','--property=MemoryMax='+str(256*MIB),
+        '--property=MemorySwapMax=0','--property=TasksMax=128','--property=Restart=no',
+        '--property=NoNewPrivileges=yes','--property=CapabilityBoundingSet=',
+        '--property=RuntimeMaxSec=30','--property=WorkingDirectory='+str(packet.REPO),
+        '--property=BindReadOnlyPaths='+str(STAGE/'source.zip')+' '+str(packet.activation.PHYSICAL/'secrets/discord-webhook'),
+        runtime.PYTHON,'-I','-B','-c',code]
+    from tools.okx_overnight import f4_production18_install as installer
+    out=installer.command(argv,maximum=65536,timeout=40)
+    require(out.splitlines().count(('F4_DISCORD_HTTP_SUCCESS '+sha(encoded(payload))).encode())==1,
+        'F4_CONTROL_ACTUAL_HTTP_SUCCESS_OUTPUT_REQUIRED')
+    actual=installer.show(unit,'Id','Result','ExecMainStatus','NRestarts','InvocationID')
+    costs=[strict_json(v.split(b' ',1)[1]) for v in out.splitlines()
+        if v.startswith(b'F4_DISCORD_CHILD_COST ')]
+    require(len(costs)==1 and set(costs[0])=={'cpu_millis','read_bytes'}
+        and all(type(v) is int and v>=0 for v in costs[0].values())
+        and costs[0]['cpu_millis']<=3000 and costs[0]['read_bytes']<=64*MIB,
+        'F4_CONTROL_ACTUAL_BOUNDED_DISCORD_CHILD_COST_REQUIRED')
+    require(actual['Result']=='success' and actual['ExecMainStatus']==actual['NRestarts']=='0'
+        and actual['Id']==unit and len(actual['InvocationID'])==32,
+        'F4_CONTROL_ACTUAL_DISCORD_UNIT_TERMINAL')
+    receipt=dict(schema='HMD_F4_ACTUAL_DISCORD_TRANSPORT_V1',status='DELIVERED',
+        unit=unit,actual_unit=actual,heartbeat_sha256=sha(read(ROOT/'heartbeat.json',65536)),
+        payload_sha256=sha(encoded(payload)),source_zip_sha256=config['source_zip_sha256'],
+        cycle=beat['cycle'],http_success_observed=True,actual_child_cost=costs[0])
+    installer.install_bytes(ROOT/'alert-transport.json',encoded(receipt))
+    print(json.dumps(dict(status='REAL_DISCORD_TRANSPORT_DELIVERED_SECRET_NOT_SERIALIZED')))
+
+
+def series_from_plan(plan,proof):
+    """Explicit original source membership, not wildcard dataset authority."""
+    from tools.okx_overnight.f_finish_f4_pauses import venue_series,Series
+    members={}
+    def add(item):members[item.key()]=[item.family,item.dataset,item.kind,item.identity]
+    for item in plan['venue_windows']:
+        window=runtime.cycle.window(item)
+        add(venue_series(window))
+    for item in proof['core_profiles']:
+        add(Series('core','okx_core_history_v1',item['kind'],item['identity']))
+    add(Series('liquidity','okx_rfq_public_executions_v1','packages','ETH'))
+    for kind in ('candles_1m','candles_1Dutc'):
+        add(Series('liquidity','okx_nitro_market_history_v1',kind,runtime.cycle.SPREAD))
+    require({row[1] for row in members.values()}==ongoing.ELIGIBLE,
+        'F4_CONTROL_ALL_SIX_ORIGINAL_NATIVE_SERIES_NO_A1')
+    return [members[key] for key in sorted(members)]
+
+
+@phase_bound('finalization')
+def complete():
+    """Root-independent actual witness -> original settlement -> certificate.
+
+    No next stage is authorized by a caller-supplied dict or fixture receipt.
+    Real timer/user/HTTP facts and exact original accounting are verified by
+    the independent root collector before it can construct protected controls.
+    """
+    require(os.getuid()==os.geteuid()==0,'F4_CONTROL_ROOT_FINAL_AUTHENTICATION')
+    from tools.okx_overnight import f4_production18_install as installer
+    installer._meter=installer.Finalization()
+    config=runtime.approved_config()
+    require(time.time()<amendment.DEADLINE-60 and not (ROOT/'certificate.json').exists(),
+        'F4_CONTROL_ONE_ORIGINAL_CERTIFICATE_BEFORE_FIXED_DEADLINE')
+    observed=installer.verify_commissioning(config,allow_pending_finite=True)
+    with runtime.original_db() as db:
+        row=db.execute('SELECT reserved FROM reservations WHERE token=?',
+            (config['finite_token'],)).fetchone()
+        require(row is not None,'F4_CONTROL_EXISTING_ORIGINAL_FINITE_HOLD')
+        actual=finite.costs(**strict_json(row[0]))
+        finite.settle(db,binding=config['activation_binding'],token=config['finite_token'],
+            actual=actual,outcome='PASS',now_ms=now_ms())
+    final=installer.verify_commissioning(config)
+    proofs=ROOT/'commissioning-proofs';require(not proofs.exists(),'F4_CONTROL_ONE_PROOF_GRAPH')
+    proofs.mkdir(mode=0o750);os.chown(proofs,0,1000)
+    documents={}
+    def add(value):
+        raw=value if type(value) is bytes else encoded(value)
+        pin=sha(raw)
+        require(len(raw)<=operations.MAX_PROOF_BYTES and type(strict_json(raw)) is dict,
+            'F4_CONTROL_BOUNDED_ACTUAL_PROOF_JSON')
+        if pin not in documents:
+            installer.install_bytes(proofs/(pin+'.json'),raw);documents[pin]=raw
+        return pin
+    commissioning=add(observed)
+    baseline=add(read(SHARED/'baseline.json',65536))
+    settlement=add(dict(schema='HMD_F4_ORIGINAL_FINITE_SETTLEMENT_V1',token=config['finite_token'],
+        source_zip_sha256=config['source_zip_sha256'],actual=actual,state='PASS',
+        basis='FULL_ORIGINAL_RESERVED_UPPER_BOUND_CONSERVATIVE_DEBIT_NOT_FAKE_MEASUREMENT'))
+    host=add(dict(schema='HMD_F4_ACTUAL_HOST_PROFILE_GRAPH_V1',
+        actual_cycles=observed['cycle_registrations'],native_profiles=config['native_profiles']))
+    canary=add(read(STAGE/'host-canary/cycle-publication.json',MIB))
+    scheduled=add(read(STAGE/'host-scheduled/cycle-publication.json',MIB))
+    beatraw=read(ROOT/'heartbeat.json',65536);beat=strict_json(beatraw);beatpin=add(beatraw)
+    alertpin=add(dict(schema=operations.DELIVERY_SCHEMA,status='DELIVERED',provider='discord-webhook',
+        reason='COMMISSIONING_TEST',heartbeat_sha256=beatpin,source_sha256=config['source_zip_sha256'],
+        cycle=beat['cycle'],payload_sha256=sha(read(ROOT/'discord-payload.json',65536))))
+    manifest=doc(runtime.STORAGE/'_primus_metadata/release_manifest.json')
+    # Keep one original audit on disk, not six embedded copies of both cycle
+    # results. Root independently re-authenticated these exact originals above.
+    # These refs are provenance, never a substitute for that actual verifier.
+    results={mode:dict(path=str(STAGE/mode/'result.json'),
+        sha256=sha(read(STAGE/mode/'result.json',4*MIB)),
+        registration_sha256=sha(read(STAGE/mode/'registration.json',65536)))
+        for mode in ('canary','scheduled')}
+    rows=[]
+    readerpin=add(dict(schema='HMD_F4_ACTUAL_INSTALLED_READER_GRAPH_V1',actual_users=observed['actual_users']))
+    for entry in manifest['datasets']:
+        if entry['dataset_id'] not in ongoing.ELIGIBLE:continue
+        acceptance=add(dict(schema='HMD_F4_EXECUTED_ORIGINAL_NATIVE_AUDIT_GRAPH_V1',
+            dataset_id=entry['dataset_id'],source_zip_sha256=config['source_zip_sha256'],
+            actual_original_cycles=results))
+        rows.append(dict(dataset_id=entry['dataset_id'],release_sha256=add(entry),
+            acceptance_sha256=acceptance,reader_sha256=readerpin,acl_sha256=readerpin,
+            canary_sha256=canary,scheduled_cycle_sha256=scheduled,heartbeat_sha256=beatpin,alert_sha256=alertpin))
+    body=dict(schema=ongoing.SCHEMA,activation=config['activation_binding'],scope_sha256=config['scope_sha256'],
+        source_sha256=config['source_zip_sha256'],binding=runtime.dual.binding(config['activation_binding'],config['scope_sha256']),
+        policy_sha256=runtime.dual.policy(config['scope_sha256']),ledger_identity=observed['ledger_identity'],
+        growth_baseline_sha256=baseline,commissioning_sha256=commissioning,host_profile_sha256=host,
+        finite_settlement_sha256=settlement,finite_worker_tokens=[config['finite_token']],qualified_at_ms=now_ms(),
+        datasets=sorted(rows,key=lambda v:v['dataset_id']),series=series_from_plan(
+            doc(STAGE/'scheduled/request-plan.json'),doc(STAGE/'scheduled/host-input-proof.json',16*MIB)))
+    raw=encoded(body);frozen=ongoing.certificate(raw,expected_sha256=sha(raw),
+        activation=config['activation_binding'],scope=config['scope_sha256'],source_sha256=config['source_zip_sha256'])
+    operations.commissioning_bindings(frozen,documents=documents)
+    installer.install_bytes(ROOT/'certificate.json',raw)
+    installer.install_bytes(ROOT/'commissioning-completion.json',encoded(dict(
+        status='F4_ACTUAL_ORIGINAL_COMMISSIONING_PASS_READY_TO_INSTALL',
+        source_zip_sha256=config['source_zip_sha256'],certificate_sha256=frozen.sha256,
+        manifest_sha256=final['manifest_sha256'],original_worker_token=config['finite_token'],
+        actual_root_verification_sha256=sha(encoded(final)),
+        original_shared_day_settled=True,updater_installed=False,updater_scheduled_cycle_observed=False)))
+    print(json.dumps(dict(status='ACTUAL_ORIGINAL_COMMISSIONING_PASS_NOT_YET_INSTALLED',
+        certificate_sha256=frozen.sha256)))
+
+
+def main():
+    parser=argparse.ArgumentParser();parser.add_argument('mode',choices=(
+        'prepare','queue-scheduled','heartbeat','alert','complete'))
+    mode=parser.parse_args().mode
+    dict(prepare=prepare,**{'queue-scheduled':queue_scheduled},heartbeat=heartbeat,
+        alert=alert,complete=complete)[mode]()
+
+
+if __name__=='__main__':main()

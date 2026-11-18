@@ -351,5 +351,22 @@ def authenticate(reg):
     """
     _names(reg)
     normal_slot()
-    _validate(reg, _collect(reg))
+    actual=_collect(reg)
+    _validate(reg, actual)
+    # Persist original independently collected PID1/manager/proc evidence so
+    # the final root installer can rejoin this exact invocation after exit.
+    # This is an additive actual-runtime receipt, never a supplied gate.
+    from copy import deepcopy
+    from tools.okx_overnight.authority import exclusive_json
+    saved=deepcopy(actual)
+    saved['journal']=saved['journal'].decode('utf-8')
+    for row in saved['fragments'].values():row['raw']=row['raw'].decode('utf-8')
+    folder=Path(profile.CONTROL)/reg['relative_folder']
+    path=folder/'scheduled-trigger-evidence.json'
+    # Generated content tests mock collection without a physical registered
+    # own cycle; do not turn them into runtime publication evidence.
+    if folder.is_dir() and (folder/'registration.json').is_file():
+        exclusive_json(path,dict(schema='HMD_F4_ACTUAL_SCHEDULED_TRIGGER_V1',
+            registration_sha256=hashlib.sha256(bounded(folder/'registration.json')).hexdigest(),
+            actual=saved))
     return None

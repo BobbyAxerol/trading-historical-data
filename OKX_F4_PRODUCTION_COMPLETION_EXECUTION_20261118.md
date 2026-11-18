@@ -28,3 +28,25 @@ is claimed from these source fixtures.
 
 Scope/retention/profiles/stop gates are exactly sections3–12 of the approved
 card. No micro-approval is needed for an in-scope fix or PASS transition.
+
+## Production transition source (18 November, before native admission)
+
+The controller now composes, in order: both exact frozen native profiles;
+fourteen-term whole-cost admission; the original PREP settlement and one
+original finite WORKER; real canary; a distinct PID1 timer-triggered cycle;
+actual three-environment pre/post publication checks; real Discord delivery;
+independent root verification; original finite settlement; and installation
+of the six approved updater unit files. Installation is not reported as an
+observed scheduled ongoing cycle.
+
+The original scheduled-trigger evidence is retained for independent root
+revalidation. Discord credentials are loaded only inside the bounded transport
+child, never serialized into evidence or command output. Source guards bound
+the child to 3 CPU-seconds/64 MiB reads and the root transport phase separately.
+Root completion and unit installation have distinct finite source fences.
+
+Matching controller, installer and schedule standard-library/generated tests:
+**34 PASS, zero skips**, 0.197 seconds. This is source evidence only: **no new
+native start, market call, production CAS, timer enablement or F4 completion
+is claimed by this entry**. The matching frozen native suite and actual
+commissioning gates above remain mandatory.

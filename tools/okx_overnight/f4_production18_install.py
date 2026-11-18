@@ -702,6 +702,13 @@ def promote(cfg,before,report):
 
 
 def install():
+    """Tighter finite installation fence, not a new ongoing Work envelope."""
+    from tools.okx_overnight.f4_production18_bounds import HostPhases
+    bounds=HostPhases(guard=lambda:None,charge=lambda kind,amount:None)
+    with bounds.phase('root_install'):return _install()
+
+
+def _install():
     global _meter
     require(os.getuid()==os.geteuid()==0 and not ROOT.exists(),
         'F4_INSTALL_ONE_NEW_PROTECTED_CONTROL_ROOT')
