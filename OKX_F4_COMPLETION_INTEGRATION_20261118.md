@@ -1,0 +1,131 @@
+# F4 — completion integration, 18 November 2026
+
+## 1. Authority and objective
+
+Bobby approved: “OK tôi duyệt hết F4, bạn làm hết ngay nhé”. Continue the
+original F4 scope: full remaining cost fit → actual controller/canary → three
+installed environments and original publication → genuinely scheduled cycle →
+heartbeat/Discord → qualified ongoing incremental controls. This approval does
+not reset any numerical budget, fixed clock, start allowance or failed receipt.
+
+## 2. Scope and exclusions
+
+Retain all six original families: core reference, venue 1m/5m metrics/daily,
+RFQ and Nitro. Retain 541 physical venue tails/556 native plans, eight latest
+core roles, 64-page RFQ allowance, Nitro native 1m/daily, all mixed-package legs,
+and Bobby's two plus Thanhvuong's one installed environments pre/post CAS.
+A1 remains `BLOCKED_RETAINED`; F5 is not started. No image build/pull, dependency
+install, consumer environment mutation, raw deletion, other-project change,
+public manifest auto-repin, push or merge.
+
+## 3. Canonical pins and original inputs
+
+Current narrowly owner-approved read manifest:
+`1e1f71b932231335e4942bddb6c95373d3771d9ec2d0f2ce3b4132d57350bec9`.
+Reuse the actual successful full-old density/shadow costs in
+`OKX_F4_WHOLE_OLD_MEASUREMENT_RESULT_20261118.md`; do not repeat those scans or
+the earlier consumed starts. Full-old shadow costs 129.946601 CPU-seconds by
+the independent manager, not the obsolete unmeasured 30-second assumption.
+
+## 4. Architecture and existing primitives
+
+Reuse original Session, finite/day ledgers, journals, source audits, typed
+Parquet projectors, immutable index/locator unions, supervisor watchdog,
+Assembly/Placement, actual-user units and CAS. No alternate normalizer, lake,
+new quota database or researcher access to private state.
+
+New controller joins original clean native terminal → original publisher;
+exclusive intent and retained failure forbid implicit retry. A scheduled
+successor requires the actual accepted canary's hashed completion/publication,
+its own accepted manifest and distinct cycle, plus independently collected
+systemd invocation/trigger facts. A supplied reference is not execution proof.
+
+## 5. Whole-pipeline screening
+
+`f_finish_f4_whole_fit.py` includes BOTH cycles, all original scopes, fixed
+2× uncertainty and every remaining cost term. Unknown/unqualified terms stop
+admission, not zero. Recompute arithmetic and bind source/current manifest;
+actual host still authenticates every receipt and current ledger headroom.
+The helper's arithmetic FIT alone grants no worker, release or updater.
+
+`f_finish_f4_operations.py` binds certificate/proof contents and renders exactly
+the existing six N2 unit names/calendars at the F4 control root. Rendered files,
+fresh heartbeat and supplied JSON are never actual commissioning. Real native
+profile, installed-user runs, scheduled execution, Discord HTTP and original
+dual settlement still precede installation/enablement.
+
+## 6. Original PREP reservation and fixed clock
+
+Physical root:
+`/mnt/primus_market_data_01/primus/historical-market-data/state/okx_historical/phase_f_finish/20261115-F-v1/f4-completion-integration-20261118-v1`.
+
+Original F4 PREP token:
+`b226823dac0421d723acf6d3038c88bfb1ddaeade4e7adac1579c86909dbcadc`.
+First preparation 18 November 08:07:33.186396 UTC / 15:07:33 VN; fixed deadline
+10:07:33.186396 UTC / **17:07:33 VN**, also before original F expiry.
+Total inclusive preparation, tests, controller, source hashing and closeout:
+**240 CPU-seconds / 2 GiB read / 128 MiB output / 128 MiB peak temp**, zero GET
+or response bytes; no market start. At most three offline fixture starts
+(initial plus two technical corrections), never automatic retry. Full debit
+is retained even if actual work is smaller. No reset of earlier costs.
+
+After this full hold, original F4 has **3,690 CPU-seconds**, 82,342,576,128 read
+bytes and 4,290,772,992 output bytes remaining for market completion. Whole F
+retains its previously approved 316,000 CPU-second cap and every old debit.
+
+## 7. Fresh offline qualification
+
+Freeze functional source in one commit, exact ZIP/configuration in a separate
+commit, before executing `f4_completion_integration18.py run` through ordinary
+`primus-build`. Busy slot is wait/refusal, never bypass. Existing pinned image,
+1 CPU/2 GiB/no swap/128 PIDs/cap-drop ALL/NNP/read-only root/network none;
+only source ZIP is mounted. No canonical/private market mount or provider IO.
+Preserve actual CID/kernel/inspect/log/terminal and zero-skip exact test count.
+Earlier successful receipts cannot qualify the newly changed source.
+
+## 8. Safety and stop conditions
+
+Refuse unknown whole-pipeline costs, changed source/input/ledger, unavailable
+slot, failed native qualification, unresolved resource/health/coverage gates,
+expired clock or missing actual terminal. Preserve evidence and stop; never
+mark fixtures, a planned service or a publisher return as permanent updater
+commissioning. Technical correction uses a fresh frozen configuration and
+retains all earlier results and costs within this SAME PREP authority.
+
+## 9. Disk and cleanup
+
+No duplicate market payload created in this PREP. Retain source/config/logs and
+original failed evidence. Remove only an own offline fixture container after
+persisting exact terminal/inspect/log evidence and independently confirming
+exit/noOOM/restart0. Do not prune raw, canonical files, images or other jobs.
+
+## 10. Status before execution
+
+Source integration under review; no fresh native start yet. No API fetch,
+market worker, publication, actual timer or permanent updater has run in this
+PREP. B0 remains `pass_with_accepted_waivers`. Next allowed gate: fresh matching
+offline integration, then authenticated whole-remaining fit before any actual
+F4 canary. Actual run results and frozen pins are recorded below, not inferred.
+
+## 11. Source preparation result
+
+Fresh combined **74 tiny stdlib/generated SQLite tests PASS / zero skip**:
+21 original Session, 8 controller, 17 whole-fit, 10 operations, 16 scheduled
+identity and 2 harness tests. These are models, not actual host authentication.
+`git diff --check` PASS. First functional commit `7227e0a` contains whole-fit
+and operations helpers/tests only; no unrelated dirty work is staged.
+
+Review found an actual scheduling integration defect before execution:
+`primus-build` moves the invoking process into its own PID/start-ticks scope.
+Scheduled authentication now checks that exact installed-launcher scope plus
+the original service MainPID/InvocationID, not the impossible requirement that
+the process remain in the original service cgroup. Root-owned
+`RefuseManualStart=yes`, actual finite timer trigger and trusted structured
+manager start evidence remain required; no global logging change is needed.
+
+## 12. Frozen configuration and actual result
+
+Pending separate source/config freeze and ordinary-slot execution. Expected
+native suite: original 200 selectors/cases plus the 74 matching cases above,
+**274 cases**, zero skips required. This is not yet a native PASS, admission,
+consumer release or commissioned updater.
