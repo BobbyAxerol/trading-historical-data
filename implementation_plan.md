@@ -1,5 +1,21 @@
 # _get_data Implementation Plan
 
+## F4 production completion approved —18Nov2026, execution in progress
+
+The owner approved the complete [production amendment](OKX_F4_PRODUCTION_COMPLETION_AMENDMENT_PROPOSAL_20261118.md).
+[Current execution record](OKX_F4_PRODUCTION_COMPLETION_EXECUTION_20261118.md)
+supersedes the older proposal-only status below, not its immutable evidence.
+Fixed inclusive window:18Nov10:33:54UTC–19Nov10:33:54UTC. Cumulative F4:
+30,000 CPU-s/512GiB read/unchanged16GiB output; whole-F caps and original
+costs/checkpoints remain unchanged. No repeated micro-approval inside scope.
+Current source integrates original-ledger admission, both frozen native
+profiles, canary, actual timer cycle, three-environment pre/post publication,
+actual Discord/root verification and six-unit installation. Source tests
+are not commissioning. All-stage fit and genuine native/canary/scheduled
+evidence must PASS before enabling updater. No F5/A1 restoration, new long
+backfill, image build, raw deletion or environment reinstall is authorized
+by this entry. F4 remains IN_PROGRESS, not complete.
+
 ## F4 integration and actual remaining gate —18Nov2026
 
 [Actual integration/closeout](OKX_F4_COMPLETION_INTEGRATION_20261118.md):
