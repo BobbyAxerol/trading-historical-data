@@ -121,6 +121,8 @@ class Assembly:
         origin, relative = self.add(reference, role='descriptor')
         root = self.folder if origin == 'cycle' else self.storage
         body = self.read(root, relative, reference['sha256'], maximum=4*MIB)
+        if 'qualification_reference' in body:
+            self.add(body['qualification_reference'], role='proof')
         if dataset == CORE:
             require(body.get('contract') == release.CONTRACTS[CORE]
                 and type(body.get('series')) is list and 0 < len(body['series']) <= 32,

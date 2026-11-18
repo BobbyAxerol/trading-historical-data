@@ -128,6 +128,23 @@ class ShadowAssemblyTests(unittest.TestCase):
             source_zip_sha256='b'*64, guard=lambda: None, charge=lambda *args: self.charges.append(args))
         self.addCleanup(assembly.close); return assembly
 
+    def test_original_qualification_proof_is_pinned_and_retained_in_shadow(self):
+        proof=self.file(self.storage,'crypto/okx/core/qualification.json',
+            encoded(dict(status='Q_EXACT_ALL_ROW_PUBLIC_REFERENCE_PASS',fresh_exact_all_row_readback=True)))
+        body=dict(self.bodies[s.CORE],qualification_reference={k:proof[k] for k in ('path','sha256')})
+        descriptor=self.file(self.storage,self.refs[s.CORE]['path'],encoded(body))
+        for entry in self.doc['datasets']:
+            if entry['dataset_id']==s.CORE:
+                entry['release_index_reference']={k:descriptor[k] for k in ('path','sha256')}
+        write_release_manifest(self.storage,self.doc);self.pin=sha(release_manifest_path(self.storage))
+        assembly=self.assembly();assembly.register()
+        row=assembly.inventory.db.execute('SELECT sha,bytes,role FROM files WHERE public=?',
+            (proof['path'],)).fetchone()
+        self.assertEqual(row,(proof['sha256'],proof['bytes'],'proof'))
+        output=self.base/'qualification-shadow';assembly.inventory.stage(output)
+        self.assertEqual(sha(output/proof['path']),proof['sha256'])
+        self.assertEqual((output/proof['path']).stat().st_ino,(self.storage/proof['path']).stat().st_ino)
+
     def test_all_idle_stages_same_manifest_all_six_old_sources_no_frontier(self):
         assembly = self.assembly(); self.assertEqual(assembly.register(), [])
         report = assembly.stage(self.base/'shadow', stamp='2026-11-17T20:00:00Z')

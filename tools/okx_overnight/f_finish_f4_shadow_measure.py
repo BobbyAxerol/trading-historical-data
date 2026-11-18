@@ -58,6 +58,7 @@ def measure(storage,output,*,manifest_sha256,guard,charge,emit):
                 require(len(raw)<=4*MIB and hashlib.sha256(raw).hexdigest()==ref['sha256'],
                     'F4_MEASURE_EXACT_DESCRIPTOR')
                 body=strict_json(raw);require(body['contract']==CONTRACTS[dataset],'F4_MEASURE_SAME_CONTRACT')
+                if 'qualification_reference' in body:add(body['qualification_reference'],role='proof')
                 if dataset==consumer.IDS[3]:
                     require(0<len(body['series'])<=32,'F4_MEASURE_BOUNDED_CORE_PROFILES')
                     for profile in body['series']:
