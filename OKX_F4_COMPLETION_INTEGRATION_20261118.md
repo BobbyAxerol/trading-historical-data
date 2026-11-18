@@ -125,7 +125,12 @@ manager start evidence remain required; no global logging change is needed.
 
 ## 12. Frozen configuration and actual result
 
-Pending separate source/config freeze and ordinary-slot execution. Expected
-native suite: original 200 selectors/cases plus the 74 matching cases above,
+Functional source commit: `e2cf643d3813b25f254a1771e01bef382153973c`.
+Frozen ZIP: 286 committed Python members, SHA
+`2d3e30267b198547863f99d881d4e04b6cb56a88bdf4a38c64a0a5bbcc9fff9b`.
+Exact private `config.json` SHA:
+`a7e9b7b9fd3e8897732537243b3797e622aa24bc25fb4eb89b7279254c35c67e`.
+Frozen configuration is recorded in this SEPARATE commit before execution.
+Expected native suite: original 200 selectors/cases plus the 74 matching cases above,
 **274 cases**, zero skips required. This is not yet a native PASS, admission,
 consumer release or commissioned updater.
