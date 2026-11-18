@@ -30,6 +30,21 @@ class InstallSourceTests(unittest.TestCase):
     def write(self,path,value):
         path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(encoded(value));return p.sha(encoded(value))
 
+    def test_root_uses_same_explicit_profile_pair_as_admission_before_docker(self):
+        from tools.okx_overnight import f4_production18_control as control
+        expected=control.native_profile_paths(p.PACKET)
+        with patch.object(p,'doc',side_effect=RuntimeError('NO_RUNTIME_IO')) as read,\
+                patch.object(p,'_fresh_inspect') as inspect:
+            with self.assertRaisesRegex(RuntimeError,'NO_RUNTIME_IO'):
+                p._native_profiles(dict(native_profiles=expected))
+            read.assert_called_once_with(Path(expected['finite'])/'config.json')
+            inspect.assert_not_called()
+        old=dict(finite=str(p.PACKET/'native-1-2g'),ongoing=str(p.PACKET/'native-2-1g'))
+        with patch.object(p,'doc') as read,patch.object(p,'_fresh_inspect') as inspect:
+            with self.assertRaisesRegex(ValueError,'ONLY_ORIGINAL_TWO_NATIVE'):
+                p._native_profiles(dict(native_profiles=old))
+            read.assert_not_called();inspect.assert_not_called()
+
     def frontier(self):
         return dict(schema='HMD_F4_ONGOING_FRONTIER_V1',initial_manifest_sha256='1'*64,
             current_manifest_sha256='1'*64,previous_cycle=None,publication_sha256=None,

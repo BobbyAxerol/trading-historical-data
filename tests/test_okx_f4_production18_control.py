@@ -1,12 +1,31 @@
 """Generated arithmetic only, never actual admission or commissioning."""
 import unittest
 import ast
+from pathlib import Path
+from unittest.mock import patch
 from collectors.okx.catalog import QualificationError
 from tools.okx_overnight import f4_production18_control as c
 from tests.test_okx_finish_f4_venue import frontier
 
 
 class ControlTests(unittest.TestCase):
+    def test_explicit_profile_pair_is_shared_not_latest_green_discovery(self):
+        root=Path('/generated/packet')
+        self.assertEqual(c.native_profile_paths(root),dict(
+            finite=str(root/c.NATIVE.name),ongoing=str(root/c.LOWER.name)))
+        with patch.object(c,'NATIVE',root/'native-7-2g'),\
+                patch.object(c,'LOWER',root/'native-8-1g'):
+            self.assertEqual(c.native_profile_paths(root),dict(
+                finite='/generated/packet/native-7-2g',ongoing='/generated/packet/native-8-1g'))
+
+    def test_discord_uses_original_private_runtime_not_payload_volume(self):
+        expected=c.packet.activation.RUNTIME/'secrets/discord-webhook'
+        self.assertEqual(c.discord_secret_path(),expected)
+        value=c.discord_child_code(dict(source_path='/source.zip',source_zip_sha256='a'*64),
+            dict(content='F4',allowed_mentions=dict(parse=[])))
+        self.assertIn(repr(str(expected)),value)
+        self.assertNotIn(str(c.packet.activation.PHYSICAL/'secrets/discord-webhook'),value)
+
     def test_each_work_is_half_of_original_inclusive_two_cycle_price(self):
         value=c.work_limits(dict(cpu_millis=4000000,read_bytes=40*c.GIB,
             output_bytes=2*c.GIB,wall_millis=4000000))

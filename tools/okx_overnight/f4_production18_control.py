@@ -38,6 +38,21 @@ NATIVE=ROOT/'native-2-2g'
 LOWER=ROOT/'native-3-1g'
 
 
+def native_profile_paths(packet_root):
+    """One source of profile names for admission AND independent root audit.
+
+    This maps the explicitly selected qualification pair, not a search for
+    the latest green receipt. Container/source/identity checks remain required.
+    """
+    return dict(finite=str(Path(packet_root)/NATIVE.name),
+        ongoing=str(Path(packet_root)/LOWER.name))
+
+
+def discord_secret_path():
+    """Credentials stayed in the private runtime, not on the data volume."""
+    return packet.activation.RUNTIME/'secrets/discord-webhook'
+
+
 def sha(raw):return hashlib.sha256(raw).hexdigest()
 def read(path,cap=4*MIB):return packet.read(Path(path),cap)
 def doc(path,cap=4*MIB):return strict_json(read(path,cap))
@@ -126,7 +141,7 @@ def prepare():
         first_preparation_epoch=amendment.FIRST,deadline_epoch=amendment.DEADLINE,
         finite_token=runtime.WORKER_TOKEN,source_zip_sha256=cfg['source_zip_sha256'],
         source_path=str(STAGE/'source.zip'),manifest_sha256=packet.MANIFEST,
-        native_profiles=dict(finite=str(NATIVE),ongoing=str(LOWER)))
+        native_profiles=native_profile_paths(ROOT))
     from tools.okx_overnight import f4_production18_costs as costing
     costs=costing.build(config)
     # Preserve even a refusal, but never create a new stage/day or market hold
@@ -260,7 +275,7 @@ def discord_child_code(config,payload):
         'v=json.loads(b);assert v["allowed_mentions"]=={"parse":[]}',
         'measured()',
         'try:',
-        f'    url=load_discord_webhook_url(Path({str(packet.activation.PHYSICAL/"secrets/discord-webhook")!r}))',
+        f'    url=load_discord_webhook_url(Path({str(discord_secret_path())!r}))',
         '    send_discord_message(url,v["content"],timeout_seconds=10)',
         'except BaseException: raise SystemExit("F4_DISCORD_TRANSPORT_FAILED_SECRET_REDACTED") from None',
         'actual=measured()',
@@ -290,7 +305,7 @@ def alert():
         '--property=MemorySwapMax=0','--property=TasksMax=128','--property=Restart=no',
         '--property=NoNewPrivileges=yes','--property=CapabilityBoundingSet=',
         '--property=RuntimeMaxSec=30','--property=WorkingDirectory='+str(packet.REPO),
-        '--property=BindReadOnlyPaths='+str(STAGE/'source.zip')+' '+str(packet.activation.PHYSICAL/'secrets/discord-webhook'),
+        '--property=BindReadOnlyPaths='+str(STAGE/'source.zip')+' '+str(discord_secret_path()),
         runtime.PYTHON,'-I','-B','-c',code]
     from tools.okx_overnight import f4_production18_install as installer
     out=installer.command(argv,maximum=65536,timeout=40)

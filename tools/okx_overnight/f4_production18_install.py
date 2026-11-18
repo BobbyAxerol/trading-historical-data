@@ -342,8 +342,9 @@ def _scheduled(reg,stage):
 def _native_profiles(config):
     """Re-observe both original offline containers, never execute a test."""
     from tools.okx_overnight import f4_production18_native as native
+    from tools.okx_overnight.f4_production18_control import native_profile_paths
     pins={};identity=None
-    expected=dict(finite=str(PACKET/'native-1-2g'),ongoing=str(PACKET/'native-2-1g'))
+    expected=native_profile_paths(PACKET)
     require(config['native_profiles']==expected,'F4_ROOT_ONLY_ORIGINAL_TWO_NATIVE_QUALIFICATIONS')
     for role,memory in (('finite',2*GIB),('ongoing',GIB)):
         folder=Path(expected[role]);cfg=doc(folder/'config.json');result=doc(folder/'result.json',16*MIB)
