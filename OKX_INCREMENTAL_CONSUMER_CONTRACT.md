@@ -1,5 +1,19 @@
 # OKX incremental consumer contract — H05–H10
 
+## Current operational note — 18 November 2026
+
+The11November status paragraphs below are historical. The current pinned
+manifest is `pass` at
+`1e1f71b932231335e4942bddb6c95373d3771d9ec2d0f2ce3b4132d57350bec9`;
+it includes venue1m/metrics/daily, accepted core reference profiles, RFQ
+executions and Nitro history. This does **not** publish held A1/S1/T1 data or
+claim full history. The three installed user environments match readerrc13.
+Metadata-only preflight is not actual data-query or commissioning evidence.
+F4's three updater timers are still not-found/inactive. Current paths, user
+environments, readonly checks, gates and distinctions are in the
+[18November operator runbook](OKX_F4_OPERATOR_RUNBOOK_20261118.md).
+No import/schema/endpoint or manifest changed in this documentation update.
+
 Status11Nov2026,20:26VN: **rc8 native ETH options/delivery R RELEASED**, alongside
 accepted CORE30. Explicit-ID native replay/observed BBO/as-of is public; other
 candidate financial/index/rules/auto-ATM capabilities remain separately gated.

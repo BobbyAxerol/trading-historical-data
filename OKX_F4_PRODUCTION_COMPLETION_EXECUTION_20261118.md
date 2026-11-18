@@ -50,3 +50,26 @@ Matching controller, installer and schedule standard-library/generated tests:
 native start, market call, production CAS, timer enablement or F4 completion
 is claimed by this entry**. The matching frozen native suite and actual
 commissioning gates above remain mandatory.
+
+## Parallel preflight —18 November16:11UTC, source correction retained
+
+Actual attempt2 on the preceding source passed646/646, zero skips,73.032CPU-s,
+noOOM/restart. While attempt3 was only waiting for the normal shared slot,
+root-folder and secret-path drift were found and fixed in `d16558e`.
+27tiny tests PASS on Python3.12; the initial system3.10 invocation errored
+on missing `tomllib`, with no environment install or native-result claim.
+The own unstarted wrapper was stopped safely; its unchanged freeze remains.
+See [qualification history](OKX_F4_PRODUCTION_NATIVE_QUALIFICATION_20261118.md).
+
+Read-only preflight: actual rw volume/bind mount and active guard; unchanged
+manifest; all25 reader code members in all3 existing venvs match the public
+rc13 wheel; codec metadata matches; actual Thanhvuong read/write/private-state
+metadata ACL checks PASS. No native codec/loader import or data query was run.
+Disk free1,073,895,968,768bytes on volume /191,139,045,376bytes on root at this
+snapshot; no raw/Parquet/image was downloaded, copied or deleted.
+
+The original PREP remains the only pending item, F4 charged12,810CPU-seconds,
+stopnull/market0/GET0; all three actual timer names remain not-found/inactive.
+[Operator runbook](OKX_F4_OPERATOR_RUNBOOK_20261118.md) distinguishes current
+public readers from unfinished commissioning. The count-only offline3→4
+proposal is separate and not activated; all original caps/deadline/debits stay.
