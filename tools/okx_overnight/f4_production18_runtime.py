@@ -442,6 +442,18 @@ def run_cycle(mode):
         finally:db.close()
 
 
+def registration_deadline(work_deadline_ms):
+    """Whole seconds survive BOTH original JSON decoders without Decimal drift.
+
+    Floor, never round up: the finalization allowance remains <=60seconds
+    and neither the existing work lease nor the fixed night end is extended.
+    Do not weaken worker.registration or the financial precise JSON decoder.
+    """
+    require(type(work_deadline_ms) is int and 0<work_deadline_ms<=DEADLINE*1000,
+        'F4_PRODUCTION_EXACT_EXISTING_WORK_CLOCK')
+    return min(DEADLINE,work_deadline_ms//1000+60)
+
+
 def register_cycle(mode,config,db,shared,meter,*,schedule_reference=None):
     """Reserve original day-work BEFORE old-data freeze and native IO."""
     folder=STAGE/mode
@@ -497,7 +509,7 @@ def register_cycle(mode,config,db,shared,meter,*,schedule_reference=None):
         canonical_origin_sha256=origin_pin,
         request_plan_sha256=sha(read(folder/'request-plan.json')),
         phase_started_epoch=amendment.FIRST,
-        deadline_epoch=min(DEADLINE,work['deadline_ms']/1000+60),
+        deadline_epoch=registration_deadline(work['deadline_ms']),
         work_limits=config['per_cycle_work_limits'],work_deadline_ms=work['deadline_ms'],
         boot_id=Path('/proc/sys/kernel/random/boot_id').read_text().strip(),
         storage_identity=[stamp.st_dev,stamp.st_ino],

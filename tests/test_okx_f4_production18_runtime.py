@@ -213,4 +213,36 @@ class ScheduledPrepTests(unittest.TestCase):
                 target.carry_scheduled_prep(SimpleNamespace(baseline=5000),object(),reg,'b'*64,clock=2000)
 
 
+class RegistrationSerializationTests(unittest.TestCase):
+    def test_production_deadline_survives_real_precise_and_stdlib_json_readers(self):
+        from collectors.okx.catalog import strict_json
+        from tests.test_okx_finish_f4_worker import registration,NOW,RELATIVE
+        from tools.okx_overnight import f_finish_f4_worker as worker
+        for remainder in (0,1,93,999):
+            reg=registration();work_ms=(NOW+600)*1000+remainder
+            reg.update(work_deadline_ms=work_ms,deadline_epoch=target.registration_deadline(work_ms))
+            raw=encoded(reg)
+            for decode in (json.loads,strict_json):
+                decoded=decode(raw)
+                self.assertIs(type(decoded['deadline_epoch']),int)
+                self.assertEqual(worker.registration(decoded,relative=RELATIVE,now=NOW),reg['work_limits'])
+            self.assertLessEqual(reg['deadline_epoch']*1000,work_ms+60000)
+            self.assertGreaterEqual(reg['deadline_epoch']*1000,work_ms)
+
+    def test_old_fractional_producer_reproduces_strict_reader_refusal(self):
+        from collectors.okx.catalog import strict_json
+        from tests.test_okx_finish_f4_worker import registration,NOW,RELATIVE
+        from tools.okx_overnight import f_finish_f4_worker as worker
+        reg=registration();reg['deadline_epoch']=(reg['work_deadline_ms']+93)/1000+60
+        raw=encoded(reg)
+        self.assertEqual(worker.registration(json.loads(raw),relative=RELATIVE,now=NOW),reg['work_limits'])
+        with self.assertRaisesRegex(ValueError,'F4_WORKER_ORIGINAL_FINITE_CLOCK'):
+            worker.registration(strict_json(raw),relative=RELATIVE,now=NOW)
+
+    def test_finalization_does_not_extend_packet_or_accept_coerced_clock(self):
+        self.assertEqual(target.registration_deadline(target.DEADLINE*1000-1),target.DEADLINE)
+        for value in (True,1.0,0,-1,'123',target.DEADLINE*1000+1):
+            with self.subTest(value=value),self.assertRaises(ValueError):target.registration_deadline(value)
+
+
 if __name__=='__main__':unittest.main()
