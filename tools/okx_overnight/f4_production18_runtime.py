@@ -35,6 +35,7 @@ from tools.okx_overnight import a1_meter as measurement, n04_budget as daily
 from tools.okx_overnight.f_finish_f4_pauses import Registry, Series
 from tools.okx_overnight.n02_tests import normal_slot
 from tools.okx_overnight import f4_production18_protocol as protocol
+from tools.okx_overnight import f4_production18_night as night
 
 ROOT=packet.ROOT
 CONTROL=Path(profile.CONTROL)
@@ -44,6 +45,7 @@ STORAGE=Path(profile.PHYSICAL)/'storage'
 MIB,GIB=1024**2,1024**3
 PYTHON='/home/bobby/pool_alpha/.venv-hmd-reader/bin/python'
 WORKER_TOKEN=hashlib.sha256(b'F4-PRODUCTION-20261118-ONE-ORIGINAL-WORKER').hexdigest()
+DEADLINE=night.DEADLINE
 
 
 def sha(raw):return hashlib.sha256(raw).hexdigest()
@@ -77,7 +79,7 @@ def original_db():
 def approved_config():
     value=doc(ROOT/'production-config.json')
     require(value['schema']=='HMD_F4_PRODUCTION_CONFIG_20261118_V1'
-        and value['deadline_epoch']==amendment.DEADLINE
+        and value['deadline_epoch']==DEADLINE
         and value['first_preparation_epoch']==amendment.FIRST
         and value['finite_token']==WORKER_TOKEN
         and value['activation_binding']==doc(ROOT/'authority.json')['binding'],
@@ -131,7 +133,7 @@ class HostMeter:
 
     def guard(self,*,force=False):
         clock=time.time()
-        require(clock<min(self.deadline,amendment.DEADLINE)-60,
+        require(clock<min(self.deadline,DEADLINE)-60,
             'F4_PRODUCTION_FIXED_INCLUSIVE_DEADLINE')
         require((clock-self.started)*1000<self.limits['wall_millis']-60000,
             'F4_PRODUCTION_HOST_INCLUSIVE_WORK_WALL')
@@ -179,7 +181,7 @@ def lease_guard(config,db,shared):
     require(os.getuid()==os.geteuid()==1000 and Path.cwd().resolve()==activation.REPO
         and os.environ.get('PRIMUS_HMD_FINISH_F_APPROVED')=='approved',
         'F4_PRODUCTION_APPROVED_BOBBY_PHYSICAL_WORKSPACE')
-    require(time.time()<amendment.DEADLINE-180,'F4_PRODUCTION_PACKET_DEADLINE')
+    require(time.time()<DEADLINE-180,'F4_PRODUCTION_PACKET_DEADLINE')
     supervisor.lease(db,activation=config['activation_binding'],token=WORKER_TOKEN,
         source_pin=config['source_zip_sha256'],now_ms=now_ms())
     require(shared.binding==dual.binding(config['activation_binding'],config['scope_sha256'])
@@ -308,7 +310,7 @@ def admitted_report(config,db,shared,*,manifest_pin,registration=None):
     pins=dict(terms['pins'],source_sha256=config['source_zip_sha256'],manifest_sha256=manifest_pin)
     result=fit.screen(terms=terms['terms'],pins=pins,scope=fit.SCOPE,
         f4_remaining=f4,whole_remaining=whole_remaining,daily_remaining=remaining,
-        available_wall_millis=max(0,int((amendment.DEADLINE-time.time()-180)*1000)),
+        available_wall_millis=max(0,int((DEADLINE-time.time()-180)*1000)),
         temp_cap_bytes=4*GIB)
     fit.require_fit(result)
     return result
@@ -353,7 +355,7 @@ def carry_scheduled_prep(meter,shared,reg,pin,*,clock):
         and actual['output_bytes']<=meter.baseline,
         'F4_PRODUCTION_PREPARATION_COST_INSIDE_SAME_ORIGINAL_WORK')
     meter.started=row['started_ms']/1000
-    meter.deadline=min(amendment.DEADLINE,row['deadline_ms']/1000+60)
+    meter.deadline=min(DEADLINE,row['deadline_ms']/1000+60)
     meter.baseline-=actual['output_bytes']
     meter.charge_external('cpu_millis',actual['cpu_millis'])
     meter.charge_external('read_bytes',actual['read_bytes'])
@@ -385,7 +387,7 @@ def run_cycle(mode):
             limits=reg['work_limits']
         else:
             limits=config['per_cycle_work_limits']
-        meter=HostMeter(limits,amendment.DEADLINE);active={}
+        meter=HostMeter(limits,DEADLINE);active={}
         def guard():
             meter.guard();lease_guard(config,db,shared)
             if active:
@@ -400,7 +402,7 @@ def run_cycle(mode):
             restore_origin(meter,config,reg)
             carry_scheduled_prep(meter,shared,reg,pin,clock=now_ms())
         active['reg']=reg
-        meter.deadline=min(amendment.DEADLINE,reg['work_deadline_ms']/1000+60)
+        meter.deadline=min(DEADLINE,reg['work_deadline_ms']/1000+60)
         report=admitted_report(config,db,shared,manifest_pin=reg['manifest_sha256'],registration=reg)
         command=frozen_bootstrap(config['source_zip_sha256'],reg['relative_folder'],pin)
         def admit():
@@ -457,7 +459,7 @@ def register_cycle(mode,config,db,shared,meter,*,schedule_reference=None):
         scope=config['scope_sha256'],now_ms=now_ms())
     work=ledger.reserve(kind='work',cycle=cycle_id,item=config['source_zip_sha256'],
         limits=config['per_cycle_work_limits'],now_ms=now_ms())
-    meter.deadline=min(amendment.DEADLINE,work['deadline_ms']/1000+60)
+    meter.deadline=min(DEADLINE,work['deadline_ms']/1000+60)
     origins=SHARED/'canonical-origin.json'
     phases=bounds.HostPhases(guard=meter.guard,charge=meter.charge)
     if mode=='canary':
@@ -495,7 +497,7 @@ def register_cycle(mode,config,db,shared,meter,*,schedule_reference=None):
         canonical_origin_sha256=origin_pin,
         request_plan_sha256=sha(read(folder/'request-plan.json')),
         phase_started_epoch=amendment.FIRST,
-        deadline_epoch=min(amendment.DEADLINE,work['deadline_ms']/1000+60),
+        deadline_epoch=min(DEADLINE,work['deadline_ms']/1000+60),
         work_limits=config['per_cycle_work_limits'],work_deadline_ms=work['deadline_ms'],
         boot_id=Path('/proc/sys/kernel/random/boot_id').read_text().strip(),
         storage_identity=[stamp.st_dev,stamp.st_ino],

@@ -53,7 +53,7 @@ def checked_frontier(body,config):
     return body
 
 
-def native_profile_paths(packet_root,*,finite_name='native-3-2g',ongoing_name='native-4-1g'):
+def native_profile_paths(packet_root,*,finite_name='native-5-2g',ongoing_name='native-6-1g'):
     require(all(type(name) is str and Path(name).name==name and name not in {'.','..'}
         for name in (finite_name,ongoing_name)),'F4_PROTOCOL_EXPLICIT_PROFILE_BASENAMES')
     return dict(finite=str(Path(packet_root)/finite_name),ongoing=str(Path(packet_root)/ongoing_name))
@@ -82,3 +82,40 @@ def frozen_bootstrap(pin,relative,registration_pin):
         'z.extractall("/tmp/source");os.chdir("/tmp/source");sys.path.insert(0,"/tmp/source");'
         'from tools.okx_overnight.f_finish_f4_cycle import execute;'
         f'execute({relative!r},{registration_pin!r})']
+
+
+def system_metadata_bootstrap(source,pin):
+    """Actual system interpreter imports only the exact authenticated ZIP."""
+    return '\n'.join((
+        'import hashlib,importlib,io,json,resource,sys,zipfile;from pathlib import Path',
+        'resource.setrlimit(resource.RLIMIT_CPU,(5,6))',
+        'resource.setrlimit(resource.RLIMIT_AS,(268435456,268435456))',
+        f'p=Path({str(source)!r});assert p.is_file() and 0<p.stat().st_size<=4194304',
+        f'raw=p.read_bytes();assert hashlib.sha256(raw).hexdigest()=={pin!r}',
+        'z=zipfile.ZipFile(io.BytesIO(raw));names=z.namelist()',
+        'assert len(names)==len(set(names)) and sum(n.file_size for n in z.infolist())<=4194304',
+        'assert all(not Path(n).is_absolute() and ".." not in Path(n).parts for n in names)',
+        'sys.path.insert(0,str(p))',
+        'names=("f4_production18_protocol","f4_production18_install",'
+        '"f_finish_f4_user_host","f_finish_f4_publish","f_finish_f4_schedule",'
+        '"f_finish_f4_worker","f_finish_f4_host_cycle","f_finish_f4_ongoing_worker",'
+        '"f4_production18_bounds")',
+        '[importlib.import_module("tools.okx_overnight."+n) for n in names]',
+        'forbidden=("pandas","pyarrow","duckdb","tomllib",'
+        '"tools.okx_overnight.f_finish_f2_control",'
+        '"tools.okx_overnight.f4_production18_native",'
+        '"tools.okx_overnight.f4_production18_control",'
+        '"tools.okx_overnight.f4_production18_runtime",'
+        '"tools.okx_overnight.f4_production18_ongoing")',
+        'assert not any(n in sys.modules for n in forbidden)',
+        'from tools.okx_overnight import f4_production18_protocol as p',
+        'assert p.__file__.startswith(str(sys.path[0])+"/")',
+        'limits=p.daily.costs(cpu_millis=100000,read_bytes=1073741824,output_bytes=4194304,wall_millis=240000)',
+        'cfg={k:"a"*64 for k in ("source_zip_sha256","accepted_control_sha256",'
+        '"commissioning_certificate_sha256","activation_binding","scope_sha256",'
+        '"growth_baseline_sha256","manifest_sha256")}',
+        'cfg.update(schema=p.CONFIG_SCHEMA,work_limits={m:dict(limits) for m in p.n2_services.MODES})',
+        'assert p.checked_config(cfg) is cfg',
+        'print(json.dumps(dict(status="FROZEN_SYSTEM_METADATA_PASS_NOT_COMMISSIONING",'
+        f'source_zip_sha256={pin!r},version=list(sys.version_info[:2]),imports=len(names))))',
+    ))

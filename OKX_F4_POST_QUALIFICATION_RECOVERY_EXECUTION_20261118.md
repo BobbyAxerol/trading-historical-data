@@ -104,3 +104,21 @@ not a rerun that overwrites or collides with exclusive-create predecessors.
 F4 remains OPEN/NOT_COMMISSIONED. Do not wait on nonexistent market workers,
 claim updater enabled, or run a fifth native start from the old four-start
 record. No reset of the45minute source window or original production clock.
+
+## Quota-specific confirmation and subsequent overnight instruction
+
+Owner then explicitly confirmed800CPU/5GiB/two additional offline starts,
+total6. The read-only clock18Nov17:31:41UTC showed the prior00:26:37Vietnam
+corrective cutoff already expired; no ledger/container was activated under
+that expired window. The owner subsequently requested a night package until
+the coming19Nov10:00Vietnam with automatic recommended in-scope transitions.
+Exact fixed-cutoff card: OKX_F4_OVERNIGHT_20261119.md. This extends the
+execution window only, not resource/start/GET/market scope or prior costs.
+
+Source now implements a distinct original-API800PREP and authenticated
+additive total6 record, preserving the old1500PREP as FULL BLOCKED. Explicit
+successor pair5/6 and recovery-named cost proofs retain all predecessor bytes.
+Finite production guards use the earlier03:00UTC overnight cutoff. Actual
+system3.10 frozen-ZIP metadata import/validation precedes each native intent.
+Generated/stdlib regression:138PASS/0skip in1.930seconds. This is not full
+native qualification or activation; those facts are recorded separately.

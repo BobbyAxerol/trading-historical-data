@@ -13,10 +13,13 @@ class NativeHarnessTests(unittest.TestCase):
     def test_fixed_current_authority_and_first_profile(self):
         self.assertEqual(native.ROOT, native.approved.ROOT)
         self.assertEqual(native.TOKEN, native.approved.TOKEN)
-        self.assertEqual(native.DEADLINE, native.amendment.DEADLINE)
+        self.assertEqual(native.DEADLINE, native.night.DEADLINE)
+        self.assertLess(native.DEADLINE, native.amendment.DEADLINE)
         self.assertEqual(native.folder_for(1, 2), native.ROOT/'native-1-2g')
         self.assertEqual(native.folder_for(4,1),native.ROOT/'native-4-1g')
-        for attempt, memory in ((0, 2), (4, 2), (5,1), (True, 2), (1, 1), (2, True), (2, 3)):
+        self.assertEqual(native.folder_for(5,2),native.ROOT/'native-5-2g')
+        self.assertEqual(native.folder_for(6,1),native.ROOT/'native-6-1g')
+        for attempt, memory in ((0, 2), (4, 2), (5,1), (6,2), (7,1), (True, 2), (1, 1), (2, True), (2, 3)):
             with self.subTest(attempt=attempt, memory=memory), self.assertRaises(AssertionError):
                 native.folder_for(attempt, memory)
 

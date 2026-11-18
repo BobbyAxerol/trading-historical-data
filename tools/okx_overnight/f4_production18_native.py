@@ -24,9 +24,10 @@ from tools.okx_overnight.authority import exclusive_bytes, exclusive_json, host_
 from tools.okx_overnight.n02_bundle import closure, pack
 from tools.okx_overnight.n02_tests import normal_slot
 from tools.okx_overnight import f4_production18_protocol as protocol
+from tools.okx_overnight import f4_production18_night as night
 
 ROOT, TOKEN, REPO = approved.ROOT, approved.TOKEN, approved.REPO
-DEADLINE = amendment.DEADLINE
+DEADLINE = night.DEADLINE
 IMAGE = protocol.IMAGE
 MODULE = 'tools/okx_overnight/f4_production18_native.py'
 DOC = 'OKX_F4_PRODUCTION_NATIVE_QUALIFICATION_20261118.md'
@@ -41,6 +42,7 @@ NEW = tuple('tests.test_okx_finish_f4_'+name for name in (
     'publish', 'user_host', 'consumer', 'shadow', 'supervisor')) + (
     'tests.test_okx_f4_production18_native',
     'tests.test_okx_f4_production18_native_count',
+    'tests.test_okx_f4_production18_recovery',
     'tests.test_okx_f4_production18_protocol',
     'tests.test_okx_f4_production18_wire_wall',
     'tests.test_okx_f4_production18_native_density',
@@ -83,10 +85,11 @@ def call(argv, timeout=20):
 
 
 def folder_for(attempt, memory_gib):
-    assert type(attempt) is int and attempt in (1, 2, 3, 4)
+    assert type(attempt) is int and attempt in (1, 2, 3, 4, 5, 6)
     assert type(memory_gib) is int and memory_gib in (1, 2)
     assert attempt != 1 or memory_gib == 2
-    assert attempt != 4 or memory_gib == 1
+    assert attempt not in (4,6) or memory_gib == 1
+    assert attempt != 5 or memory_gib == 2
     return ROOT/('native-%d-%dg' % (attempt, memory_gib))
 
 
@@ -193,7 +196,8 @@ def prior(attempt, memory_gib):
         completed.append((found[0],result))
     if memory_gib==2:
         assert completed[-1][1]['status']=='STOP_RETAINED' or (
-            attempt==3 and completed[-1][1]['status']=='PASS' and count.maximum()==4)
+            attempt==3 and completed[-1][1]['status']=='PASS' and count.maximum()==4) or (
+            attempt==5 and completed[-1][1]['status']=='PASS' and count.maximum()==6)
         return None
     matches=[folder for folder,result in completed if folder.name.endswith('-2g')
         and result['status']=='PASS' and result['failure'] is None
@@ -352,6 +356,13 @@ def run(attempt=1, memory_gib=2):
     assert call(['git', 'rev-parse', 'HEAD']).decode().strip() != config['source_commit']
     for name, expected in config['source_sha256'].items():
         assert sha(call(['git', 'show', 'HEAD:'+name])) == expected, name
+    if attempt>=5:
+        compatible=json.loads(call(['/usr/bin/python3','-I','-B','-c',
+            protocol.system_metadata_bootstrap(folder/'source.zip',config['source_zip_sha256'])],timeout=15))
+        assert compatible['version']==[3,10] and compatible['imports']==9
+        assert compatible['source_zip_sha256']==config['source_zip_sha256']
+        assert compatible['status']=='FROZEN_SYSTEM_METADATA_PASS_NOT_COMMISSIONING'
+        exclusive_json(folder/'system310-preflight.json',compatible)
     starts = list(ROOT.glob('native-*-*g/native-start-intent.json'))
     maximum=count.maximum()
     assert attempt<=maximum and len(starts)<maximum and not (folder/'native-start-intent.json').exists()
