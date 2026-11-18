@@ -1,5 +1,21 @@
 # _get_data Implementation Plan
 
+## F4 full-old cost measured —18Nov2026, not commissioned
+
+[Actual full-density/shadow results and remaining work](OKX_F4_WHOLE_OLD_MEASUREMENT_RESULT_20261118.md):
+200native PASS/0skip;all541physical venue tails/531daily series and entire
+RFQ/Nitro locator measured.9,752original files fully hashed/same-inode linked;
+six original/shadow SDK queries+cursor equality PASS. Actual shadow129.947CPU-s,
+not the old30CPU assumption. Original STOP terminals/debits retained; manager/
+kernel reconciliation authenticates completed cost without a fourth start.
+Future Session guard now includes scan CPU and throttles from scan end;
+21generated regressions PASS, fresh native qualification still required.
+F4 remaining3930CPU/84,490,059,776readB/4,424,990,720outB,pending0,market0of3.
+Three measurement roots add314.453MiB excluding existing canonical inodes;
+one exact exited fixture removed without force;no image/raw deletion.
+Next ALL-stage fit/controller/ongoing integration, then actual canary/users/
+scheduled/heartbeat/alerts before updater/F5. No GET/CAS/env/timer occurred.
+
 ## F4 extra offline verification —18Nov2026,199/199 PASS
 
 [Committed configuration, actual evidence and next pin decision](OKX_F4_EXTRA_VERIFICATION_EXECUTION_20261118.md):
