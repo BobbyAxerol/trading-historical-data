@@ -193,3 +193,24 @@ a new native profile result. Original configs/ZIPs/results remain unchanged.
 Native count authority is still4: no fifth start or new PREP was activated.
 Explicit quota confirmation is pending safety review; see the separate
 [execution record](OKX_F4_POST_QUALIFICATION_RECOVERY_EXECUTION_20261118.md).
+
+## Overnight correction — explicit total6 authority, attempt5 frozen NOT_RUN
+
+Owner explicitly approved800CPU/5GiB/two additional offline starts, then
+the fixed night window ending19Nov10:00Vietnam, epoch1795057200. Old PREP
+settled FULL BLOCKED, distinct800PREP reserved in SAME original ledger;
+immutable additive authority SHA927e43b76d6360b5949f197ed375b7a40d7ee5adb62139a155ec77eb01c39aaf.
+No market/GET/CAS/timer change. Source regression138PASS/0skip; system3.10
+protocol5PASS/0skip. Native predecessor results are not adopted for this ZIP.
+
+Frozen attempt5,1CPU/2GiB:
+
+- Source commit `fa567695b2e5bf5ab21327e805f4ec7e67650148`.
+-330 members,674 exact ordered tests.
+- ZIP `1b0382e20837ef8dd2a52324211076a6113525483de0879179bd6d2f335c809a`.
+- Configuration `e8c79805a7f25f9a6e9da19dfaf9386dde1693765d5076490ddba6cad4daa89f`.
+- Ordered test IDs `242e9eb384921d9443022db34bfac930c8b78443f0fc7431712fdebe24c36799`.
+- Actual frozen-ZIP system3.10 preflight is mandatory BEFORE native intent.
+- This card precedes start; profile6 may run only after5PASS, SAME ZIP/suite.
+
+Status at configuration commit: **FROZEN / NOT_RUN**, not commissioning.
