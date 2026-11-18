@@ -49,3 +49,17 @@ not the corrected-source qualification.
   the same646 IDs/321 members; correction/native arithmetic11 tiny testsPASS.
 - Identical approved profiles/caps/deadline, parent PREP and maximum3 actual
   starts. This entry does not claim a native test or commissioning PASS.
+
+## Actual attempt1 STOP retained — two harness errors, no market
+
+646 tests ran,0 skips/0 assertion failures/2 errors. Actual80.210 CPU-s,
+81.066 wall-s,1,349,283,874 read/decode bytes and285,524 KiB peak RSS;
+exit1/no OOM/restart0. Original log/config/container evidence is retained.
+The first source error was the timing fixture auditing RFQ twice, although
+production `CycleLiquidity.stage` already performs the original physical audit
+once; the other was a test-only `/usr/bin/python3` assumption absent in the
+slim image. No read/CPU fence, source audit, total quota or gate is relaxed.
+The fixture now measures the exact one-audit production path and checks that
+returned physical audit; its tiny child uses the interpreter actually running
+the test. Corrected source must PASS attempt2 at2GiB and then the identical
+ZIP in attempt3 at1GiB. Those are the two remaining starts, not a reset.

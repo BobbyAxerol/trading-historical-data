@@ -32,8 +32,10 @@ from tools.okx_overnight.f4_production18_bounds import HostPhases
 
 ROOT,STAGE,SHARED=packet.ROOT,runtime.STAGE,runtime.SHARED
 MIB,GIB=1024**2,1024**3
-NATIVE=ROOT/'native-1-2g'
-LOWER=ROOT/'native-2-1g'
+# Attempt1 stopped on two harness errors; retain it. The corrected source must
+# PASS at2GiB in attempt2, then the identical ZIP at1GiB in attempt3.
+NATIVE=ROOT/'native-2-2g'
+LOWER=ROOT/'native-3-1g'
 
 
 def sha(raw):return hashlib.sha256(raw).hexdigest()

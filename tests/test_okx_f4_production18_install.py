@@ -91,12 +91,13 @@ class InstallSourceTests(unittest.TestCase):
 
     def test_root_metadata_transport_bounded_not_unbounded_check_output(self):
         # The only command is a tiny generated child; no daemon/root/native IO.
-        raw=p.command(['/usr/bin/python3','-c','print("ok")'],maximum=16)
+        import sys
+        raw=p.command([sys.executable,'-c','print("ok")'],maximum=16)
         self.assertEqual(raw,b'ok\n')
         with self.assertRaisesRegex(ValueError,'OUTPUT_CAP'):
-            p.command(['/usr/bin/python3','-c','print("x"*100)'],maximum=16)
+            p.command([sys.executable,'-c','print("x"*100)'],maximum=16)
         with self.assertRaisesRegex(ValueError,'COMMAND_FAILED'):
-            p.command(['/usr/bin/python3','-c','raise SystemExit(3)'])
+            p.command([sys.executable,'-c','raise SystemExit(3)'])
 
     def test_nonroot_verification_cannot_consume_green_completion(self):
         with patch.object(p.os,'getuid',return_value=1000),patch.object(p.os,'geteuid',return_value=1000),\

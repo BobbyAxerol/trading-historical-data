@@ -123,12 +123,15 @@ class NativeForwardEnvelopeTests(unittest.TestCase):
                     rows, payload_bytes = model.store.db.execute('SELECT count(*),sum(length(payload)) FROM records').fetchone()
                     self.assertLessEqual(payload_bytes, envelope['projected_source_bytes'])
                     checkpoint('production_native_source_writer', model, case)
-                    source_audit = bridge.audit_source(native=True)
-                    self.assertTrue(source_audit['source_qualified_for_this_window'])
-                    self.assertEqual(source_audit['rows'], rows)
-                    checkpoint('production_physical_source_audit', model, case)
+                    # Production calls stage() once; it performs the original
+                    # full physical source audit itself. Do not inject a second
+                    # audit into the priced production phase just for timing.
                     stage = composed.stage(bridge)
-                    checkpoint('production_overlap_and_delta_stage_with_reaudit', model, case)
+                    source_audit = stage['source_audit']
+                    self.assertTrue(source_audit['source_qualified_for_this_window'])
+                    self.assertTrue(source_audit['native_part_audit_performed'])
+                    self.assertEqual(source_audit['rows'], rows)
+                    checkpoint('production_stage_with_original_physical_source_audit', model, case)
                     phase_bound = bridge.phase_fence.check(force=True)
                 result = composed.finish(prefix=PREFIX, snapshot_id='guard-envelope-'+shape)
                 self.assertEqual(result['new_rows'], stage['new_rows'])
