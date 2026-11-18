@@ -130,9 +130,20 @@ def _totals(db, stage=None):
     return totals
 
 
-def _limits(totals, stage=None):
+def effective_stages(db):
+    """Authenticate an additive owner amendment; original policy stays intact.
+
+    No legacy row, policy digest, start counter, clock or cost is rewritten.
+    Merely creating a similarly named table cannot grant a larger envelope.
+    """
+    from tools.okx_overnight import f_finish_f4_amendment as amendment
+    return amendment.effective_stages(db)
+
+
+def _limits(totals, stage=None, *, db=None):
     caps = CAPS if stage is None else dict(zip(
-        ('cpu_millis', 'read_bytes', 'output_bytes'), STAGES[stage]))
+        ('cpu_millis', 'read_bytes', 'output_bytes'),
+        (STAGES if db is None else effective_stages(db))[stage]))
     return all(totals[key] <= value for key, value in caps.items())
 
 
@@ -159,7 +170,7 @@ def reserve(db, *, binding, token, stage, kind, source_sha, budget, now_ms,
         total, local = _totals(db), _totals(db, stage)
         for key in CAPS:
             total[key] += budget[key]; local[key] += budget[key]
-        require(_limits(total) and _limits(local, stage), 'F_INCLUSIVE_REMAINING_CAPS')
+        require(_limits(total) and _limits(local, stage, db=db), 'F_INCLUSIVE_REMAINING_CAPS')
         db.execute('INSERT INTO reservations VALUES(?,?,?,?,?,NULL,?,NULL,?,NULL,0,0)',
                    (token, stage, kind, source_sha, encoded(budget).decode(), 'PENDING', now_ms))
         db.execute('UPDATE meta SET last_ms=? WHERE id=1', (now_ms,))
@@ -221,7 +232,7 @@ def settle(db, *, binding, token, actual, outcome, fault=None, now_ms,
             reason = reason or 'ACCOUNTING_OVERRUN'
         db.execute('UPDATE reservations SET actual=?,state=?,fault=?,ended_ms=? WHERE token=?',
                    (encoded(actual).decode(), outcome, fault, now_ms, token))
-        if not _limits(_totals(db)) or not _limits(_totals(db, item[0]), item[0]):
+        if not _limits(_totals(db)) or not _limits(_totals(db, item[0]), item[0], db=db):
             reason = reason or 'ACCOUNTING_OVERRUN'
         db.execute('UPDATE meta SET last_ms=?,temp_peak=?,stop_reason=? WHERE id=1',
                    (now_ms, max(meta[4], temp_peak_bytes), reason))
@@ -241,6 +252,7 @@ def status(db, *, binding, now_ms):
             binding=meta[0], policy_sha256=meta[1], activated_epoch=ACTIVATED,
             deadline_epoch=DEADLINE, charged=_totals(db), caps=CAPS,
             per_stage={s: _totals(db, s) for s in STAGES}, pending=pending,
+            effective_stage_caps=effective_stages(db),
             new_worker_starts=starts, temp_peak_bytes=meta[4], stop_reason=meta[5],
             old_budgets_reset=False, new_a1_full_starts=0,
             worker_admitted=False, data_accepted=False, consumer_released=False,
