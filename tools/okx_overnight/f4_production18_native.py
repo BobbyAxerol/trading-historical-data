@@ -1,0 +1,411 @@
+"""Frozen, offline native qualification under the ORIGINAL 18-Nov PREP.
+
+This is not commissioning, provider authority, a worker start or publication.
+Freeze committed source first; commit the printed config/hash card separately;
+only ``run`` (under the normal build slot) may start the exact frozen fixture.
+The second, explicit 1-GiB qualification reuses the identical source and suite.
+"""
+import ast
+import hashlib
+import json
+import os
+from pathlib import Path
+import resource
+import selectors
+import signal
+import subprocess
+import sys
+import time
+
+from tools.okx_overnight import f4_production18 as approved
+from tools.okx_overnight import f_finish_f4_amendment as amendment
+from tools.okx_overnight.authority import exclusive_bytes, exclusive_json, host_admission
+from tools.okx_overnight.n02_bundle import closure, pack
+from tools.okx_overnight.n02_tests import normal_slot
+
+ROOT, TOKEN, REPO = approved.ROOT, approved.TOKEN, approved.REPO
+DEADLINE = amendment.DEADLINE
+IMAGE = 'sha256:3ebae59378b6808c001cc051eea7a90f8d63d81ae61338546bd25982dc307f45'
+MODULE = 'tools/okx_overnight/f4_production18_native.py'
+DOC = 'OKX_F4_PRODUCTION_NATIVE_QUALIFICATION_20261118.md'
+MIB, GIB = 1024**2, 1024**3
+NEW = tuple('tests.test_okx_finish_f4_'+name for name in (
+    'worker', 'controller', 'whole_fit', 'operations', 'schedule', 'amendment',
+    'ongoing', 'ongoing_dispatch', 'ongoing_worker', 'ongoing_host', 'provenance',
+    'core_bridge', 'core_bridge_native', 'trades', 'trades_native', 'nitro',
+    'nitro_native', 'rfq', 'rfq_native', 'venue', 'venue_group',
+    'venue_group_native', 'venue_candidate', 'venue_candidate_native', 'cycle',
+    'cycle_liquidity_native', 'profile', 'readiness', 'readiness_native',
+    'publish', 'user_host', 'consumer', 'shadow', 'supervisor')) + (
+    'tests.test_okx_f4_production18_native',
+    'tests.test_okx_f4_production18_native_density',
+    'tests.test_okx_f4_production18_runtime',
+    'tests.test_okx_f4_production18_install',
+    'tests.test_okx_f4_production18_ongoing',
+    'tests.test_okx_f4_production18_bounds',
+    'tests.test_okx_f4_production18_phase',
+    'tests.test_okx_overnight_n04_wire',
+    'tests.test_okx_f4_production18_costs',
+    'tests.test_okx_f4_production18_control')
+SOURCE_ROOTS = (MODULE, 'tools/okx_overnight/f4_production18.py',
+    'tools/okx_overnight/f4_production18_runtime.py',
+    'tools/okx_overnight/f4_production18_install.py',
+    'tools/okx_overnight/f4_production18_ongoing.py',
+    'tools/okx_overnight/f4_production18_costs.py',
+    'tools/okx_overnight/f4_production18_bounds.py',
+    'tools/okx_overnight/f4_production18_phase.py',
+    'collectors/b0_discord_monitor.py',
+    'tools/okx_overnight/f4_production18_control.py',
+    'tools/okx_overnight/f_finish_f4_amendment.py',
+    'tools/okx_overnight/f_finish_f4_ongoing_worker.py',
+    'tools/okx_overnight/f_finish_f4_ongoing_host.py')
+
+
+def sha(raw): return hashlib.sha256(raw).hexdigest()
+
+
+def read(path, maximum=4*MIB):
+    path = Path(path)
+    assert path.is_absolute() and path.resolve() == path and path.is_file()
+    assert 0 < path.stat().st_size <= maximum
+    with path.open('rb') as stream: raw = stream.read(maximum+1)
+    assert len(raw) <= maximum
+    return raw
+
+
+def call(argv, timeout=20):
+    return subprocess.check_output(argv, timeout=timeout)
+
+
+def folder_for(attempt, memory_gib):
+    assert type(attempt) is int and attempt in (1, 2, 3)
+    assert type(memory_gib) is int and memory_gib in (1, 2)
+    assert attempt != 1 or memory_gib == 2
+    return ROOT/('native-%d-%dg' % (attempt, memory_gib))
+
+
+def selector_ids(files, selectors):
+    """Conservative static unittest inventory; never imports checkout code.
+
+    Includes imported TestCase classes (unittest does too), inherited methods,
+    explicit class/method selectors and their defining module IDs. Unsupported
+    dynamic discovery fails closed; the native loader must match these exact IDs.
+    """
+    trees = {name[:-3].replace('/', '.'): ast.parse(raw, filename=name)
+        for name, raw in files.items() if name.endswith('.py') and not name.endswith('/__init__.py')}
+    namespaces = {}
+    for module, tree in trees.items():
+        assert not any(isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))
+            and n.name == 'load_tests' for n in tree.body), module
+        names = {}
+        for node in tree.body:
+            if isinstance(node, ast.ClassDef): names[node.name] = (module, node)
+            elif isinstance(node, ast.Import):
+                for alias in node.names: names[alias.asname or alias.name.split('.')[0]] = (
+                    alias.name if alias.asname else alias.name.split('.')[0], None)
+            elif isinstance(node, ast.ImportFrom):
+                base = module.split('.')[:-node.level] if node.level else []
+                target = '.'.join(base + ([node.module] if node.module else []))
+                for alias in node.names:
+                    assert alias.name != '*', module
+                    names[alias.asname or alias.name] = (target, alias.name)
+        namespaces[module] = names
+
+    def lookup(module, name, seen=()):
+        key = module, name
+        assert key not in seen, key
+        if module == 'unittest' and name == 'TestCase': return ('unittest', 'TestCase')
+        value = namespaces.get(module, {}).get(name)
+        if value is None: return None
+        target, node = value
+        if isinstance(node, ast.ClassDef): return target, node
+        if node is None: return target, None
+        return lookup(target, node, seen+(key,))
+
+    def basevalue(module, expression):
+        if isinstance(expression, ast.Name): return lookup(module, expression.id)
+        if isinstance(expression, ast.Attribute) and isinstance(expression.value, ast.Name):
+            prefix = lookup(module, expression.value.id)
+            if prefix is not None and prefix[1] is None: return lookup(prefix[0], expression.attr)
+        return None
+
+    def methods(value, seen=()):
+        if value == ('unittest', 'TestCase'): return True, set()
+        if value is None or not isinstance(value[1], ast.ClassDef): return False, set()
+        module, node = value; key = module, node.name
+        assert key not in seen, key
+        case, inherited = False, set()
+        for base in node.bases:
+            is_case, names = methods(basevalue(module, base), seen+(key,))
+            case |= is_case; inherited.update(names)
+        for item in node.body:
+            if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef)) and item.name.startswith('test'):
+                inherited.add(item.name)
+        return case, inherited
+
+    result = []
+    for selector in selectors:
+        parts = selector.split('.'); module = selector
+        while module not in trees and '.' in module: module = module.rsplit('.', 1)[0]
+        assert module in trees, selector
+        suffix = parts[len(module.split('.')):]
+        if not suffix:
+            candidates = [lookup(module, name) for name in sorted(namespaces[module])]
+        else:
+            assert len(suffix) in (1, 2), selector
+            candidates = [lookup(module, suffix[0])]
+        selected = []
+        for value in candidates:
+            case, names = methods(value)
+            if not case: continue
+            assert names, selector
+            defining, node = value
+            chosen = [suffix[1]] if len(suffix) == 2 else sorted(names)
+            assert set(chosen) <= names, selector
+            selected.extend(defining+'.'+node.name+'.'+method for method in chosen)
+        assert selected, selector
+        result.extend(selected)
+    assert result and len(result) <= 4096
+    return result
+
+
+def bootstrap(pin, params):
+    return ('import hashlib,io,os,sys,zipfile;from pathlib import Path;'
+        'raw=Path("/source.zip").read_bytes();'
+        f'assert hashlib.sha256(raw).hexdigest()=={pin!r};'
+        'z=zipfile.ZipFile(io.BytesIO(raw));names=z.namelist();'
+        'assert len(names)==len(set(names)) and sum(i.file_size for i in z.infolist())<=4194304;'
+        'assert all(not Path(n).is_absolute() and ".." not in Path(n).parts and "\\\\" not in n for n in names);'
+        'z.extractall("/tmp/source");os.chdir("/tmp/source");sys.path.insert(0,"/tmp/source");'
+        'from tools.okx_overnight.f4_production18_native import inside;'
+        f'sys.exit(inside({pin!r},{params!r}))')
+
+
+def prior(attempt, memory_gib):
+    if attempt == 1: return None
+    completed=[]
+    # Only terminal previous starts count. A technical correction may freeze
+    # new source at2GiB after FAIL;1GiB must reuse a prior successful2GiB ZIP.
+    for old_attempt in range(1, attempt):
+        found = [p for p in ROOT.glob('native-%d-*g' % old_attempt)
+            if (p/'native-start-intent.json').is_file()]
+        assert len(found) == 1 and (found[0]/'result.json').is_file()
+        result=json.loads(read(found[0]/'result.json'))
+        assert result['status'] in {'PASS','STOP_RETAINED'}
+        completed.append((found[0],result))
+    if memory_gib==2:
+        assert completed[-1][1]['status']=='STOP_RETAINED'
+        return None
+    matches=[folder for folder,result in completed if folder.name.endswith('-2g')
+        and result['status']=='PASS' and result['failure'] is None
+        and result['report']['status']=='FROZEN_NATIVE_PASS_NOT_COMMISSIONING']
+    assert matches,'F4_NATIVE_1G_REQUIRES_ACTUAL_SAME_SOURCE_2G_PASS'
+    return matches[-1]
+
+
+def freeze(attempt=1, memory_gib=2):
+    """Source/config freeze only. Printed hashes require a separate card commit."""
+    resource.setrlimit(resource.RLIMIT_CPU, (55, 60))
+    approved.authority(); previous_result = prior(attempt, memory_gib)
+    folder = folder_for(attempt, memory_gib); assert not folder.exists()
+    previous = json.loads(read(approved.activation.RUN/'f4-whole-old-measure-20261118-v1/config.json'))
+    selectors = list(dict.fromkeys(list(previous['params']['classes'])+list(NEW)))
+    head = call(['git', 'rev-parse', 'HEAD']).decode().strip()
+    # Re-walk ALL previous members too: an old root can now import a new
+    # module, which cannot be omitted merely because its filename was absent
+    # from the earlier source map.
+    roots = list(SOURCE_ROOTS)+list(previous['source_sha256'])+[
+        name.replace('.', '/')+'.py' for name in NEW]
+    # Explicit roots supply dynamically selected worker/controller entry points.
+    # No local source is imported to invent a qualification or expected count.
+    extra = closure(REPO, roots)
+    for name, raw in extra.items(): assert call(['git', 'show', head+':'+name]) == raw, name
+    files = {name:call(['git', 'show', head+':'+name])
+        for name in sorted(set(previous['source_sha256']) | set(extra))}
+    raw, members = pack(files); pin = sha(raw)
+    ids = selector_ids(files, selectors)
+    if previous_result:
+        base = json.loads(read(previous_result/'config.json'))
+        assert members == base['source_sha256'] and pin == base['source_zip_sha256']
+        assert ids == base['params']['expected_test_ids'] and selectors == base['params']['classes']
+    params = dict(classes=selectors, expected_test_ids=ids, expected_tests=len(ids),
+        expected_test_ids_sha256=sha(json.dumps(ids, separators=(',', ':')).encode()),
+        deadline_epoch=DEADLINE, memory_bytes=memory_gib*GIB,
+        native_cpu_soft=250, native_cpu_hard=255, native_wall_hard=600,
+        read_cap_bytes=2*GIB, temp_cap_bytes=128*MIB, density_shape_cpu_hard=90)
+    argv = ['sudo', '-n', 'docker', 'create', '--pull', 'never', '--name',
+        'primus-hmd-f4-production18-native-%d-%dg' % (attempt, memory_gib),
+        '--restart', 'no', '--read-only', '--network', 'none', '--ipc', 'private',
+        '--cgroup-parent', 'primus-build.slice', '--cap-drop', 'ALL',
+        '--security-opt', 'no-new-privileges', '--cpus', '1', '--memory', str(memory_gib*GIB),
+        '--memory-swap', str(memory_gib*GIB), '--pids-limit', '128', '--user', '1000:1000',
+        '--tmpfs', '/tmp:rw,nosuid,noexec,size=128m', '--log-opt', 'max-size=4m', '--log-opt', 'max-file=1',
+        '-e', 'PYTHONDONTWRITEBYTECODE=1', '-e', 'OMP_NUM_THREADS=1', '-e', 'OPENBLAS_NUM_THREADS=1',
+        '-e', 'MALLOC_ARENA_MAX=2', '--mount', 'type=bind,src='+str(folder/'source.zip')+',dst=/source.zip,readonly',
+        '--entrypoint', 'python', IMAGE, '-I', '-B', '-c', bootstrap(pin, params)]
+    folder.mkdir(mode=0o700)
+    exclusive_bytes(folder/'source.zip', raw)
+    config = dict(source_commit=head, source_sha256=members, source_zip_sha256=pin,
+        params=params, command=argv, parent_token=TOKEN, deadline_epoch=DEADLINE,
+        attempt=attempt, memory_gib=memory_gib, native_cpu_hard=255,
+        native_wall_hard=600, native_read_decode_bytes=2*GIB, temp_cap_bytes=128*MIB,
+        controller_cpu_hard=60, output_cap_bytes=16*MIB, provider_requests=0, market_worker_starts=0)
+    exclusive_json(folder/'config.json', config)
+    summary = dict(source_commit=head, members=len(members), source_zip_sha256=pin,
+        config_sha256=sha(read(folder/'config.json')), expected_tests=len(ids),
+        expected_test_ids_sha256=params['expected_test_ids_sha256'], attempt=attempt,
+        memory_gib=memory_gib, deadline_epoch=DEADLINE)
+    print(json.dumps(summary, sort_keys=True)); return summary
+
+
+def inside(pin, params):
+    import unittest
+    from collectors.okx.commissioning_kernel import kernel_facts
+    from tools.okx_overnight.a1_meter import own_cgroup, process_io
+    from tools.okx_overnight.f_finish_f4_rfq_preflight import optional_peak
+    assert params['deadline_epoch'] == DEADLINE and time.time() < DEADLINE-620
+    assert params['memory_bytes'] in (GIB, 2*GIB)
+    assert (params['native_cpu_soft'], params['native_cpu_hard'], params['native_wall_hard']) == (250, 255, 600)
+    signal.alarm(600); resource.setrlimit(resource.RLIMIT_CPU, (250, 255))
+    start = time.monotonic(); kernel = kernel_facts(pin); cg = own_cgroup()
+    assert kernel['uid'] == kernel['euid'] == 1000 and kernel['interfaces'] == ['lo']
+    assert kernel['root_readonly'] and kernel['no_new_privileges'] == '1'
+    assert all(kernel[key] == '0'*16 for key in (
+        'capabilities_effective', 'capabilities_permitted', 'capabilities_bounding'))
+    assert kernel['cgroup'] == dict(**{'cpu.max':'100000 100000', 'memory.max':str(params['memory_bytes']),
+        'memory.swap.max':'0', 'pids.max':'128'}, oom_kill=0)
+    loader = unittest.TestLoader(); suite = loader.loadTestsFromNames(params['classes'])
+    def inventory(value):
+        for item in value:
+            if isinstance(item, unittest.TestSuite): yield from inventory(item)
+            else: yield item.id()
+    ids = list(inventory(suite))
+    assert not loader.errors and ids == params['expected_test_ids'] and len(ids) == params['expected_tests']
+    assert sha(json.dumps(ids, separators=(',', ':')).encode()) == params['expected_test_ids_sha256']
+    result = unittest.TextTestRunner(verbosity=1).run(suite)
+    from tests.test_okx_f4_production18_native_density import REPORTS, ONGOING_REPORTS
+    density = list(REPORTS)
+    density_pass = (len(density) == 2 and {r['shape'] for r in density}
+        == {'many-small', 'mixed-dense-metadata'} and all(
+            .995*16*MIB <= r['projected_source_bytes'] <= 16*MIB
+            and r['projected_source_rows'] <= 16384 and r['cpu_seconds'] < 90
+            and r['temporary_peak_bytes'] <= 128*MIB for r in density))
+    ongoing_pass = (len(ONGOING_REPORTS) == 1 and ONGOING_REPORTS[0]['original_gets'] == 3
+        and ONGOING_REPORTS[0]['new_finite_links'] == 0
+        and ONGOING_REPORTS[0]['generated_graph_is_not_actual_host_commissioning'] is True)
+    cpu = int(dict(line.split() for line in (cg/'cpu.stat').read_text().splitlines())['usage_usec'])/1e6
+    reads = process_io()['rchar']+128*MIB
+    peak, peak_status = optional_peak(cg)
+    events = dict(line.split() for line in (cg/'memory.events').read_text().splitlines())
+    passed = (result.wasSuccessful() and not result.skipped and cpu < 250 and reads < 2*GIB
+        and density_pass and ongoing_pass)
+    passed &= events['oom_kill'] == '0' and time.time() < DEADLINE-60
+    report = dict(status='FROZEN_NATIVE_PASS_NOT_COMMISSIONING' if passed else 'STOP_RETAINED',
+        tests_run=result.testsRun, failures=len(result.failures), errors=len(result.errors), skips=len(result.skipped),
+        kernel=kernel, source_zip_sha256=pin, expected_test_ids_sha256=params['expected_test_ids_sha256'],
+        cpu_seconds=cpu, read_decode_bytes=reads, wall_seconds=time.monotonic()-start,
+        peak_rss_kib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
+        cgroup_memory_peak_bytes=peak, cgroup_memory_peak_status=peak_status,
+        rfq_forward_envelope_qualification=density,
+        generated_ongoing_liquidity_qualification=list(ONGOING_REPORTS),
+        canonical_mounted=False, provider_requests=0, market_worker_starts=0,
+        consumer_released=False, updater_commissioned=False)
+    print('F4_PRODUCTION_NATIVE_RESULT '+json.dumps(report, sort_keys=True), flush=True)
+    return int(not passed)
+
+
+def logs(cid):
+    # Bound BEFORE allocating an arbitrary subprocess result, including failure.
+    process = subprocess.Popen(['sudo', '-n', 'docker', 'logs', cid], stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT)
+    try:
+        chunks = []; count = 0; deadline = time.monotonic()+15
+        with selectors.DefaultSelector() as selector:
+            selector.register(process.stdout, selectors.EVENT_READ)
+            while True:
+                remaining = deadline-time.monotonic()
+                assert remaining > 0, 'F4_NATIVE_LOG_TIMEOUT_RETAINED'
+                if not selector.select(min(remaining, 1)): continue
+                chunk = os.read(process.stdout.fileno(), 65536)
+                if not chunk: break
+                count += len(chunk)
+                assert count <= 4*MIB, 'F4_NATIVE_LOG_CAP_RETAINED'
+                chunks.append(chunk)
+        assert process.wait(timeout=max(.01, deadline-time.monotonic())) == 0
+        return b''.join(chunks)
+    finally:
+        if process.poll() is None: process.kill(); process.wait(timeout=5)
+        process.stdout.close()
+
+
+def run(attempt=1, memory_gib=2):
+    normal_slot(); resource.setrlimit(resource.RLIMIT_CPU, (55, 60))
+    approved.authority(); prior(attempt, memory_gib); folder = folder_for(attempt, memory_gib)
+    config = json.loads(read(folder/'config.json')); raw = read(folder/'source.zip')
+    card = call(['git', 'show', 'HEAD:'+DOC]).decode()
+    assert sha(raw) == config['source_zip_sha256'] and sha(read(folder/'config.json')) in card
+    assert config['source_zip_sha256'] in card and config['params']['expected_test_ids_sha256'] in card
+    assert config['parent_token'] == TOKEN and config['deadline_epoch'] == DEADLINE
+    assert config['attempt'] == attempt and config['memory_gib'] == memory_gib
+    assert time.time() < DEADLINE-660
+    # Freeze is a source commit; the card is a later separate review commit.
+    assert call(['git', 'rev-parse', 'HEAD']).decode().strip() != config['source_commit']
+    for name, expected in config['source_sha256'].items():
+        assert sha(call(['git', 'show', 'HEAD:'+name])) == expected, name
+    starts = list(ROOT.glob('native-*-*g/native-start-intent.json'))
+    assert len(starts) < 3 and not (folder/'native-start-intent.json').exists()
+    host_admission(bulk=ROOT, local=approved.activation.RUNTIME/'logs'); approved.activation.host()
+    exclusive_json(folder/'native-start-intent.json', dict(config_sha256=sha(read(folder/'config.json')),
+        parent_token=TOKEN, attempt=attempt, epoch=time.time()))
+    cid = actual = report = None; failure = None; rawlog = b''; started = time.monotonic()
+    try:
+        created = call(config['command']).decode().strip()
+        assert len(created) == 64 and all(c in '0123456789abcdef' for c in created)
+        cid = created
+        exclusive_json(folder/'launch.json', dict(container_id=cid, epoch=time.time()))
+        call(['sudo', '-n', 'docker', 'start', cid])
+        while True:
+            actual = json.loads(call(['sudo', '-n', 'docker', 'inspect', cid]))[0]
+            if not actual['State']['Running']: break
+            assert time.monotonic()-started < 620 and time.time() < DEADLINE-60
+            time.sleep(2)
+        rawlog = logs(cid)
+        found = [json.loads(line.split(b' ', 1)[1]) for line in rawlog.splitlines()
+            if line.startswith(b'F4_PRODUCTION_NATIVE_RESULT ')]
+        assert len(found) == 1; report = found[0]; state = actual['State']; host = actual['HostConfig']
+        assert actual['Id'] == cid and actual['Image'] == IMAGE and actual['RestartCount'] == 0
+        assert state['Status'] == 'exited' and state['Pid'] == 0 and state['ExitCode'] == 0
+        assert not state['OOMKilled'] and not state['Error']
+        assert host['ReadonlyRootfs'] and host['NetworkMode'] == 'none' and host['NanoCpus'] == 10**9
+        assert host['Memory'] == host['MemorySwap'] == memory_gib*GIB and host['PidsLimit'] == 128
+        assert host['CapDrop'] == ['ALL'] and host['SecurityOpt'] == ['no-new-privileges']
+        assert host['CgroupParent'] == 'primus-build.slice' and host['RestartPolicy']['Name'] == 'no'
+        assert actual['Config']['User'] == '1000:1000' and len(actual['Mounts']) == 1
+        mount = actual['Mounts'][0]
+        assert mount['Source'] == str(folder/'source.zip') and mount['Destination'] == '/source.zip' and not mount['RW']
+        assert report['status'] == 'FROZEN_NATIVE_PASS_NOT_COMMISSIONING'
+        assert report['source_zip_sha256'] == config['source_zip_sha256']
+        assert report['expected_test_ids_sha256'] == config['params']['expected_test_ids_sha256']
+        assert report['tests_run'] == config['params']['expected_tests']
+    except BaseException as error:
+        failure = dict(type=type(error).__name__, reason=str(error)[:320])
+        if cid:
+            actual = json.loads(call(['sudo', '-n', 'docker', 'inspect', cid]))[0]
+            if actual['State']['Running']:
+                subprocess.run(['sudo', '-n', 'docker', 'stop', '--time', '5', cid], timeout=15, check=False)
+            try: rawlog = logs(cid)
+            except BaseException: rawlog = b'F4_NATIVE_LOG_COLLECTION_REFUSED_OR_FAILED\n'
+            actual = json.loads(call(['sudo', '-n', 'docker', 'inspect', cid]))[0]
+    exclusive_bytes(folder/'output.log', rawlog); exclusive_json(folder/'inspect.json', actual)
+    result = dict(status='PASS' if failure is None else 'STOP_RETAINED', failure=failure,
+        report=report, container_id=cid, elapsed_seconds=time.monotonic()-started,
+        source_zip_sha256=config['source_zip_sha256'], parent_token=TOKEN,
+        provider_requests=0, market_worker_starts=0, updater_commissioned=False)
+    exclusive_json(folder/'result.json', result)
+    print(json.dumps(result, sort_keys=True), flush=True); return int(failure is not None)
+
+
+if __name__ == '__main__':
+    assert len(sys.argv) == 4 and sys.argv[1] in ('freeze', 'run')
+    value = globals()[sys.argv[1]](int(sys.argv[2]), int(sys.argv[3]))
+    sys.exit(value if type(value) is int else 0)

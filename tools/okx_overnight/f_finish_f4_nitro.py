@@ -41,6 +41,7 @@ from tools.okx_overnight.f_finish_f4_worker import bounded
 from tools.okx_overnight.n04_budget import identifier
 from tools.okx_overnight.n04_liquidity import IncrementalLiquidityStore
 from tools.okx_overnight.n04_wire import MAX_RESPONSE
+from tools.okx_overnight.f4_production18_phase import nitro_phase
 
 MIB = 1024**2
 PREFIX = 'f4_cursor:nitro_daily:'
@@ -121,7 +122,17 @@ class Bridge:
         self.prefix=PREFIX if self.step==DAY else 'f4_cursor:nitro_minute:'
         self.RAW_KIND='f4_nitro_daily' if self.step==DAY else 'f4_nitro_minute'
         self.store, self.window, self.base, self.cycle = store, window, base, cycle
-        self.wire_factory, self.guard, self.charge, self.max_pages, self.fault = wire_factory, guard, charge, max_pages, fault
+        self.phase_fence=nitro_phase(store)
+        def guarded():self.phase_fence.check();guard()
+        def charged(field,amount):
+            if field=='read_bytes':
+                require(type(amount) is int and amount>=0,'F4_NITRO_PHASE_EXACT_LOGICAL_READ')
+                self.phase_fence.logical+=amount
+            if field=='decode_bytes':
+                require(type(amount) is int and amount>=0,'F4_NITRO_PHASE_EXACT_DECODE')
+                self.phase_fence.decode+=amount
+            self.phase_fence.check();return charge(field,amount)
+        self.wire_factory, self.guard, self.charge, self.max_pages, self.fault = wire_factory, guarded, charged, max_pages, fault
         root = Path(store.root)
         require(root.is_absolute() and root.resolve() == root and not root.is_symlink()
                 and not store.db.in_transaction, 'F4_NITRO_OWN_PHYSICAL_PRIVATE_STORE')
@@ -137,6 +148,7 @@ class Bridge:
                     'F4_NITRO_PRIVATE_REGULAR_SINGLE_LINK_WRITER_LEASE')
             self.lock_identity = (info.st_dev, info.st_ino)
             fcntl.flock(self.lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            self.phase_fence.start()
             self.check()
             with store.lock:
                 allocation = Store.get(store, ALLOCATOR_KEY)
@@ -151,12 +163,13 @@ class Bridge:
                     Store.set(store, self.key, current)
                 self._state(current)
         except BaseException:
-            os.close(self.lock); self.lock = None
+            self.phase_fence.close();os.close(self.lock); self.lock = None
             raise
 
     def close(self):
         if self.lock is not None:
-            os.close(self.lock); self.lock = None
+            try:self.phase_fence.close()
+            finally:os.close(self.lock); self.lock = None
 
     def __enter__(self): return self
     def __exit__(self, *args): self.close()

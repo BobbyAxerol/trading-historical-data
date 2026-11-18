@@ -34,6 +34,7 @@ from tools.okx_overnight.f_finish_f4_worker import bounded
 from tools.okx_overnight.n04_budget import identifier
 from tools.okx_overnight.n04_liquidity import IncrementalLiquidityStore
 from tools.okx_overnight.n04_wire import MAX_RESPONSE
+from tools.okx_overnight.f4_production18_phase import SourcePhase
 
 SCHEMA = 'HMD_F4_PRIVATE_RFQ_PACKAGES_V2'
 PREFIX = 'f4_cursor:rfq_packages:'
@@ -43,6 +44,11 @@ MAX_EXPANDED_BYTES = 16 * 1024**2
 MAX_EXPANDED_ROWS = 16384
 ROW_FIXED_BYTES = 2048
 ANOMALY_BYTES = 4096
+# These are forward STOP fences, not extrapolated all-shape timing claims.
+# The fence lasts for this original bridge's complete capture/writer/audit/
+# stage lifetime. The common OLD+delta union is separately accounted.
+PHASE_CPU_SECONDS = 90
+PHASE_READ_BYTES = 256 * 1024**2
 
 
 def _expansion_limits(byte_limit, row_limit, used_bytes, used_rows):
@@ -165,7 +171,18 @@ class Bridge(OriginalBridge):
         self.expansion_limit_bytes, self.expansion_limit_rows = expansion_limit_bytes, expansion_limit_rows
         window.request();base.validate();identifier(cycle)
         self.store,self.window,self.base,self.cycle = store,window,base,cycle
-        self.wire_factory,self.guard,self.charge,self.max_pages,self.fault = wire_factory,guard,charge,max_pages,fault
+        self.phase_fence = SourcePhase('rfq')
+        def guarded():
+            self.phase_fence.check(); guard()
+        def charged(field, amount):
+            if field == 'read_bytes':
+                require(type(amount) is int and amount >= 0, 'F4_RFQ_SOURCE_PHASE_EXACT_LOGICAL_READ')
+                self.phase_fence.logical += amount
+            if field == 'decode_bytes':
+                require(type(amount) is int and amount >= 0, 'F4_RFQ_SOURCE_PHASE_EXACT_DECODE')
+                self.phase_fence.decode += amount
+            self.phase_fence.check(); return charge(field, amount)
+        self.wire_factory,self.guard,self.charge,self.max_pages,self.fault = wire_factory,guarded,charged,max_pages,fault
         root = store.root
         require(root.is_absolute() and root.resolve() == root and not store.db.in_transaction,
             'F4_RFQ_PHYSICAL_ORIGINAL_PRIVATE_STORE')
@@ -180,6 +197,7 @@ class Bridge(OriginalBridge):
             require(stat.S_ISREG(info.st_mode) and info.st_nlink == 1 and info.st_dev == root.stat().st_dev,
                 'F4_RFQ_SINGLE_REGULAR_PRIVATE_WRITER_LEASE')
             self.lock_identity = (info.st_dev,info.st_ino);fcntl.flock(self.lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+            self.phase_fence.start()
             self.check()
             with store.lock:
                 _allocator_state(store.db,base,Store.get(store,ALLOCATOR_KEY))
@@ -194,7 +212,13 @@ class Bridge(OriginalBridge):
                     Store.set(store,self.key,state)
                 self._state(state)
         except BaseException:
-            os.close(self.lock);self.lock = None;raise
+            self.phase_fence.close();os.close(self.lock);self.lock = None;raise
+
+    def close(self):
+        try:
+            if self.lock is not None: self.phase_fence.check(force=True)
+        finally:
+            self.phase_fence.close();super().close()
 
     def _state(self, value=None):
         state = Store.get(self.store,self.key) if value is None else value

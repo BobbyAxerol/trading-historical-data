@@ -116,11 +116,22 @@ class JsonWire:
         """Keep the legacy scope closed; explicit profiles override one hook."""
         validate(path,params,catalogue=self.catalogue,spreads=self.spreads)
 
+    def _max_response(self,path,params):
+        """Legacy exact bound; explicit qualified profiles may only narrow it."""
+        return MAX_RESPONSE
+
+    def _response_bound(self,path,params):
+        value=self._max_response(path,params)
+        require(type(value) is int and 0<value<=MAX_RESPONSE,
+            'N04_EXACT_FORWARD_RESPONSE_BOUND_NO_LEGACY_INCREASE')
+        return value
+
     def get(self,path,params):
         self._validate(path,params)
-        self.guard(MAX_RESPONSE+1)
+        maximum=self._response_bound(path,params)
+        self.guard(maximum+1)
         reservation=self.ledger.reserve(kind='get',cycle=self.cycle,item=digest([path,params]),
-            limits=costs(requests=1,response_bytes=MAX_RESPONSE+1),now_ms=self.clock_ms())
+            limits=costs(requests=1,response_bytes=maximum+1),now_ms=self.clock_ms())
         token=reservation['token'];folder=self.root/token;folder.mkdir(mode=0o700);sync_dir(self.root)
         request=dict(schema='N04_PUBLIC_WIRE_ATTEMPT_V1',token=token,cycle=self.cycle,
             path=path,params=dict(params),reservation=reservation)
@@ -129,8 +140,8 @@ class JsonWire:
         # text is copied into errors/logs. Native response bytes remain private.
         try:
             self.guard(0)
-            raw,headers=self.transport('https://openapi.okx.com'+path+'?'+urlencode(sorted(params.items())),10,MAX_RESPONSE)
-            require(type(raw) is bytes and len(raw)<=MAX_RESPONSE and type(headers) is dict,
+            raw,headers=self.transport('https://openapi.okx.com'+path+'?'+urlencode(sorted(params.items())),10,maximum)
+            require(type(raw) is bytes and len(raw)<=maximum and type(headers) is dict,
                 'N04_BOUNDED_NATIVE_RESPONSE')
             status=headers.get('http_status')
             require(type(status) is int and 100<=status<=599,'N04_EXACT_HTTP_STATUS')
@@ -163,14 +174,16 @@ class JsonWire:
         require(request.get('schema')=='N04_PUBLIC_WIRE_ATTEMPT_V1' and request.get('token')==token
             and request.get('cycle')==self.cycle,'N04_EXACT_WIRE_RECOVERY_BINDING')
         self._validate(request['path'],request['params'])
+        maximum=self._response_bound(request['path'],request['params'])
         record=self.ledger.db.execute('SELECT * FROM reservations WHERE id=?',(token,)).fetchone()
         require(record is not None and record['kind']=='get' and record['cycle']==self.cycle
             and record['item']==digest([request['path'],request['params']])
             and request['reservation']['limits']==strict_json(record['reserved'].encode())
+            and request['reservation']['limits']==costs(requests=1,response_bytes=maximum+1)
             and request['reservation']['day']==record['day'],'N04_ORIGINAL_DURABLE_RESERVATION')
         received=checked_json(folder/'received.json',16*1024);raw_path=folder/'response.bin'
         require(raw_path.resolve()==raw_path and not raw_path.is_symlink() and raw_path.is_file()
-            and raw_path.stat().st_size<=MAX_RESPONSE,'N04_ORIGINAL_BOUNDED_RESPONSE')
+            and raw_path.stat().st_size<=maximum,'N04_ORIGINAL_BOUNDED_RESPONSE')
         raw=raw_path.read_bytes()
         require(received.get('schema')=='N04_FSYNCED_NATIVE_RESPONSE_V1'
             and received['request_sha256']==digest(request)

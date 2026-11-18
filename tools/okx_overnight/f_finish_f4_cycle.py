@@ -43,9 +43,13 @@ from tools.okx_overnight.f_finish_f4_rfq import Bridge as RfqBridge
 from tools.okx_overnight.f_finish_f4_trades import TradesBridge
 from tools.okx_overnight.f_finish_f4_venue import Frontier,Window
 from tools.okx_overnight.f_finish_f4_worker import Session,CANONICAL,pinned
+from tools.okx_overnight.f_finish_f4_ongoing_worker import OngoingSession
+from tools.okx_overnight.f4_production18_phase import SourcePhase
 from tools.okx_overnight.n04_liquidity import IncrementalLiquidityStore
 
 MIB=1024**2
+CANDIDATE_BYTES=512*MIB
+CANDIDATE_TEMP_BYTES=128*MIB
 SPREAD='ETH-USDT_ETH-USDT-SWAP'
 VENUE_COUNTS={OHLCV_ID:5,METRICS_ID:5,DAILY_ID:531}
 
@@ -145,25 +149,57 @@ def freeze(storage,*,now_ms,guard,charge,emit,manifest_sha256=readiness.MANIFEST
 class Cycle:
     """No alternate unmetered wire/green auditor injection in production."""
     def __init__(self,session):
-        require(type(session) is Session and session.reg['mode'] in {'canary','scheduled'},
+        finite=type(session) is Session and session.reg['mode'] in {'canary','scheduled'}
+        ongoing=type(session) is OngoingSession and session.reg['mode'] in {'eth-rest','eth-archive','venue'}
+        require(finite or ongoing,
             'F4_CYCLE_ACTUAL_ADMITTED_LIVE_SESSION_REQUIRED')
+        self.ongoing=ongoing
         self.s=session;self.cycle=session.reg['cycle_sha256'];self.deadline=session.reg['work_deadline_ms']
         # Original Session throttles expensive allocation/kernel checks to
         # 0.5s; wire, decode/output reservations still force checks before IO.
-        self.guard=session.guard
+        self._session_guard=session.guard;self.guard=self._candidate_guard
+        self.old_phase=SourcePhase('worker_old');self.old_phase.decode=512*MIB
+        self._allocation_checked=0;self.candidate_high_water=0;self.temp_high_water=0
         self.root=session.folder/'cycle';self.candidate=session.folder/'candidate'
         require(not self.root.exists() and not self.candidate.exists(),
             'F4_CYCLE_NEW_CANDIDATE_NEVER_OVERWRITE_RETAINED_FAILURE')
         self.plan_clock=session.reg.get('plan_clock_ms')
-        require(type(self.plan_clock) is int and session.reg['phase_started_epoch']*1000<=self.plan_clock
+        started=session.work.started_ms if ongoing else session.reg['phase_started_epoch']*1000
+        require(type(self.plan_clock) is int and started<=self.plan_clock
             <=int(time.time()*1000) and int(time.time()*1000)-self.plan_clock<=2*60*MINUTE,
             'F4_CYCLE_HOST_FROZEN_RECENT_PLAN_CLOCK_NOT_NEW_CLOCK')
+
+    def _candidate_guard(self,incoming=0,*,force=False):
+        """Inclusive original-cycle files, not just newly written Parquet.
+
+        The wire/raw, SQLite/WAL, metadata copies and all private generations
+        live below this exact Session folder. No retained failure is deleted
+        or exempted, and hardlinks count once by inode. This is a forward STOP
+        envelope, not a promise that every permitted provider shape finishes.
+        """
+        require(type(incoming) is int and incoming>=0,'F4_CYCLE_CANDIDATE_NEXT_IO_BOUND')
+        if self.old_phase.active:self.old_phase.check()
+        self._session_guard(incoming,force=force)
+        now=time.monotonic()
+        if not force and not incoming and now-self._allocation_checked<.5:return
+        from tools.okx_overnight.a1_meter import allocation
+        value=allocation(self.s.folder);self._allocation_checked=now
+        total=max(value['logical_bytes'],value['allocated_bytes'])
+        self.candidate_high_water=max(self.candidate_high_water,total)
+        self.temp_high_water=max(self.temp_high_water,value['temp_bytes'])
+        require(total+incoming<=CANDIDATE_BYTES and value['temp_bytes']<=CANDIDATE_TEMP_BYTES,
+            'F4_CYCLE_INCLUSIVE_512M_CANDIDATE_128M_TEMP_STOP_RETAINED')
 
     def charge(self,kind,size):
         require(kind in {'read_bytes','decode_bytes','output_bytes'} and type(size) is int and size>=0,
             'F4_CYCLE_EXACT_ALL_IO_METERS')
-        if kind in {'read_bytes','decode_bytes'}:self.s.charge_decode(size)
-        else:self.s.guard(size,force=True)
+        if kind in {'read_bytes','decode_bytes'}:
+            if self.old_phase.active:
+                if kind=='read_bytes':self.old_phase.logical+=size
+                else:self.old_phase.decode+=size
+                self.old_phase.check()
+            self.s.charge_decode(size)
+        else:self.guard(size,force=True)
 
     def emit(self,value):
         # Atomic bounded latest observation, not an ever-growing row tape.
@@ -179,7 +215,8 @@ class Cycle:
 
     def pace(self):
         self.guard();last=self.s.shared.db.execute('SELECT last_get_ms FROM meta WHERE id=1').fetchone()[0]
-        now=int(time.time()*1000);delay=max(0,last+1010-now)
+        require(last is None or type(last) is int and last>=0,'F4_CYCLE_EXACT_SHARED_LAST_GET_CLOCK')
+        now=int(time.time()*1000);delay=0 if last is None else max(0,last+1010-now)
         require(delay<=1010 and now+delay<self.deadline,'F4_CYCLE_GLOBAL_PACING_OR_DEADLINE_STOP')
         if delay:time.sleep(delay/1000)
         self.guard()
@@ -280,8 +317,10 @@ class Cycle:
         store=IncrementalLiquidityStore(self.root/'liquidity-source',dict(kind='F4_ADMITTED_ORIGINAL_CYCLE',cycle=self.cycle))
         try:
             with PublicHistory(CANONICAL,manifest_sha256=self.s.reg['manifest_sha256'],guard=self.guard,charge=self.charge) as public:
-                with CycleLiquidity(store,public,self.root/'liquidity-candidate',cycle=self.cycle,
-                        guard=self.guard,charge=self.charge) as composed:
+                with self.old_phase.scope():
+                    composed=CycleLiquidity(store,public,self.root/'liquidity-candidate',cycle=self.cycle,
+                        guard=self.guard,charge=self.charge)
+                with composed:
                     for page in self.native:
                         if page.kind=='trades':continue
                         cls=RfqBridge if page.kind=='rfq_packages' else NitroBridge;box={}
@@ -300,16 +339,32 @@ class Cycle:
                             require(not store.db.execute('SELECT 1 FROM records WHERE part IS NULL LIMIT 1').fetchone(),
                                 'F4_CYCLE_ALL_CAPTURE_NATIVE_PARTS_BEFORE_ORIGINAL_AUDIT')
                             composed.stage(bridge)
-                    return composed.finish(prefix=f'crypto/okx/liquidity/version=v1/snapshot=f4-{self.cycle}',
-                        snapshot_id='f4-'+self.cycle)
+                    with self.old_phase.scope():
+                        return composed.finish(prefix=f'crypto/okx/liquidity/version=v1/snapshot=f4-{self.cycle}',
+                            snapshot_id='f4-'+self.cycle)
         finally:store.db.close()
 
     def run(self):
         self.guard()
         expected=json.loads(pinned(self.s.folder/'request-plan.json',self.s.reg['request_plan_sha256'],4*MIB))
-        actual,proof,entries,descriptors=freeze(CANONICAL,now_ms=self.plan_clock,
-            guard=self.guard,charge=self.charge,emit=self.emit,manifest_sha256=self.s.reg['manifest_sha256'],
-            trade_sizing_hints=self.s.reg.get('trade_sizing_hints',{}))
+        if self.ongoing and self.s.reg['mode']=='eth-archive':
+            # No newly approved archive day work exists in this certificate.
+            # A timer trigger may honestly check the qualified idle state; it
+            # MUST NOT relabel a REST cycle or no-op as archive publication.
+            require(expected==dict(schema='HMD_F4_FROZEN_REQUEST_PLAN_V1',venue_windows=[],
+                core_windows=[],native_windows=[],catalogue=[],spreads=[]),
+                'F4_CYCLE_ARCHIVE_NO_UNAPPROVED_REQUEST_OR_SCOPE')
+            result=dict(status='F4_ONGOING_ARCHIVE_GUARDED_IDLE_NO_APPROVED_DAY_WORK',
+                registration_sha256=self.s.regpin,source_zip_sha256=self.s.reg['source_zip_sha256'],
+                container_id=self.s.container_id,mode=self.s.reg['mode'],cycle=self.cycle,
+                provider_requests=0,accepted_frontier_advanced=False,consumer_released=False,
+                commissioned=False,archive_work_performed=False,
+                actual_terminal_shared_settlement_required=True)
+            exclusive_json(self.s.folder/'result.json',result);self.guard(force=True);return result
+        with self.old_phase.scope():
+            actual,proof,entries,descriptors=freeze(CANONICAL,now_ms=self.plan_clock,
+                guard=self.guard,charge=self.charge,emit=self.emit,manifest_sha256=self.s.reg['manifest_sha256'],
+                trade_sizing_hints=self.s.reg.get('trade_sizing_hints',{}))
         require(actual==expected,'F4_CYCLE_ACTUAL_ALL_PUBLIC_INPUTS_MUST_MATCH_FROZEN_PLAN_BEFORE_GET')
         self.windows=tuple(window(v) for v in actual['venue_windows'])
         self.core=tuple(HistoryRequest(**v) for v in actual['core_windows'])
@@ -322,11 +377,28 @@ class Cycle:
             container_id=self.s.container_id,mode=self.s.reg['mode'],cycle=self.cycle,
             venue=venues,core=core,liquidity=liquidity,input_proof_sha256=sha(self.root/'input-proof.json'),
             consumer_released=False,accepted_frontier_advanced=False,commissioned=False,
-            actual_terminal_shared_settlement_user_cas_and_scheduled_gates_required=True)
+            actual_terminal_shared_settlement_user_cas_and_scheduled_gates_required=True,
+            candidate_allocation=dict(inclusive_bytes_limit=CANDIDATE_BYTES,
+                temp_bytes_limit=CANDIDATE_TEMP_BYTES,observed_bytes=self.candidate_high_water,
+                observed_temp_bytes=self.temp_high_water,includes_raw_and_all_retained_metadata=True),
+            worker_old_cumulative_bound=dict(self.old_phase.check(force=True),
+                cpu_limit_seconds=self.old_phase.cpu_limit,read_limit_bytes=self.old_phase.read_limit,
+                includes_freeze_allocator_and_one_union=True,bridge_source_phases_excluded=True,
+                initialized_codec_reserve_bytes=512*MIB))
         require(len(encoded(result))<=32*MIB,'F4_CYCLE_FINAL_PRIVATE_REPORT_BOUND')
-        exclusive_json(self.s.folder/'result.json',result);self.guard();return result
+        exclusive_json(self.s.folder/'result.json',result);self.guard(force=True);return result
 
 
 def execute(relative,registration_sha256):
     """Host-frozen bootstrap entry only; import never starts any work."""
     with Session(relative,registration_sha256) as session:return Cycle(session).run()
+
+
+def execute_ongoing(relative,registration_sha256):
+    """Real post-qualification entry with fixed root proof authentication.
+
+    No finite registration/lease or caller-supplied acceptance callback exists.
+    The host still independently authenticates the exact-ID terminal outcome,
+    users/CAS and original shared-day Work settlement after this process exits.
+    """
+    with OngoingSession(relative,registration_sha256) as session:return Cycle(session).run()

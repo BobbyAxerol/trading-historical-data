@@ -109,6 +109,10 @@ class CycleLiquidity:
         body,pin=PublicHistory.descriptor(public,NITRO_ID);other,other_pin=PublicHistory.descriptor(public,RFQ_ID)
         require(pin==other_pin and body==other,'F4_CYCLE_LIQUIDITY_SAME_ORIGINAL_SHARED_LOCATOR_REQUIRED')
         reader=PublicHistory.liquidity_reader(public,'nitro_candle');index=body['index']
+        # The same original SDK's full pinned locator hash belongs to the
+        # caller's cumulative OLD allocator phase, not the RFQ delta budget.
+        # No alternate reader/cache or unchecked index is introduced here.
+        PublicHistory.liquidity_reader(public,'rfq_package')
         self.original=union.LocatorPin(reader.index,index['sha256'],index['bytes'],pin,encoded(body))
         self.base=union.prepare_allocator(source,self.original,guard=guard,charge=charge)
         charge('output_bytes',64*MIB);guard();self.root.mkdir(mode=0o700)

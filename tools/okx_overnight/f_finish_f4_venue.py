@@ -17,6 +17,8 @@ from tools.okx_overnight.f_finish_f4_core_window import bounded_window
 
 DATASETS={'minute':'okx_ohlcv_1m_v1','daily':'okx_daily_universe_v1',
     **{kind:'okx_futures_metrics_5m_v1' for kind in ('open_interest',*RATIO_FIELDS)}}
+NATIVE_RESPONSE_BYTES=128*1024
+MAX_CYCLE_GETS=675
 
 
 def pin(value):
@@ -155,6 +157,25 @@ class VenueWire(ReplayWire):
         if type(self.ledger) is CycleLedger:
             self.ledger.bind_request(path,params,series=series)
         return series
+
+    def _max_response(self,path,params):
+        # Validation still precedes admission/recovery. RFQ retains complete
+        # mixed legs; numeric native pages are deliberately smaller. An
+        # oversized source is UNKNOWN/retained, never truncated or retried.
+        if path in {'/api/v5/rfq/public-trades','/api/v5/public/market-data-history'}:
+            return super()._max_response(path,params)
+        return NATIVE_RESPONSE_BYTES
+
+    def get(self,path,params):
+        self._validate(path,params)
+        # Original durable cycle-wide admissions, not a counter on each short
+        # lived wire. Failures and UNKNOWN attempts count too. This is a STOP,
+        # never EOF, a smaller universe or authority to renew the cycle.
+        used=self.ledger.db.execute("SELECT count(*) FROM reservations WHERE kind='get' AND cycle=?",
+            (self.cycle,)).fetchone()[0]
+        require(type(used) is int and used<MAX_CYCLE_GETS,
+            'F4_ORIGINAL_CYCLE_675_GET_FORWARD_STOP_RETAINED')
+        return super().get(path,params)
 
     def _validate_plan(self,path,params):
         require(type(path) is str and type(params) is dict,'F4_VENUE_EXACT_PUBLIC_PARAMETERS')

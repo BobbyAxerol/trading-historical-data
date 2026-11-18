@@ -38,6 +38,29 @@ def bind(ledger, series=SERIES[0], suffix='1'):
 
 
 class DispatchTests(unittest.TestCase):
+    def test_ongoing_native_narrow_response_reserves_original_day_and_keeps_unknown(self):
+        from tools.okx_overnight.f_finish_f4_venue import NATIVE_RESPONSE_BYTES
+        with fixture() as (root,shared,registry,frozen,auth):
+            value,work,ledger,now=setup(shared,registry,frozen,auth)
+            wire_root=root/'narrow-wire';wire_root.mkdir();seen=[]
+            end=NOW//60000*60000-3600000
+            request=HistoryRequest('borrow','ETH',end-3600000,end)
+            def transport(url,timeout,maximum):
+                seen.append(maximum)
+                row=shared.db.execute("SELECT reserved FROM reservations WHERE kind='get' AND cycle=?",(CYCLE,)).fetchone()
+                self.assertEqual(__import__('json').loads(row[0])['response_bytes'],NATIVE_RESPONSE_BYTES+1)
+                return b'x'*(maximum+1),dict(http_status=200)
+            wire=VenueWire(venue_windows=(),core_windows=(request,),pauses=registry,
+                ledger=ledger,root=wire_root,cycle=CYCLE,clock_ms=lambda:now[0],
+                guard=lambda reserve:ledger.guard(now[0]),growth=lambda:17,transport=transport)
+            with self.assertRaisesRegex(QualificationError,'BOUNDED_NATIVE_RESPONSE'):
+                wire.get(PATHS['borrow'],request.params())
+            self.assertEqual(seen,[NATIVE_RESPONSE_BYTES])
+            self.assertEqual(shared.db.execute("SELECT state FROM reservations WHERE kind='get' AND cycle=?",(CYCLE,)).fetchone()[0],'PENDING')
+            self.assertEqual(shared.db.execute('SELECT count(*) FROM f4_finite_links').fetchone()[0],1)
+            self.assertEqual(len(list(wire_root.glob('*/failure.json'))),1)
+            self.assertFalse(list(wire_root.glob('*/received.json')))
+
     def test_exact_original_host_reserved_work_attachment_without_new_reservation(self):
         with fixture() as (_, shared, registry, frozen, auth):
             value, work, ledger, now = setup(shared, registry, frozen, auth)

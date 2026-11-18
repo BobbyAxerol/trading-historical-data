@@ -80,7 +80,7 @@ class VenueTests(unittest.TestCase):
             root=Path(folder)/'wire';root.mkdir();calls=[]
             def transport(url,timeout,maximum):
                 self.assertEqual(shared.report(now_ms=self.now)['pending_reservations'],1)
-                calls.append(url);self.assertEqual((timeout,maximum),(10,MAX_RESPONSE))
+                calls.append(url);self.assertEqual((timeout,maximum),(10,p.NATIVE_RESPONSE_BYTES))
                 return b'{"code":"0","data":[]}',dict(http_status=200)
             wire=self.wire(root,shared,(w,),transport);request=w.request()
             wire._validate(request.path,request.params(str(w.end_ms-p.MINUTE)))
@@ -93,6 +93,43 @@ class VenueTests(unittest.TestCase):
                     (request.path,dict(request.params(),instId='NEW-USDT-SWAP')),
                     ('/api/v5/trade/order',{})):
                 with self.subTest(path=path,params=params),self.assertRaises(Exception):wire._validate(path,params)
+
+    def test_narrow_native_body_cap_is_reserved_and_oversize_stays_unknown(self):
+        w=p.next_window(frontier(),now_ms=START+31*p.DAY)
+        with tempfile.TemporaryDirectory() as folder,DailyLedger(Path(folder)/'budget',binding='d'*64,
+                now_ms=START+31*p.DAY) as shared:
+            root=Path(folder)/'wire';root.mkdir();calls=[]
+            def transport(url,timeout,maximum):
+                calls.append(maximum)
+                self.assertEqual(shared.report(now_ms=self.now)['charged']['response_bytes'],p.NATIVE_RESPONSE_BYTES+1)
+                return b'x'*(maximum+1),dict(http_status=200)
+            wire=self.wire(root,shared,(w,),transport);request=w.request()
+            with self.assertRaisesRegex(QualificationError,'BOUNDED_NATIVE_RESPONSE'):
+                wire.get(request.path,request.params())
+            self.assertEqual(calls,[p.NATIVE_RESPONSE_BYTES])
+            self.assertEqual(shared.report(now_ms=self.now)['pending_reservations'],1)
+            self.assertEqual(shared.report(now_ms=self.now)['charged']['requests'],1)
+            self.assertTrue(next(root.glob('*/failure.json')).is_file())
+            self.assertFalse(list(root.glob('*/received.json')))
+
+    def test_legacy_body_cap_and_whole_rfq_are_not_silently_narrowed(self):
+        self.assertEqual(p.JsonWire._max_response(None,'unused',{}),MAX_RESPONSE)
+        self.assertEqual(p.VenueWire._max_response(object.__new__(p.VenueWire),
+            '/api/v5/rfq/public-trades',{}),MAX_RESPONSE)
+
+    def test_675_get_stop_is_original_ledger_cycle_wide_not_wire_counter(self):
+        w=p.next_window(frontier(),now_ms=START+31*p.DAY)
+        with tempfile.TemporaryDirectory() as folder,DailyLedger(Path(folder)/'budget',binding='d'*64,
+                now_ms=START+31*p.DAY) as shared:
+            root=Path(folder)/'wire';root.mkdir();calls=[]
+            shared.db.executemany('INSERT INTO reservations(id,kind,cycle,state) VALUES(?,?,?,?)',
+                [(str(i).zfill(64),'get','c'*64,'PENDING' if i%2 else 'SETTLED') for i in range(p.MAX_CYCLE_GETS)])
+            for _ in range(2):
+                wire=self.wire(root,shared,(w,),lambda *args:calls.append(args));request=w.request()
+                with self.assertRaisesRegex(QualificationError,'675_GET_FORWARD_STOP'):
+                    wire.get(request.path,request.params())
+            self.assertEqual(calls,[]);self.assertEqual(list(root.iterdir()),[])
+            self.assertEqual(shared.db.execute("SELECT count(*) FROM reservations WHERE kind='get'").fetchone()[0],675)
 
     def test_daily_and_metrics_additive_scope_does_not_modify_old_wire_validator(self):
         windows=tuple(p.next_window(frontier(kind),now_ms=START+31*p.DAY+2*p.MINUTE)
