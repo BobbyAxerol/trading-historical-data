@@ -204,3 +204,20 @@ the explicit total6 cap. The [single next proposal](OKX_F4_OVERNIGHT_NATIVE_PAIR
 requests700CPU/5GiB and corrected6→7pair, same10:00end, unchanged original
 stage/whole/day limits. It is PROPOSED ONLY; no source authority/ledger/start
 for that new packet has been activated. Preserve all evidence and storage.
+
+## 13. Latest actual19Nov01:34Vietnam — pair700 PASS, canary STOP
+
+Supersedes proposal-only status in§12 ONLY for explicitly approved700 packet.
+Native6at2GiB and7at1GiB SAME ZIP each680PASS/0skip/noOOM/restart0; full
+fourteen-term FIT passed. Original canary stopped BEFORE create/GET/CAS on
+precise JSON Decimal versus float clock mismatch. No job is running/waiting,
+so do not sleep/poll a nonexistent worker or call pending ledger holds jobs.
+F4 remains NOT_COMMISSIONED, no timers; manifest/endpoints/envs unchanged.
+
+Fixf67713a/185stdlib tests PASS adds integer clock serialization, no guard
+relaxation. It is NOT qualified by immutable native6/7 results. Lifetime7
+offline starts consumed, no eighth/retry/automatic source adoption. Retain
+original finite/shared pending holds and all costs until an explicitly priced
+successor; do not reset/zero/recreate accounting. Detailed receipts, actual
+physical disk and next authority boundary:
+[pair700 result / canary STOP](OKX_F4_PAIR700_RESULT_AND_CANARY_STOP_20261119.md).

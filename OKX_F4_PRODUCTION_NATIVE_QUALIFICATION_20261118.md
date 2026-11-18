@@ -285,3 +285,17 @@ Attempt7,1CPU/1GiB,332members/680tests; source commit
 
 Attempt7 status at configuration commit: FROZEN / NOT_RUN. Native PASS
 does not mean production FIT, consumer CAS or updater commissioning.
+
+### Actual attempt7 PASS; lifetime7 offline starts consumed
+
+680/680PASS,0error/failure/skip,61.277300native CPU-s,
+1,407,393,921read/decode bytes,304,200KiB peak RSS. Actual container
+eb76f3274993f9e70620f191dd4c1ed0599de55689f1e57646d03a73b92b9d6d
+exited0/Pid0/noOOM/restart0; result
+8ee814dcc1ff481173b95087359edbe47e584897aa8182815d19a4ad66281367.
+Same native6 ZIP/full IDs; actual system3.10 preflight PASS. Full original
+fourteen-term FIT passed, but canary then stopped BEFORE Docker create/GET
+on Decimal-vs-float registration clock deserialization. Manifest unchanged.
+Source fixf67713a/185stdlibPASS is NOT native6/7-qualified. No eighth start,
+retry or installed updater. See complete actual facts/accounting/next gate:
+[pair700 result and canary STOP](OKX_F4_PAIR700_RESULT_AND_CANARY_STOP_20261119.md).
