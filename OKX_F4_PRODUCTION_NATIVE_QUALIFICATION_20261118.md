@@ -63,3 +63,17 @@ The fixture now measures the exact one-audit production path and checks that
 returned physical audit; its tiny child uses the interpreter actually running
 the test. Corrected source must PASS attempt2 at2GiB and then the identical
 ZIP in attempt3 at1GiB. Those are the two remaining starts, not a reset.
+
+## Corrected attempt2 — 1 CPU / 2 GiB, frozen before launch
+
+- Source commit: `7fcb5e50ce4f7d7fdcbcf29e631e107e9b41f270`.
+- ZIP SHA256: `849c781d40d3c20dd309c809bf6a81b0903b56ea536057a3ee4171d9898359a6`.
+- Configuration SHA256: `1279aa8fcae002a80760f6a737d82279cbd23b46665b36893067042ce4aecc33`.
+- Ordered test-ID SHA256: `2824955fce66a52585043bb62d3b11c3d637000e0c7937134d5486c03d0f5e73`.
+- Same321 source members/646 exact ordered tests, zero skips required. The
+  actual attempt1 STOP and its full costs remain retained, not refunded.
+- Same original PREP, fixed deadline1795084434 and approved native limits;
+  this is the second of at most three actual starts. No market GET or
+  commissioning is authorized by a fixture PASS alone.
+
+Status at this configuration-card commit: **FROZEN / NOT_RUN**.
