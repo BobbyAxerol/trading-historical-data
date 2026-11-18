@@ -39,3 +39,13 @@ before the unchanged2x margin. No original cap/debit/start is reset or raised.
 The corrected source/config/test-ID pins must be committed below before the
 first actual native start. Earlier hashes above remain historical evidence,
 not the corrected-source qualification.
+
+### Corrected attempt1 configuration — current, still before first start
+
+- Source commit: `c5020047bfacf60f61eb7f92e6230a79880ebe13`.
+- ZIP SHA256: `ca93871c05792967f823b08436da18dee5e2e4d9e7bdb5ac32422664bae7e800`.
+- Configuration SHA256: `0fac9af4580e48f9406f48f4e927a50bffa1a33a7acbff9e126a6bea28feb25a`.
+- Ordered test-ID SHA256 remains `2824955fce66a52585043bb62d3b11c3d637000e0c7937134d5486c03d0f5e73`:
+  the same646 IDs/321 members; correction/native arithmetic11 tiny testsPASS.
+- Identical approved profiles/caps/deadline, parent PREP and maximum3 actual
+  starts. This entry does not claim a native test or commissioning PASS.
