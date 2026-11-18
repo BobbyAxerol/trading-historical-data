@@ -36,6 +36,24 @@ def doc(name):return json.loads((ROOT/name).read_bytes())
 def call(argv,timeout=20):return subprocess.check_output(argv,timeout=timeout)
 
 
+def host_kernel(pin,root):
+    """Actual host-unit facts, NOT container facts or a /source.zip alias.
+
+    Reuse original bounded proc/source parsers without changing their globals
+    or the original Docker collector. Both canonical and output keep the same
+    physical mount. The host root is truthfully reported writable.
+    """
+    from collectors.okx.commissioning_kernel import _source,_read,_fields,_events,_interfaces
+    source=_source(root/'source.zip',pin);status=_fields(_read('/proc/self/status',65536));cg=own_cgroup()
+    limits={key:_read(cg/key,1024).strip() for key in ('cpu.max','memory.max','memory.swap.max','pids.max')}
+    limits['oom_kill']=_events(_read(cg/'memory.events',8192))['oom_kill']
+    return dict(uid=os.getuid(),euid=os.geteuid(),interfaces=_interfaces(_read('/proc/self/net/dev',65536)),
+        root_readonly=bool(os.statvfs('/').f_flag&os.ST_RDONLY),no_new_privileges=status['NoNewPrivs'],
+        capabilities_effective=status['CapEff'],capabilities_permitted=status['CapPrm'],
+        capabilities_bounding=status['CapBnd'],cgroup=limits,source_zip_sha256=pin,source_signature=source,
+        collected_epoch_ns=time.time_ns(),cgroup_path=str(cg),commissioned=False)
+
+
 def authority():
     r=doc('reservation.json');raw=(ROOT/'read-pin-authority.json').read_bytes();value=json.loads(raw)
     # Reservation binds the existing finite ledger's canonical JSON encoding;
@@ -112,7 +130,9 @@ def inside(mode,p,pin):
     from tools.okx_overnight.f_finish_f4_rfq_preflight import optional_peak
     assert mode in {'native','shadow'};native=mode=='native';start=time.monotonic()
     resource.setrlimit(resource.RLIMIT_CPU,(135,140) if native else (28,30));signal.alarm(600 if native else 150)
-    kernel=kernel_facts(pin);cg=own_cgroup();root=Path('/output') if native else ROOT
+    root=Path('/output') if native else Path(p.get('host_output',str(ROOT)))
+    assert native or root in {ROOT,a.RUN/'f4-whole-old-shadow-correction-20261118-v1'}
+    kernel=kernel_facts(pin) if native else host_kernel(pin,root);cg=own_cgroup()
     assert kernel['uid']==kernel['euid']==1000 and kernel['interfaces']==['lo']
     assert kernel['no_new_privileges']=='1' and all(kernel[n]=='0000000000000000' for n in (
         'capabilities_effective','capabilities_permitted','capabilities_bounding'))
