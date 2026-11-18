@@ -253,3 +253,31 @@ Parquet/SDK schemas, cursor/revision rules and immutable snapshots are reused;
 no alternate storage or QuantBT integration is introduced. The earlier
 `ongoing.native_page_wire` supports one NativePage only, not the whole
 core/venue multi-page production updater. A1/F5 remain untouched.
+
+## 15. Actual closeout and next authority boundary
+
+Original PREP settled ONCE with full240CPU/2GiB read/128MiB output, outcome
+BLOCKED for remaining cost/ongoing qualification, not an OOM/data failure.
+Original ledger pending0/stopnull/F4 market0of3. No charges were refunded;
+whole-F amended cumulative cost is243,066.661CPU-seconds, with original
+316,000 cap and all historical read/output/UNKNOWN preserved.
+
+Own retained evidence before closeout metadata: **2,392,064 allocated bytes**.
+Both exact owned terminal containers removed **without force** after fresh
+inspect and durable proofs. No images, volumes, market data or raw removed.
+Current mount guard ACTIVE_BINDINGS_VERIFIED; physical market volume free
+1,076,392,767,488B and root free192,138,313,728B. Shared free-space movements
+are not claimed as this task's disk delta. The three exact approved updater
+timers are not-found/inactive, and no F4 container is currently running.
+
+Runtime completion/ledger/cleanup/host receipts are retained under section6's
+physical root. Code/config/evidence commits remain local on the scoped branch;
+no push/merge. Final source-only closeout selection **34tiny PASS/zero skip**.
+
+[One proposed full-production numerical amendment](OKX_F4_PRODUCTION_COMPLETION_AMENDMENT_PROPOSAL_20261118.md)
+is NOT activated: stage CPU15,000→30,000/read192→512GiB; parent-F CPU316,000,
+parent read/output/GET/response, original stage output, profiles, all prior
+debits/starts and original deadline remain unchanged. It covers the WHOLE
+remaining production integration/qualification/canary/scheduled/users/CAS/
+operations path, not another isolated benchmark. Complete measured FIT still
+precedes market work. F4 is **NOT COMPLETE / UPDATER NOT COMMISSIONED**.

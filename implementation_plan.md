@@ -1,5 +1,21 @@
 # _get_data Implementation Plan
 
+## F4 integration and actual remaining gate —18Nov2026
+
+[Actual integration/closeout](OKX_F4_COMPLETION_INTEGRATION_20261118.md):
+274+276matching native PASS/zero skips,exit0/noOOM/restart0;RFQ capture/audit/
+union timings now separate from exhaustive fixture SDK traversal. Corrected
+OLD costing to host+worker freeze in BOTH cycles, and canary day-work settlement
+before distinct scheduled day-work;34tiny source checks PASS. Newer source
+corrections are not relabelled as qualified by earlier frozen native tests.
+Full240CPU/2GiBread/128MiBout PREP settled ONCE,pending0/stopnull;F4
+remaining3690CPU,market0of3/GET0. Own2.28MiB evidence retained,two exact exited
+fixtures removed without force,no image/raw deletion. Manifest1e1f71b9…
+unchanged,all3updater timers actually not-found/inactive,A1/F5 untouched.
+Whole remaining cost/ongoing Session/accounting/publication still incomplete:
+NOT FIT,NOT commissioned. [Whole-production cap amendment PROPOSAL only](OKX_F4_PRODUCTION_COMPLETION_AMENDMENT_PROPOSAL_20261118.md)
+needs explicit numerical approval;no new capture/CAS/timer/env change.
+
 ## F4 full-old cost measured —18Nov2026, not commissioned
 
 [Actual full-density/shadow results and remaining work](OKX_F4_WHOLE_OLD_MEASUREMENT_RESULT_20261118.md):
