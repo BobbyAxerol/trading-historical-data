@@ -75,7 +75,8 @@ def freeze():
     with zipfile.ZipFile(buffer,'w',zipfile.ZIP_DEFLATED) as z:
         for name,raw in members.items():z.writestr(name,raw)
     raw=buffer.getvalue();pin=sha(raw)
-    p=dict(deadline_epoch=r['deadline_epoch'],manifest_sha256=PIN,classes=old['classes'],expected_tests=200,
+    selectors=json.loads((a.RUN/'f4-prep23-integrated-host-density-20261117/native-r2/config.json').read_bytes())['classes']
+    p=dict(deadline_epoch=r['deadline_epoch'],manifest_sha256=PIN,classes=selectors,expected_tests=200,
         fixed_now_ms=int(time.time()*1000))
     argv=list(old['command']);argv[argv.index('--name')+1]='primus-hmd-f4-whole-old-measure-20261118-v1'
     argv[argv.index('--tmpfs')+1]='/tmp:rw,nosuid,noexec,size=128m'
