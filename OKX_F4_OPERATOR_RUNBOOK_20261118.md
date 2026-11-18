@@ -8,6 +8,7 @@ Snapshot kiểm tra lúc khoảng16:11UTC /23:11Việt Nam ngày18/11:
 | --- | --- |
 | Source trước sửa preflight | Native2GiB PASS646/646, không OOM/restart |
 | Hai lỗi preflight | Đã sửa ở `d16558e`;27 test nhẹ PASS/0skip trên Python3.12 |
+| Regression mở rộng sau preflight |62 test nhẹ PASS/0skip,0.269s; không phải native suite |
 | Lượt1GiB cũ | Chưa start; chỉ dừng wrapper đang đợi, giữ nguyên ZIP/config |
 | Manifest hiện tại | `pass`, SHA256 `1e1f71b932231335e4942bddb6c95373d3771d9ec2d0f2ce3b4132d57350bec9` |
 | Môi trường | Cả3 venv có cùng25 file reader đúng wheelrc13; metadata codec khớp |

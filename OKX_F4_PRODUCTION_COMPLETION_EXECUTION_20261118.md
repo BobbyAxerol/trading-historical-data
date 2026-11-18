@@ -73,3 +73,8 @@ stopnull/market0/GET0; all three actual timer names remain not-found/inactive.
 [Operator runbook](OKX_F4_OPERATOR_RUNBOOK_20261118.md) distinguishes current
 public readers from unfinished commissioning. The count-only offline3→4
 proposal is separate and not activated; all original caps/deadline/debits stay.
+
+Expanded source regression after the preflight:62 standard-library/generated
+fixtures PASS/zero skips in0.269s across controller, installer, native harness,
+runtime, ongoing, bounds, phase and costing. The earlier27 are a subset,
+not89 different tests. No heavy/native run or commissioning is claimed.
