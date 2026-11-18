@@ -38,7 +38,11 @@ def call(argv,timeout=20):return subprocess.check_output(argv,timeout=timeout)
 
 def authority():
     r=doc('reservation.json');raw=(ROOT/'read-pin-authority.json').read_bytes();value=json.loads(raw)
-    assert sha(raw)==r['read_pin_authority_sha256'] and value['manifest_sha256']==r['manifest_sha256']==PIN
+    # Reservation binds the existing finite ledger's canonical JSON encoding;
+    # exclusive_json uses its older escaped-Unicode encoding. Pin BOTH exact
+    # representations, never rewrite the immutable owner receipt/reservation.
+    assert sha(raw)=='4851e60e0ef40ca9ae6b4ab42c463e7b4effb27b46ec4ce8df8d215f4da35dd9'
+    assert sha(f.encoded(value))==r['read_pin_authority_sha256'] and value['manifest_sha256']==r['manifest_sha256']==PIN
     assert value['old_manifest_sha256']==OLD and value['owner_approval']=='Duyệt hết bạn làm tiếp nhé'
     old=(a.RUN.parent/'20261117-F3X-v1/closeout-1/publication/proposed-manifest.json').read_bytes()
     current=(a.PHYSICAL/'storage/_primus_metadata/release_manifest.json').read_bytes()
