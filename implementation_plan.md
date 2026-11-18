@@ -1,5 +1,18 @@
 # _get_data Implementation Plan
 
+## F4 extra offline verification —18Nov2026,199/199 PASS
+
+[Committed configuration, actual evidence and next pin decision](OKX_F4_EXTRA_VERIFICATION_EXECUTION_20261118.md):
+owner-approved ONE extra start;199PASS/zero skips/errors,exit0/noOOM/restart0.
+Actual32.762575CPU-s/32.825252wall/rchar611162933B;RSS226316KiB.
+Full90CPU/2GiBread/64MiBout settled ONCE;F4 remaining4410CPU,pending0,
+market0of3/GET0. Own1.14MiB evidence retained; exact exited fixture removed
+without force,no images/raw removed. No updater/market/publication/F5.
+Fresh manifest1e1f71b9… differs from old de00e259… ONLY Binance daily audit
+and updated_at; all OKX entries unchanged. No auto-repin/rollback performed.
+Next: narrow owner read-pin decision, then whole OLD cost/ALL-stage fit;
+actual canary/scheduled/users/alerts still required. A1 BLOCKED_RETAINED.
+
 ## F4 host composition / PREP23 STOP —17Nov2026, not commissioned
 
 [Actual source and retained evidence](OKX_F4_SIX_FAMILY_CYCLE_COMPOSITION_20261117.md#prep23-final-correction-stop--no-fourth-native-start):
