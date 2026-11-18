@@ -3,6 +3,7 @@ from contextlib import ExitStack, contextmanager
 from copy import deepcopy
 import hashlib
 import json
+import sqlite3
 from pathlib import Path
 import tempfile
 import unittest
@@ -152,6 +153,50 @@ class PredecessorTests(unittest.TestCase):
             bad = deepcopy(scheduled);bad[key] = value
             with self.subTest(key=key, value=value), self.assertRaises(QualificationError):
                 controller.predecessors(canary, bad, now_ms=200)
+
+
+class DayWorkHandoffTests(unittest.TestCase):
+    def setUp(self):
+        from types import SimpleNamespace
+        from tools.okx_overnight.n04_budget import costs
+        self.db = sqlite3.connect(':memory:')
+        self.addCleanup(self.db.close)
+        self.db.execute('CREATE TABLE reservations(id TEXT,kind TEXT,cycle TEXT,item TEXT,'
+            'state TEXT,reserved TEXT,actual TEXT)')
+        self.initial = dict(daily_work_token='1'*64, cycle_sha256='2'*64,
+            source_zip_sha256='3'*64)
+        self.scheduled = dict(daily_work_token='4'*64, cycle_sha256='5'*64)
+        self.shared = SimpleNamespace(db=self.db)
+        self.limit = costs(cpu_millis=50000, wall_millis=180000, read_bytes=1024)
+        self.actual = costs(cpu_millis=10000, wall_millis=20000, read_bytes=512)
+        self.db.execute('INSERT INTO reservations VALUES(?,?,?,?,?,?,?)',
+            ('1'*64, 'work', '2'*64, '3'*64, 'SETTLED',
+                encoded(self.limit).decode(), encoded(self.actual).decode()))
+
+    def test_day_work_settled_before_distinct_cycle_without_new_finite_worker(self):
+        self.assertIsNone(controller.predecessor_work(self.shared, self.initial, self.scheduled))
+
+    def test_pending_or_unknown_prior_work_cannot_handoff(self):
+        for state in ('PENDING', 'UNKNOWN', 'OVERRUN'):
+            self.db.execute('UPDATE reservations SET state=?', (state,))
+            with self.subTest(state=state), self.assertRaises(QualificationError):
+                controller.predecessor_work(self.shared, self.initial, self.scheduled)
+
+    def test_one_day_work_cannot_be_relabelled_to_another_cycle(self):
+        self.scheduled['daily_work_token'] = self.initial['daily_work_token']
+        with self.assertRaises(QualificationError):
+            controller.predecessor_work(self.shared, self.initial, self.scheduled)
+
+    def test_missing_actual_foreign_cycle_or_overrun_refused(self):
+        changes = (('actual', None), ('cycle', '6'*64), ('item', '7'*64),
+            ('actual', encoded({**self.actual, 'cpu_millis': 50001}).decode()),
+            ('actual', encoded({**self.actual, 'requests': 1}).decode()))
+        for key, value in changes:
+            old = self.db.execute('SELECT '+key+' FROM reservations').fetchone()[0]
+            self.db.execute('UPDATE reservations SET '+key+'=?', (value,))
+            with self.subTest(key=key, value=value), self.assertRaises(QualificationError):
+                controller.predecessor_work(self.shared, self.initial, self.scheduled)
+            self.db.execute('UPDATE reservations SET '+key+'=?', (old,))
 
 
 if __name__ == '__main__':unittest.main()

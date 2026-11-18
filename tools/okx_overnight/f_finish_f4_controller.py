@@ -20,6 +20,7 @@ from tools.okx_overnight import f_finish_f4_supervisor as supervisor
 from tools.okx_overnight import f_finish_f4_worker as worker
 from tools.okx_overnight import f_finish_f4_whole_fit as fit
 from tools.okx_overnight import f_finish_f4_schedule as schedule
+from tools.okx_overnight import n04_budget as daily
 from tools.okx_overnight.n02_tests import normal_slot
 
 MIB = 1024**2
@@ -56,6 +57,30 @@ def _read(path, pin=None, maximum=4*MIB):
     return strict_json(raw)
 
 
+def predecessor_work(shared, initial, scheduled):
+    """A distinct scheduled cycle needs a NEW day-work, not new finite WORKER.
+
+    The original DailyLedger refuses a second pending work and binds each work
+    token to ONE cycle. Thus settle the actual canary day-work, including host
+    publication costs, BEFORE reserving the scheduled day-work. The original
+    finite F4 WORKER remains pending across both cycles. This check is only a
+    ledger binding, not terminal, publication or actual resource attestation.
+    """
+    prior = initial.get('daily_work_token');current = scheduled.get('daily_work_token')
+    daily.identifier(prior);daily.identifier(current)
+    require(prior != current and initial['cycle_sha256'] != scheduled['cycle_sha256'],
+        'F4_CONTROLLER_DISTINCT_CYCLE_NEEDS_DISTINCT_ORIGINAL_DAY_WORK')
+    row = shared.db.execute('SELECT kind,cycle,item,state,reserved,actual '
+        'FROM reservations WHERE id=?', (prior,)).fetchone()
+    require(row is not None and tuple(row[:4]) == ('work', initial['cycle_sha256'],
+        initial['source_zip_sha256'], 'SETTLED') and row[5] is not None,
+        'F4_CONTROLLER_CANARY_DAY_WORK_MUST_BE_ACTUALLY_SETTLED_BEFORE_SCHEDULED')
+    reserved = daily.costs(**strict_json(row[4]));actual = daily.costs(**strict_json(row[5]))
+    require(actual['requests'] == actual['response_bytes'] == 0
+        and all(actual[key] <= reserved[key] for key in daily.CAPS),
+        'F4_CONTROLLER_CANARY_WORK_NO_HIDDEN_GET_OR_OVERRUN')
+
+
 def execute(folder, *, source, command, registration_pin, db, shared,
             activation, token, guard, charge, admit, whole_fit):
     """ONE already-admitted cycle through actual terminal -> users -> CAS.
@@ -64,8 +89,9 @@ def execute(folder, *, source, command, registration_pin, db, shared,
     and all original leases. It must raise on failure and return None, never a
     supplied green document. This function grants no admission itself. Native
     and actual three-environment gates are collected by original components.
-    A successful return leaves BOTH original leases pending for the scheduled
-    cycle and final dual settlement, not a new successful WORKER reservation.
+    A successful return leaves its original day-work pending for actual host
+    cost settlement. Settle that day-work BEFORE admitting a distinct scheduled
+    cycle; the SAME finite WORKER stays pending across both cycles.
     """
     normal_slot()
     require(all(callable(f) for f in (guard, charge, admit)),
@@ -109,6 +135,7 @@ def execute(folder, *, source, command, registration_pin, db, shared,
             and initial['scope_sha256'] == reg['scope_sha256']
             and initial['source_zip_sha256'] == reg['source_zip_sha256'],
             'F4_CONTROLLER_NO_SUCCESSFUL_WORKER_OR_SCOPE_RE_RESERVATION')
+        predecessor_work(shared, initial, reg)
         predecessors(canary, reg, now_ms=int(time.time()*1000))
         # Independently collect this process's systemd timer/service/journal
         # invocation. A supplied reference or an elapsed clock is NOT a gate.
@@ -135,8 +162,8 @@ def execute(folder, *, source, command, registration_pin, db, shared,
             and receipt['mode'] == reg['mode'] and receipt['cycle'] == reg['cycle_sha256'],
             'F4_CONTROLLER_ORIGINAL_PUBLICATION_NOT_CALLER_SUPPLIED_GREEN')
         guard()
-        # Do not settle either lease, install a timer or certify operations:
-        # scheduled cycle, heartbeat/alert and whole-phase finalization remain.
+        # Caller still owes actual inclusive day-work settlement before another
+        # cycle; finite settlement/heartbeat/alert/finalization remain later.
         result = dict(status='F4_ORIGINAL_CYCLE_USERS_AND_PUBLICATION_COMPLETE_NOT_COMMISSIONED',
             mode=reg['mode'], registration_sha256=registration_pin,
             container_id=terminal['container_id'], manifest_sha256=receipt['manifest_sha256'],

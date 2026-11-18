@@ -171,3 +171,85 @@ Child exact configuration SHA:
 `4375f654a707cfa8c66d5ca8433f4fbc4768964b90cf8fa87b29e1426f6cba04`.
 These pins are committed separately before execution; the prior proof is not
 relabelled as qualification of this changed measurement source.
+
+### Actual split result and further source corrections
+
+Split run **276/276 PASS**, zero errors/failures/skips, exit0/noOOM/restart0,
+CID `66f7f0609e69f3f368ddde5c789d6f6d8a94cfd9b13fee735da219c839e5b032`.
+39.997299 actual cgroup CPU-seconds / 39.977385 worker wall-seconds /
+746,571,736 read-decode bytes / 229,760 KiB RSS. Together the two native runs
+used 85.066886 measured CPU-seconds and 1,493,135,374 charged read-decode bytes;
+all source/control/closeout remains inside the SAME inclusive PREP reserve.
+
+After those frozen runs, pure cost source `ffcd9d4` corrects OLD metadata to
+**four** scans before the 2x margin: host freeze AND worker re-freeze in each
+cycle. Previous two-scan screening was incomplete. No old scan is rerun.
+Eighteen tiny pure arithmetic tests PASS after correcting a generated expected
+rounding value by 2 milliseconds; retain the initial fixture failure in the
+conversation, not as an actual data/native failure.
+
+Further controller correction: a shared day-work is cycle-bound and the
+original DailyLedger forbids two pending work leases. Therefore the actual
+canary day-work must settle with full host/publication cost before reserving
+the DISTINCT scheduled day-work; the original finite F4 WORKER stays pending
+across both. A single day-work cannot be relabelled into another cycle.
+Four new generated SQLite regressions check this handoff; **30 combined tiny
+controller/arithmetic cases PASS**, zero skips. These newer source corrections
+are NOT relabelled as qualified by the earlier frozen 276-case native run.
+
+## 13. Whole-remaining disposition — not an execution grant
+
+Known conservative two-cycle CPU subtotal, including unchanged 2x margin:
+OLD metadata 741.418280, OLD shadow 519.786404, maximum venue 303.038113,
+eight core roles 29.870536, twelve actual installed probes at their existing
+50-second hard cap 1,200: **2,794.113333 CPU-seconds**. The probe allocation is
+a cap-backed planning reserve, NOT measured future consumption. OLD/shadow/user
+reads alone reserve **61,626,369,836 bytes**. Neither subtotal is a full FIT.
+Original remaining F4 is 3,690 CPU-seconds / 82,342,576,128 read bytes.
+
+RFQ split measurements distinguish wire bytes from expanded Store payload:
+
+| Generated shape | Raw wire | Capture CPU | Writer CPU | Audit/stage CPU | Union CPU |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 4 packages x128 legs | 54,623 B | 0.374994 | 0.493797 | 1.762556 | 1.575156 |
+| 1,600 packages x2 legs | 495,375 B | 1.349386 | 0.728644 | 4.121042 | 2.625500 |
+
+The source payloads 8,850,350 / 6,494,774 bytes are NOT wire sizes. Sixty-four
+allowed pages can carry 128 MiB of wire, whereas 16 MiB is a **post-capture**
+selected-stage bound. Dense raw-byte linear extrapolation gives about
+3,685.685105 CPU-seconds for capture alone across two cycles/margin; this is
+an unqualified estimate, NOT a measured maximum or proof actual jobs necessarily
+exceed quota. It cannot be used either to certify FIT or to assert a new cap
+will guarantee completion. No provider probe is hidden in these measurements.
+
+Actual disposition: **STOP_UNPRICED_OR_UNQUALIFIED**, no market admission.
+Do not start another synthetic benchmark merely to spend the unused third
+fixture start. Keep 0/3 original F4 market starts and every old cost intact.
+
+## 14. Concrete production work still missing
+
+This is a source integration gap, not merely a disabled timer:
+
+1. A concrete finite host admission/coordinator must refresh source/manifest,
+   exact volume/health/locks, original finite/day headroom, whole-pipeline cost
+   and registration before original canary/scheduled supervisor/publication.
+2. For ongoing cycles, add an explicit `CycleLedger` request dispatcher on the
+   SAME original `Admission/Work/RequestLedger`; never forge finite leases.
+3. Centralize finite-versus-ongoing settled-response provenance with explicit
+   branches. Preserve original `CommissionLedger/_link` for finite work; an
+   ongoing response must match its actual shared settlement and have NO finite
+   link. Core/trades/Nitro/RFQ/venue group/candidate require this integration.
+4. Add a separate guarded ongoing Session, actual profile/ACK/kernel/meter
+   and frozen request-plan binding; Cycle must explicitly accept that exact
+   session, not weaken its finite Session checks or rename canary registration.
+5. Join stopped ongoing writer/host publication, three environments and actual
+   resource settlement. Existing host/user publisher remains finite-token-bound.
+6. Qualify each actual ongoing profile, then collect real canary, genuinely
+   timer-triggered successor, both publications, heartbeat/Discord and final
+   dual settlement. Only then install/enable the six approved ongoing units.
+
+Existing native normalizers, precise numbers, all mixed-package legs,
+Parquet/SDK schemas, cursor/revision rules and immutable snapshots are reused;
+no alternate storage or QuantBT integration is introduced. The earlier
+`ongoing.native_page_wire` supports one NativePage only, not the whole
+core/venue multi-page production updater. A1/F5 remain untouched.
