@@ -165,3 +165,21 @@ exited0/noOOM/restart0. This is source qualification, not commissioning.
 
 Status at configuration commit: **FROZEN / NOT_RUN**. The source map/ZIP/
 selector inventory has been compared byte-for-byte to actual attempt3.
+
+### Actual corrected attempt4 PASS; all4 offline starts consumed
+
+654/654PASS,0errors/failures/skips,60.444CPU-s/60.782wall-s,
+1,403,599,105read/decode bytes,308,648KiB peak RSS. Actual container
+`3e410d1aa6f0692550ac3e1e5cf636f6e76f1ff9c8480770d6ec1db2b5f4d6e1`
+exited0/noOOM/restart0. Its result SHA256 is
+`b85295dcde073959d9814b90ce0a21dae551645d55d9335f439b4d21cf62a12f`;
+attempt3 result SHA256 is
+`843a7aab543791478ac2080a408856dd33f8958fd8ec1589f440ca21937ef8ab`.
+Both qualified identical corrected ZIP/test IDs. Native all4 subtotal
+276.825CPU-s/5,560,070,020read bytes is not total PREP consumption.
+
+Production prepare subsequently stopped before market on per-work day-wall
+cap. Actual system3.10 import-only compatibility exposed missing `tomllib`
+in the planned root ongoing closure. These do not negate the actual native
+test results, but DO prevent commissioning. No fifth start/retry is allowed.
+See the [complete unapproved recovery proposal](OKX_F4_POST_QUALIFICATION_RECOVERY_PROPOSAL_20261118.md).

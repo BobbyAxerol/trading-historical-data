@@ -23,6 +23,12 @@ sửa phải được native-qualify lại ở cả2GiB và1GiB bằng cùng ZIP
 67PASS/0skip. Không tăng bất kỳ cap/deadline nào khác. Theo dõi trạng thái mới
 nhất ở [execution record](OKX_F4_PRODUCTION_COMPLETION_EXECUTION_20261118.md).
 
+**Cập nhật23:36Việt Nam:** cả2 profile cùng ZIP654/654PASS, đã dùng đủ4 lượt.
+Production prepare dừng trước market vì per-work wall estimate6.19h vượt
+day cap4h; whole screen còn thiếu kiểm shared-day wall. Import-only bằng
+system3.10 cũng phát hiện thiếu `tomllib` trong root ongoing closure. Chưa
+có canary/CAS/timer; xem [đề xuất khôi phục tổng thể, chưa duyệt](OKX_F4_POST_QUALIFICATION_RECOVERY_PROPOSAL_20261118.md).
+
 ## 2. Các đường dẫn có vai trò khác nhau
 
 | Vai trò | Đường dẫn |

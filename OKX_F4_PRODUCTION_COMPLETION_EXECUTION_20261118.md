@@ -94,3 +94,30 @@ No new reservation or clock; pending original PREP/market0 remains.
 in the new authority tests; the earlier errors never reached the original DB.
 Attempt3source/config is separately pinned in the native qualification card.
 All CPU/read/output/temp/GET/market caps and deadline1795084434 stay fixed.
+
+## Actual qualification PASS; production prepare STOP —18Nov23:36Vietnam
+
+Both corrected native profiles genuinely passed654/654,0skip/0error, actual
+exit0/noOOM/restart0. Result/ZIP/config/container pins are in the native card.
+All4 approved offline starts are consumed; no fifth is implicitly permitted.
+
+Prepare completed source/terminal authentication and produced the full cost
+observation, then failed `F4_CONTROL_EACH_CYCLE_INSIDE_ORIGINAL_SHARED_DAY`.
+Its five-field arithmetic FIT is NOT an all-dimension fit: total wall with
+2x margin44,588.872seconds, half22,294.436seconds > original14,400second day
+cap. Shared-day wall was omitted by the earlier screen and must be explicit.
+
+The exact planned system interpreter3.10.12 can import the installer from
+the qualified ZIP but cannot import the ongoing coordinator (`tomllib`
+missing). This was an unprivileged stdlib import-only diagnostic, not actual
+root/timer execution or a new native start. No dependency was installed.
+
+Original ledger remains PREP pending1, stopnull, market starts0/GET0,
+F4 charged12,810CPU-seconds/132,405,788,672read bytes/13,157,531,648output
+bytes. No shared-state creation, finite WORKER reservation, canary, CAS or
+timer was performed. The immutable original cost observations stay intact.
+
+The controller/model defects need a complete corrective source/qualification
+group, not more RAM or a data reload. Proposed boundaries and safe algorithm:
+[post-qualification recovery](OKX_F4_POST_QUALIFICATION_RECOVERY_PROPOSAL_20261118.md).
+That proposal is not activated by the already-exhausted count4 approval.
