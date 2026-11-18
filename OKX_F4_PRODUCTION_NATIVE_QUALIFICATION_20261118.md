@@ -99,3 +99,26 @@ publication or updater is claimed by this offline qualification.
 
 Status at this card commit: **FROZEN / NOT_RUN**. Actual1-GiB PASS and
 whole-pipeline cost FIT are still required before market admission.
+
+### Attempt3 cancelled before start — production preflight correction
+
+While the ordinary build slot was occupied by another project, a read-only
+preflight found obsolete native-folder literals in the independent root
+verifier and a nonexistent physical-volume path for Discord credentials.
+Only this own waiting wrapper was stopped, after rechecking UID/command and
+absence of a native-start intent. Its exit143 is a cancelled **wrapper**,
+not a failed/started native container; no other project's job was signalled.
+
+Original config/ZIP are retained unchanged under
+`native-3-1g-superseded-unstarted-root-preflight`. Actual offline starts used
+remain2of3; no market start, GET, production CAS or timer was performed.
+Source correction `d16558e` has27 tiny Python3.12 tests PASS/zero skips.
+An initial invocation with system Python3.10 failed on missing `tomllib`;
+no dependency was installed and no native result was claimed from that run.
+
+The corrected functional ZIP requires both native profiles again; the old
+source's2GiB PASS is retained but cannot qualify changed code. One further
+total offline start is proposed separately in
+[the exact count-only card](OKX_F4_NATIVE_PREFLIGHT_CORRECTION_PROPOSAL_20261118.md).
+That numerical change is not yet approved or implemented. All original
+caps/debits/deadline remain; the original card and receipts are not rewritten.
