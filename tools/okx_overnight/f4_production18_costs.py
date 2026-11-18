@@ -244,7 +244,10 @@ def _priced(records,proof_pin,pins,density,shadow):
     # reserve again overprices12 installed probes by1.5GiB before margin.
     from tools.okx_overnight import f_finish_f4_consumer as user
     for name in ('three_environments_pre','three_environments_post'):
-        terms[name]=_known(cpu=6*user.CPU*1000,read=6*user.READ,wall=6*user.WALL*1000,pin=proof_pin)
+        # ActualUsers reserves4MiB per probe BEFORE creating its own folder;
+        # these host-side logs/proofs live outside the native candidate root.
+        terms[name]=_known(cpu=6*user.CPU*1000,read=6*user.READ,output=6*4*MIB,
+            wall=6*user.WALL*1000,pin=proof_pin)
     # The exact Cycle source and matching cumulative-phase fixture must be
     # frozen in BOTH profiles below. Native samples are not full OLD scans.
     return terms

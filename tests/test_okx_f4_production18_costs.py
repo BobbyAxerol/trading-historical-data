@@ -58,6 +58,7 @@ class QualifiedCostTests(unittest.TestCase):
         terms=c._priced(generated(),'a'*64,self.pins(),self.density(),dict(wall_seconds=1))
         for name in ('three_environments_pre','three_environments_post'):
             self.assertEqual(terms[name]['cost']['read_bytes'],6*user.READ)
+            self.assertEqual(terms[name]['cost']['output_bytes'],6*4*c.MIB)
 
     def test_bad_phase_or_missing_actual_maximum_shape_fails_closed(self):
         records=generated();records[0]['report']['rfq_forward_envelope_qualification'][0]['enforced_source_phase']['read_limit_bytes']=512*c.MIB

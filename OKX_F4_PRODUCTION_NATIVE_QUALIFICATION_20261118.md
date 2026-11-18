@@ -28,3 +28,14 @@ once **inside its enforced limit**; an actual overrun stops rather than
 changing or refunding any original cost. All four old-read floors remain.
 
 Status at card creation: **FROZEN / NOT_RUN**.
+
+### Unstarted source freeze superseded, not a native retry
+
+The build slot refused with75; the subsequent own waiting process was stopped
+before any native-start intent, container launch or GET. Its frozen files are
+retained under `native-1-2g-superseded-unstarted-output-cost`. The cost model
+now explicitly includes twelve host-side user probes at4 MiB each,48 MiB
+before the unchanged2x margin. No original cap/debit/start is reset or raised.
+The corrected source/config/test-ID pins must be committed below before the
+first actual native start. Earlier hashes above remain historical evidence,
+not the corrected-source qualification.
