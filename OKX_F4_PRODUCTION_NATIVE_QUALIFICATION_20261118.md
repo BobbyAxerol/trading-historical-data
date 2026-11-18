@@ -145,3 +145,23 @@ Corrected source/config frozen before launch:
 Status at this configuration commit: **FROZEN / NOT_RUN**. Only after genuine
 attempt3PASS may identical-source attempt4 qualify1GiB; no market admission
 until both actual profiles and original whole-cost FIT pass.
+
+### Actual corrected attempt3 PASS
+
+654/654PASS,0errors/failures/skips; actual63.139CPU-s/63.448wall-s,
+1,403,605,444read/decode bytes,309,036KiB peak RSS. Actual container
+`f71a9bccc9c7a5877738a87aa3ed8e98b5ccd1c278f9cc492680186226e3e0fa`
+exited0/noOOM/restart0. This is source qualification, not commissioning.
+
+## Corrected attempt4 — same ZIP at1CPU/1GiB, frozen before launch
+
+- Source commit: `ab8d86f372d971c0387d5ed7d401728ee8959617` (only docs changed).
+- Same ZIP SHA256: `b3b4dc671f929d58eac231d8607545d48ce56a4001a7be76290fbcec6387c681`.
+- Configuration SHA256: `33dca6a223c5dc5d48e82fc9ba5f2326b404afc0931ec5dbcd17355a8535f0ef`.
+- Same654 ordered-test-ID SHA256: `12be406722b18446f8ac6b92e9f6c78fa3f52f98fd3490b70ce3a130b952a4da`.
+- Same323members; physical `native-4-1g`; same original native caps,
+  PREP1500CPU/8GiBread/256MiBout/512MiBtemp and deadline1795084434.
+- Effective maximum4 from the count-only amendment, no fifth start/retry.
+
+Status at configuration commit: **FROZEN / NOT_RUN**. The source map/ZIP/
+selector inventory has been compared byte-for-byte to actual attempt3.
