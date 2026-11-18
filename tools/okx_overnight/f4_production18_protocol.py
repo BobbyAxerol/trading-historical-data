@@ -53,7 +53,7 @@ def checked_frontier(body,config):
     return body
 
 
-def native_profile_paths(packet_root,*,finite_name='native-5-2g',ongoing_name='native-6-1g'):
+def native_profile_paths(packet_root,*,finite_name='native-6-2g',ongoing_name='native-7-1g'):
     require(all(type(name) is str and Path(name).name==name and name not in {'.','..'}
         for name in (finite_name,ongoing_name)),'F4_PROTOCOL_EXPLICIT_PROFILE_BASENAMES')
     return dict(finite=str(Path(packet_root)/finite_name),ongoing=str(Path(packet_root)/ongoing_name))

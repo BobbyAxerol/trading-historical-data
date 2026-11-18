@@ -56,6 +56,9 @@ def effective_max(db):
     finite.require(type(raw) is str and len(raw.encode())<=16384 and sha(raw.encode())==pin,
         'F4_NATIVE_COUNT_RECORD_HASH')
     maximum=validate(db,json.loads(raw))['max_offline_starts']
+    from tools.okx_overnight import f4_production19_pair as pair
+    if pair.present(db):
+        return pair.pending(db,now_ms=int(time.time()*1000))['max_offline_starts']
     from tools.okx_overnight import f4_production18_recovery as recovery
     if recovery.present(db):
         recovery.pending(db,now_ms=int(time.time()*1000))

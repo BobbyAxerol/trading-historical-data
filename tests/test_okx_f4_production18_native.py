@@ -18,8 +18,9 @@ class NativeHarnessTests(unittest.TestCase):
         self.assertEqual(native.folder_for(1, 2), native.ROOT/'native-1-2g')
         self.assertEqual(native.folder_for(4,1),native.ROOT/'native-4-1g')
         self.assertEqual(native.folder_for(5,2),native.ROOT/'native-5-2g')
-        self.assertEqual(native.folder_for(6,1),native.ROOT/'native-6-1g')
-        for attempt, memory in ((0, 2), (4, 2), (5,1), (6,2), (7,1), (True, 2), (1, 1), (2, True), (2, 3)):
+        self.assertEqual(native.folder_for(6,2),native.ROOT/'native-6-2g')
+        self.assertEqual(native.folder_for(7,1),native.ROOT/'native-7-1g')
+        for attempt, memory in ((0, 2), (4, 2), (5,1), (6,1), (7,2), (8,1), (True, 2), (1, 1), (2, True), (2, 3)):
             with self.subTest(attempt=attempt, memory=memory), self.assertRaises(AssertionError):
                 native.folder_for(attempt, memory)
 

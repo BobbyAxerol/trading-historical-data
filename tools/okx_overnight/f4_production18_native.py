@@ -43,6 +43,7 @@ NEW = tuple('tests.test_okx_finish_f4_'+name for name in (
     'tests.test_okx_f4_production18_native',
     'tests.test_okx_f4_production18_native_count',
     'tests.test_okx_f4_production18_recovery',
+    'tests.test_okx_f4_production19_pair',
     'tests.test_okx_f4_production18_protocol',
     'tests.test_okx_f4_production18_wire_wall',
     'tests.test_okx_f4_production18_native_density',
@@ -85,11 +86,11 @@ def call(argv, timeout=20):
 
 
 def folder_for(attempt, memory_gib):
-    assert type(attempt) is int and attempt in (1, 2, 3, 4, 5, 6)
+    assert type(attempt) is int and attempt in (1, 2, 3, 4, 5, 6, 7)
     assert type(memory_gib) is int and memory_gib in (1, 2)
     assert attempt != 1 or memory_gib == 2
-    assert attempt not in (4,6) or memory_gib == 1
-    assert attempt != 5 or memory_gib == 2
+    assert attempt not in (4,7) or memory_gib == 1
+    assert attempt not in (5,6) or memory_gib == 2
     return ROOT/('native-%d-%dg' % (attempt, memory_gib))
 
 

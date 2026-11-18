@@ -112,6 +112,12 @@ def authority():
         and value['token']==TOKEN and value['budget']==amendment.PREP,
         'F4_PRODUCTION_FIXED_APPROVED_AUTHORITY')
     with sqlite3.connect((activation.RUN/'budget.sqlite').as_uri()+'?mode=ro',uri=True) as db:
+        from tools.okx_overnight import f4_production19_pair as pair
+        if pair.present(db):
+            pair.pending(db,now_ms=int(time.time()*1000))
+            state=finite.status(db,binding=value['binding'],now_ms=int(time.time()*1000))
+            finite.require(state['stop_reason'] is None,'F4_PAIR700_ORIGINAL_STOP_RETAINED')
+            return value,state
         from tools.okx_overnight import f4_production18_recovery as recovery
         if recovery.present(db):
             recovery.pending(db,now_ms=int(time.time()*1000))

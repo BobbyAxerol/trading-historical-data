@@ -30,15 +30,14 @@ from tools.okx_overnight import f_finish_budget as finite,n04_budget as daily,n2
 from tools.okx_overnight.n02_tests import normal_slot
 from tools.okx_overnight.f4_production18_bounds import HostPhases
 from tools.okx_overnight import f4_production18_protocol as protocol
-from tools.okx_overnight import f4_production18_recovery as recovery
+from tools.okx_overnight import f4_production19_pair as recovery
 from tools.okx_overnight import f4_production18_night as night
 
 ROOT,STAGE,SHARED=packet.ROOT,runtime.STAGE,runtime.SHARED
 MIB,GIB=1024**2,1024**3
-# Retain attempts1/2 and the unstarted old1GiB freeze. The owner-approved
-# count-only amendment permits the corrected SAME ZIP in attempts3/4.
-NATIVE=ROOT/'native-5-2g'
-LOWER=ROOT/'native-6-1g'
+# Explicit owner-approved successor; never discover the latest green pair.
+NATIVE=ROOT/'native-6-2g'
+LOWER=ROOT/'native-7-1g'
 DEADLINE=night.DEADLINE
 
 
@@ -152,14 +151,14 @@ def prepare():
     costs=costing.build(config)
     # Preserve even a refusal, but never create a new stage/day or market hold
     # to turn unknown terms into executable authority.
-    exclusive_json(ROOT/'whole-cost-observation-recovery800.json',costs)
+    exclusive_json(ROOT/'whole-cost-observation-pair700.json',costs)
     f4,whole=headrooms(authority,state)
     report=fit.screen(terms=costs['terms'],pins=costs['pins'],scope=fit.SCOPE,
         f4_remaining=f4,whole_remaining=whole,
         daily_remaining=daily.costs(**daily.CAPS),
         available_wall_millis=max(0,int((DEADLINE-time.time()-180)*1000)),
         temp_cap_bytes=4*GIB)
-    exclusive_json(ROOT/'whole-fit-before-admission-recovery800.json',report);fit.require_fit(report)
+    exclusive_json(ROOT/'whole-fit-before-admission-pair700.json',report);fit.require_fit(report)
     limits=work_limits(report['priced_subset_with_margin'])
     config['per_cycle_work_limits']=limits
     config['ongoing_work_limits']={mode:dict(limits,wall_millis=min(limits['wall_millis'],
@@ -175,7 +174,7 @@ def prepare():
         recovery.pending(db,now_ms=now_ms())
         finite.settle(db,binding=authority['binding'],token=recovery.TOKEN,
             actual=recovery.PREP,outcome='PASS',now_ms=now_ms(),temp_peak_bytes=512*MIB)
-        exclusive_json(ROOT/'preparation-settlement-recovery800.json',dict(status='PASS',
+        exclusive_json(ROOT/'preparation-settlement-pair700.json',dict(status='PASS',
             basis='FULL_APPROVED_PREP_CONSERVATIVE_DEBIT_NOT_FAKE_MEASUREMENT',
             actual=recovery.PREP,original_token=recovery.TOKEN))
         budget=finite.costs(**{k:report['priced_subset_with_margin'][k] for k in finite.costs()})
@@ -184,7 +183,7 @@ def prepare():
             now_ms=now_ms(),temp_peak_bytes=report['priced_subset_with_margin']['temp_peak_bytes'])
         exclusive_json(ROOT/'market-admission.json',dict(status='ONE_ORIGINAL_F4_WORKER_RESERVED',
             token=runtime.WORKER_TOKEN,source_zip_sha256=cfg['source_zip_sha256'],
-            budget=budget,whole_fit_sha256=sha(read(ROOT/'whole-fit-before-admission-recovery800.json'))))
+            budget=budget,whole_fit_sha256=sha(read(ROOT/'whole-fit-before-admission-pair700.json'))))
     print(json.dumps(dict(status='READY_FOR_ONE_REAL_CANARY',source_zip_sha256=cfg['source_zip_sha256'])))
 
 
