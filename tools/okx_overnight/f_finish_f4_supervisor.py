@@ -24,6 +24,30 @@ from tools.okx_overnight.n02_tests import normal_slot
 MIB=1024**2
 
 
+def frozen_identity(path):
+    """Cheap exact-inode witness after one authenticated initial hash.
+
+    A changed inode, size or modification/change time stops the original
+    controller; never rehash and adopt replacement bytes or follow latest.
+    """
+    path=Path(path);node=path.lstat()
+    require(path.is_absolute() and path.resolve()==path and not path.is_symlink()
+        and stat.S_ISREG(node.st_mode) and 0<node.st_size<=4*MIB,
+        'F4_SUPERVISOR_PHYSICAL_BOUNDED_FROZEN_IDENTITY')
+    return (node.st_dev,node.st_ino,node.st_size,node.st_mtime_ns,node.st_ctime_ns)
+
+
+def pin_identity(path,pin):
+    finite.digest(pin);before=frozen_identity(path)
+    require(sha(path)==pin and frozen_identity(path)==before,
+        'F4_SUPERVISOR_INITIAL_HASH_AND_STABLE_INODE')
+    return before
+
+
+def check_identity(path,expected):
+    require(frozen_identity(path)==expected,'F4_SUPERVISOR_FROZEN_RUNTIME_IDENTITY_DRIFT')
+
+
 def state(actual,*,cid):
     """Content checks never replace collecting the exact actual Docker facts."""
     finite.digest(cid)
@@ -203,10 +227,12 @@ def run_one(*,folder,mode,name,source,command,reg,registration_pin,db,activation
         and folder.is_relative_to(a.RUN) and source.resolve()==source
         and source.is_file() and 0<source.stat().st_size<=4*MIB,
         'F4_SUPERVISOR_PHYSICAL_APPROVED_SOURCE_AND_NEW_SUBSTAGE')
-    source_pin=sha(source);budget=lease(db,activation=activation,token=token,
+    source_before=frozen_identity(source);source_pin=sha(source)
+    require(frozen_identity(source)==source_before,'F4_SUPERVISOR_SOURCE_CHANGED_DURING_INITIAL_HASH')
+    registration_identity=pin_identity(folder/'registration.json',registration_pin)
+    budget=lease(db,activation=activation,token=token,
         source_pin=source_pin,now_ms=int(clock()*1000))
-    require(sha(folder/'registration.json')==registration_pin
-        and a.document(folder/'registration.json')==reg
+    require(a.document(folder/'registration.json')==reg
         and reg.get('mode')==mode and reg.get('source_zip_sha256')==source_pin
         and reg.get('finite_token')==token
         and type(reg.get('deadline_epoch')) in (int,float)
@@ -241,8 +267,8 @@ def run_one(*,folder,mode,name,source,command,reg,registration_pin,db,activation
         while True:
             guard();lease(db,activation=activation,token=token,source_pin=source_pin,now_ms=int(clock()*1000))
             require(clock()<reg['deadline_epoch']-60,'F4_SUPERVISOR_FIXED_SUBSTAGE_DEADLINE')
-            require(sha(folder/'registration.json')==registration_pin and sha(source)==source_pin,
-                'F4_SUPERVISOR_FROZEN_RUNTIME_IDENTITY_DRIFT')
+            check_identity(folder/'registration.json',registration_identity)
+            check_identity(source,source_before)
             actual=inspect_same(cid,guard=guard,sleep=sleep);current=state(actual,cid=cid)
             if (folder/'kernel.json').is_file():
                 kernel=a.document(folder/'kernel.json')
@@ -269,6 +295,8 @@ def run_one(*,folder,mode,name,source,command,reg,registration_pin,db,activation
                     finished_epoch=clock(),registration_sha256=registration_pin,
                     daily_work_settlement_required=True,whole_f4_settlement_required=True,
                     commissioned=False,permanent_updater=False)
+                check_identity(folder/'registration.json',registration_identity)
+                check_identity(source,source_before)
                 exclusive_json(folder/'terminal.json',receipt);return receipt
             require(current=='RUNNING_NOT_TERMINAL','F4_SUPERVISOR_WORKER_MUST_ACTUALLY_START')
             sample=_sample(actual,cid)
@@ -279,6 +307,8 @@ def run_one(*,folder,mode,name,source,command,reg,registration_pin,db,activation
                 container_id=cid,manifest_sha256=reg['manifest_sha256'],profile_qualified=qualified,epoch=clock()))
             atomic_json(folder/'controller-progress.json',dict(container_id=cid,mode=mode,
                 status=current,profile_qualified=qualified,sample=sample,epoch=clock(),commissioned=False))
+            check_identity(folder/'registration.json',registration_identity)
+            check_identity(source,source_before)
             sleep(15)
     except BaseException as exc:
         failure=dict(status='F4_SUBSTAGE_FAILED_RETAINED_NO_AUTOMATIC_START',error_type=type(exc).__name__,

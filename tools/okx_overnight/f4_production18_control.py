@@ -191,7 +191,7 @@ def queue_scheduled():
             '--property=MemorySwapMax=0','--property=TasksMax=128','--property=Restart=no',
             '--property=RuntimeMaxSec='+str(config['per_cycle_work_limits']['wall_millis']//1000),
             '--setenv=PRIMUS_HMD_FINISH_F_APPROVED=approved',
-            '/usr/local/bin/primus-build','--',*runtime.host_bootstrap(
+            '/usr/local/bin/primus-build','--wait','--',*runtime.host_bootstrap(
                 STAGE/'source.zip',config['source_zip_sha256'],'scheduled')]
         subprocess.run(argv,check=True,timeout=20)
         reference=dict(service=unit+'.service',timer=unit+'.timer')

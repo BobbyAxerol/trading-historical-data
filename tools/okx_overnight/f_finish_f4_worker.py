@@ -111,7 +111,18 @@ def registration(reg,*,relative,now):
 
 def security(kernel,reg):
     """Actual collection uses kernel_facts; generated tests are not attestation."""
-    p=profile.profile(reg['mode']);interfaces=kernel.get('interfaces',[])
+    return security_profile(kernel,reg,profile.profile(reg['mode']))
+
+
+def security_profile(kernel,reg,p):
+    """Same actual kernel checks with an explicit independently admitted profile.
+
+    Finite security() retains its original profile/modes. Ongoing sessions use
+    their distinct original REST/venue sizes, never a renamed canary profile.
+    """
+    from collectors.okx.commissioning_readiness import ExecutionProfile
+    require(type(p) is ExecutionProfile,'F4_WORKER_EXPLICIT_ORIGINAL_EXECUTION_PROFILE')
+    p.validate();interfaces=kernel.get('interfaces',[])
     require(kernel.get('uid')==kernel.get('euid')==1000
         and kernel.get('source_zip_sha256')==reg['source_zip_sha256']
         and kernel.get('root_readonly') is True and kernel.get('no_new_privileges')=='1'
@@ -123,7 +134,7 @@ def security(kernel,reg):
     require(type(interfaces) is list and interfaces==sorted(set(interfaces)) and 'lo' in interfaces
         and (interfaces==['lo'] if p.network=='none' else any(v!='lo' for v in interfaces)),
         'F4_WORKER_ACTUAL_OFFLINE_OR_PUBLIC_NETWORK_ISOLATION')
-    require(kernel.get('cgroup')=={'cpu.max':'100000 100000','memory.max':str(p.memory_bytes),
+    require(kernel.get('cgroup')=={'cpu.max':str(p.cpu_count*100000)+' 100000','memory.max':str(p.memory_bytes),
         'memory.swap.max':'0','pids.max':'128','oom_kill':0},'F4_WORKER_ACTUAL_KERNEL_CPU_RAM_SWAP_PIDS_OOM')
     ns=kernel.get('namespaces',{})
     require(type(ns) is dict and set(ns)==set(reg['host_namespaces'])

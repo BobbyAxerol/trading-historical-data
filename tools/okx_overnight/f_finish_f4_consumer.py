@@ -26,6 +26,7 @@ FINISH = 1795341038
 IDS = ('okx_ohlcv_1m_v1', 'okx_futures_metrics_5m_v1', 'okx_daily_universe_v1',
     'okx_core_history_v1', 'okx_rfq_public_executions_v1', 'okx_nitro_market_history_v1')
 CPU, WALL, READ, DECODE = 45, 180, 768*MIB, 128*MIB
+ONGOING_QUERY = 'HMD_F4_ONGOING_INSTALLED_QUERY_WORK_V1'
 
 
 def require(ok, reason):
@@ -42,10 +43,11 @@ def digest(raw): return hashlib.sha256(raw).hexdigest()
 
 
 def config(p, *, now):
-    require(type(p) is dict and set(p) == {'username', 'uid', 'gid', 'groups', 'venv',
+    fields = {'username', 'uid', 'gid', 'groups', 'venv',
         'mode', 'cycle', 'manifest_sha256', 'canonical_manifest_sha256', 'references',
         'artifact_reference', 'reader_artifact_references', 'deadline_epoch',
-        'probe_source_sha256', 'authenticator_sha256'},
+        'probe_source_sha256', 'authenticator_sha256'}
+    require(type(p) is dict and set(p) in (fields, fields | {'ongoing_work'}),
         'F4_USER_EXACT_CONFIG')
     uid = {'bobby': 1000, 'thanhvuong': 1001}.get(p['username'])
     require(uid is not None and type(p['uid']) is type(p['gid']) is int
@@ -57,7 +59,25 @@ def config(p, *, now):
         'F4_USER_ONLY_THREE_EXISTING_OWN_ENVIRONMENTS')
     require(p['mode'] in {'baseline', 'shadow', 'post'}
         and type(p['deadline_epoch']) in (int, float) and math.isfinite(p['deadline_epoch'])
-        and now < p['deadline_epoch']-30 <= FINISH-30, 'F4_USER_ORIGINAL_FINITE_CLOCK')
+        and now < p['deadline_epoch']-30, 'F4_USER_BOUNDED_EXACT_QUERY_CLOCK')
+    if 'ongoing_work' not in p:
+        require(p['deadline_epoch'] <= FINISH, 'F4_USER_ORIGINAL_FINITE_CLOCK')
+    else:
+        authority = p['ongoing_work']
+        require(type(authority) is dict and set(authority) == {'schema',
+            'commissioning_certificate_sha256', 'accepted_control_sha256', 'daily_work_token',
+            'source_zip_sha256', 'work_started_ms', 'work_deadline_ms', 'service_mode', 'cycle'}
+            and authority['schema'] == ONGOING_QUERY and p['mode'] in {'shadow', 'post'}
+            and authority['service_mode'] in {'eth-rest', 'venue'}
+            and authority['cycle'] == p['cycle']
+            and all(type(authority[key]) is int for key in ('work_started_ms', 'work_deadline_ms'))
+            and authority['work_started_ms'] <= now*1000 < authority['work_deadline_ms']
+            and authority['work_started_ms']//86400000 == int(now*1000)//86400000
+            and authority['work_deadline_ms'] <= (int(now*1000)//86400000+1)*86400000-60000
+            and p['deadline_epoch'] == authority['work_deadline_ms']/1000,
+            'F4_USER_DISTINCT_ONGOING_DAY_WORK_NOT_FINITE_CLOCK_OR_GRANT')
+        for key in ('commissioning_certificate_sha256', 'accepted_control_sha256',
+                'daily_work_token', 'source_zip_sha256', 'cycle'): pin(authority[key])
     for key in ('cycle', 'manifest_sha256', 'canonical_manifest_sha256',
             'probe_source_sha256', 'authenticator_sha256'): pin(p[key])
     refs=p['references'];artifact=p['artifact_reference']

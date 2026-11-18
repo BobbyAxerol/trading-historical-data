@@ -22,6 +22,7 @@ from tools.okx_overnight import f_finish_f4_whole_fit as fit
 from tools.okx_overnight import f_finish_f4_schedule as schedule
 from tools.okx_overnight import n04_budget as daily
 from tools.okx_overnight.n02_tests import normal_slot
+from tools.okx_overnight.f4_production18_bounds import HostPhases
 
 MIB = 1024**2
 
@@ -82,7 +83,18 @@ def predecessor_work(shared, initial, scheduled):
 
 
 def execute(folder, *, source, command, registration_pin, db, shared,
-            activation, token, guard, charge, admit, whole_fit):
+            activation, token, guard, charge, admit, whole_fit, external_charge=None):
+    """Cumulative actual controller bound, excluding separately priced users/CAS."""
+    phases=HostPhases(guard=guard,charge=charge)
+    with phases.phase('controller') as phase:
+        return _execute(folder,source=source,command=command,registration_pin=registration_pin,
+            db=db,shared=shared,activation=activation,token=token,guard=phase.guard,
+            charge=phase.charge,admit=admit,whole_fit=whole_fit,external_charge=external_charge,
+            phases=phases)
+
+
+def _execute(folder, *, source, command, registration_pin, db, shared,
+            activation, token, guard, charge, admit, whole_fit, external_charge,phases):
     """ONE already-admitted cycle through actual terminal -> users -> CAS.
 
     admit() must independently authenticate whole-fit/current inputs/profile
@@ -155,8 +167,10 @@ def execute(folder, *, source, command, registration_pin, db, shared,
             token=token, admit=admit, guard=guard)
         require(terminal['status'] == 'F4_SUBSTAGE_ACTUAL_CLEAN_TERMINAL_NOT_COMMISSIONING',
             'F4_CONTROLLER_ORIGINAL_ACTUAL_WORKER_TERMINAL')
-        receipt = publication.publish(folder, source=source, command=command,
-            registration_pin=registration_pin, db=db, shared=shared, guard=guard, charge=charge)
+        with phases.suspend():
+            receipt = publication.publish(folder, source=source, command=command,
+                registration_pin=registration_pin, db=db, shared=shared, guard=guard, charge=charge,
+                **({} if external_charge is None else {'external_charge':external_charge}))
         require(receipt['status'] == 'F4_ACTUAL_SIX_FAMILY_CYCLE_PUBLICATION_AND_THREE_ENV_PASS'
             and receipt['container_id'] == terminal['container_id']
             and receipt['mode'] == reg['mode'] and receipt['cycle'] == reg['cycle_sha256'],

@@ -29,6 +29,26 @@ def facts(status='running',**changes):
 
 
 class SupervisorTests(unittest.TestCase):
+    def test_initial_hash_once_then_metadata_witness_refuses_even_same_bytes_replacement(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path=Path(folder)/'source.zip';path.write_bytes(b'generated frozen source')
+            pin=hashlib.sha256(path.read_bytes()).hexdigest()
+            with patch.object(s,'sha',wraps=s.sha) as hashed:
+                identity=s.pin_identity(path,pin)
+                for _ in range(100):s.check_identity(path,identity)
+                self.assertEqual(hashed.call_count,1)
+            replacement=path.with_suffix('.replacement');replacement.write_bytes(path.read_bytes())
+            replacement.replace(path)
+            with self.assertRaisesRegex(ValueError,'IDENTITY_DRIFT'):s.check_identity(path,identity)
+
+    def test_bad_initial_hash_or_in_place_change_never_refreshes_identity(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path=Path(folder)/'registration.json';path.write_bytes(b'generated')
+            with self.assertRaises(ValueError):s.pin_identity(path,'a'*64)
+            identity=s.pin_identity(path,hashlib.sha256(path.read_bytes()).hexdigest())
+            path.write_bytes(b'generated-new')
+            with self.assertRaises(ValueError):s.check_identity(path,identity)
+
     def test_running_default_zero_is_not_terminal_and_created_never_means_started(self):
         self.assertEqual(s.state(facts(),cid=CID),'RUNNING_NOT_TERMINAL')
         self.assertEqual(s.state(facts('created'),cid=CID),'CREATED_NOT_STARTED')

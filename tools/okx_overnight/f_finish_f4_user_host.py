@@ -96,20 +96,39 @@ def equality(results):
 
 
 class ActualUsers:
-    def __init__(self,work,*,db,activation,token,source_zip_sha256,guard,charge):
+    def __init__(self,work,*,db=None,activation=None,token=None,source_zip_sha256,guard,charge,
+            ongoing_host=None,external_charge=None):
         self.work=Path(work);self.db=db;self.activation=activation;self.token=token
         self.source_pin=source_zip_sha256;self.guard=guard;self.charge=charge
+        require(external_charge is None or callable(external_charge), 'F4_HOST_USERS_EXTERNAL_ACTUAL_COST_METER')
+        self.external_charge=charge if external_charge is None else external_charge
+        self.ongoing_host=ongoing_host
+        if ongoing_host is not None:
+            from tools.okx_overnight.f_finish_f4_ongoing_host import OngoingHost
+            require(type(ongoing_host) is OngoingHost and db is activation is token is None
+                and source_zip_sha256 == ongoing_host.work.source_sha256,
+                'F4_HOST_USERS_DISTINCT_TYPED_ONGOING_WITHOUT_FINITE_LEASE')
+        else:
+            require(db is not None and activation is not None and token is not None,
+                'F4_HOST_USERS_ORIGINAL_FINITE_LEASE_REQUIRED')
         require(self.work.is_absolute() and self.work.resolve() == self.work and self.work.is_dir()
             and self.work.is_relative_to(Path(CONTROL)) and callable(guard) and callable(charge),
             'F4_HOST_USERS_OWN_ORIGINAL_PHYSICAL_CONTROL_ROOT')
 
     def admitted(self):
         normal_slot();self.guard()
+        if getattr(self,'ongoing_host',None) is not None:
+            self.ongoing_host.guard();return
         lease(self.db,activation=self.activation,token=self.token,source_pin=self.source_pin,
             now_ms=int(time.time()*1000))
 
     def one(self,params,source,original_source,*,proposed_path=None):
         self.admitted();_,name=consumer.config(params,now=time.time())
+        if self.ongoing_host is not None:
+            require(params.get('ongoing_work') == self.ongoing_host.query_authority(),
+                'F4_HOST_USERS_EXACT_ORIGINAL_ONGOING_QUERY_AUTHORITY')
+        else:
+            require('ongoing_work' not in params, 'F4_HOST_USERS_NO_ONGOING_PARAMS_IN_FINITE_RUNNER')
         require(params['mode'] in {'shadow','post'},'F4_HOST_USERS_NEW_CANDIDATE_OR_POST_ONLY')
         record=pwd.getpwnam(params['username'])
         require(record.pw_uid == params['uid'] and record.pw_gid == params['gid']
@@ -128,8 +147,11 @@ class ActualUsers:
         observed=subprocess.run(show,capture_output=True,text=True,timeout=5,check=False)
         require(len(observed.stdout.encode()) <= 256*1024 and 'LoadState=not-found' in observed.stdout,
             'F4_HOST_USERS_UNIT_NAME_MUST_BE_UNUSED')
+        authority = (dict(finite_token=self.token) if self.ongoing_host is None else
+            dict(daily_work_token=self.ongoing_host.work.token,
+                commissioning_certificate_sha256=self.ongoing_host.work.certificate_sha256))
         exclusive_json(folder/'start-intent.json',dict(epoch=time.time(),unit=name+'.service',
-            source_zip_sha256=self.source_pin,finite_token=self.token,actual_start_not_yet_proved=True))
+            source_zip_sha256=self.source_pin,**authority,actual_start_not_yet_proved=True))
         process=None;live=None;owned=False;failure=None;value=None;start=time.monotonic()
         try:
             with (folder/'stdout.log').open('xb') as out,(folder/'stderr.log').open('xb') as err:
@@ -160,8 +182,8 @@ class ActualUsers:
             raw=(folder/'stdout.log').read_bytes();self.charge('read_bytes',len(raw))
             require(0 < len(raw) <= 2*MIB,'F4_HOST_USERS_ACTUAL_STDOUT_BOUND')
             value=result(strict_json(raw.splitlines()[-1]),params,name=name)
-            self.charge('read_bytes',value['read_decode_charged_bytes'])
-            self.charge('cpu_millis',math.ceil(value['cgroup_cpu_seconds']*1000))
+            self.external_charge('read_bytes',value['read_decode_charged_bytes'])
+            self.external_charge('cpu_millis',math.ceil(value['cgroup_cpu_seconds']*1000))
             self.admitted();exclusive_json(folder/'result.json',value)
         except BaseException as exc:
             failure=dict(type=type(exc).__name__,reason=str(exc)[:300])

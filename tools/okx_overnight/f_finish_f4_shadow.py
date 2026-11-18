@@ -29,7 +29,7 @@ def _digest(value):
     return value
 
 
-def reported_folder(folder):
+def reported_folder(folder, *, ongoing_host=None):
     """Derive the ORIGINAL container namespace, never trust a JSON alias.
 
     Real Session.folder is /output/<relative>, while the host independently
@@ -39,6 +39,12 @@ def reported_folder(folder):
     """
     folder=Path(folder);root=Path(CONTROL)
     require(folder.is_absolute(),'F4_SHADOW_ABSOLUTE_ORIGINAL_FOLDER')
+    if ongoing_host is not None:
+        from tools.okx_overnight.f_finish_f4_ongoing_host import OngoingHost
+        require(type(ongoing_host) is OngoingHost and folder == ongoing_host.folder,
+            'F4_SHADOW_TYPED_ORIGINAL_ONGOING_CONTEXT')
+        ongoing_host.guard()
+        return folder  # The real worker mounts CONTROL at its SAME physical path.
     if folder.is_relative_to(root):
         relative=folder.relative_to(root).as_posix()
         require(re.fullmatch(r'f4-stage-[1-3]/(canary|scheduled)',relative) is not None,
@@ -50,10 +56,10 @@ def reported_folder(folder):
 class Assembly:
     """Private fixed-layout adapter. No supplied PASS can grant publication."""
     def __init__(self, storage, folder, work, *, cycle, manifest_sha256,
-            result_sha256, registration_sha256, source_zip_sha256, guard, charge):
+            result_sha256, registration_sha256, source_zip_sha256, guard, charge, ongoing_host=None):
         self.storage, self.folder, self.work = map(Path, (storage, folder, work))
         self.cycle = _digest(cycle); self.guard, self.charge = guard, charge
-        self.reported_folder=reported_folder(self.folder)
+        self.reported_folder=reported_folder(self.folder, ongoing_host=ongoing_host)
         self.manifest_pin = _digest(manifest_sha256)
         require(all(p.is_absolute() and p.resolve() == p and p.is_dir()
             for p in (self.storage, self.folder, self.work))
@@ -65,8 +71,10 @@ class Assembly:
         self.previous = read_release_manifest(self.storage)
         self.entries = release._changes(self.previous, [])
         self.result = self.read(self.folder, 'result.json', _digest(result_sha256), maximum=32*MIB)
-        require(self.result.get('status') == 'F4_SIX_FAMILY_PRIVATE_CYCLE_REQUIRES_HOST_ACCEPTANCE'
-            and self.result.get('cycle') == cycle and self.result.get('mode') in {'canary', 'scheduled'}
+        modes = {'canary', 'scheduled'} if ongoing_host is None else {ongoing_host.reg['mode']}
+        require(modes <= {'canary', 'scheduled', 'eth-rest', 'venue'}
+            and self.result.get('status') == 'F4_SIX_FAMILY_PRIVATE_CYCLE_REQUIRES_HOST_ACCEPTANCE'
+            and self.result.get('cycle') == cycle and self.result.get('mode') in modes
             and self.result.get('registration_sha256') == _digest(registration_sha256)
             and self.result.get('source_zip_sha256') == _digest(source_zip_sha256)
             and all(self.result.get(k) is False for k in

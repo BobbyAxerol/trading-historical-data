@@ -541,7 +541,7 @@ def foreman(mode):
         '--property=RestrictAddressFamilies=AF_UNIX','--property=Restart=no',
         '--property=BindReadOnlyPaths='+str(ROOT),
         '--property=RuntimeMaxSec='+str(p['wall_seconds']+30),
-        '/usr/local/bin/primus-build','--',*bobby_command(mode,cfg)]
+        '/usr/local/bin/primus-build','--wait','--',*bobby_command(mode,cfg)]
     write_document(event/'intent.json',dict(unit=unit,mode=mode,argv=argv,
         accepted_control_sha256=cfg['accepted_control_sha256'],frontier=chain,
         actual_invocation=invocation,actual_trigger=trigger,epoch=time.time()))

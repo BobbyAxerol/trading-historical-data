@@ -9,6 +9,7 @@ remain the only owners of cursor, outage and release state.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from pathlib import PurePosixPath
 import re
 
 from .catalog import QualificationError
@@ -42,7 +43,7 @@ class ExecutionProfile:
 
 
 def execution_evidence(document, kernel, *, container_id, command, source_zip_sha256,
-                       host_namespaces, expected_mounts, profile):
+                       host_namespaces, expected_mounts, profile, writable_destination='/output'):
     """Validate independently collected evidence; never return a canary PASS.
 
     Expected mounts are an exact ``destination: (physical source, writable)``
@@ -86,10 +87,19 @@ def execution_evidence(document, kernel, *, container_id, command, source_zip_sh
             and isinstance(value[0], str) and value[0].startswith('/') and value[0] != '/'
             and type(value[1]) is bool for destination, value in expected_mounts.items()),
         'COMMISSION_EXACT_PRIVATE_WRITE_MOUNT_MAP')
+    # Finite sessions retain the original /output default. An independently
+    # frozen ongoing profile can preserve the original ledger's physical path
+    # without falsifying an inspect document or adding a second writable bind.
+    require(type(writable_destination) is str
+        and writable_destination.startswith('/') and writable_destination not in ('/', '/source.zip', '/canonical')
+        and re.fullmatch(r'/[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*', writable_destination)
+        and str(PurePosixPath(writable_destination)) == writable_destination
+        and '..' not in PurePosixPath(writable_destination).parts,
+        'COMMISSION_EXACT_EXPLICIT_PRIVATE_WRITE_DESTINATION')
     require(sum(value[1] is True for value in expected_mounts.values()) == 1
-        and all(key in expected_mounts for key in ('/source.zip', '/canonical', '/output'))
+        and all(key in expected_mounts for key in ('/source.zip', '/canonical', writable_destination))
         and expected_mounts['/source.zip'][1] is False
-        and expected_mounts['/canonical'][1] is False and expected_mounts['/output'][1] is True,
+        and expected_mounts['/canonical'][1] is False and expected_mounts[writable_destination][1] is True,
         'COMMISSION_READONLY_SOURCE_CANONICAL_PRIVATE_OUTPUT')
     mounts = document.get('Mounts')
     require(isinstance(mounts, list) and len(mounts) == len(expected_mounts)
