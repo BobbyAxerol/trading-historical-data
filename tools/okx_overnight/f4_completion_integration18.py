@@ -240,7 +240,88 @@ def run(revision='initial'):
     return int(failure is not None)
 
 
+def closeout():
+    """Settle THIS prep once; remove only its two proven terminal containers.
+
+    This is not a market/continuation launcher. Keep both frozen native source
+    generations and all logs, plus newer unqualified source status. Debit the
+    FULL original hold, not measured native-only cost. All other costs/UNKNOWN
+    and original clocks/start counters remain untouched.
+    """
+    resource.setrlimit(resource.RLIMIT_CPU, (10, 15))
+    value = authority();proofs = []
+    expected = ((ROOT, 274, 'primus-hmd-okx-f4-integration-20261118-v1'),
+        (folder_for('rfq-split-r1'), 276,
+            'primus-hmd-okx-f4-integration-20261118-v1-rfq-r1'))
+    for folder, tests, name in expected:
+        result = json.loads(read(folder/'result.json'))
+        config = json.loads(read(folder/'config.json'))
+        assert result['status'] == 'PASS' and result['failure'] is None
+        report = result['report'];cid = result['container_id']
+        assert report['tests_run'] == tests and report['skips'] == 0
+        assert report['errors'] == report['failures'] == 0
+        assert sha(read(folder/'source.zip')) == result['source_zip_sha256'] == config['source_zip_sha256']
+        actual = json.loads(call(['sudo', '-n', 'docker', 'inspect', cid]))[0]
+        state = actual['State']
+        assert actual['Id'] == cid and actual['Name'] == '/'+name and actual['Image'] == IMAGE
+        assert actual['RestartCount'] == 0 and not state['Running'] and state['Pid'] == 0
+        assert state['Status'] == 'exited' and state['ExitCode'] == 0 and not state['OOMKilled']
+        assert actual['Mounts'] == json.loads(read(folder/'inspect.json'))['Mounts']
+        exclusive_json(folder/'terminal-before-cleanup.json', actual)
+        proofs.append(dict(container_id=cid, name=name, tests_run=tests,
+            result_sha256=sha(read(folder/'result.json')), log_sha256=sha(read(folder/'output.log')),
+            source_zip_sha256=result['source_zip_sha256'], cpu_seconds=report['cpu_seconds'],
+            read_decode_bytes=report['read_decode_bytes'], peak_rss_kib=report['peak_rss_kib']))
+    assert sum(row['cpu_seconds'] for row in proofs) < 143
+    assert sum(row['read_decode_bytes'] for row in proofs)+256*MIB < 2*GIB
+    own = sum(max(p.stat().st_size, p.stat().st_blocks*512) for p in ROOT.rglob('*') if p.is_file())
+    assert own < 128*MIB
+    observed_manifest = sha(read(activation.PHYSICAL/'storage/_primus_metadata/release_manifest.json'))
+    assert observed_manifest == '1e1f71b932231335e4942bddb6c95373d3771d9ec2d0f2ce3b4132d57350bec9'
+    receipt = dict(schema='F4_COMPLETION_PREP_TERMINAL_V1',
+        status='BLOCKED_REMAINING_COST_AND_ONGOING_SOURCE_NOT_QUALIFIED',
+        token=TOKEN, fixed_deadline_epoch=DEADLINE, observed_epoch=time.time(),
+        native=proofs, retained_original_debit=value['budget'],
+        inclusive_source_control_cpu_reserve_seconds=90,
+        inclusive_source_control_read_reserve_bytes=256*MIB,
+        own_allocated_bytes_before_receipt=own, manifest_sha256=observed_manifest,
+        market_worker_starts=0, provider_requests=0, consumer_released=False,
+        actual_ongoing_integration_complete=False, updater_commissioned=False,
+        a1_resumed=False, f5_started=False, raw_deleted=0, environment_changed=False)
+    exclusive_json(ROOT/'completion.json', receipt)
+    db = sqlite3.connect((activation.RUN/'budget.sqlite').as_uri()+'?mode=rw',
+        uri=True, isolation_level=None)
+    try:
+        finite.settle(db, binding=value['binding'], token=TOKEN,
+            actual=value['budget'], outcome='BLOCKED',
+            fault='F4_REMAINING_COST_AND_ONGOING_INTEGRATION_UNQUALIFIED',
+            now_ms=int(time.time()*1000), temp_peak_bytes=128*MIB)
+        ledger = finite.status(db, binding=value['binding'], now_ms=int(time.time()*1000))
+        assert ledger['pending'] == 0 and ledger['stop_reason'] is None
+        assert ledger['new_worker_starts']['F4'] == 0
+    finally:db.close()
+    exclusive_json(ROOT/'ledger-after.json', ledger)
+    removed = []
+    for row in proofs:
+        # No --force, volumes, globs, image pruning, or running-container stop.
+        call(['sudo', '-n', 'docker', 'rm', row['container_id']])
+        removed.append(row['container_id'])
+    exclusive_json(ROOT/'cleanup.json', dict(removed_terminal_containers=removed,
+        force=False, images_removed=0, raw_deleted=0, proofs_retained=True))
+    host = activation.host()
+    exclusive_json(ROOT/'host-after.json', host)
+    print(json.dumps(dict(status=receipt['status'], native_tests=[p['tests_run'] for p in proofs],
+        charged=value['budget'], pending=ledger['pending'],
+        f4_remaining_cpu_millis=15000000-ledger['per_stage']['F4']['cpu_millis'],
+        own_allocated_bytes_before_receipt=own, cleanup=removed,
+        filesystems=host['filesystems'], manifest_sha256=observed_manifest), sort_keys=True))
+    return 0
+
+
 if __name__ == '__main__':
-    assert len(sys.argv) in {2, 3} and sys.argv[1] in {'freeze', 'run'}
+    assert len(sys.argv) in {2, 3} and sys.argv[1] in {'freeze', 'run', 'closeout'}
+    if sys.argv[1] == 'closeout':
+        assert len(sys.argv) == 2
+        sys.exit(closeout())
     revision = sys.argv[2] if len(sys.argv) == 3 else 'initial'
     sys.exit(freeze(revision) if sys.argv[1] == 'freeze' else run(revision))
