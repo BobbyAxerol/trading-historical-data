@@ -15,7 +15,8 @@ class NativeHarnessTests(unittest.TestCase):
         self.assertEqual(native.TOKEN, native.approved.TOKEN)
         self.assertEqual(native.DEADLINE, native.amendment.DEADLINE)
         self.assertEqual(native.folder_for(1, 2), native.ROOT/'native-1-2g')
-        for attempt, memory in ((0, 2), (4, 2), (True, 2), (1, 1), (2, True), (2, 3)):
+        self.assertEqual(native.folder_for(4,1),native.ROOT/'native-4-1g')
+        for attempt, memory in ((0, 2), (4, 2), (5,1), (True, 2), (1, 1), (2, True), (2, 3)):
             with self.subTest(attempt=attempt, memory=memory), self.assertRaises(AssertionError):
                 native.folder_for(attempt, memory)
 
@@ -61,6 +62,10 @@ class NativeHarnessTests(unittest.TestCase):
             (corrected/'result.json').write_text(json.dumps(dict(status='PASS',failure=None,
                 report=dict(status='FROZEN_NATIVE_PASS_NOT_COMMISSIONING'))))
             self.assertEqual(native.prior(3,1),corrected)
+            with patch.object(native.count,'maximum',return_value=3),self.assertRaises(AssertionError):
+                native.prior(3,2)
+            with patch.object(native.count,'maximum',return_value=4):
+                self.assertIsNone(native.prior(3,2))
 
 
 if __name__ == '__main__': unittest.main()

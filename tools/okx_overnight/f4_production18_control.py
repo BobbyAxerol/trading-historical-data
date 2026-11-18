@@ -32,10 +32,10 @@ from tools.okx_overnight.f4_production18_bounds import HostPhases
 
 ROOT,STAGE,SHARED=packet.ROOT,runtime.STAGE,runtime.SHARED
 MIB,GIB=1024**2,1024**3
-# Attempt1 stopped on two harness errors; retain it. The corrected source must
-# PASS at2GiB in attempt2, then the identical ZIP at1GiB in attempt3.
-NATIVE=ROOT/'native-2-2g'
-LOWER=ROOT/'native-3-1g'
+# Retain attempts1/2 and the unstarted old1GiB freeze. The owner-approved
+# count-only amendment permits the corrected SAME ZIP in attempts3/4.
+NATIVE=ROOT/'native-3-2g'
+LOWER=ROOT/'native-4-1g'
 
 
 def native_profile_paths(packet_root):

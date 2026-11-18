@@ -19,6 +19,7 @@ import time
 
 from tools.okx_overnight import f4_production18 as approved
 from tools.okx_overnight import f_finish_f4_amendment as amendment
+from tools.okx_overnight import f4_production18_native_count as count
 from tools.okx_overnight.authority import exclusive_bytes, exclusive_json, host_admission
 from tools.okx_overnight.n02_bundle import closure, pack
 from tools.okx_overnight.n02_tests import normal_slot
@@ -38,6 +39,7 @@ NEW = tuple('tests.test_okx_finish_f4_'+name for name in (
     'cycle_liquidity_native', 'profile', 'readiness', 'readiness_native',
     'publish', 'user_host', 'consumer', 'shadow', 'supervisor')) + (
     'tests.test_okx_f4_production18_native',
+    'tests.test_okx_f4_production18_native_count',
     'tests.test_okx_f4_production18_native_density',
     'tests.test_okx_f4_production18_runtime',
     'tests.test_okx_f4_production18_install',
@@ -78,9 +80,10 @@ def call(argv, timeout=20):
 
 
 def folder_for(attempt, memory_gib):
-    assert type(attempt) is int and attempt in (1, 2, 3)
+    assert type(attempt) is int and attempt in (1, 2, 3, 4)
     assert type(memory_gib) is int and memory_gib in (1, 2)
     assert attempt != 1 or memory_gib == 2
+    assert attempt != 4 or memory_gib == 1
     return ROOT/('native-%d-%dg' % (attempt, memory_gib))
 
 
@@ -194,7 +197,8 @@ def prior(attempt, memory_gib):
         assert result['status'] in {'PASS','STOP_RETAINED'}
         completed.append((found[0],result))
     if memory_gib==2:
-        assert completed[-1][1]['status']=='STOP_RETAINED'
+        assert completed[-1][1]['status']=='STOP_RETAINED' or (
+            attempt==3 and completed[-1][1]['status']=='PASS' and count.maximum()==4)
         return None
     matches=[folder for folder,result in completed if folder.name.endswith('-2g')
         and result['status']=='PASS' and result['failure'] is None
@@ -206,7 +210,8 @@ def prior(attempt, memory_gib):
 def freeze(attempt=1, memory_gib=2):
     """Source/config freeze only. Printed hashes require a separate card commit."""
     resource.setrlimit(resource.RLIMIT_CPU, (55, 60))
-    approved.authority(); previous_result = prior(attempt, memory_gib)
+    approved.authority(); assert attempt<=count.maximum()
+    previous_result = prior(attempt, memory_gib)
     folder = folder_for(attempt, memory_gib); assert not folder.exists()
     previous = json.loads(read(approved.activation.RUN/'f4-whole-old-measure-20261118-v1/config.json'))
     selectors = list(dict.fromkeys(list(previous['params']['classes'])+list(NEW)))
@@ -353,7 +358,8 @@ def run(attempt=1, memory_gib=2):
     for name, expected in config['source_sha256'].items():
         assert sha(call(['git', 'show', 'HEAD:'+name])) == expected, name
     starts = list(ROOT.glob('native-*-*g/native-start-intent.json'))
-    assert len(starts) < 3 and not (folder/'native-start-intent.json').exists()
+    maximum=count.maximum()
+    assert attempt<=maximum and len(starts)<maximum and not (folder/'native-start-intent.json').exists()
     host_admission(bulk=ROOT, local=approved.activation.RUNTIME/'logs'); approved.activation.host()
     exclusive_json(folder/'native-start-intent.json', dict(config_sha256=sha(read(folder/'config.json')),
         parent_token=TOKEN, attempt=attempt, epoch=time.time()))
