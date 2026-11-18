@@ -263,3 +263,25 @@ Frozen attempt6,1CPU/2GiB,332members/680exact ordered tests:
 
 Status at this separate configuration commit: FROZEN / NOT_RUN. No new
 native PASS or commissioning claimed; manifest and all old proofs unchanged.
+
+### Actual attempt6 PASS / attempt7 frozen BEFORE start
+
+Attempt6 actual680/680PASS,0failure/error/skip;64.082808CPU-s,
+1,407,397,331read/decode bytes,304,236KiB peak RSS. Actual container
+`e45334f86eb04bf6b36cb96bd74f290d4cfa24e5cf0c0261bb48dee2fbf3fbfe`
+exited0/noOOM/restart0. Result
+`2a55f5b57269a9a4bfd76caf3d6592da0212bfae192e3abc225fab87831d074b`.
+Actual frozen-ZIP system3.10 preflight passed before start. Build slot was
+busy initially; normal --wait acquired it without bypass/interruption.
+
+Attempt7,1CPU/1GiB,332members/680tests; source commit
+`887e120b7bd21ac44a747757ed9633eaf9047709` (only configuration docs changed).
+
+- Same ZIP `a011720f77827cb2de9cc593b7d9a1eac0807b065313278d7de9eea13a04b9e3`.
+- Configuration `7ea2be3416d0418e6383e9d6aa97db8eaa3da79c698759360e6eaa145b030dd3`.
+- Same ordered IDs `8039f27a97be5df909f7775ac685218f0dbf0c5e9a43065f2d21caeac72b6e35`.
+- Same original700 reservation, native caps and fixed1795057200 cutoff.
+- Profile7 is the last approved start; no retry/eighth or new GET/market.
+
+Attempt7 status at configuration commit: FROZEN / NOT_RUN. Native PASS
+does not mean production FIT, consumer CAS or updater commissioning.
