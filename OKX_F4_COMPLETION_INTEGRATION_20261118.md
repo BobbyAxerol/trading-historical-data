@@ -163,3 +163,11 @@ first run bounds48CPU/750MiB plus child95CPU/1024MiB and inclusive all controls
 or2GiB pool. Same128MiB output/temp and fixed17:07:33VN deadline. No API,
 canonical mount, market worker, CAS or updater. Fresh exact suite is276cases
 (two new path-safety fixtures); normal build slot remains mandatory.
+
+RFQ split functional commit: `ae84c4549c4bef0b44dd3a920fd913b42c5bb241`.
+Fresh frozen ZIP: 286 members, SHA
+`31584381e981f4411808a0100dbe99f70ce152b9c9c89a572ba2824fbe6b2ad4`.
+Child exact configuration SHA:
+`4375f654a707cfa8c66d5ca8433f4fbc4768964b90cf8fa87b29e1426f6cba04`.
+These pins are committed separately before execution; the prior proof is not
+relabelled as qualification of this changed measurement source.
