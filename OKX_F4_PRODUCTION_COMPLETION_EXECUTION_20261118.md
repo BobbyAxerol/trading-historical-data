@@ -78,3 +78,19 @@ Expanded source regression after the preflight:62 standard-library/generated
 fixtures PASS/zero skips in0.269s across controller, installer, native harness,
 runtime, ongoing, bounds, phase and costing. The earlier27 are a subset,
 not89 different tests. No heavy/native run or commissioning is claimed.
+
+## Count-only approval applied —18 November2026
+
+Exact owner answer: “Duyệt riêng tổng 4 lượt offline, giữ mọi giới hạn khác”.
+The frozen count-only proposal SHA256 is
+`ff49c9ab931691cdb9f3b0002558308937b7fd40e97d2b16b366ffc9132a59ca`.
+Source `4f8bffa` adds one immutable record in the SAME original budget DB;
+record SHA256 `31ebaf4ab76813cd6a5dfa5730b36b627f668e35bf6d8d9f9a8533bc28fa5886`.
+Original max3 record is unchanged; effective total offline starts4 only.
+All charged/per-stage/pending/market-start fields were compared unchanged.
+No new reservation or clock; pending original PREP/market0 remains.
+
+67tiny fixtures PASS/0skip after correcting a nested read-transaction call
+in the new authority tests; the earlier errors never reached the original DB.
+Attempt3source/config is separately pinned in the native qualification card.
+All CPU/read/output/temp/GET/market caps and deadline1795084434 stay fixed.

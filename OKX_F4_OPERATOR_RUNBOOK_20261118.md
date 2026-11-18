@@ -18,8 +18,10 @@ Snapshot kiểm tra lúc khoảng16:11UTC /23:11Việt Nam ngày18/11:
 
 Không dùng preflight metadata thay thế query thật trước/sau CAS. Source đã
 sửa phải được native-qualify lại ở cả2GiB và1GiB bằng cùng ZIP, đầy đủ suite.
-[Đề xuất duy nhất còn thiếu: tổng offline starts3→4](OKX_F4_NATIVE_PREFLIGHT_CORRECTION_PROPOSAL_20261118.md).
-Đề xuất chưa kích hoạt; không tăng bất kỳ cap/deadline nào khác.
+[Bổ sung tổng offline starts3→4](OKX_F4_NATIVE_PREFLIGHT_CORRECTION_PROPOSAL_20261118.md)
+đã được Bobby duyệt riêng và ghi nhận bất biến sau snapshot trên; source/test
+67PASS/0skip. Không tăng bất kỳ cap/deadline nào khác. Theo dõi trạng thái mới
+nhất ở [execution record](OKX_F4_PRODUCTION_COMPLETION_EXECUTION_20261118.md).
 
 ## 2. Các đường dẫn có vai trò khác nhau
 

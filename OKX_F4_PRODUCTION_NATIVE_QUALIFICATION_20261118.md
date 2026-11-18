@@ -122,3 +122,26 @@ total offline start is proposed separately in
 [the exact count-only card](OKX_F4_NATIVE_PREFLIGHT_CORRECTION_PROPOSAL_20261118.md).
 That numerical change is not yet approved or implemented. All original
 caps/debits/deadline remain; the original card and receipts are not rewritten.
+
+## Count-only amendment APPROVED — corrected attempt3 at2GiB
+
+Owner answer: “Duyệt riêng tổng 4 lượt offline, giữ mọi giới hạn khác”.
+This supersedes only the proposal-only status of the count card at SHA256
+`ff49c9ab931691cdb9f3b0002558308937b7fd40e97d2b16b366ffc9132a59ca`.
+Original ledger additive record SHA256:
+`31ebaf4ab76813cd6a5dfa5730b36b627f668e35bf6d8d9f9a8533bc28fa5886`.
+The original max3 approval, costs, pending PREP and market0 remain unchanged;
+the effective offline maximum is4, no fifth start.67tiny source testsPASS/0skip.
+
+Corrected source/config frozen before launch:
+
+- Source commit: `4f8bffa2265288864ecebc5bf51e8d2322592388`.
+- ZIP SHA256: `b3b4dc671f929d58eac231d8607545d48ce56a4001a7be76290fbcec6387c681`.
+- Configuration SHA256: `cba0e076345a5b9c722c63851bfbd2cec492a5d66b35695569394ba2784a58a7`.
+- Ordered654-test ID SHA256: `12be406722b18446f8ac6b92e9f6c78fa3f52f98fd3490b70ce3a130b952a4da`.
+-323members,1CPU/2GiB; same original native resource caps, PREP and deadline.
+- Physical folder `native-3-2g`; the superseded unstarted1GiB folder stays intact.
+
+Status at this configuration commit: **FROZEN / NOT_RUN**. Only after genuine
+attempt3PASS may identical-source attempt4 qualify1GiB; no market admission
+until both actual profiles and original whole-cost FIT pass.
