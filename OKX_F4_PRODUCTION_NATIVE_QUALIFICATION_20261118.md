@@ -77,3 +77,25 @@ ZIP in attempt3 at1GiB. Those are the two remaining starts, not a reset.
   commissioning is authorized by a fixture PASS alone.
 
 Status at this configuration-card commit: **FROZEN / NOT_RUN**.
+
+### Actual attempt2 PASS — not host commissioning
+
+646/646 tests PASS, zero errors/failures/skips. Actual73.032 CPU-s,
+73.483 wall-s,1,403,581,597 read/decode bytes,307,324 KiB peak RSS;
+exit0/no OOM/restart0. The RFQ many-small cumulative source phase stayed
+within its unchanged256-MiB fence at255,716,065 bytes. Actual native
+container/terminal/source/kernel receipts remain retained. No market GET,
+publication or updater is claimed by this offline qualification.
+
+## Attempt3 — identical frozen source, 1 CPU / 1 GiB
+
+- Source commit: `c6e30102686837fa96f8c2b05599c03f42fbcbc3` (only the card changed).
+- Exact same ZIP SHA256: `849c781d40d3c20dd309c809bf6a81b0903b56ea536057a3ee4171d9898359a6`.
+- Configuration SHA256: `63dfd09cb4e9aa2e6bc9f0420a5a8bc7db1b9452eaf073430e2e684d6bf92951`.
+- Exact same ordered test-ID SHA256: `2824955fce66a52585043bb62d3b11c3d637000e0c7937134d5486c03d0f5e73`.
+- Same321 members/646 tests, no skips; original PREP, fixed deadline and
+  all original native caps retained. This is the third and final approved
+  offline start, not a fresh quota or a market start.
+
+Status at this card commit: **FROZEN / NOT_RUN**. Actual1-GiB PASS and
+whole-pipeline cost FIT are still required before market admission.
