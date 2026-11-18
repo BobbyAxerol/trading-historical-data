@@ -137,20 +137,20 @@ class PaidCanaryTests(unittest.TestCase):
         self.add('4'*64,'work','5'*64,'6'*64,0,self.limits,
             daily.costs(cpu_millis=999,read_bytes=999,output_bytes=999),'SETTLED')
         before=self.sdb.total_changes
-        self.assertEqual(self.credit(),target.finite.costs(cpu_millis=111,read_bytes=222,
-            output_bytes=333,requests=1,response_bytes=17))
+        self.assertEqual(self.credit(),target.daily.costs(cpu_millis=111,read_bytes=222,
+            output_bytes=333,requests=1,response_bytes=17,wall_millis=444))
         self.assertEqual(self.sdb.total_changes,before)  # no refund, reservation, or reset
-        self.assertNotIn('wall_millis',self.credit())
+        self.assertEqual(self.credit()['wall_millis'],444)
         self.assertEqual(self.db.execute('SELECT gets,response FROM reservations').fetchone(),(1,17))
 
     def test_canary_does_not_receive_any_completed_cost_credit(self):
-        self.assertEqual(self.credit(dict(mode='canary')),target.finite.costs())
+        self.assertEqual(self.credit(dict(mode='canary')),target.daily.costs())
 
     def test_other_utc_day_never_carries_credit(self):
         self.sdb.execute('UPDATE reservations SET day=2,started_ms=started_ms-?',(daily.DAY,))
         key=target.STAGE/'canary/inclusive-host-settlement.json'
         value=json.loads(self.files[key]);value['settlement']['day']=2;self.files[key]=encoded(value)
-        self.assertEqual(self.credit(),target.finite.costs())
+        self.assertEqual(self.credit(),target.daily.costs())
 
     def test_pending_work_is_not_paid_actual(self):
         self.sdb.execute("UPDATE reservations SET state='PENDING',actual=NULL WHERE id=?",(self.work,))

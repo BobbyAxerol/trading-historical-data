@@ -126,6 +126,10 @@ class JsonWire:
             'N04_EXACT_FORWARD_RESPONSE_BOUND_NO_LEGACY_INCREASE')
         return value
 
+    def _transport_response(self,url,maximum):
+        """Legacy transport unchanged; qualified profiles may narrow wall."""
+        return self.transport(url,10,maximum)
+
     def get(self,path,params):
         self._validate(path,params)
         maximum=self._response_bound(path,params)
@@ -140,7 +144,7 @@ class JsonWire:
         # text is copied into errors/logs. Native response bytes remain private.
         try:
             self.guard(0)
-            raw,headers=self.transport('https://openapi.okx.com'+path+'?'+urlencode(sorted(params.items())),10,maximum)
+            raw,headers=self._transport_response('https://openapi.okx.com'+path+'?'+urlencode(sorted(params.items())),maximum)
             require(type(raw) is bytes and len(raw)<=maximum and type(headers) is dict,
                 'N04_BOUNDED_NATIVE_RESPONSE')
             status=headers.get('http_status')

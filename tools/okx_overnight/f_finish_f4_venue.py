@@ -12,6 +12,7 @@ from collectors.okx.venue_bars import DAY,MINUTE,Instrument,RATIO_FIELDS,require
 from collectors.okx.venue_journal import Request
 from collectors.okx.venue_native_rest import CORE5,MinuteRequest
 from tools.okx_overnight.n04_wire import JsonWire
+from tools.okx_overnight.f4_production18_wire_wall import WireWall
 from tools.okx_overnight.f_finish_f4_wire import ReplayWire
 from tools.okx_overnight.f_finish_f4_core_window import bounded_window
 
@@ -176,6 +177,11 @@ class VenueWire(ReplayWire):
         require(type(used) is int and used<MAX_CYCLE_GETS,
             'F4_ORIGINAL_CYCLE_675_GET_FORWARD_STOP_RETAINED')
         return super().get(path,params)
+
+    def _transport_response(self,url,maximum):
+        # All short-lived source adapters share the SAME durable cycle row.
+        return WireWall(self.ledger.db,self.cycle).run(
+            lambda timeout:self.transport(url,timeout,maximum))
 
     def _validate_plan(self,path,params):
         require(type(path) is str and type(params) is dict,'F4_VENUE_EXACT_PUBLIC_PARAMETERS')

@@ -192,7 +192,7 @@ def current():
         protected(ROOT/name)
     accepted_raw=read(ROOT/'accepted.json',65536);accepted=strict_json(accepted_raw)
     cfg=doc(ROOT/'runtime-config.json',65536)
-    from tools.okx_overnight.f4_production18_ongoing import checked_config,checked_frontier
+    from tools.okx_overnight.f4_production18_protocol import checked_config,checked_frontier
     checked_config(cfg)
     require(type(accepted) is dict and set(accepted)=={'schema','certificate_sha256','source_zip_sha256',
         'activation_binding','scope_sha256','growth_baseline_sha256','proof_files'}
@@ -341,8 +341,8 @@ def _scheduled(reg,stage):
 
 def _native_profiles(config):
     """Re-observe both original offline containers, never execute a test."""
-    from tools.okx_overnight import f4_production18_native as native
-    from tools.okx_overnight.f4_production18_control import native_profile_paths
+    from tools.okx_overnight import f4_production18_protocol as native
+    from tools.okx_overnight.f4_production18_protocol import native_profile_paths
     pins={};identity=None
     expected=native_profile_paths(PACKET)
     require(config['native_profiles']==expected,'F4_ROOT_ONLY_ORIGINAL_TWO_NATIVE_QUALIFICATIONS')
@@ -370,7 +370,7 @@ def _native_profiles(config):
             and host['CapDrop']==['ALL'] and host['SecurityOpt']==['no-new-privileges']
             and host['CgroupParent']=='primus-build.slice' and host['RestartPolicy']['Name']=='no'
             and actual['Config']['User']=='1000:1000' and actual['Config']['Entrypoint']==['python']
-            and actual['Config']['Cmd']==['-I','-B','-c',native.bootstrap(config['source_zip_sha256'],params)]
+            and actual['Config']['Cmd']==['-I','-B','-c',native.native_bootstrap(config['source_zip_sha256'],params)]
             and len(actual['Mounts'])==1 and actual['Mounts'][0]['Source']==str(folder/'source.zip')
             and actual['Mounts'][0]['Destination']=='/source.zip' and actual['Mounts'][0]['RW'] is False,
             'F4_ROOT_ACTUAL_ORIGINAL_NATIVE_PROFILE_MOUNT_AND_FROZEN_COMMAND')
@@ -413,7 +413,7 @@ def verify_commissioning(config,*,allow_pending_finite=False):
             kernel_at=kernel['collected_epoch_ns']/1_000_000_000
             finite_worker.registration(reg,relative=reg['relative_folder'],now=kernel_at)
             launch=doc(folder/'launch-intent.json',65536);argv=launch['argv']
-            from tools.okx_overnight.f4_production18_runtime import frozen_bootstrap
+            from tools.okx_overnight.f4_production18_protocol import frozen_bootstrap
             cmd=frozen_bootstrap(config['source_zip_sha256'],reg['relative_folder'],pin)
             require(argv==profile.create_argv(mode=mode,name=reg['container_name'],source=str(source),command=cmd)
                 and launch['registration_sha256']==pin and launch['source_sha256']==config['source_zip_sha256'],
@@ -520,7 +520,7 @@ def foreman(mode):
     """One timer invocation; no retry, market IO, backfill or cap reset."""
     global _meter
     require(os.getuid()==os.geteuid()==0,'F4_ROOT_FOREMAN_ONLY')
-    from tools.okx_overnight.f4_production18_ongoing import ROOT_FINALIZATION_RESERVE
+    from tools.okx_overnight.f4_production18_protocol import ROOT_FINALIZATION_RESERVE
     _meter=Finalization(own_limits=ROOT_FINALIZATION_RESERVE)
     name=n2_services.name(mode);cfg,chain=current()
     p=n2_services.worker_profile(mode)
@@ -583,7 +583,7 @@ def foreman(mode):
     require(type(report.get('finalization_consumed')) is dict
         and report.get('finalization_upper_bound')==FINAL_LIMITS,
         'F4_FOREMAN_INCLUSIVE_COORDINATOR_FINALIZATION_MUST_BE_MEASURED')
-    from tools.okx_overnight.f4_production18_ongoing import COMPLETION_RESERVE
+    from tools.okx_overnight.f4_production18_protocol import COMPLETION_RESERVE
     require(report.get('finalization_completion_reserve')==COMPLETION_RESERVE
         and report.get('finalization_root_reserve')==ROOT_FINALIZATION_RESERVE,
         'F4_FOREMAN_EXPLICIT_COMPLETION_RESERVE_NOT_ZERO_PRICED')
@@ -772,7 +772,7 @@ def _install():
         commissioning_certificate_sha256=frozen.sha256,activation_binding=config['activation_binding'],
         scope_sha256=config['scope_sha256'],growth_baseline_sha256=body['growth_baseline_sha256'],
         manifest_sha256=completed['manifest_sha256'],work_limits=config['ongoing_work_limits'])
-    from tools.okx_overnight.f4_production18_ongoing import checked_config
+    from tools.okx_overnight.f4_production18_protocol import checked_config
     checked_config(ongoing_config)
     initial_frontier=dict(schema='HMD_F4_ONGOING_FRONTIER_V1',
         initial_manifest_sha256=completed['manifest_sha256'],current_manifest_sha256=completed['manifest_sha256'],

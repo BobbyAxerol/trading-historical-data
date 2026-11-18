@@ -34,14 +34,15 @@ from tools.okx_overnight.f_finish_f4_pauses import Registry
 from tools.okx_overnight.n02_tests import normal_slot
 from tools.okx_overnight import n04_budget as daily, n2_services
 from tools.okx_overnight import f4_production18_bounds as bounds
+from tools.okx_overnight import f4_production18_protocol as protocol
 
 MIB, GIB = 1024**2, 1024**3
 ROOT, CONTROL = Path(profile.CONTROL), Path(operations.CONTROL)
 STORAGE = Path(profile.PHYSICAL)/'storage'
-CONFIG_SCHEMA = 'HMD_F4_ONGOING_RUNTIME_CONFIG_V1'
-FRONTIER_SCHEMA = 'HMD_F4_ONGOING_FRONTIER_V1'
-COMPLETION_RESERVE = daily.costs(cpu_millis=1000, read_bytes=4*MIB, output_bytes=65536)
-ROOT_FINALIZATION_RESERVE = daily.costs(cpu_millis=10000, read_bytes=64*MIB, output_bytes=MIB)
+CONFIG_SCHEMA = protocol.CONFIG_SCHEMA
+FRONTIER_SCHEMA = protocol.FRONTIER_SCHEMA
+COMPLETION_RESERVE = protocol.COMPLETION_RESERVE
+ROOT_FINALIZATION_RESERVE = protocol.ROOT_FINALIZATION_RESERVE
 
 
 def host_allocation(canonical_inodes=()):
@@ -99,41 +100,11 @@ def finalization_consumed(before,after):
 
 
 def checked_config(body):
-    keys = {'schema', 'source_zip_sha256', 'accepted_control_sha256',
-        'commissioning_certificate_sha256', 'activation_binding', 'scope_sha256',
-        'growth_baseline_sha256', 'manifest_sha256', 'work_limits'}
-    require(type(body) is dict and set(body) == keys and body['schema'] == CONFIG_SCHEMA,
-        'F4_ONGOING_COORDINATOR_EXACT_PROTECTED_RUNTIME_CONFIG')
-    for key in keys-{'schema', 'work_limits'}: daily.identifier(body[key])
-    require(type(body['work_limits']) is dict and set(body['work_limits']) == set(n2_services.MODES),
-        'F4_ONGOING_COORDINATOR_THREE_EXACT_PROFILE_RESERVATIONS')
-    for mode, limits in body['work_limits'].items():
-        require(type(limits) is dict and daily.costs(**limits) == limits
-            and all(limits[k] <= daily.CAPS[k] for k in daily.CAPS)
-            and limits['requests'] == limits['response_bytes'] == 0
-            and limits['cpu_millis'] > 60000 and limits['read_bytes'] > worker.worker.CODEC_READ_RESERVE
-            and limits['output_bytes'] > MIB
-            and 120000 < limits['wall_millis'] <= n2_services.worker_profile(mode)['wall_seconds']*1000,
-            'F4_ONGOING_COORDINATOR_CAP_BACKED_INCLUSIVE_WORK_LIMITS')
-    return body
+    return protocol.checked_config(body)
 
 
 def checked_frontier(body, config):
-    keys = {'schema', 'initial_manifest_sha256', 'current_manifest_sha256', 'previous_cycle',
-        'publication_sha256', 'settlement_sha256', 'certificate_sha256'}
-    require(type(body) is dict and set(body) == keys and body['schema'] == FRONTIER_SCHEMA
-        and body['initial_manifest_sha256'] == config['manifest_sha256']
-        and body['certificate_sha256'] == config['commissioning_certificate_sha256'],
-        'F4_ONGOING_COORDINATOR_ROOT_ACCEPTED_FRONTIER_NOT_PRIVATE_LATEST')
-    for key in ('initial_manifest_sha256', 'current_manifest_sha256', 'certificate_sha256'):
-        daily.identifier(body[key])
-    if body['previous_cycle'] is None:
-        require(body['publication_sha256'] is body['settlement_sha256'] is None
-            and body['current_manifest_sha256'] == body['initial_manifest_sha256'],
-            'F4_ONGOING_COORDINATOR_FIRST_ROOT_FRONTIER_EXACT_SEED')
-    else:
-        for key in ('previous_cycle', 'publication_sha256', 'settlement_sha256'): daily.identifier(body[key])
-    return body
+    return protocol.checked_frontier(body,config)
 
 
 def _protected(path, maximum):

@@ -23,10 +23,11 @@ from tools.okx_overnight import f4_production18_native_count as count
 from tools.okx_overnight.authority import exclusive_bytes, exclusive_json, host_admission
 from tools.okx_overnight.n02_bundle import closure, pack
 from tools.okx_overnight.n02_tests import normal_slot
+from tools.okx_overnight import f4_production18_protocol as protocol
 
 ROOT, TOKEN, REPO = approved.ROOT, approved.TOKEN, approved.REPO
 DEADLINE = amendment.DEADLINE
-IMAGE = 'sha256:3ebae59378b6808c001cc051eea7a90f8d63d81ae61338546bd25982dc307f45'
+IMAGE = protocol.IMAGE
 MODULE = 'tools/okx_overnight/f4_production18_native.py'
 DOC = 'OKX_F4_PRODUCTION_NATIVE_QUALIFICATION_20261118.md'
 MIB, GIB = 1024**2, 1024**3
@@ -40,6 +41,8 @@ NEW = tuple('tests.test_okx_finish_f4_'+name for name in (
     'publish', 'user_host', 'consumer', 'shadow', 'supervisor')) + (
     'tests.test_okx_f4_production18_native',
     'tests.test_okx_f4_production18_native_count',
+    'tests.test_okx_f4_production18_protocol',
+    'tests.test_okx_f4_production18_wire_wall',
     'tests.test_okx_f4_production18_native_density',
     'tests.test_okx_f4_production18_runtime',
     'tests.test_okx_f4_production18_install',
@@ -173,15 +176,7 @@ def selector_ids(files, selectors):
 
 
 def bootstrap(pin, params):
-    return ('import hashlib,io,os,sys,zipfile;from pathlib import Path;'
-        'raw=Path("/source.zip").read_bytes();'
-        f'assert hashlib.sha256(raw).hexdigest()=={pin!r};'
-        'z=zipfile.ZipFile(io.BytesIO(raw));names=z.namelist();'
-        'assert len(names)==len(set(names)) and sum(i.file_size for i in z.infolist())<=4194304;'
-        'assert all(not Path(n).is_absolute() and ".." not in Path(n).parts and "\\\\" not in n for n in names);'
-        'z.extractall("/tmp/source");os.chdir("/tmp/source");sys.path.insert(0,"/tmp/source");'
-        'from tools.okx_overnight.f4_production18_native import inside;'
-        f'sys.exit(inside({pin!r},{params!r}))')
+    return protocol.native_bootstrap(pin,params)
 
 
 def prior(attempt, memory_gib):

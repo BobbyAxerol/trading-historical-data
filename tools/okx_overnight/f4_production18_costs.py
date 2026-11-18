@@ -291,7 +291,12 @@ def build(config):
         kernel=terms['controller_kernel_backoff']['cost']
         kernel['requests']+=2*MAX_CYCLE_GETS
         kernel['response_bytes']+=2*(64*(MAX_RESPONSE+1)+(MAX_CYCLE_GETS-64)*(NATIVE_RESPONSE_BYTES+1))
-        kernel['wall_millis']+=2*MAX_CYCLE_GETS*(10000+1010)
+        from tools.okx_overnight.f4_production18_wire_wall import LIMIT_MS
+        require(LIMIT_MS==1200000 and all(name in files for name in (
+            'tools/okx_overnight/f4_production18_wire_wall.py',
+            'tests/test_okx_f4_production18_wire_wall.py')),
+            'F4_COST_SAME_CYCLE_CUMULATIVE_TRANSPORT_PACING_BOUND_QUALIFIED')
+        kernel['wall_millis']+=2*LIMIT_MS
     unknown=any(not v['qualified'] or any(x is None for x in v['cost'].values()) for v in terms.values())
     return dict(pins=pins,terms=terms,status='STOP_UNPRICED_OR_UNQUALIFIED' if unknown else
         'QUALIFIED_COSTS_NOT_ADMISSION')

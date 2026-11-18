@@ -34,6 +34,7 @@ from tools.okx_overnight import f4_production18_bounds as bounds
 from tools.okx_overnight import a1_meter as measurement, n04_budget as daily
 from tools.okx_overnight.f_finish_f4_pauses import Registry, Series
 from tools.okx_overnight.n02_tests import normal_slot
+from tools.okx_overnight import f4_production18_protocol as protocol
 
 ROOT=packet.ROOT
 CONTROL=Path(profile.CONTROL)
@@ -53,16 +54,7 @@ def now_ms():return int(time.time()*1000)
 
 def frozen_bootstrap(pin,relative,registration_pin):
     """Only bounded authenticated ZIP bytes become executable worker source."""
-    return ['-I','-B','-c',
-        'import hashlib,io,os,sys,zipfile;from pathlib import Path;'
-        'raw=Path("/source.zip").read_bytes();'
-        f'assert hashlib.sha256(raw).hexdigest()=={pin!r};'
-        'z=zipfile.ZipFile(io.BytesIO(raw));n=z.namelist();'
-        'assert len(n)==len(set(n)) and sum(i.file_size for i in z.infolist())<=4194304;'
-        'assert all(not Path(v).is_absolute() and ".." not in Path(v).parts and "\\\\" not in v for v in n);'
-        'z.extractall("/tmp/source");os.chdir("/tmp/source");sys.path.insert(0,"/tmp/source");'
-        'from tools.okx_overnight.f_finish_f4_cycle import execute;'
-        f'execute({relative!r},{registration_pin!r})']
+    return protocol.frozen_bootstrap(pin,relative,registration_pin)
 
 
 def host_bootstrap(source,pin,mode):
@@ -206,7 +198,7 @@ def paid_canary_credit(config,db,shared,registration,*,manifest_pin,clock):
     The original pending finite envelope already covers BOTH cycles, so these
     credits must never be added to finite/whole remaining as well.
     """
-    zero=finite.costs()
+    zero=daily.costs()
     if registration.get('mode')!='scheduled':return zero
     initial=doc(STAGE/'canary/registration.json',65536)
     public_raw=read(STAGE/'host-canary/cycle-publication.json',MIB)
@@ -300,7 +292,7 @@ def admitted_report(config,db,shared,*,manifest_pin,registration=None):
         -original['original_ledger_before']['charged'][k] for k in packet.WHOLE_CAPS}
     whole_remaining=finite.costs(**{k:packet.WHOLE_CAPS[k]-whole[k]+own[k] for k in whole})
     clock=now_ms();today=shared.report(now_ms=clock);remaining={k:daily.CAPS[k]-today['charged'][k]
-        for k in finite.costs()}
+        for k in daily.costs()}
     if registration is not None:
         from tools.okx_overnight.f_finish_f4_worker import work_lease
         require(registration.get('mode') in {'canary','scheduled'}

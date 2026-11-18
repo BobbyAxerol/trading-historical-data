@@ -27,13 +27,13 @@ FIELDS=fit.FIELDS
 # separately fenced delta is included again in placement_acl_cas below.
 CAPS={
     'canonical_origin':dict(cpu_millis=20000,read_bytes=32*MIB,
-        output_bytes=16*MIB,wall_millis=180000,temp_peak_bytes=MIB),
+        output_bytes=16*MIB,wall_millis=120000,temp_peak_bytes=MIB),
     'canonical_reuse':dict(cpu_millis=5000,read_bytes=8*MIB,
         output_bytes=MIB,wall_millis=60000,temp_peak_bytes=MIB),
     'assembly':dict(cpu_millis=160000,read_bytes=fit.SHADOW_READ+128*MIB,
-        output_bytes=192*MIB,wall_millis=900000,temp_peak_bytes=128*MIB),
+        output_bytes=192*MIB,wall_millis=200000,temp_peak_bytes=128*MIB),
     'placement':dict(cpu_millis=30000,read_bytes=128*MIB,
-        output_bytes=64*MIB,wall_millis=300000,temp_peak_bytes=128*MIB),
+        output_bytes=64*MIB,wall_millis=100000,temp_peak_bytes=128*MIB),
     'controller':dict(cpu_millis=20000,read_bytes=32*MIB,
         output_bytes=8*MIB,wall_millis=3600000,temp_peak_bytes=8*MIB),
     'scheduled_queue':dict(cpu_millis=5000,read_bytes=4*MIB,
@@ -296,9 +296,16 @@ def qualified_terms(native_reports):
             and report['kernel']['cgroup']['memory.max']==str(int(key[0])*1024**3),
             'F4_PRODUCTION_BOUND_ACTUAL_MATCHING_FROZEN_NATIVE_PROFILES')
     fit.digest(source);pin=hashlib.sha256(encoded(native_reports)).hexdigest()
+    # One initial origin, three reuses (registration/execution), then exactly
+    # one assembly and placement per original cycle. These are source hard
+    # stops, not a lower quote substituted for the old2700second model.
+    placement_wall=(CAPS['canonical_origin']['wall_millis']
+        +3*CAPS['canonical_reuse']['wall_millis']
+        +2*(CAPS['assembly']['wall_millis']+CAPS['placement']['wall_millis']))
+    require(placement_wall<=900000,'F4_PRODUCTION_CUMULATIVE_PLACEMENT_WALL_SOURCE_CAPS')
     values={
         'placement_acl_cas':dict(cpu_millis=2*(30000+30054)+30000,read_bytes=560*MIB,
-            output_bytes=530*MIB,wall_millis=2700000,temp_peak_bytes=515*MIB),
+            output_bytes=530*MIB,wall_millis=placement_wall,temp_peak_bytes=515*MIB),
         'controller_kernel_backoff':dict(cpu_millis=40000,read_bytes=64*MIB,
             output_bytes=16*MIB,wall_millis=0,temp_peak_bytes=16*MIB),
         'scheduled_wait_heartbeat_alert':dict(cpu_millis=15000,read_bytes=80*MIB,

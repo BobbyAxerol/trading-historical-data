@@ -25,7 +25,7 @@ STORAGE = Path('/srv/primus/historical-market-data/storage')
 FINISH = 1795341038
 IDS = ('okx_ohlcv_1m_v1', 'okx_futures_metrics_5m_v1', 'okx_daily_universe_v1',
     'okx_core_history_v1', 'okx_rfq_public_executions_v1', 'okx_nitro_market_history_v1')
-CPU, WALL, READ, DECODE = 45, 180, 768*MIB, 128*MIB
+CPU, WALL, READ, DECODE = 45, 90, 768*MIB, 128*MIB
 ONGOING_QUERY = 'HMD_F4_ONGOING_INSTALLED_QUERY_WORK_V1'
 
 

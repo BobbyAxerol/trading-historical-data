@@ -36,7 +36,7 @@ def modeled_fit(source, manifest):
     cap = finite.costs(cpu_millis=10**8, read_bytes=10**12, output_bytes=10**9,
         requests=4000, response_bytes=10**9)
     return fit.report(terms=terms, pins=pins, scope=fit.SCOPE,
-        f4_remaining=cap, whole_remaining=cap, daily_remaining=cap,
+        f4_remaining=cap, whole_remaining=cap, daily_remaining=dict(cap,wall_millis=14400000),
         available_wall_millis=10**8, temp_cap_bytes=10**9)
 
 

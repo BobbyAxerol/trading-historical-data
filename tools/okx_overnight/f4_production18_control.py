@@ -29,6 +29,7 @@ from tools.okx_overnight import f_finish_f4_whole_fit as fit
 from tools.okx_overnight import f_finish_budget as finite,n04_budget as daily,n2_services
 from tools.okx_overnight.n02_tests import normal_slot
 from tools.okx_overnight.f4_production18_bounds import HostPhases
+from tools.okx_overnight import f4_production18_protocol as protocol
 
 ROOT,STAGE,SHARED=packet.ROOT,runtime.STAGE,runtime.SHARED
 MIB,GIB=1024**2,1024**3
@@ -44,8 +45,7 @@ def native_profile_paths(packet_root):
     This maps the explicitly selected qualification pair, not a search for
     the latest green receipt. Container/source/identity checks remain required.
     """
-    return dict(finite=str(Path(packet_root)/NATIVE.name),
-        ongoing=str(Path(packet_root)/LOWER.name))
+    return protocol.native_profile_paths(packet_root,finite_name=NATIVE.name,ongoing_name=LOWER.name)
 
 
 def discord_secret_path():
@@ -119,6 +119,9 @@ def headrooms(authority,state):
 
 def work_limits(priced):
     """Two disjoint work leases inside the admitted original two-cycle cost."""
+    require(all(type(priced.get(k)) is int and 0<=priced[k]<=daily.CAPS[k]
+        for k in ('cpu_millis','read_bytes','output_bytes','wall_millis')),
+        'F4_CONTROL_ALL_CYCLES_SHARE_ONE_ORIGINAL_DAY')
     result=daily.costs(**{k:(priced[k]+1)//2 for k in
         ('cpu_millis','read_bytes','output_bytes','wall_millis')})
     require(result['cpu_millis']>60000 and result['read_bytes']>512*MIB
@@ -150,7 +153,7 @@ def prepare():
     f4,whole=headrooms(authority,state)
     report=fit.screen(terms=costs['terms'],pins=costs['pins'],scope=fit.SCOPE,
         f4_remaining=f4,whole_remaining=whole,
-        daily_remaining=finite.costs(**{k:daily.CAPS[k] for k in finite.costs()}),
+        daily_remaining=daily.costs(**daily.CAPS),
         available_wall_millis=max(0,int((amendment.DEADLINE-time.time()-180)*1000)),
         temp_cap_bytes=4*GIB)
     exclusive_json(ROOT/'whole-fit-before-admission.json',report);fit.require_fit(report)

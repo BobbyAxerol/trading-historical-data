@@ -218,7 +218,9 @@ class Cycle:
         require(last is None or type(last) is int and last>=0,'F4_CYCLE_EXACT_SHARED_LAST_GET_CLOCK')
         now=int(time.time()*1000);delay=0 if last is None else max(0,last+1010-now)
         require(delay<=1010 and now+delay<self.deadline,'F4_CYCLE_GLOBAL_PACING_OR_DEADLINE_STOP')
-        if delay:time.sleep(delay/1000)
+        if delay:
+            from tools.okx_overnight.f4_production18_wire_wall import WireWall
+            WireWall(self.s.shared.db,self.cycle).run(lambda _:time.sleep(delay/1000))
         self.guard()
 
     def venues(self,entries,descriptors):

@@ -17,7 +17,7 @@ class WholeFitTests(unittest.TestCase):
     def screen(self, **changes):
         args = dict(terms=self.terms, pins=self.pins, scope=deepcopy(fit.SCOPE),
             f4_remaining=self.remaining, whole_remaining=self.remaining,
-            daily_remaining=self.remaining, available_wall_millis=36000000,
+            daily_remaining=dict(self.remaining,wall_millis=14400000), available_wall_millis=36000000,
             temp_cap_bytes=128*1024**3)
         args.update(changes)
         return fit.screen(**args)
@@ -59,7 +59,9 @@ class WholeFitTests(unittest.TestCase):
         for argument, prefix in (('f4_remaining', 'finite_f4'),
                 ('whole_remaining', 'whole_f'), ('daily_remaining', 'shared_day')):
             with self.subTest(argument=argument):
-                result = self.screen(**{argument: {**self.remaining, 'cpu_millis': 1}})
+                low={**self.remaining,'cpu_millis':1}
+                if argument=='daily_remaining':low['wall_millis']=14400000
+                result = self.screen(**{argument: low})
                 self.assertIn(prefix+'.cpu_millis', result['exceeded_fields'])
 
     def test_priced_subset_can_already_fail_without_fabricating_total(self):
@@ -81,6 +83,18 @@ class WholeFitTests(unittest.TestCase):
         self.assertIn('whole_f.output_bytes', result['exceeded_fields'])
         self.assertIn('deadline.wall_millis', result['exceeded_fields'])
         self.assertIn('scratch.temp_peak_bytes', result['exceeded_fields'])
+
+    def test_shared_day_wall_is_checked_even_when_packet_deadline_fits(self):
+        self.complete_generated_terms()
+        self.terms['controller_kernel_backoff']['cost']['wall_millis']=8000000
+        report=self.screen()
+        self.assertIn('shared_day.wall_millis',report['exceeded_fields'])
+        self.assertNotIn('deadline.wall_millis',report['exceeded_fields'])
+        with self.assertRaises(RuntimeError):fit.require_fit(report)
+
+    def test_missing_daily_wall_is_not_an_unlimited_budget(self):
+        with self.assertRaisesRegex(RuntimeError,'EXPLICIT_SHARED_DAY_WALL'):
+            self.screen(daily_remaining=self.remaining)
 
     def test_old_full_density_or_shadow_cannot_be_replaced_by_tiny_fixture(self):
         for name in ('old_six_family_metadata', 'full_old_shadow_hash_link',

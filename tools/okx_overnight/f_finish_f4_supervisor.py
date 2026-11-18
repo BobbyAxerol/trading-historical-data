@@ -17,11 +17,22 @@ import time
 from collectors.okx.numeric_archive import atomic_json,sha
 from collectors.okx.venue_bars import require
 from tools.okx_overnight import f_finish_activation as a,f_finish_budget as finite
-from tools.okx_overnight import f_finish_f2_control as c2,f_finish_f4_profile as profile
+from tools.okx_overnight import f_finish_f4_profile as profile
 from tools.okx_overnight.authority import exclusive_json
 from tools.okx_overnight.n02_tests import normal_slot
 
 MIB=1024**2
+
+
+class _Inspect:
+    """Keep root metadata imports independent of the Python3.12 F2 builder."""
+    @staticmethod
+    def inspect(cid):
+        from tools.okx_overnight import f_finish_f2_control
+        return f_finish_f2_control.inspect(cid)
+
+
+c2=_Inspect()
 
 
 def frozen_identity(path):

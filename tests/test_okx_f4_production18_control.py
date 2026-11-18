@@ -39,6 +39,11 @@ class ControlTests(unittest.TestCase):
                 dict(cpu_millis=20000000,read_bytes=40*c.GIB,output_bytes=2*c.GIB,wall_millis=4000000)):
             with self.assertRaises(QualificationError):c.work_limits(value)
 
+    def test_individually_fitting_halves_cannot_exceed_one_shared_day(self):
+        with self.assertRaisesRegex(QualificationError,'ALL_CYCLES_SHARE'):
+            c.work_limits(dict(cpu_millis=4000000,read_bytes=40*c.GIB,
+                output_bytes=2*c.GIB,wall_millis=20000000))
+
     def test_original_window_request_object_maps_to_exact_venue_series(self):
         from tools.okx_overnight.f_finish_f4_venue import next_window,DAY,MINUTE
         windows=[next_window(frontier(kind),now_ms=frontier().certified_end_ms+DAY+2*MINUTE)

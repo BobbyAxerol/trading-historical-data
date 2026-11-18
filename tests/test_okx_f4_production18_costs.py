@@ -73,7 +73,9 @@ class QualifiedCostTests(unittest.TestCase):
             'tools/okx_overnight/f4_production18_bounds.py','tests/test_okx_f4_production18_bounds.py',
             'tools/okx_overnight/f4_production18_phase.py','tests/test_okx_f4_production18_phase.py',
             'tools/okx_overnight/n04_wire.py','tools/okx_overnight/f_finish_f4_venue.py',
-            'tests/test_okx_overnight_n04_wire.py')}
+            'tests/test_okx_overnight_n04_wire.py',
+            'tools/okx_overnight/f4_production18_wire_wall.py',
+            'tests/test_okx_f4_production18_wire_wall.py')}
         config=dict(manifest_sha256=c.packet.MANIFEST,source_zip_sha256='a'*64)
         with patch.object(c,'_native',return_value=(records,'a'*64,files)), \
                 patch.object(c,'_old',return_value=(self.density(),dict(wall_seconds=1))):
@@ -84,7 +86,7 @@ class QualifiedCostTests(unittest.TestCase):
         kernel=result['terms']['controller_kernel_backoff']['cost']
         self.assertEqual(kernel['requests'],1350)
         self.assertEqual(kernel['response_bytes'],2*(64*(2*c.MIB+1)+611*(128*1024+1)))
-        self.assertEqual(kernel['wall_millis'],1350*11010)
+        self.assertEqual(kernel['wall_millis'],2400000)
         self.assertTrue(all(value['qualified'] for value in result['terms'].values()))
 
     def test_proof_read_checks_physical_hash_size_and_aggregate_before_allocation(self):

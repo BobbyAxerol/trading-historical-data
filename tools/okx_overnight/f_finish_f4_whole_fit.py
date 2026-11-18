@@ -96,11 +96,18 @@ def screen(*, terms, pins, scope, f4_remaining, whole_remaining,
     require(_integer(available_wall_millis) and _integer(temp_cap_bytes),
         'F4_FIT_EXACT_WALL_AND_TEMP_HEADROOM')
     remaining = {}
-    for name, value in (('finite_f4', f4_remaining), ('whole_f', whole_remaining),
-            ('shared_day', daily_remaining)):
+    for name, value in (('finite_f4', f4_remaining), ('whole_f', whole_remaining)):
         require(type(value) is dict and set(value) == set(costs()),
             'F4_FIT_EXACT_CURRENT_LEDGER_HEADROOM')
         remaining[name] = costs(**value)
+    # The original shared day has SIX dimensions, unlike the five-field
+    # finite ledger. Missing wall is not unlimited time or a zero-cost term.
+    require(type(daily_remaining) is dict
+        and set(daily_remaining)==set(costs())|{'wall_millis'}
+        and _integer(daily_remaining['wall_millis']),
+        'F4_FIT_EXPLICIT_SHARED_DAY_WALL_HEADROOM_REQUIRED')
+    remaining['shared_day']=dict(costs(**{k:daily_remaining[k] for k in costs()}),
+        wall_millis=daily_remaining['wall_millis'])
     totals = {key: 0 for key in FIELDS}
     unknown, unqualified = [], []
     for name in REQUIRED:
