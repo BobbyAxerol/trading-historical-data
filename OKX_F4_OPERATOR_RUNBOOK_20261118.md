@@ -189,3 +189,18 @@ Lớp an toàn đã từ chối tăng quota từ câu duyệt chung. Câu hỏi 
 ghi amendment/reservation hay chạy container. Giữ mọi chi phí cũ và cửa sổ
 sửa kết thúc19/11 00:26:37Việt Nam, không tính lại. Chi tiết và next gate:
 [execution record](OKX_F4_POST_QUALIFICATION_RECOVERY_EXECUTION_20261118.md).
+
+## 12. Overnight status19Nov2026 — not commissioning
+
+New night window ends10:00Vietnam /03:00UTC19Nov. Source/card commits
+fa56769/763b5af; actual native5failed one omitted regression fixture after
+673of674PASS, noOOM/restart. Frozen system3.10 metadata PASS. Fixture now
+fixed at3840fb3; expanded155stdlib tests PASS, not corrected native proof.
+Old1500 and new800 PREPs bothFULL BLOCKED, pending0/market0/GET0; no timer.
+No job is running in this group, so there is nothing to sleep/wait for yet.
+
+Do not run6as1GiB against a failed5 or use broad automatic approval to raise
+the explicit total6 cap. The [single next proposal](OKX_F4_OVERNIGHT_NATIVE_PAIR_RECOVERY_PROPOSAL_20261119.md)
+requests700CPU/5GiB and corrected6→7pair, same10:00end, unchanged original
+stage/whole/day limits. It is PROPOSED ONLY; no source authority/ledger/start
+for that new packet has been activated. Preserve all evidence and storage.

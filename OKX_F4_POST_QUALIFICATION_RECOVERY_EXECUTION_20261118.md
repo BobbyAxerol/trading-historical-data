@@ -122,3 +122,26 @@ Finite production guards use the earlier03:00UTC overnight cutoff. Actual
 system3.10 frozen-ZIP metadata import/validation precedes each native intent.
 Generated/stdlib regression:138PASS/0skip in1.930seconds. This is not full
 native qualification or activation; those facts are recorded separately.
+
+## Actual overnight activation and STOP at native5
+
+Sourcefa56769 /configuration763b5af committed separately. Exact original-API
+old1500FULL BLOCKED/new800 reservation and immutable total6 record activated
+once, SHA927e43b76d6360b5949f197ed375b7a40d7ee5adb62139a155ec77eb01c39aaf.
+Native5's actual frozen system3.10 preflight PASS;674suite673PASS/1ERROR,
+no skips, actual exit1/Pid0/noOOM/restart0. The old pacing fixture omitted a
+cycle ID/real DB contract. It has now been corrected;155expanded stdlib
+tests PASS/0skip, source3840fb3. Original failed result/ZIP/container retained.
+
+The correction800 was then conservatively settled FULL BLOCKED using the
+original API, no refund or fake measured total: current pending0,
+F4charged13,610CPU/137,774,497,792readB/13,291,749,376outputB. F4market0,
+GET0, three timersinactive and original manifest unchanged. Profile6 was
+not started: it requires a successful SAME-ZIP2GiB profile which5didnot give.
+No seventh start is allowed by the existing exact approval.
+
+One complete additional proposal, pending explicit count/quota approval:
+OKX_F4_OVERNIGHT_NATIVE_PAIR_RECOVERY_PROPOSAL_20261119.md. All automatic
+in-scope commissioning transitions remain conditional on genuine gates;
+the night end stays19Nov10:00Vietnam. No nonexistent background worker is
+being waited on; the only current blocker is that new finite authority.
