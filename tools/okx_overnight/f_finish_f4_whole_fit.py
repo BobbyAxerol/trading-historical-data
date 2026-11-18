@@ -29,6 +29,10 @@ SCOPE = dict(cycles=2, physical_venue_tails=541, native_venue_plans=556,
 # Inclusive frozen OLD-density cost, not a tiny substitute or a new execution.
 OLD_CPU = Decimal('92.677285')
 OLD_READ = 3528086653
+# The host freezes each original plan, then Cycle.run independently re-freezes
+# it inside the actual worker. Both operations occur in EACH of two cycles.
+# Two old scans total would silently omit the worker-side verification.
+OLD_FREEZES = 4
 SHADOW_CPU = Decimal('129.946601')  # Independent actual systemd manager CPU.
 SHADOW_READ = 3518580945
 VENUE_CPU = Decimal('63.76831778799969')
@@ -57,8 +61,9 @@ def documented_subset(*, pins):
             ('old_six_family_metadata', OLD_CPU, OLD_READ, 'old_density_sha256'),
             ('full_old_shadow_hash_link', SHADOW_CPU, SHADOW_READ, 'old_shadow_sha256'),
             ('venue_maximum_native', VENUE_CPU, None, 'maximum_venue_sha256')):
-        result[name]['cost'].update(cpu_millis=_millis(2*cpu),
-            read_bytes=None if read is None else 2*read, requests=0,
+        repeats = OLD_FREEZES if name == 'old_six_family_metadata' else 2
+        result[name]['cost'].update(cpu_millis=_millis(repeats*cpu),
+            read_bytes=None if read is None else repeats*read, requests=0,
             response_bytes=0)
         result[name]['evidence_sha256'] = pins[pin]
     # Venue cost above measures native normalization, not its public GETs.
@@ -131,12 +136,13 @@ def screen(*, terms, pins, scope, f4_remaining, whole_remaining,
             'full_old_shadow_hash_link': 'old_shadow_sha256',
             'venue_maximum_native': 'maximum_venue_sha256'}[name]],
             'F4_FIT_ORIGINAL_MEASUREMENT_PIN_REQUIRED')
+        repeats = OLD_FREEZES if name == 'old_six_family_metadata' else 2
         require(term['cost']['cpu_millis'] is not None
-            and term['cost']['cpu_millis'] >= _millis(2*cpu),
+            and term['cost']['cpu_millis'] >= _millis(repeats*cpu),
             'F4_FIT_ORIGINAL_TWO_CYCLE_CPU_COST_CANNOT_SHRINK')
         if read is not None:
             require(term['cost']['read_bytes'] is not None
-                and term['cost']['read_bytes'] >= 2*read,
+                and term['cost']['read_bytes'] >= repeats*read,
                 'F4_FIT_ORIGINAL_TWO_CYCLE_READ_COST_CANNOT_SHRINK')
     # Fixed margin applies also to controller/waits/reserves, no CPU-cap divisor.
     priced = {key: 2*value for key, value in totals.items()}

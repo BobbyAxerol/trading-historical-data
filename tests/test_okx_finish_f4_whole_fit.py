@@ -32,8 +32,8 @@ class WholeFitTests(unittest.TestCase):
     def test_documented_subset_is_not_total_or_admission(self):
         result = self.screen()
         self.assertEqual(result['status'], 'STOP_UNPRICED_OR_UNQUALIFIED')
-        self.assertEqual(result['priced_subset_with_margin']['cpu_millis'], 1145572)
-        self.assertEqual(result['priced_subset_with_margin']['read_bytes'], 28186670392)
+        self.assertEqual(result['priced_subset_with_margin']['cpu_millis'], 1516282)
+        self.assertEqual(result['priced_subset_with_margin']['read_bytes'], 42299017004)
         self.assertIn('rfq_64_pages_maximum_native.cpu_millis', result['unknown_cost_fields'])
         self.assertFalse(result['total_cost_known'])
         for key in ('worker_admitted', 'updater_commissioned', 'consumer_released',
@@ -100,6 +100,17 @@ class WholeFitTests(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             self.screen()
 
+    def test_host_and_worker_freeze_both_cycles_cannot_be_priced_as_two_scans(self):
+        term = self.terms['old_six_family_metadata']['cost']
+        self.assertEqual(term['cpu_millis'], 370710)
+        self.assertEqual(term['read_bytes'], 4*fit.OLD_READ)
+        for field, value in (('cpu_millis', 185355), ('read_bytes', 2*fit.OLD_READ)):
+            original = deepcopy(self.terms)
+            term = self.terms['old_six_family_metadata']['cost']
+            term[field] = value
+            with self.subTest(field=field), self.assertRaises(RuntimeError):
+                self.screen()
+            self.terms = original
     def test_all_pipeline_terms_required_including_scheduled_operations(self):
         for name in fit.REQUIRED:
             terms = deepcopy(self.terms)
