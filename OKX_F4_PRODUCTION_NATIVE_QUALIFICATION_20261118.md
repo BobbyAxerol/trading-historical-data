@@ -236,3 +236,30 @@ with original last_get_ms and explicit cycle ID. Expanded155stdlib tests
 PASS/0skip in2.200seconds. No production relaxation or old result relabel.
 The failed pair cannot admit production; no seventh start is authorized by
 the explicit total6 quota or the automatic in-scope overnight transitions.
+
+## Explicit successor700 — attempt6 frozen BEFORE start
+
+Owner answer: “Duyệt gói 700 CPU-giây/5 GiB, hai lượt 6→7; giữ mọi giới hạn khác”.
+Approved immutable card: OKX_F4_OVERNIGHT_NATIVE_PAIR_RECOVERY_PROPOSAL_20261119.md,
+SHA8373aa86ce1c1886641af2743b892da26ba86bb3d02353d4bda58f4cb23415f5.
+Distinct700CPU/5GiBread/128MiB ALLoutput/512MiBtemp reservation in SAME ledger;
+old1500 and800 remain FULL BLOCKED. Additive authority
+4698d77c80d797530a373778ce0430410c9c1b597a6384ae1b4630775953b67a.
+Total max7: unstarted6 explicitly2GiB, then7at1GiB SAME ZIP; no retry/eighth.
+Original fixed cutoff1795057200,19Nov03:00UTC/10:00Vietnam; no extra GET/market.
+
+Pre-freeze161generated stdlib regression PASS/0skip in1.898s. One initial
+freeze CLI argument-validation refusal created no freeze/start; its small
+preparation cost stays included, not refunded. Correct positional CLI succeeded.
+
+Frozen attempt6,1CPU/2GiB,332members/680exact ordered tests:
+
+- Source commit `d84d1e3a192925d363002f2599c8665e777349ca`.
+- ZIP `a011720f77827cb2de9cc593b7d9a1eac0807b065313278d7de9eea13a04b9e3`.
+- Configuration `86eaa9fc42190aa1e37f341424c0553609fdb8c18dc22fb49a6153f3c7c816fe`.
+- Ordered test IDs `8039f27a97be5df909f7775ac685218f0dbf0c5e9a43065f2d21caeac72b6e35`.
+- Native255CPU/600wall/2GiBread/128MiBtmp,networknone,read-onlyroot/noSwap.
+- Actual frozen-ZIP system3.10 metadata preflight MUST PASS before start intent.
+
+Status at this separate configuration commit: FROZEN / NOT_RUN. No new
+native PASS or commissioning claimed; manifest and all old proofs unchanged.
