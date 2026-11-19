@@ -52,3 +52,24 @@ retains FULL CPU/read/output (and full shared wall reservation), actual2GET/
 54,147B; historical shared stop remains visible and authenticated, not cleared.
 One additive recovery authority and FULL PREP were reserved; no new GET,
 stage6 worker, timer or manifest publication occurred in activation.
+
+## Pre-start technical correction, no container or market
+
+The native40 launcher stopped in `system_metadata_bootstrap` before its
+start-intent/container creation: `F4_PROTOCOL_EXACT_METADATA_CONTEXT`.
+The separate literal metadata-context list had omitted the new context.
+Native40's complete freeze remains unchanged; neither40 nor41 is retried
+or falsely reported as a failed container/test. All preparation remains
+inside FULL PREP. Use only the already approved corrective42/43 source pair.
+
+Correction uses the exact existing context registry for metadata admission,
+not an arbitrary string/latest fallback. Regression compiles every permitted
+context bootstrap and rejects an unknown journal context. The successor
+pre-start withdrawal record must match the retained40 config/ZIP and prove
+zero start intents before corrected42 source can be frozen.
+
+Correction host regression PASS:43focused fixtures/0skip in2.077s, then
+**916/916 complete retained executions PASS/0skip in95.773s**; process97.07s,
+CPU58.68user+9.92system=68.60s, peakRSS363,232KiB, exit0. An initial focused
+check caught a missing local import (2errors/43); its cost/evidence remain,
+fixed before any corrected freeze or start. No new quota or market retry.

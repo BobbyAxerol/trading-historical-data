@@ -128,6 +128,15 @@ class StoppedWork(unittest.TestCase):
         self.assertEqual(self.db.execute('SELECT actual FROM reservations').fetchone()[0],None)
 
 class Context(unittest.TestCase):
+    def test_system_metadata_context_list_matches_explicit_context_authorities(self):
+        from tools.okx_overnight import f4_production18_protocol as protocol
+        for name in (None,c.NAME,c.RM_NAME,*c.FULL_CONTEXTS):
+            code=protocol.system_metadata_bootstrap(Path('/fixture/source.zip'),'a'*64,context_name=name)
+            compile(code,'<metadata-fixture>','exec')
+            if name:self.assertIn(repr(name),code)
+        with self.assertRaises(ValueError):protocol.system_metadata_bootstrap(
+            Path('/fixture/source.zip'),'a'*64,context_name='F4JOURNAL_LATEST')
+
     def test_fresh_imports_use_new_authority_and_names_without_io(self):
         code="""
 from tools.okx_overnight import f4r_context as c, f4now_day as day, f4now_waiter as waiter

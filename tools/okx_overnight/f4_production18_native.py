@@ -288,7 +288,16 @@ def r_prior(attempt,memory_gib):
         if attempt==42:
             assert CONTEXT['name']==f4r_context.JOURNAL_CORRECTED_NAME
             values=[json.loads(read(p.parent/'result.json')) for p in ROOT.glob('native-4[01]-*g/native-start-intent.json')]
-            assert values and any(v['status']=='STOP_RETAINED' for v in values)
+            if not values:
+                stop=json.loads(read(ROOT/'pre-market-source-correction.json'))
+                old=ROOT/'native-40-2g'
+                assert stop['status']=='PRE_START_WITHDRAWN_TECHNICAL_CORRECTION_NO_CONTAINER_NO_PROVIDER'
+                assert stop['config_sha256']==sha(read(old/'config.json'))
+                assert stop['source_zip_sha256']==sha(read(old/'source.zip'))
+                assert stop['provider_requests']==stop['container_starts']==0
+                assert stop['reason']=='F4_PROTOCOL_EXACT_METADATA_CONTEXT'
+                assert not list(ROOT.glob('native-*-*g/native-start-intent.json'))
+            else:assert any(v['status']=='STOP_RETAINED' for v in values)
             return None
         first=folder_for(attempt-1,2);value=json.loads(read(first/'result.json'))
         assert value['status']=='PASS' and value['failure'] is None

@@ -144,4 +144,25 @@ def begin():
     print(json.dumps(dict(status='JOURNAL_RECOVERY_PREP_ACTIVATED_FULL_OLD_DEBT_RETAINED',
         new_provider_requests=0,root=str(ROOT))))
 
+def withdraw_prestart():
+    """Retain the exact metadata-list refusal; never invent a container FAIL."""
+    from tools.okx_overnight.f4_host_profile import enforce
+    enforce();resource.setrlimit(resource.RLIMIT_CPU,(9,10))
+    assert c.context()['name']==c.JOURNAL_NAME and time.time()<a.PREP_END-180
+    with sqlite3.connect((c.CONTROL/'budget.sqlite').as_uri()+'?mode=ro',uri=True) as db:
+        a.pending(db,now_ms=now())
+    assert not (c.CONTROL/'f4-stage-6').exists()
+    assert not list(ROOT.glob('native-*-*g/native-start-intent.json'))
+    folder=ROOT/'native-40-2g';cfg=doc(folder/'config.json',4*1024**2)
+    assert sha(read(folder/'config.json'))=='6b324ef00e41f19fe7c305f842006c0d832cab88495241c9daa69b138651f462'
+    assert sha(read(folder/'source.zip'))==cfg['source_zip_sha256']=='7c5560a08d3a27ab0172c5839f7590732fd9a928fa873fa25510ef9f32598b00'
+    observed=subprocess.check_output(['sudo','-n','docker','ps','-a','--no-trunc','--filter',
+        'name=^/primus-hmd-f4-production18-native-4[01]-[12]g$','--format','{{.ID}}'],timeout=15)
+    assert not observed.strip()
+    exclusive_json(ROOT/'pre-market-source-correction.json',dict(
+        status='PRE_START_WITHDRAWN_TECHNICAL_CORRECTION_NO_CONTAINER_NO_PROVIDER',
+        reason='F4_PROTOCOL_EXACT_METADATA_CONTEXT',config_sha256=sha(read(folder/'config.json')),
+        source_zip_sha256=cfg['source_zip_sha256'],container_starts=0,provider_requests=0,
+        old_costs_reset=False,epoch=time.time(),original_prep_end=a.PREP_END))
+
 if __name__=='__main__':begin()
