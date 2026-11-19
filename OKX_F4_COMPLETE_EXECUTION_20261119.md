@@ -135,3 +135,42 @@ and timers unchanged. A1 remains BLOCKED_RETAINED; no F5 expansion.
 
 Expanded source regression through normal primus-build:52PASS/0skip,1.011s,
 existing Python3.12 reader; no dependency/user environment mutation.
+
+## Actual M preflight STOP —19November09:17UTC, no measurement start
+
+M authority actually appended once, SHA256
+`9802790b0c83330c0656ac0302a99c9f45f918fda370fc447d8fe62295e448c6`.
+Original authority/card/meta/policy/reservations unchanged; SAME FULL pending
+PREP, no new financial hold. Sources88aa514/configf0fd9c0/ce22fb1 are local
+focused commits, no push or merge. Winning ZIP
+`0c93cf971f11db1032e0e633865b51cd0f0ac54fa67a91c4083683118ef8b044`.
+
+Both22/2GiB and23/1GiB actually PASS808/0skip, exit0/noOOM/restart0;
+CPU69.248382/74.419672s, read1,412,479,272/1,412,477,540B.5native starts
+consumed in this COMPLETE root;19unused. All prior results remain retained.
+
+The launcher then refused at f4complete_measurement_budget.preflight, before
+FOLDER.mkdir/intent/systemd-run, with
+`F4COMPLETE_M_OLD_AND_MAX_NEW_PREP_DOES_NOT_FIT`.
+Contrary to the approximate arithmetic in our approved M card, the model is:
+128MiB+1GiB+2GiB18FULL+2,824,874,864B20/21actual+
+2,884,155,070Bfailed-measurement+4GiBnew-pairFULL+12GiBmeasurement
+=26,244,342,318B/24.441948GiB, exceeding original24GiB by474,538,542B.
+This is OUR card arithmetic error, not data corruption, API/OOM or actual
+read consumption. No measurement right was consumed; no source is hotpatched
+to bypass qualification. These profiles remain PASS but are not a market gate.
+
+Confirmed read-only afterwards: new measurement intent absent; actual unit
+LoadState=not-found/MainPID0/inactive; stage2 absent; three N2timers all
+not-found/inactive. Manifest remains originaleef3603e…; GET/CAS/install0.
+Financial PREP remains FULL/PENDING, not available new credit. There is NO
+background job continuing F4. A1 remains BLOCKED_RETAINED.
+
+Actual COMPLETE-root retained allocation10,129,408B/58files/temp0, increase
+3,821,568B from6,307,840B previous check. This is retained allocation, not
+process peak. Root free188,870,774,784B, volume free1,087,678,468,096B at check.
+No raw/data deletion, image build/pull or user environment mutation.
+
+Safe next proposal: [M2 arithmetic/qualification correction](OKX_F4_COMPLETE_M2_ARITHMETIC_PROPOSAL_20261119.md).
+It is NOT activated. Additional native starts cannot be inferred from the
+already consumed pair. Original clocks/costs/current endpoints stay unchanged.

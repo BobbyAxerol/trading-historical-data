@@ -56,3 +56,8 @@ Only an actual22PASS permits23with exactly the same ZIP/inventory.
 1,412,479,272read-decodeB,69.281364wall-s,RSS309,036KiB. Native23/1GiB
 same ZIP/inventory config SHA256:
 `4200366943b22902798a1e66168d3c6c7db8bba207742c3aa192e8c196e5c287`.
+
+23actual PASS808tests/0skip, exit0/noOOM/restart0:74.419672CPU-s,
+1,412,477,540read-decodeB,74.711890wall-s,RSS308,148KiB. Both current
+profiles are genuine PASS, not consumer commissioning. Measurement's cheap
+inclusive read-cap check subsequently refused BEFORE creating any intent/unit.
