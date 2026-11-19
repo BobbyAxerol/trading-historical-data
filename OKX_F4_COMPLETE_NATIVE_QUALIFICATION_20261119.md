@@ -61,3 +61,19 @@ same ZIP/inventory config SHA256:
 1,412,477,540read-decodeB,74.711890wall-s,RSS308,148KiB. Both current
 profiles are genuine PASS, not consumer commissioning. Measurement's cheap
 inclusive read-cap check subsequently refused BEFORE creating any intent/unit.
+
+## M2 explicitly approved final24 →25 qualification
+
+Exact owner-approved card2d4a2f8 SHA256
+`11a399a96bb9300f935df695bf3c301c7de3d931e703ddeed3f0de4495429949`.
+Source commit `4b9d6e9d906976f3064d800f570e1bee556a4b8c`,377members/815IDs,
+retaining all808prior IDs. SAME original financial PREP/fixed10:30UTC end;
+prospective read/CPU/output checked before freeze AND start. No market retry.
+
+- ZIP SHA256 `3159b3fd52c5f87417317a3038524745d098728ebcf866c32b87ae44cc0ee1ad`.
+- Inventory SHA256 `4391b77a9213cf005ba6d0f19003dfad0000faf7a03dcfef5a9f948b20e8ec5e`.
+-24/2GiB config SHA256 `50549ac46153109ca7a6ad6f290924d18285fb0f686a88e48157e5803f348607`.
+
+Native255CPU/600wall/2GiBread/128MiBtmpfs, parent60CPU/8MiBout. Only24PASS
+permits25/1GiB with identical source/inventory; actual total maximum7starts.
+Still-unused measurement150CPU/8GiBread/192MiBout, no second corrective unit.
