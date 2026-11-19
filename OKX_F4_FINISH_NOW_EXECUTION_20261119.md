@@ -97,3 +97,29 @@ Next: one frozen no-idle-slot controller, canary -> real600s scheduled cycle
 -> actual reader/three-user-environment/ACL/CAS/root/Discord gates -> only
 the exact six updater descriptors -> actual venue/REST/archive observations.
 Any actual quality/profile/pin/accounting failure stops with evidence.
+
+## Frozen controller and genuine canary RUNNING
+
+Controller primus-hmd-okx-f4-now-waiter-20261119.service actually active,
+PID4007619/restart0, kernel0.25CPU/512MiB/swap0, approximately25.3MiB
+memory at the first check. It sleeps outside the normal build slot while
+waiting. Its exact frozen child primus-hmd-okx-f4-now-canary-1-20261119
+is active and owns the normal slot only for genuine work.
+
+Real canary containerb3fea359c421015ef3d0875de3f4cb532d99a35a6a091e3b538727c6dc34a940
+is RUNNING/noOOM/restart0, actual1CPU/2GiB/memory-swap=memory/RO. Registration,
+kernel, host-profile, guard/watchdog and worker progress exist; no terminal
+failure at this checkpoint. Observed22.826224CPU-s/1,949,714,737read-decodeB
+was private pre-provider work, NOT proof of completed source capture.
+Original financial row remains PENDING, actualGET0/response0 at this check;
+the3,110GET reservation is never relabelled performed traffic.
+
+Canonical manifest still exactlyeef3603e2c922b7d156aeb672f09b922ab682d7ea40cee2f3a455fe93336b6c7.
+No new updater unit is installed/enabled yet. Controller automatically gates
+the600s scheduled cycle, publication/root/Discord and only then installation
+and three genuine timer observations. F4 remains INCOMPLETE until all pass.
+
+Latest actual free disk: vda1=182,320,562,176B; data volume=1,086,954,012,672B.
+Volume free decreased145,465,344B since pre-native check (host-wide observed
+delta, not an exclusive data-growth claim). No raw/data/image deletion or
+new image build/pull. Unrelated dirty edits remain untouched; no push/merge.
