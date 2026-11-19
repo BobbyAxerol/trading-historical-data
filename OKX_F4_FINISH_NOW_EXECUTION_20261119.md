@@ -76,3 +76,24 @@ This is qualification/cost evidence, NOT F4 commissioning completion.
 Next mandatory gate: qualified full14-term/2x remaining pipeline, same-day/
 calendar packing and original finite/stage/whole ledgers. Only PASS permits
 one new financial worker and the frozen background transition controller.
+
+## Full-path FIT and exact financial admission PASS
+
+Fresh source-qualified fourteen-term/2x cost plus all installed modes and
+closeout fits the approved NEW envelope:9,879.200CPU-s /179,962,713,668readB
+/7,753,170,944outB, including the FULL2,500CPU/32GiB/768MiB PREP debit.
+Original finite, F4-stage and whole-F headrooms and six-dimensional current
+day/calendar checks PASS. Calendar bound is a forecast, not actual execution:
+all three mode observations/closeout forecast by20November10:32 Vietnam
+time if actual source/slot/profile gates continue to pass; hard end unchanged.
+
+FULL PREP settled without refund; ONE exact fifth financial WORKER reserved
+with7,379.200CPU-s /145,602,975,300readB /6,947,864,576outB /3,110GET /
+1,162,611,750responseB. These network numbers are a hold, not actual calls.
+Token5339074d5e51702cd4b2b8277bbd91f74754ea9727372bd30096a1e07f254693.
+No GET occurred in prepare. All old M5 and earlier charges remain intact.
+
+Next: one frozen no-idle-slot controller, canary -> real600s scheduled cycle
+-> actual reader/three-user-environment/ACL/CAS/root/Discord gates -> only
+the exact six updater descriptors -> actual venue/REST/archive observations.
+Any actual quality/profile/pin/accounting failure stops with evidence.
