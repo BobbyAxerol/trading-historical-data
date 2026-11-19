@@ -1,12 +1,12 @@
 """Generated M4 split-day arithmetic, not actual qualification or admission."""
-from unittest import TestCase
+import unittest
 from unittest.mock import patch
 from tools.okx_overnight import f4_m4_day as d,f4_calendar_forecast as calendar,f4r_context as c
 from tests import test_okx_f4_calendar_forecast as prior
 instant=prior.instant
 
 
-class M4DayTests(TestCase):
+class M4DayTests(unittest.TestCase):
     def test_half_is_independent_ceiling_and_full_price_is_not_mutated(self):
         full={k:3 for k in d.daily.CAPS};half=d.cycle_price(full)
         self.assertEqual(half,{k:2 for k in full});self.assertEqual(set(full.values()),{3})

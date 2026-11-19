@@ -61,3 +61,11 @@ launcher, shared slice, another project/user or permanent sudo rule is edited.
 54source regression PASS/zero skips in0.335s (includes duplicated imported
 calendar fixtures); all source-only. Generated arithmetic is not actual
 profile/native/market proof. No GET/CAS/market worker or timer enabled yet.
+
+Actual one-use offline normal-scope fixture PASS at19Nov11:07UTC:
+inclusive407,951,000ns CPU, actual1CPU/2GiB/swap0/128PIDs, isolated netns
+with loopback only, noOOM/restart0; completed manager released after proof.
+No new native start was consumed by an initial static freeze refusal: a
+directly imported unittest.TestCase was incorrectly selectable as an empty
+class by the conservative inventory. Use the existing module-qualified test
+style; preserve that source-side refusal, not a native FAIL or retry.
