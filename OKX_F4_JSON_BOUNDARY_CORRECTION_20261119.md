@@ -32,6 +32,15 @@ are not converted. No IO, grant, ledger edit or runtime action on import.
   original assertions were not weakened or removed.
 - Six new generated boundary fixtures also PASS on actual system Python3.10
   in 0.011s, including repeat serialization and all three user result shapes.
+- Follow-up exact user-exception fixture confirms this module's original
+  **plain ValueError**, unlike the host-cycle's QualificationError. An initial
+  draft incorrectly expected QualificationError and failed four generated
+  subcases; inspection of its original local `require` corrected that fixture,
+  without changing production behavior. Expanded selection then204PASS/0skip
+  in2.376s. A system3.10 rerun command with an erroneous `.py` module suffix
+  failed loader lookup (no test executed); the corrected seven-case command
+  then PASSed all7/zero skips on actual Python3.10 in0.013s, not relabelled
+  as a successful first invocation.
 - Added the fixture module to the future full frozen native inventory. A
   source-only static NEW-selector check resolved 308 members /509 IDs; this
   is a PARTIAL inventory diagnostic, not the full native test selection.
@@ -86,3 +95,7 @@ Vietnam19Nov. A complete successor must include old pending closeout, exact
 read-pin authority, fresh matching qualification, BOTH finite cycles and a
 genuine installed updater cycle, all costs/day headroom and a feasible fixed
 deadline. This document grants no successor execution or quota increase.
+
+The complete successor proposal, including the installed scheduled cycle and
+its shared-day headroom, is [F4-R](OKX_F4_R_COMPLETE_RECOVERY_PROPOSAL_20261119.md).
+It is NOT activated by this source-verification record.

@@ -70,5 +70,14 @@ class MetadataSerializationTests(unittest.TestCase):
             with self.subTest(changes=changes),self.assertRaises(ValueError):
                 users.result(strict_json(encoded(dict(value,**changes))),p,name=name)
 
+    def test_invalid_user_numbers_preserve_original_value_error_and_reason(self):
+        p=old_users.params();_,name=old_users.c.config(p,now=old_users.c.FINISH-600)
+        for bad in (True,'1.5',Decimal('NaN'),Decimal('0.12345678901234567890123456789')):
+            value=old_users.modeled_result(p);value['cpu_seconds']=bad
+            with self.subTest(bad=str(bad)),self.assertRaisesRegex(
+                    ValueError,'F4_HOST_USERS_ACTUAL_FINITE_COSTS') as caught:
+                users.result(value,p,name=name)
+            self.assertIs(type(caught.exception),ValueError)
+
 
 if __name__=='__main__':unittest.main()
