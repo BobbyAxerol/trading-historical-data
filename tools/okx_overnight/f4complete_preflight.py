@@ -9,15 +9,15 @@ from tools.okx_overnight import f4finish_fit as fit,f4_calendar_forecast as cale
 from tools.okx_overnight import f_finish_budget as finite,n04_budget as daily,f4r_context
 
 
-def calendar_fit(prices,*,now_ms,charged,prep_wall_millis):
+def calendar_fit(prices,*,now_ms,charged,prep_wall_millis,policy=a):
     def six(value):return {k:value[k] for k in daily.CAPS}
     report=fit.screen(finite_cycles=prices['finite_price'],modes=prices['modes'],
-        prep=prices['prep_debit'],finalization=prices['finalization'],now_ms=now_ms,authority=a)
-    fit.require_fit(report,authority=a)
+        prep=prices['prep_debit'],finalization=prices['finalization'],now_ms=now_ms,authority=policy)
+    fit.require_fit(report,authority=policy)
     packed=calendar.pack(finite=six(prices['finite_price']),
         modes={k:six(v['transaction']) for k,v in prices['modes'].items()},
         finalization=six(prices['finalization']),now_ms=now_ms,
-        prep_wall_millis=prep_wall_millis,deadline_ms=a.DEADLINE*1000,current_day_charged=charged)
+        prep_wall_millis=prep_wall_millis,deadline_ms=policy.DEADLINE*1000,current_day_charged=charged)
     finite.require(packed['status']=='FORECAST_PACKABLE_NOT_ADMISSION','F4COMPLETE_WHOLE_CALENDAR_NOT_FIT')
     return dict(price_fit=report,calendar=packed)
 

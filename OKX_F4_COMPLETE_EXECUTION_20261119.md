@@ -249,3 +249,26 @@ The failure is OUR terminal-evidence collection bug, not data/API/OOM or
 missing approval of the original scope. Next narrowly proposed correction:
 [M3 terminal collection](OKX_F4_COMPLETE_M3_TERMINAL_PROPOSAL_20261119.md).
 Not activated; do not silently expand the consumed M2 starts or its PREP.
+
+## M3 owner approval —19November09:43UTC
+
+Owner replied `Duyệt, bạn làm tiếp nhé` to exact card1eaf1fd, SHA256
+`1ff6a8cd33de0b14dfc493bbe3a1d3299c68f1b81e2f56714b48b33a676559e8`.
+This supersedes ONLY that proposal's unapproved status, not old terminal
+facts/costs or original authority. Append ONE separate500CPU/12GiBread/
+256MiBout PREP, retaining original FULL2,000CPU/24GiB/256MiB untouched.
+Together both holds2,500CPU/36GiBread/512MiBout; fixed PREP12:30UTC,
+FIRST07:55UTC and whole end21Nov03:00UTC. Original total/stage/day caps stay.
+
+New exact pair26/2GiB→27/1GiB retains all815previous IDs plus regressions;
+one tiny actual systemd lifecycle fixture and ONE third full measurement
+150CPU/8GiBread/192MiBout. No fallback, market retry or old receipt overwrite.
+Manager collector must keep the completed unit LOADED, bind actual PID1
+invocation and actual start/end cgroup/security facts before release. Do
+not combine RemainAfterExit with --wait, which waits for deactivation.
+
+Source changes also keep the original pending-reservation rule except for
+this ONE authenticated extra PREP token/budget/source beside the unchanged
+original hold. Two standard full settlements, not one oversized settlement,
+precede market reservation. Whole FIT/calendar includes BOTH holds. These
+source statements are not claims of actual native/measurement/market PASS.

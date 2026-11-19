@@ -87,9 +87,11 @@ def build(config,*,policy=authority):
     records,pin,_=old._native(proofs,config)
     from tools.okx_overnight.f4r_authority import OLD_MANIFEST
     density,_=old._old(proofs,OLD_MANIFEST)
+    m3=config['native_profiles']['finite'].endswith('/native-26-2g')
     m2=config['native_profiles']['finite'].endswith('/native-24-2g')
     corrected=m2 or config['native_profiles']['finite'].endswith('/native-22-2g')
-    folder=packet.ROOT/('whole-mode-measurement-m1' if corrected else 'whole-mode-measurement')
+    folder=packet.ROOT/('whole-mode-measurement-m2' if m3 else
+        'whole-mode-measurement-m1' if corrected else 'whole-mode-measurement')
     terminal,_=proofs.doc(folder/'terminal.json')
     measured,measurement_pin=proofs.doc(folder/'result.json',expected=terminal['result_sha256'])
     require(terminal['status']=='PASS' and measured['status']=='PASS_QUALIFICATION_COST_NOT_COMMISSIONING'
@@ -105,6 +107,16 @@ def build(config,*,policy=authority):
         and actual['MemoryMax']==str(2*GIB) and actual['MemorySwapMax']=='0'
         and actual['CPUQuotaPerSecUSec']=='1s' and actual['PrivateNetwork']=='yes',
         'F4FINISH_ACTUAL_MEASUREMENT_MANAGER_TERMINAL')
+    if m3:
+        from tools.okx_overnight import f4_measure_manager as manager
+        manager.checked(actual,memory=2*GIB)
+        start,_=proofs.doc(folder/'kernel-start.json');end,_=proofs.doc(folder/'kernel-end.json')
+        manager.checked_kernel(start,end,actual,memory=2*GIB)
+        collected,_=proofs.doc(folder/'manager-collected.json',expected=terminal['manager_collected_sha256'])
+        released,_=proofs.doc(folder/'manager-release.json')
+        require(collected['invocation']==released['invocation']==actual['InvocationID']
+            and collected['cpu_usage_nsec']==int(actual['CPUUsageNSec']),
+            'F4_M3_MANAGER_COLLECTED_BEFORE_RELEASE')
     ranking,_=proofs.doc(folder/'daily-complete-finalizer.json')
     require(ranking['modeled_frontier_is_not_provider_acceptance'] is True
         and ranking['original_native_sdk_used'] is True
@@ -131,12 +143,16 @@ def build(config,*,policy=authority):
                 result,_=proofs.doc(path.parent/'result.json')
                 require(result['status'] in ('PASS','STOP_RETAINED'),'F4FINISH_NO_UNKNOWN_NATIVE_TERMINAL')
                 measured_prep['cpu_millis']+=315000;measured_prep['read_bytes']+=2*GIB
-    if corrected:
-        from tools.okx_overnight.f4complete_measurement_budget import retained_costs,completed_m_costs
+    if corrected or m3:
+        from tools.okx_overnight.f4complete_measurement_budget import retained_costs,completed_m_costs,completed_m2_costs
         from tools.okx_overnight.a1_meter import allocation
-        prior=(completed_m_costs if m2 else retained_costs)(packet.ROOT)
+        prior=(completed_m2_costs if m3 else completed_m_costs if m2 else retained_costs)(packet.ROOT)
         measured_prep['cpu_millis']+=prior['cpu_millis']
         measured_prep['read_bytes']+=prior['read_bytes']
+        if m3:
+            measured_prep['cpu_millis']+=220000
+            measured_prep['read_bytes']+=128*MIB+GIB
+            measured_prep['output_bytes']=512*MIB
         require(allocation(packet.ROOT)['output_bytes']+32*MIB<=authority.PREP['output_bytes'],
             'F4COMPLETE_M_ACTUAL_AGGREGATE_OUTPUT_AND_REMAINING_CONTROL')
     require(all(measured_prep[k]<=authority.PREP[k] for k in measured_prep),

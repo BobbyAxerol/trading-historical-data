@@ -120,7 +120,8 @@ def authority():
             finite.require(time.time()<recovery.DEADLINE-180,'F4R_FIXED_PACKET_END')
             row=db.execute('SELECT state,stage,kind,reserved FROM reservations WHERE token=?',(TOKEN,)).fetchone()
             finite.require(row is not None and tuple(row[:3])==('PENDING','F4','PREP')
-                and json.loads(row[3])==recovery.PREP,'F4R_SAME_ORIGINAL_PENDING_PREP')
+                and json.loads(row[3])==(recovery.parent.PREP if CONTEXT['name']==f4r_context.COMPLETE_M3_NAME
+                    else recovery.PREP),'F4R_SAME_ORIGINAL_PENDING_PREP')
             state=finite.status(db,binding=value['binding'],now_ms=int(time.time()*1000))
         prior=document(activation.RUN/'f4-production-completion-20261118-v1/authority.json')
         return dict(prior,first_preparation_epoch=recovery.FIRST,deadline_epoch=recovery.DEADLINE,

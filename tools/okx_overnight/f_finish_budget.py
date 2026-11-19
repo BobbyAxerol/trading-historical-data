@@ -160,8 +160,10 @@ def reserve(db, *, binding, token, stage, kind, source_sha, budget, now_ms,
             'F_TEMP_RESERVATION_CAP')
     with transaction(db):
         _meta(db, binding, now_ms)
-        require(not db.execute("SELECT 1 FROM reservations WHERE state='PENDING'").fetchone(),
-                'F_PENDING_RESERVATION_NOT_SETTLED')
+        if db.execute("SELECT 1 FROM reservations WHERE state='PENDING'").fetchone():
+            from tools.okx_overnight import f4complete_m3_authority as m3
+            require(m3.permits_extra_hold(db,token=token,stage=stage,kind=kind,budget=budget,
+                source_sha=source_sha,now_ms=now_ms),'F_PENDING_RESERVATION_NOT_SETTLED')
         require(not db.execute('SELECT 1 FROM reservations WHERE token=?', (token,)).fetchone(),
                 'F_NO_REUSED_RESERVATION_TOKEN')
         if kind == 'WORKER':

@@ -29,10 +29,15 @@ if SELECTED and SELECTED['name'] in context.COMPLETE_CONTEXTS:
     authority=context.authority_module(SELECTED['name'])
     ROOT=packet.ROOT;FOLDER=ROOT/'whole-mode-measurement'
     UNIT='primus-hmd-okx-f4complete-measure-20261119'
-CORRECTED=bool(SELECTED and SELECTED['name'] in (context.COMPLETE_M_NAME,context.COMPLETE_M2_NAME))
+CORRECTED=bool(SELECTED and SELECTED['name'] in
+    (context.COMPLETE_M_NAME,context.COMPLETE_M2_NAME,context.COMPLETE_M3_NAME))
 if CORRECTED:
     FOLDER=ROOT/'whole-mode-measurement-m1'
     UNIT='primus-hmd-okx-f4complete-measure-m1-20261119'
+MANAGER_CORRECTED=bool(SELECTED and SELECTED['name']==context.COMPLETE_M3_NAME)
+if MANAGER_CORRECTED:
+    FOLDER=ROOT/'whole-mode-measurement-m2'
+    UNIT='primus-hmd-okx-f4complete-measure-m2-20261119'
 
 
 def sha(raw):return hashlib.sha256(raw).hexdigest()
@@ -42,7 +47,7 @@ def call(argv):return subprocess.check_output(argv,timeout=25)
 
 
 def measurement_limits(name):
-    if name==context.COMPLETE_M2_NAME:return (150,8*GIB,192*MIB)
+    if name in (context.COMPLETE_M2_NAME,context.COMPLETE_M3_NAME):return (150,8*GIB,192*MIB)
     if name==context.COMPLETE_M_NAME:return (400,12*GIB,192*MIB)
     return (400,15*GIB,64*MIB)
 
@@ -60,8 +65,9 @@ def run():
     config=control.qualified_source();source=ROOT/selected['native_pair'][0]/'source.zip'
     preflight=None
     if CORRECTED:
-        from tools.okx_overnight.f4complete_measurement_budget import preflight,preflight_m2
-        screen=preflight_m2 if selected['name']==context.COMPLETE_M2_NAME else preflight
+        from tools.okx_overnight.f4complete_measurement_budget import preflight,preflight_m2,preflight_m3
+        screen=(preflight_m3 if MANAGER_CORRECTED else
+            preflight_m2 if selected['name']==context.COMPLETE_M2_NAME else preflight)
         preflight=screen(ROOT,packet.activation.PHYSICAL/'storage')
     assert not FOLDER.exists() and sha(read(source))==config['source_zip_sha256']
     assert call(['sudo','-n','systemctl','show',UNIT+'.service','-pLoadState']).strip()==b'LoadState=not-found'
@@ -88,10 +94,26 @@ def run():
         '--setenv=PYTHONDONTWRITEBYTECODE=1','--setenv=OMP_NUM_THREADS=1',
         '--setenv=OPENBLAS_NUM_THREADS=1','--setenv=TMPDIR='+str(FOLDER),
         '/home/bobby/pool_alpha/.venv-hmd-reader/bin/python','-I','-B','-c',bootstrap]
+    if MANAGER_CORRECTED:
+        argv.remove('--wait');argv.remove('--pipe')
+        argv[4:4]=['--remain-after-exit','--property=CPUAccounting=yes']
     exclusive_json(FOLDER/'launch-intent.json',dict(command=argv,provider_requests=0,extra_containers=0))
     result=subprocess.run(argv,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=930)
     assert len(result.stdout)<=4*MIB
     exclusive_bytes(FOLDER/'unit-output.log',result.stdout)
+    if MANAGER_CORRECTED:
+        from tools.okx_overnight import f4_measure_manager as manager
+        assert result.returncode==0
+        facts=manager.wait_collect(UNIT,FOLDER,memory=2*GIB,wall=900)
+        report=doc(FOLDER/'result.json')
+        assert report['status']=='PASS_QUALIFICATION_COST_NOT_COMMISSIONING'
+        assert report['source_zip_sha256']==params['source_zip_sha256']
+        exclusive_json(FOLDER/'terminal.json',dict(status='PASS',actual_unit=facts,
+            result_sha256=sha(read(FOLDER/'result.json')),source_zip_sha256=params['source_zip_sha256'],
+            manager_collected_sha256=sha(read(FOLDER/'manager-collected.json')),
+            provider_requests=0,updater_commissioned=False))
+        manager.release(UNIT,FOLDER,facts)
+        normal_slot();print(json.dumps(report,sort_keys=True));return 0
     raw=call(['sudo','-n','systemctl','show',UNIT+'.service','-pMainPID','-pResult','-pExecMainStatus',
         '-pNRestarts','-pCPUUsageNSec','-pMemoryPeak','-pMemoryMax','-pMemorySwapMax',
         '-pCPUQuotaPerSecUSec','-pPrivateNetwork','-pNoNewPrivileges','-pCapabilityBoundingSet'])
@@ -136,6 +158,9 @@ def inside(params):
     assert (cg/'memory.swap.max').read_text().strip()=='0'
     assert [v.split(':')[0].strip() for v in Path('/proc/self/net/dev').read_text().splitlines()[2:]]==['lo']
     assert bool(os.statvfs(packet.activation.PHYSICAL/'storage').f_flag&os.ST_RDONLY)
+    if MANAGER_CORRECTED:
+        from tools.okx_overnight.f4_measure_manager import kernel
+        exclusive_json(FOLDER/'kernel-start.json',kernel())
     started=time.monotonic();initial_read=process_io()['rchar'];logical=decode=0;last=0
     phases={};active_phase='bootstrap';storage=packet.activation.PHYSICAL/'storage'
     read_cap=params['read_decode_cap_bytes'];output_cap=params['output_cap_bytes']
@@ -253,6 +278,7 @@ def inside(params):
         phases=phases,measured=usage(),peak_rss_kib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
         actual_unit_cgroup=str(cg),retained_output=allocation(FOLDER),
         provider_requests=0,public_placement=False,manifest_changed=False,updater_commissioned=False)
+    if MANAGER_CORRECTED:exclusive_json(FOLDER/'kernel-end.json',kernel())
     exclusive_json(FOLDER/'result.json',report);return int(failure is not None)
 
 

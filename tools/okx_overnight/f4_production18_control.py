@@ -186,7 +186,7 @@ def prepare():
             require(shared_now['pending_reservations']==0 and shared_now['stop_reason'] is None,
                 'F4COMPLETE_FRESH_SHARED_BEFORE_STAGE2')
             packed=f4complete_preflight.calendar_fit(finish_cost,now_ms=now_ms(),
-                charged=shared_now['charged'],prep_wall_millis=180000)
+                charged=shared_now['charged'],prep_wall_millis=180000,policy=policy)
             exclusive_json(ROOT/'fresh-complete-calendar-fit.json',packed)
     elif CONTEXT:
         from tools.okx_overnight import f4r_fit
@@ -220,11 +220,17 @@ def prepare():
         else:
             recovery.pending(db,now_ms=now_ms())
             prep_token,prep_budget=recovery.TOKEN,recovery.PREP
-        finite.settle(db,binding=authority['binding'],token=prep_token,
-            actual=prep_budget,outcome='PASS',now_ms=now_ms(),temp_peak_bytes=512*MIB)
+        holds=(prep.prep_holds() if CONTEXT and CONTEXT['name']==f4r_context.COMPLETE_M3_NAME
+            else ((prep_token,prep_budget),))
+        require({k:sum(b[k] for _,b in holds) for k in prep_budget}==prep_budget,
+            'F4_PREP_FULL_HOLDS_SUM_NO_REFUND')
+        for token,budget in holds:
+            finite.settle(db,binding=authority['binding'],token=token,
+                actual=budget,outcome='PASS',now_ms=now_ms(),temp_peak_bytes=512*MIB)
         exclusive_json(ROOT/'preparation-settlement-pair700.json',dict(status='PASS',
             basis='FULL_APPROVED_PREP_CONSERVATIVE_DEBIT_NOT_FAKE_MEASUREMENT',
-            actual=prep_budget,original_token=prep_token))
+            actual=prep_budget,original_token=prep_token,
+            all_original_holds=[dict(token=t,budget=b) for t,b in holds]))
         budget=finite.costs(**{k:report['priced_subset_with_margin'][k] for k in finite.costs()})
         if finish_cost is not None:
             # Financial prepayment, not an installed-cycle completion claim.

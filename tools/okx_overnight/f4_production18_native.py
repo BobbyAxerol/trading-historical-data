@@ -72,6 +72,7 @@ NEW = tuple('tests.test_okx_finish_f4_'+name for name in (
     'tests.test_okx_f4complete_pipeline',
     'tests.test_okx_f4complete_m',
     'tests.test_okx_f4complete_m2',
+    'tests.test_okx_f4complete_m3',
     'tests.test_okx_f4_calendar_forecast',
     'tests.test_okx_f4_production18_protocol',
     'tests.test_okx_f4_production18_wire_wall',
@@ -119,7 +120,8 @@ def call(argv, timeout=20):
 
 
 def folder_for(attempt, memory_gib):
-    numbers=((18,19,20,21,22,23,24,25) if CONTEXT and CONTEXT['name']==f4r_context.COMPLETE_M2_NAME else
+    numbers=((18,19,20,21,22,23,24,25,26,27) if CONTEXT and CONTEXT['name']==f4r_context.COMPLETE_M3_NAME else
+        (18,19,20,21,22,23,24,25) if CONTEXT and CONTEXT['name']==f4r_context.COMPLETE_M2_NAME else
         (18,19,20,21,22,23) if CONTEXT and CONTEXT['name']==f4r_context.COMPLETE_M_NAME else
         (18,19,20,21) if CONTEXT and CONTEXT['name'] in f4r_context.COMPLETE_CONTEXTS else
         (14,15,16,17) if CONTEXT and CONTEXT['name'] in
@@ -131,8 +133,8 @@ def folder_for(attempt, memory_gib):
     assert attempt != 1 or memory_gib == 2
     assert attempt not in (4,7) or memory_gib == 1
     assert attempt not in (5,6) or memory_gib == 2
-    assert attempt not in (8,10,12,14,16,18,20,22,24) or memory_gib == 2
-    assert attempt not in (9,11,13,15,17,19,21,23,25) or memory_gib == 1
+    assert attempt not in (8,10,12,14,16,18,20,22,24,26) or memory_gib == 2
+    assert attempt not in (9,11,13,15,17,19,21,23,25,27) or memory_gib == 1
     return ROOT/('native-%d-%dg' % (attempt, memory_gib))
 
 
@@ -258,6 +260,17 @@ def r_prior(attempt,memory_gib):
         from tools.okx_overnight import f4complete_authority as complete
         assert sha(read(approved.activation.RUN/'f4finish-20261119-v1/completion.json'))==complete.COMPLETION
         assert not (approved.activation.RUN/'f4-stage-2').exists()
+        if attempt==26:
+            from tools.okx_overnight import f4complete_m3_authority as correction
+            assert CONTEXT['name']==f4r_context.COMPLETE_M3_NAME
+            correction.retained(ROOT)
+            assert not (ROOT/'whole-mode-measurement-m2').exists()
+            assert not (folder_for(19,1)/'native-start-intent.json').exists()
+            assert len(list(ROOT.glob('native-*-*g/native-start-intent.json')))==7
+            fixture=json.loads(read(ROOT/'m3-manager-fixture/terminal.json'))
+            assert fixture['status']=='PASS_OFFLINE_MANAGER_LIFECYCLE_NOT_COMMISSIONING'
+            assert (ROOT/'m3-manager-fixture/manager-release.json').exists()
+            return None
         if attempt==24:
             from tools.okx_overnight import f4complete_m2_authority as correction
             assert CONTEXT['name']==f4r_context.COMPLETE_M2_NAME
@@ -374,6 +387,9 @@ def freeze(attempt=1, memory_gib=2):
         if CONTEXT['name']==f4r_context.COMPLETE_M2_NAME:
             from tools.okx_overnight.f4complete_measurement_budget import preflight_m2
             preflight_m2(ROOT,approved.activation.PHYSICAL/'storage',before_native=True)
+        if CONTEXT['name']==f4r_context.COMPLETE_M3_NAME:
+            from tools.okx_overnight.f4complete_measurement_budget import preflight_m3
+            preflight_m3(ROOT,approved.activation.PHYSICAL/'storage',before_native=True)
     previous_result = prior(attempt, memory_gib)
     folder = folder_for(attempt, memory_gib); assert not folder.exists()
     previous = json.loads(read(approved.activation.RUN/'f4-whole-old-measure-20261118-v1/config.json'))
@@ -403,6 +419,12 @@ def freeze(attempt=1, memory_gib=2):
         if CONTEXT['name']==f4r_context.COMPLETE_M2_NAME:
             retained=json.loads(read(ROOT/'native-22-2g/config.json'))['params']['expected_test_ids']
             assert len(retained)==808 and set(retained)<=set(ids),'F4COMPLETE_M2_RETAIN_ALL_808_IDS'
+        if CONTEXT['name']==f4r_context.COMPLETE_M3_NAME:
+            retained=json.loads(read(ROOT/'native-24-2g/config.json'))['params']['expected_test_ids']
+            assert len(retained)==815 and set(retained)<=set(ids),'F4COMPLETE_M3_RETAIN_ALL_815_IDS'
+        import io,zipfile
+        assert sum(v.file_size for v in zipfile.ZipFile(io.BytesIO(raw)).infolist())<=4194304,\
+            'F4_NATIVE_FULL_EXPANSION_CAP_BEFORE_ANY_START'
     if CONTEXT and CONTEXT['name']==f4r_context.RM_NAME:
         prior_config=read(approved.activation.RUN/'f4r-20261119-v1/native-11-1g/config.json')
         assert sha(prior_config)=='f526c72d433a2acd4cd839592d1654dae2851c85e09f2dc8c79f4d3e7807743b'
@@ -435,7 +457,8 @@ def freeze(attempt=1, memory_gib=2):
         attempt=attempt, memory_gib=memory_gib, native_cpu_hard=255,
         native_wall_hard=600, native_read_decode_bytes=2*GIB, temp_cap_bytes=128*MIB,
         controller_cpu_hard=60, output_cap_bytes=(8 if CONTEXT and
-            CONTEXT['name'] in (f4r_context.COMPLETE_M_NAME,f4r_context.COMPLETE_M2_NAME) else 16)*MIB,
+            CONTEXT['name'] in (f4r_context.COMPLETE_M_NAME,f4r_context.COMPLETE_M2_NAME,
+                f4r_context.COMPLETE_M3_NAME) else 16)*MIB,
         provider_requests=0, market_worker_starts=0)
     exclusive_json(folder/'config.json', config)
     summary = dict(source_commit=head, members=len(members), source_zip_sha256=pin,
@@ -537,6 +560,9 @@ def run(attempt=1, memory_gib=2):
         if CONTEXT['name']==f4r_context.COMPLETE_M2_NAME:
             from tools.okx_overnight.f4complete_measurement_budget import preflight_m2
             preflight_m2(ROOT,approved.activation.PHYSICAL/'storage',before_native=True)
+        if CONTEXT['name']==f4r_context.COMPLETE_M3_NAME:
+            from tools.okx_overnight.f4complete_measurement_budget import preflight_m3
+            preflight_m3(ROOT,approved.activation.PHYSICAL/'storage',before_native=True)
     prior(attempt, memory_gib); folder = folder_for(attempt, memory_gib)
     config = json.loads(read(folder/'config.json')); raw = read(folder/'source.zip')
     card = call(['git', 'show', 'HEAD:'+DOC]).decode()
@@ -563,10 +589,12 @@ def run(attempt=1, memory_gib=2):
     maximum=count.maximum()
     assert attempt<=maximum and len(starts)<maximum and not (folder/'native-start-intent.json').exists()
     if CONTEXT and CONTEXT['name'] in f4r_context.FULL_CONTEXTS:
-        assert len(starts)<(7 if CONTEXT['name']==f4r_context.COMPLETE_M2_NAME else
+        assert len(starts)<(9 if CONTEXT['name']==f4r_context.COMPLETE_M3_NAME else
+            7 if CONTEXT['name']==f4r_context.COMPLETE_M2_NAME else
             5 if CONTEXT['name']==f4r_context.COMPLETE_M_NAME else 4),\
             'F4_EXACT_APPROVED_TOTAL_NATIVE_STARTS'
-    if CONTEXT and CONTEXT['name'] in (f4r_context.COMPLETE_M_NAME,f4r_context.COMPLETE_M2_NAME):
+    if CONTEXT and CONTEXT['name'] in (f4r_context.COMPLETE_M_NAME,f4r_context.COMPLETE_M2_NAME,
+            f4r_context.COMPLETE_M3_NAME):
         from tools.okx_overnight.a1_meter import allocation
         assert config['output_cap_bytes']==8*MIB
         assert allocation(folder)['output_bytes']+4*MIB+MIB<=8*MIB,'F4COMPLETE_M_NATIVE_OUTPUT_PREFLIGHT'
@@ -618,7 +646,8 @@ def run(attempt=1, memory_gib=2):
         source_zip_sha256=config['source_zip_sha256'], parent_token=TOKEN,
         provider_requests=0, market_worker_starts=0, updater_commissioned=False)
     exclusive_json(folder/'result.json', result)
-    if CONTEXT and CONTEXT['name'] in (f4r_context.COMPLETE_M_NAME,f4r_context.COMPLETE_M2_NAME):
+    if CONTEXT and CONTEXT['name'] in (f4r_context.COMPLETE_M_NAME,f4r_context.COMPLETE_M2_NAME,
+            f4r_context.COMPLETE_M3_NAME):
         assert allocation(folder)['output_bytes']<=config['output_cap_bytes'],'F4COMPLETE_M_NATIVE_OUTPUT_CAP'
     print(json.dumps(result, sort_keys=True), flush=True); return int(failure is not None)
 
