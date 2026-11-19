@@ -289,8 +289,7 @@ def run(mode):
             worker.registration(reg, relative=reg['relative_folder'], now_ms=int(time.time()*1000))
             raw = encoded(reg); exclusive_bytes(folder/'registration.json', raw)
             pin = hashlib.sha256(raw).hexdigest(); measured.registration_pin = pin
-            command = ['-I','-B','-c',"import sys;sys.path.insert(0,'/source.zip');from tools.okx_overnight."
-                "f_finish_f4_cycle import execute_ongoing;execute_ongoing("+repr(reg['relative_folder'])+','+repr(pin)+')']
+            command=protocol.ongoing_bootstrap(reg['relative_folder'],pin)
             context = OngoingHost(admission=admission, work=work, folder=folder, source=folder/'source.zip',
                 registration_pin=pin, command=command, guard=measured.guard, charge=measured.charge,
                 terminal_cost_guard=lambda:measured.guard(forward=False))

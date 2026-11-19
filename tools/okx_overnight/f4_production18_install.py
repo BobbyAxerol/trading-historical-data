@@ -188,7 +188,7 @@ def frontier(value):
 
 def root_bootstrap(source_sha):
     daily.identifier(source_sha)
-    return ("import hashlib,sys;from pathlib import Path;\n"
+    return (f4r_context.prefix()+"import hashlib,sys;from pathlib import Path;\n"
         "base=Path('/etc/primus-hmd-volume/okx-f4-v1');p=base/'source.zip';r=p.read_bytes();\n"
         f"assert len(r)<=4194304 and hashlib.sha256(r).hexdigest()=={source_sha!r};\n"
         "sys.path.insert(0,str(p));\n"
@@ -232,7 +232,7 @@ def current():
 def bobby_command(mode,cfg):
     n2_services.name(mode)
     return [PYTHON,'-I','-B','-c',
-        'import hashlib,sys;from pathlib import Path;'
+        f4r_context.prefix()+'import hashlib,sys;from pathlib import Path;'
         f'p=Path({str(ROOT / "source.zip")!r});r=p.read_bytes();'
         f'assert len(r)<=4194304 and hashlib.sha256(r).hexdigest()=={cfg["source_zip_sha256"]!r};'
         'sys.path.insert(0,str(p));'
@@ -640,9 +640,8 @@ def promote(cfg,before,report):
     kernel=doc(folder/'kernel.json',128*1024)
     worker.registration(reg,relative=reg['relative_folder'],now_ms=kernel['collected_epoch_ns']//1_000_000)
     cfg_report=doc(folder/'launch-intent.json',65536)
-    exact_command=['-I','-B','-c',"import sys;sys.path.insert(0,'/source.zip');from tools.okx_overnight."
-        "f_finish_f4_cycle import execute_ongoing;execute_ongoing("+repr(reg['relative_folder'])+','
-        +repr(sha(regraw))+')']
+    from tools.okx_overnight.f4_production18_protocol import ongoing_bootstrap
+    exact_command=ongoing_bootstrap(reg['relative_folder'],sha(regraw))
     source=str(folder/'source.zip');argv=cfg_report['argv']
     require(cfg_report['registration_sha256']==sha(regraw)
         and cfg_report['source_sha256']==cfg['source_zip_sha256']

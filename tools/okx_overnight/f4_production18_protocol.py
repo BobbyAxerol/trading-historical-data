@@ -89,6 +89,14 @@ def frozen_bootstrap(pin,relative,registration_pin):
         f'execute({relative!r},{registration_pin!r})']
 
 
+def ongoing_bootstrap(relative,registration_pin):
+    """Identical host launch/root audit command, preserving explicit context."""
+    from tools.okx_overnight import f4r_context
+    return ['-I','-B','-c',f4r_context.prefix()+
+        "import sys;sys.path.insert(0,'/source.zip');from tools.okx_overnight."
+        "f_finish_f4_cycle import execute_ongoing;execute_ongoing("+repr(relative)+','+repr(registration_pin)+')']
+
+
 def system_metadata_bootstrap(source,pin,*,context_name=None):
     """Actual system interpreter imports only the exact authenticated ZIP."""
     require(context_name in (None,'F4R_20261119_STAGE2','F4RM_20261119_STAGE2',

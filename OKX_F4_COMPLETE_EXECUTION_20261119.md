@@ -49,3 +49,27 @@ matching-current-source qualification or a new payload/coverage audit.
 Runtime activation and native/measurement outcomes are recorded below only
 after actual execution. At this source checkpoint no new native or market
 start, manifest write, environment change or updater activation has occurred.
+
+## Actual activation and pre-market technical correction
+
+Authority and the original PREP were actually installed/reserved once at
+approximately08:44UTC. Fresh metadata forecast/full10,000CPU headroom screen
+passed before accounting. No stage2 or provider request was created.
+
+Native18 completed exit0/noOOM/restart0:800tests PASS/0skip,72.588026CPU-s,
+73.540655wall-s,1,412,437,932read-decodeB; actual RSS306,356KiB. This is
+offline qualification, not market data or commissioning. Actual CID
+`684dedb08e997f3b6337cbdb1803cd0ed1feae077b08a4b7a0dedb39fb3c11c6`.
+
+Separate installed-bootstrap review then found an authentic pre-market
+technical defect in ZIP71317369…: root_bootstrap/bobby_command omitted the
+explicit selected context, so the root native-pair check would select legacy
+profiles. The successful18receipt is NOT changed/relabelled.19is deliberately
+unused; one corrective20→21pair is within the card, not a new approval or
+clock/cost reset. All18costs remain inside FULL PREP. No market retry occurs.
+
+The correction propagates context through root/Bobby/ongoing-worker launch
+and independent command audit, with one shared protocol renderer.37tiny
+regressions PASS/0skip in0.663s via normal slot. A pure exact-ZIP AST witness
+confirms the defect in retained original bytes, not in a generated receipt.
+Corrected source still requires both actual native profiles/one measurement.

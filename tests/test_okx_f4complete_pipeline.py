@@ -38,6 +38,22 @@ class CompletePipeline(unittest.TestCase):
             for number in (12,14,16,22):
                 with self.assertRaises(AssertionError):native.folder_for(number,2)
 
+    def test_all_installed_bootstraps_propagate_explicit_context_before_import(self):
+        from tools.okx_overnight import f4_production18_install as installed
+        for name in c.COMPLETE_CONTEXTS:
+            with patch.dict(os.environ,{c.KEY:name}):
+                for raw in (installed.root_bootstrap('a'*64).decode(),
+                        installed.bobby_command('venue',dict(source_zip_sha256='a'*64))[-1],
+                        protocol.ongoing_bootstrap('f4-ongoing/'+'a'*64,'b'*64)[-1]):
+                    compile(raw,'<context-propagation>','exec')
+                    self.assertLess(raw.index(name),raw.index('from tools.okx_overnight.'))
+                self.assertIn('TimeoutStartSec=6060',n.service('venue'))
+
+    def test_correction_cannot_adopt_any_other_or_generated_zip(self):
+        from tools.okx_overnight.f4complete_correction import defect
+        for raw in (b'not a zip',b'',None):
+            with self.assertRaises(ValueError):defect(raw)
+
     def prices(self):
         args=calendar_fixture.CalendarForecast().arguments()
         def seven(value):return dict(value,temp_peak_bytes=128*1024**2)

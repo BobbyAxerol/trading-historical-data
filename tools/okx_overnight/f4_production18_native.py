@@ -265,8 +265,17 @@ def r_prior(attempt,memory_gib):
                 path=folder_for(number,memory)
                 if (path/'native-start-intent.json').exists():
                     values.append(json.loads(read(path/'result.json')))
-            assert values and any(v['status']=='STOP_RETAINED' for v in values)
+            assert values
             assert all(v['status'] in ('PASS','STOP_RETAINED') for v in values)
+            if not any(v['status']=='STOP_RETAINED' for v in values):
+                # A genuine later PRE-MARKET gate may reveal a technical
+                # defect after native PASS. Preserve PASS, authenticate the
+                # precise frozen defect, and record a DISTINCT stop gate.
+                from tools.okx_overnight.f4complete_correction import defect
+                stop=defect(read(folder_for(18,2)/'source.zip'))
+                receipt=ROOT/'pre-market-technical-stop.json'
+                if receipt.exists():assert json.loads(read(receipt))==stop
+                else:exclusive_json(receipt,stop)
             assert not (folder_for(20,2)/'native-start-intent.json').exists()
             return None
         first=folder_for(attempt-1,2);value=json.loads(read(first/'result.json'))
