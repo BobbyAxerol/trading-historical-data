@@ -72,3 +72,19 @@ Combined source regression after this correction:109 tiny stdlib/model tests
 PASS, zero skips,9.008seconds. This includes daily membership/index,48-slot
 capacity, bounded selection, original finite plan, public-tail, candidate and
 overlap/staging cases. No native codec or real payload claim is made.
+
+## Next single owner decision — not activated
+
+[F4-FINISH complete conditional card](OKX_F4_FINISH_TRANSACTION_PROPOSAL_20261119.md)
+prices a new all-inclusive source/qualification/measurement/market/user/root/
+installed-observation envelope. It explicitly proposes longer worker AND
+whole-transaction wall ceilings instead of silently weakening full hash and
+user checks. All fresh qualification and independent cost/day gates remain.
+The closed RM is not resumed; no new container, runtime authority or ledger
+reservation is created by this proposal.
+
+Physical `df -B1` after the source commits: `/dev/vda1`188,514,881,536 bytes
+free (~175.57GiB); market volume1,072,523,661,312 bytes free (~998.865GiB).
+These are live filesystem free-space observations, NOT attribution of their
+changes to this task. No runtime market data or temporary files were added;
+generated fixture directories were removed by their normal context managers.
