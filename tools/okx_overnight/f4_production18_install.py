@@ -166,7 +166,8 @@ def show(name,*fields):
 def frontier(value):
     keys={'schema','initial_manifest_sha256','current_manifest_sha256','previous_cycle',
         'publication_sha256','settlement_sha256','certificate_sha256'}
-    require(type(value) is dict and set(value)==keys and value['schema']=='HMD_F4_ONGOING_FRONTIER_V1',
+    require(type(value) is dict and keys<=set(value)<=keys|{'mode_rotation'}
+        and value['schema']=='HMD_F4_ONGOING_FRONTIER_V1',
         'F4_FOREMAN_EXACT_ROOT_FRONTIER')
     for key in ('initial_manifest_sha256','current_manifest_sha256','certificate_sha256'):
         daily.identifier(value[key])
@@ -177,6 +178,11 @@ def frontier(value):
         if pin is not None:daily.identifier(pin)
     require(other[0] is not None or value['current_manifest_sha256']==value['initial_manifest_sha256'],
         'F4_FOREMAN_SEED_NOT_EXTERNAL_LATEST')
+    if 'mode_rotation' in value:
+        from tools.okx_overnight import f4rm_rotation as rotation
+        rotation.state(value['mode_rotation'])
+        if value['previous_cycle'] is None:
+            require(value['mode_rotation']==rotation.empty(),'F4RM_ROOT_INITIAL_CURSOR_NO_SKIP')
     return value
 
 
@@ -672,6 +678,31 @@ def promote(cfg,before,report):
                 (retained,)).fetchone()[0]==0,
             'F4_FOREMAN_ORIGINAL_SETTLED_DAY_WORK_NO_UNKNOWN_PENDING')
     finally:db.close()
+    bounded_idle=False
+    if 'mode_rotation' in reg:
+        from tools.okx_overnight import f4rm_rotation as rotation
+        rotation.registered(reg['mode_rotation'],mode=reg['mode'])
+        require(reg['mode_rotation']['state']==before.get('mode_rotation',rotation.empty()),
+            'F4RM_ROOT_CANNOT_ADOPT_A_PRIVATE_OR_ADVANCED_CURSOR')
+        planraw=read(folder/'request-plan.json',4*MIB)
+        require(sha(planraw)==reg['request_plan_sha256'],'F4RM_ROOT_EXACT_FROZEN_PLAN_BYTES')
+        bounded_idle=rotation.idle_plan(strict_json(planraw))
+        require(report.get('actual_bounded_idle') is bounded_idle,
+            'F4RM_ROOT_IDLE_FLAG_MUST_REJOIN_EXACT_PLAN_NOT_CALLER_BOOLEAN')
+    if bounded_idle:
+        require(report['publication_path'] is report['publication_sha256'] is None
+            and report['manifest_sha256']==before['current_manifest_sha256']
+            and report['actual_archive_idle'] is False,'F4RM_ROOT_BOUNDED_IDLE_NO_CAS_OR_ARCHIVE_CLAIM')
+        result=doc(folder/'result.json',65536)
+        require(result['status']=='F4_ONGOING_BOUNDED_IDLE_NO_DUE_WORK'
+            and result['provider_requests']==0 and result['consumer_released'] is False
+            and result['accepted_frontier_advanced'] is False
+            and result['rotation_proposal_sha256']==reg['mode_rotation']['proposal_sha256'],
+            'F4RM_ROOT_HONEST_IDLE_NO_CURSOR_OR_DATA_ADVANCE')
+        require(doc(ROOT/'frontier.json',65536)==before
+            and sha(read(STORAGE/'_primus_metadata/release_manifest.json'))==before['current_manifest_sha256'],
+            'F4RM_ROOT_IDLE_PRESERVES_ORIGINAL_FRONTIER_AND_CURSOR')
+        return
     if reg['mode']=='eth-archive':
         require(report['publication_path'] is report['publication_sha256'] is None
             and report['manifest_sha256']==before['current_manifest_sha256']
@@ -700,6 +731,12 @@ def promote(cfg,before,report):
         'F4_FOREMAN_ACTUAL_OWN_CAS_AND_THREE_USERS_NO_FOLLOW_LATEST')
     after=dict(before,current_manifest_sha256=pub['manifest_sha256'],previous_cycle=cycle,
         publication_sha256=sha(pubraw),settlement_sha256=sha(settlement_raw))
+    if 'mode_rotation' in reg:
+        proof=doc(folder/'host-plan-proof.json',4*MIB)['rotation']
+        require(sha(encoded(proof))==reg['mode_rotation']['proposal_sha256']
+            and proof['mode']==reg['mode'] and proof['now_ms']==reg['plan_clock_ms'],
+            'F4RM_ROOT_PROPOSAL_BOUND_TO_ORIGINAL_WORK_PLAN_AND_CLOCK')
+        after['mode_rotation']=rotation.advance(reg['mode_rotation']['state'],proof)
     frontier(after)
     # A root-owned same-directory atomic replacement, no accepted/source pin
     # mutation. Every successor Bobby namespace sees a fresh read-only bind.

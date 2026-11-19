@@ -38,7 +38,7 @@ def checked_config(body):
 def checked_frontier(body,config):
     keys={'schema','initial_manifest_sha256','current_manifest_sha256','previous_cycle',
         'publication_sha256','settlement_sha256','certificate_sha256'}
-    require(type(body) is dict and set(body)==keys and body['schema']==FRONTIER_SCHEMA
+    require(type(body) is dict and keys<=set(body)<=keys|{'mode_rotation'} and body['schema']==FRONTIER_SCHEMA
         and body['initial_manifest_sha256']==config['manifest_sha256']
         and body['certificate_sha256']==config['commissioning_certificate_sha256'],
         'F4_ONGOING_COORDINATOR_ROOT_ACCEPTED_FRONTIER_NOT_PRIVATE_LATEST')
@@ -50,6 +50,11 @@ def checked_frontier(body,config):
             'F4_ONGOING_COORDINATOR_FIRST_ROOT_FRONTIER_EXACT_SEED')
     else:
         for key in ('previous_cycle','publication_sha256','settlement_sha256'):daily.identifier(body[key])
+    if 'mode_rotation' in body:
+        from tools.okx_overnight import f4rm_rotation as rotation
+        rotation.state(body['mode_rotation'])
+        if body['previous_cycle'] is None:
+            require(body['mode_rotation']==rotation.empty(),'F4RM_INITIAL_FRONTIER_CANNOT_SKIP_TASKS')
     return body
 
 
@@ -86,8 +91,9 @@ def frozen_bootstrap(pin,relative,registration_pin):
 
 def system_metadata_bootstrap(source,pin,*,context_name=None):
     """Actual system interpreter imports only the exact authenticated ZIP."""
-    require(context_name in (None,'F4R_20261119_STAGE2'),'F4_PROTOCOL_EXACT_METADATA_CONTEXT')
-    selected=('os.environ["PRIMUS_HMD_F4_CONTEXT"]="F4R_20261119_STAGE2"'
+    require(context_name in (None,'F4R_20261119_STAGE2','F4RM_20261119_STAGE2'),
+        'F4_PROTOCOL_EXACT_METADATA_CONTEXT')
+    selected=('os.environ["PRIMUS_HMD_F4_CONTEXT"]='+repr(context_name)
         if context_name else 'os.environ.pop("PRIMUS_HMD_F4_CONTEXT",None)')
     return '\n'.join((
         'import hashlib,importlib,io,json,os,resource,sys,zipfile;from pathlib import Path',

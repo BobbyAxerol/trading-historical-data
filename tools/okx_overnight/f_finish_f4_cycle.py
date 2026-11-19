@@ -84,20 +84,17 @@ def window(document):
     require(result.document()==document,'F4_CYCLE_VENUE_DOCUMENT_ROUNDTRIP');return result
 
 
-def native_windows(public,*,now_ms):
+def native_windows(public,*,now_ms,selected_kinds=None):
     """Original SDK proves membership AND last physical rows before any GET."""
-    rfq=PublicHistory.liquidity_tail(public,'rfq_package','ETH_PACKAGE')
-    stamp=rfq['last_observed_event_ms'];start=max(1,stamp-5*MINUTE)
-    end=min(now_ms-15*MINUTE,stamp+15*MINUTE)
-    require(type(now_ms) is int and 0<stamp<=now_ms,'F4_CYCLE_RFQ_NATIVE_TAIL_OVERLAP')
-    pages=[]
-    if end>stamp:
-        require(start<=stamp<end and end-start<=14*DAY,'F4_CYCLE_RFQ_NATIVE_TAIL_OVERLAP')
-        pages.append(NativePage('rfq_packages','ETH',start,end))
-    proofs=[dict(kind='rfq_packages',last_observed_event_ms=stamp,physical=rfq['physical'],
-        status='ACTIVE' if end>stamp else 'IDLE_NO_NEW_CLOSED_WINDOW',
-        original_sdk_exercised=True,maximum_is_not_complete_through=True)]
+    if selected_kinds is not None:
+        require(type(selected_kinds) is set and selected_kinds<=
+            {'rfq_packages','candles_1m','candles_1Dutc'},'F4RM_EXACT_LIQUIDITY_ROLE_SELECTION')
+    pages=[];proofs=[]
+    if selected_kinds is None or 'rfq_packages' in selected_kinds:
+        rfq_pages,rfq_proofs=_rfq_window(public,now_ms=now_ms)
+        pages.extend(rfq_pages);proofs.extend(rfq_proofs)
     for bar,step,count in (('1m',MINUTE,8),('1Dutc',DAY,2)):
+        if selected_kinds is not None and 'candles_'+bar not in selected_kinds:continue
         old=PublicHistory.liquidity_tail(public,'nitro_candle',SPREAD,bar=bar);stamp=old['last_observed_event_ms']
         end=min((now_ms-2*MINUTE)//step*step,stamp+count*step)
         require(0<stamp<=now_ms and stamp%step==0,'F4_CYCLE_NITRO_NATIVE_OVERLAP_AND_NEW_CLOSED_BAR')
@@ -109,7 +106,23 @@ def native_windows(public,*,now_ms):
     return tuple(pages),proofs
 
 
-def freeze(storage,*,now_ms,guard,charge,emit,manifest_sha256=readiness.MANIFEST,trade_sizing_hints=None):
+def _rfq_window(public,*,now_ms):
+    rfq=PublicHistory.liquidity_tail(public,'rfq_package','ETH_PACKAGE')
+    stamp=rfq['last_observed_event_ms'];start=max(1,stamp-5*MINUTE)
+    end=min(now_ms-15*MINUTE,stamp+15*MINUTE)
+    require(type(now_ms) is int and 0<stamp<=now_ms,'F4_CYCLE_RFQ_NATIVE_TAIL_OVERLAP')
+    pages=[]
+    if end>stamp:
+        require(start<=stamp<end and end-start<=14*DAY,'F4_CYCLE_RFQ_NATIVE_TAIL_OVERLAP')
+        pages.append(NativePage('rfq_packages','ETH',start,end))
+    proofs=[dict(kind='rfq_packages',last_observed_event_ms=stamp,physical=rfq['physical'],
+        status='ACTIVE' if end>stamp else 'IDLE_NO_NEW_CLOSED_WINDOW',
+        original_sdk_exercised=True,maximum_is_not_complete_through=True)]
+    return tuple(pages),proofs
+
+
+def freeze(storage,*,now_ms,guard,charge,emit,manifest_sha256=readiness.MANIFEST,trade_sizing_hints=None,
+           ongoing_mode=None,rotation_state=None):
     """Read-only actual six-family source plan, no network or admission grant.
 
     Default baseline de00e259 is deliberate. A scheduled cycle can use only
@@ -117,6 +130,12 @@ def freeze(storage,*,now_ms,guard,charge,emit,manifest_sha256=readiness.MANIFEST
     this function never discovers, follows or authorizes a later manifest.
     ALL 531 daily products are checked, including expired/no-new-window ones.
     """
+    if ongoing_mode is not None:
+        from tools.okx_overnight.f4rm_bounded_plan import freeze as bounded
+        return bounded(storage,now_ms=now_ms,guard=guard,charge=charge,emit=emit,
+            manifest_sha256=manifest_sha256,mode=ongoing_mode,rotation_state=rotation_state,
+            trade_sizing_hints=trade_sizing_hints)
+    require(rotation_state is None,'F4RM_ROTATION_NOT_ALLOWED_IN_FINITE_FULL_SCOPE')
     hints={} if trade_sizing_hints is None else trade_sizing_hints
     require(type(hints) is dict and not set(hints)-{i for k,i in CORE_SCOPE if k=='trades'},
         'F4_CYCLE_EXACT_NATIVE_TRADE_HINT_IDENTITIES')
@@ -237,7 +256,7 @@ class Cycle:
                 journals[dataset]=stack.enter_context(cls(self.root/('venue-'+dataset),guard=self.guard))
                 selected=[v[0] for (d,_),v in groups.items() if d==dataset]
                 ranking=None
-                if dataset==DAILY_ID:
+                if dataset==DAILY_ID and not (self.ongoing and 'mode_rotation' in self.s.reg):
                     days={w.frontier.certified_end_ms for w in selected}
                     require(len(days)==1,'F4_CYCLE_DAILY_ONE_SHARED_RANKING_DAY_NO_SUBSET_UNIVERSE')
                     ranking=next(iter(days))
@@ -366,8 +385,23 @@ class Cycle:
         with self.old_phase.scope():
             actual,proof,entries,descriptors=freeze(CANONICAL,now_ms=self.plan_clock,
                 guard=self.guard,charge=self.charge,emit=self.emit,manifest_sha256=self.s.reg['manifest_sha256'],
-                trade_sizing_hints=self.s.reg.get('trade_sizing_hints',{}))
+                trade_sizing_hints=self.s.reg.get('trade_sizing_hints',{}),
+                **(dict(ongoing_mode=self.s.reg['mode'],rotation_state=self.s.reg['mode_rotation']['state'])
+                    if self.ongoing and 'mode_rotation' in self.s.reg else {}))
         require(actual==expected,'F4_CYCLE_ACTUAL_ALL_PUBLIC_INPUTS_MUST_MATCH_FROZEN_PLAN_BEFORE_GET')
+        if self.ongoing and 'mode_rotation' in self.s.reg:
+            require(hashlib.sha256(encoded(proof['rotation'])).hexdigest()==
+                self.s.reg['mode_rotation']['proposal_sha256'],
+                'F4RM_WORKER_REPLAYS_EXACT_HOST_ROTATION_BEFORE_ANY_GET')
+            from tools.okx_overnight import f4rm_rotation as rotation
+            if rotation.idle_plan(actual):
+                result=dict(status='F4_ONGOING_BOUNDED_IDLE_NO_DUE_WORK',
+                    registration_sha256=self.s.regpin,source_zip_sha256=self.s.reg['source_zip_sha256'],
+                    container_id=self.s.container_id,mode=self.s.reg['mode'],cycle=self.cycle,
+                    provider_requests=0,accepted_frontier_advanced=False,consumer_released=False,
+                    commissioned=False,archive_work_performed=False,
+                    rotation_proposal_sha256=self.s.reg['mode_rotation']['proposal_sha256'])
+                exclusive_json(self.s.folder/'result.json',result);self.guard(force=True);return result
         self.windows=tuple(window(v) for v in actual['venue_windows'])
         self.core=tuple(HistoryRequest(**v) for v in actual['core_windows'])
         self.native=tuple(NativePage(**v) for v in actual['native_windows'])

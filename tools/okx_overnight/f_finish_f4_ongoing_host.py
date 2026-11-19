@@ -288,6 +288,15 @@ class OngoingHost:
             'F4_ONGOING_HOST_EXACT_ORIGINAL_WORKER_RESULT')
         status = ('F4_ONGOING_ARCHIVE_GUARDED_IDLE_NO_APPROVED_DAY_WORK' if self.reg['mode']=='eth-archive'
             else 'F4_SIX_FAMILY_PRIVATE_CYCLE_REQUIRES_HOST_ACCEPTANCE')
+        if 'mode_rotation' in self.reg:
+            from tools.okx_overnight import f4rm_rotation as rotation
+            rotation.registered(self.reg['mode_rotation'],mode=self.reg['mode'])
+            plan=strict_json(pinned(self.folder/'request-plan.json',self.reg['request_plan_sha256'],4*MIB))
+            if rotation.idle_plan(plan):
+                status='F4_ONGOING_BOUNDED_IDLE_NO_DUE_WORK'
+                require(value.get('provider_requests')==0
+                    and value.get('rotation_proposal_sha256')==self.reg['mode_rotation']['proposal_sha256'],
+                    'F4RM_ONGOING_IDLE_EXACT_FROZEN_PLAN_NO_PROVIDER_WORK')
         require(value.get('status') == status, 'F4_ONGOING_HOST_DISTINCT_ARCHIVE_IDLE_OR_NATIVE_CYCLE')
         if self.reg['mode'] == 'eth-archive':
             require(value.get('provider_requests') == 0, 'F4_ONGOING_ARCHIVE_IDLE_NOT_FETCH_AUTHORITY')

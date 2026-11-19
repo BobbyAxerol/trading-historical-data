@@ -235,5 +235,69 @@ class InstallSourceTests(unittest.TestCase):
         with self.promote_mocks()[0],self.assertRaisesRegex(ValueError,'NOT_MARKET_UPDATE'):
             p.promote(cfg,before,report)
 
+    def bounded_fixture(self,*,idle=False):
+        from tools.okx_overnight import f4rm_rotation as rotation
+        cfg,before,report,folder=self.fixture_ongoing(mode='venue')
+        state=rotation.empty();now=1000000
+        proposal=rotation.select([rotation.task('minute','ETH')],mode='venue',accepted=state,now_ms=now)
+        plan=dict(schema='HMD_F4_FROZEN_REQUEST_PLAN_V1',venue_windows=[] if idle else [{'fixture':True}],
+            core_windows=[],native_windows=[],catalogue=[],spreads=[])
+        planpin=self.write(folder/'request-plan.json',plan)
+        reg=p.doc(folder/'registration.json');reg.update(plan_clock_ms=now,request_plan_sha256=planpin,
+            mode_rotation=dict(state=state,proposal_sha256=p.sha(encoded(proposal))))
+        regpin=self.write(folder/'registration.json',reg)
+        self.write(folder/'host-plan-proof.json',dict(rotation=proposal))
+        self.write(folder/'launch-intent.json',dict(argv=['fixture'],registration_sha256=regpin,
+            source_sha256=cfg['source_zip_sha256']))
+        report.update(registration_sha256=regpin,actual_archive_idle=False,actual_bounded_idle=idle)
+        if idle:
+            self.write(folder/'result.json',dict(status='F4_ONGOING_BOUNDED_IDLE_NO_DUE_WORK',provider_requests=0,
+                consumer_released=False,accepted_frontier_advanced=False,
+                rotation_proposal_sha256=reg['mode_rotation']['proposal_sha256']))
+        else:
+            final=self.write(p.STORAGE/'_primus_metadata/release_manifest.json',dict(fixture='own-cas'))
+            pubpath=folder.parent/('host-'+report['cycle'])/'cycle-publication.json'
+            pub=dict(container_id=report['container_id'],cycle=report['cycle'],
+                previous_manifest_sha256=before['current_manifest_sha256'],manifest_sha256=final,
+                actual_three_environments_pre_and_post_passed=True,original_native_source_cycle_authenticated=True,
+                commissioning_certificate_sha256=cfg['commissioning_certificate_sha256'],
+                ongoing_day_work_token=reg['daily_work_token'])
+            pubpin=self.write(pubpath,pub)
+            report.update(manifest_sha256=final,publication_path=str(pubpath),publication_sha256=pubpin)
+        self.write(folder/'completion.json',report)
+        return cfg,before,report,folder,proposal
+
+    def test_bounded_cursor_advances_only_after_original_own_cas_and_settlement(self):
+        from tools.okx_overnight import f4rm_rotation as rotation
+        cfg,before,report,folder,proposal=self.bounded_fixture()
+        def fixture_install(path,raw,mode=0o640):path.write_bytes(raw)
+        with self.promote_mocks()[0],patch.object(p,'install_bytes',side_effect=fixture_install):
+            p.promote(cfg,before,report)
+        after=p.doc(p.ROOT/'frontier.json')
+        self.assertEqual(after['mode_rotation'],rotation.advance(rotation.empty(),proposal))
+        self.assertEqual(after['current_manifest_sha256'],report['manifest_sha256'])
+
+    def test_bounded_idle_cannot_advance_cursor_or_claim_a_publication(self):
+        cfg,before,report,folder,_=self.bounded_fixture(idle=True)
+        with self.promote_mocks()[0]:p.promote(cfg,before,report)
+        self.assertEqual(p.doc(p.ROOT/'frontier.json'),before)
+
+    def test_bounded_bad_user_gate_retains_old_cursor_and_frontier(self):
+        cfg,before,report,folder,_=self.bounded_fixture()
+        path=Path(report['publication_path']);pub=p.doc(path)
+        pub['actual_three_environments_pre_and_post_passed']=False
+        report['publication_sha256']=self.write(path,pub);self.write(folder/'completion.json',report)
+        with self.promote_mocks()[0],self.assertRaisesRegex(ValueError,'ACTUAL_OWN_CAS'):
+            p.promote(cfg,before,report)
+        self.assertEqual(p.doc(p.ROOT/'frontier.json'),before)
+
+    def test_bounded_changed_proposal_is_not_a_cursor_advance_authority(self):
+        cfg,before,report,folder,_=self.bounded_fixture()
+        proof=p.doc(folder/'host-plan-proof.json');proof['rotation']['selected']=[]
+        self.write(folder/'host-plan-proof.json',proof)
+        with self.promote_mocks()[0],self.assertRaisesRegex(ValueError,'PROPOSAL_BOUND'):
+            p.promote(cfg,before,report)
+        self.assertEqual(p.doc(p.ROOT/'frontier.json'),before)
+
 
 if __name__=='__main__':unittest.main()

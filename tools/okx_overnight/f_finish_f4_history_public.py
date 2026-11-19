@@ -179,9 +179,12 @@ class PublicHistory:
         self.check();require(all(list(_identity(_path(self.root,p['path'])))==p['identity'] for p in proof),
             'F4_HISTORY_PUBLIC_PHYSICAL_PART_CHANGED_DURING_SDK')
 
-    def core_tails(self):
+    def core_tails(self, *, selected_roles=None):
         profiles,pin=self.core_profiles();results=[]
+        require(selected_roles is None or type(selected_roles) is set and selected_roles<=CORE_SCOPE,
+            'F4RM_ORIGINAL_CORE_ROLE_SELECTION_ONLY')
         for p in profiles:
+            if selected_roles is not None and (p['kind'],p['identity']) not in selected_roles:continue
             require(type(p.get('last_event_ms')) is int and p['start_ms']<=p['last_event_ms']<p['end_ms'],
                 'F4_HISTORY_PUBLIC_DECLARED_LAST_EVENT_ONLY_PROPOSES_QUERY')
             start=max(p['start_ms'],p['end_ms']-5*MINUTE) if p['kind']=='index' else p['last_event_ms']

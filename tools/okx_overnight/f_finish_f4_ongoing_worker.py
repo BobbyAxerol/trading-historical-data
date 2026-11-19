@@ -135,11 +135,14 @@ def registration(reg, *, relative, now_ms):
         'work_limits', 'work_deadline_ms', 'work', 'registered_at_ms', 'plan_clock_ms',
         'boot_id', 'storage_identity', 'allocation_baseline_bytes', 'growth_baseline_bytes',
         'host_namespaces'}
-    require(type(reg) is dict and required <= set(reg) <= required | {'trade_sizing_hints'}
+    require(type(reg) is dict and required <= set(reg) <= required | {'trade_sizing_hints','mode_rotation'}
         and reg['schema'] == SCHEMA and type(relative) is str
         and re.fullmatch(r'f4-ongoing/[0-9a-f]{64}', relative)
         and reg['relative_folder'] == relative and reg['mode'] in n2_services.MODES
         and type(now_ms) is int, 'F4_ONGOING_WORKER_DISTINCT_SCHEMA_PATH_AND_SERVICE')
+    if 'mode_rotation' in reg:
+        from tools.okx_overnight import f4rm_rotation as rotation
+        rotation.registered(reg['mode_rotation'],mode=reg['mode'])
     for key in ('source_zip_sha256', 'manifest_sha256', 'activation_binding', 'scope_sha256',
             'commissioning_certificate_sha256', 'accepted_control_sha256', 'daily_work_token', 'cycle_sha256',
             'growth_baseline_sha256', 'request_plan_sha256'):

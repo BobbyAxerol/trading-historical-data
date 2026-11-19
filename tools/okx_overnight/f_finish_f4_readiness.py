@@ -121,7 +121,45 @@ def window_plan(frontier, *, now_ms):
     return None if window is None else window.document()
 
 
-def venue_inputs(storage, *, now_ms, guard, charge, emit, manifest_sha256=MANIFEST):
+def venue_inventory(storage, *, guard, charge, manifest_sha256=MANIFEST):
+    """Authenticate the full immutable scope without decoding all 541 tails.
+
+    last_ms is ONLY a scheduling hint here. A selected series still passes
+    venue_inputs and the original SDK/physical certificate before any GET.
+    """
+    import sqlite3
+    root=Path(storage)
+    entries,descriptors=release_manifest(root,guard=guard,charge=charge,
+        manifest_sha256=manifest_sha256)
+    result=[]
+    for kind,dataset in VENUES:
+        ref=descriptors[dataset]['index'];path=_path(root,ref['path'])
+        from tools.okx_overnight.f_finish_f4_index import hash_file
+        _,before=hash_file(path,expected_size=ref['bytes'],expected_sha=ref['sha256'],
+            maximum=256*MIB,guard=guard,charge=charge)
+        with closing(sqlite3.connect(path.as_uri()+'?mode=ro&immutable=1',uri=True)) as db:
+            db.execute('PRAGMA query_only=ON');db.execute('PRAGMA cache_size=-4096')
+            rows=db.execute('SELECT market,instrument,kind,interval,base,quote,expiry_ms,last_ms '
+                'FROM series ORDER BY market,instrument,kind,interval LIMIT 1001').fetchall()
+        require(0<len(rows)<=1000,'F4RM_COMPLETE_VENUE_METADATA_SCOPE_CAP')
+        from tools.okx_overnight.f_finish_f4_index import signature
+        require(signature(path.stat(follow_symlinks=False))==before,
+            'F4RM_INVENTORY_PIN_CHANGED_DURING_ENUMERATION')
+        for market,identity,source_kind,interval,base,quote,expiry,last in rows:
+            inst=Instrument(identity,market,base,quote,expiry);inst.validate()
+            require(source_kind==('metrics' if kind=='open_interest' else 'bars')
+                and interval==('5m' if kind=='open_interest' else '1Dutc' if kind=='daily' else '1m')
+                and type(last) is int and last>0,'F4RM_ORIGINAL_VENUE_SCOPE_AND_HINT_ONLY')
+            result.append(dict(dataset_id=dataset,kind=kind,instrument=identity,
+                last_ms=last,expiry_ms=expiry))
+        guard()
+    require(len({(v['dataset_id'],v['instrument']) for v in result})==len(result),
+        'F4RM_NO_DUPLICATE_VENUE_INVENTORY')
+    return result
+
+
+def venue_inputs(storage, *, now_ms, guard, charge, emit, manifest_sha256=MANIFEST,
+                 selected_series=None):
     """Actually re-read EVERY released venue tail once per native series.
 
     All four metrics certificates reuse the SAME original physical SDK read.
@@ -131,7 +169,12 @@ def venue_inputs(storage, *, now_ms, guard, charge, emit, manifest_sha256=MANIFE
     """
     require(type(now_ms) is int and now_ms > 0 and callable(emit),
         'F4_PUBLIC_INPUT_FIXED_CLOCK_AND_REPORTER')
-    output = [];counts = {};physical_reads = 0
+    require(selected_series is None or type(selected_series) is list
+        and len(selected_series)<=18 and len({tuple(v) for v in selected_series})==len(selected_series)
+        and all(type(v) is list and len(v)==2 and v[0] in {d for _,d in VENUES}
+            and type(v[1]) is str for v in selected_series),'F4RM_BOUNDED_EXACT_VENUE_SELECTION')
+    wanted=None if selected_series is None else {tuple(v) for v in selected_series}
+    found=set();output = [];counts = {};physical_reads = 0
     with public.CycleReaders(storage, manifest_sha256=manifest_sha256,
             guard=guard, charge=charge) as context:
         for kind, dataset in VENUES:
@@ -165,6 +208,8 @@ def venue_inputs(storage, *, now_ms, guard, charge, emit, manifest_sha256=MANIFE
                     and interval == ('5m' if kind == 'open_interest' else '1Dutc' if kind == 'daily' else '1m'),
                     'F4_RELEASED_SERIES_ORIGINAL_KIND_AND_GRID')
                 inst = Instrument(identity, market, base, quote, expiry);inst.validate()
+                if wanted is not None and (dataset,identity) not in wanted:continue
+                found.add((dataset,identity))
                 value = public.probe(context.root, kind, inst, manifest_sha256=manifest_sha256,
                     guard=guard, charge=charge, context=context)
                 physical_reads += 1;certificate = value['certificate']
@@ -184,6 +229,7 @@ def venue_inputs(storage, *, now_ms, guard, charge, emit, manifest_sha256=MANIFE
                     planned_native_series=len(output), accepted_frontier_advanced=False))
             context.check()
         context.check()
+    require(wanted is None or found==wanted,'F4RM_SELECTED_SERIES_MUST_EXIST_IN_ORIGINAL_RELEASE')
     return dict(status='F4_ACTUAL_CURRENT_VENUE_TAILS_NOT_COMMISSIONING',
         series_counts=counts, physical_sdk_tails=physical_reads, native_plans=output,
         failed_a1_admitted=False, full_history_certified=False,

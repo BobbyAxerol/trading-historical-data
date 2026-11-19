@@ -261,9 +261,11 @@ def run(mode):
                 plan = dict(schema='HMD_F4_FROZEN_REQUEST_PLAN_V1', venue_windows=[], core_windows=[],
                     native_windows=[], catalogue=[], spreads=[])
             else:
+                from tools.okx_overnight import f4rm_rotation as rotation
                 plan, proof, _, _ = cycle.freeze(STORAGE, now_ms=plan_clock, guard=measured.guard,
                     charge=measured.charge, emit=lambda value:atomic_json(folder/'plan-progress.json', value),
-                    manifest_sha256=frontier['current_manifest_sha256'])
+                    manifest_sha256=frontier['current_manifest_sha256'],ongoing_mode=mode,
+                    rotation_state=frontier.get('mode_rotation',rotation.empty()))
                 exclusive_json(folder/'host-plan-proof.json', proof)
             plan_raw = encoded(plan); exclusive_bytes(folder/'request-plan.json', plan_raw)
             allocation = worker.allocation()
@@ -279,6 +281,11 @@ def run(mode):
                 storage_identity=[STORAGE.stat().st_dev,STORAGE.stat().st_ino],
                 allocation_baseline_bytes=allocation['output_bytes'], growth_baseline_bytes=baseline['allocation_bytes'],
                 host_namespaces={key:os.readlink('/proc/self/ns/'+key) for key in ('net','pid','ipc')})
+            bounded_idle=False
+            if mode!='eth-archive':
+                reg['mode_rotation']=dict(state=frontier.get('mode_rotation',rotation.empty()),
+                    proposal_sha256=hashlib.sha256(encoded(proof['rotation'])).hexdigest())
+                bounded_idle=rotation.idle_plan(plan)
             worker.registration(reg, relative=reg['relative_folder'], now_ms=int(time.time()*1000))
             raw = encoded(reg); exclusive_bytes(folder/'registration.json', raw)
             pin = hashlib.sha256(raw).hexdigest(); measured.registration_pin = pin
@@ -290,7 +297,7 @@ def run(mode):
             terminal = context.run_worker(name='primus-hmd-okx-f4-'+mode+'-'+cycle_pin[:24])
             measured.worker_cpu = max(measured.worker_cpu, math.ceil(terminal['cpu_seconds_upper_bound']*1000))
             publication = None
-            if mode != 'eth-archive':
+            if mode != 'eth-archive' and not bounded_idle:
                 publication = publisher.publish(folder, source=context.source, command=command, registration_pin=pin,
                     shared=shared, guard=measured.guard, charge=measured.charge, ongoing_host=context,
                     external_charge=measured.charge_external)
@@ -329,6 +336,7 @@ def run(mode):
                 publication_sha256=None if publication is None else hashlib.sha256(worker.worker.bounded(publication_path)).hexdigest(),
                 settlement_path=str(settlement_path), settlement_sha256=hashlib.sha256(worker.worker.bounded(settlement_path)).hexdigest(),
                 root_frontier_promoted=False, actual_archive_idle=mode=='eth-archive')
+            if 'mode_rotation' in reg:result['actual_bounded_idle']=bounded_idle
             totals = shared.totals(int(time.time()*1000)//daily.DAY)
             heartbeat_stamp=int(time.time()*1000)
             heartbeat = operations.heartbeat(activation=config['activation_binding'], scope=config['scope_sha256'],
