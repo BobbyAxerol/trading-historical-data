@@ -27,7 +27,8 @@ class PairTests(unittest.TestCase):
         for key in p.PREP:self.assertEqual(after['charged'][key],before['charged'][key]+p.PREP[key])
         self.assertEqual(rows,self.db.execute('SELECT * FROM '+p.old.TABLE).fetchall())
         self.assertEqual(after['new_worker_starts'],before['new_worker_starts'])
-        self.assertEqual(previous.old.c.effective_max(self.db),7)
+        with patch.object(previous.old.c.time,'time',return_value=self.now/1000):
+            self.assertEqual(previous.old.c.effective_max(self.db),7)
 
     def test_card_failed5_clock_and_binding_are_exact_before_reservation(self):
         for change in (dict(proposal_raw=b'wrong'),dict(failed5_result_sha256='0'*64),

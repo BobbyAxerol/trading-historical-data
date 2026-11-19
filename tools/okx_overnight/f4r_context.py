@@ -25,7 +25,9 @@ def context():
         stage_name='f4-stage-2', first=authority.FIRST, deadline=authority.DEADLINE,
         token=authority.TOKEN, worker_token=authority.WORKER_TOKEN, manifest=authority.MANIFEST,
         origin=CONTROL/'f4-shared/canonical-origin-stage2.json',
-        native_pair=('native-8-2g', 'native-9-1g'))
+        #8 failed its full suite;9 is deliberately unused. This is the ONE
+        # explicitly approved corrective pair, not newest-green discovery.
+        native_pair=('native-10-2g', 'native-11-1g'))
 
 
 def prefix():

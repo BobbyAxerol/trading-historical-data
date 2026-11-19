@@ -22,7 +22,7 @@ class Context(unittest.TestCase):
             self.assertEqual(value['origin'],context.CONTROL/'f4-shared/canonical-origin-stage2.json')
             self.assertEqual(value['deadline'],1795143600)
             self.assertEqual(value['worker_token'],authority.WORKER_TOKEN)
-            self.assertEqual(value['native_pair'],('native-8-2g','native-9-1g'))
+            self.assertEqual(value['native_pair'],('native-10-2g','native-11-1g'))
             compile(context.prefix()+'x=1','<explicit-prefix>','exec')
         for name in ('latest','F4R', 'stage3', 'F4R_20261119_STAGE2 '):
             with self.subTest(name=name),self.assertRaises(ValueError):context.selected(name)

@@ -75,3 +75,18 @@ root finalization. A new mode screen explicitly refuses to truncate a full
 pipeline estimate to the900/3600-second service walls. A total-budget FIT
 alone cannot grant a per-mode FIT. The previous original estimator is retained
 unchanged; fresh qualified measurements will decide the next operational gate.
+
+## 4. Native8 actual stop and the approved corrective pair
+
+Native8 CID `533259043a96d00ef8e5e0626d5730d38f64a35bf3d2c2dd9917bb1955b1a66f`:
+707 tests,0 failures,2 errors,0 skips;65.431241 CPU-seconds,
+1,407,737,850 read/decode bytes,303,004 KiB peak RSS, no OOM/restart.
+It is STOP_RETAINED, **not qualification**. Both errors are generated historical
+800/700 ledger fixtures calling `effective_max` with the real current clock
+after their original night expired. Fix only those fixture observations to
+their original synthetic timestamp; production clocks/cutoffs are unchanged.
+
+Do not create native9 from a failed8. Explicitly select10/11 as the one
+technical correction group already in the owner-approved card, retaining8
+and every older result/source/config. The same original PREP and fixed end
+cover this group; no extra start, budget, GET or manifest authority is created.

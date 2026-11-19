@@ -31,7 +31,10 @@ class RecoveryTests(unittest.TestCase):
         self.assertEqual(self.db.execute('SELECT * FROM '+old.c.TABLE).fetchall(),records)
         self.assertEqual(after['new_worker_starts'],before['new_worker_starts'])
         self.assertEqual(r.pending(self.db,now_ms=self.now),result['authority'])
-        self.assertEqual(old.c.effective_max(self.db),6)
+        # This generated historical ledger has its own original observation
+        # clock. Wall time after its expired night is NOT fixture authority.
+        with patch.object(old.c.time,'time',return_value=self.now/1000):
+            self.assertEqual(old.c.effective_max(self.db),6)
 
     def test_deadline_and_missing_receipt_refuse_before_any_settlement(self):
         for changes in (dict(now_ms=r.night.DEADLINE*1000),dict(night_raw=b'wrong'),
