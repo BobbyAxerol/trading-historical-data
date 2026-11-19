@@ -73,3 +73,41 @@ and independent command audit, with one shared protocol renderer.37tiny
 regressions PASS/0skip in0.663s via normal slot. A pure exact-ZIP AST witness
 confirms the defect in retained original bytes, not in a generated receipt.
 Corrected source still requires both actual native profiles/one measurement.
+
+## Actual STOP — offline measurement,19November08:54UTC
+
+Both corrected profiles PASS802tests/0skip with identical ZIP223ccdb2…:
+20/2GiB69.833881CPU-s and21/1GiB63.922070CPU-s; actual exit0/noOOM/restart0.
+21CID `797d35fc9b79e286183aa7574098984f64831bf8f175afa6960273bf1df43fb0`.
+
+The ONE measurement is consumed and stopped cleanly, actual unit MainPID0,
+exit1/Result=exit-code/NRestarts0. Full OLD physical hash9752files and bounded
+venue/REST plans completed. Measurement failed with AssertionError during
+daily candidate assembly; no traceback line was serialized by this harness.
+Do NOT invent a complete daily/whole-mode qualification from these partials.
+
+A necessary, independently verified cap conflict exists: original daily index
+`crypto/okx/ohlcv/dataset=okx_daily_universe_v1/snapshot=20261114N2v1/index.sqlite`
+is135,770,112B (129.48MiB), exact descriptor/hash
+`f2b87145d0b46eabe03fd80fb47e099b0990bc959415272c8629c435793243a4`.
+Measurement permits only67,108,864B/64MiB output while original TailIndex must
+copy that entire index. Its private candidate is0B after failed backup/rollback;
+the retained post-failure allocation is NOT its peak. CPU17.986623/read2,884,155,070B/
+wall39.209174s/RSS146,032KiB were below independent caps; actual manager CPU
+18.135172s. This sizing omission is OUR harness/preflight error, not a provider
+failure, missing history, OOM or insufficient actual server disk/RAM.
+
+No additional measurement/native start is authorized by the exhausted exact
+rights. No market generation, GET, CAS, install or timer was started. Original
+PREP remains PENDING/FULL2,000CPU/24GiBread/256MiBout financially held; this is
+not a live worker, available renewed credit or permission to retry. Shared
+pending0/current-day cost0; stage2 absent; all three N2 timers not-found/inactive.
+Canonical pin remains eef3603e… unchanged. F4 is NOT commissioned.
+
+Actual new runtime allocation6,307,840B/41files/temp0; no data/raw deleted.
+Root free188,530,237,440B; volume free1,087,682,310,144B at this check. Financial
+F4 charged25,119.430CPU/read285,286,216,992B/output18,188,599,296B INCLUDES the
+FULL pending PREP; these financial ceilings are not measured disk/CPU usage.
+
+Next gate is the [narrow measurement correction proposal](OKX_F4_COMPLETE_MEASUREMENT_CORRECTION_PROPOSAL_20261119.md),
+not another phase/backfill approval. No part of that proposal is activated.
