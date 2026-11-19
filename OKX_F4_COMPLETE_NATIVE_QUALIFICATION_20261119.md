@@ -17,3 +17,16 @@ Both require real existing-image Docker/kernel/terminal proof and zero skips.
 inside the one original PREP ending19November09:25UTC, not a new600s window
 after that deadline. Fixed packet end21November03:00UTC remains independent.
 No GET, canonical mount, publication, environment edit or market start.
+
+## Approved pre-market correction20 →21
+
+18actually passed800tests; retained exact ZIP bootstrap defect is recorded
+separately, not relabelled as a failing native suite.19unused. Corrected source
+commit `34ced5d2641d5023f8e11588c131f57e2fcfadb4`:372members/802testIDs,
+retaining all744original applicable IDs and the800first-pass IDs.
+
+- ZIP SHA256 `223ccdb2a9fc25a832118fc219feb01233fd160a254cbc68f3f0fc816a9b506a`.
+- Inventory SHA256 `832a5024ed886f122bff94e4b32f368bba52225bd38b20738a42aae23f1ee956`.
+-20/2GiB config SHA256 `2b3f94d3dd309cb81e8ddbb26bcf5794208521415164a0fbe4708a6ed35a6fee`.
+
+This is the ONE permitted corrected pair, no new quota/PREP/market start.
