@@ -43,3 +43,27 @@ limits and the original PREP/fixed end above remain unchanged.
 Production clocks are not patched: only the generated historical fixture's
 `effective_max` observations use its synthetic original timestamp. Current
 qualification still requires the actual real F4-R deadline and host facts.
+
+### Start10 actual PASS
+
+707/707 PASS,0 failures/errors/skips; CID
+`56ff0148b78c5dacd8c81ce6cfdb1f235832090cddf4951731e94a70e8c37203`.
+62.514637 CPU-seconds,1,407,683,112 read/decode bytes,305,236 KiB peak RSS,
+62.790769seconds native wall; actual exit0/Pid0/noOOM/restart0.
+Result SHA `b5dcecfe38746d8188dc13fee038bd2c15b075e9dbffd94cf3d685c28ab53690`.
+Actual frozen system Python3.10 preflight PASS; SHA
+`5f32dde0937766a2fa80024de37000660643e682bcbf0c024a724906690172dc`.
+
+## Start11 — same source,1GiB ongoing profile
+
+341 members,707 identical ordered test IDs and the **same ZIP** as10.
+Config was frozen after the actual10 PASS; its source-commit ref is
+`3a660366333abc0731cc5e326c9c6ccd0e9c93bb` (configuration-only successor).
+
+- ZIP: `29be57ed539550a1c156601974b0b809b6c608f4f8983bfa111dd785e3bf8241`
+- Config: `f526c72d433a2acd4cd839592d1654dae2851c85e09f2dc8c79f4d3e7807743b`
+- Ordered test IDs: `21b21e55c95e47dd801b6c9cacaa5f93ddecfdd6e31e11f50f2adecd957bec44`
+- Profile1CPU/1GiB, all other offline guards/limits/PREP/fixed end unchanged.
+
+No further correction group or start12 is granted. A matching11 PASS still
+requires full/mode/day price admission before any actual market generation.
