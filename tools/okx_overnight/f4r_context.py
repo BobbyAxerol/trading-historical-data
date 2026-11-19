@@ -12,17 +12,23 @@ NAME = 'F4R_20261119_STAGE2'
 RM_NAME = 'F4RM_20261119_STAGE2'
 FINISH_NAME = 'F4FINISH_20261119_STAGE2'
 FINISH_CORRECTED_NAME = 'F4FINISH_20261119_STAGE2_CORRECTED'
+COMPLETE_NAME = 'F4COMPLETE_20261119_STAGE2'
+COMPLETE_CORRECTED_NAME = 'F4COMPLETE_20261119_STAGE2_CORRECTED'
+COMPLETE_CONTEXTS=(COMPLETE_NAME,COMPLETE_CORRECTED_NAME)
+FULL_CONTEXTS=(FINISH_NAME,FINISH_CORRECTED_NAME,*COMPLETE_CONTEXTS)
 CONTROL = Path('/mnt/primus_market_data_01/primus/historical-market-data/state/okx_historical/phase_f_finish/20261115-F-v1')
 
 
 def selected(value=None):
     value = os.environ.get(KEY, '') if value is None else value
-    if value not in ('', NAME, RM_NAME, FINISH_NAME, FINISH_CORRECTED_NAME):raise ValueError('F4_EXPLICIT_KNOWN_CONTEXT_ONLY')
+    if value not in ('', NAME, RM_NAME,*FULL_CONTEXTS):raise ValueError('F4_EXPLICIT_KNOWN_CONTEXT_ONLY')
     return value != ''
 
 
 def authority_module(name):
-    if name in (FINISH_NAME,FINISH_CORRECTED_NAME):
+    if name in COMPLETE_CONTEXTS:
+        from tools.okx_overnight import f4complete_authority as authority
+    elif name in (FINISH_NAME,FINISH_CORRECTED_NAME):
         from tools.okx_overnight import f4finish_authority as authority
     elif name==RM_NAME:
         from tools.okx_overnight import f4rm_authority as authority
@@ -34,6 +40,14 @@ def authority_module(name):
 
 def context():
     if not selected():return None
+    if os.environ.get(KEY) in COMPLETE_CONTEXTS:
+        name=os.environ[KEY];authority=authority_module(name)
+        return dict(name=name,root=CONTROL/'f4complete-20261119-v1',stage=CONTROL/'f4-stage-2',
+            stage_name='f4-stage-2',first=authority.FIRST,deadline=authority.DEADLINE,
+            prep_end=authority.PREP_END,token=authority.TOKEN,worker_token=authority.WORKER_TOKEN,
+            manifest=authority.MANIFEST,origin=CONTROL/'f4-shared/canonical-origin-stage2.json',
+            native_pair=(('native-20-2g','native-21-1g') if name==COMPLETE_CORRECTED_NAME
+                else ('native-18-2g','native-19-1g')))
     if os.environ.get(KEY) in (FINISH_NAME,FINISH_CORRECTED_NAME):
         name=os.environ[KEY];authority=authority_module(name)
         return dict(name=name,root=CONTROL/'f4finish-20261119-v1',stage=CONTROL/'f4-stage-2',

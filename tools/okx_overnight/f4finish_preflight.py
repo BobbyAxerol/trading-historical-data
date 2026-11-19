@@ -16,7 +16,8 @@ from tools.okx_overnight import f_finish_f4_cycle as cycle
 MIB,GIB=1024**2,1024**3
 
 
-def screen():
+def screen(*,policy=authority):
+    authority=policy
     # These terms apply to BOTH original finite cycles, then original2x.
     # Do not call qualified_terms with fabricated PASS receipts to get them.
     finite_cpu=2*(old.millis(4*original.OLD_CPU)+old.millis(2*original.SHADOW_CPU)
@@ -50,8 +51,8 @@ def screen():
         may_start_native=False,may_start_market=False,updater_commissioned=False)
 
 
-def require_possible():
+def require_possible(*,policy=authority):
     from tools.okx_overnight.f_finish_budget import require
-    value=screen()
+    value=screen(policy=policy)
     require(not value['exceeded_fields'],'F4FINISH_FIXED_RESERVATION_CAP_MISMATCH')
     return value

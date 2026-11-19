@@ -33,7 +33,10 @@ def worker_profile(mode):
 def transaction_wall_seconds(mode):
     """Approved FINISH host+worker+publisher/users clock, not worker CPU."""
     name(mode)
-    return 3600 if mode=='eth-archive' else 5400
+    from tools.okx_overnight import f4r_context
+    import os
+    return 3600 if mode=='eth-archive' else (6000 if
+        os.environ.get(f4r_context.KEY) in f4r_context.COMPLETE_CONTEXTS else 5400)
 
 
 def worker_deadline(mode,*,started,work_deadline):

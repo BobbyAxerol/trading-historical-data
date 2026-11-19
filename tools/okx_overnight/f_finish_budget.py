@@ -138,7 +138,9 @@ def effective_stages(db):
     """
     from tools.okx_overnight import f_finish_f4_amendment as amendment
     from tools.okx_overnight import f4r_authority
-    return f4r_authority.effective_stages(db, amendment.effective_stages(db))
+    from tools.okx_overnight import f4complete_authority
+    return f4complete_authority.effective_stages(db,
+        f4r_authority.effective_stages(db, amendment.effective_stages(db)))
 
 
 def _limits(totals, stage=None, *, db=None):

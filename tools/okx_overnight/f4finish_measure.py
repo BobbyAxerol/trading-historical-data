@@ -24,6 +24,11 @@ MIB,GIB=1024**2,1024**3
 ROOT=context.CONTROL/'f4finish-20261119-v1'
 FOLDER=ROOT/'whole-mode-measurement'
 UNIT='primus-hmd-okx-f4finish-measure-20261119'
+SELECTED=context.context()
+if SELECTED and SELECTED['name'] in context.COMPLETE_CONTEXTS:
+    authority=context.authority_module(SELECTED['name'])
+    ROOT=packet.ROOT;FOLDER=ROOT/'whole-mode-measurement'
+    UNIT='primus-hmd-okx-f4complete-measure-20261119'
 
 
 def sha(raw):return hashlib.sha256(raw).hexdigest()
@@ -37,9 +42,11 @@ def run():
     from tools.okx_overnight import f4_production18_control as control
     normal_slot();resource.setrlimit(resource.RLIMIT_CPU,(55,60));packet.authority()
     from tools.okx_overnight.f4finish_preflight import require_possible
-    require_possible()
+    require_possible(policy=authority)
     selected=context.context()
-    assert selected['name'] in (context.FINISH_NAME,context.FINISH_CORRECTED_NAME)
+    assert selected['name'] in context.FULL_CONTEXTS
+    if selected['name'] in context.COMPLETE_CONTEXTS:
+        assert time.time()<authority.PREP_END-930,'F4COMPLETE_FULL_MEASUREMENT_INSIDE_ORIGINAL_PREP'
     config=control.qualified_source();source=ROOT/selected['native_pair'][0]/'source.zip'
     assert not FOLDER.exists() and sha(read(source))==config['source_zip_sha256']
     assert call(['sudo','-n','systemctl','show',UNIT+'.service','-pLoadState']).strip()==b'LoadState=not-found'
@@ -103,7 +110,8 @@ def inside(params):
     signal.alarm(880)
     source=Path(params['source']);assert __file__.startswith(str(source)+'/')
     assert sha(read(source))==params['source_zip_sha256']
-    assert os.getuid()==os.geteuid()==1000 and time.time()<authority.DEADLINE-900
+    end=min(authority.DEADLINE,getattr(authority,'PREP_END',authority.DEADLINE))
+    assert os.getuid()==os.geteuid()==1000 and time.time()<end-900
     cg=own_cgroup()
     assert (cg/'cpu.max').read_text().strip()=='100000 100000'
     assert (cg/'memory.max').read_text().strip()==str(2*GIB)
@@ -122,7 +130,7 @@ def inside(params):
         if not force and time.monotonic()-last<.05:return
         measured=usage()
         assert measured['cpu_seconds']<395 and measured['read_decode_bytes']<15*GIB
-        assert measured['wall_seconds']<860 and time.time()<authority.DEADLINE-60
+        assert measured['wall_seconds']<860 and time.time()<end-60
         assert dict(line.split() for line in (cg/'memory.events').read_text().splitlines())['oom_kill']=='0'
         assert allocation(FOLDER)['output_bytes']<64*MIB
         last=time.monotonic()

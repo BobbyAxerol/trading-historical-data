@@ -80,7 +80,8 @@ def mode_prices(records,proof_pin,density):
     return result
 
 
-def build(config):
+def build(config,*,policy=authority):
+    authority=policy
     finite_cost=old.build(config);proofs=old.Proofs()
     records,pin,_=old._native(proofs,config)
     from tools.okx_overnight.f4r_authority import OLD_MANIFEST
@@ -116,8 +117,12 @@ def build(config):
             measured['measured']['read_decode_bytes'],output_bytes=256*MIB)
     # If a correction pair was used, FULL per-start native+parent ceilings
     # of the failed first pair are retained; no missing-result zero debit.
-    if config['native_profiles']['finite'].endswith('/native-16-2g'):
-        for name in ('native-14-2g','native-15-1g'):
+    first_pair=(('native-18-2g','native-19-1g') if
+        config['native_profiles']['finite'].endswith('/native-20-2g') else
+        ('native-14-2g','native-15-1g') if
+        config['native_profiles']['finite'].endswith('/native-16-2g') else ())
+    if first_pair:
+        for name in first_pair:
             path=packet.ROOT/name/'native-start-intent.json'
             if path.exists():
                 result,_=proofs.doc(path.parent/'result.json')

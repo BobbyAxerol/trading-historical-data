@@ -16,7 +16,8 @@ def checked(value):
     return value
 
 
-def screen(*,finite_cycles,modes,prep,finalization,now_ms):
+def screen(*,finite_cycles,modes,prep,finalization,now_ms,authority=f):
+    f=authority
     checked(finite_cycles);checked(finalization)
     require(type(modes) is dict and set(modes)==set(n.MODES)
         and type(prep) is dict and prep==f.PREP
@@ -32,18 +33,20 @@ def screen(*,finite_cycles,modes,prep,finalization,now_ms):
         failed=[]
         if worker['wall_millis']>p['wall_seconds']*1000:failed.append('worker.wall_millis')
         if worker['cpu_millis']>p['cpu_count']*p['wall_seconds']*1000:failed.append('worker.cpu_capacity')
-        if transaction['wall_millis']>n.transaction_wall_seconds(mode)*1000:
+        transaction_wall=(3600 if mode=='eth-archive' else f.PROFILES['transaction_wall_seconds'])
+        if transaction['wall_millis']>transaction_wall*1000:
             failed.append('transaction.wall_millis')
         for k,cap in daily.CAPS.items():
             if transaction[k]>cap:failed.append('shared_day.'+k)
         reports[mode]=dict(record,status='FIT_BOUND_NOT_COMMISSIONING' if not failed else 'STOP_MODE_NOT_FIT',
-            exceeded_fields=failed,worker_profile=p,transaction_wall_seconds=n.transaction_wall_seconds(mode))
+            exceeded_fields=failed,worker_profile=p,transaction_wall_seconds=transaction_wall)
         exceeded.extend('mode.'+mode+'.'+key for key in failed)
     total={k:prep[k]+finite_cycles[k]+finalization[k]+sum(v['transaction'][k] for v in modes.values())
         for k in costs()}
     for k,cap in f.NEW.items():
         if k not in ('requests','response_bytes') and total[k]>cap:exceeded.append('new_inclusive.'+k)
-    retained=costs(cpu_millis=3160000,read_bytes=21*1024**3+64*1024**2,output_bytes=776*1024**2)
+    retained=getattr(f,'RETAINED',costs(cpu_millis=3160000,
+        read_bytes=21*1024**3+64*1024**2,output_bytes=776*1024**2))
     for k in costs():
         if total[k]+retained[k]>f.CAPS[k]:exceeded.append('R_RM_FINISH.'+k)
     wall=finite_cycles['wall_millis']+finalization['wall_millis']+sum(
@@ -63,12 +66,13 @@ def screen(*,finite_cycles,modes,prep,finalization,now_ms):
         evaluated_at_ms=now_ms,new_market_reservation_allowed=False,updater_commissioned=False)
 
 
-def require_fit(report):
+def require_fit(report,*,authority=f):
     require(type(report) is dict,'F4FINISH_FULL_PIPELINE_FIT_REQUIRED')
     try:
         actual=screen(finite_cycles=report['finite_cycles'],modes={m:{k:v[k]
             for k in ('worker','transaction','evidence_sha256')} for m,v in report['modes'].items()},
-            prep=report['prep_debit'],finalization=report['finalization'],now_ms=report['evaluated_at_ms'])
+            prep=report['prep_debit'],finalization=report['finalization'],now_ms=report['evaluated_at_ms'],
+            authority=authority)
     except (KeyError,TypeError):
         require(False,'F4FINISH_INCOMPLETE_REPORT')
     require(report==actual and actual['status']=='FIT_NOT_ADMISSION',

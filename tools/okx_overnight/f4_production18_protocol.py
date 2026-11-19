@@ -92,7 +92,8 @@ def frozen_bootstrap(pin,relative,registration_pin):
 def system_metadata_bootstrap(source,pin,*,context_name=None):
     """Actual system interpreter imports only the exact authenticated ZIP."""
     require(context_name in (None,'F4R_20261119_STAGE2','F4RM_20261119_STAGE2',
-        'F4FINISH_20261119_STAGE2','F4FINISH_20261119_STAGE2_CORRECTED'),
+        'F4FINISH_20261119_STAGE2','F4FINISH_20261119_STAGE2_CORRECTED',
+        'F4COMPLETE_20261119_STAGE2','F4COMPLETE_20261119_STAGE2_CORRECTED'),
         'F4_PROTOCOL_EXACT_METADATA_CONTEXT')
     selected=('os.environ["PRIMUS_HMD_F4_CONTEXT"]='+repr(context_name)
         if context_name else 'os.environ.pop("PRIMUS_HMD_F4_CONTEXT",None)')

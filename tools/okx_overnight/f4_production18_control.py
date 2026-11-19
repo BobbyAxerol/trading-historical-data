@@ -142,9 +142,9 @@ def prepare():
     """Close original PREP once and reserve ONE WORKER only after whole FIT."""
     normal_slot();resource.setrlimit(resource.RLIMIT_CPU,(55,60))
     authority,state=packet.authority();packet.activation.host()
-    if CONTEXT and CONTEXT['name'] in (f4r_context.FINISH_NAME,f4r_context.FINISH_CORRECTED_NAME):
+    if CONTEXT and CONTEXT['name'] in f4r_context.FULL_CONTEXTS:
         from tools.okx_overnight.f4finish_preflight import require_possible
-        require_possible()
+        require_possible(policy=f4r_context.authority_module(CONTEXT['name']))
     cfg=qualified_source()
     require(sha(read(runtime.STORAGE/'_primus_metadata/release_manifest.json'))==packet.MANIFEST,
         'F4_CONTROL_ORIGINAL_EXPLICIT_MANIFEST_NO_REPIN')
@@ -170,14 +170,24 @@ def prepare():
         temp_cap_bytes=4*GIB)
     exclusive_json(ROOT/'whole-fit-before-admission-pair700.json',report);fit.require_fit(report)
     finish_cost=None
-    if CONTEXT and CONTEXT['name'] in (f4r_context.FINISH_NAME,f4r_context.FINISH_CORRECTED_NAME):
+    if CONTEXT and CONTEXT['name'] in f4r_context.FULL_CONTEXTS:
         from tools.okx_overnight import f4finish_pricing,f4finish_fit
-        finish_cost=f4finish_pricing.build(config)
+        policy=f4r_context.authority_module(CONTEXT['name'])
+        finish_cost=f4finish_pricing.build(config,policy=policy)
         complete=f4finish_fit.screen(finite_cycles=finish_cost['finite_price'],modes=finish_cost['modes'],
-            prep=finish_cost['prep_debit'],finalization=finish_cost['finalization'],now_ms=now_ms())
+            prep=finish_cost['prep_debit'],finalization=finish_cost['finalization'],now_ms=now_ms(),authority=policy)
         exclusive_json(ROOT/'finish-qualified-prices.json',finish_cost)
         exclusive_json(ROOT/'complete-pipeline-and-mode-fit.json',complete)
-        f4finish_fit.require_fit(complete)
+        f4finish_fit.require_fit(complete,authority=policy)
+        if CONTEXT['name'] in f4r_context.COMPLETE_CONTEXTS:
+            from tools.okx_overnight import f4complete_preflight,f4r_stop
+            shared_now=daily.read_status(SHARED/'ledger.sqlite',binding=f4r_stop.SHARED_BINDING,
+                policy_digest=f4r_stop.SHARED_POLICY,now_ms=now_ms())
+            require(shared_now['pending_reservations']==0 and shared_now['stop_reason'] is None,
+                'F4COMPLETE_FRESH_SHARED_BEFORE_STAGE2')
+            packed=f4complete_preflight.calendar_fit(finish_cost,now_ms=now_ms(),
+                charged=shared_now['charged'],prep_wall_millis=180000)
+            exclusive_json(ROOT/'fresh-complete-calendar-fit.json',packed)
     elif CONTEXT:
         from tools.okx_overnight import f4r_fit
         complete=f4r_fit.screen(report['priced_subset_with_margin'],now_ms=now_ms())

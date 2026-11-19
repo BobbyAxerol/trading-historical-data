@@ -115,6 +115,8 @@ def authority():
         recovery=f4r_context.authority_module(CONTEXT['name'])
         with sqlite3.connect((activation.RUN/'budget.sqlite').as_uri()+'?mode=ro',uri=True) as db:
             value,pin=recovery.authority(db)
+            if CONTEXT['name'] in f4r_context.COMPLETE_CONTEXTS:
+                recovery.pending(db,now_ms=int(time.time()*1000))
             finite.require(time.time()<recovery.DEADLINE-180,'F4R_FIXED_PACKET_END')
             row=db.execute('SELECT state,stage,kind,reserved FROM reservations WHERE token=?',(TOKEN,)).fetchone()
             finite.require(row is not None and tuple(row[:3])==('PENDING','F4','PREP')
