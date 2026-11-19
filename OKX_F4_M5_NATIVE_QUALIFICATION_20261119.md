@@ -21,3 +21,24 @@ native255CPU/600wall/2GiBread/128MiBtmpfs, parent60CPU/8MiBout.
 Original PREP end19Nov20UTC/final22Nov03UTC remain fixed.
 Native qualification is not CREATE-only integration, measurement, canary,
 source data acceptance, publication or updater commissioning.
+
+## One conditional corrected pair34/2GiB →35/1GiB
+
+Native32 retained STOP:874PASS/1old namespace fixture failure/0skips,
+no OOM/restart/network/market. Native33 unused; no transfer of that right.
+Source correction efe5d30c56d2194cefa84e260eea7ad9a5cb8b57 updates ONLY the
+fixture's allowed stage4/denied stage5, preserving ALL875 expected IDs.
+Focused shadow/M5/precreate28regressions PASS/zero skips before freeze34.
+
+Native34 config SHA256:
+`2681a85fb05b232bd10ae78d0007378f8ad61437588d15b524e2cab682a14539`
+
+Corrected exact ZIP SHA256:
+`459fbefa6aac801e58662dd516c319cbfa3239ef5e2e817b11e606f82d0079bd`
+
+Same expected test-ID inventory:
+`332688a061a0778fb5e8e7b22dd90a6fba06e3fc4727e9a275b02f456fefc5e5`
+
+Only this one remaining technical correction is approved. If it fails, STOP;
+no additional pair, measurement retry, market retry, source relabelling or
+new clock. Every old cost and immutable failed source remains retained.
