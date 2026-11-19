@@ -23,7 +23,10 @@ M4_CONTEXTS=(COMPLETE_M4_NAME,COMPLETE_M4_CORRECTED_NAME)
 COMPLETE_M5_NAME='F4M5_20261119_STAGE4_PRECREATE'
 COMPLETE_M5_CORRECTED_NAME='F4M5_20261119_STAGE4_PRECREATE_CORRECTED'
 M5_CONTEXTS=(COMPLETE_M5_NAME,COMPLETE_M5_CORRECTED_NAME)
-SPLIT_CONTEXTS=(*M4_CONTEXTS,*M5_CONTEXTS)
+NOW_NAME='F4NOW_20261119_STAGE5'
+NOW_CORRECTED_NAME='F4NOW_20261119_STAGE5_CORRECTED'
+NOW_CONTEXTS=(NOW_NAME,NOW_CORRECTED_NAME)
+SPLIT_CONTEXTS=(*M4_CONTEXTS,*M5_CONTEXTS,*NOW_CONTEXTS)
 COMPLETE_CONTEXTS=(COMPLETE_NAME,COMPLETE_CORRECTED_NAME,COMPLETE_M_NAME,COMPLETE_M2_NAME,COMPLETE_M3_NAME,*SPLIT_CONTEXTS)
 FULL_CONTEXTS=(FINISH_NAME,FINISH_CORRECTED_NAME,*COMPLETE_CONTEXTS)
 CONTROL = Path('/mnt/primus_market_data_01/primus/historical-market-data/state/okx_historical/phase_f_finish/20261115-F-v1')
@@ -36,7 +39,9 @@ def selected(value=None):
 
 
 def authority_module(name):
-    if name in M5_CONTEXTS:
+    if name in NOW_CONTEXTS:
+        from tools.okx_overnight import f4now_authority as authority
+    elif name in M5_CONTEXTS:
         from tools.okx_overnight import f4complete_m5_authority as authority
     elif name in M4_CONTEXTS:
         from tools.okx_overnight import f4complete_m4_authority as authority
@@ -60,6 +65,14 @@ def authority_module(name):
 
 def context():
     if not selected():return None
+    if os.environ.get(KEY) in NOW_CONTEXTS:
+        name=os.environ[KEY];authority=authority_module(name)
+        return dict(name=name,root=CONTROL/'f4-finish-now-20261119-v1',stage=CONTROL/'f4-stage-5',
+            stage_name='f4-stage-5',first=authority.FIRST,deadline=authority.DEADLINE,
+            prep_end=authority.PREP_END,token=authority.TOKEN,worker_token=authority.WORKER_TOKEN,
+            manifest=authority.MANIFEST,origin=CONTROL/'f4-shared/canonical-origin-stage5.json',
+            native_pair=(('native-38-2g','native-39-1g') if name==NOW_CORRECTED_NAME
+                else ('native-36-2g','native-37-1g')))
     if os.environ.get(KEY) in M5_CONTEXTS:
         name=os.environ[KEY];authority=authority_module(name)
         return dict(name=name,root=CONTROL/'f4complete-m5-20261119-v1',stage=CONTROL/'f4-stage-4',
@@ -114,3 +127,9 @@ def context():
 
 def prefix():
     return f'import os;os.environ[{KEY!r}]={os.environ[KEY]!r};' if selected() else ''
+
+def stage_pattern():
+    return 'f4-stage-[1-5]' if os.environ.get(KEY) in NOW_CONTEXTS else 'f4-stage-[1-4]'
+
+def expanded_cap(name=None):
+    return (6 if (os.environ.get(KEY) if name is None else name) in NOW_CONTEXTS else 4)*1024**2

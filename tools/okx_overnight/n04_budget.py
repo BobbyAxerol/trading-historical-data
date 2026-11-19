@@ -43,6 +43,15 @@ class SharedBackoff(QualificationError):
         super().__init__('N04_SHARED_NETWORK_BACKOFF_NOT_READY')
         self.until_ms=until_ms
 
+class AdmissionWait(QualificationError):
+    """No Work/GET has been admitted. Never catch after a Work has started."""
+    def __init__(self,reason,until_ms):
+        super().__init__(reason);self.until_ms=until_ms
+
+def effective_caps(db,now_ms):
+    from tools.okx_overnight import f4now_day
+    return f4now_day.caps(db,now_ms=now_ms,base=CAPS)
+
 
 def costs(**values):
     require(set(values)<=set(CAPS),'N04_KNOWN_COST_FIELDS_ONLY')
@@ -83,9 +92,10 @@ def status(db,*,binding,policy,now_ms):
         from tools.okx_overnight.f4r_stop import active_reason, acknowledged
         stop=active_reason(db,meta);historical_ack=acknowledged(db,meta)
     finally:db.execute('ROLLBACK')  # read transaction; never advances ledger clocks
+    ceiling=effective_caps(db,now_ms)
     return dict(status='STOPPED_RETAINED_ACCOUNTING' if stop else 'BUDGET_ONLY_NOT_UPDATER_ACCEPTANCE',
         stop_reason=stop,retained_stop_reason=meta['stop_reason'] or None,
-        historical_stop_acknowledged=historical_ack,day=now_ms//DAY,charged=totals,caps=dict(CAPS),
+        historical_stop_acknowledged=historical_ack,day=now_ms//DAY,charged=totals,caps=ceiling,
         pending_reservations=pending,growth_highwater_bytes=meta['growth_highwater'],growth_cap_bytes=GROWTH_CAP,
         network_retry_not_before_ms=retry,network_backoff_active=retry is not None and now_ms<retry,
         network_backoff_evidence='DURABLE_SHARED_LEDGER' if has_backoff else 'LEGACY_LEDGER_NOT_COMMISSIONABLE',
@@ -218,13 +228,20 @@ class DailyLedger:
                 (kind,cycle,item)).fetchone()[0]
             require(prior<(2 if kind=='get' else 1),'N04_TWO_GET_ATTEMPTS_MAX_OR_WORK_ALREADY_USED')
             if kind=='get':require(now_ms>=meta['last_get_ms']+1010,'N04_RATE_NOT_READY_NO_BUSY_RETRY')
-            total=self.totals(day)
-            require(all(total[key]+limits[key]<=CAPS[key] for key in CAPS),'N04_SHARED_DAILY_QUOTA_NO_EXTRA_ARCHIVE_POOL')
+            total=self.totals(day);ceiling=effective_caps(self.db,now_ms)
+            if not all(total[key]+limits[key]<=ceiling[key] for key in CAPS):
+                from tools.okx_overnight import f4now_day
+                if f4now_day.selected():raise AdmissionWait('N04_SHARED_DAILY_QUOTA_NO_EXTRA_ARCHIVE_POOL',end)
+                require(False,'N04_SHARED_DAILY_QUOTA_NO_EXTRA_ARCHIVE_POOL')
             outstanding=sum(json.loads(row[0])['output_bytes'] for row in
                 self.db.execute('SELECT reserved FROM reservations WHERE state=?',('PENDING',)))
             require(meta['growth_highwater']+outstanding+limits['output_bytes']<=GROWTH_CAP,'N04_CUMULATIVE32GIB_GROWTH_STOP')
             token=hashlib.sha256(encoded([self.binding,kind,cycle,item,prior])).hexdigest()
-            deadline=end-60000 if kind=='get' else min(end,now_ms+limits['wall_millis'])-60000
+            from tools.okx_overnight import f4now_day
+            allowed_end=f4now_day.lease_end(self.db,now_ms=now_ms,ordinary_end=end)
+            if now_ms+limits['wall_millis']>allowed_end and f4now_day.selected():
+                raise AdmissionWait('F4NOW_WHOLE_LEASE_MUST_FIT_DAY_AND_AUTHORITY',end)
+            deadline=allowed_end-60000 if kind=='get' else min(allowed_end,now_ms+limits['wall_millis'])-60000
             self.db.execute('INSERT INTO reservations VALUES(?,?,?,?,?,?,?,?,?,NULL,?)',
                 (token,day,kind,cycle,item,prior,now_ms,deadline,encoded(limits).decode(),'PENDING'))
             if kind=='get':self.db.execute('UPDATE meta SET last_get_ms=? WHERE id=1',(now_ms,))
