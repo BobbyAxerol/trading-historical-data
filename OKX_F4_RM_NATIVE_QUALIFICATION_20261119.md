@@ -24,3 +24,24 @@ Start12 may be used once. Start13 at1GiB is conditional on actual clean12 PASS,
 the IDENTICAL source ZIP and ordered suite. No14 or transfer of unused9.
 Normal Bobby build slot only; no busy-slot exception. Matching profile PASS
 is not mode-cost FIT, actual-user/source acceptance, market IO or publication.
+
+### Start12 actual PASS
+
+744/744 PASS, zero failures/errors/skips, exit0/noOOM/restart0.
+CID `d5a2b1521032cdd76d1c97b35db5a4b3311556649c9acff5b2bd7896270dc653`.
+65.600618CPU-seconds;1,407,860,120read/decode bytes;302,008KiB peak RSS;
+66.256029native wall seconds. Frozen system Python3.10 gate PASS before intent.
+
+## Start13 — same source,1CPU/1GiB
+
+Source ZIP,348 members,744 ordered test IDs and all network/CPU/wall/read/
+scratch guards are IDENTICAL to12. Freeze followed actual12 PASS.
+Source-commit ref is configuration-only successor
+`7c57467227dfbe415a8d99be3f7c6f843ea6ad98`.
+
+- Configuration `c4497469df03c9483f8b64e417b77a3d55191d388a04c9fd1757c3bafe68dec6`.
+- ZIP `6e864fd868c68fab73236ade538a75b2335d97dcf84c7ed646af32c5a5acf0b4`.
+- Ordered IDs `3e7a577616482be888b8cd464951a9c0adabd598fd2556616eac1617cb5a0c87`.
+
+This is the last approved new offline start. A13 PASS still does not establish
+whole-mode cost, complete daily ranking, actual user/CAS gates or commissioning.
