@@ -84,10 +84,14 @@ def frozen_bootstrap(pin,relative,registration_pin):
         f'execute({relative!r},{registration_pin!r})']
 
 
-def system_metadata_bootstrap(source,pin):
+def system_metadata_bootstrap(source,pin,*,context_name=None):
     """Actual system interpreter imports only the exact authenticated ZIP."""
+    require(context_name in (None,'F4R_20261119_STAGE2'),'F4_PROTOCOL_EXACT_METADATA_CONTEXT')
+    selected=('os.environ["PRIMUS_HMD_F4_CONTEXT"]="F4R_20261119_STAGE2"'
+        if context_name else 'os.environ.pop("PRIMUS_HMD_F4_CONTEXT",None)')
     return '\n'.join((
-        'import hashlib,importlib,io,json,resource,sys,zipfile;from pathlib import Path',
+        'import hashlib,importlib,io,json,os,resource,sys,zipfile;from pathlib import Path',
+        selected,
         'resource.setrlimit(resource.RLIMIT_CPU,(5,6))',
         'resource.setrlimit(resource.RLIMIT_AS,(268435456,268435456))',
         f'p=Path({str(source)!r});assert p.is_file() and 0<p.stat().st_size<=4194304',

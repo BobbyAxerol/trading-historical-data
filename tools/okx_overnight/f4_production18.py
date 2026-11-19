@@ -17,6 +17,7 @@ from tools.okx_overnight import f_finish_activation as activation
 from tools.okx_overnight import f_finish_budget as finite
 from tools.okx_overnight import f_finish_f4_amendment as amendment
 from tools.okx_overnight.authority import exclusive_json
+from tools.okx_overnight import f4r_context
 
 REPO=activation.REPO
 ROOT=activation.RUN/'f4-production-completion-20261118-v1'
@@ -27,6 +28,10 @@ WHOLE_CAPS=finite.costs(cpu_millis=316000000,read_bytes=5891621388288,
     output_bytes=304942678016,requests=4000,response_bytes=16*finite.GIB)
 OLD=activation.RUN/'f4-completion-integration-20261118-v1'
 MIB=1024**2
+CONTEXT=f4r_context.context()
+if CONTEXT:
+    ROOT,MANIFEST,TOKEN=CONTEXT['root'],CONTEXT['manifest'],CONTEXT['token']
+    WHOLE_CAPS=dict(WHOLE_CAPS,requests=4500)
 
 
 def sha(raw):return hashlib.sha256(raw).hexdigest()
@@ -106,6 +111,18 @@ def begin():
 
 
 def authority():
+    if CONTEXT:
+        from tools.okx_overnight import f4r_authority as recovery
+        with sqlite3.connect((activation.RUN/'budget.sqlite').as_uri()+'?mode=ro',uri=True) as db:
+            value,pin=recovery.authority(db)
+            finite.require(time.time()<recovery.DEADLINE-180,'F4R_FIXED_PACKET_END')
+            row=db.execute('SELECT state,stage,kind,reserved FROM reservations WHERE token=?',(TOKEN,)).fetchone()
+            finite.require(row is not None and tuple(row[:3])==('PENDING','F4','PREP')
+                and json.loads(row[3])==recovery.PREP,'F4R_SAME_ORIGINAL_PENDING_PREP')
+            state=finite.status(db,binding=value['binding'],now_ms=int(time.time()*1000))
+        prior=document(activation.RUN/'f4-production-completion-20261118-v1/authority.json')
+        return dict(prior,first_preparation_epoch=recovery.FIRST,deadline_epoch=recovery.DEADLINE,
+            token=TOKEN,budget=recovery.PREP,f4r_authority_sha256=pin),state
     value=document(ROOT/'authority.json')
     finite.require(value['first_preparation_epoch']==amendment.FIRST
         and value['deadline_epoch']==amendment.DEADLINE and time.time()<amendment.DEADLINE-180

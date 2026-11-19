@@ -32,6 +32,7 @@ from tools.okx_overnight.f4_production18_bounds import HostPhases
 from tools.okx_overnight import f4_production18_protocol as protocol
 from tools.okx_overnight import f4_production19_pair as recovery
 from tools.okx_overnight import f4_production18_night as night
+from tools.okx_overnight import f4r_context
 
 ROOT,STAGE,SHARED=packet.ROOT,runtime.STAGE,runtime.SHARED
 MIB,GIB=1024**2,1024**3
@@ -39,6 +40,10 @@ MIB,GIB=1024**2,1024**3
 NATIVE=ROOT/'native-6-2g'
 LOWER=ROOT/'native-7-1g'
 DEADLINE=night.DEADLINE
+CONTEXT=f4r_context.context()
+if CONTEXT:
+    NATIVE,LOWER=(ROOT/name for name in CONTEXT['native_pair'])
+    DEADLINE=CONTEXT['deadline']
 
 
 def native_profile_paths(packet_root):
@@ -143,7 +148,7 @@ def prepare():
         scope=fit.SCOPE,datasets=sorted(ongoing.ELIGIBLE),failed_a1_excluded=True)))
     config=dict(schema='HMD_F4_PRODUCTION_CONFIG_20261118_V1',
         activation_binding=authority['binding'],scope_sha256=scope,
-        first_preparation_epoch=amendment.FIRST,deadline_epoch=DEADLINE,
+        first_preparation_epoch=runtime.FIRST,deadline_epoch=DEADLINE,
         finite_token=runtime.WORKER_TOKEN,source_zip_sha256=cfg['source_zip_sha256'],
         source_path=str(STAGE/'source.zip'),manifest_sha256=packet.MANIFEST,
         native_profiles=native_profile_paths(ROOT))
@@ -156,27 +161,38 @@ def prepare():
     report=fit.screen(terms=costs['terms'],pins=costs['pins'],scope=fit.SCOPE,
         f4_remaining=f4,whole_remaining=whole,
         daily_remaining=daily.costs(**daily.CAPS),
-        available_wall_millis=max(0,int((DEADLINE-time.time()-180)*1000)),
+        available_wall_millis=max(0,int((min(DEADLINE,(now_ms()//daily.DAY+1)*daily.DAY/1000)
+            -time.time()-180)*1000)),
         temp_cap_bytes=4*GIB)
     exclusive_json(ROOT/'whole-fit-before-admission-pair700.json',report);fit.require_fit(report)
+    if CONTEXT:
+        from tools.okx_overnight import f4r_fit
+        complete=f4r_fit.screen(report['priced_subset_with_margin'],now_ms=now_ms())
+        exclusive_json(ROOT/'complete-pipeline-and-mode-fit.json',complete)
+        f4r_fit.require_fit(complete)
     limits=work_limits(report['priced_subset_with_margin'])
     config['per_cycle_work_limits']=limits
     config['ongoing_work_limits']={mode:dict(limits,wall_millis=min(limits['wall_millis'],
         n2_services.worker_profile(mode)['wall_seconds']*1000)) for mode in n2_services.MODES}
     runtime.prepare_shared(config)
-    (SHARED/'foreman').mkdir(mode=0o750)
+    if not CONTEXT:(SHARED/'foreman').mkdir(mode=0o750)
     exclusive_bytes(STAGE/'source.zip',read(NATIVE/'source.zip'))
     exclusive_json(ROOT/'qualified-costs.json',costs)
     exclusive_json(ROOT/'production-config.json',config)
     # Full PREP reservation is conservatively debited, not relabelled measured
     # CPU. It covers coding/controllers/native/failed preparation too.
     with runtime.original_db() as db:
-        recovery.pending(db,now_ms=now_ms())
-        finite.settle(db,binding=authority['binding'],token=recovery.TOKEN,
-            actual=recovery.PREP,outcome='PASS',now_ms=now_ms(),temp_peak_bytes=512*MIB)
+        if CONTEXT:
+            from tools.okx_overnight import f4r_authority as prep
+            prep_token,prep_budget=prep.TOKEN,prep.PREP
+        else:
+            recovery.pending(db,now_ms=now_ms())
+            prep_token,prep_budget=recovery.TOKEN,recovery.PREP
+        finite.settle(db,binding=authority['binding'],token=prep_token,
+            actual=prep_budget,outcome='PASS',now_ms=now_ms(),temp_peak_bytes=512*MIB)
         exclusive_json(ROOT/'preparation-settlement-pair700.json',dict(status='PASS',
             basis='FULL_APPROVED_PREP_CONSERVATIVE_DEBIT_NOT_FAKE_MEASUREMENT',
-            actual=recovery.PREP,original_token=recovery.TOKEN))
+            actual=prep_budget,original_token=prep_token))
         budget=finite.costs(**{k:report['priced_subset_with_margin'][k] for k in finite.costs()})
         finite.reserve(db,binding=authority['binding'],token=runtime.WORKER_TOKEN,
             stage='F4',kind='WORKER',source_sha=cfg['source_zip_sha256'],budget=budget,
@@ -200,7 +216,7 @@ def queue_scheduled():
         result=doc(STAGE/'canary/host-cycle-result.json')
         require(result['mode']=='canary' and result['same_finite_worker_pending'] is True,
             'F4_CONTROL_REAL_CANARY_COMPLETE_BEFORE_TIMER')
-        unit='primus-hmd-okx-f4-stage-1-scheduled'
+        unit='primus-hmd-okx-'+STAGE.name+'-scheduled'
         for suffix in ('.service','.timer'):
             raw=subprocess.check_output(['sudo','-n','systemctl','show',unit+suffix,'-pLoadState'],timeout=15)
             require(raw.strip()==b'LoadState=not-found','F4_CONTROL_ONLY_UNUSED_OWN_TRANSIENT_PAIR')

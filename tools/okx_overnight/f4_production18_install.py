@@ -29,6 +29,7 @@ from tools.okx_overnight import f_finish_f4_ongoing as ongoing
 from tools.okx_overnight import f_finish_f4_profile as profile
 from tools.okx_overnight import n04_budget as daily,n2_services
 from tools.okx_overnight.f_finish_f4_worker import bounded
+from tools.okx_overnight import f4r_context
 
 ROOT=Path(operations.CONTROL)
 STATE=Path(profile.CONTROL)
@@ -40,6 +41,8 @@ MIB,GIB=1024**2,1024**3
 FINAL_LIMITS=daily.costs(cpu_millis=30000,read_bytes=512*MIB,output_bytes=2*MIB)
 FINAL_FIELDS=('cpu_millis','read_bytes','output_bytes')
 _meter=None
+CONTEXT=f4r_context.context()
+if CONTEXT:PACKET=CONTEXT['root']
 
 
 class Finalization:
@@ -236,7 +239,9 @@ def _database(path):
     path=Path(path);node=path.lstat()
     require(path.resolve()==path and not path.is_symlink() and stat.S_ISREG(node.st_mode)
         and node.st_nlink==1 and 0<node.st_size<=256*MIB,'F4_ROOT_ORIGINAL_PHYSICAL_LEDGER')
-    return sqlite3.connect(path.as_uri()+'?mode=ro',uri=True,timeout=0)
+    db=sqlite3.connect(path.as_uri()+'?mode=ro',uri=True,timeout=0)
+    db.row_factory=sqlite3.Row
+    return db
 
 
 def _original_settlement(db,reg,receipt):
@@ -344,7 +349,8 @@ def _native_profiles(config):
     from tools.okx_overnight import f4_production18_protocol as native
     from tools.okx_overnight.f4_production18_protocol import native_profile_paths
     pins={};identity=None
-    expected=native_profile_paths(PACKET)
+    expected=native_profile_paths(PACKET,finite_name=CONTEXT['native_pair'][0],
+        ongoing_name=CONTEXT['native_pair'][1]) if CONTEXT else native_profile_paths(PACKET)
     require(config['native_profiles']==expected,'F4_ROOT_ONLY_ORIGINAL_TWO_NATIVE_QUALIFICATIONS')
     for role,memory in (('finite',2*GIB),('ongoing',GIB)):
         folder=Path(expected[role]);cfg=doc(folder/'config.json');result=doc(folder/'result.json',16*MIB)
@@ -393,7 +399,8 @@ def verify_commissioning(config,*,allow_pending_finite=False):
     require(os.getuid()==os.geteuid()==0 and type(allow_pending_finite) is bool,
         'F4_ROOT_INDEPENDENT_COMMISSIONING_ONLY')
     native_qualification=_native_profiles(config)
-    stage=STATE/'f4-stage-1';cycles={};regs={};settlements={};actual_users={}
+    stage=CONTEXT['stage'] if CONTEXT else STATE/'f4-stage-1'
+    cycles={};regs={};settlements={};actual_users={}
     source=Path(config['source_path'])
     require(source==stage/'source.zip' and sha(read(source))==config['source_zip_sha256'],
         'F4_ROOT_EXACT_QUALIFIED_ORIGINAL_SOURCE')
@@ -406,7 +413,7 @@ def verify_commissioning(config,*,allow_pending_finite=False):
             folder=stage/mode;raw=read(folder/'registration.json',65536);reg=strict_json(raw);pin=sha(raw)
             require(all(reg[k]==config[k] for k in ('source_zip_sha256','finite_token',
                 'activation_binding','scope_sha256')) and reg['mode']==mode
-                and reg['relative_folder']=='f4-stage-1/'+mode,'F4_ROOT_SAME_ORIGINAL_FINITE_CYCLES')
+                and reg['relative_folder']==stage.name+'/'+mode,'F4_ROOT_SAME_ORIGINAL_FINITE_CYCLES')
             kernel=doc(folder/'kernel.json',128*1024)
             # Completed original leases are evidence, not fresh admission.
             # Validate at the actual kernel clock; do not renew/reuse them.
@@ -458,8 +465,12 @@ def verify_commissioning(config,*,allow_pending_finite=False):
             and finite.execute("SELECT count(*) FROM reservations WHERE state='PENDING' AND token!=?",
                 (config['finite_token'],)).fetchone()[0]==0,
             'F4_ROOT_EXACT_ORIGINAL_FINITE_DISPOSITION_NO_FOREIGN_PENDING')
-        require(shared.execute("SELECT count(*) FROM reservations WHERE state!='SETTLED' OR actual IS NULL").fetchone()[0]==0
-            and not shared.execute('SELECT stop_reason FROM meta WHERE id=1').fetchone()[0],
+        from tools.okx_overnight import f4r_stop
+        meta=shared.execute('SELECT * FROM meta WHERE id=1').fetchone()
+        acknowledged=f4r_stop.acknowledged(shared,meta) if CONTEXT else False
+        allowed_old=f4r_stop.approved.OLD_SHARED if acknowledged else ''
+        require(shared.execute("SELECT count(*) FROM reservations WHERE (state!='SETTLED' OR actual IS NULL) AND id!=?",
+            (allowed_old,)).fetchone()[0]==0 and not f4r_stop.active_reason(shared,meta),
             'F4_ROOT_ALL_ORIGINAL_DAY_ROWS_SETTLED_NO_UNKNOWN_OR_STOP')
         baseline=read(STATE/'f4-shared/baseline.json',65536);base=strict_json(baseline)
         require(base==dict(schema='HMD_F4_IMMUTABLE_GROWTH_BASELINE_V1',
@@ -653,7 +664,12 @@ def promote(cfg,before,report):
     db=_database(dbpath)
     try:
         _original_settlement(db,reg,settlement)
-        require(db.execute("SELECT count(*) FROM reservations WHERE state!='SETTLED' OR actual IS NULL").fetchone()[0]==0,
+        from tools.okx_overnight import f4r_stop
+        meta=db.execute('SELECT * FROM meta WHERE id=1').fetchone()
+        retained=f4r_stop.approved.OLD_SHARED if f4r_stop.acknowledged(db,meta) else ''
+        require(not f4r_stop.active_reason(db,meta)
+            and db.execute("SELECT count(*) FROM reservations WHERE (state!='SETTLED' OR actual IS NULL) AND id!=?",
+                (retained,)).fetchone()[0]==0,
             'F4_FOREMAN_ORIGINAL_SETTLED_DAY_WORK_NO_UNKNOWN_PENDING')
     finally:db.close()
     if reg['mode']=='eth-archive':

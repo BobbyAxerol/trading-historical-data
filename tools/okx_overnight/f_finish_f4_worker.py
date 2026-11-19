@@ -169,7 +169,8 @@ def work_lease(shared,reg,*,now_ms):
         and row['day']==row['started_ms']//DAY==now_ms//DAY,
         'F4_WORKER_SAME_PENDING_DAY_AND_WORK_LEASE_NOT_RENEWED')
     meta=shared.db.execute('SELECT * FROM meta WHERE id=1').fetchone()
-    require(not meta['stop_reason'] and meta['last_ms']<=now_ms
+    from tools.okx_overnight.f4r_stop import active_reason
+    require(not active_reason(shared.db,meta) and meta['last_ms']<=now_ms
         and meta['growth_highwater']<=GROWTH_CAP,'F4_WORKER_SHARED_STOP_CLOCK_AND_GROWTH_GUARDS')
     return row
 

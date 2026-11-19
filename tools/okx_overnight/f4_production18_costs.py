@@ -258,7 +258,30 @@ def build(config):
     require(type(config) is dict and config.get('manifest_sha256')==packet.MANIFEST,
         'F4_COST_ORIGINAL_EXPLICIT_MANIFEST_REQUIRED')
     fit.digest(config.get('source_zip_sha256'));proofs=Proofs()
-    records,pin,files=_native(proofs,config);density,shadow=_old(proofs,config['manifest_sha256'])
+    records,pin,files=_native(proofs,config)
+    original_manifest=config['manifest_sha256']
+    if packet.CONTEXT:
+        from tools.okx_overnight import f4r_authority as recovery
+        from tools.okx_overnight import f4_production18_bounds as bounds
+        import sqlite3
+        with sqlite3.connect((packet.activation.RUN/'budget.sqlite').as_uri()+'?mode=ro',uri=True) as db:
+            authority,_=recovery.authority(db)
+        bridge,_=proofs.doc(packet.ROOT/'manifest-bridge.json',expected=authority['manifest_bridge_sha256'])
+        current=proofs.read(packet.activation.PHYSICAL/'storage/_primus_metadata/release_manifest.json',
+            expected=recovery.MANIFEST)
+        require(bridge['approved_read_pin']==sha(current)==recovery.MANIFEST
+            and bridge['approved_old_pin']==recovery.OLD_MANIFEST
+            and bridge['old_1e1_bytes_recovered'] is False,'F4R_COST_EXACT_TRANSITIVE_READ_BRIDGE')
+        reg,_=proofs.doc(packet.activation.RUN/'f4-stage-1/canary/registration.json',
+            expected=recovery.OLD_REGISTRATION)
+        origin,_=proofs.doc(packet.activation.RUN/'f4-shared/canonical-origin.json',
+            expected=reg['canonical_origin_sha256'])
+        # Authenticate physical payload locators/inodes/size/mtime and metadata
+        # against the retained OLD basis, not against a newly invented receipt.
+        bounds.origin_inodes(origin,packet.activation.PHYSICAL/'storage',recovery.OLD_MANIFEST,
+            guard=lambda:None)
+        original_manifest=recovery.OLD_MANIFEST
+    density,shadow=_old(proofs,original_manifest)
     pins=dict(source_sha256=config['source_zip_sha256'],manifest_sha256=config['manifest_sha256'],
         old_density_sha256=OLD_RESULT,old_shadow_sha256=SHADOW_RECONCILIATION,maximum_venue_sha256=pin)
     terms=_priced(records,pin,pins,density,shadow)

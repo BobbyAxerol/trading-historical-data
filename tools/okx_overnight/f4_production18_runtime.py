@@ -36,6 +36,7 @@ from tools.okx_overnight.f_finish_f4_pauses import Registry, Series
 from tools.okx_overnight.n02_tests import normal_slot
 from tools.okx_overnight import f4_production18_protocol as protocol
 from tools.okx_overnight import f4_production18_night as night
+from tools.okx_overnight import f4r_context
 
 ROOT=packet.ROOT
 CONTROL=Path(profile.CONTROL)
@@ -46,6 +47,12 @@ MIB,GIB=1024**2,1024**3
 PYTHON='/home/bobby/pool_alpha/.venv-hmd-reader/bin/python'
 WORKER_TOKEN=hashlib.sha256(b'F4-PRODUCTION-20261118-ONE-ORIGINAL-WORKER').hexdigest()
 DEADLINE=night.DEADLINE
+CONTEXT=f4r_context.context()
+FIRST=amendment.FIRST
+ORIGIN=SHARED/'canonical-origin.json'
+if CONTEXT:
+    STAGE,WORKER_TOKEN,DEADLINE,FIRST,ORIGIN=(CONTEXT[k] for k in
+        ('stage','worker_token','deadline','first','origin'))
 
 
 def sha(raw):return hashlib.sha256(raw).hexdigest()
@@ -62,7 +69,7 @@ def frozen_bootstrap(pin,relative,registration_pin):
 def host_bootstrap(source,pin,mode):
     """Frozen host source, existing installed codecs, no checkout-code bind."""
     return [PYTHON,'-I','-B','-c',
-        'import hashlib,sys;from pathlib import Path;'
+        f4r_context.prefix()+'import hashlib,sys;from pathlib import Path;'
         f'p=Path({str(source)!r});r=p.read_bytes();assert hashlib.sha256(r).hexdigest()=={pin!r};'
         'sys.path.insert(0,str(p));'
         'from tools.okx_overnight.f4_production18_runtime import run_cycle;'
@@ -80,9 +87,10 @@ def approved_config():
     value=doc(ROOT/'production-config.json')
     require(value['schema']=='HMD_F4_PRODUCTION_CONFIG_20261118_V1'
         and value['deadline_epoch']==DEADLINE
-        and value['first_preparation_epoch']==amendment.FIRST
+        and value['first_preparation_epoch']==FIRST
         and value['finite_token']==WORKER_TOKEN
-        and value['activation_binding']==doc(ROOT/'authority.json')['binding'],
+        and value['activation_binding']==(doc(ROOT/'authority.json')['authority']['binding'] if CONTEXT
+            else doc(ROOT/'authority.json')['binding']),
         'F4_PRODUCTION_EXACT_FROZEN_CONFIGURATION')
     source=Path(value['source_path'])
     require(source==STAGE/'source.zip' and sha(read(source))==value['source_zip_sha256'],
@@ -130,6 +138,22 @@ class HostMeter:
         before=allocation()['output_bytes'];after=allocation(seen)['output_bytes']
         self.baseline-=before-after;self.canonical_inodes=set(seen)
         self.guard(force=True)
+
+    def snapshot(self):
+        """Unclamped failure receipt; taking it never grants forward work."""
+        try:
+            clock=time.time();sizes=allocation(self.canonical_inodes)
+            used=daily.costs(cpu_millis=math.ceil((self.cpu()-self.cpu0)*1000)
+                    +self.explicit['cpu_millis']+self.external['cpu_millis'],
+                read_bytes=max(measurement.process_io()['rchar']-self.io0,self.explicit['read_bytes'])
+                    +self.decode+self.external['read_bytes'],
+                output_bytes=max(0,self.highwater,sizes['output_bytes']-self.baseline,
+                    self.explicit['output_bytes']),wall_millis=math.ceil((clock-self.started)*1000))
+            return dict(actual_host=used,temp_peak_bytes=max(self.temp,sizes['temp_bytes']),
+                explicit_external=self.external,limits=self.limits,measurement_complete=True)
+        except BaseException as error:
+            return dict(measurement_complete=False,measurement_error_type=type(error).__name__,
+                full_original_reservation_retained=True)
 
     def guard(self,*,force=False):
         clock=time.time()
@@ -187,7 +211,7 @@ def lease_guard(config,db,shared):
     require(shared.binding==dual.binding(config['activation_binding'],config['scope_sha256'])
         and shared.policy==dual.policy(config['scope_sha256']),
         'F4_PRODUCTION_SAME_ORIGINAL_SHARED_LEDGER')
-    require(not shared.db.execute('SELECT stop_reason FROM meta WHERE id=1').fetchone()[0],
+    require(shared.report(now_ms=now_ms())['stop_reason'] is None,
         'F4_PRODUCTION_SHARED_STOP_RETAINED')
 
 
@@ -275,7 +299,7 @@ def paid_canary_credit(config,db,shared,registration,*,manifest_pin,clock):
 
 def admitted_report(config,db,shared,*,manifest_pin,registration=None):
     """Reprice ALL fourteen terms against refreshed original headrooms."""
-    original=doc(ROOT/'authority.json')
+    original=doc(CONTROL/'f4-production-completion-20261118-v1/authority.json' if CONTEXT else ROOT/'authority.json')
     current=finite.status(db,binding=config['activation_binding'],now_ms=now_ms())
     reserved=db.execute('SELECT stage,kind,state,source_sha,reserved FROM reservations WHERE token=?',
         (WORKER_TOKEN,)).fetchone()
@@ -318,6 +342,15 @@ def admitted_report(config,db,shared,*,manifest_pin,registration=None):
 
 def prepare_shared(config):
     """Explicit first creation only; never a fresh day/reset on resumption."""
+    if CONTEXT:
+        require(SHARED.is_dir() and (SHARED/'baseline.json').is_file() and not STAGE.exists(),
+            'F4R_EXISTING_SHARED_LEDGER_BASELINE_NEW_STAGE2_ONLY')
+        with shared_open(config) as shared:
+            state=shared.report(now_ms=now_ms())
+            require(state['pending_reservations']==0 and state['stop_reason'] is None
+                and state['historical_stop_acknowledged'],'F4R_BOTH_OLD_CLOSEOUTS_AND_ACK_REQUIRED')
+        STAGE.mkdir(mode=0o700)
+        return sha(read(SHARED/'baseline.json'))
     require(not SHARED.exists() and not STAGE.exists(),
         'F4_PRODUCTION_NO_OLD_LEDGER_OR_STAGE_ADOPTION')
     SHARED.mkdir(mode=0o700);STAGE.mkdir(mode=0o700)
@@ -366,7 +399,7 @@ def restore_origin(meter,config,reg):
     """New scheduled host process reuses only its initial registration pin."""
     phases=bounds.HostPhases(guard=meter.guard,charge=meter.charge)
     with phases.phase('canonical_reuse') as phase:
-        path=SHARED/'canonical-origin.json';phase.charge('read_bytes',path.stat().st_size)
+        path=ORIGIN;phase.charge('read_bytes',path.stat().st_size)
         raw=read(path,4*MIB)
         require(sha(raw)==reg['canonical_origin_sha256'],
             'F4_PRODUCTION_SCHEDULED_HOST_ORIGINAL_ORIGIN_PIN')
@@ -375,6 +408,30 @@ def restore_origin(meter,config,reg):
 
 
 def run_cycle(mode):
+    """Capture final host costs even for a refusal BEFORE host start intent.
+
+    Unknown worker cost retains its full reservation, never an invented zero
+    or a retry. The exception and all original evidence remain unchanged.
+    """
+    progress={}
+    try:return _run_cycle(mode,progress)
+    except BaseException as exc:
+        folder=STAGE/mode
+        if folder.is_dir() and not (folder/'failure-final-cost.json').exists():
+            meter=progress.get('meter')
+            snapshot=None
+            if meter is not None:
+                snapshot=meter.snapshot()
+            exclusive_json(folder/'failure-final-cost.json',dict(
+                schema='HMD_F4_FAILED_HOST_INCLUSIVE_COST_RETAINED_V1',
+                observed_ms=now_ms(),error_type=type(exc).__name__,reason=str(exc)[:300],
+                host_measured=snapshot,finite_token=WORKER_TOKEN,
+                worker_cost_basis='FULL_RESERVATION_RETAINED_UNLESS_AUTHENTICATED_ACTUAL_TERMINAL',
+                holds_retained=True,automatic_retry=False))
+        raise
+
+
+def _run_cycle(mode,progress):
     """Actual finite worker -> actual users -> CAS, under ONE WORKER hold."""
     require(mode in {'canary','scheduled'},'F4_PRODUCTION_EXACT_FINITE_CYCLE')
     normal_slot();config=approved_config();db=original_db()
@@ -387,7 +444,7 @@ def run_cycle(mode):
             limits=reg['work_limits']
         else:
             limits=config['per_cycle_work_limits']
-        meter=HostMeter(limits,DEADLINE);active={}
+        meter=HostMeter(limits,DEADLINE);progress['meter']=meter;active={}
         def guard():
             meter.guard();lease_guard(config,db,shared)
             if active:
@@ -472,7 +529,7 @@ def register_cycle(mode,config,db,shared,meter,*,schedule_reference=None):
     work=ledger.reserve(kind='work',cycle=cycle_id,item=config['source_zip_sha256'],
         limits=config['per_cycle_work_limits'],now_ms=now_ms())
     meter.deadline=min(DEADLINE,work['deadline_ms']/1000+60)
-    origins=SHARED/'canonical-origin.json'
+    origins=ORIGIN
     phases=bounds.HostPhases(guard=meter.guard,charge=meter.charge)
     if mode=='canary':
         require(not origins.exists(),'F4_PRODUCTION_INITIAL_ORIGIN_CAPTURE_ONCE')
@@ -508,14 +565,14 @@ def register_cycle(mode,config,db,shared,meter,*,schedule_reference=None):
         allocation_baseline_bytes=allocation()['output_bytes'],
         canonical_origin_sha256=origin_pin,
         request_plan_sha256=sha(read(folder/'request-plan.json')),
-        phase_started_epoch=amendment.FIRST,
+        phase_started_epoch=FIRST,
         deadline_epoch=registration_deadline(work['deadline_ms']),
         work_limits=config['per_cycle_work_limits'],work_deadline_ms=work['deadline_ms'],
         boot_id=Path('/proc/sys/kernel/random/boot_id').read_text().strip(),
         storage_identity=[stamp.st_dev,stamp.st_ino],
         host_namespaces={key:os.readlink('/proc/self/ns/'+key) for key in ('net','pid','ipc')},
         plan_clock_ms=observed,
-        container_name='primus-hmd-okx-f4-production18-'+mode)
+        container_name=('primus-hmd-okx-f4r-stage2-' if CONTEXT else 'primus-hmd-okx-f4-production18-')+mode)
     if mode=='scheduled':
         completed=doc(STAGE/'canary/host-cycle-result.json')
         reg.update(canary_publication_sha256=sha(read(STAGE/'host-canary/cycle-publication.json')),

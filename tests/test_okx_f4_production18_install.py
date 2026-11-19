@@ -133,6 +133,8 @@ class InstallSourceTests(unittest.TestCase):
         path=p.STATE/'f4-shared/ledger.sqlite';path.parent.mkdir(parents=True,exist_ok=True)
         db=sqlite3.connect(path)
         db.execute('CREATE TABLE reservations(id TEXT,kind TEXT,cycle TEXT,item TEXT,state TEXT,reserved TEXT,actual TEXT)')
+        db.execute('CREATE TABLE meta(id INTEGER PRIMARY KEY,stop_reason TEXT)')
+        db.execute("INSERT INTO meta VALUES(1,'')")
         return path,db
 
     def test_original_settlement_refuses_missing_unknown_overrun_and_receipt_swap(self):

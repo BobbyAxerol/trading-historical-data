@@ -165,8 +165,10 @@ class Admission:
         require(type(meta['growth_highwater']) is int and 0 <= meta['growth_highwater'] <= daily.GROWTH_CAP,
             'F4_ONGOING_ORIGINAL_CUMULATIVE_GROWTH_NOT_RESET_PER_DAY')
         self._finite_barrier(body)
-        require(self.db.execute("SELECT 1 FROM reservations WHERE state NOT IN ('PENDING','SETTLED') "
-            "OR kind NOT IN ('work','get') LIMIT 1").fetchone() is None,
+        from tools.okx_overnight import f4r_stop
+        retained=f4r_stop.approved.OLD_SHARED if f4r_stop.acknowledged(self.db,meta) else ''
+        require(self.db.execute("SELECT 1 FROM reservations WHERE (state NOT IN ('PENDING','SETTLED') "
+            "OR kind NOT IN ('work','get')) AND id!=? LIMIT 1",(retained,)).fetchone() is None,
             'F4_ONGOING_UNKNOWN_OR_OVERRUN_RETAINED_NO_NEW_ADMISSION')
         pending = list(self.db.execute("SELECT id,kind FROM reservations WHERE state='PENDING' LIMIT 4"))
         allowed = set()

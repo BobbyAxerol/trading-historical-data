@@ -25,12 +25,17 @@ from tools.okx_overnight.n02_bundle import closure, pack
 from tools.okx_overnight.n02_tests import normal_slot
 from tools.okx_overnight import f4_production18_protocol as protocol
 from tools.okx_overnight import f4_production18_night as night
+from tools.okx_overnight import f4r_context
 
 ROOT, TOKEN, REPO = approved.ROOT, approved.TOKEN, approved.REPO
 DEADLINE = night.DEADLINE
 IMAGE = protocol.IMAGE
 MODULE = 'tools/okx_overnight/f4_production18_native.py'
 DOC = 'OKX_F4_PRODUCTION_NATIVE_QUALIFICATION_20261118.md'
+CONTEXT=f4r_context.context()
+if CONTEXT:
+    DEADLINE=CONTEXT['deadline']
+    DOC='OKX_F4_R_NATIVE_QUALIFICATION_20261119.md'
 MIB, GIB = 1024**2, 1024**3
 NEW = tuple('tests.test_okx_finish_f4_'+name for name in (
     'worker', 'controller', 'whole_fit', 'operations', 'schedule', 'amendment',
@@ -45,6 +50,9 @@ NEW = tuple('tests.test_okx_finish_f4_'+name for name in (
     'tests.test_okx_f4_production18_recovery',
     'tests.test_okx_f4_production19_pair',
     'tests.test_okx_f4_metadata_serialization',
+    'tests.test_okx_f4r_recovery',
+    'tests.test_okx_f4r_context',
+    'tests.test_okx_f4r_fit',
     'tests.test_okx_f4_production18_protocol',
     'tests.test_okx_f4_production18_wire_wall',
     'tests.test_okx_f4_production18_native_density',
@@ -87,11 +95,13 @@ def call(argv, timeout=20):
 
 
 def folder_for(attempt, memory_gib):
-    assert type(attempt) is int and attempt in (1, 2, 3, 4, 5, 6, 7)
+    assert type(attempt) is int and attempt in ((8,9,10,11) if CONTEXT else (1,2,3,4,5,6,7))
     assert type(memory_gib) is int and memory_gib in (1, 2)
     assert attempt != 1 or memory_gib == 2
     assert attempt not in (4,7) or memory_gib == 1
     assert attempt not in (5,6) or memory_gib == 2
+    assert attempt not in (8,10) or memory_gib == 2
+    assert attempt not in (9,11) or memory_gib == 1
     return ROOT/('native-%d-%dg' % (attempt, memory_gib))
 
 
@@ -185,6 +195,8 @@ def bootstrap(pin, params):
 
 
 def prior(attempt, memory_gib):
+    if CONTEXT:
+        return r_prior(attempt,memory_gib)
     if attempt == 1: return None
     completed=[]
     # Only terminal previous starts count. A technical correction may freeze
@@ -206,6 +218,33 @@ def prior(attempt, memory_gib):
         and result['report']['status']=='FROZEN_NATIVE_PASS_NOT_COMMISSIONING']
     assert matches,'F4_NATIVE_1G_REQUIRES_ACTUAL_SAME_SOURCE_2G_PASS'
     return matches[-1]
+
+
+def r_prior(attempt,memory_gib):
+    """Two explicit groups only; a failed8 never consumes/transfers start9."""
+    folder_for(attempt,memory_gib)
+    old=approved.activation.RUN/'f4-production-completion-20261118-v1'
+    for number in range(1,8):
+        found=list(old.glob('native-%d-*g/native-start-intent.json'%number))
+        assert len(found)==1
+        value=json.loads(read(found[0].parent/'result.json'))
+        assert value['status'] in {'PASS','STOP_RETAINED'}
+    if attempt==8:return None
+    def result(number,memory):
+        folder=folder_for(number,memory)
+        assert (folder/'native-start-intent.json').is_file()
+        return folder,json.loads(read(folder/'result.json'))
+    if attempt==10:
+        _,first=result(8,2)
+        second=folder_for(9,1)
+        if first['status']=='PASS':
+            _,lower=result(9,1);assert lower['status']=='STOP_RETAINED'
+        else:assert first['status']=='STOP_RETAINED' and not (second/'native-start-intent.json').exists()
+        return None
+    first,value=result(attempt-1,2)
+    assert value['status']=='PASS' and value['failure'] is None
+    assert value['report']['status']=='FROZEN_NATIVE_PASS_NOT_COMMISSIONING'
+    return first
 
 
 def freeze(attempt=1, memory_gib=2):
@@ -239,6 +278,7 @@ def freeze(attempt=1, memory_gib=2):
         deadline_epoch=DEADLINE, memory_bytes=memory_gib*GIB,
         native_cpu_soft=250, native_cpu_hard=255, native_wall_hard=600,
         read_cap_bytes=2*GIB, temp_cap_bytes=128*MIB, density_shape_cpu_hard=90)
+    if CONTEXT:params['execution_context']=CONTEXT['name']
     argv = ['sudo', '-n', 'docker', 'create', '--pull', 'never', '--name',
         'primus-hmd-f4-production18-native-%d-%dg' % (attempt, memory_gib),
         '--restart', 'no', '--read-only', '--network', 'none', '--ipc', 'private',
@@ -269,7 +309,10 @@ def inside(pin, params):
     from collectors.okx.commissioning_kernel import kernel_facts
     from tools.okx_overnight.a1_meter import own_cgroup, process_io
     from tools.okx_overnight.f_finish_f4_rfq_preflight import optional_peak
-    assert params['deadline_epoch'] == DEADLINE and time.time() < DEADLINE-620
+    deadline=DEADLINE
+    if params.get('execution_context')==f4r_context.NAME:
+        from tools.okx_overnight.f4r_authority import DEADLINE as deadline
+    assert params['deadline_epoch'] == deadline and time.time() < deadline-620
     assert params['memory_bytes'] in (GIB, 2*GIB)
     assert (params['native_cpu_soft'], params['native_cpu_hard'], params['native_wall_hard']) == (250, 255, 600)
     signal.alarm(600); resource.setrlimit(resource.RLIMIT_CPU, (250, 255))
@@ -305,7 +348,7 @@ def inside(pin, params):
     events = dict(line.split() for line in (cg/'memory.events').read_text().splitlines())
     passed = (result.wasSuccessful() and not result.skipped and cpu < 250 and reads < 2*GIB
         and density_pass and ongoing_pass)
-    passed &= events['oom_kill'] == '0' and time.time() < DEADLINE-60
+    passed &= events['oom_kill'] == '0' and time.time() < deadline-60
     report = dict(status='FROZEN_NATIVE_PASS_NOT_COMMISSIONING' if passed else 'STOP_RETAINED',
         tests_run=result.testsRun, failures=len(result.failures), errors=len(result.errors), skips=len(result.skipped),
         kernel=kernel, source_zip_sha256=pin, expected_test_ids_sha256=params['expected_test_ids_sha256'],
@@ -360,7 +403,8 @@ def run(attempt=1, memory_gib=2):
         assert sha(call(['git', 'show', 'HEAD:'+name])) == expected, name
     if attempt>=5:
         compatible=json.loads(call(['/usr/bin/python3','-I','-B','-c',
-            protocol.system_metadata_bootstrap(folder/'source.zip',config['source_zip_sha256'])],timeout=15))
+            protocol.system_metadata_bootstrap(folder/'source.zip',config['source_zip_sha256'],
+                context_name=CONTEXT['name'] if CONTEXT else None)],timeout=15))
         assert compatible['version']==[3,10] and compatible['imports']==9
         assert compatible['source_zip_sha256']==config['source_zip_sha256']
         assert compatible['status']=='FROZEN_SYSTEM_METADATA_PASS_NOT_COMMISSIONING'

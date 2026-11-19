@@ -108,9 +108,10 @@ class Registry:
                 self._record(row,Series(*(row[k] for k in ('family','dataset','kind','identity'))),meta['last_ms'])
 
     def _meta(self,now_ms=None):
+        from tools.okx_overnight.f4r_stop import active_reason
         row=self.db.execute('SELECT * FROM meta WHERE id=1').fetchone()
         require(row is not None and row['binding']==self.expected_binding and row['policy']==self.expected_policy
-            and not row['stop_reason'],'F4_PAUSE_SHARED_BINDING_POLICY_OR_GLOBAL_STOP')
+            and not active_reason(self.db,row),'F4_PAUSE_SHARED_BINDING_POLICY_OR_GLOBAL_STOP')
         if now_ms is not None:
             require(type(now_ms) is int and now_ms>=row['last_ms'],'F4_PAUSE_ORIGINAL_CLOCK_NO_ROLLBACK')
         return row

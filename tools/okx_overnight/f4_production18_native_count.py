@@ -98,6 +98,10 @@ def install(db,*,binding,source_sha256,proposal_raw,previous_results_sha256,now_
 
 def maximum():
     with sqlite3.connect((packet.activation.RUN/'budget.sqlite').as_uri()+'?mode=ro',uri=True) as db:
+        if packet.CONTEXT:
+            from tools.okx_overnight import f4r_authority as recovery
+            value,_=recovery.authority(db)
+            return value['max_offline_starts']
         return effective_max(db)
 
 

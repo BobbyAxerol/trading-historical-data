@@ -46,3 +46,32 @@ installed timer observation are still required. No claim of commissioning.
 
 No images built/pulled, environments changed, original evidence removed,
 manifest published, or unrelated work staged. No push/merge in this packet.
+
+## 3. Actual closeout and successor source
+
+Closeout source commit `dc51432`; actual invocation returned
+`F4R_EXACT_OLD_CLOSEOUT_ACKNOWLEDGED_PREP_RESERVED_NOT_MARKET`.
+The original finite hold is BLOCKED with full reserved CPU/read/output and
+proved zero traffic. The original shared work is OVERRUN_STOP at actual late
+settlement time; its full costs, row and meta reason remain. The append-only
+acknowledgement authenticates those exact two row hashes and source authority.
+PREP is pending in the same original DB; no market generation has started.
+
+Explicit frozen generation selection is `F4R_20261119_STAGE2`, not “latest”.
+Stage2 uses a different immutable source/config/registration/origin file;
+the original shared ledger, growth baseline, physical payload and stage1 are
+unchanged. Existing finite/ongoing/root checks recognize only the authenticated
+historical stop, not a second overrun. Root row decoding is consistently
+`sqlite3.Row`; failure paths now capture unclamped host costs even before
+Docker start intent, retaining full reservations if terminal cost is unknown.
+
+Source regression after these changes: **98 PASS /0 skips** in2.345seconds.
+Two intermediate harness failures exposed a missing generated meta table and
+tuple-vs-Row root decoding; both were fixed before any new container start.
+No failed harness result is presented as production acceptance.
+
+Fresh costing must include PREP, both finite cycles, installed observation and
+root finalization. A new mode screen explicitly refuses to truncate a full
+pipeline estimate to the900/3600-second service walls. A total-budget FIT
+alone cannot grant a per-mode FIT. The previous original estimator is retained
+unchanged; fresh qualified measurements will decide the next operational gate.

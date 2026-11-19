@@ -77,14 +77,20 @@ def initial_origin(frozen,measured):
     require(proof['schema']=='HMD_F4_EXECUTED_ORIGINAL_NATIVE_AUDIT_GRAPH_V1'
         and proof['source_zip_sha256']==body['source_sha256'],
         'F4_ONGOING_HOST_ORIGINAL_PROTECTED_ACCEPTANCE_GRAPH')
-    path=ROOT/'f4-stage-1/canary/registration.json'
+    # The protected graph pins the actual predecessor, never a hardcoded
+    # stage1 path or a discovered "latest successful" registration.
+    result_path=Path(proof['actual_original_cycles']['canary']['path'])
+    allowed={ROOT/name/'canary/result.json' for name in ('f4-stage-1','f4-stage-2')}
+    require(result_path in allowed,'F4_ONGOING_HOST_EXACT_PINNED_FINITE_GENERATION')
+    path=result_path.parent/'registration.json'
     measured.charge('read_bytes',path.stat().st_size)
     reg=strict_json(worker.worker.pinned(path,
         proof['actual_original_cycles']['canary']['registration_sha256'],65536))
     require(reg['mode']=='canary' and reg['source_zip_sha256']==body['source_sha256']
         and reg['scope_sha256']==body['scope_sha256'] and reg['activation_binding']==body['activation'],
         'F4_ONGOING_HOST_ORIGINAL_CANARY_PROVENANCE_NOT_NEW_AUTHORITY')
-    path=ROOT/'f4-shared/canonical-origin.json'
+    origin='canonical-origin-stage2.json' if result_path.is_relative_to(ROOT/'f4-stage-2') else 'canonical-origin.json'
+    path=ROOT/'f4-shared'/origin
     measured.charge('read_bytes',path.stat().st_size)
     raw=worker.worker.pinned(path,reg['canonical_origin_sha256'],4*MIB)
     return bounds.origin_inodes(strict_json(raw),STORAGE,reg['manifest_sha256'],guard=measured.guard)
