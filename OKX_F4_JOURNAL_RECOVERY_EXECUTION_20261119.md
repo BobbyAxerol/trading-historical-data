@@ -73,3 +73,12 @@ Correction host regression PASS:43focused fixtures/0skip in2.077s, then
 CPU58.68user+9.92system=68.60s, peakRSS363,232KiB, exit0. An initial focused
 check caught a missing local import (2errors/43); its cost/evidence remain,
 fixed before any corrected freeze or start. No new quota or market retry.
+
+Corrected native42 actually PASS:916tests/0errors/failures/skips, exit0/
+noOOM/restart0,72.068391CPU-s/73.182589worker wall,1,429,419,476read-decodeB,
+306,664KiB RSS. Docker/kernel1CPU2GiB/swap0/RO/netnone/128PIDs verified;
+systemPython3.10 exact-ZIP metadata9imports PASS. Optional cgroup memory.peak
+unavailable is reported UNKNOWN, not invented. Container
+`b9f8ae251c2666109a6abf94d15ea52c7663fa841116efe2d1aa401e188f428e`.
+No canonical mount or real provider requests. Preparation of43 initially
+refused75 at busy normal slot; no job started, no slot bypass.

@@ -35,3 +35,18 @@ pre-market technical correction uses42/43, no additional authority or budget.
 
 42must PASS before the identical ZIP/inventory can freeze43/1GiB. Same
 per-start constraints and fixed PREP end; no further corrected source pair.
+
+## Native43 — identical source, 1 GiB
+
+42actual916/916 PASS/0skip,exit0/noOOM/restart0;72.068391CPU-s,1,429,419,476
+read-decodeB,306,664KiBRSS. SystemPython3.10metadata9imports also PASS.
+
+43freeze after42PASS and normal-slot wait (initial busy refusal75 started
+nothing); source commit `4074c4d74382a56945a1c2f0cd44f40b87e3c694` changes
+only the separate reviewed card relative to the functional source above.
+
+- ZIP SHA256: `f8fb0dc9ecf66843479340ef09d17d83542b551646dfa3ae283869d4ec3002cd`.
+- Native43 config SHA256: `eeb5b0f8ef5ada27f01d3b400db491b7ca0dcb14561ec05cb30d86ef6c0c00e2`.
+- Test-ID SHA256: `7e650880816442fb17a99e554d6d96933da985f331962c2c54b926f55afe4c8d`.
+- All400member hashes and916-test inventory exactly equal42, not rebuilt
+  with omitted tests/source or a different qualification payload.
