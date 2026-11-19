@@ -35,7 +35,8 @@ DOC = 'OKX_F4_PRODUCTION_NATIVE_QUALIFICATION_20261118.md'
 CONTEXT=f4r_context.context()
 if CONTEXT:
     DEADLINE=CONTEXT['deadline']
-    DOC='OKX_F4_R_NATIVE_QUALIFICATION_20261119.md'
+    DOC=('OKX_F4_RM_NATIVE_QUALIFICATION_20261119.md' if CONTEXT['name']==f4r_context.RM_NAME
+        else 'OKX_F4_R_NATIVE_QUALIFICATION_20261119.md')
 MIB, GIB = 1024**2, 1024**3
 NEW = tuple('tests.test_okx_finish_f4_'+name for name in (
     'worker', 'controller', 'whole_fit', 'operations', 'schedule', 'amendment',
@@ -53,6 +54,10 @@ NEW = tuple('tests.test_okx_finish_f4_'+name for name in (
     'tests.test_okx_f4r_recovery',
     'tests.test_okx_f4r_context',
     'tests.test_okx_f4r_fit',
+    'tests.test_okx_f4rm_authority',
+    'tests.test_okx_f4rm_rotation',
+    'tests.test_okx_f4rm_bounded_plan',
+    'tests.test_okx_f4rm_context',
     'tests.test_okx_f4_production18_protocol',
     'tests.test_okx_f4_production18_wire_wall',
     'tests.test_okx_f4_production18_native_density',
@@ -95,13 +100,15 @@ def call(argv, timeout=20):
 
 
 def folder_for(attempt, memory_gib):
-    assert type(attempt) is int and attempt in ((8,9,10,11) if CONTEXT else (1,2,3,4,5,6,7))
+    numbers=((12,13) if CONTEXT and CONTEXT['name']==f4r_context.RM_NAME
+        else (8,9,10,11) if CONTEXT else (1,2,3,4,5,6,7))
+    assert type(attempt) is int and attempt in numbers
     assert type(memory_gib) is int and memory_gib in (1, 2)
     assert attempt != 1 or memory_gib == 2
     assert attempt not in (4,7) or memory_gib == 1
     assert attempt not in (5,6) or memory_gib == 2
-    assert attempt not in (8,10) or memory_gib == 2
-    assert attempt not in (9,11) or memory_gib == 1
+    assert attempt not in (8,10,12) or memory_gib == 2
+    assert attempt not in (9,11,13) or memory_gib == 1
     return ROOT/('native-%d-%dg' % (attempt, memory_gib))
 
 
@@ -223,6 +230,21 @@ def prior(attempt, memory_gib):
 def r_prior(attempt,memory_gib):
     """Two explicit groups only; a failed8 never consumes/transfers start9."""
     folder_for(attempt,memory_gib)
+    if CONTEXT['name']==f4r_context.RM_NAME:
+        from tools.okx_overnight import f4rm_authority as rm
+        base=approved.activation.RUN/'f4r-20261119-v1'
+        assert sha(read(base/'completion.json'))==rm.COMPLETION
+        for name in ('native-10-2g','native-11-1g'):
+            value=json.loads(read(base/name/'result.json'))
+            assert value['status']=='PASS' and value['failure'] is None
+        if attempt==12:
+            assert not list(ROOT.glob('native-*-*g/native-start-intent.json'))
+            return None
+        first=folder_for(12,2);value=json.loads(read(first/'result.json'))
+        assert (first/'native-start-intent.json').is_file()
+        assert value['status']=='PASS' and value['failure'] is None
+        assert value['report']['status']=='FROZEN_NATIVE_PASS_NOT_COMMISSIONING'
+        return first
     old=approved.activation.RUN/'f4-production-completion-20261118-v1'
     for number in range(1,8):
         found=list(old.glob('native-%d-*g/native-start-intent.json'%number))
@@ -269,6 +291,11 @@ def freeze(attempt=1, memory_gib=2):
         for name in sorted(set(previous['source_sha256']) | set(extra))}
     raw, members = pack(files); pin = sha(raw)
     ids = selector_ids(files, selectors)
+    if CONTEXT and CONTEXT['name']==f4r_context.RM_NAME:
+        prior_config=read(approved.activation.RUN/'f4r-20261119-v1/native-11-1g/config.json')
+        assert sha(prior_config)=='f526c72d433a2acd4cd839592d1654dae2851c85e09f2dc8c79f4d3e7807743b'
+        retained=json.loads(prior_config)['params']['expected_test_ids']
+        assert len(retained)==707 and set(retained)<=set(ids), 'F4RM_RETAIN_ALL_707_ORIGINAL_TESTS'
     if previous_result:
         base = json.loads(read(previous_result/'config.json'))
         assert members == base['source_sha256'] and pin == base['source_zip_sha256']
@@ -310,7 +337,7 @@ def inside(pin, params):
     from tools.okx_overnight.a1_meter import own_cgroup, process_io
     from tools.okx_overnight.f_finish_f4_rfq_preflight import optional_peak
     deadline=DEADLINE
-    if params.get('execution_context')==f4r_context.NAME:
+    if params.get('execution_context') in (f4r_context.NAME,f4r_context.RM_NAME):
         from tools.okx_overnight.f4r_authority import DEADLINE as deadline
     assert params['deadline_epoch'] == deadline and time.time() < deadline-620
     assert params['memory_bytes'] in (GIB, 2*GIB)
