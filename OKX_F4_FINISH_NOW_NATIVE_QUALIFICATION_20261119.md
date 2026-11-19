@@ -1,0 +1,26 @@
+# F4 FINISH-NOW — frozen offline qualification
+
+Owner approved the entire immutable FINISH-NOW card e705b80. Full old debt
+and PREP2,500CPU/32GiBread/768MiBout remain. No market scope, timer or
+publication is authorized by an offline PASS alone.
+
+Initial36/37: withdrawn BEFORE any start; immutable ZIP/config and exclusive
+pre-market technical-correction receipt retained. No false native FAIL/PASS.
+Only corrected38/2GiB ->39/1GiB remains, same ZIP/full inventory, zero skips;
+there is no further technical correction or actual market retry.
+
+## Native38 —2GiB, frozen; NOT_RUN at this checkpoint
+
+- Source commit:559f07f36f6d41d566a80de56f3bf55630d8e1c7.
+- Config:05594811c68cc27871baa2ee2e80d9cbda9766e19466ad04bfa06c3c2354bc74.
+- ZIP:fe4b5821c13d4e7e3c8cebbd01f3630eafbfe75e3b651627a178325a064abb61.
+- Inventory:2131fa0504d13c663482949d4ec974b03ee7849c22a67c337e23fbfbaf47b553.
+-901 test IDs;396 code members; all875 prior IDs retained.
+- Existing image only, normal Bobby build slot,1CPU/2GiB/no swap/no network,
+  RO/cap-drop/NNP/128PIDs;255CPU/600wall/2GiBread/128MiBtmpfs and parent
+  60CPU/8MiBout inside FULL PREP. Expanded code<=6MiB/compressed<=4MiB.
+
+Actual pre-native disk check: vda1 available180,662,747,136B; volume available
+1,087,099,478,016B. M5 inactive/dead/PID0/success/restart0. No new stage5
+market container or request.73 tiny source fixtures PASS, zero skips;
+matching-image/native and commissioning remain separate required evidence.
