@@ -90,3 +90,75 @@ Do not create native9 from a failed8. Explicitly select10/11 as the one
 technical correction group already in the owner-approved card, retaining8
 and every older result/source/config. The same original PREP and fixed end
 cover this group; no extra start, budget, GET or manifest authority is created.
+
+## 5. Terminal result — NOT COMMISSIONED
+
+Source/accounting closeout commit `989731c538e3882a73d1be4e0bf1e29ca37f35b7`.
+The original PREP row is now **BLOCKED**, fault
+`ONGOING_MODE_COST_NOT_QUALIFIED`, with the full conservative debit retained:
+1,860 CPU-seconds /11GiB+64MiB read /520MiB output /0GET/0response.
+Those debit dimensions are reserved upper bounds, **not measured CPU or disk**.
+Original finite and shared databases both have **zero pending reservations**.
+The old shared OVERRUN_STOP row/meta reason still exists; only the authenticated
+identified historical stop is acknowledged, not erased or relabeled PASS.
+
+Matching native10/11 each passed707/707 with no skips/OOM/restart. Fresh source,
+actual terminal, prior-cost and input reconciliation passed before pricing.
+The fourteen-term two-finite-cycle arithmetic has no exceeded total cap.
+The complete new remaining pipeline, including closed PREP, installed-cycle
+observation and root finalization, prices conservatively as follows:
+
+| Dimension | Fresh inclusive price | Approved F4-R ceiling |
+| --- | ---: | ---: |
+| CPU |7,561.503 CPU-seconds|8,000 CPU-seconds|
+| Read/decode |116,007,870,050B|120,259,084,288B /112GiB|
+| Retained output |6,200,229,888B|6,442,450,944B /6GiB|
+| GET |4,050|4,500|
+| Responses |1,285,820,370B|1,610,612,736B /1.5GiB|
+
+**STOP is the per-mode proof, not total arithmetic, disk or OOM.** Both REST
+and venue currently call the same full-six-family freeze/run path. The
+conservative full-cycle bound is6,955.308wall-seconds and1,820.501CPU-seconds;
+it cannot qualify either1CPU/1GiB/900second profile. It is a cost bound, NOT
+an observed1h56m execution or a new completed download.
+
+Archive actually has an empty-plan/guarded-idle branch, not the full-six path.
+The conservative screen deliberately has no independently qualified narrower
+archive cost, so it also refuses archive using the full-cycle bound. This
+does NOT prove an idle archive cycle actually takes1h56m or needs more RAM.
+No mode wall was raised or silently truncated to produce a false FIT.
+
+Private evidence root remains the one in section2:
+
+- `complete-pipeline-and-mode-fit.json`: SHA
+  `00d04a05a515f2dbaaf2a202feca31addb63ff9c892f55665093f07f3c9da55e`.
+- `completion.json`: SHA
+  `3a61238b64eba4f60432bb74765710d2eaf701562bdcf6d8a7420573215335a9`;
+  status `NOT_COMMISSIONED_RETAINED_MODE_FIT_STOP`.
+
+Actual inspection on19Nov2026 at about05:28UTC: no stage2 market container;
+the three N2 timers are `not-found/inactive`, not commissioned or running.
+No new market reservation, provider GET, CAS, raw deletion, payload mutation,
+environment installation, image build/pull or other-project change occurred.
+Manifest stays exactly
+`eef3603e2c922b7d156aeb672f09b922ab682d7ea40cee2f3a455fe93336b6c7`.
+Checkpoint/data and all failed/successful source/test evidence are retained.
+
+Physical measurement (not ledger read/output charges): F4-R evidence directory
+uses5,459,968allocated bytes, about5.21MiB. Root free190,547,812,352B
+(177.461GiB); market-data volume free1,073,876,217,856B (1,000.125GiB).
+These are instantaneous host free-space observations, not attribution of all
+host disk changes to HMD. No data payload was downloaded in this recovery.
+
+## 6. Required next decision
+
+The one approved source-correction group10→11 has been consumed. Unused9 is
+not transferable; source changes affecting the frozen pipeline require new
+qualification, not reuse of10/11 as if they tested changed code. Original
+F4-R's market generation remains unused, but its gate is refused.
+
+The proposed single [F4-RM amendment](OKX_F4_RM_BOUNDED_MODE_COMPLETION_PROPOSAL_20261119.md)
+addresses mode-specific incremental planning/checkpoints and qualification,
+then follows the already scoped canary→scheduled→publication→installed-cycle
+sequence automatically only after every gate passes. It is **not activated**
+by this closeout, drafting it, or remaining unused quotas.

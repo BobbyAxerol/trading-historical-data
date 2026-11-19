@@ -67,3 +67,18 @@ Config was frozen after the actual10 PASS; its source-commit ref is
 
 No further correction group or start12 is granted. A matching11 PASS still
 requires full/mode/day price admission before any actual market generation.
+
+### Start11 actual PASS
+
+707/707 PASS,0 failures/errors/skips; CID
+`fa0f17552531d8e6446d79e1e3677031dc10b8ce48433c038e5fe91e1442a1e3`.
+64.075762 CPU-seconds,1,407,683,985 read/decode bytes,305,596 KiB peak RSS,
+64.280125seconds native wall; actual exit0/Pid0/noOOM/restart0.
+Result SHA `53b00affbc59cd1d6315717f9486078d817f55d1c1974798b42099f3ae488339`.
+Actual frozen system Python3.10 preflight PASS, with the same SHA as10.
+
+Independent actual Docker inspection at final closeout confirms8 exited1,
+10/11 exited0, all Pid0/noOOM/restart0. Exactly three new offline containers
+were created:8/10/11. Start9 remains unused and non-transferable. No new image
+was built or pulled. The successful matching pair does not waive the separate
+mode-cost refusal recorded in the [execution result](OKX_F4_R_EXECUTION_20261119.md#5-terminal-result--not-commissioned).
