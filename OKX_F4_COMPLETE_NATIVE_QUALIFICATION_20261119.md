@@ -77,3 +77,8 @@ prospective read/CPU/output checked before freeze AND start. No market retry.
 Native255CPU/600wall/2GiBread/128MiBtmpfs, parent60CPU/8MiBout. Only24PASS
 permits25/1GiB with identical source/inventory; actual total maximum7starts.
 Still-unused measurement150CPU/8GiBread/192MiBout, no second corrective unit.
+
+24actual PASS815/0skip, exit0/noOOM/restart0:78.291714CPU-s,
+1,412,522,313read-decodeB,78.927374wall-s,RSS308,688KiB. Same ZIP/inventory
+25/1GiB config SHA256:
+`929bc65c8149b47c965e1dec3b54c995397451397274a5c26773918450a77bde`.
