@@ -89,7 +89,7 @@ def freeze(storage, *, now_ms, guard, charge, emit, manifest_sha256, mode,
             native += [asdict(p) for p in pages]
     plan=dict(schema='HMD_F4_FROZEN_REQUEST_PLAN_V1',venue_windows=windows,
         core_windows=core,native_windows=native,catalogue=[],spreads=[cycle.SPREAD])
-    require(len(windows)<=33 and len(core)<=4 and len(native)<=6
+    require(len(windows)<=rotation.VENUE_WINDOWS_LIMIT and len(core)<=4 and len(native)<=6
         and len(encoded(plan))<=4*1024**2,'F4RM_BOUNDED_NATIVE_PLAN_BEFORE_LAUNCH')
     # A metrics task contains all FOUR native features, never a partial join.
     proof=dict(status='F4RM_BOUNDED_ONGOING_PLAN_NOT_COMMISSIONING',now_ms=now_ms,

@@ -169,8 +169,9 @@ def venue_inputs(storage, *, now_ms, guard, charge, emit, manifest_sha256=MANIFE
     """
     require(type(now_ms) is int and now_ms > 0 and callable(emit),
         'F4_PUBLIC_INPUT_FIXED_CLOCK_AND_REPORTER')
+    from tools.okx_overnight.f4rm_rotation import VENUE_SERIES_LIMIT
     require(selected_series is None or type(selected_series) is list
-        and len(selected_series)<=18 and len({tuple(v) for v in selected_series})==len(selected_series)
+        and len(selected_series)<=VENUE_SERIES_LIMIT and len({tuple(v) for v in selected_series})==len(selected_series)
         and all(type(v) is list and len(v)==2 and v[0] in {d for _,d in VENUES}
             and type(v[1]) is str for v in selected_series),'F4RM_BOUNDED_EXACT_VENUE_SELECTION')
     wanted=None if selected_series is None else {tuple(v) for v in selected_series}

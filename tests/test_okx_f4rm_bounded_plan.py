@@ -33,10 +33,10 @@ class BoundedPlan(unittest.TestCase):
         self.assertEqual(len(tasks),541)
         proposed=r.select(tasks,mode='venue',accepted=r.empty(),now_ms=NOW)
         selected=[lookup[k] for k in proposed['selected']]
-        self.assertEqual(sum(d==DAILY_ID for d,_ in selected),8)
+        self.assertEqual(sum(d==DAILY_ID for d,_ in selected),16)
         self.assertEqual(sum(d==METRICS_ID for d,_ in selected),5)
         self.assertEqual(sum(d==OHLCV_ID for d,_ in selected),5)
-        self.assertEqual(len(proposed['deferred']),523)
+        self.assertEqual(len(proposed['deferred']),515)
 
     def test_removed_or_expanded_scope_is_rejected(self):
         for rows in (self.records()[:-1],self.records()+[self.records()[0]]):
@@ -72,7 +72,7 @@ class BoundedPlan(unittest.TestCase):
             plan,proof,_,_=p.freeze('/fixture',now_ms=NOW,guard=lambda:None,
                 charge=lambda *args:None,emit=lambda *args:None,manifest_sha256='a'*64,
                 mode='venue',rotation_state=r.empty())
-        self.assertEqual(len(observed),18);self.assertTrue(r.idle_plan(plan))
+        self.assertEqual(len(observed),26);self.assertTrue(r.idle_plan(plan))
         self.assertEqual(proof['core_profiles'],[])
         self.assertFalse(proof['daily_membership_coverage_extended'])
 

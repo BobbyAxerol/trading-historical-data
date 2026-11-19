@@ -47,3 +47,28 @@ The744-test12/13 results still apply ONLY to their historical immutable ZIP,
 not to this new functional source. No native14 or repeated measurement ran.
 Read-only Docker check found no running `primus-hmd*` container before this
 commit. No raw/canonical payload, manifest, environment or updater was changed.
+
+## Daily scheduling capacity correction (source only)
+
+The unchanged venue calendar is every30minutes (48 theoretical slots/day).
+The former8 daily selections/slot allowed at most384 daily selections/day,
+below the retained531-series scope. Even perfect, instant successful cycles
+could not keep that scope at one daily selection per product.
+
+Change only the source lane maximum8→16, keeping the same531 IDs, DAY
+per-product cadence, accepted-only cursor and exact calendar. Derive the
+physical-tail bound26 and native-window bound41 from the same lane constants,
+including all four native features per metrics task. No profile, GET/day cap,
+wall clock, deployed source or timer changes accompany this correction.
+
+A generated48-slot regression visits all531 tasks without duplication within
+one simulated day.768 is theoretical SELECTION capacity, NOT measured fetch
+throughput, publication completion, a daily GET budget or a catch-up ETA.
+Fresh qualification and complete mode/day costing must include16 daily tails
+and the complete-day finalizer before any runtime activation. Historical
+12/13 ZIP evidence and the18-tail/33-window measurement remain unaltered.
+
+Combined source regression after this correction:109 tiny stdlib/model tests
+PASS, zero skips,9.008seconds. This includes daily membership/index,48-slot
+capacity, bounded selection, original finite plan, public-tail, candidate and
+overlap/staging cases. No native codec or real payload claim is made.

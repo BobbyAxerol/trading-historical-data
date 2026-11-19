@@ -17,12 +17,16 @@ PLAN = 'HMD_F4RM_BOUNDED_ROTATION_PROPOSAL_V1'
 LANES = {
     'minute': ('venue', 5, 15*MINUTE),
     'metrics': ('venue', 5, 15*MINUTE),
-    'daily': ('venue', 8, DAY),
+    # Venue's approved calendar is 30 minutes: 8 x 48 < 531 daily tasks.
+    # 16 x 48 gives selection headroom, NOT a promise of GET/cost/coverage fit.
+    'daily': ('venue', 16, DAY),
     'core': ('eth-rest', 4, 15*MINUTE),
     'liquidity': ('eth-rest', 3, 15*MINUTE),
 }
 MAX_TASKS = 600
 MAX_STATE = 56*1024
+VENUE_SERIES_LIMIT = sum(LANES[lane][1] for lane in ('minute','metrics','daily'))
+VENUE_WINDOWS_LIMIT = LANES['minute'][1] + 4*LANES['metrics'][1] + LANES['daily'][1]
 
 
 def task(lane, identity, *, can_extend=True):

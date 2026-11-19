@@ -18,17 +18,31 @@ class RotationTests(unittest.TestCase):
 
     def test_all_daily_scope_retained_and_bounded(self):
         tasks=self.tasks('daily',531);p=self.select(tasks)
-        self.assertEqual(len(p['tasks']),531);self.assertEqual(len(p['selected']),8)
-        self.assertEqual(len(p['deferred']),523)
+        self.assertEqual(len(p['tasks']),531);self.assertEqual(len(p['selected']),16)
+        self.assertEqual(len(p['deferred']),515)
         self.assertFalse(p['scope_removed']);self.assertFalse(p['coverage_complete'])
 
     def test_complete_rotation_does_not_starve(self):
         tasks=self.tasks('daily',531);accepted=m.empty();seen=set()
-        for _ in range(67):
+        for _ in range(34):
             p=self.select(tasks,accepted);seen.update(p['selected']);accepted=m.advance(accepted,p)
         self.assertEqual(len(seen),531);self.assertEqual(len(accepted['accepted']),531)
         self.assertEqual(self.select(tasks,accepted)['selected'],[])
         self.assertLessEqual(len(m.encoded(accepted)),m.MAX_STATE)
+
+    def test_actual_venue_half_hour_calendar_has_selection_capacity_for531_daily_tasks(self):
+        from tools.okx_overnight import n2_services
+        self.assertEqual(n2_services.CALENDARS['venue'],'*-*-* *:00/30:00 UTC')
+        self.assertEqual(m.VENUE_SERIES_LIMIT,26)
+        self.assertEqual(m.VENUE_WINDOWS_LIMIT,41)  # Every metrics task owns FOUR features.
+        tasks=self.tasks('daily',531);accepted=m.empty();seen=[]
+        for slot in range(48):
+            proposed=self.select(tasks,accepted,now=2*DAY+slot*30*MINUTE)
+            seen.extend(proposed['selected']);accepted=m.advance(accepted,proposed)
+        self.assertEqual(len(seen),531);self.assertEqual(len(set(seen)),531)
+        self.assertLessEqual(m.LANES['daily'][1]*48,768)
+        # This fixture models successful selection ONLY, not provider/CAS
+        # completion, request budget, time-to-catch-up or daily health.
 
     def test_selection_does_not_mutate_or_advance_on_failure(self):
         tasks=self.tasks('daily',20);accepted=m.empty();before=copy.deepcopy(accepted)
