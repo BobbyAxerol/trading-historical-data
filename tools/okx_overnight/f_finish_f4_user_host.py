@@ -22,6 +22,7 @@ from tools.okx_overnight import f_finish_f4_consumer as consumer
 from tools.okx_overnight.f_finish_f4_profile import CONTROL
 from tools.okx_overnight.f_finish_f4_supervisor import lease
 from tools.okx_overnight.n02_tests import normal_slot
+from tools.okx_overnight.f4_metadata_number import native_number
 
 MIB,GIB=1024**2,1024**3
 ENVIRONMENTS=(('bobby','.venv'),('bobby','.venv-hmd-reader'),('thanhvuong','.venv'))
@@ -58,12 +59,17 @@ def result(value,params,*,name):
         and all(value.get(k) is False for k in ('environment_changed','consumer_released','commissioned'))
         and value.get('actual_reader_acl_denials') is (params['username'] == 'thanhvuong'),
         'F4_HOST_USERS_ACTUAL_RESULT_BINDING')
+    value=deepcopy(value)
     for key,cap in (('cgroup_cpu_seconds',consumer.CPU+5),('cpu_seconds',consumer.CPU+5),
             ('wall_seconds',consumer.WALL),('read_decode_charged_bytes',consumer.READ),
             ('peak_rss_kib',2*GIB//1024)):
-        number=value.get(key)
+        number=native_number(value.get(key),reason='F4_HOST_USERS_ACTUAL_FINITE_COSTS')
         require(type(number) in (int,float) and math.isfinite(number) and 0 < number <= cap,
             'F4_HOST_USERS_ACTUAL_FINITE_COSTS')
+        # Store canonical native JSON numbers, not Decimal-as-string on the
+        # second precise-reader -> encoded -> root-reader traversal. Financial
+        # fields elsewhere in the document are neither visited nor coerced.
+        value[key]=number
     require(value['cgroup_cpu_seconds'] >= value['cpu_seconds']
         and value.get('codec_versions') == {'pandas':'2.3.3','pyarrow':'24.0.0','duckdb':'1.5.5'},
         'F4_HOST_USERS_ACTUAL_CGROUP_AND_EXISTING_CODECS')

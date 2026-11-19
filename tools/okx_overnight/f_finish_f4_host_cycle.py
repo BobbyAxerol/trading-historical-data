@@ -20,6 +20,7 @@ from tools.okx_overnight import f_finish_f4_meter as dual
 from tools.okx_overnight import f_finish_f4_supervisor as supervisor
 from tools.okx_overnight import f_finish_f4_worker as worker
 from tools.okx_overnight.n02_tests import normal_slot
+from tools.okx_overnight.f4_metadata_number import native_number
 
 MIB=1024**2
 
@@ -51,7 +52,9 @@ def envelope(result,terminal,reg,*,registration_pin,cid):
         and all(result.get(k) is False for k in
             ('consumer_released','accepted_frontier_advanced','commissioned')),
         'F4_HOST_CYCLE_ORIGINAL_EXECUTED_SOURCE_NOT_RELEASE')
-    cpu=terminal.get('cpu_seconds_upper_bound')
+    reason='F4_HOST_CYCLE_ACTUAL_COST_BASIS_BOTH_LEASES_REMAIN_PENDING'
+    try:cpu=native_number(terminal.get('cpu_seconds_upper_bound'),reason=reason)
+    except ValueError:require(False,reason)
     require(type(cpu) in (int,float) and math.isfinite(cpu) and cpu>0
         and terminal.get('cpu_basis')=='LAST_ACTUAL_ONE_CPU_SAMPLE_PLUS_ELAPSED_NOT_FAKE_FINAL_COUNTER'
         and terminal.get('daily_work_settlement_required') is True

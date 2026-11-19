@@ -44,6 +44,7 @@ NEW = tuple('tests.test_okx_finish_f4_'+name for name in (
     'tests.test_okx_f4_production18_native_count',
     'tests.test_okx_f4_production18_recovery',
     'tests.test_okx_f4_production19_pair',
+    'tests.test_okx_f4_metadata_serialization',
     'tests.test_okx_f4_production18_protocol',
     'tests.test_okx_f4_production18_wire_wall',
     'tests.test_okx_f4_production18_native_density',
