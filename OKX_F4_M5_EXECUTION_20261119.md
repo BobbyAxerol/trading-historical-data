@@ -65,3 +65,26 @@ to stage5; retains the same test ID and all875inventory IDs, no weakening
 of the stage5/invalid-mode/traversal refusal. Native33 is NOT started after
 failed32. Use ONLY the card's one conditional corrected pair34/2GiB→35/1GiB;
 all old/native32 costs remain inside FULL PREP, no new grant or reset.
+
+## Qualified pair and actual CREATE-only proof
+
+Corrected ZIP459fbefa6aac801e58662dd516c319cbfa3239ef5e2e817b11e606f82d0079bd
+genuinely PASS875/zero errors/failures/skips in BOTH profiles:
+
+| Profile | CPU-s | Read/decode B | Peak RSS KiB | Actual container |
+| --- | ---: | ---: | ---: | --- |
+|34/2GiB|74.728127|1,412,784,717|308,516|98ef8dc9735b34563b3e8f954605fcb0ae659ed559e475148c390e61987ec480|
+|35/1GiB|68.323351|1,412,780,952|307,948|b46696d1d37efe3cecd4fbe97e287d4dd798591e2a65ce98e828608b521409f2|
+
+Actual terminal exit0/noOOM/restart0, offline/canonical not mounted.
+Source correctionefe5d30; separate config cards57d1022/38860bf.
+No more native correction pair is available under this card.
+
+ONE actual CREATE/inspect passed. Retained container
+2fc3f79bc2da265b2e9a19ec1ee152ff94be29ad606b68f41aee7d86ef6ec723
+remains CREATED/PID0/never STARTed, correct exact image/argv/source/mounts/
+limits.0provider requests. Parent whole-command user1.72+system0.96=2.68CPU-s,
+2.96wall-s,35,136KiB RSS (independent `/usr/bin/time`, includes children).
+Helper self-only1.130505CPU-s is not the inclusive parent measurement.
+Retained fixture1,449,984B. No market financial/day hold or canonical change
+has occurred at this point; fifth five-phase measurement is in progress.
