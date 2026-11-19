@@ -82,3 +82,94 @@ unavailable is reported UNKNOWN, not invented. Container
 `b9f8ae251c2666109a6abf94d15ea52c7663fa841116efe2d1aa401e188f428e`.
 No canonical mount or real provider requests. Preparation of43 initially
 refused75 at busy normal slot; no job started, no slot bypass.
+
+## Corrected qualification, measurement and admission actually performed
+
+Native43/1GiB also PASS916/916, errors/failures/skips0, exit0/noOOM/restart0,
+73.569430CPU-s/74.423179worker-wall-s,1,429,423,916read-decodeB,
+308,232KiBRSS. Its identical400-member ZIP/test multiset matches42. Frozen
+ZIP `f8fb0dc9ecf66843479340ef09d17d83542b551646dfa3ae283869d4ec3002cd`.
+Both exact systemPython3.10 metadata preflights PASS. No image was built.
+
+One offline five-phase measurement actually PASS in48.316075CPU-s,
+65.777551wall-s,4,045,419,805read-decodeB,150,268KiBRSS and136,331,264B
+retained output, no GET/CAS. Full old publication SHA scan, bounded venue
+planner, bounded ETH-REST planner, complete daily finalizer and archive-idle
+source were measured. This did NOT measure the unrotated full finite freeze;
+the distinction became material in the real canary failure below.
+
+The one authorized CREATE/inspect/NO START proof PASS for container
+`972bcb1cc582cf882543fc70df75214cdeb1555aff621b021699e3bc61e44fea`.
+No provider, test/container retry, extra measurement or source replacement.
+
+Fresh costing/admission gates returned READY_FOR_ONE_REAL_CANARY. Inclusive
+price9,757,954CPU-ms/179,962,713,668readB/7,753,170,944outputB fit the new
+11,000CPU-s/176GiBread/8GiBout allowance. FULL PREP stayed charged. Only
+the sixth exact finite successor was reserved, with remaining worker price
+7,257,954CPU-ms/145,602,975,300readB/6,947,864,576outputB. The planned
+3,110GET/1,162,611,750responseB reservation was NOT performed traffic.
+Historical costs, policy hashes, first clock and original GET pool remain.
+
+## Actual stage6 terminal — STOP_RETAINED_NO_RETRY
+
+Real container
+`31aabf8798ab800b7ce4dbf677196fba78a7bff89525dbdfefb54005b566e0f9`
+started19November16:27:45.860421187UTC and exited1 at16:30:07.971002027UTC
+(23:30:07Vietnam), noOOM/restart0/PID0. Actual1CPU/2GiB/swap0/RO/128PIDs
+was verified. Waiter and canary parent are terminal/MainPID0; this is not
+a background job still progressing or waiting for resources.
+
+Original worker error:
+`F4_SOURCE_PHASE_WORKER_OLD_CPU_READ_STOP_RETAINED`.
+It occurred inside `Cycle.run -> freeze -> venue_inputs -> public.probe`
+BEFORE the first GET, while validating old published tails. Last progress
+reported535 physical tails/550 native plans, at daily ZETA-USDT-SWAP.
+The combined old-source fence is92.677285CPU-s/3,528,086,653readB. Last
+whole-worker sample93.279637CPU-s/3,613,134,486read-decodeB is NOT an exact
+phase-terminal measurement and does not establish which limb triggered.
+The later cleanup errors and waiter's empty AssertionError are secondary;
+the original container traceback retains the phase-stop cause.
+
+New finite GET/response counters are0/0; its wire directory is empty. No
+candidate/result/acceptance was produced, no scheduled successor exists,
+and all six updater service/timer descriptors remain NOT_FOUND. Canonical
+manifest is still PASS with19datasets and exact SHA256
+`eef3603e2c922b7d156aeb672f09b922ab682d7ea40cee2f3a455fe93336b6c7`.
+The frozen source ZIP remains unchanged. No old payload/CSV/raw/image was
+deleted, no environment was installed and no public endpoint changed.
+
+The failed worker's finite/shared resource holds remain PENDING/retained;
+this report does not settle/refund or regrant them. Host final measurement
+records35,114CPU-ms/1,713,618,067readB/3,768,320outputB/186,547wall-ms;
+it is not a substitute for complete authenticated worker terminal costs.
+Runtime failure-final-cost.json explicitly retains FULL worker reservation.
+
+## Diagnosis and next gate — no new execution authorization
+
+Source comparison proves a measurement-profile gap: `f4finish_measure`
+called `cycle.freeze(... ongoing_mode=mode, rotation_state=empty())` for
+the bounded venue/REST measurements, whereas the finite canary calls
+`freeze` without rotation/selection and re-reads the full released universe.
+Its frozen plan has556venue windows/5core/6native windows. The measurement
+PASS and fourteen-term financial FIT therefore did not establish that this
+full finite freeze fits the separate worker-old phase fence. This is a
+qualification/planning defect, not evidence of bad market data, an OKX
+endpoint failure, a missing-data gap or insufficient host RAM.
+
+Before a future successor: retain the failed source/receipts and all debt;
+repair qualification so it exercises the EXACT full finite freeze and the
+same cumulative freeze/allocator/union fence, not only bounded ongoing
+profiles. Optimize redundant reader/index/verification work without dropping
+source, precision, provenance or data-quality gates; then measure the whole
+remaining path and price it honestly. Do not simply raise a cap until it
+passes, reset a counter, reuse native rights or treat0GET as an unused start.
+Any new source qualification/financial successor/canary needs a separately
+approved complete recovery card. The current card explicitly grants no
+retry after an actual canary failure, even before wire traffic. F4 remains
+INCOMPLETE; publication/scheduled/updater gates did not run. A1/F5 untouched.
+
+Physical disk snapshot after stop (not symlink totals or packet-only growth):
+`/dev/vda1`178,680,655,872B available; volume `/dev/sda` at
+`/mnt/primus_market_data_01`1,086,665,846,784B available. Logical IO above is
+repeated read/decode accounting, NOT additional stored data. No cleanup
+was authorized or performed in this card.

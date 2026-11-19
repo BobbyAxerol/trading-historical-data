@@ -50,3 +50,18 @@ only the separate reviewed card relative to the functional source above.
 - Test-ID SHA256: `7e650880816442fb17a99e554d6d96933da985f331962c2c54b926f55afe4c8d`.
 - All400member hashes and916-test inventory exactly equal42, not rebuilt
   with omitted tests/source or a different qualification payload.
+
+## Actual43 result — qualification PASS, not commissioning
+
+Container `3a40c9ed1dc3975e33ebf241d720a5c30bd4a799187e3fa144509148bc0d2126`
+actually PASS916/916, errors/failures/skips0, exit0/noOOM/restart0;
+73.569430CPU-s/74.423179worker-wall-s,1,429,423,916read-decodeB,
+308,232KiBRSS. Actual1CPU/1GiB/swap0/RO/netnone/128PIDs and exact-ZIP
+systemPython3.10 metadata9imports PASS. Optional cgroup memory.peak remained
+UNKNOWN/unavailable, not a fabricated peak. Together42/43 consumed two
+actual new offline starts;40/41 never started and are not reusable rights.
+
+The subsequent real stage6 canary FAILED before any provider request.
+These native fixture results remain valid fixture evidence, but do not
+certify the full finite planner's real-density resource fit or commission
+the updater. See the separate journal-recovery execution record.
