@@ -20,3 +20,18 @@ Same source and inventory must subsequently qualify native41/1GiB. Each is
 60CPU parent inside FULL PREP. No real provider or market-work reservation.
 Actual receipts are below the dedicated `f4-journal-recovery-20261119-v1`
 private root; do not substitute old native38/39 evidence for this source.
+
+## Native40 pre-start withdrawal and corrective42 — 2 GiB
+
+40 stopped before container/start-intent on the metadata-context allowlist.
+Its ZIP/config stay immutable;0containers/0GET, no 40/41 retry. The approved
+pre-market technical correction uses42/43, no additional authority or budget.
+
+- Corrected source commit: `730f9b87c84ee5f9b41c27c17c611a512638cc91`.
+- 400complete members,916executions, entire903prior multiset retained.
+- ZIP SHA256: `f8fb0dc9ecf66843479340ef09d17d83542b551646dfa3ae283869d4ec3002cd`.
+- Native42 config SHA256: `45b249144df709913ee3e345ed7903e82d2d72abc83db98c687874d5ea73c2cb`.
+- Test-ID SHA256: `7e650880816442fb17a99e554d6d96933da985f331962c2c54b926f55afe4c8d`.
+
+42must PASS before the identical ZIP/inventory can freeze43/1GiB. Same
+per-start constraints and fixed PREP end; no further corrected source pair.
