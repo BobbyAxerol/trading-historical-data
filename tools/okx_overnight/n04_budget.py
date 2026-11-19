@@ -218,7 +218,10 @@ class DailyLedger:
                 and limits['wall_millis']>60000),'N04_SEPARATE_NETWORK_AND_WORK_RESERVATIONS')
         with self.transaction():
             meta=self.clock(now_ms);day=now_ms//DAY;end=(day+1)*DAY
-            require(now_ms<end-60000,'N04_DAY_FINALIZATION_RESERVE_WAIT_NEXT_UTC_DAY')
+            if now_ms>=end-60000:
+                from tools.okx_overnight import f4now_day
+                if f4now_day.selected():raise AdmissionWait('N04_DAY_FINALIZATION_RESERVE_WAIT_NEXT_UTC_DAY',end)
+                require(False,'N04_DAY_FINALIZATION_RESERVE_WAIT_NEXT_UTC_DAY')
             pending=self.db.execute('SELECT 1 FROM reservations WHERE kind=? AND state=? LIMIT 1',(kind,'PENDING')).fetchone()
             require(pending is None,'N04_PENDING_RESERVATION_RECOVER_BEFORE_NEW_WORK_OR_GET')
             if kind=='get':

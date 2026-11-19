@@ -68,7 +68,8 @@ def frozen_bootstrap(pin,relative,registration_pin):
 
 def container_name(mode):
     require(mode in {'canary','scheduled'},'F4_PRODUCTION_EXPLICIT_CONTAINER_MODE')
-    prefix=('primus-hmd-okx-f4-m5-stage4-' if CONTEXT and
+    prefix=('primus-hmd-okx-f4-now-stage5-' if CONTEXT and
+        CONTEXT['name'] in f4r_context.NOW_CONTEXTS else 'primus-hmd-okx-f4-m5-stage4-' if CONTEXT and
         CONTEXT['name'] in f4r_context.M5_CONTEXTS else 'primus-hmd-okx-f4-m4-stage3-' if CONTEXT and
         CONTEXT['name'] in f4r_context.M4_CONTEXTS else
         'primus-hmd-okx-f4-r-stage2-' if CONTEXT else 'primus-hmd-okx-f4-production18-')
@@ -204,7 +205,7 @@ class HostMeter:
 
 
 def allocation(canonical_inodes=()):
-    roots=[CONTROL/name for name in ('f4-stage-1','f4-stage-2','f4-stage-3','f4-stage-4','f4-shared')
+    roots=[CONTROL/name for name in ('f4-stage-1','f4-stage-2','f4-stage-3','f4-stage-4','f4-stage-5','f4-shared')
         if (CONTROL/name).is_dir()]
     require(roots,'F4_PRODUCTION_EXISTING_OWNED_ROOTS')
     seen=set(canonical_inodes);total=None
@@ -339,7 +340,7 @@ def admitted_report(config,db,shared,*,manifest_pin,registration=None):
     whole={k:original['whole_amended_before'][k]+current['charged'][k]
         -original['original_ledger_before']['charged'][k] for k in packet.WHOLE_CAPS}
     whole_remaining=finite.costs(**{k:packet.WHOLE_CAPS[k]-whole[k]+own[k] for k in whole})
-    clock=now_ms();today=shared.report(now_ms=clock);remaining={k:daily.CAPS[k]-today['charged'][k]
+    clock=now_ms();today=shared.report(now_ms=clock);remaining={k:today['caps'][k]-today['charged'][k]
         for k in daily.costs()}
     if registration is not None:
         from tools.okx_overnight.f_finish_f4_worker import work_lease
@@ -358,7 +359,7 @@ def admitted_report(config,db,shared,*,manifest_pin,registration=None):
     m4=CONTEXT and CONTEXT['name'] in f4r_context.SPLIT_CONTEXTS
     result=fit.screen(terms=terms['terms'],pins=pins,scope=fit.SCOPE,
         f4_remaining=f4,whole_remaining=whole_remaining,
-        daily_remaining=daily.costs(**daily.CAPS) if m4 else remaining,
+        daily_remaining=daily.costs(**today['caps']) if m4 else remaining,
         available_wall_millis=max(0,int((DEADLINE-time.time()-180)*1000)),
         temp_cap_bytes=4*GIB)
     fit.require_fit(result)

@@ -44,6 +44,8 @@ if CONTEXT:
         DOC='OKX_F4_COMPLETE_M4_NATIVE_QUALIFICATION_20261119.md'
     if CONTEXT['name'] in f4r_context.M5_CONTEXTS:
         DOC='OKX_F4_M5_NATIVE_QUALIFICATION_20261119.md'
+    if CONTEXT['name'] in f4r_context.NOW_CONTEXTS:
+        DOC='OKX_F4_FINISH_NOW_NATIVE_QUALIFICATION_20261119.md'
 MIB, GIB = 1024**2, 1024**3
 NEW = tuple('tests.test_okx_finish_f4_'+name for name in (
     'worker', 'controller', 'whole_fit', 'operations', 'schedule', 'amendment',
@@ -92,6 +94,7 @@ NEW = tuple('tests.test_okx_finish_f4_'+name for name in (
 NEW+=('tests.test_okx_f4_origin_bridge','tests.test_okx_f4_host_profile',
     'tests.test_okx_f4complete_m4','tests.test_okx_f4_m4_day')
 NEW+=('tests.test_okx_f4_precreate_shape','tests.test_okx_f4complete_m5')
+NEW+=('tests.test_okx_f4now',)
 SOURCE_ROOTS = (MODULE, 'tools/okx_overnight/f4_production18.py',
     'tools/okx_overnight/f4complete_activation.py',
     'tools/okx_overnight/f4complete_preflight.py',
@@ -106,6 +109,8 @@ SOURCE_ROOTS = (MODULE, 'tools/okx_overnight/f4_production18.py',
     'collectors/b0_discord_monitor.py',
     'tools/okx_overnight/f4_production18_control.py',
     'tools/okx_overnight/f4_m5_waiter.py',
+    'tools/okx_overnight/f4now_waiter.py',
+    'tools/okx_overnight/f4now_activation.py',
     'tools/okx_overnight/f_finish_f4_amendment.py',
     'tools/okx_overnight/f_finish_f4_ongoing_worker.py',
     'tools/okx_overnight/f_finish_f4_ongoing_host.py')
@@ -128,7 +133,8 @@ def call(argv, timeout=20):
 
 
 def folder_for(attempt, memory_gib):
-    numbers=((32,33,34,35) if CONTEXT and CONTEXT['name'] in f4r_context.M5_CONTEXTS else
+    numbers=((36,37,38,39) if CONTEXT and CONTEXT['name'] in f4r_context.NOW_CONTEXTS else
+        (32,33,34,35) if CONTEXT and CONTEXT['name'] in f4r_context.M5_CONTEXTS else
         (28,29,30,31) if CONTEXT and CONTEXT['name'] in f4r_context.M4_CONTEXTS else
         (18,19,20,21,22,23,24,25,26,27) if CONTEXT and CONTEXT['name']==f4r_context.COMPLETE_M3_NAME else
         (18,19,20,21,22,23,24,25) if CONTEXT and CONTEXT['name']==f4r_context.COMPLETE_M2_NAME else
@@ -143,8 +149,8 @@ def folder_for(attempt, memory_gib):
     assert attempt != 1 or memory_gib == 2
     assert attempt not in (4,7) or memory_gib == 1
     assert attempt not in (5,6) or memory_gib == 2
-    assert attempt not in (8,10,12,14,16,18,20,22,24,26,28,30,32,34) or memory_gib == 2
-    assert attempt not in (9,11,13,15,17,19,21,23,25,27,29,31,33,35) or memory_gib == 1
+    assert attempt not in (8,10,12,14,16,18,20,22,24,26,28,30,32,34,36,38) or memory_gib == 2
+    assert attempt not in (9,11,13,15,17,19,21,23,25,27,29,31,33,35,37,39) or memory_gib == 1
     return ROOT/('native-%d-%dg' % (attempt, memory_gib))
 
 
@@ -266,6 +272,22 @@ def prior(attempt, memory_gib):
 def r_prior(attempt,memory_gib):
     """Two explicit groups only; a failed8 never consumes/transfers start9."""
     folder_for(attempt,memory_gib)
+    if CONTEXT['name'] in f4r_context.NOW_CONTEXTS:
+        assert not (approved.activation.RUN/'f4-stage-5').exists()
+        terminal=json.loads(read(ROOT/'m5-full-terminal.json'))
+        assert terminal['status']=='M5_FULL_DEBIT_RETAINED_NO_PROVIDER'
+        if attempt==36:
+            assert CONTEXT['name']==f4r_context.NOW_NAME
+            assert not list(ROOT.glob('native-*-*g/native-start-intent.json'))
+            return None
+        if attempt==38:
+            assert CONTEXT['name']==f4r_context.NOW_CORRECTED_NAME
+            values=[json.loads(read(p.parent/'result.json')) for p in ROOT.glob('native-3[67]-*g/native-start-intent.json')]
+            assert values and any(v['status']=='STOP_RETAINED' for v in values)
+            return None
+        first=folder_for(attempt-1,2);value=json.loads(read(first/'result.json'))
+        assert value['status']=='PASS' and value['failure'] is None
+        return first
     if CONTEXT['name'] in f4r_context.M5_CONTEXTS:
         assert not (approved.activation.RUN/'f4-stage-4').exists()
         old=approved.activation.RUN/'f4complete-m4-20261119-v1'
@@ -464,7 +486,7 @@ def freeze(attempt=1, memory_gib=2):
     # from the earlier source map.
     roots = list(SOURCE_ROOTS)+list(previous['source_sha256'])+[
         name.replace('.', '/')+'.py' for name in NEW]
-    if CONTEXT and CONTEXT['name'] in f4r_context.M5_CONTEXTS:
+    if CONTEXT and CONTEXT['name'] in (*f4r_context.M5_CONTEXTS,*f4r_context.NOW_CONTEXTS):
         # Full transitive closure of EVERY retained selector and all explicit
         # dynamic production roots. Only unreferenced completed measurement
         # entrypoints are no longer arbitrary roots; no test/source transform.
@@ -478,12 +500,13 @@ def freeze(attempt=1, memory_gib=2):
             else:raise AssertionError('F4M5_EVERY_PREVIOUS_SELECTOR_MUST_HAVE_SOURCE')
     # Explicit roots supply dynamically selected worker/controller entry points.
     # No local source is imported to invent a qualification or expected count.
-    extra = closure(REPO, roots)
+    expansion=f4r_context.expanded_cap(CONTEXT['name'] if CONTEXT else '')
+    extra = closure(REPO, roots,expanded_cap=expansion)
     for name, raw in extra.items(): assert call(['git', 'show', head+':'+name]) == raw, name
-    names=(set(extra) if CONTEXT and CONTEXT['name'] in f4r_context.M5_CONTEXTS
+    names=(set(extra) if CONTEXT and CONTEXT['name'] in (*f4r_context.M5_CONTEXTS,*f4r_context.NOW_CONTEXTS)
         else set(previous['source_sha256']) | set(extra))
     files = {name:call(['git', 'show', head+':'+name]) for name in sorted(names)}
-    raw, members = pack(files); pin = sha(raw)
+    raw, members = pack(files,expanded_cap=expansion); pin = sha(raw)
     ids = selector_ids(files, selectors)
     if CONTEXT and CONTEXT['name'] in f4r_context.FULL_CONTEXTS:
         prior_config=read(approved.activation.RUN/'f4rm-20261119-v1/native-12-2g/config.json')
@@ -505,8 +528,11 @@ def freeze(attempt=1, memory_gib=2):
         if CONTEXT['name'] in f4r_context.M5_CONTEXTS:
             retained=json.loads(read(approved.activation.RUN/'f4complete-m4-20261119-v1/native-30-2g/config.json'))['params']['expected_test_ids']
             assert len(retained)==857 and set(retained)<=set(ids),'F4M5_RETAIN_ALL_857_IDS'
+        if CONTEXT['name'] in f4r_context.NOW_CONTEXTS:
+            retained=json.loads(read(approved.activation.RUN/'f4complete-m5-20261119-v1/native-34-2g/config.json'))['params']['expected_test_ids']
+            assert len(retained)==875 and set(retained)<=set(ids),'F4NOW_RETAIN_ALL_875_IDS'
         import io,zipfile
-        assert sum(v.file_size for v in zipfile.ZipFile(io.BytesIO(raw)).infolist())<=4194304,\
+        assert sum(v.file_size for v in zipfile.ZipFile(io.BytesIO(raw)).infolist())<=expansion,\
             'F4_NATIVE_FULL_EXPANSION_CAP_BEFORE_ANY_START'
     if CONTEXT and CONTEXT['name']==f4r_context.RM_NAME:
         prior_config=read(approved.activation.RUN/'f4r-20261119-v1/native-11-1g/config.json')

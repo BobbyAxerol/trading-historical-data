@@ -47,7 +47,7 @@ ROOT_FINALIZATION_RESERVE = protocol.ROOT_FINALIZATION_RESERVE
 
 def host_allocation(canonical_inodes=()):
     """Host-only borrowed OLD shadow accounting; no worker schema changes."""
-    roots=[ROOT/name for name in ('f4-stage-1','f4-stage-2','f4-stage-3','f4-stage-4','f4-shared','f4-ongoing')
+    roots=[ROOT/name for name in ('f4-stage-1','f4-stage-2','f4-stage-3','f4-stage-4','f4-stage-5','f4-shared','f4-ongoing')
         if (ROOT/name).is_dir()]
     require(roots,'F4_ONGOING_HOST_EXISTING_OWNED_ALLOCATION_ROOTS')
     seen=set(canonical_inodes);result=None
@@ -80,7 +80,7 @@ def initial_origin(frozen,measured):
     # The protected graph pins the actual predecessor, never a hardcoded
     # stage1 path or a discovered "latest successful" registration.
     result_path=Path(proof['actual_original_cycles']['canary']['path'])
-    allowed={ROOT/name/'canary/result.json' for name in ('f4-stage-1','f4-stage-2','f4-stage-3','f4-stage-4')}
+    allowed={ROOT/name/'canary/result.json' for name in ('f4-stage-1','f4-stage-2','f4-stage-3','f4-stage-4','f4-stage-5')}
     require(result_path in allowed,'F4_ONGOING_HOST_EXACT_PINNED_FINITE_GENERATION')
     path=result_path.parent/'registration.json'
     measured.charge('read_bytes',path.stat().st_size)
@@ -89,7 +89,8 @@ def initial_origin(frozen,measured):
     require(reg['mode']=='canary' and reg['source_zip_sha256']==body['source_sha256']
         and reg['scope_sha256']==body['scope_sha256'] and reg['activation_binding']==body['activation'],
         'F4_ONGOING_HOST_ORIGINAL_CANARY_PROVENANCE_NOT_NEW_AUTHORITY')
-    origin=('canonical-origin-stage4.json' if result_path.is_relative_to(ROOT/'f4-stage-4') else
+    origin=('canonical-origin-stage5.json' if result_path.is_relative_to(ROOT/'f4-stage-5') else
+        'canonical-origin-stage4.json' if result_path.is_relative_to(ROOT/'f4-stage-4') else
         'canonical-origin-stage3.json' if result_path.is_relative_to(ROOT/'f4-stage-3') else
         'canonical-origin-stage2.json' if result_path.is_relative_to(ROOT/'f4-stage-2') else 'canonical-origin.json')
     path=ROOT/'f4-shared'/origin
@@ -255,7 +256,17 @@ def run(mode):
         stamp = int(time.time()*1000)
         cycle_pin = hashlib.sha256(encoded([CONFIG_SCHEMA, config['source_zip_sha256'],
             config['commissioning_certificate_sha256'], hashlib.sha256(frontier_raw).hexdigest(), mode, stamp])).hexdigest()
-        work = admission.reserve_work(cycle=cycle_pin, limits=config['work_limits'][mode], now_ms=stamp)
+        try:
+            work = admission.reserve_work(cycle=cycle_pin, limits=config['work_limits'][mode], now_ms=stamp)
+        except daily.AdmissionWait as exc:
+            # Only BEFORE Work admission. Never catch/convert an actual cycle
+            # failure into WAIT or replay an admitted provider transaction.
+            require(context and context['name'] in f4r_context.NOW_CONTEXTS,
+                'F4NOW_TYPED_WAIT_EXPLICIT_CONTEXT')
+            return dict(status='WAITING_PRE_WORK_QUOTA_OR_DAY_NO_WORK_STARTED',
+                reason=str(exc),not_before_ms=exc.until_ms,provider_requests=0,
+                updater_cycle_complete=False,source_zip_sha256=config['source_zip_sha256'],
+                mode=mode,pre_work_cost=measured.measure(force=True))
         folder = ROOT/'f4-ongoing'/cycle_pin
         require(not folder.exists() and not folder.is_symlink(), 'F4_ONGOING_COORDINATOR_NEW_ORIGINAL_WORK_FOLDER')
         folder.parent.mkdir(mode=0o700, exist_ok=True); folder.mkdir(mode=0o700)

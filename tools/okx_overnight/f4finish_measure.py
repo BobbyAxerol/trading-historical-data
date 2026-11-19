@@ -42,6 +42,10 @@ if MANAGER_CORRECTED:
     if SELECTED['name'] in context.M5_CONTEXTS:
         FOLDER=ROOT/'whole-mode-measurement-m5'
         UNIT='primus-hmd-okx-f4complete-measure-m5-20261119'
+    if SELECTED['name'] in context.NOW_CONTEXTS:
+        suffix='now-corrected' if SELECTED['name']==context.NOW_CORRECTED_NAME else 'now'
+        FOLDER=ROOT/('whole-mode-measurement-'+suffix)
+        UNIT='primus-hmd-okx-f4complete-measure-'+suffix+'-20261119'
 
 
 def sha(raw):return hashlib.sha256(raw).hexdigest()

@@ -141,7 +141,7 @@ def work_limits(priced):
 def prepare():
     """Close original PREP once and reserve ONE WORKER only after whole FIT."""
     normal_slot();resource.setrlimit(resource.RLIMIT_CPU,(55,60))
-    if CONTEXT and CONTEXT['name'] in f4r_context.M5_CONTEXTS:
+    if CONTEXT and CONTEXT['name'] in (*f4r_context.M5_CONTEXTS,*f4r_context.NOW_CONTEXTS):
         from tools.okx_overnight.f4_host_profile import enforce
         enforce()
     authority,state=packet.authority();packet.activation.host()
@@ -149,7 +149,7 @@ def prepare():
         from tools.okx_overnight.f4finish_preflight import require_possible
         require_possible(policy=f4r_context.authority_module(CONTEXT['name']))
     cfg=qualified_source()
-    if CONTEXT and CONTEXT['name'] in f4r_context.M5_CONTEXTS:
+    if CONTEXT and CONTEXT['name'] in (*f4r_context.M5_CONTEXTS,*f4r_context.NOW_CONTEXTS):
         from tools.okx_overnight.f4_m5_precreate import require_pass
         require_pass(cfg['source_zip_sha256'])
     require(sha(read(runtime.STORAGE/'_primus_metadata/release_manifest.json'))==packet.MANIFEST,
@@ -173,7 +173,9 @@ def prepare():
     f4,whole=headrooms(authority,state)
     report=fit.screen(terms=costs['terms'],pins=costs['pins'],scope=fit.SCOPE,
         f4_remaining=f4,whole_remaining=whole,
-        daily_remaining=daily.costs(**daily.CAPS),
+        daily_remaining=daily.costs(**daily.read_status(SHARED/'ledger.sqlite',
+            binding=runtime.dual.binding(config['activation_binding'],config['scope_sha256']),
+            policy_digest=runtime.dual.policy(config['scope_sha256']),now_ms=now_ms())['caps']),
         available_wall_millis=max(0,int((min(DEADLINE,(now_ms()//daily.DAY+1)*daily.DAY/1000)
             -time.time()-180)*1000)),
         temp_cap_bytes=4*GIB)
@@ -210,6 +212,9 @@ def prepare():
             for mode,record in finish_cost['modes'].items()}
         config['finish_inclusive_price']=complete['inclusive_new_price']
         config['finish_prep_debit']=finish_cost['prep_debit']
+        if CONTEXT['name'] in f4r_context.NOW_CONTEXTS:
+            config['finish_now_mode_prices']={mode:{k:record['transaction'][k]
+                for k in daily.CAPS} for mode,record in finish_cost['modes'].items()}
         config['finite_hold_includes_installed_observation_and_closeout']=True
     else:
         config['ongoing_work_limits']={mode:dict(limits,wall_millis=min(limits['wall_millis'],
@@ -260,7 +265,7 @@ def prepare():
 def queue_scheduled():
     """Real root-owned timer; distinct work reserved only after canary settles."""
     normal_slot()
-    if CONTEXT and CONTEXT['name'] in f4r_context.M5_CONTEXTS:
+    if CONTEXT and CONTEXT['name'] in (*f4r_context.M5_CONTEXTS,*f4r_context.NOW_CONTEXTS):
         from tools.okx_overnight.f4_host_profile import enforce
         enforce()
     config=runtime.approved_config();db=runtime.original_db()
@@ -278,7 +283,7 @@ def queue_scheduled():
             from tools.okx_overnight.f4_m4_day import cycle_price,fits
             priced=doc(ROOT/'whole-fit-before-admission-pair700.json')['priced_subset_with_margin']
             clock=now_ms();state=shared.report(now_ms=clock)
-            remaining={k:daily.CAPS[k]-state['charged'][k] for k in daily.CAPS}
+            remaining={k:state['caps'][k]-state['charged'][k] for k in daily.CAPS}
             if not fits(cycle_price(priced),remaining,now_ms=clock,
                     deadline_ms=int(DEADLINE*1000),delay_ms=600000):
                 require((clock//daily.DAY+1)*daily.DAY+600000<int(DEADLINE*1000),
@@ -324,7 +329,7 @@ def queue_scheduled():
 def heartbeat():
     """A progress document only; not a synthetic commissioning certificate."""
     normal_slot()
-    if CONTEXT and CONTEXT['name'] in f4r_context.M5_CONTEXTS:
+    if CONTEXT and CONTEXT['name'] in (*f4r_context.M5_CONTEXTS,*f4r_context.NOW_CONTEXTS):
         from tools.okx_overnight.f4_host_profile import enforce
         enforce()
     config=runtime.approved_config();db=runtime.original_db()

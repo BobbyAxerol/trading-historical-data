@@ -103,9 +103,10 @@ def _native(proofs,config):
             and (inventory is None or inventory==ids) and (files is None or files==source),
             'F4_COST_EXACT_SAME_TEST_IDS_AND_SOURCE_MEMBERS_NOT_COUNTS_ALONE')
         with zipfile.ZipFile(io.BytesIO(raw)) as zipped:
+            from tools.okx_overnight.f4r_context import expanded_cap
             members=zipped.namelist()
             require(len(members)==len(set(members)) and set(members)==set(source)
-                and sum(v.file_size for v in zipped.infolist())<=4*MIB
+                and sum(v.file_size for v in zipped.infolist())<=expanded_cap(params.get('execution_context',''))
                 and all(not Path(v).is_absolute() and '..' not in Path(v).parts and '\\' not in v for v in members),
                 'F4_COST_EXACT_BOUNDED_NATIVE_SOURCE_CLOSURE')
             require(all(sha(zipped.read(v))==source[v] for v in members),'F4_COST_NATIVE_SOURCE_MEMBER_BYTES')

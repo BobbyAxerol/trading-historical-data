@@ -125,6 +125,76 @@ class ScopedDay(unittest.TestCase):
         bad=copy.deepcopy(self.receipt);bad['authority']['day_caps']['requests']+=1
         with self.assertRaises(f.Refused):day.install(self.shared.db,bad)
 
+    def prices(self):
+        return {mode:daily.costs(cpu_millis=1000,wall_millis=120000,
+            read_bytes=2*f.GIB,output_bytes=2*1024**2,requests=10,response_bytes=1024)
+            for mode in day.ORDER}
+
+    def test_priority_then_expiry_never_changes_original_charges(self):
+        self.install();state=self.shared.report(now_ms=self.now)
+        for mode in ('eth-rest','eth-archive'):
+            self.assertEqual(day.decision(self.shared.db,state=state,mode=mode,
+                prices=self.prices(),now_ms=self.now)['reason'],'PRIORITIZE_FIRST_REQUIRED_MODE')
+        self.assertIsNone(day.decision(self.shared.db,state=state,mode='venue',prices=self.prices(),now_ms=self.now))
+        value=dict(status='F4_ACTUAL_SCHEDULED_ONGOING_CYCLE_SETTLED',mode='venue',scheduled_execution_observed=True)
+        day.record_observation(self.shared.db,mode='venue',value=value)
+        self.assertEqual(day.wanted(self.shared.db),'eth-rest')
+        with self.assertRaises(f.Refused):day.record_observation(self.shared.db,mode='venue',value=value)
+        self.assertEqual(state['charged'],self.shared.report(now_ms=self.now)['charged'])
+
+    def test_wait_has_measured_bounded_cost_and_immutable_record_not_work(self):
+        self.install();before=tuple(self.shared.db.execute('SELECT * FROM meta').fetchone())
+        value=dict(reason='NORMAL_SHARED_SLOT',provider_requests=0)
+        cost=dict(cpu_millis=1,read_bytes=2,output_bytes=3)
+        day.record_deferral(self.shared.db,key='fixture',value=value,cost=cost)
+        self.assertEqual(tuple(self.shared.db.execute('SELECT * FROM meta').fetchone()),before)
+        self.assertEqual(self.shared.db.execute('SELECT count(*) FROM reservations').fetchone()[0],0)
+        with self.assertRaises(sqlite3.IntegrityError):self.shared.db.execute('DELETE FROM '+day.DEFERS)
+        with self.assertRaises(f.Refused):day.record_deferral(self.shared.db,key='over',value=value,
+            cost=dict(cost,cpu_millis=day.DEFER_CAP['cpu_millis']))
+
+    def test_other_serialized_cycle_waits_but_unknown_pending_stops(self):
+        self.install();state=self.shared.report(now_ms=self.now);state['pending_reservations']=1
+        self.assertEqual(day.decision(self.shared.db,state=state,mode='venue',prices=self.prices(),
+            now_ms=self.now,other_cycle=True)['reason'],'OTHER_OWN_CYCLE_ACTIVE')
+        with self.assertRaises(f.Refused):day.decision(self.shared.db,state=state,mode='venue',
+            prices=self.prices(),now_ms=self.now)
+
+    def test_unperformed_or_out_of_order_observation_is_never_accepted(self):
+        self.install()
+        for mode,status,scheduled in (('venue','WAITING_PRE_WORK_ADMISSION_NO_WORK_STARTED',True),
+                ('venue','F4_ACTUAL_SCHEDULED_ONGOING_CYCLE_SETTLED',False),
+                ('eth-rest','F4_ACTUAL_SCHEDULED_ONGOING_CYCLE_SETTLED',True)):
+            with self.assertRaises(f.Refused):day.record_observation(self.shared.db,mode=mode,
+                value=dict(mode=mode,status=status,scheduled_execution_observed=scheduled))
+        self.assertEqual(day.observed(self.shared.db),{})
+
+    def test_full_work_lease_never_straddles_temporary_authority_end(self):
+        self.install()
+        stamp=a.DEADLINE*1000-120000
+        with self.assertRaises(daily.AdmissionWait):self.shared.reserve(kind='work',cycle='d'*64,item='e'*64,
+            limits=daily.costs(wall_millis=240000),now_ms=stamp)
+        self.assertEqual(self.shared.db.execute('SELECT count(*) FROM reservations').fetchone()[0],0)
+
+    def test_final_utc_minute_defers_without_clock_or_work(self):
+        self.install();before=tuple(self.shared.db.execute('SELECT * FROM meta').fetchone())
+        with self.assertRaises(daily.AdmissionWait):self.shared.reserve(kind='work',cycle='d'*64,item='e'*64,
+            limits=daily.costs(wall_millis=120000),now_ms=(self.now//daily.DAY+1)*daily.DAY-1000)
+        self.assertEqual(tuple(self.shared.db.execute('SELECT * FROM meta').fetchone()),before)
+
+    def test_done_or_expired_keeps_overspent_day_waiting_not_fresh_pool(self):
+        self.install();self.shared.reserve(kind='work',cycle='d'*64,item='e'*64,
+            limits=daily.costs(read_bytes=80*f.GIB,wall_millis=120000),now_ms=self.now+1)
+        self.shared.db.execute('CREATE TABLE '+day.DONE+'(body TEXT)')
+        state=self.shared.report(now_ms=self.now+2)
+        # A pending genuine Work is NOT a harmless quota WAIT.
+        with self.assertRaises(f.Refused):day.decision(self.shared.db,state=state,mode='venue',
+            prices=self.prices(),now_ms=self.now+2)
+        state['pending_reservations']=0
+        self.assertEqual(state['charged']['read_bytes'],80*f.GIB)
+        self.assertEqual(day.decision(self.shared.db,state=state,mode='venue',prices=self.prices(),
+            now_ms=self.now+2)['reason'],'SHARED_DAY_OR_AUTHORITY_QUOTA')
+
 class Context(unittest.TestCase):
     def test_new_context_pairs_paths_and_legacy_bounds(self):
         for name,pair in ((c.NOW_NAME,('native-36-2g','native-37-1g')),
@@ -136,5 +206,36 @@ class Context(unittest.TestCase):
         with patch.dict(os.environ,{c.KEY:''}):
             self.assertEqual(c.expanded_cap(),4*1024**2)
             self.assertEqual(c.stage_pattern(),'f4-stage-[1-4]')
+
+    def test_stage5_real_registration_only_in_explicit_now_context_and_stage6_never(self):
+        from tests.test_okx_finish_f4_worker import registration,NOW
+        from tools.okx_overnight import f_finish_f4_worker as w
+        reg=registration();reg['relative_folder']='f4-stage-5/fixtures'
+        with patch.dict(os.environ,{c.KEY:c.NOW_NAME}):
+            self.assertEqual(w.registration(reg,relative=reg['relative_folder'],now=NOW),reg['work_limits'])
+            reg['relative_folder']='f4-stage-6/fixtures'
+            with self.assertRaises(ValueError):w.registration(reg,relative=reg['relative_folder'],now=NOW)
+
+    def test_no_mandatory_tomorrow_and_exact_six_action_units(self):
+        from tools.okx_overnight import f4now_waiter as w
+        self.assertEqual(w.NOT_BEFORE,a.FIRST)
+        self.assertEqual(w.next_step(now=a.FIRST+1,canary=False,scheduled=False,installed=False,observed={}), 'CANARY')
+        for name in ('canary','queue','heartbeat','alert','complete','install','finish'):
+            code=w.bootstrap('a'*64,'print("fixture")');compile(code,'<now-frozen>','exec')
+            args=w.argv(name,code,root=name in ('alert','complete','install','finish'))
+            self.assertIn('--property=Restart=no',args)
+        with self.assertRaises(AssertionError):w.argv('retry','')
+
+    def test_protected_prices_preserve_mode_work_and_network_caps(self):
+        from tests.test_okx_f4_production18_ongoing import OngoingCoordinatorTests
+        from tools.okx_overnight import f4_production18_protocol as p
+        cfg=OngoingCoordinatorTests().config()
+        cfg['finish_now_mode_prices']={m:dict(v,requests=10,response_bytes=1024) for m,v in cfg['work_limits'].items()}
+        with patch.dict(os.environ,{c.KEY:c.NOW_NAME}):
+            self.assertIs(p.checked_config(cfg),cfg)
+            bad=copy.deepcopy(cfg);bad['finish_now_mode_prices']['venue']['read_bytes']+=1
+            with self.assertRaises(f.Refused):p.checked_config(bad)
+        with patch.dict(os.environ,{c.KEY:''}):
+            with self.assertRaises(ValueError):p.checked_config(cfg)
 
 if __name__=='__main__':unittest.main()

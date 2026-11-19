@@ -8,6 +8,8 @@ TABLE='f4_finish_now_shared_authority_20261119'
 DONE='f4_finish_now_commissioning_complete_20261119'
 OBS='f4_finish_now_observations_20261119'
 ORDER=('venue','eth-rest','eth-archive')
+DEFERS='f4_finish_now_deferrals_20261119'
+DEFER_CAP=dict(cpu_millis=80000,read_bytes=2*1024**3,output_bytes=8*1024**2)
 
 def exists(db,name):
     return db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?",(name,)).fetchone() is not None
@@ -61,3 +63,58 @@ def lease_end(db,*,now_ms,ordinary_end):
     if not selected() or not exists(db,TABLE) or exists(db,DONE):return ordinary_end
     authenticated(db)
     return min(ordinary_end,a.DEADLINE*1000) if now_ms<a.DEADLINE*1000 else ordinary_end
+
+def checked_prices(prices,limits):
+    from tools.okx_overnight import n04_budget as d
+    a.finite.require(type(prices) is dict and set(prices)==set(ORDER),'F4NOW_THREE_QUALIFIED_MODE_PRICES')
+    for mode,price in prices.items():
+        a.finite.require(type(price) is dict and d.costs(**price)==price
+            and all(limits[mode][k]==price[k] for k in ('cpu_millis','read_bytes','output_bytes','wall_millis'))
+            and all(price[k]<=a.DAY_CAPS[k] for k in d.CAPS),'F4NOW_SAME_PROTECTED_QUALIFIED_TRANSACTION_PRICE')
+    return prices
+
+def decision(db,*,state,mode,prices,now_ms,other_cycle=False):
+    """Read-only pre-Work admission. WAIT is neither failure nor completion."""
+    from tools.okx_overnight import n04_budget as d
+    a.finite.require(mode in ORDER and not state['stop_reason'],'F4NOW_NO_STOPPED_LEDGER_ADOPTION')
+    if other_cycle:return dict(reason='OTHER_OWN_CYCLE_ACTIVE',not_before_ms=now_ms+60000)
+    a.finite.require(state['pending_reservations']==0,'F4NOW_UNKNOWN_PENDING_IS_NOT_A_DEFERRAL')
+    if not exists(db,DONE) and now_ms<a.DEADLINE*1000:
+        first=wanted(db)
+        if mode!=first:return dict(reason='PRIORITIZE_FIRST_REQUIRED_MODE',not_before_ms=now_ms+60000)
+    price=prices[mode];end=min((now_ms//d.DAY+1)*d.DAY,lease_end(db,now_ms=now_ms,ordinary_end=(now_ms//d.DAY+1)*d.DAY))
+    if (not all(state['charged'][k]+price[k]<=state['caps'][k] for k in d.CAPS)
+            or now_ms+price['wall_millis']>end):
+        return dict(reason='SHARED_DAY_OR_AUTHORITY_QUOTA',not_before_ms=(now_ms//d.DAY+1)*d.DAY)
+    if state['network_backoff_active']:
+        return dict(reason='SHARED_NETWORK_BACKOFF',not_before_ms=state['network_retry_not_before_ms'])
+    return None
+
+def record_deferral(db,*,key,value,cost):
+    authenticated(db)
+    a.finite.require(type(cost) is dict and set(cost)==set(DEFER_CAP)
+        and all(type(v) is int and v>=0 for v in cost.values()),'F4NOW_MEASURED_PRE_WORK_METADATA_COST')
+    with a.finite.transaction(db):
+        db.execute('CREATE TABLE IF NOT EXISTS '+DEFERS+'(id TEXT PRIMARY KEY,body TEXT NOT NULL,sha256 TEXT NOT NULL)')
+        for op in ('UPDATE','DELETE'):
+            db.execute('CREATE TRIGGER IF NOT EXISTS '+DEFERS+'_'+op.lower()+' BEFORE '+op+' ON '+DEFERS+
+                " BEGIN SELECT RAISE(ABORT,'immutable deferral'); END")
+        rows=db.execute('SELECT body,sha256 FROM '+DEFERS).fetchall();total=dict.fromkeys(DEFER_CAP,0)
+        a.finite.require(len(rows)<512,'F4NOW_BOUNDED_METADATA_DEFERRAL_COUNT')
+        for raw,pin in rows:
+            a.finite.require(hashlib.sha256(raw.encode()).hexdigest()==pin,'F4NOW_DEFERRAL_HASH')
+            for k,v in json.loads(raw)['cost'].items():total[k]+=v
+        a.finite.require(all(total[k]+cost[k]<=DEFER_CAP[k] for k in total),'F4NOW_CONTROL160_METADATA_SUBCAP')
+        raw=a.finite.encoded(dict(value=value,cost=cost)).decode()
+        db.execute('INSERT INTO '+DEFERS+' VALUES(?,?,?)',(key,raw,hashlib.sha256(raw.encode()).hexdigest()))
+
+def record_observation(db,*,mode,value):
+    """Called only after the root verifier promoted a genuine settled cycle."""
+    authenticated(db)
+    a.finite.require(mode==wanted(db) and value.get('scheduled_execution_observed') is True
+        and value.get('status')=='F4_ACTUAL_SCHEDULED_ONGOING_CYCLE_SETTLED'
+        and value.get('mode')==mode,'F4NOW_GENUINE_REQUIRED_OBSERVATION_ONLY')
+    raw=a.finite.encoded(value).decode()
+    a.finite.require(len(raw.encode())<=65536,'F4NOW_BOUNDED_ACTUAL_OBSERVATION')
+    with a.finite.transaction(db):
+        db.execute('INSERT INTO '+OBS+' VALUES(?,?,?)',(mode,raw,hashlib.sha256(raw.encode()).hexdigest()))

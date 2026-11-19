@@ -19,9 +19,14 @@ def checked_config(body):
     keys={'schema','source_zip_sha256','accepted_control_sha256',
         'commissioning_certificate_sha256','activation_binding','scope_sha256',
         'growth_baseline_sha256','manifest_sha256','work_limits'}
-    require(type(body) is dict and set(body)==keys and body['schema']==CONFIG_SCHEMA,
+    from tools.okx_overnight import f4r_context
+    extra={'finish_now_mode_prices'} if __import__('os').environ.get(f4r_context.KEY) in f4r_context.NOW_CONTEXTS else set()
+    require(type(body) is dict and keys<=set(body)<=keys|extra and body['schema']==CONFIG_SCHEMA,
         'F4_ONGOING_COORDINATOR_EXACT_PROTECTED_RUNTIME_CONFIG')
     for key in keys-{'schema','work_limits'}:daily.identifier(body[key])
+    if 'finish_now_mode_prices' in body:
+        from tools.okx_overnight import f4now_day
+        f4now_day.checked_prices(body['finish_now_mode_prices'],body['work_limits'])
     require(type(body['work_limits']) is dict and set(body['work_limits'])==set(n2_services.MODES),
         'F4_ONGOING_COORDINATOR_THREE_EXACT_PROFILE_RESERVATIONS')
     for mode,limits in body['work_limits'].items():
@@ -65,11 +70,12 @@ def native_profile_paths(packet_root,*,finite_name='native-6-2g',ongoing_name='n
 
 
 def native_bootstrap(pin,params):
+    from tools.okx_overnight.f4r_context import expanded_cap
     return ('import hashlib,io,os,sys,zipfile;from pathlib import Path;'
         'raw=Path("/source.zip").read_bytes();'
         f'assert hashlib.sha256(raw).hexdigest()=={pin!r};'
         'z=zipfile.ZipFile(io.BytesIO(raw));names=z.namelist();'
-        'assert len(names)==len(set(names)) and sum(i.file_size for i in z.infolist())<=4194304;'
+        f'assert len(names)==len(set(names)) and sum(i.file_size for i in z.infolist())<={expanded_cap(params.get("execution_context",""))};'
         'assert all(not Path(n).is_absolute() and ".." not in Path(n).parts and "\\\\" not in n for n in names);'
         'z.extractall("/tmp/source");os.chdir("/tmp/source");sys.path.insert(0,"/tmp/source");'
         'from tools.okx_overnight.f4_production18_native import inside;'
@@ -77,12 +83,13 @@ def native_bootstrap(pin,params):
 
 
 def frozen_bootstrap(pin,relative,registration_pin):
+    from tools.okx_overnight import f4r_context
     return ['-I','-B','-c',
-        'import hashlib,io,os,sys,zipfile;from pathlib import Path;'
+        f4r_context.prefix()+'import hashlib,io,os,sys,zipfile;from pathlib import Path;'
         'raw=Path("/source.zip").read_bytes();'
         f'assert hashlib.sha256(raw).hexdigest()=={pin!r};'
         'z=zipfile.ZipFile(io.BytesIO(raw));n=z.namelist();'
-        'assert len(n)==len(set(n)) and sum(i.file_size for i in z.infolist())<=4194304;'
+        f'assert len(n)==len(set(n)) and sum(i.file_size for i in z.infolist())<={f4r_context.expanded_cap()};'
         'assert all(not Path(v).is_absolute() and ".." not in Path(v).parts and "\\\\" not in v for v in n);'
         'z.extractall("/tmp/source");os.chdir("/tmp/source");sys.path.insert(0,"/tmp/source");'
         'from tools.okx_overnight.f_finish_f4_cycle import execute;'
@@ -106,7 +113,8 @@ def system_metadata_bootstrap(source,pin,*,context_name=None):
         'F4COMPLETE_20261119_STAGE2_ARITHMETIC_CORRECTED',
         'F4COMPLETE_20261119_STAGE2_MANAGER_CORRECTED',
         'F4COMPLETE_20261119_STAGE3_BRIDGE','F4COMPLETE_20261119_STAGE3_BRIDGE_CORRECTED',
-        'F4M5_20261119_STAGE4_PRECREATE','F4M5_20261119_STAGE4_PRECREATE_CORRECTED'),
+        'F4M5_20261119_STAGE4_PRECREATE','F4M5_20261119_STAGE4_PRECREATE_CORRECTED',
+        'F4NOW_20261119_STAGE5','F4NOW_20261119_STAGE5_CORRECTED'),
         'F4_PROTOCOL_EXACT_METADATA_CONTEXT')
     selected=('os.environ["PRIMUS_HMD_F4_CONTEXT"]='+repr(context_name)
         if context_name else 'os.environ.pop("PRIMUS_HMD_F4_CONTEXT",None)')
@@ -118,7 +126,8 @@ def system_metadata_bootstrap(source,pin,*,context_name=None):
         f'p=Path({str(source)!r});assert p.is_file() and 0<p.stat().st_size<=4194304',
         f'raw=p.read_bytes();assert hashlib.sha256(raw).hexdigest()=={pin!r}',
         'z=zipfile.ZipFile(io.BytesIO(raw));names=z.namelist()',
-        'assert len(names)==len(set(names)) and sum(n.file_size for n in z.infolist())<=4194304',
+        'assert len(names)==len(set(names)) and sum(n.file_size for n in z.infolist())<='+str(
+            __import__('tools.okx_overnight.f4r_context',fromlist=['expanded_cap']).expanded_cap(context_name or '')),
         'assert all(not Path(n).is_absolute() and ".." not in Path(n).parts for n in names)',
         'sys.path.insert(0,str(p))',
         'names=("f4_production18_protocol","f4_production18_install",'

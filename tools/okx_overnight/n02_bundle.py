@@ -17,7 +17,8 @@ LOCAL={'collectors','loaders','tools','tests','storage_manifest','data_loader'}
 CAP=4*1024**2
 
 
-def closure(root,roots):
+def closure(root,roots,*,expanded_cap=CAP):
+    require(expanded_cap in (CAP,6*1024**2),'N02_BUNDLE_EXPLICIT_EXPANDED_SOURCE_CAP')
     root=Path(root);require(root.is_absolute() and root.resolve()==root,'N02_BUNDLE_PHYSICAL_ROOT')
     queue=list(roots);found={};expanded=0
     def add_module(name):
@@ -39,7 +40,7 @@ def closure(root,roots):
         require(source.resolve()==source and source.is_file() and source.stat().st_size<=1024**2,
             'N02_BUNDLE_SAFE_LOCAL_FILE')
         raw=source.read_bytes();expanded+=len(raw)
-        require(expanded<=CAP and len(found)<1024,'N02_BUNDLE_EXPANSION_CAP')
+        require(expanded<=expanded_cap and len(found)<1024,'N02_BUNDLE_EXPANSION_CAP')
         found[relative]=raw
         package=list(path.parent.parts)
         for item in ast.walk(ast.parse(raw,filename=relative)):
@@ -59,8 +60,9 @@ def closure(root,roots):
     return dict(sorted(found.items()))
 
 
-def pack(files):
-    require(files and sum(map(len,files.values()))<=CAP,'N02_BUNDLE_EXPANSION_CAP')
+def pack(files,*,expanded_cap=CAP):
+    require(expanded_cap in (CAP,6*1024**2),'N02_BUNDLE_EXPLICIT_EXPANDED_SOURCE_CAP')
+    require(files and sum(map(len,files.values()))<=expanded_cap,'N02_BUNDLE_EXPANSION_CAP')
     output=io.BytesIO()
     with zipfile.ZipFile(output,'w',zipfile.ZIP_DEFLATED) as archive:
         for name,raw in sorted(files.items()):

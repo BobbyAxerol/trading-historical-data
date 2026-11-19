@@ -21,3 +21,22 @@ All source/qualification/PREP/measurement/market/installation costs stay within
 new11,000CPU/176GiBread/8GiBout/4GiBscratch, included PREP2,500CPU/32GiB/
 768MiBout; old debt retained. New native profiles/measurement/provider work
 are NOT_RUN at this documentation checkpoint. F4 remains INCOMPLETE.
+
+## Original-ledger activation and source preparation —19November2026
+
+Focused core commit2f7cb54. The one approved activation actually PASS via
+the normal Bobby build launcher: M5 FULL CPU/read/output was settled BLOCKED
+with OWNER_APPROVED_PRE_PROVIDER_HANDOFF and zero actual network; the exact
+append-only finite/shared amendment and FULL new PREP hold were installed.
+No market worker, provider request, image build or manifest change occurred.
+
+The successor adds explicit stage5 paths, immutable scoped day authority,
+typed pre-Work WAIT, same-ledger expiry with no refund, serialized root
+controllers and priority for the first genuine observation of each mode.
+Only this context may expand the complete code closure to6MiB; compressed
+ZIP remains4MiB and every875 predecessor test ID is mandatory.
+
+Actual lightweight source check:71 stdlib/generated fixtures PASS/zero skips,
+1.176seconds. This is NOT matching-image/native or commissioning evidence.
+Next: separately frozen source/config, native36/2GiB then37/1GiB, actual
+CREATE-only, five-phase measurement and whole-path FIT before provider work.

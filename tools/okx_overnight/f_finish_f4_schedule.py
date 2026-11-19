@@ -46,7 +46,7 @@ def _pin(value):
 def _names(reg):
     require(type(reg) is dict and reg.get('mode') == 'scheduled'
         and type(reg.get('relative_folder')) is str
-        and re.fullmatch('f4-stage-[1-4]/scheduled', reg['relative_folder']),
+        and re.fullmatch(__import__('tools.okx_overnight.f4r_context',fromlist=['stage_pattern']).stage_pattern()+'/scheduled', reg['relative_folder']), # legacy f4-stage-[1-4]
         'F4_SCHEDULE_ONLY_ORIGINAL_FINITE_STAGE')
     stage = reg['relative_folder'].split('/')[0]
     title = 'primus-hmd-okx-' + stage + '-scheduled'

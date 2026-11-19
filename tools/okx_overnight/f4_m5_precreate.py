@@ -11,6 +11,9 @@ from tools.okx_overnight import f4_production18_runtime as r,f4_production18_con
 from tools.okx_overnight.authority import exclusive_bytes,exclusive_json
 
 FOLDER=c.CONTROL/'f4-m5-precreate'
+if c.context() and c.context()['name'] in c.NOW_CONTEXTS:
+    a=c.authority_module(c.context()['name'])
+    FOLDER=c.CONTROL/'f4-now-precreate'
 
 def checked(value,*,argv,source,pin):
     from tools.okx_overnight.f4_production18_protocol import IMAGE
@@ -35,7 +38,7 @@ def checked(value,*,argv,source,pin):
 def run():
     from tools.okx_overnight.f4_host_profile import enforce
     enforce();resource.setrlimit(resource.RLIMIT_CPU,(9,10));signal.alarm(60)
-    assert c.context()['name'] in c.M5_CONTEXTS and time.time()<a.PREP_END-70
+    assert c.context()['name'] in (*c.M5_CONTEXTS,*c.NOW_CONTEXTS) and time.time()<a.PREP_END-70
     assert not FOLDER.exists() and not r.STAGE.exists()
     cfg=ctl.qualified_source()
     # Real production producer/validator for both modes BEFORE any IO.

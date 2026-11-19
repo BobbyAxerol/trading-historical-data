@@ -534,6 +534,22 @@ def _actual_foreman(mode,invocation):
 
 
 def foreman(mode):
+    """Serialize only this successor's root controllers before Work admission."""
+    if not CONTEXT or CONTEXT['name'] not in f4r_context.NOW_CONTEXTS:
+        return _foreman(mode)
+    require(os.getuid()==os.geteuid()==0,'F4_ROOT_FOREMAN_ONLY')
+    protected(ROOT,directory=True)
+    # A distinct physical directory lock covers the whole cycle. Frontier CAS
+    # retains its independent ROOT-directory lock; neither creates a lock file.
+    lock=os.open(ROOT/'proofs',os.O_RDONLY|os.O_DIRECTORY)
+    try:
+        try:fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        except BlockingIOError:return _foreman(mode,other_cycle=True)
+        return _foreman(mode)
+    finally:os.close(lock)
+
+
+def _foreman(mode,*,other_cycle=False):
     """One timer invocation; no retry, market IO, backfill or cap reset."""
     global _meter
     require(os.getuid()==os.geteuid()==0,'F4_ROOT_FOREMAN_ONLY')
@@ -551,6 +567,14 @@ def foreman(mode):
     event=events/(mode+'-'+invocation)
     require(not event.exists(),'F4_FOREMAN_ONE_ACTUAL_INVOCATION_NO_REPLAY')
     event.mkdir(mode=0o750);os.chown(event,0,1000)
+    if CONTEXT and CONTEXT['name'] in f4r_context.NOW_CONTEXTS:
+        from tools.okx_overnight import f4now_root
+        waiting=f4now_root.before(mode,cfg,now_ms=int(time.time()*1000),other_cycle=other_cycle)
+        if waiting is not None:
+            write_document(event/'intent.json',dict(mode=mode,actual_trigger=trigger,
+                source_zip_sha256=cfg['source_zip_sha256'],provider_requests=0))
+            f4now_root.defer(event,mode,cfg,waiting,root_cost=guard())
+            return
     argv=['/usr/bin/systemd-run','--wait','--pipe','--unit='+unit,
         '--property=User=bobby','--property=Group=bobby','--property=WorkingDirectory='+REPO,
         '--property=Slice=primus-build.slice','--property=CPUQuota=100%',
@@ -577,7 +601,7 @@ def foreman(mode):
                 guard();require(time.monotonic()<deadline,'F4_FOREMAN_ACTUAL_COORDINATOR_WALL_STOP')
                 require(sum((event/n).stat().st_size for n in ('stdout.log','stderr.log'))<=65536,
                     'F4_FOREMAN_BOUNDED_LOGS_WITHIN_ORIGINAL_FINALIZATION')
-                time.sleep(.1)
+                time.sleep(5 if CONTEXT and CONTEXT['name'] in f4r_context.NOW_CONTEXTS else .1)
             result=process
         finally:
             if process.poll() is None:process.kill();process.wait(timeout=2)
@@ -588,6 +612,11 @@ def foreman(mode):
     require(log_size<=65536,
         'F4_FOREMAN_ACTUAL_LOG_CAP')
     if facts.get('ExecMainStatus')=='75':
+        if CONTEXT and CONTEXT['name'] in f4r_context.NOW_CONTEXTS:
+            from tools.okx_overnight import f4now_root
+            f4now_root.defer(event,mode,cfg,dict(reason='NORMAL_SHARED_SLOT',
+                not_before_ms=int(time.time()*1000)+60000),root_cost=guard(),actual_unit=facts)
+            return
         write_document(event/'result.json',dict(status='WAITING_NORMAL_SHARED_SLOT_NO_WORK_STARTED',
             actual_unit=facts,provider_requests=0,updater_cycle_complete=False))
         return
@@ -601,6 +630,13 @@ def foreman(mode):
         if line.startswith(b'F4_ONGOING_HOST_RESULT ')]
     require(len(rows)==1,'F4_FOREMAN_ONE_ACTUAL_BOBBY_CYCLE_RESULT')
     report=rows[0]
+    if CONTEXT and CONTEXT['name'] in f4r_context.NOW_CONTEXTS and report.get('status')=='WAITING_PRE_WORK_QUOTA_OR_DAY_NO_WORK_STARTED':
+        from tools.okx_overnight import f4now_root
+        require(report.get('provider_requests')==0 and report.get('updater_cycle_complete') is False
+            and report.get('source_zip_sha256')==cfg['source_zip_sha256'] and report.get('mode')==mode,
+            'F4NOW_PRE_WORK_WAIT_NOT_A_CYCLE_OR_SOURCE_ADOPTION')
+        f4now_root.defer(event,mode,cfg,report,root_cost=guard(),actual_unit=facts)
+        return
     require(type(report.get('finalization_consumed')) is dict
         and report.get('finalization_upper_bound')==FINAL_LIMITS,
         'F4_FOREMAN_INCLUSIVE_COORDINATOR_FINALIZATION_MUST_BE_MEASURED')
@@ -614,6 +650,9 @@ def foreman(mode):
     write_document(event/'result.json',dict(status='F4_ACTUAL_SCHEDULED_ONGOING_CYCLE_SETTLED',
         cycle=report['cycle'],mode=mode,actual_unit=facts,report=report,
         scheduled_execution_observed=True,epoch=time.time()))
+    if CONTEXT and CONTEXT['name'] in f4r_context.NOW_CONTEXTS:
+        from tools.okx_overnight import f4now_root
+        f4now_root.observe(event,mode,cfg,report)
 
 
 def promote(cfg,before,report):
@@ -828,6 +867,8 @@ def _install():
         commissioning_certificate_sha256=frozen.sha256,activation_binding=config['activation_binding'],
         scope_sha256=config['scope_sha256'],growth_baseline_sha256=body['growth_baseline_sha256'],
         manifest_sha256=completed['manifest_sha256'],work_limits=config['ongoing_work_limits'])
+    if CONTEXT and CONTEXT['name'] in f4r_context.NOW_CONTEXTS:
+        ongoing_config['finish_now_mode_prices']=config['finish_now_mode_prices']
     from tools.okx_overnight.f4_production18_protocol import checked_config
     checked_config(ongoing_config)
     initial_frontier=dict(schema='HMD_F4_ONGOING_FRONTIER_V1',

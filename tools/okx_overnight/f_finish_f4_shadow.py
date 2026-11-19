@@ -47,7 +47,7 @@ def reported_folder(folder, *, ongoing_host=None):
         return folder  # The real worker mounts CONTROL at its SAME physical path.
     if folder.is_relative_to(root):
         relative=folder.relative_to(root).as_posix()
-        require(re.fullmatch(r'f4-stage-[1-4]/(canary|scheduled)',relative) is not None,
+        require(re.fullmatch(__import__('tools.okx_overnight.f4r_context',fromlist=['stage_pattern']).stage_pattern()+r'/(canary|scheduled)',relative) is not None,
             'F4_SHADOW_EXACT_ORIGINAL_SESSION_MOUNT_RELATIVE')
         return Path('/output')/relative
     return folder
