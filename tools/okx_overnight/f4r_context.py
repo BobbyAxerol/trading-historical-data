@@ -14,7 +14,8 @@ FINISH_NAME = 'F4FINISH_20261119_STAGE2'
 FINISH_CORRECTED_NAME = 'F4FINISH_20261119_STAGE2_CORRECTED'
 COMPLETE_NAME = 'F4COMPLETE_20261119_STAGE2'
 COMPLETE_CORRECTED_NAME = 'F4COMPLETE_20261119_STAGE2_CORRECTED'
-COMPLETE_CONTEXTS=(COMPLETE_NAME,COMPLETE_CORRECTED_NAME)
+COMPLETE_M_NAME = 'F4COMPLETE_20261119_STAGE2_MEASUREMENT_CORRECTED'
+COMPLETE_CONTEXTS=(COMPLETE_NAME,COMPLETE_CORRECTED_NAME,COMPLETE_M_NAME)
 FULL_CONTEXTS=(FINISH_NAME,FINISH_CORRECTED_NAME,*COMPLETE_CONTEXTS)
 CONTROL = Path('/mnt/primus_market_data_01/primus/historical-market-data/state/okx_historical/phase_f_finish/20261115-F-v1')
 
@@ -26,7 +27,9 @@ def selected(value=None):
 
 
 def authority_module(name):
-    if name in COMPLETE_CONTEXTS:
+    if name==COMPLETE_M_NAME:
+        from tools.okx_overnight import f4complete_m_authority as authority
+    elif name in COMPLETE_CONTEXTS:
         from tools.okx_overnight import f4complete_authority as authority
     elif name in (FINISH_NAME,FINISH_CORRECTED_NAME):
         from tools.okx_overnight import f4finish_authority as authority
@@ -46,7 +49,8 @@ def context():
             stage_name='f4-stage-2',first=authority.FIRST,deadline=authority.DEADLINE,
             prep_end=authority.PREP_END,token=authority.TOKEN,worker_token=authority.WORKER_TOKEN,
             manifest=authority.MANIFEST,origin=CONTROL/'f4-shared/canonical-origin-stage2.json',
-            native_pair=(('native-20-2g','native-21-1g') if name==COMPLETE_CORRECTED_NAME
+            native_pair=(('native-22-2g','native-23-1g') if name==COMPLETE_M_NAME else
+                ('native-20-2g','native-21-1g') if name==COMPLETE_CORRECTED_NAME
                 else ('native-18-2g','native-19-1g')))
     if os.environ.get(KEY) in (FINISH_NAME,FINISH_CORRECTED_NAME):
         name=os.environ[KEY];authority=authority_module(name)

@@ -14,6 +14,7 @@ from tools.okx_overnight import f4_production18_bounds as bounds,f4_production18
 from tools.okx_overnight import f_finish_f4_consumer as consumer
 from tools.okx_overnight import f_finish_f4_whole_fit as original,n2_services as services
 from tools.okx_overnight.f_finish_budget import costs,require
+from tools.okx_overnight import f4r_context
 
 MIB,GIB=1024**2,1024**3
 
@@ -86,7 +87,8 @@ def build(config,*,policy=authority):
     records,pin,_=old._native(proofs,config)
     from tools.okx_overnight.f4r_authority import OLD_MANIFEST
     density,_=old._old(proofs,OLD_MANIFEST)
-    folder=packet.ROOT/'whole-mode-measurement'
+    corrected=config['native_profiles']['finite'].endswith('/native-22-2g')
+    folder=packet.ROOT/('whole-mode-measurement-m1' if corrected else 'whole-mode-measurement')
     terminal,_=proofs.doc(folder/'terminal.json')
     measured,measurement_pin=proofs.doc(folder/'result.json',expected=terminal['result_sha256'])
     require(terminal['status']=='PASS' and measured['status']=='PASS_QUALIFICATION_COST_NOT_COMMISSIONING'
@@ -128,6 +130,14 @@ def build(config,*,policy=authority):
                 result,_=proofs.doc(path.parent/'result.json')
                 require(result['status'] in ('PASS','STOP_RETAINED'),'F4FINISH_NO_UNKNOWN_NATIVE_TERMINAL')
                 measured_prep['cpu_millis']+=315000;measured_prep['read_bytes']+=2*GIB
+    if corrected:
+        from tools.okx_overnight.f4complete_measurement_budget import retained_costs
+        from tools.okx_overnight.a1_meter import allocation
+        prior=retained_costs(packet.ROOT)
+        measured_prep['cpu_millis']+=prior['cpu_millis']
+        measured_prep['read_bytes']+=prior['read_bytes']
+        require(allocation(packet.ROOT)['output_bytes']+32*MIB<=authority.PREP['output_bytes'],
+            'F4COMPLETE_M_ACTUAL_AGGREGATE_OUTPUT_AND_REMAINING_CONTROL')
     require(all(measured_prep[k]<=authority.PREP[k] for k in measured_prep),
         'F4FINISH_ALL_ACTUAL_RETAINED_PREP_INSIDE_ORIGINAL_HOLD')
     prep=dict(authority.PREP)

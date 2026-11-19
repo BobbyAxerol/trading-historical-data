@@ -29,6 +29,10 @@ if SELECTED and SELECTED['name'] in context.COMPLETE_CONTEXTS:
     authority=context.authority_module(SELECTED['name'])
     ROOT=packet.ROOT;FOLDER=ROOT/'whole-mode-measurement'
     UNIT='primus-hmd-okx-f4complete-measure-20261119'
+CORRECTED=bool(SELECTED and SELECTED['name']==context.COMPLETE_M_NAME)
+if CORRECTED:
+    FOLDER=ROOT/'whole-mode-measurement-m1'
+    UNIT='primus-hmd-okx-f4complete-measure-m1-20261119'
 
 
 def sha(raw):return hashlib.sha256(raw).hexdigest()
@@ -48,6 +52,10 @@ def run():
     if selected['name'] in context.COMPLETE_CONTEXTS:
         assert time.time()<authority.PREP_END-930,'F4COMPLETE_FULL_MEASUREMENT_INSIDE_ORIGINAL_PREP'
     config=control.qualified_source();source=ROOT/selected['native_pair'][0]/'source.zip'
+    preflight=None
+    if CORRECTED:
+        from tools.okx_overnight.f4complete_measurement_budget import preflight as screen
+        preflight=screen(ROOT,packet.activation.PHYSICAL/'storage')
     assert not FOLDER.exists() and sha(read(source))==config['source_zip_sha256']
     assert call(['sudo','-n','systemctl','show',UNIT+'.service','-pLoadState']).strip()==b'LoadState=not-found'
     assert sha(read(packet.activation.PHYSICAL/'storage/_primus_metadata/release_manifest.json'))==authority.MANIFEST
@@ -55,7 +63,8 @@ def run():
     params=dict(source=str(source),source_zip_sha256=config['source_zip_sha256'],
         context=selected['name'],native_pair=list(selected['native_pair']),
         test_ids_sha256=config['params']['expected_test_ids_sha256'],
-        cpu_cap_seconds=400,read_decode_cap_bytes=15*GIB,output_cap_bytes=64*MIB)
+        cpu_cap_seconds=400,read_decode_cap_bytes=(12 if CORRECTED else 15)*GIB,
+        output_cap_bytes=(192 if CORRECTED else 64)*MIB,preflight=preflight)
     exclusive_json(FOLDER/'intent.json',params)
     bootstrap=('import hashlib,os,sys;from pathlib import Path;'
         f'os.environ[{context.KEY!r}]={selected["name"]!r};'
@@ -119,7 +128,9 @@ def inside(params):
     assert [v.split(':')[0].strip() for v in Path('/proc/self/net/dev').read_text().splitlines()[2:]]==['lo']
     assert bool(os.statvfs(packet.activation.PHYSICAL/'storage').f_flag&os.ST_RDONLY)
     started=time.monotonic();initial_read=process_io()['rchar'];logical=decode=0;last=0
-    phases={};storage=packet.activation.PHYSICAL/'storage'
+    phases={};active_phase='bootstrap';storage=packet.activation.PHYSICAL/'storage'
+    read_cap=params['read_decode_cap_bytes'];output_cap=params['output_cap_bytes']
+    assert (read_cap,output_cap)==((12*GIB,192*MIB) if CORRECTED else (15*GIB,64*MIB))
     def usage():
         cpu=resource.getrusage(resource.RUSAGE_SELF)
         return dict(cpu_seconds=cpu.ru_utime+cpu.ru_stime,
@@ -129,10 +140,14 @@ def inside(params):
         nonlocal last
         if not force and time.monotonic()-last<.05:return
         measured=usage()
-        assert measured['cpu_seconds']<395 and measured['read_decode_bytes']<15*GIB
+        assert measured['cpu_seconds']<395 and measured['read_decode_bytes']<read_cap
         assert measured['wall_seconds']<860 and time.time()<end-60
         assert dict(line.split() for line in (cg/'memory.events').read_text().splitlines())['oom_kill']=='0'
-        assert allocation(FOLDER)['output_bytes']<64*MIB
+        assert allocation(FOLDER)['output_bytes']<output_cap-MIB
+        if CORRECTED:
+            assert allocation(ROOT)['output_bytes']+32*MIB<authority.PREP['output_bytes']
+            for journal in FOLDER.rglob('*-journal'):
+                assert journal.stat().st_size<=32*MIB,'F4COMPLETE_M_PRIVATE_JOURNAL_CAP'
         last=time.monotonic()
     def charge(kind,size):
         nonlocal logical,decode
@@ -142,6 +157,8 @@ def inside(params):
         else:assert kind=='output_bytes' # retained allocation is independently bounded
         guard()
     def timed(name,function):
+        nonlocal active_phase
+        active_phase=name
         before=usage();result=function();after=usage()
         phases[name]={k:after[k]-before[k] for k in before}
         exclusive_json(FOLDER/(name+'.json'),result)
@@ -211,12 +228,18 @@ def inside(params):
             source_plan=dict(schema='HMD_F4_FROZEN_REQUEST_PLAN_V1',venue_windows=[],core_windows=[],
                 native_windows=[],catalogue=[],spreads=[]),actual_root_certificate_not_yet_issued=True,
             archive_capture_performed=False,updater_commissioned=False))
-    except Exception as exc:failure=dict(type=type(exc).__name__,reason=str(exc)[:400])
-    assert sha(read(storage/'_primus_metadata/release_manifest.json'))==authority.MANIFEST
-    guard(True)
+    except Exception as exc:
+        from tools.okx_overnight.f4complete_measurement_budget import safe_failure
+        failure=safe_failure(exc,active_phase)
+    try:
+        assert sha(read(storage/'_primus_metadata/release_manifest.json'))==authority.MANIFEST
+        guard(True)
+    except Exception as exc:
+        from tools.okx_overnight.f4complete_measurement_budget import safe_failure
+        if failure is None:failure=safe_failure(exc,'final-integrity-and-cap')
     report=dict(schema='HMD_F4FINISH_OFFLINE_WHOLE_MODE_MEASUREMENT_V1',
         status='PASS_QUALIFICATION_COST_NOT_COMMISSIONING' if failure is None else 'STOP_RETAINED',
-        failure=failure,source_zip_sha256=params['source_zip_sha256'],
+        failure=failure,last_phase=active_phase,source_zip_sha256=params['source_zip_sha256'],
         expected_test_ids_sha256=params['test_ids_sha256'],manifest_sha256=authority.MANIFEST,
         phases=phases,measured=usage(),peak_rss_kib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
         actual_unit_cgroup=str(cg),retained_output=allocation(FOLDER),

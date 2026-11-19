@@ -111,3 +111,27 @@ FULL pending PREP; these financial ceilings are not measured disk/CPU usage.
 
 Next gate is the [narrow measurement correction proposal](OKX_F4_COMPLETE_MEASUREMENT_CORRECTION_PROPOSAL_20261119.md),
 not another phase/backfill approval. No part of that proposal is activated.
+
+## F4-COMPLETE-M owner approval —19November09:05UTC
+
+Owner replied `Duyệt và bạn làm tiếp nhs` to the exact narrow correction
+card at commit5c6fc6c, SHA256
+`b137ef92cc5fea84d89de31f05d55e1ae35f792873cedd933ed7138cc7989a58`.
+This supersedes ONLY the proposal-only status above, not the actual STOP,
+previous PASS receipts or original immutable authority/card.
+
+Append an immutable amendment in the SAME original ledger, SAME pending FULL
+PREP2,000CPU/24GiBread/256MiBout and FIRST07:55UTC. Extended PREP fixed end
+10:30UTC/17:30VN19November; packet end21November03:00UTC unchanged. Final
+22/2GiB→23/1GiB pair retains all802IDs; parents8MiB each. One exclusive
+corrective measurement12GiBread/192MiBout prices the whole135,770,112Bindex,
+journal/growth/report reserves AND retained old costs before its intent.
+No new financial reservation, clock restart, image or market retry.
+
+Source fixtures35PASS/0skip in0.559s (generated/stdlib only, not native
+qualification). Native/measurement/wholeFIT and market outcomes remain pending
+until actual matching-source execution. Current manifest/endpoints/user envs
+and timers unchanged. A1 remains BLOCKED_RETAINED; no F5 expansion.
+
+Expanded source regression through normal primus-build:52PASS/0skip,1.011s,
+existing Python3.12 reader; no dependency/user environment mutation.

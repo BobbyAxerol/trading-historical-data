@@ -1,0 +1,58 @@
+"""Necessary inclusive PREP sizing before M's single measurement intent."""
+import math
+from pathlib import Path
+
+from tools.okx_overnight import f4complete_m_authority as a
+from tools.okx_overnight.f_finish_budget import require
+
+MIB,GIB=1024**2,1024**3
+
+
+def output_plan(*,index_bytes,retained_bytes):
+    # Private original index, bounded journal32MiB, index growth8MiB,
+    # reports/logs/intent8MiB. No assumed compression or vanished journal.
+    require(type(index_bytes) is int and index_bytes>0 and type(retained_bytes) is int
+        and retained_bytes>=0,'F4COMPLETE_M_INTEGER_ACTUAL_ALLOCATION')
+    planned=index_bytes+48*MIB
+    require(planned<=192*MIB,'F4COMPLETE_M_FULL_INDEX_AND_JOURNAL_DO_NOT_FIT')
+    require(retained_bytes+192*MIB+32*MIB<=a.PREP['output_bytes'],
+        'F4COMPLETE_M_ALL_OLD_NEW_RETAINED_OUTPUT_DOES_NOT_FIT')
+    return dict(original_index_bytes=index_bytes,journal_cap_bytes=32*MIB,index_growth_cap_bytes=8*MIB,
+        report_reserve_bytes=8*MIB,measurement_planned_output_bytes=planned,
+        measurement_output_cap_bytes=192*MIB,retained_before_bytes=retained_bytes,
+        source_control_reserve_bytes=32*MIB,aggregate_bound_bytes=retained_bytes+224*MIB)
+
+
+def retained_costs(root):
+    import json
+    a.retained(root)
+    records=[json.loads((root/name/'result.json').read_bytes())['report']
+        for name in ('native-20-2g','native-21-1g')]
+    facts=dict(line.split('=',1) for line in (root/'whole-mode-measurement/actual-unit.txt').read_text().splitlines())
+    require(facts['MainPID']=='0' and facts['Result']=='exit-code' and facts['ExecMainStatus']=='1'
+        and facts['NRestarts']=='0','F4COMPLETE_M_FAILED_MEASUREMENT_ACTUALLY_TERMINAL')
+    failed=json.loads((root/'whole-mode-measurement/result.json').read_bytes())
+    return dict(cpu_millis=315000+120000+sum(math.ceil(v['cpu_seconds']*1000) for v in records)
+        +math.ceil(int(facts['CPUUsageNSec'])/1000000),
+        read_bytes=2*GIB+sum(v['read_decode_bytes'] for v in records)+failed['measured']['read_decode_bytes'])
+
+
+def preflight(root,storage):
+    from tools.okx_overnight.a1_meter import allocation
+    a.index_identity(storage);old=retained_costs(root)
+    output=output_plan(index_bytes=a.INDEX['bytes'],retained_bytes=allocation(root)['output_bytes'])
+    cpu=100000+240000+old['cpu_millis']+630000+400000
+    reads=128*MIB+GIB+old['read_bytes']+4*GIB+12*GIB
+    require(cpu<=a.PREP['cpu_millis'] and reads<=a.PREP['read_bytes'],
+        'F4COMPLETE_M_OLD_AND_MAX_NEW_PREP_DOES_NOT_FIT')
+    return dict(status='NECESSARY_PREP_FIT_NOT_QUALIFICATION',cpu_bound_millis=cpu,
+        read_bound_bytes=reads,output=output,provider_requests=0)
+
+
+def safe_failure(exc,phase):
+    # No exception text, source lines, locals or provider/secret bodies.
+    frames=[];tb=exc.__traceback__
+    while tb is not None:
+        frames.append(dict(file=Path(tb.tb_frame.f_code.co_filename).name,
+            function=tb.tb_frame.f_code.co_name,line=tb.tb_lineno));tb=tb.tb_next
+    return dict(type=type(exc).__name__,phase=phase,locations=frames[-12:])
