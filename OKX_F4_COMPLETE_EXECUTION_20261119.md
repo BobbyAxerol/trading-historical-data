@@ -292,3 +292,71 @@ witnesses and permits the genuinely empty post-exit field, without replacing
 it with a requested value.66 regression PASS/0skip in1.583s. Metadata-only
 completion of the SAME process-free unit is next; native26/27, measurement,
 market, manifest and timers remain untouched at this checkpoint.
+
+## Actual M3 qualification PASS; canary pre-GET origin STOP —19November10:09UTC
+
+Source f477a2a; separate configs96daab9/3e1bfcd; result checkpoint82d1351.
+Both26/2GiB and27/1GiB genuinely PASS826/0skip, SAME ZIP
+`e9a668c8a89f82f3388d8b80a7275fec2ae673151f6cfc1a5d945f47c53e33e7`.
+CPU65.617792/64.838444s; read1,412,586,562/1,412,587,486B;
+RSS308,632/309,480KiB; exit0/noOOM/restart0. Nine native starts consumed.
+The tiny fixture's original parent assertion STOP and metadata-only same-unit
+completion remain separately retained; no second fixture was executed.
+
+ONE third full measurement, whole-mode-measurement-m2, genuinely completed
+ALL FIVE phases and parent terminal proof, exit0/noOOM/restart0:
+47.035941CPU-s/4,045,356,737read-decodeB/47.222541wall-s/RSS154,272KiB;
+136,331,264B allocated output, temp0. Actual loaded manager, matching kernel
+start/end and PID1 invocation collected BEFORE release. Terminal SHA256
+`57ddc11f086b86e97c06ae2c951b2e444bd4e7a344a2f817bb6470bb3a28075b`.
+This finally resolves the manager-evidence bug; not yet market acceptance.
+
+Fresh source/profile/whole-price/day/calendar gates passed before admission.
+Inclusive model9,748.818CPU-s/184,257,676,532readB/7,484,735,488outputB,
+including all old costs and BOTH full PREP holds. Standard API settled
+original2,000CPU/24GiB/256MiB and separate500CPU/12GiB/256MiB independently,
+then reserved SAME unused stage2 finite WORKER. Never refund these PREP costs.
+
+The actual canary controller then stopped before provider work, at
+f4_production18_runtime.register_cycle -> bounds.canonical_seen:
+`F4_PRODUCTION_OLD_FULL_SIX_SCOPE_MANIFEST_JOIN`.
+Pinned OLD report is for manifest
+`1e1f71b932231335e4942bddb6c95373d3771d9ec2d0f2ce3b4132d57350bec9`,
+while current approved read pin remains
+`eef3603e2c922b7d156aeb672f09b922ab682d7ea40cee2f3a455fe93336b6c7`.
+The cost checker authenticates the existing transitive manifest-bridge and
+OLD origin correctly; the runtime initial-origin path still incorrectly
+requires OLD report.manifest == CURRENT read pin. This is OUR missing bridge
+integration, not an externally changed pin, bad provider data or OOM. It is
+not safe to relabel the OLD receipt or replace the current manifest.
+
+Failed host receipt SHA256
+`06ff45b8fe79888863dba7443dceae7a6eaef8891baa02c8339991ba77ec5458`:
+108ms host CPU/538,327,391read-decodeB/127ms wall/output0; retain the actual
+snapshot separately from reservations, including its conservative512MiB
+startup allowance. Real unit failed exit1/MainPID0/restarts0; moved-process
+traceback and actual manager journal are archived under m3-preget-canary-*.
+No registration, request plan, provider wire, worker/container or host start
+intent was created. Original finite ledger gets0/response0; no CAS.
+
+Shared work token
+`69c8cfc0f03d079733a7f8527a7481be08faab2ea5549418256d0abdefc0a1b5`
+remains FULL/PENDING:1,814.984CPU/33,994,040,240readB/1,706,033,152outputB/
+6,948.266wall-s. Finite WORKER token03e712c7… also remains FULL/PENDING,
+not reusable credit. No automatic settlement, retry, reservation deletion,
+new qualification pair, source hotpatch or timer activation was performed.
+
+At closeout there is NO active F4 worker/controller; all three N2timers are
+not-found/inactive. Existing manifest/endpoints/user environments unchanged.
+Retained COMPLETE root291,004,416B plus stage2 allocation1,441,792B;
+root free188,841,082,880B and volume free1,087,396,167,680B at check.
+No data/raw/image deletion. Keep all old measurements/STOPs and qualified ZIP.
+
+Next required recovery must explicitly cover the runtime bridge integration,
+real-pin/different-pin regression (not only generated same-pin origin tests),
+new matching source qualification rights and disposition of the pre-GET
+pending shared reservation. Reuse the existing authenticated bridge/OLD
+inventory and SAME finite market hold where safely provable; do not invent
+an exact OLD manifest byte diff or unobserved source/cost evidence. Recompute
+the WHOLE remaining pipeline/calendar before any resume. M3's consumed nine
+native starts and its hard-stop condition do NOT grant these extra rights.
