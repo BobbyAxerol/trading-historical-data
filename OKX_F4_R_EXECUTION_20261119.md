@@ -1,0 +1,48 @@
+# F4-R — execution and retained-stop recovery
+
+Bobby approved the whole immutable [F4-R card](OKX_F4_R_COMPLETE_RECOVERY_PROPOSAL_20261119.md)
+with: “Duyệt hết bạn làm tiếp cho xong nhé, chậm trễ quá”. Card commit
+`ba082fd`; SHA-256 `c6c82256d56c88562a5c06a7931f2c417483ebc1cb0f018aeab2a2cdbe2e41b0`.
+This grants within-card automatic transitions, not additional scope or resets.
+
+Fixed end: **20 November 2026 10:00 Vietnam / 03:00 UTC**. Inclusive new
+8,000 CPU-seconds /112 GiB read-decode /6 GiB retained output /4 GiB scratch /
+4,500 GET /1.5 GiB responses. All older costs and first-work clocks remain.
+Only cumulative F4 output22 GiB and whole-F GET4,500 are amended; original
+finite GET4,000 and original shared daily/growth policy are unchanged.
+
+## 1. Accounting source and tests
+
+`f4r_authority` appends the exact owner decision to the original finite DB.
+`f4r_stop` only acknowledges the identified pre-create bookkeeping stop after
+both original APIs have settled their exact rows. It retains BLOCKED finite
+and OVERRUN_STOP shared rows, full CPU/read/output, actual late wall and
+`meta.stop_reason`. No generic stop waiver, direct reset or synthetic PASS.
+Every later use rechecks authority and cost hashes, and any second overrun
+remains active even with the same textual reason. Both closeouts must finish
+before a successor reservation. Only the exact stage2 token can follow this
+specific BLOCKED predecessor, once.
+
+Tiny generated stdlib regression: **35 tests PASS**, including shared ledger
+and old amendment regression; no provider, Docker or original database write.
+Physical bounded manifest comparison also PASS: the six OKX entries match;
+only Binance daily audit and top `updated_at` differ from retained de00.
+Missing exact old1e1 bytes are explicitly not claimed recovered.
+
+## 2. Execution evidence and remaining gates
+
+New private evidence root:
+`state/okx_historical/phase_f_finish/20261115-F-v1/f4r-20261119-v1`.
+`f4r_activation begin` proves original source/failure/registration, no host
+intent or wire files, and an actual exact-name Docker query before closeout.
+It snapshots the new read manifest and bridge without editing canonical data.
+It then reserves a conservative source/test preparation component including
+the60CPU/64MiB/8MiB prior-work floor; not a new market worker or GET authority.
+
+At this source commit, production closeout has **not yet executed**. Source
+qualification8→9, fresh full/mode/day fit, actual canary/scheduled cycles,
+three-environment checks, conditional CAS, real alert/root audit and actual
+installed timer observation are still required. No claim of commissioning.
+
+No images built/pulled, environments changed, original evidence removed,
+manifest published, or unrelated work staged. No push/merge in this packet.

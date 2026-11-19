@@ -80,9 +80,12 @@ def status(db,*,binding,policy,now_ms):
         pending=db.execute('SELECT count(*) FROM reservations WHERE state=?',('PENDING',)).fetchone()[0]
         has_backoff=db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='network_backoff'").fetchone()
         retry=db.execute('SELECT coalesce(max(until_ms),0) FROM network_backoff').fetchone()[0] if has_backoff else None
+        from tools.okx_overnight.f4r_stop import active_reason, acknowledged
+        stop=active_reason(db,meta);historical_ack=acknowledged(db,meta)
     finally:db.execute('ROLLBACK')  # read transaction; never advances ledger clocks
-    return dict(status='STOPPED_RETAINED_ACCOUNTING' if meta['stop_reason'] else 'BUDGET_ONLY_NOT_UPDATER_ACCEPTANCE',
-        stop_reason=meta['stop_reason'] or None,day=now_ms//DAY,charged=totals,caps=dict(CAPS),
+    return dict(status='STOPPED_RETAINED_ACCOUNTING' if stop else 'BUDGET_ONLY_NOT_UPDATER_ACCEPTANCE',
+        stop_reason=stop,retained_stop_reason=meta['stop_reason'] or None,
+        historical_stop_acknowledged=historical_ack,day=now_ms//DAY,charged=totals,caps=dict(CAPS),
         pending_reservations=pending,growth_highwater_bytes=meta['growth_highwater'],growth_cap_bytes=GROWTH_CAP,
         network_retry_not_before_ms=retry,network_backoff_active=retry is not None and now_ms<retry,
         network_backoff_evidence='DURABLE_SHARED_LEDGER' if has_backoff else 'LEGACY_LEDGER_NOT_COMMISSIONABLE',
@@ -129,7 +132,8 @@ class DailyLedger:
                 old=self.db.execute('SELECT * FROM meta WHERE id=1').fetchone()
                 require(old is not None and old['binding']==binding and old['policy']==self.policy,
                     'N04_IMMUTABLE_BINDING_AND_CAPS')
-                require(not old['stop_reason'],'N04_STOPPED_LEDGER_RETAIN_ACCOUNTING')
+                from tools.okx_overnight.f4r_stop import active_reason
+                require(not active_reason(self.db,old),'N04_STOPPED_LEDGER_RETAIN_ACCOUNTING')
                 require('network_backoff' in tables,'N04_LEGACY_LEDGER_NO_AUTOMATIC_SCHEMA_MIGRATION')
             self.db.execute('PRAGMA journal_mode=DELETE');self.db.execute('PRAGMA synchronous=FULL')
             self.db.execute('PRAGMA cache_size=-4096');self.db.execute('PRAGMA max_page_count=65536')
@@ -154,7 +158,8 @@ class DailyLedger:
         require(type(now_ms) is int and now_ms>=0,'N04_EXACT_UTC_CLOCK')
         meta=self.db.execute('SELECT * FROM meta WHERE id=1').fetchone()
         require(meta['binding']==self.binding and meta['policy']==self.policy,'N04_IMMUTABLE_BINDING_AND_CAPS')
-        require(not meta['stop_reason'],'N04_STOPPED_LEDGER_RETAIN_ACCOUNTING')
+        from tools.okx_overnight.f4r_stop import active_reason
+        require(not active_reason(self.db,meta),'N04_STOPPED_LEDGER_RETAIN_ACCOUNTING')
         require(now_ms>=meta['last_ms'] and now_ms//DAY>=meta['latest_day'],'N04_NO_BACKDATED_DAY_OR_CLOCK_RESET')
         self.db.execute('UPDATE meta SET last_ms=?,latest_day=? WHERE id=1',(now_ms,now_ms//DAY))
         return meta
@@ -273,7 +278,10 @@ class DailyLedger:
             if highwater>GROWTH_CAP:blocked='N04_ACTUAL_CUMULATIVE_GROWTH_EXCEEDED'
             self.db.execute('UPDATE reservations SET actual=?,state=? WHERE id=?',
                 (encoded(actual).decode(),'OVERRUN_STOP' if blocked else 'SETTLED',token))
-            self.db.execute('UPDATE meta SET growth_highwater=?,stop_reason=? WHERE id=1',(highwater,blocked or ''))
+            # An acknowledged historical stop stays visible; a new overrun
+            # replaces the active reason and is NEVER covered by the old ack.
+            self.db.execute('UPDATE meta SET growth_highwater=?,stop_reason=? WHERE id=1',
+                (highwater,blocked or meta['stop_reason'] or ''))
         # Commit the real overrun costs BEFORE reporting failure; rolling back
         # would erase evidence and wrongly restore budget for the next job.
         require(blocked is None,blocked or 'N04_SETTLEMENT')

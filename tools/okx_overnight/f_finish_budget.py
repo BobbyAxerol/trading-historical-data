@@ -137,7 +137,8 @@ def effective_stages(db):
     Merely creating a similarly named table cannot grant a larger envelope.
     """
     from tools.okx_overnight import f_finish_f4_amendment as amendment
-    return amendment.effective_stages(db)
+    from tools.okx_overnight import f4r_authority
+    return f4r_authority.effective_stages(db, amendment.effective_stages(db))
 
 
 def _limits(totals, stage=None, *, db=None):
@@ -165,8 +166,11 @@ def reserve(db, *, binding, token, stage, kind, source_sha, budget, now_ms,
             previous = db.execute("SELECT state,fault FROM reservations WHERE stage=? AND kind='WORKER' "
                                   'ORDER BY started_ms, rowid', (stage,)).fetchall()
             require(len(previous) < 3, 'F_THREE_NEW_STARTS_TOTAL')
+            from tools.okx_overnight import f4r_authority
             require(not previous or (previous[-1][0] == 'FAILED'
-                and previous[-1][1] in CORRECTIONS), 'F_ONLY_SETTLED_TECHNICAL_CORRECTION')
+                and previous[-1][1] in CORRECTIONS) or f4r_authority.permits_successor(
+                    db, token=token, stage=stage, kind=kind, previous=previous),
+                'F_ONLY_SETTLED_TECHNICAL_CORRECTION')
         total, local = _totals(db), _totals(db, stage)
         for key in CAPS:
             total[key] += budget[key]; local[key] += budget[key]
