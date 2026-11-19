@@ -85,3 +85,26 @@ already-completed standalone profile-fixture manager from explicit production
 roots; it is not a worker/controller dependency. Actual profile helper and
 all regression IDs remain. No source expansion cap is raised, no tests are
 dropped and no immutable ZIP is rewritten; genuine fixture receipts remain.
+
+## Actual matching qualification and complete admission —19Nov11:18UTC
+
+Correction sourcee42584b/ZIPbab1ebee…: native30/2GiB and31/1GiB BOTH
+PASS857/zero failures/errors/skips, actual exit0/noOOM/restart0. Native CPU
+65.393205/64.943077s; read-decode1,412,707,814/1,412,707,151B;
+peakRSS309,236/309,336KiB. Actual memory.peak is unavailable on this kernel;
+never substitute an invented manager peak for the observed process RSS.
+
+ONE fourth five-phase measurement genuinely PASS, actual manager and kernel
+collected BEFORE completed-unit release. CPU41.552893s/read4,045,381,601B/
+wall49.454374s/RSS152,676KiB; output136,335,360B/temp0. Archive was guarded
+idle only, not historical archive download or production commissioning.
+Manifest stayedeef3603e…; provider0/public placement0.
+
+Fresh full14term/2x financial/mode/whole/day/calendar FIT PASS. Inclusive
+new price (includes FULL PREP):8,997.574CPU /171,372,776,860readB /
+7,484,735,488outB; modeled3,110GET/1,162,611,750responseB remain in ORIGINAL
+allowances, not an added GET pool. Fixed packet end22Nov03UTC unchanged.
+Full PREP settled conservatively; exact ONE newstage3 financial WORKER
+reserved only after these gates. Calendar forecast is NOT actual timer or
+completed work; fresh per-transaction day admission remains mandatory.
+No canary/provider/publication/installed timer PASS is implied by admission.
