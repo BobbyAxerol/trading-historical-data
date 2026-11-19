@@ -264,7 +264,8 @@ class Cycle:
                 prefix=f'crypto/okx/{family}/dataset={dataset}/snapshot=f4-{self.cycle}'
                 index=TailIndex(CANONICAL,self.candidate,dataset_id=dataset,
                     snapshot_sha256=entries[dataset]['release_index_reference']['sha256'],index=descriptors[dataset]['index'],
-                    prefix=prefix,ranking_day_ms=ranking,guard=self.guard,charge=self.charge)
+                    prefix=prefix,ranking_day_ms=ranking,guard=self.guard,charge=self.charge,
+                    rotating_daily=dataset==DAILY_ID and self.ongoing and 'mode_rotation' in self.s.reg)
                 indexes[dataset]=index;stack.callback(index.close);reports[dataset]=[]
             for (dataset,identity),values in groups.items():
                 values=tuple(values);journal=journals[dataset]
@@ -278,6 +279,8 @@ class Cycle:
                 reports[dataset].append(value);self.emit(dict(dataset=dataset,instrument=identity,
                     status=value['status'],completed_groups=sum(len(v) for v in reports.values())))
             for dataset,index in indexes.items():
+                if dataset==DAILY_ID and self.ongoing and 'mode_rotation' in self.s.reg:
+                    index.finalize_daily_rotation(readers,now_ms=self.plan_clock)
                 receipt=index.finish();body=deepcopy(descriptors[dataset])
                 proof=dict(status='F4_PRIVATE_VENUE_ORIGINAL_CAPTURE_AND_PUBLIC_OVERLAP',
                     predecessor_sha256=index.snapshot,groups=reports[dataset],index=receipt,

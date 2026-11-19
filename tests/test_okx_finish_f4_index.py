@@ -25,7 +25,7 @@ from tests.test_okx_finish_f4_venue_group import run_model,BAR,METRIC
 
 
 @contextmanager
-def fixture(kind='minute',*,alter_db=None,membership=False):
+def fixture(kind='minute',*,alter_db=None,membership=False,rotating=False):
     with tempfile.TemporaryDirectory() as directory:
         root=Path(directory).resolve();storage=root/'storage';private=root/'private';storage.mkdir();private.mkdir()
         windows,value,_=run_model((kind,) if kind in {'minute','daily'} else METRIC_KINDS)
@@ -71,7 +71,8 @@ def fixture(kind='minute',*,alter_db=None,membership=False):
         prefix=base+'snapshot=GENERATED_NEW';charges=[]
         candidate=x.TailIndex(storage,private,dataset_id=dataset,snapshot_sha256=frontier.snapshot_sha256,
             index=index,prefix=prefix,guard=lambda:None,charge=lambda *args:charges.append(args),
-            ranking_day_ms=tail[0]['time'] if membership else None)
+            ranking_day_ms=tail[0]['time'] if membership and not rotating else None,
+            rotating_daily=rotating)
         try:
             folder=private/prefix/'tail';folder.mkdir()
             file=folder/'part-00000000.parquet';file.write_bytes(b'EXPLICIT_MODELED_CODEC_NOT_PARQUET')

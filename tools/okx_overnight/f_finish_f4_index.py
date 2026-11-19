@@ -83,9 +83,13 @@ class TailIndex:
     Default mode preserves old membership without claiming it was extended.
     """
     def __init__(self,storage,root,*,dataset_id,snapshot_sha256,index,prefix,guard,charge,
-                 ranking_day_ms=None):
+                 ranking_day_ms=None,rotating_daily=False):
         self.db=None;self.closed=False;self.touched={};self.part_identities={};self.highwater=0
         self._membership=None;self._membership_failed=False
+        self._rotation=None;self._rotation_report=None
+        require(type(rotating_daily) is bool and not (rotating_daily and ranking_day_ms is not None)
+            and (not rotating_daily or dataset_id==DAILY_ID),
+            'F4_INDEX_ROTATION_ONLY_DAILY_AND_NOT_FINITE_ONE_DAY_MODE')
         require(callable(guard) and callable(charge),'F4_INDEX_MANDATORY_ORIGINAL_METERS')
         self.guard,self.charge=guard,charge;guard()
         require(dataset_id in {OHLCV_ID,DAILY_ID,METRICS_ID} and type(snapshot_sha256) is str
@@ -139,6 +143,9 @@ class TailIndex:
                     'FROM series ORDER BY id LIMIT 1001').fetchall()
                 self.charge('read_bytes',len(encoded(series)))
                 self._membership=DailyMembership(ranking_day_ms,series)
+            if rotating_daily:
+                from tools.okx_overnight.f4_daily_rotation import DailyRotation
+                self._rotation=DailyRotation(self.db,guard=guard,charge=charge)
             self._unchanged();self._account()
         except BaseException:
             if self.db is not None:self.db.close();self.db=None
@@ -231,11 +238,33 @@ class TailIndex:
             except BaseException:
                 self._membership_failed=True
                 raise
+        if self._rotation is not None:
+            try:
+                self._rotation.capture((*key,inst.base,inst.quote,inst.expiry_ms),rows)
+            except BaseException:
+                self._membership_failed=True
+                raise
         require(len(self.touched)<=1000,'F4_INDEX_BOUNDED_TOUCHED_SERIES');self._account();self._unchanged()
+
+    def finalize_daily_rotation(self,context,*,now_ms):
+        """Complete ONE day only if every old/new cell is physically verified."""
+        require(self.db is not None and not self.closed and self._rotation is not None
+            and self._rotation_report is None and not self._membership_failed,
+            'F4_INDEX_ONE_OPEN_DAILY_ROTATION_FINALIZATION')
+        self._unchanged()
+        try:
+            self._membership,self._rotation_report=self._rotation.complete(self,context,now_ms=now_ms)
+            self._unchanged()
+            return self._rotation_report
+        except BaseException:
+            self._membership_failed=True
+            raise
 
     def finish(self):
         require(self.db is not None and not self.closed and self.touched,'F4_INDEX_NONEMPTY_OPEN_CANDIDATE')
         require(not self._membership_failed,'F4_INDEX_FAILED_MEMBERSHIP_CANDIDATE_RETAINED')
+        require(self._rotation is None or self._rotation_report is not None,
+            'F4_INDEX_ROTATING_DAILY_REQUIRES_EXPLICIT_COMPLETENESS_CHECK')
         self._unchanged();counts=_schema(self.db)
         require(counts['series']==self.counts['series'] and counts['universe']==self.counts['universe']
             and counts['parts']==self.counts['parts']+len(self.touched)
@@ -286,6 +315,7 @@ class TailIndex:
             new_universe_rankings_created=6 if membership is not None else 0,
             daily_membership_coverage_not_extended=membership is None,
             daily_membership=membership,
+            daily_rotation=self._rotation_report,
             original_source_audit_and_public_overlap_required=True,unified_shadow_reader_and_real_users_required=True,
             accepted_frontier_advanced=False,consumer_released=False,provider_gets=0,raw_deleted=0)
 
