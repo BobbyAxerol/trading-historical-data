@@ -90,7 +90,8 @@ def build(config,*,policy=authority):
     m3=config['native_profiles']['finite'].endswith('/native-26-2g')
     m4=config['native_profiles']['finite'].endswith(('/native-28-2g','/native-30-2g'))
     m5=config['native_profiles']['finite'].endswith(('/native-32-2g','/native-34-2g'))
-    now=config['native_profiles']['finite'].endswith(('/native-36-2g','/native-38-2g'))
+    journal=config['native_profiles']['finite'].endswith(('/native-40-2g','/native-42-2g'))
+    now=journal or config['native_profiles']['finite'].endswith(('/native-36-2g','/native-38-2g'))
     m2=config['native_profiles']['finite'].endswith('/native-24-2g')
     corrected=m2 or config['native_profiles']['finite'].endswith('/native-22-2g')
     folder=packet.ROOT/('whole-mode-measurement-m5' if m5 else 'whole-mode-measurement-m4' if m4 else 'whole-mode-measurement-m2' if m3 else
@@ -98,6 +99,9 @@ def build(config,*,policy=authority):
     if now:
         folder=packet.ROOT/('whole-mode-measurement-now-corrected' if
             config['native_profiles']['finite'].endswith('/native-38-2g') else 'whole-mode-measurement-now')
+    if journal:
+        folder=packet.ROOT/('whole-mode-measurement-journal-corrected' if
+            config['native_profiles']['finite'].endswith('/native-42-2g') else 'whole-mode-measurement-journal')
     terminal,_=proofs.doc(folder/'terminal.json')
     measured,measurement_pin=proofs.doc(folder/'result.json',expected=terminal['result_sha256'])
     require(terminal['status']=='PASS' and measured['status']=='PASS_QUALIFICATION_COST_NOT_COMMISSIONING'
@@ -138,7 +142,9 @@ def build(config,*,policy=authority):
             measured['measured']['read_decode_bytes'],output_bytes=256*MIB)
     # If a correction pair was used, FULL per-start native+parent ceilings
     # of the failed first pair are retained; no missing-result zero debit.
-    first_pair=(('native-36-2g','native-37-1g') if
+    first_pair=(('native-40-2g','native-41-1g') if
+        config['native_profiles']['finite'].endswith('/native-42-2g') else
+        ('native-36-2g','native-37-1g') if
         config['native_profiles']['finite'].endswith('/native-38-2g') else
         ('native-28-2g','native-29-1g') if
         config['native_profiles']['finite'].endswith('/native-30-2g') else
@@ -179,6 +185,16 @@ def build(config,*,policy=authority):
                 measured_prep['cpu_millis']+=210000
                 measured_prep['read_bytes']+=8*GIB
         measured_prep['output_bytes']=allocation(packet.ROOT)['output_bytes']+32*MIB
+    if journal:
+        # FULL PREP is always charged later. These additional actual/prep
+        # fences include source repair already done before activation.
+        measured_prep['cpu_millis']+=280000
+        measured_prep['read_bytes']+=2*GIB
+        if config['native_profiles']['finite'].endswith('/native-42-2g'):
+            prior=packet.ROOT/'whole-mode-measurement-journal'
+            if prior.exists():
+                measured_prep['cpu_millis']+=210000
+                measured_prep['read_bytes']+=8*GIB
     require(all(measured_prep[k]<=authority.PREP[k] for k in measured_prep),
         'F4FINISH_ALL_ACTUAL_RETAINED_PREP_INSIDE_ORIGINAL_HOLD')
     prep=dict(authority.PREP)

@@ -275,7 +275,7 @@ class DailyLedger:
         return dict(status='ORIGINAL_RESPONSE_SHARED_BACKOFF_DURABLE',until_ms=until_ms,
             requests_performed=0,frontier_advanced=False)
 
-    def settle(self,token,*,actual,growth_bytes,now_ms):
+    def settle(self,token,*,actual,growth_bytes,now_ms,stopped_work_proof_sha256=None):
         identifier(token);actual=costs(**actual)
         require(type(growth_bytes) is int and 0<=growth_bytes<=2**63-1,'N04_MEASURED_ALLOCATION_REQUIRED')
         blocked=None
@@ -287,13 +287,19 @@ class DailyLedger:
                 require(json.loads(row['actual'])==actual,'N04_SETTLEMENT_MUST_NOT_CHANGE')
                 return dict(status='ALREADY_SETTLED_NOT_NEW_CREDIT',day=row['day'])
             if row['kind']=='get':
+                require(stopped_work_proof_sha256 is None,'N04_STOPPED_PROOF_NEVER_GET_CREDIT')
                 require(actual['requests']==1 and all(actual[key]==0 for key in
                     ('cpu_millis','wall_millis','read_bytes','output_bytes')),'N04_GET_ACCOUNTING_FIELDS')
             else:
                 require(actual['requests']==actual['response_bytes']==0,'N04_WORK_ACCOUNTING_FIELDS')
-                actual['wall_millis']=max(actual['wall_millis'],now_ms-row['started_ms'])
+                elapsed=now_ms-row['started_ms']
+                if stopped_work_proof_sha256 is not None:
+                    from tools.okx_overnight import f4journal_authority
+                    elapsed=f4journal_authority.stopped_wall(self.db,token=token,row=row,
+                        actual=actual,proof_sha256=stopped_work_proof_sha256,now_ms=now_ms)
+                actual['wall_millis']=max(actual['wall_millis'],elapsed)
             if any(actual[key]>limits[key] for key in CAPS):blocked='N04_ACTUAL_COST_EXCEEDS_DURABLE_RESERVATION'
-            if row['kind']=='work' and now_ms>(row['day']+1)*DAY:blocked='N04_WORK_CROSSED_UTC_DAY_ACCOUNTING_STOP'
+            if row['kind']=='work' and (row['started_ms']+elapsed)>(row['day']+1)*DAY:blocked='N04_WORK_CROSSED_UTC_DAY_ACCOUNTING_STOP'
             highwater=max(meta['growth_highwater'],growth_bytes)
             if highwater>GROWTH_CAP:blocked='N04_ACTUAL_CUMULATIVE_GROWTH_EXCEEDED'
             self.db.execute('UPDATE reservations SET actual=?,state=? WHERE id=?',

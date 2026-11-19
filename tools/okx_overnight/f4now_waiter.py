@@ -13,10 +13,15 @@ import time
 from tools.okx_overnight import f4r_context as c,f4now_authority as a
 from tools.okx_overnight import f4_production18_runtime as r,n04_budget as daily
 from tools.okx_overnight.authority import exclusive_json
+if os.environ.get(c.KEY) in c.JOURNAL_CONTEXTS:a=c.authority_module(os.environ[c.KEY])
 
 NOT_BEFORE=a.FIRST  # No mandatory next-day wait; exact retained original clock.
 FOLDER=r.ROOT/'waiter'
 UNIT='primus-hmd-okx-f4-now-waiter-20261119.service'
+UNIT_PREFIX='primus-hmd-okx-f4-now-'
+if os.environ.get(c.KEY) in c.JOURNAL_CONTEXTS:
+    UNIT_PREFIX='primus-hmd-okx-f4-journal-'
+    UNIT=UNIT_PREFIX+'waiter-20261119.service'
 
 def read(path):return json.loads(r.read(path,65536))
 
@@ -45,7 +50,7 @@ def bootstrap(pin,statement):
         'sys.path.insert(0,str(p));'+statement
 
 def argv(name,code,*,root=False,wall=600):
-    unit='primus-hmd-okx-f4-now-'+name+'-20261119'
+    unit=UNIT_PREFIX+name+'-20261119'
     assert name.split('-')[0] in ('canary','queue','heartbeat','alert','complete','install','finish')
     base=['sudo','-n','systemd-run','--wait','--pipe','--unit='+unit,
         '--property=User='+('root' if root else 'bobby'),
@@ -119,7 +124,7 @@ class Waiter:
                     for suffix in ('.out','.err'))<65536
                 time.sleep(30)
             assert process.returncode==0
-        clean(show('primus-hmd-okx-f4-now-'+name+'-20261119.service'))
+        clean(show(UNIT_PREFIX+name+'-20261119.service'))
         rows=[]
         for line in (FOLDER/(name+'.out')).read_bytes().splitlines():
             if line.startswith(b'{'):
@@ -173,7 +178,7 @@ class Waiter:
                         time.sleep(60);continue
                     assert (r.ROOT/'scheduled-queue-intent.json').exists();scheduled_queued=True
                 if scheduled_queued:
-                    facts=show('primus-hmd-okx-f4-stage-5-scheduled.service')
+                    facts=show('primus-hmd-okx-'+c.context()['stage_name']+'-scheduled.service')
                     if (r.STAGE/'scheduled/host-cycle-result.json').exists():
                         clean(facts);scheduled=True
                     else:assert facts['ActiveState'] in ('inactive','active','activating') and facts['Result'] in ('success','')

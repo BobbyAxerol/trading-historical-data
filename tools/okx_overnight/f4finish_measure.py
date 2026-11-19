@@ -44,6 +44,8 @@ if MANAGER_CORRECTED:
         UNIT='primus-hmd-okx-f4complete-measure-m5-20261119'
     if SELECTED['name'] in context.NOW_CONTEXTS:
         suffix='now-corrected' if SELECTED['name']==context.NOW_CORRECTED_NAME else 'now'
+        if SELECTED['name'] in context.JOURNAL_CONTEXTS:
+            suffix='journal-corrected' if SELECTED['name']==context.JOURNAL_CORRECTED_NAME else 'journal'
         FOLDER=ROOT/('whole-mode-measurement-'+suffix)
         UNIT='primus-hmd-okx-f4complete-measure-'+suffix+'-20261119'
 

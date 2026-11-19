@@ -142,12 +142,18 @@ def effective_stages(db):
     from tools.okx_overnight import f4complete_m4_authority
     from tools.okx_overnight import f4complete_m5_authority
     from tools.okx_overnight import f4now_authority
-    return f4now_authority.effective_stages(db,f4complete_m5_authority.effective_stages(db,f4complete_m4_authority.effective_stages(db,
-        f4complete_authority.effective_stages(db,f4r_authority.effective_stages(db,amendment.effective_stages(db))))))
+    from tools.okx_overnight import f4journal_authority
+    return f4journal_authority.effective_stages(db,f4now_authority.effective_stages(db,f4complete_m5_authority.effective_stages(db,f4complete_m4_authority.effective_stages(db,
+        f4complete_authority.effective_stages(db,f4r_authority.effective_stages(db,amendment.effective_stages(db)))))))
+
+
+def effective_caps(db):
+    from tools.okx_overnight import f4journal_authority
+    return f4journal_authority.effective_caps(db,CAPS)
 
 
 def _limits(totals, stage=None, *, db=None):
-    caps = CAPS if stage is None else dict(zip(
+    caps = (CAPS if db is None else effective_caps(db)) if stage is None else dict(zip(
         ('cpu_millis', 'read_bytes', 'output_bytes'),
         (STAGES if db is None else effective_stages(db))[stage]))
     return all(totals[key] <= value for key, value in caps.items())
@@ -176,18 +182,20 @@ def reserve(db, *, binding, token, stage, kind, source_sha, budget, now_ms,
             exact_m5=m5.permits_successor(db,token=token,stage=stage,kind=kind,previous=previous)
             from tools.okx_overnight import f4now_authority as now
             exact_now=now.permits_successor(db,token=token,stage=stage,kind=kind,previous=previous)
-            require(len(previous) < 3 or exact_m5 or exact_now, 'F_THREE_NEW_STARTS_TOTAL')
+            from tools.okx_overnight import f4journal_authority as journal
+            exact_journal=journal.permits_successor(db,token=token,stage=stage,kind=kind,previous=previous)
+            require(len(previous) < 3 or exact_m5 or exact_now or exact_journal, 'F_THREE_NEW_STARTS_TOTAL')
             from tools.okx_overnight import f4r_authority
             from tools.okx_overnight import f4complete_m4_authority as m4
             require(not previous or (previous[-1][0] == 'FAILED'
                 and previous[-1][1] in CORRECTIONS) or f4r_authority.permits_successor(
                     db, token=token, stage=stage, kind=kind, previous=previous)
-                    or m4.permits_successor(db,token=token,stage=stage,kind=kind,previous=previous) or exact_m5 or exact_now,
+                    or m4.permits_successor(db,token=token,stage=stage,kind=kind,previous=previous) or exact_m5 or exact_now or exact_journal,
                 'F_ONLY_SETTLED_TECHNICAL_CORRECTION')
         total, local = _totals(db), _totals(db, stage)
         for key in CAPS:
             total[key] += budget[key]; local[key] += budget[key]
-        require(_limits(total) and _limits(local, stage, db=db), 'F_INCLUSIVE_REMAINING_CAPS')
+        require(_limits(total,db=db) and _limits(local, stage, db=db), 'F_INCLUSIVE_REMAINING_CAPS')
         db.execute('INSERT INTO reservations VALUES(?,?,?,?,?,NULL,?,NULL,?,NULL,0,0)',
                    (token, stage, kind, source_sha, encoded(budget).decode(), 'PENDING', now_ms))
         db.execute('UPDATE meta SET last_ms=? WHERE id=1', (now_ms,))
@@ -249,7 +257,7 @@ def settle(db, *, binding, token, actual, outcome, fault=None, now_ms,
             reason = reason or 'ACCOUNTING_OVERRUN'
         db.execute('UPDATE reservations SET actual=?,state=?,fault=?,ended_ms=? WHERE token=?',
                    (encoded(actual).decode(), outcome, fault, now_ms, token))
-        if not _limits(_totals(db)) or not _limits(_totals(db, item[0]), item[0], db=db):
+        if not _limits(_totals(db),db=db) or not _limits(_totals(db, item[0]), item[0], db=db):
             reason = reason or 'ACCOUNTING_OVERRUN'
         db.execute('UPDATE meta SET last_ms=?,temp_peak=?,stop_reason=? WHERE id=1',
                    (now_ms, max(meta[4], temp_peak_bytes), reason))
@@ -267,7 +275,7 @@ def status(db, *, binding, now_ms):
         return dict(status='STOPPED_RETAINED' if meta[5] or now_ms >= DEADLINE*1000
                     else 'PENDING_RESERVED' if pending else 'LEDGER_READY_NOT_WORKER_AUTHORITY',
             binding=meta[0], policy_sha256=meta[1], activated_epoch=ACTIVATED,
-            deadline_epoch=DEADLINE, charged=_totals(db), caps=CAPS,
+            deadline_epoch=DEADLINE, charged=_totals(db), caps=effective_caps(db),
             per_stage={s: _totals(db, s) for s in STAGES}, pending=pending,
             effective_stage_caps=effective_stages(db),
             new_worker_starts=starts, temp_peak_bytes=meta[4], stop_reason=meta[5],

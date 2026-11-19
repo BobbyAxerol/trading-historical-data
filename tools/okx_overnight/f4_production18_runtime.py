@@ -68,7 +68,8 @@ def frozen_bootstrap(pin,relative,registration_pin):
 
 def container_name(mode):
     require(mode in {'canary','scheduled'},'F4_PRODUCTION_EXPLICIT_CONTAINER_MODE')
-    prefix=('primus-hmd-okx-f4-now-stage5-' if CONTEXT and
+    prefix=('primus-hmd-okx-f4-journal-stage6-' if CONTEXT and
+        CONTEXT['name'] in f4r_context.JOURNAL_CONTEXTS else 'primus-hmd-okx-f4-now-stage5-' if CONTEXT and
         CONTEXT['name'] in f4r_context.NOW_CONTEXTS else 'primus-hmd-okx-f4-m5-stage4-' if CONTEXT and
         CONTEXT['name'] in f4r_context.M5_CONTEXTS else 'primus-hmd-okx-f4-m4-stage3-' if CONTEXT and
         CONTEXT['name'] in f4r_context.M4_CONTEXTS else
@@ -205,7 +206,7 @@ class HostMeter:
 
 
 def allocation(canonical_inodes=()):
-    roots=[CONTROL/name for name in ('f4-stage-1','f4-stage-2','f4-stage-3','f4-stage-4','f4-stage-5','f4-shared')
+    roots=[CONTROL/name for name in (*f4r_context.allocation_stages(),'f4-shared')
         if (CONTROL/name).is_dir()]
     require(roots,'F4_PRODUCTION_EXISTING_OWNED_ROOTS')
     seen=set(canonical_inodes);total=None
@@ -337,6 +338,7 @@ def admitted_report(config,db,shared,*,manifest_pin,registration=None):
         output_bytes=cap[2]-stage['output_bytes']+own['output_bytes'],
         requests=finite.CAPS['requests']-current['charged']['requests']+own['requests'],
         response_bytes=finite.CAPS['response_bytes']-current['charged']['response_bytes']+own['response_bytes'])
+    f4={k:min(v,current['caps'][k]-current['charged'][k]+own[k]) for k,v in f4.items()}
     whole={k:original['whole_amended_before'][k]+current['charged'][k]
         -original['original_ledger_before']['charged'][k] for k in packet.WHOLE_CAPS}
     whole_remaining=finite.costs(**{k:packet.WHOLE_CAPS[k]-whole[k]+own[k] for k in whole})

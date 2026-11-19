@@ -10,6 +10,12 @@ OBS='f4_finish_now_observations_20261119'
 ORDER=('venue','eth-rest','eth-archive')
 DEFERS='f4_finish_now_deferrals_20261119'
 DEFER_CAP=dict(cpu_millis=80000,read_bytes=2*1024**3,output_bytes=8*1024**2)
+if __import__('os').environ.get(c.KEY) in c.JOURNAL_CONTEXTS:
+    a=c.authority_module(__import__('os').environ[c.KEY])
+    TABLE='f4_journal_recovery_shared_authority_20261119'
+    DONE='f4_journal_recovery_commissioning_complete_20261119'
+    OBS='f4_journal_recovery_observations_20261119'
+    DEFERS='f4_journal_recovery_deferrals_20261119'
 
 def exists(db,name):
     return db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?",(name,)).fetchone() is not None

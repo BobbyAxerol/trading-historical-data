@@ -36,7 +36,7 @@ if CONTEXT:
         from tools.okx_overnight.f4complete_m5_authority import WHOLE_READ_CAP
         WHOLE_CAPS=dict(WHOLE_CAPS,read_bytes=WHOLE_READ_CAP)
     if CONTEXT['name'] in f4r_context.NOW_CONTEXTS:
-        from tools.okx_overnight.f4now_authority import WHOLE_READ_CAP
+        WHOLE_READ_CAP=f4r_context.authority_module(CONTEXT['name']).WHOLE_READ_CAP
         WHOLE_CAPS=dict(WHOLE_CAPS,read_bytes=WHOLE_READ_CAP)
 
 

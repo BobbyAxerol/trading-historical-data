@@ -119,6 +119,7 @@ def headrooms(authority,state):
         output_bytes=cap[2]-stage['output_bytes'],
         requests=finite.CAPS['requests']-state['charged']['requests'],
         response_bytes=finite.CAPS['response_bytes']-state['charged']['response_bytes'])
+    f4={k:min(v,state.get('caps',finite.CAPS)[k]-state['charged'][k]) for k,v in f4.items()}
     used={k:authority['whole_amended_before'][k]+state['charged'][k]
         -authority['original_ledger_before']['charged'][k] for k in packet.WHOLE_CAPS}
     return f4,finite.costs(**{k:packet.WHOLE_CAPS[k]-used[k] for k in used})

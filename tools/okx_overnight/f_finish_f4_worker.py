@@ -238,7 +238,7 @@ def allocation():
     Includes original finite-control DB/journal bytes too. Metadata-only walks
     dedupe payload hardlinks; no raw reads, deletions or per-restart baseline.
     """
-    roots=[ROOT/name for name in ('f4-stage-1','f4-stage-2','f4-stage-3','f4-stage-4','f4-stage-5','f4-shared')
+    roots=[ROOT/name for name in (*__import__('tools.okx_overnight.f4r_context',fromlist=['allocation_stages']).allocation_stages(),'f4-shared')
         if (ROOT/name).is_dir()]
     require(roots,'F4_WORKER_EXISTING_OWNED_OUTPUT_ROOTS')
     result=meter.allocation_many(roots)

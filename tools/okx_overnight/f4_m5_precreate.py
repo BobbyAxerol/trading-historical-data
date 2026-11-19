@@ -14,6 +14,7 @@ FOLDER=c.CONTROL/'f4-m5-precreate'
 if c.context() and c.context()['name'] in c.NOW_CONTEXTS:
     a=c.authority_module(c.context()['name'])
     FOLDER=c.CONTROL/'f4-now-precreate'
+    if c.context()['name'] in c.JOURNAL_CONTEXTS:FOLDER=c.CONTROL/'f4-journal-precreate'
 
 def checked(value,*,argv,source,pin):
     from tools.okx_overnight.f4_production18_protocol import IMAGE
