@@ -35,3 +35,19 @@ This is the ONE permitted corrected pair, no new quota/PREP/market start.
 1,412,439,632read-decodeB,69.966524wall-s. Same ZIP/inventory21/1GiB config:
 `89aae63c3e3c46f256267456241b12bc1a0a91b978e61441da5a92e6f5ded8c5`.
 No functional source changed between the two profiles.
+
+## Approved final measurement correction22 →23
+
+Owner-approved narrow card at5c6fc6c, SHA256
+`b137ef92cc5fea84d89de31f05d55e1ae35f792873cedd933ed7138cc7989a58`.
+Source commit `88aa51400c1b28dff1a691f9e24b1c1649fc1151`:375committed members,
+808IDs including all802prior IDs. SAME original PREP/first/end-of-packet;
+only PREP end extended to19November10:30UTC. No financial reset or market retry.
+
+- ZIP SHA256 `0c93cf971f11db1032e0e633865b51cd0f0ac54fa67a91c4083683118ef8b044`.
+- Inventory SHA256 `0b46bd0888893c0cb68325ca3e8b73e81a850a8b3b3c31c089f9aee69bd2c465`.
+-22/2GiB config SHA256 `3c36b00d916607b278262e2deca950d9ccbf103f6675e8d7f0a60b9bc052da94`.
+
+Native255CPU/600wall/2GiBread/128MiBtmpfs and parent60CPU remain; parent
+output tightened to8MiB each. Native19still unused; actual maximum5starts.
+Only an actual22PASS permits23with exactly the same ZIP/inventory.
