@@ -16,3 +16,17 @@ including every826previous applicable IDs; zero skips required.
 2GiBread/128MiBtmpfs, parent60CPU/8MiBout. Ordinary Bobby build slot.
 Fixed PREP hard end19Nov16UTC; all work included in full M4 PREP.
 One actual host-profile fixture already passed; separate measurement remains.
+
+## Explicit pre-market correction30 —2GiB
+
+Initial28/29 did NOT create a native start: the frozen system metadata
+context allowlist refused M4 before the intent/create boundary. Retain its
+ZIP/config and AST-authenticated `prestart-stop.json`; never relabel a PASS.
+The one corrected pair30/31 is now selected, source commite42584b.
+Static expanded bundle remains below unchanged4MiB; all857IDs retained.
+
+- source ZIP: `bab1ebee567a8e07a1562e1a7e82fb0998e82857193d8ffbafaedcb1d2da4c05`
+- config: `d47b59158db905c67b16de6716cb7a5c7fd193a75394027806f5531ffc0f5f61`
+- full857test-ID inventory: `7d79a04573ab83052dbb4b7cf5d2815b19d339fa88d8299afb60d06d4eb4c497`
+
+Same approved native bounds/PREP clock as above; no new start allowance.
