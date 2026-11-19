@@ -26,3 +26,59 @@ zero skips; no original payload or environment changed. Canonical read pin
 remains `eef3603e2c922b7d156aeb672f09b922ab682d7ea40cee2f3a455fe93336b6c7`.
 Completion/ETA must be based on actual measurement, not the 3,600-second
 worker or 5,400-second whole-transaction STOP ceilings.
+
+## Necessary-reservation preflight — STOP before spending native rights
+
+Source commit `3bbf14a` separates worker/transaction clocks, preserves the
+historical R/RM clocks, and adds recomputed complete-budget checks. Normal
+build-slot refusal remains a refusal; the installed foreman does not queue
+duplicate work. These are SOURCE changes, not native qualification, installed
+units or completed commissioning. The offline measurement runner is prepared
+but has NOT run and must not be described as measured evidence.
+
+155 generated/stdlib fixture tests PASS, zero skips, in 5.380 seconds. No
+native libraries/full payload scan, new container, provider request or
+publication was used for that regression. Prior744 test IDs are not replaced
+by this155-fixture source-only result; fresh native14/15 have NOT run.
+
+The approved card's section5 explicitly retains FULL conservative PREP.
+Do not substitute actual test CPU or unused correction starts to refund it.
+The executable known-subset check gives these required reservation floors:
+
+| Fixed priced subset, original2x margin retained | CPU-seconds | Output MiB |
+| --- | ---: | ---: |
+| Full approved PREP | 2,000.000 | 256 |
+| Original two finite cycles, known subset only | 3,606.498 | 3,204 |
+| Installed venue transaction, known subset only | 1,576.068 | 1,604 |
+| Installed REST transaction, known subset only | 1,630.712 | 1,604 |
+| Archive guarded-idle reservation subset | 140.000 | 36 |
+| Final closeout reservation subset | 240.000 | 128 |
+| **Known subset total** | **9,193.278** | **6,832 = 6.671875 GiB** |
+| Approved FINISH maximum | 8,000.000 | 5,120 = 5 GiB |
+
+These are the MINIMUM sum of the retained conservative RESERVATION bounds,
+not a minimum actual execution time, measured CPU consumption or actual new
+disk allocation. Fresh native/core/venue maxima and other output terms are
+still omitted and NOT certified as zero. Their nonnegative cost cannot make
+this already-excessive known subset fit. CPU alone is1,193.278seconds over
+the FINISH ceiling; output alone is1.671875GiB over it. The original stage
+F4 headroom before FINISH was8,880.570CPU-seconds, also below this CPU subset.
+Consequently increasing only FINISH's local cap would not be sufficient;
+the unchanged outer stage/day/calendar envelopes must be reconciled too.
+
+**This is a defect in the proposed budget, not slow download, new data loss,
+an exchange error, OOM or a busy build slot.** Do not spend native14/15 or the
+one full-data measurement merely to rediscover a fixed arithmetic refusal.
+Do not lower source/output bounds, remove the2x margin, adopt a new pin or
+increase any quota to manufacture FIT. The unfinished source is fenced from
+native/measurement/market admission by this cheap preflight.
+
+The stop disposition conservatively settles the existing PREP through the
+ORIGINAL finite ledger API, preserving the full2,000CPU/24GiBread/256MiBout
+financial debit and every predecessor cost. It is not a claim of that much
+physical resource use. No new market-generation reservation, GET, raw deletion,
+manifest change, environment installation or updater/timer is authorized by
+the closeout. Runtime proof is `f4finish-20261119-v1/completion.json` beneath
+the project's physical state root; the actual closeout result is recorded
+below after execution. No completion ETA can be honestly derived from this
+STOP;20November10:00Vietnam remains a hard end, not a promise of completion.
