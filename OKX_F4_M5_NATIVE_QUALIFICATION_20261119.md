@@ -42,3 +42,13 @@ Same expected test-ID inventory:
 Only this one remaining technical correction is approved. If it fails, STOP;
 no additional pair, measurement retry, market retry, source relabelling or
 new clock. Every old cost and immutable failed source remains retained.
+
+Native34 actual875PASS/0errors/failures/skips;74.728CPU-s,
+1,412,784,717read-decodeB,308,516KiB peak RSS; exit0/noOOM/restart0.
+Exact container98ef8dc9735b34563b3e8f954605fcb0ae659ed559e475148c390e61987ec480.
+
+Native35 config SHA256:
+`93f655c23695041a73b4d97aaafc78e3c16da233be2e6f28474a1dd01266f8a7`
+
+Native35 uses the identical corrected ZIP459fbefa… and875ID inventory above,
+only the explicit memory profile is1GiB. No qualification claim before run.
