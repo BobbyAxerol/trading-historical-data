@@ -139,8 +139,9 @@ def effective_stages(db):
     from tools.okx_overnight import f_finish_f4_amendment as amendment
     from tools.okx_overnight import f4r_authority
     from tools.okx_overnight import f4complete_authority
-    return f4complete_authority.effective_stages(db,
-        f4r_authority.effective_stages(db, amendment.effective_stages(db)))
+    from tools.okx_overnight import f4complete_m4_authority
+    return f4complete_m4_authority.effective_stages(db,f4complete_authority.effective_stages(db,
+        f4r_authority.effective_stages(db, amendment.effective_stages(db))))
 
 
 def _limits(totals, stage=None, *, db=None):
@@ -171,9 +172,11 @@ def reserve(db, *, binding, token, stage, kind, source_sha, budget, now_ms,
                                   'ORDER BY started_ms, rowid', (stage,)).fetchall()
             require(len(previous) < 3, 'F_THREE_NEW_STARTS_TOTAL')
             from tools.okx_overnight import f4r_authority
+            from tools.okx_overnight import f4complete_m4_authority as m4
             require(not previous or (previous[-1][0] == 'FAILED'
                 and previous[-1][1] in CORRECTIONS) or f4r_authority.permits_successor(
-                    db, token=token, stage=stage, kind=kind, previous=previous),
+                    db, token=token, stage=stage, kind=kind, previous=previous)
+                    or m4.permits_successor(db,token=token,stage=stage,kind=kind,previous=previous),
                 'F_ONLY_SETTLED_TECHNICAL_CORRECTION')
         total, local = _totals(db), _totals(db, stage)
         for key in CAPS:
