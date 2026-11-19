@@ -41,3 +41,14 @@ skips**, 109.925 s unittest time / 111.44 s process wall. CPU65.31user +
 An additional twelve-test recovery/import fixture run PASS in1.665s.
 These host-source checks are PREP costs, not native container qualification,
 new worker starts, actual data coverage or commissioning.
+
+## Actual activation
+
+Committed implementation `768a580` was invoked through normal Bobby slot
+with explicit journal-recovery context/approval. Independent original Docker
+exit1/noOOM/restart0, host+waiter PID0, exact ZIP and both original settled GET
+rows/finite links verified. Original finite/shared work terminal settlement
+retains FULL CPU/read/output (and full shared wall reservation), actual2GET/
+54,147B; historical shared stop remains visible and authenticated, not cleared.
+One additive recovery authority and FULL PREP were reserved; no new GET,
+stage6 worker, timer or manifest publication occurred in activation.
