@@ -51,3 +51,8 @@ only PREP end extended to19November10:30UTC. No financial reset or market retry.
 Native255CPU/600wall/2GiBread/128MiBtmpfs and parent60CPU remain; parent
 output tightened to8MiB each. Native19still unused; actual maximum5starts.
 Only an actual22PASS permits23with exactly the same ZIP/inventory.
+
+22actual PASS808tests/0skip, exit0/noOOM/restart0:69.248382CPU-s,
+1,412,479,272read-decodeB,69.281364wall-s,RSS309,036KiB. Native23/1GiB
+same ZIP/inventory config SHA256:
+`4200366943b22902798a1e66168d3c6c7db8bba207742c3aa192e8c196e5c287`.
