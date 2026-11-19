@@ -45,3 +45,17 @@ Source-commit ref is configuration-only successor
 
 This is the last approved new offline start. A13 PASS still does not establish
 whole-mode cost, complete daily ranking, actual user/CAS gates or commissioning.
+
+### Start13 actual PASS
+
+744/744 PASS; zero failures/errors/skips; actual exit0/Pid0/noOOM/restart0.
+CID `ccdd06ac7be872aef73739d591f0d6a7944e947f8763f16e7646393bd4725e3a`.
+65.793716CPU-seconds;1,407,860,496read/decode bytes;302,308KiB peak RSS;
+66.347027native wall seconds. Actual frozen system Python3.10 gate PASS.
+Result SHA `04ebc615be7e3e84f1973a6342346de2f0162f3c6d062f2ff440e327a97bd254`.
+
+Both profiles qualified IDENTICAL ZIP/suite. There are exactly two new offline
+starts,12/13, with no new image. No14 is available. Matching tests prove the
+bounded planner and generated safety fixtures, not full live commissioning.
+The actual source-plan measurement and retained pre-market STOP are in the
+[execution result](OKX_F4_RM_EXECUTION_20261119.md#terminal-result--not-commissioned).
