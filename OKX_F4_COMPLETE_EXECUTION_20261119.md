@@ -195,3 +195,57 @@ Expanded normal-slot regression59PASS/0skip,1.283s. Read-only actual retained
 proofs reproduced the exact1,970.562CPU/24,774,331,834Bread necessary bound;
 prospective output261,787,648B includes BOTH new parent8MiB caps. Financial
 PREP remains FULL; no measurement/market start at this source checkpoint.
+
+## Actual M2 measurement and parent evidence STOP —19November09:37UTC
+
+M2 appended authority pin
+`802b30996fe87e2790476739cf673e6571cf5519d559d4775c1214572f2ed2a9`
+without changing the original financial meta/policy/reservations. Source
+4b9d6e9/config8058d38/e55a738: both24/2GiB and25/1GiB genuinely passed
+815tests/0skip, exit0/noOOM/restart0, SAME ZIP3159b3fd… and inventory4391b77a….
+CPU78.291714/64.959090s; read1,412,522,313/1,412,521,095B. All seven allowed
+native starts are consumed;19unused is NOT an available fallback.
+
+ONE corrective offline measurement actually ran in the normal build slot,
+unit `primus-hmd-okx-f4complete-measure-m1-20261119.service`. Result SHA256
+`325ea7255185a28ccfa6685d76e99c7194379d286b8d31ee99777be511d8e184`:
+all FIVE phases completed, failure=null,43.848258CPU-s,4,045,357,462read/decodeB,
+44.842784wall-s,RSS153,288KiB,136,327,168allocated outputB. All9,752original
+physical files were hashed; retained exact-inode shadow reused, no new lake.
+Private daily mutation remains a MODEL, not actual provider acceptance.
+
+However, the PARENT launcher exited1 at f4finish_measure.run line102:
+the successful transient unit was already garbage-collected before its
+post-exit `systemctl show`. The retained actual-unit.txt SHA256
+`62bae7f7f946e4aecccbd9e5338dea30daae5d91d3e66975ed280b29f4345d70`
+contains unloaded defaults (MemoryMax/SwapMax=infinity,CPUQuota=infinity,
+PrivateNetwork=no), not the executed unit's authenticated terminal profile.
+We do NOT reinterpret those defaults as an unbounded executed process, but
+also do NOT replace them with requested limits or synthesize terminal.json.
+The child checked actual1CPU/2GiB/swap0/private-network/RO-storage at startup;
+that alone does not satisfy the full original independent terminal contract.
+
+Independent PID1 journal links start/deactivation/CPU to invocation
+`fc0490483866428f97f75b69ce0c424e`, boot256e89c6ea8a4619bcf852181dd05cd5,
+UID0/PID1/init.scope. Genuine successful deactivation at1795081050122735us;
+exact manager CPU_USAGE_NSEC=44,010,490,000. This supports successful process
+completion/actual cost, NOT missing complete manager-security evidence.
+Preserve the original child PASS and parent STOP separately. No third
+measurement, another pair, receipt overwrite or proof waiver is authorized.
+
+Read-only whole forecast authenticated CURRENT24/25/OLD receipts without
+adopting the failed terminal proof:9,263.294CPU-s/171,372,774,644readB/
+7,216,300,032outputB; all priced fields fit, calendar still required. This
+was NOT admission and created no result/reservation/stage. M2 is STOPPED
+before full qualified FIT; canary/scheduled/CAS/install/GET remain0.
+
+Actual retained COMPLETE-root allocation150,310,912B; increase140,181,504B
+from the10,129,408B pre-M2 checkpoint. Root free188,856,897,536B and volume
+free1,087,538,241,536B at check. No data/raw deleted. Stage2 absent and all
+three N2timers not-found/inactive; canonical eef3603e… unchanged. No F4
+background job remains; original FULL PREP stays pending, not reusable credit.
+
+The failure is OUR terminal-evidence collection bug, not data/API/OOM or
+missing approval of the original scope. Next narrowly proposed correction:
+[M3 terminal collection](OKX_F4_COMPLETE_M3_TERMINAL_PROPOSAL_20261119.md).
+Not activated; do not silently expand the consumed M2 starts or its PREP.

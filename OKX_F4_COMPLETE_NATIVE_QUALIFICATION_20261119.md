@@ -82,3 +82,11 @@ Still-unused measurement150CPU/8GiBread/192MiBout, no second corrective unit.
 1,412,522,313read-decodeB,78.927374wall-s,RSS308,688KiB. Same ZIP/inventory
 25/1GiB config SHA256:
 `929bc65c8149b47c965e1dec3b54c995397451397274a5c26773918450a77bde`.
+
+25actual PASS815/0skip, exit0/noOOM/restart0:64.959090CPU-s,
+1,412,521,095read-decodeB,65.159015wall-s,RSS308,128KiB. Both final
+profiles use the exact same ZIP/inventory; all seven actual native starts
+are now consumed. Native19remains unused, not available fallback authority.
+This qualifies source/profiles only; it is NOT provider acceptance, CAS or
+an installed updater. The one corrective offline measurement started only
+after both actual PASS results and a fresh same-PREP cost/output check.
