@@ -78,3 +78,10 @@ ZIP/config remain immutable. The one approved technical correction selects
 allowlist AST, rather than fabricating a failed container result. No market
 or old-start retry is permitted. New explicit M4 protocol regression and
 43other source tests PASS/zero skips (44total,1.097s).
+
+Correction's first static packaging check also stopped BEFORE folder/native
+start: expanded source4,194,827B exceeded unchanged4MiB by523B. Exclude the
+already-completed standalone profile-fixture manager from explicit production
+roots; it is not a worker/controller dependency. Actual profile helper and
+all regression IDs remain. No source expansion cap is raised, no tests are
+dropped and no immutable ZIP is rewritten; genuine fixture receipts remain.

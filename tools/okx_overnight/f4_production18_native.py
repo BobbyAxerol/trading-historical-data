@@ -90,7 +90,6 @@ NEW = tuple('tests.test_okx_finish_f4_'+name for name in (
 NEW+=('tests.test_okx_f4_origin_bridge','tests.test_okx_f4_host_profile',
     'tests.test_okx_f4complete_m4','tests.test_okx_f4_m4_day')
 SOURCE_ROOTS = (MODULE, 'tools/okx_overnight/f4_production18.py',
-    'tools/okx_overnight/f4_m4_profile_fixture.py',
     'tools/okx_overnight/f4complete_activation.py',
     'tools/okx_overnight/f4complete_preflight.py',
     'tools/okx_overnight/f4finish_measure.py',
