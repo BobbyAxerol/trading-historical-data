@@ -108,3 +108,9 @@ parent60CPU/8MiBout each, normal shared slot. Only actual26PASS permits27
 with this identical ZIP/inventory. Retain all seven old starts; maximum9actual
 starts, no19fallback. BOTH original PREP holds remain independently pending;
 fixed PREP19Nov12:30UTC and whole end21Nov03:00UTC are not renewed.
+
+26 actual PASS826/0skip, exit0/noOOM/restart0:65.617792CPU-s,
+1,412,586,562read-decodeB,65.847173wall-s,RSS308,632KiB.
+27/1GiB SAME ZIP/inventory frozen config SHA256:
+`3e0644fff8a516bf8d7a3a2921c7f30e69fac412bbc969e2bcb37e80dbff2346`.
+This is the ninth/final allowed actual native start once executed; no fallback.
