@@ -30,3 +30,8 @@ retaining all744original applicable IDs and the800first-pass IDs.
 -20/2GiB config SHA256 `2b3f94d3dd309cb81e8ddbb26bcf5794208521415164a0fbe4708a6ed35a6fee`.
 
 This is the ONE permitted corrected pair, no new quota/PREP/market start.
+
+20actually PASS802tests/0skip, exit0/noOOM/restart0,69.833881CPU-s;
+1,412,439,632read-decodeB,69.966524wall-s. Same ZIP/inventory21/1GiB config:
+`89aae63c3e3c46f256267456241b12bc1a0a91b978e61441da5a92e6f5ded8c5`.
+No functional source changed between the two profiles.
