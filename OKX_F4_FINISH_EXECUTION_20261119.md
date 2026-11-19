@@ -82,3 +82,29 @@ the closeout. Runtime proof is `f4finish-20261119-v1/completion.json` beneath
 the project's physical state root; the actual closeout result is recorded
 below after execution. No completion ETA can be honestly derived from this
 STOP;20November10:00Vietnam remains a hard end, not a promise of completion.
+
+## Actual retained terminal —19November2026 08:11:11 UTC
+
+Closeout source commit `44f4c88`; exact runtime completion SHA256:
+`d50e1213b7f668bfd9a1241f99969677f2a6c90154b75fbe7735506fe732b277`.
+Terminal: `F4FINISH_PREMARKET_KNOWN_CAP_STOP_NOT_COMMISSIONED`.
+
+- Original finite pending0; original shared pending0; every old cost retained.
+- New native starts0, measurement starts0, market generations0, GET0.
+  No live F4 job was created by this transaction; do not report waiting on it.
+- Canonical manifest, dataset payload, all user environments and raw unchanged.
+  Updater is NOT commissioned and no new timer was installed.
+- Full conservative PREP2,000CPU-seconds/24GiBread/256MiBout was retained as
+  approved financial accounting, NOT recorded as actual host consumption.
+  F4 financial charged total23,119.430CPU-seconds,259,516,413,216readB and
+  17,920,163,840outputB. These totals include earlier retained failures.
+- Actual FINISH packet allocation69,632bytes (8files), temporary bytes0.
+  New data payload bytes0. Free root175.477GiB; free volume997.754GiB.
+  Concurrent host usage is not attributed to this packet.
+
+No remaining stage may proceed under this terminal card. A replacement
+decision must account for the COMPLETE remaining path and already-retained
+debits, outer F4 stage, shared-day/calendar packing and fixed end—not just
+raise one local number. Do not reuse the closed PREP or treat unused native
+rights as an automatic new authorization. Preparing a correction is not a
+grant to run it. No push/merge or other-project change was performed.
