@@ -34,10 +34,11 @@ CORRECTED=bool(SELECTED and SELECTED['name'] in
 if CORRECTED:
     FOLDER=ROOT/'whole-mode-measurement-m1'
     UNIT='primus-hmd-okx-f4complete-measure-m1-20261119'
-MANAGER_CORRECTED=bool(SELECTED and SELECTED['name']==context.COMPLETE_M3_NAME)
+MANAGER_CORRECTED=bool(SELECTED and SELECTED['name'] in (context.COMPLETE_M3_NAME,*context.M4_CONTEXTS))
 if MANAGER_CORRECTED:
-    FOLDER=ROOT/'whole-mode-measurement-m2'
-    UNIT='primus-hmd-okx-f4complete-measure-m2-20261119'
+    m4=SELECTED['name'] in context.M4_CONTEXTS
+    FOLDER=ROOT/('whole-mode-measurement-m4' if m4 else 'whole-mode-measurement-m2')
+    UNIT='primus-hmd-okx-f4complete-measure-'+('m4' if m4 else 'm2')+'-20261119'
 
 
 def sha(raw):return hashlib.sha256(raw).hexdigest()
@@ -47,7 +48,7 @@ def call(argv):return subprocess.check_output(argv,timeout=25)
 
 
 def measurement_limits(name):
-    if name in (context.COMPLETE_M2_NAME,context.COMPLETE_M3_NAME):return (150,8*GIB,192*MIB)
+    if name in (context.COMPLETE_M2_NAME,context.COMPLETE_M3_NAME,*context.M4_CONTEXTS):return (150,8*GIB,192*MIB)
     if name==context.COMPLETE_M_NAME:return (400,12*GIB,192*MIB)
     return (400,15*GIB,64*MIB)
 

@@ -80,7 +80,7 @@ def initial_origin(frozen,measured):
     # The protected graph pins the actual predecessor, never a hardcoded
     # stage1 path or a discovered "latest successful" registration.
     result_path=Path(proof['actual_original_cycles']['canary']['path'])
-    allowed={ROOT/name/'canary/result.json' for name in ('f4-stage-1','f4-stage-2')}
+    allowed={ROOT/name/'canary/result.json' for name in ('f4-stage-1','f4-stage-2','f4-stage-3')}
     require(result_path in allowed,'F4_ONGOING_HOST_EXACT_PINNED_FINITE_GENERATION')
     path=result_path.parent/'registration.json'
     measured.charge('read_bytes',path.stat().st_size)
@@ -89,7 +89,8 @@ def initial_origin(frozen,measured):
     require(reg['mode']=='canary' and reg['source_zip_sha256']==body['source_sha256']
         and reg['scope_sha256']==body['scope_sha256'] and reg['activation_binding']==body['activation'],
         'F4_ONGOING_HOST_ORIGINAL_CANARY_PROVENANCE_NOT_NEW_AUTHORITY')
-    origin='canonical-origin-stage2.json' if result_path.is_relative_to(ROOT/'f4-stage-2') else 'canonical-origin.json'
+    origin=('canonical-origin-stage3.json' if result_path.is_relative_to(ROOT/'f4-stage-3') else
+        'canonical-origin-stage2.json' if result_path.is_relative_to(ROOT/'f4-stage-2') else 'canonical-origin.json')
     path=ROOT/'f4-shared'/origin
     measured.charge('read_bytes',path.stat().st_size)
     raw=worker.worker.pinned(path,reg['canonical_origin_sha256'],4*MIB)
@@ -209,7 +210,13 @@ def run(mode):
     """Called once in a real protected namespace; never retry a failed Work."""
     require(mode in n2_services.MODES and os.getuid()==os.geteuid()==1000
         and Path.cwd().resolve()==activation.REPO, 'F4_ONGOING_COORDINATOR_BOBBY_EXACT_MODE_AND_PROJECT')
-    normal_slot(); measured = Meter(); measured.guard()
+    normal_slot()
+    from tools.okx_overnight import f4r_context
+    context=f4r_context.context()
+    if context and context['name'] in f4r_context.M4_CONTEXTS:
+        from tools.okx_overnight.f4_host_profile import enforce
+        enforce()
+    measured = Meter(); measured.guard()
     require(bool(os.statvfs(CONTROL).f_flag & os.ST_RDONLY),
         'F4_ONGOING_COORDINATOR_ACTUAL_ROOT_CONTROL_READONLY_NAMESPACE')
     config_raw, config = _protected(CONTROL/'runtime-config.json', 65536); checked_config(config)

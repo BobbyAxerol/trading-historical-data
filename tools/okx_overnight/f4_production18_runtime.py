@@ -328,15 +328,23 @@ def admitted_report(config,db,shared,*,manifest_pin,registration=None):
             'F4_PRODUCTION_SAME_REGISTERED_PENDING_WORK_ONLY')
         hold=json.loads(work_lease(shared,registration,now_ms=clock)['reserved'])
         for k in remaining:remaining[k]+=hold[k]
-        paid=paid_canary_credit(config,db,shared,registration,manifest_pin=manifest_pin,clock=clock)
-        for k in remaining:remaining[k]+=paid[k]
+        if not (CONTEXT and CONTEXT['name'] in f4r_context.M4_CONTEXTS):
+            paid=paid_canary_credit(config,db,shared,registration,manifest_pin=manifest_pin,clock=clock)
+            for k in remaining:remaining[k]+=paid[k]
     terms=doc(ROOT/'qualified-costs.json')
     pins=dict(terms['pins'],source_sha256=config['source_zip_sha256'],manifest_sha256=manifest_pin)
+    m4=CONTEXT and CONTEXT['name'] in f4r_context.M4_CONTEXTS
     result=fit.screen(terms=terms['terms'],pins=pins,scope=fit.SCOPE,
-        f4_remaining=f4,whole_remaining=whole_remaining,daily_remaining=remaining,
+        f4_remaining=f4,whole_remaining=whole_remaining,
+        daily_remaining=daily.costs(**daily.CAPS) if m4 else remaining,
         available_wall_millis=max(0,int((DEADLINE-time.time()-180)*1000)),
         temp_cap_bytes=4*GIB)
     fit.require_fit(result)
+    if m4:
+        from tools.okx_overnight.f4_m4_day import cycle_price,fits
+        require(fits(cycle_price(result['priced_subset_with_margin']),remaining,
+            now_ms=clock,deadline_ms=int(DEADLINE*1000)),
+            'F4_M4_ACTUAL_SINGLE_CYCLE_DAY_HEADROOM_NO_CANARY_CREDIT')
     return result
 
 
@@ -414,6 +422,11 @@ def run_cycle(mode):
     or a retry. The exception and all original evidence remain unchanged.
     """
     progress={}
+    if CONTEXT and CONTEXT['name'] in f4r_context.M4_CONTEXTS:
+        from tools.okx_overnight.f4_host_profile import enforce
+        progress['actual_host_profile']=enforce()
+        folder=STAGE/mode
+        if folder.is_dir():exclusive_json(folder/'actual-host-profile.json',progress['actual_host_profile'])
     try:return _run_cycle(mode,progress)
     except BaseException as exc:
         folder=STAGE/mode
@@ -574,7 +587,8 @@ def register_cycle(mode,config,db,shared,meter,*,schedule_reference=None):
         storage_identity=[stamp.st_dev,stamp.st_ino],
         host_namespaces={key:os.readlink('/proc/self/ns/'+key) for key in ('net','pid','ipc')},
         plan_clock_ms=observed,
-        container_name=('primus-hmd-okx-f4r-stage2-' if CONTEXT else 'primus-hmd-okx-f4-production18-')+mode)
+        container_name=(('primus-hmd-okx-f4m4-stage3-' if CONTEXT['name'] in f4r_context.M4_CONTEXTS
+            else 'primus-hmd-okx-f4r-stage2-') if CONTEXT else 'primus-hmd-okx-f4-production18-')+mode)
     if mode=='scheduled':
         completed=doc(STAGE/'canary/host-cycle-result.json')
         reg.update(canary_publication_sha256=sha(read(STAGE/'host-canary/cycle-publication.json')),

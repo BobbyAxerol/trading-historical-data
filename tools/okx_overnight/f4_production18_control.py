@@ -261,6 +261,19 @@ def queue_scheduled():
         result=doc(STAGE/'canary/host-cycle-result.json')
         require(result['mode']=='canary' and result['same_finite_worker_pending'] is True,
             'F4_CONTROL_REAL_CANARY_COMPLETE_BEFORE_TIMER')
+        if CONTEXT and CONTEXT['name'] in f4r_context.M4_CONTEXTS:
+            from tools.okx_overnight.f4_m4_day import cycle_price,fits
+            priced=doc(ROOT/'whole-fit-before-admission-pair700.json')['priced_subset_with_margin']
+            clock=now_ms();state=shared.report(now_ms=clock)
+            remaining={k:daily.CAPS[k]-state['charged'][k] for k in daily.CAPS}
+            if not fits(cycle_price(priced),remaining,now_ms=clock,
+                    deadline_ms=int(DEADLINE*1000),delay_ms=600000):
+                require((clock//daily.DAY+1)*daily.DAY+600000<int(DEADLINE*1000),
+                    'F4_M4_NO_NEXT_DAY_BEFORE_FIXED_END')
+                db.close()
+                print(json.dumps(dict(status='WAIT_NEXT_UTC_DAY_NO_UNIT_CREATED',
+                    not_before_ms=(clock//daily.DAY+1)*daily.DAY,provider_requests=0)))
+                return
         unit='primus-hmd-okx-'+STAGE.name+'-scheduled'
         for suffix in ('.service','.timer'):
             raw=subprocess.check_output(['sudo','-n','systemctl','show',unit+suffix,'-pLoadState'],timeout=15)

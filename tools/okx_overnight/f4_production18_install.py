@@ -555,7 +555,11 @@ def foreman(mode):
         '--property=User=bobby','--property=Group=bobby','--property=WorkingDirectory='+REPO,
         '--property=Slice=primus-build.slice','--property=CPUQuota=100%',
         '--property=MemoryMax='+str(2*GIB),'--property=MemorySwapMax=0','--property=TasksMax=128',
-        '--property=NoNewPrivileges=yes','--property=PrivateNetwork=yes',
+        # This HMD-only bootstrap uses the EXISTING normal launcher's sudo
+        # attach, followed by an own-scope post-attach kernel verification.
+        # NNP on the bootstrap would break that attach before any provider.
+        # Workers keep their independent NNP/cap-drop/RO isolation unchanged.
+        '--property=PrivateNetwork=yes',
         '--property=RestrictAddressFamilies=AF_UNIX','--property=Restart=no',
         '--property=BindReadOnlyPaths='+str(ROOT),
         '--property=RuntimeMaxSec='+str(n2_services.transaction_wall_seconds(mode)+30),

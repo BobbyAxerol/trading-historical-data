@@ -88,9 +88,10 @@ def build(config,*,policy=authority):
     from tools.okx_overnight.f4r_authority import OLD_MANIFEST
     density,_=old._old(proofs,OLD_MANIFEST)
     m3=config['native_profiles']['finite'].endswith('/native-26-2g')
+    m4=config['native_profiles']['finite'].endswith(('/native-28-2g','/native-30-2g'))
     m2=config['native_profiles']['finite'].endswith('/native-24-2g')
     corrected=m2 or config['native_profiles']['finite'].endswith('/native-22-2g')
-    folder=packet.ROOT/('whole-mode-measurement-m2' if m3 else
+    folder=packet.ROOT/('whole-mode-measurement-m4' if m4 else 'whole-mode-measurement-m2' if m3 else
         'whole-mode-measurement-m1' if corrected else 'whole-mode-measurement')
     terminal,_=proofs.doc(folder/'terminal.json')
     measured,measurement_pin=proofs.doc(folder/'result.json',expected=terminal['result_sha256'])
@@ -107,7 +108,7 @@ def build(config,*,policy=authority):
         and actual['MemoryMax']==str(2*GIB) and actual['MemorySwapMax']=='0'
         and actual['CPUQuotaPerSecUSec']=='1s' and actual['PrivateNetwork']=='yes',
         'F4FINISH_ACTUAL_MEASUREMENT_MANAGER_TERMINAL')
-    if m3:
+    if m3 or m4:
         from tools.okx_overnight import f4_measure_manager as manager
         manager.checked(actual,memory=2*GIB)
         start,_=proofs.doc(folder/'kernel-start.json');end,_=proofs.doc(folder/'kernel-end.json')
@@ -132,7 +133,9 @@ def build(config,*,policy=authority):
             measured['measured']['read_decode_bytes'],output_bytes=256*MIB)
     # If a correction pair was used, FULL per-start native+parent ceilings
     # of the failed first pair are retained; no missing-result zero debit.
-    first_pair=(('native-18-2g','native-19-1g') if
+    first_pair=(('native-28-2g','native-29-1g') if
+        config['native_profiles']['finite'].endswith('/native-30-2g') else
+        ('native-18-2g','native-19-1g') if
         config['native_profiles']['finite'].endswith('/native-20-2g') else
         ('native-14-2g','native-15-1g') if
         config['native_profiles']['finite'].endswith('/native-16-2g') else ())
@@ -155,6 +158,9 @@ def build(config,*,policy=authority):
             measured_prep['output_bytes']=512*MIB
         require(allocation(packet.ROOT)['output_bytes']+32*MIB<=authority.PREP['output_bytes'],
             'F4COMPLETE_M_ACTUAL_AGGREGATE_OUTPUT_AND_REMAINING_CONTROL')
+    if m4:
+        from tools.okx_overnight.a1_meter import allocation
+        measured_prep['output_bytes']=allocation(packet.ROOT)['output_bytes']+32*MIB
     require(all(measured_prep[k]<=authority.PREP[k] for k in measured_prep),
         'F4FINISH_ALL_ACTUAL_RETAINED_PREP_INSIDE_ORIGINAL_HOLD')
     prep=dict(authority.PREP)

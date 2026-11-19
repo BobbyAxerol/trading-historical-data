@@ -25,6 +25,7 @@ CAPS=dict(parent.CAPS,cpu_millis=25200000,read_bytes=392*finite.GIB,output_bytes
 RETAINED=finite.costs(**{k:parent.CAPS[k] for k in ('cpu_millis','read_bytes','output_bytes')})
 STAGE_CAP=(44000000,680*finite.GIB,67*finite.GIB//2)
 PROFILES=dict(parent.PROFILES)
+INDEX=parent.INDEX
 OLD_BUDGET=finite.costs(cpu_millis=7248818,read_bytes=145602970868,
     output_bytes=6947864576,requests=3110,response_bytes=1162611750)
 

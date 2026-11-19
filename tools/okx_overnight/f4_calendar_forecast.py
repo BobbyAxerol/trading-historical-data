@@ -29,7 +29,7 @@ def next_calendar(mode,clock):
 
 
 def pack(*,finite,modes,finalization,now_ms,prep_wall_millis,deadline_ms,
-         current_day_charged):
+         current_day_charged,split_finite=False):
     """Try at most six orders of installed observations after finite release.
 
     Both finite cycles are conservatively kept together in one day, matching
@@ -47,11 +47,19 @@ def pack(*,finite,modes,finalization,now_ms,prep_wall_millis,deadline_ms,
     if any(current_day_charged[k]>CAPS[k] for k in CAPS):
         raise ValueError('F4_FORECAST_CURRENT_DAY_ALREADY_OVERRUN')
     sequences=[]
+    if type(split_finite) is not bool:raise ValueError('F4_FORECAST_EXPLICIT_SPLIT_ONLY')
     tasks=dict(modes,finite=finite,finalization=finalization)
+    finite_order=('finite',)
+    if split_finite:
+        from tools.okx_overnight.f4_m4_day import cycle_price
+        half=cycle_price(finite)
+        tasks.update(canary=half,scheduled=half)
+        finite_order=('canary','scheduled')
     for order in permutations(MODES):
         clock=now_ms+prep_wall_millis;days={now_ms//DAY:dict(current_day_charged)}
         steps=[];failed=False
-        for name in ('finite',*order,'finalization'):
+        for name in (*finite_order,*order,'finalization'):
+            if name=='scheduled':clock+=600000
             cost=tasks[name]
             if any(cost[k]>CAPS[k] for k in CAPS):failed=True;break
             while clock<deadline_ms:
@@ -68,7 +76,7 @@ def pack(*,finite,modes,finalization,now_ms,prep_wall_millis,deadline_ms,
                 break
             else:failed=True
             if failed:break
-        if not failed and len(steps)==5:
+        if not failed and len(steps)==len(finite_order)+4:
             sequences.append(dict(steps=steps,days=days,finish_ms=clock))
     best=min(sequences,key=lambda v:v['finish_ms']) if sequences else None
     return dict(status='FORECAST_PACKABLE_NOT_ADMISSION' if best else 'FORECAST_NO_COMPLETE_PACKING',

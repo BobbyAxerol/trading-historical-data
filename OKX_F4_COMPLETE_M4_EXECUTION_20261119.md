@@ -30,3 +30,34 @@ origin, current six-entry bridge and complete old-source planning/headroom.
 It requires the original shared lease still valid BEFORE either closeout;
 otherwise it stops before mutation until exact elapsed-ack code is ready.
 No reserve/refund/late-clock waiver is implied by this source checkpoint.
+
+## Actual activation and full pre-GET closeout
+
+Activation source0501738 executed successfully through the normal Bobby
+build slot. Both EXACT predecessor holds settled before the shared lease
+expired; FULL CPU/read/output/wall reservations were retained, network0.
+No elapsed-stop acknowledgement was needed or invented. Immutable M4
+authority plus its separate FULL PREP1750CPU/24GiB/512MiB were recorded.
+Actual post-attach own scope1CPU/2GiB/swap0/128PIDs passed kernel checks.
+Original9,752inodes/six-entry bridge/whole old-source headroom authenticated.
+Runtime evidence: `state/okx_historical/phase_f_finish/20261115-F-v1/`
+`f4complete-m4-20261119-v1/{preget-proof,old-finite-closeout,old-shared-closeout,authority,finite-after-prep}.json`.
+This actual activation is NOT the separately required offline profile fixture,
+native qualification, new measurement, market admission or commissioning.
+
+## Stage3 source integration
+
+Explicit M4 pair28/29 (only technical pre-market correction30/31), stage3,
+new fourth measurement, OLD/current origin bridge and post-attach assertions
+now share one context. The full two-cycle financial price/2x margin stays;
+M4 calendar may place real canary/scheduled on separate UTC dates. Each work
+rechecks its own full day bound; paid canary is never credited a second time.
+The600s scheduled timer/hold is not created if today's quota cannot fit it.
+Installed HMD bootstrap must allow the EXISTING normal-launcher sudo attach;
+its own scope is narrowed immediately afterwards, before ledger/provider IO.
+Independent bounded worker NNP/cap-drop/RO isolation is unchanged. No global
+launcher, shared slice, another project/user or permanent sudo rule is edited.
+
+54source regression PASS/zero skips in0.335s (includes duplicated imported
+calendar fixtures); all source-only. Generated arithmetic is not actual
+profile/native/market proof. No GET/CAS/market worker or timer enabled yet.
