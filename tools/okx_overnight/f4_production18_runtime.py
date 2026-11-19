@@ -66,6 +66,27 @@ def frozen_bootstrap(pin,relative,registration_pin):
     return protocol.frozen_bootstrap(pin,relative,registration_pin)
 
 
+def container_name(mode):
+    require(mode in {'canary','scheduled'},'F4_PRODUCTION_EXPLICIT_CONTAINER_MODE')
+    prefix=('primus-hmd-okx-f4-m4-stage3-' if CONTEXT and
+        CONTEXT['name'] in f4r_context.M4_CONTEXTS else
+        'primus-hmd-okx-f4-r-stage2-' if CONTEXT else 'primus-hmd-okx-f4-production18-')
+    return prefix+mode
+
+
+def precreate_shape(config,mode):
+    """Pure exact producer/validator join BEFORE any financial/work hold.
+
+    Registration SHA does not exist yet; a fixed64hex shape is NOT a receipt,
+    source qualification, permission or launch. Actual full argv is validated
+    again against its real immutable registration by the supervisor.
+    """
+    relative=(STAGE/mode).relative_to(CONTROL).as_posix()
+    return profile.create_argv(mode=mode,name=container_name(mode),
+        source=config['source_path'],command=frozen_bootstrap(
+            config['source_zip_sha256'],relative,'0'*64))
+
+
 def host_bootstrap(source,pin,mode):
     """Frozen host source, existing installed codecs, no checkout-code bind."""
     return [PYTHON,'-I','-B','-c',
@@ -528,6 +549,7 @@ def registration_deadline(work_deadline_ms):
 
 def register_cycle(mode,config,db,shared,meter,*,schedule_reference=None):
     """Reserve original day-work BEFORE old-data freeze and native IO."""
+    precreate_shape(config,mode)
     folder=STAGE/mode
     require(not folder.exists(),'F4_PRODUCTION_ONE_NEW_CYCLE_FOLDER')
     folder.mkdir(mode=0o700);(folder/'wire').mkdir(mode=0o700)
@@ -589,8 +611,7 @@ def register_cycle(mode,config,db,shared,meter,*,schedule_reference=None):
         storage_identity=[stamp.st_dev,stamp.st_ino],
         host_namespaces={key:os.readlink('/proc/self/ns/'+key) for key in ('net','pid','ipc')},
         plan_clock_ms=observed,
-        container_name=(('primus-hmd-okx-f4m4-stage3-' if CONTEXT['name'] in f4r_context.M4_CONTEXTS
-            else 'primus-hmd-okx-f4r-stage2-') if CONTEXT else 'primus-hmd-okx-f4-production18-')+mode)
+        container_name=container_name(mode))
     if mode=='scheduled':
         completed=doc(STAGE/'canary/host-cycle-result.json')
         reg.update(canary_publication_sha256=sha(read(STAGE/'host-canary/cycle-publication.json')),

@@ -156,6 +156,9 @@ def prepare():
         finite_token=runtime.WORKER_TOKEN,source_zip_sha256=cfg['source_zip_sha256'],
         source_path=str(STAGE/'source.zip'),manifest_sha256=packet.MANIFEST,
         native_profiles=native_profile_paths(ROOT))
+    # Source-only structural join must precede closing PREP/reserving WORKER;
+    # successful native fixtures alone do not exercise concrete runtime names.
+    for mode in ('canary','scheduled'):runtime.precreate_shape(config,mode)
     from tools.okx_overnight import f4_production18_costs as costing
     costs=costing.build(config)
     # Preserve even a refusal, but never create a new stage/day or market hold

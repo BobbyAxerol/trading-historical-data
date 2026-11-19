@@ -94,6 +94,7 @@ class OriginBridgeTests(unittest.TestCase):
                 activation_binding='c'*64,scope_sha256='d'*64,per_cycle_work_limits={})
             with patch.object(runtime,'STAGE',stage),patch.object(runtime,'ORIGIN',receipt),\
                     patch.object(runtime,'STORAGE',root),\
+                    patch.object(runtime,'precreate_shape',return_value=['GENERATED_SHAPE_ONLY']),\
                     patch.object(runtime.dual,'CommissionLedger',return_value=ledger),\
                     patch.object(b,'runtime_proof',return_value=facts),\
                     patch.object(bounds,'_canonical_seen_original',return_value=origin),\
