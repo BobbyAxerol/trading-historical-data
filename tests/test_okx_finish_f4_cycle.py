@@ -117,4 +117,60 @@ class CyclePlanTests(unittest.TestCase):
         self.assertEqual(len(c.CORE_SCOPE),8)
 
 
+class CycleVenueCompositionNativeTests(unittest.TestCase):
+    """Generated TEMP native IO, not exchange/host/user/release acceptance."""
+    def test_multiple_symbols_four_metrics_and_daily_use_original_single_window_audits(self):
+        import json
+        import sqlite3
+        from decimal import Decimal
+        from tests.okx_f4_cycle_venue_fixture import composed
+        with composed() as fixture:
+            output=fixture.instance.venues(fixture.entries,fixture.descriptors)
+            self.assertEqual({value['dataset_id'] for value in output},{c.OHLCV_ID,c.METRICS_ID,c.DAILY_ID})
+            self.assertEqual(len(fixture.model.calls),8)
+            self.assertEqual(len(fixture.model.journals),8)
+            roots={journal.root for journal in fixture.model.journals}
+            self.assertEqual(len(roots),8)
+            for journal in fixture.model.journals:
+                self.assertTrue(journal.lock.closed)
+                with sqlite3.connect((journal.root/'journal.sqlite').as_uri()+'?mode=ro',uri=True) as db:
+                    self.assertEqual(db.execute('SELECT count(*) FROM windows').fetchone()[0],1)
+                    self.assertEqual(db.execute('SELECT count(*) FROM f4_window_cycles').fetchone()[0],1)
+            for value in output:
+                self.assertFalse(value['index']['consumer_released'])
+                path=fixture.instance.candidate/value['descriptor']['path']
+                descriptor=json.loads(path.read_bytes())
+                self.assertTrue(descriptor['private_candidate_not_released'])
+                proof=fixture.instance.candidate/descriptor['incremental_source_reference']['path']
+                report=json.loads(proof.read_bytes())
+                if value['dataset_id']==c.METRICS_ID:
+                    self.assertEqual(len(report['groups'][0]['source_reports']),4)
+                    row=report['groups'][0]['public_proof']['rows'][0]
+                    self.assertIsInstance(row['count_long_short_ratio'],str)
+                    self.assertEqual(Decimal(row['count_long_short_ratio']),Decimal('1.05'))
+                    self.assertIsNone(row['sum_taker_long_short_vol_ratio'])
+                else:
+                    row=report['groups'][0]['public_proof']['rows'][0]
+                    self.assertIsInstance(row['close'],str)
+                    self.assertEqual(Decimal(row['close']),Decimal('3001'))
+            self.assertEqual((fixture.storage/'_primus_metadata/release_manifest.json').read_bytes(),fixture.manifest_raw)
+            self.assertEqual(fixture.finite.execute('SELECT gets,state FROM reservations WHERE token=?',
+                (fixture.token,)).fetchone(),(8,'PENDING'))
+
+    def test_production_composition_releases_previous_group_locks_and_all_journals_on_failure(self):
+        from tests.okx_f4_cycle_venue_fixture import composed
+        with composed() as fixture:
+            fixture.instance.venues(fixture.entries,fixture.descriptors)
+            self.assertEqual(fixture.model.maximum_open,4)
+            self.assertTrue(all(journal.lock.closed for journal in fixture.model.journals))
+        for fail_at,calls in ((1,1),(4,6)):
+            with self.subTest(fail_audit_at=fail_at),composed(fail_audit_at=fail_at) as fixture:
+                with self.assertRaisesRegex(RuntimeError,'FIXTURE_ORIGINAL_AUDITOR_FAILURE'):
+                    fixture.instance.venues(fixture.entries,fixture.descriptors)
+                self.assertEqual(len(fixture.model.calls),calls)
+                self.assertTrue(all(journal.lock.closed for journal in fixture.model.journals))
+                self.assertEqual((fixture.storage/'_primus_metadata/release_manifest.json').read_bytes(),fixture.manifest_raw)
+                self.assertEqual(list(fixture.instance.candidate.rglob('release.json')),[])
+
+
 if __name__=='__main__':unittest.main()

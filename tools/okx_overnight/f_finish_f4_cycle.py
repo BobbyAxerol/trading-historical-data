@@ -24,7 +24,7 @@ from collectors.okx.venue_daily_v2 import VenueJournalDailyV2
 from collectors.okx.venue_journal import VenueJournal,encoded
 from collectors.okx.venue_native_rest import NativeMinuteJournal
 from loaders.okx_venue import OHLCV_ID,METRICS_ID,DAILY_ID
-from tools.okx_overnight.authority import exclusive_json
+from tools.okx_overnight.authority import exclusive_bytes,exclusive_json
 from tools.okx_overnight import f_finish_f4_readiness as readiness,n04_cycle
 from tools.okx_overnight import f_finish_f4_stage as venue_stage
 from tools.okx_overnight import f_finish_f4_venue_candidate as venue_candidate
@@ -257,11 +257,9 @@ class Cycle:
         with ExitStack() as stack:
             readers=stack.enter_context(CycleReaders(CANONICAL,manifest_sha256=self.s.reg['manifest_sha256'],
                 guard=self.guard,charge=self.charge))
-            wire=self.wire();journals={};indexes={};reports={}
+            wire=self.wire();indexes={};reports={}
             for dataset,identity in groups:
-                if dataset in journals:continue
-                cls=NativeMinuteJournal if dataset==OHLCV_ID else VenueJournalDailyV2 if dataset==DAILY_ID else VenueJournal
-                journals[dataset]=stack.enter_context(cls(self.root/('venue-'+dataset),guard=self.guard))
+                if dataset in indexes:continue
                 selected=[v[0] for (d,_),v in groups.items() if d==dataset]
                 ranking=None
                 if dataset==DAILY_ID and not (self.ongoing and 'mode_rotation' in self.s.reg):
@@ -276,14 +274,26 @@ class Cycle:
                     rotating_daily=dataset==DAILY_ID and self.ongoing and 'mode_rotation' in self.s.reg)
                 indexes[dataset]=index;stack.callback(index.close);reports[dataset]=[]
             for (dataset,identity),values in groups.items():
-                values=tuple(values);journal=journals[dataset]
-                for w in values:
-                    venue_stage.stage(journal,w,cycle=self.cycle,wire=wire,pauses=self.s.pauses,
-                        deadline_ms=self.deadline,max_pages=3,guard=self.guard,emit=self.emit,
-                        now_ms=lambda:int(time.time()*1000))
-                value=venue_candidate.prepare(indexes[dataset],tuple(journal for _ in values),values,
-                    storage=CANONICAL,manifest_sha256=self.s.reg['manifest_sha256'],wire=wire,cycle=self.cycle,
-                    deadline_ms=self.deadline,max_pages=3,guard=self.guard,charge=self.charge,read_context=readers)
+                values=tuple(values)
+                # The original auditor owns an ENTIRE single-window journal,
+                # not a filtered view of a dataset-wide capture. Keep all four
+                # metric journals alive through their joined audit, but close
+                # this group's connections/locks before opening the next one.
+                venue_candidate.grouped.group(values)
+                with ExitStack() as group_stack:
+                    cls=NativeMinuteJournal if dataset==OHLCV_ID else VenueJournalDailyV2 if dataset==DAILY_ID else VenueJournal
+                    journals=[]
+                    for w in values:
+                        binding=hashlib.sha256(encoded(asdict(w.request()))).hexdigest()
+                        journal=group_stack.enter_context(cls(self.root/('venue-'+dataset)/binding,guard=self.guard))
+                        journals.append(journal)
+                    for journal,w in zip(journals,values):
+                        venue_stage.stage(journal,w,cycle=self.cycle,wire=wire,pauses=self.s.pauses,
+                            deadline_ms=self.deadline,max_pages=3,guard=self.guard,emit=self.emit,
+                            now_ms=lambda:int(time.time()*1000))
+                    value=venue_candidate.prepare(indexes[dataset],tuple(journals),values,
+                        storage=CANONICAL,manifest_sha256=self.s.reg['manifest_sha256'],wire=wire,cycle=self.cycle,
+                        deadline_ms=self.deadline,max_pages=3,guard=self.guard,charge=self.charge,read_context=readers)
                 reports[dataset].append(value);self.emit(dict(dataset=dataset,instrument=identity,
                     status=value['status'],completed_groups=sum(len(v) for v in reports.values())))
             for dataset,index in indexes.items():
@@ -294,10 +304,14 @@ class Cycle:
                 proof=dict(status='F4_PRIVATE_VENUE_ORIGINAL_CAPTURE_AND_PUBLIC_OVERLAP',
                     predecessor_sha256=index.snapshot,groups=reports[dataset],index=receipt,
                     consumer_released=False,actual_terminal_user_cas_required=True)
-                require(len(encoded(proof))<=16*MIB,'F4_CYCLE_VENUE_SOURCE_PROOF_BOUND')
+                raw=encoded(proof)
+                require(len(raw)<=16*MIB,'F4_CYCLE_VENUE_SOURCE_PROOF_BOUND')
                 from tools.okx_overnight.f_finish_f4_release import public_json
-                public_json(encoded(proof))
-                exclusive_json(index.folder/'incremental-source.json',proof)
+                public_json(raw)
+                # Preserve the exact validated Decimal-as-text encoding, as
+                # other native candidates do; the generic JSON writer cannot
+                # serialize original SDK Decimal rows and must not cast them.
+                exclusive_bytes(index.folder/'incremental-source.json',raw)
                 body.update(index=receipt['index'],predecessor_sha256=index.snapshot,private_candidate_not_released=True,
                     incremental_source_reference=dict(path=index.prefix+'/incremental-source.json',
                         sha256=sha(index.folder/'incremental-source.json')))

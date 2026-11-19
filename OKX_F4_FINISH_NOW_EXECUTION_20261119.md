@@ -191,3 +191,39 @@ STOP on actual failure and grants no market retry. A separately approved
 recovery/qualification/admission packet is required before any successor;
 this continuation did not hotpatch, settle unknown costs, reuse old starts,
 relax gates or relaunch a worker. All failed evidence/checkpoints remain.
+
+## Source-only repair after Bobby's continuation request
+
+Bobby requested "OK làm tiêó". Implemented deterministic per-window journals
+in Cycle.venues, holding at most four original journal connections/locks
+for one joined metrics group, then closing the group before the next symbol.
+No change to the strict one-window auditor, native source/precision/overlap
+checks or dataset-level immutable TailIndex. Failed stage5/source.zip was
+NOT changed, and the replacement source was NOT deployed/admitted.
+
+New generated native production-composition fixtures exercise two minute
+symbols, all four metric features and two daily symbols through actual
+staging/dual ledgers/raw-Parquet/auditors/public SDK/TailIndex/membership.
+They reproduced the exact predecessor failure at symbol2 without real HTTP.
+They also exposed a second production defect: the generic JSON writer could
+not serialize Decimal values in the audited public proof. The fix writes
+the same validated exact Decimal-as-text bytes, never float-converts them.
+Tests cover lock cleanup including mid-metrics failure, native unavailable
+taker nulls, preserved original manifest and private-only results.
+
+Actual source checks: focused46PASS; full903PASS/errors0/failures0/skips0,
+88.907seconds,process66.07CPU-s,peakRSS361,288KiB,swap0,exit0. Executed
+through the normal Bobby primus-build slot using the existing reader Python.
+Every predecessor test occurrence was retained: old901executions/821unique
+IDs, now903executions/823unique IDs. Imported TestCases explain duplicate
+IDs; no test was removed to force uniqueness. Early generated-fixture and
+inventory-only harness failures remain preparation costs, not extra market
+or matching-container starts. This is source regression, NOT fresh frozen
+dual-profile qualification or commissioning evidence.
+
+No original finite/shared ledger settlement/reset, market retry, new Docker
+start, updater installation or manifest/env change. The next execution card
+is separately PROPOSED in OKX_F4_JOURNAL_RECOVERY_PACKET_20261119.md; it
+retains full old charges and explicitly prices the whole remaining path.
+In particular another path exceeds the original finite2TiB logical-read
+ceiling, so a read-cap amendment cannot be silently inferred from "continue".
