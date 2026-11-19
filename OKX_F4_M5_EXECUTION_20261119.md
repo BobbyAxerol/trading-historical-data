@@ -88,3 +88,55 @@ limits.0provider requests. Parent whole-command user1.72+system0.96=2.68CPU-s,
 Helper self-only1.130505CPU-s is not the inclusive parent measurement.
 Retained fixture1,449,984B. No market financial/day hold or canonical change
 has occurred at this point; fifth five-phase measurement is in progress.
+
+## Measurement, admission and live sleeping controller —19Nov12:22UTC
+
+Fifth measurement genuinely PASS all five phases, actual manager/kernel
+authenticated:48.198202CPU-s/4,045,408,522read-decodeB/61.449wall-s,
+153,252KiB RSS/136,331,264B retained. No OOM/restart/network/public placement,
+manifest change or environment change. This is cost qualification, NOT a
+provider-data acceptance or commissioning claim.
+
+Full14term/2x/priced-mode/finite/whole/day/calendar/disk FIT PASS. New inclusive
+model (FULL PREP included):8,999.430CPU-s/171,372,774,644readB/
+7,484,735,488outB, below10,000CPU/168GiB/7.5GiB. Logical read allowance and
+financial reservation are NOT physical disk use or measured consumption.
+Full original PREP1750CPU/24GiB/512MiB conservatively settled, no refund.
+Exact one stage4 financial WORKER token
+`fec0274136f2805d77dcbc88d6dfb4554f1aa2d1759cbd9959dec52b80c692d3`
+holds7,249.430CPU/145,602,970,868readB/6,947,864,576outB and existing finite
+network allowance3,110GET/1,162,611,750responseB. This is prepaid authority,
+NOT3,110 actual calls: its actual GET/response remain ZERO.
+
+Original finite pending1 is ONLY this intentional financial hold, stopnull;
+financial F4-start counter4 does NOT mean four running market workers.
+Original shared/day pending0/stopnull. NO day reservation carried overnight.
+Finite charged (closed plus FULL pending):125,310.807CPU-s/
+1,994,042,985,636readB/99,822,338,048outB; all old debt retained.
+Current canonical manifest remains exacteef3603e2c922b7d156aeb672f09b922ab682d7ea40cee2f3a455fe93336b6c7.
+
+ONE durable controller `primus-hmd-okx-f4-m5-waiter-20261119.service`
+actually active, PID3425722, sleep `hrtimer_nanosleep`,0.25CPU/512MiB/
+swap0/128PIDs/private network; observed24,932,352B memory/~1.193CPU-s,
+restart0/no error. No idle normal slot held. Fixed hard stop22Nov02:57UTC
+(final packet end03UTC); no restart/duration renewal. Intent and bounded
+action logs live under runtime `f4complete-m5-20261119-v1/waiter/`.
+
+Earliest canary20Nov00UTC/07:00VN, only after fresh original day fit and
+normal-slot admission; one actual600s scheduled successor follows clean
+canary. Forecast packs canary+scheduled20Nov, venue/archive21Nov and rest/
+closeout22Nov before03UTC. This is a FORECAST, not a completion promise.
+Actual slot/daily/quality/frontier/timer checks may STOP retained. Root
+installation/three-user checks/real Discord delivery and genuine installed
+observations remain UNEXECUTED. No timer, provider data, held-leg coverage or
+historical backfill is declared complete by this preparation report.
+
+### Physical disk at handoff
+
+Exact new M5 packet142,422,016B, stage4 control1,437,696B,
+CREATE-only fixture1,458,176B:145,317,888B total (~138.6MiB), metadata/test/
+qualification output only. Physical free vda1:188,811,309,056B (~175.8GiB);
+market volume:1,087,103,057,920B (~1,012.4GiB). Host-wide root delta includes
+concurrent jobs and is not attributed entirely to HMD. No image build/pull,
+raw/payload/image deletion, wheel/env install, push or merge. Unrelated dirty
+files remain untouched. Local commits keep source/config/evidence separate.
