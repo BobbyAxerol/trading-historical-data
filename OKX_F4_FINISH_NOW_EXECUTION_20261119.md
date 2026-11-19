@@ -123,3 +123,71 @@ Latest actual free disk: vda1=182,320,562,176B; data volume=1,086,954,012,672B.
 Volume free decreased145,465,344B since pre-native check (host-wide observed
 delta, not an exclusive data-growth claim). No raw/data/image deletion or
 new image build/pull. Unrelated dirty edits remain untouched; no push/merge.
+
+## Actual canary STOP —19November2026,21:08:19 Vietnam time
+
+This section supersedes the preceding RUNNING observation; it does not
+rewrite that historical checkpoint. On continuation, the actual container
+b3fea359c421015ef3d0875de3f4cb532d99a35a6a091e3b538727c6dc34a940
+was EXITED1/noOOM/restart0, started14:06:13UTC and finished14:08:19UTC.
+Both the FINISH-NOW waiter and its canary host are failed/MainPID0/restart0.
+Waiter terminal is STOP_RETAINED_NO_RETRY. No replacement was started.
+
+Exact container traceback: F4_AUDIT_ONE_WINDOW_NO_UNKNOWN_PENDING_OR_REVISION
+in f_finish_f4_acceptance.audit_venue. Cycle.venues creates one journal per
+DATASET, then reuses it for subsequent instruments and repeats that same
+journal for all four metric windows. The original auditor/group contract
+requires ONE journal per WINDOW. At the second minute instrument, the
+retained physical journal contains BNB-USDT-SWAP and BTC-USDT-SWAP:2windows,
+2pages,600current_events,2f4_window_cycles. Pending/revisions/capture_scopes/
+paused-series counts are all0. Thus the observed failure is our production
+orchestration mismatch, not an observed exchange error or memory limit.
+Weakening the exact auditor or treating this error as a quota WAIT is wrong.
+
+The original finite ledger, shared GET rows, dual wire links and physical
+response receipts agree on exactly2GET, both HTTP200,54,147responseB. Each
+page retains300rows and its Parquet/raw source. Response hashes were checked.
+These600private rows are NOT a fully accepted consumer release. No full
+candidate acceptance, scheduled600s cycle, new publication or commissioning
+has passed. All six original updater unit names are actually not-found/
+inactive; installed mode observation count is0.
+
+Canonical manifest is STILL exactly
+eef3603e2c922b7d156aeb672f09b922ab682d7ea40cee2f3a455fe93336b6c7;
+frozen stage5 ZIP is STILL exactly
+fe4b5821c13d4e7e3c8cebbd01f3630eafbfe75e3b651627a178325a064abb61.
+No canonical/data/raw deletion, environment change, image build or pull.
+
+Accounting is deliberately NOT reset: finite token5339074d... remains
+PENDING with its FULL CPU/read/output reservation retained, while observed
+traffic is2GET/54,147B, not the3,110GET reservation. The shared work token
+e95f106b... also remains PENDING/fully charged; its two GET rows are SETTLED.
+The host failure receipt records34.945CPU-s/1,713,444,215readB/142,647,296outB
+and170.840wall-s. Last worker progress is81.954146CPU-s/5,351,124,620readB;
+it is NOT an authenticated final total and cannot justify a refund or clean
+settlement. Historical shared stop_reason remains retained; this review
+does not acknowledge/clear it or alter any ledger.
+
+Latest actual free disk in this read-only review:
+vda1=180,525,305,856B; volume=1,086,814,990,336B. These are current host-wide
+free-space observations, not exclusive per-job growth attribution.
+
+### Required correction and authority boundary
+
+The appropriate source correction is separate deterministic journal roots
+per exact frozen window, scoped to ONE instrument group at a time; close
+those journals after original audit/projection so hundreds of SQLite
+connections/locks are not held at once. Preserve the one-window auditor,
+all four native metric features, wire/provenance/overlap checks and bounded
+dataset-level TailIndex. Add production-composition regressions exercising
+Cycle.venues across at least two minute symbols, all four metrics and two
+daily identities; isolated planning/lower-level fixture PASS is insufficient.
+Reprice the resulting complete pipeline rather than reuse a stale cost FIT.
+
+This is a diagnosis/recovery recommendation, NOT implemented or qualified
+replacement source. The sole pre-market correction and the actual market
+start have been consumed. The approved FINISH-NOW card explicitly requires
+STOP on actual failure and grants no market retry. A separately approved
+recovery/qualification/admission packet is required before any successor;
+this continuation did not hotpatch, settle unknown costs, reuse old starts,
+relax gates or relaunch a worker. All failed evidence/checkpoints remain.
