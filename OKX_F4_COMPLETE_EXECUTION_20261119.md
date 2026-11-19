@@ -360,3 +360,60 @@ inventory and SAME finite market hold where safely provable; do not invent
 an exact OLD manifest byte diff or unobserved source/cost evidence. Recompute
 the WHOLE remaining pipeline/calendar before any resume. M3's consumed nine
 native starts and its hard-stop condition do NOT grant these extra rights.
+
+## Source-only bridge correction —19November10:41UTC
+
+Owner approved continuing the bridge recovery scope. No new numerical
+execution/native/measurement allowance was specified; the consumed M3
+allowance is not reused. No authority or runtime ledger was changed.
+
+`f4_origin_bridge.py` now authenticates the existing immutable transitive
+bridge, original authority and registration. The new receipt wraps the
+EXACT original OLD origin; its inner manifest stays1e1f71b9… while the
+outer approved read anchor stayseef3603e…. This is not recovery of missing
+exact OLD manifest bytes, a new pin or permission to follow latest. Initial
+capture verifies the current manifest and all SIX eligible entries. Reuse
+checks the same bridge/original origin and exact physical inode identities;
+the caller's own-CAS guards remain mandatory. Runtime registration now reads
+the validated wrapped inventory rather than assuming top-level `nodes`.
+
+Bounded read-only diagnostic on real retained metadata PASS:
+9,752inode rows;6,398,869explicit metadata bytes charged;
+5,804,281process rchar bytes;2.154230wall seconds; payload0/provider GET0.
+Original registered origin SHA256
+`3a99e434c27466521105909313925be6424205e942bce0aeab08de540e7ea44b`
+preserved; generated wrapper SHA256
+`d821eb2b8b68c0ec1ff0f17503d743ce66f44c349cd56744800399272d810de7`.
+The wrapper was printed/hashed only, NOT written into runtime and NOT a
+native/market/release certificate. The later runtime call-site correction
+is covered by generated registration-path regression, not a real canary.
+
+An additional launcher audit found that normal primus-build MOVES its PID
+from an outer systemd service into a new shared-build scope. Therefore an
+outer1CPU/2GiB property is not evidence of those limits on the moved host.
+`f4_host_profile.py` prepares a narrow, explicit post-attach correction for
+the caller's exact PID/start-tick scope only, still requiring the genuine
+normal slot and unchanged shared3CPU/8GiB envelope. It verifies kernel
+limits after setting them; no global launcher/slice/other job is addressed.
+The helper is NOT invoked by current runtime and no actual scope/service
+was modified. Future recovery must integrate and genuinely qualify it
+BEFORE ledger opening, reservation or provider work.
+
+Final source regression:93tests PASS/zero skips, normal primus-build,
+installed reader Python3.12; actual elapsed1.9seconds approximately.
+Tests include distinct real pin constants, original receipt immutability,
+changed inodes/current manifest/bridge refusals, own-CAS anchored reuse,
+the actual register_cycle call path through initial-origin installation,
+and generated post-launcher scope/limit/refusal fixtures. No native start,
+systemd fixture, measurement or live financial mutation was performed.
+
+Read-only ledger recheck retains finite03e712c7… and shared69c8cfc0… both
+FULL/PENDING; actual finite gets0/response0. Current manifest remains
+eef3603e…/19datasets. At10:38UTC root free188,821,450,752B and volume
+free1,087,396,114,432B. No payload/raw/image cleanup or environment change.
+
+The complete proposed recovery, INCLUDING full retained pending costs and
+UTC-day packing, is [M4](OKX_F4_COMPLETE_M4_BRIDGE_PROPOSAL_20261119.md).
+It is a proposal, not authority or a running background job. F4 remains
+NOT COMMISSIONED until new matching qualification, actual cycles, users,
+CAS, root/alert and installed operations all pass.

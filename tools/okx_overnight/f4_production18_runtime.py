@@ -537,7 +537,9 @@ def register_cycle(mode,config,db,shared,meter,*,schedule_reference=None):
             origin=bounds.canonical_seen(STORAGE,config['manifest_sha256'],guard=phase.guard,charge=phase.charge)
             raw=encoded(origin);require(len(raw)<=4*MIB,'F4_PRODUCTION_BOUNDED_INITIAL_ORIGIN_RECEIPT')
             phase.charge('output_bytes',len(raw));exclusive_bytes(origins,raw)
-            seen={(row[1],row[2]) for row in origin['nodes']}
+            # A bridged receipt intentionally keeps OLD nodes inside its
+            # unchanged inner evidence, not a relabelled top-level inventory.
+            seen=bounds.origin_inodes(origin,STORAGE,config['manifest_sha256'],guard=phase.guard)
     else:
         with phases.phase('canonical_reuse') as phase:
             first=doc(STAGE/'canary/registration.json',65536)

@@ -112,6 +112,16 @@ def _inventory_origins(storage,inventory,shadow,payload,*,guard,charge):
 
 
 def canonical_seen(storage,manifest_pin,*,guard,charge):
+    """Keep distinct OLD evidence/current read pins through the approved bridge."""
+    from tools.okx_overnight import f4r_authority as r,f4_origin_bridge as bridge
+    if manifest_pin==r.MANIFEST:
+        proof=bridge.runtime_proof(Path(storage),manifest_pin,guard=guard,charge=charge,verify_current=True)
+        old=_canonical_seen_original(storage,proof['old_pin'],guard=guard,charge=charge)
+        return bridge.wrap(old,proof)
+    return _canonical_seen_original(storage,manifest_pin,guard=guard,charge=charge)
+
+
+def _canonical_seen_original(storage,manifest_pin,*,guard,charge):
     """Once-only initial origin from pinned full OLD shadow, <=32MiB metadata.
 
     Retain this SAME receipt through own-CAS: newly published candidate inodes
@@ -143,6 +153,10 @@ def canonical_seen(storage,manifest_pin,*,guard,charge):
 
 def origin_inodes(body,storage,manifest_pin,*,guard):
     """Verify a registration-pinned receipt's exact original inode identities."""
+    from tools.okx_overnight import f4_origin_bridge as bridge
+    if type(body) is dict and body.get('schema')==bridge.SCHEMA:
+        proof=bridge.runtime_proof(Path(storage),manifest_pin,guard=guard,verify_current=False)
+        body=bridge.unwrap(body,proof);manifest_pin=proof['old_pin']
     require(type(body) is dict and set(body)=={'schema','manifest_sha256','metadata_sha256','nodes',
         'payload_bytes_read','unrelated_store_scanned'}
         and body['schema']=='HMD_F4_INITIAL_CANONICAL_INODE_ORIGIN_V1'
