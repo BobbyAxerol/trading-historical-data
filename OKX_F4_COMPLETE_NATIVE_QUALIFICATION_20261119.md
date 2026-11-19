@@ -114,3 +114,9 @@ fixed PREP19Nov12:30UTC and whole end21Nov03:00UTC are not renewed.
 27/1GiB SAME ZIP/inventory frozen config SHA256:
 `3e0644fff8a516bf8d7a3a2921c7f30e69fac412bbc969e2bcb37e80dbff2346`.
 This is the ninth/final allowed actual native start once executed; no fallback.
+
+27 actual PASS826/0skip, exit0/noOOM/restart0:64.838444CPU-s,
+1,412,587,486read-decodeB,64.952249wall-s,RSS309,480KiB. Both final M3
+profiles genuinely passed with SAME source/inventory. Nine actual native
+starts are consumed;19 remains unused, not fallback. Third offline measurement
+may now run once within its unchanged approved caps; no market gate waived.
