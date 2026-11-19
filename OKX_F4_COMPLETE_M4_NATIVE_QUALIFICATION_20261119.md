@@ -30,3 +30,15 @@ Static expanded bundle remains below unchanged4MiB; all857IDs retained.
 - full857test-ID inventory: `7d79a04573ab83052dbb4b7cf5d2815b19d339fa88d8299afb60d06d4eb4c497`
 
 Same approved native bounds/PREP clock as above; no new start allowance.
+
+## Matching31 —1GiB
+
+Native30 actually PASS857/zero failures/errors/skips; exit0/noOOM/restart0,
+65.393205CPU-seconds,1,412,707,814read-decodeB,peakRSS309,236KiB.
+This does not certify real production data/commissioning.
+
+- SAME ZIP: `bab1ebee567a8e07a1562e1a7e82fb0998e82857193d8ffbafaedcb1d2da4c05`
+- config31: `c45b0ab23567b239b327859f26d9de20b8e1c5c0b541da395fdcdf92ac04064f`
+- SAME857IDs: `7d79a04573ab83052dbb4b7cf5d2815b19d339fa88d8299afb60d06d4eb4c497`
+
+Only memory changes to1GiB/no-swap; full suite/other fences unchanged.
