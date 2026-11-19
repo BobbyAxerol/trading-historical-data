@@ -88,3 +88,40 @@ def preflight_m2(root,storage,*,before_native=False):
     a.index_identity(storage)
     return m2_bounds(completed_m_costs(root),retained_bytes=allocation(root)['output_bytes'],
         before_native=before_native)
+
+
+def completed_m2_costs(root):
+    import json
+    from tools.okx_overnight import f4complete_m3_authority as m3
+    manager=m3.retained(root);old=completed_m_costs(root)
+    records=[json.loads((root/name/'result.json').read_bytes())['report']
+        for name in ('native-24-2g','native-25-1g')]
+    measured=json.loads((root/'whole-mode-measurement-m1/result.json').read_bytes())
+    require(measured['failure'] is None and measured['status']=='PASS_QUALIFICATION_COST_NOT_COMMISSIONING',
+        'F4COMPLETE_M3_CHILD_PASS_NOT_PARENT_TERMINAL_PASS')
+    return dict(cpu_millis=old['cpu_millis']+120000+sum(math.ceil(v['cpu_seconds']*1000)
+        for v in records)+math.ceil(manager/1000000),read_bytes=old['read_bytes']+
+        sum(v['read_decode_bytes'] for v in records)+measured['measured']['read_decode_bytes'])
+
+
+def m3_bounds(old,*,retained_bytes,before_native):
+    from tools.okx_overnight import f4complete_m3_authority as m3
+    require(set(old)=={'cpu_millis','read_bytes'} and all(type(v) is int and v>=0 for v in old.values())
+        and type(before_native) is bool and type(retained_bytes) is int and retained_bytes>=0,
+        'F4COMPLETE_M3_ACTUAL_RETAINED_COST_TYPES')
+    cpu=340000+old['cpu_millis']+220000+630000+150000
+    reads=2*(128*MIB+GIB)+old['read_bytes']+4*GIB+8*GIB
+    output=retained_bytes+(16*MIB if before_native else 0)+192*MIB+32*MIB
+    require(cpu<=m3.PREP['cpu_millis'] and reads<=m3.PREP['read_bytes']
+        and output<=m3.PREP['output_bytes'],'F4COMPLETE_M3_ALL_OLD_AND_NEW_PREP_NOT_FIT')
+    require(a.INDEX['bytes']+48*MIB<=192*MIB,'F4COMPLETE_M3_FULL_INDEX_AND_JOURNAL_NOT_FIT')
+    return dict(status='NECESSARY_PREP_FIT_NOT_QUALIFICATION',cpu_bound_millis=cpu,
+        read_bound_bytes=reads,aggregate_output_bound_bytes=output,provider_requests=0,
+        old_hold_rewritten=False,source_control_reserves_renewed=False)
+
+
+def preflight_m3(root,storage,*,before_native=False):
+    from tools.okx_overnight.a1_meter import allocation
+    a.index_identity(storage)
+    return m3_bounds(completed_m2_costs(root),retained_bytes=allocation(root)['output_bytes'],
+        before_native=before_native)
