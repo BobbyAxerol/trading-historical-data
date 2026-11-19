@@ -90,3 +90,21 @@ are now consumed. Native19remains unused, not available fallback authority.
 This qualifies source/profiles only; it is NOT provider acceptance, CAS or
 an installed updater. The one corrective offline measurement started only
 after both actual PASS results and a fresh same-PREP cost/output check.
+
+## M3 approved26 →27, loaded manager lifecycle qualification
+
+Exact card1eaf1fd; source `f477a2a7f3f374b994c32c2403d1ebde6956e5fb`.
+380 committed members/826 test IDs, including all815 previous IDs.
+ONE real tiny manager fixture completed0.155989CPU-s; original collector
+assertion retained, same-unit metadata collection completed without another
+start, loaded manager joined to both kernel witnesses and unit then released.
+
+- ZIP SHA256 `e9a668c8a89f82f3388d8b80a7275fec2ae673151f6cfc1a5d945f47c53e33e7`.
+- Inventory SHA256 `154e9825e495bf733228b16c4e1488c068491150baa60548f9f3e3649831c049`.
+-26/2GiB config SHA256 `cb08a7b0edf42ef991c0dcf3f4bc497bf399b478c65331e5953ff68fc3b51aeb`.
+
+This records frozen intent only. Native255CPU/600wall/2GiBread/128MiBtmpfs,
+parent60CPU/8MiBout each, normal shared slot. Only actual26PASS permits27
+with this identical ZIP/inventory. Retain all seven old starts; maximum9actual
+starts, no19fallback. BOTH original PREP holds remain independently pending;
+fixed PREP19Nov12:30UTC and whole end21Nov03:00UTC are not renewed.
