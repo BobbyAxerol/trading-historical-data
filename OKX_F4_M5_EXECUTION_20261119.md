@@ -48,3 +48,20 @@ requires genuine root-authenticated installed observations for all3modes;
 archive guarded-idle is reported as idle capability, not historical download.
 Unexpected failure retains evidence/no retry and stops only timers installed
 by this exact execution, without killing a worker or touching other projects.
+
+## Initial native32 and one approved technical correction
+
+Sourcecb50949/card115407f; PREP activation completed with0provider requests.
+Native32 genuinely executed875tests:874PASS/1failure/0errors/0skips,
+69.978CPU-s/1,412,805,624read-decodeB/70.779wall-s/306,120KiB RSS.
+No OOM/restart, no canonical mount, no market. Failed bytes and container
+88840c751f07765968aa567a36d5bca1213f6f21f0c2bb15334322c7777e7a5e
+are retained. Initial ZIPac6b0f8f… is never relabelled PASS.
+
+The one failure is the old shadow namespace fixture still asserting stage4
+must be refused. Actual producer/path stage4 is now explicitly approved.
+Correction adds stage4 to the positive fixture and moves its negative case
+to stage5; retains the same test ID and all875inventory IDs, no weakening
+of the stage5/invalid-mode/traversal refusal. Native33 is NOT started after
+failed32. Use ONLY the card's one conditional corrected pair34/2GiB→35/1GiB;
+all old/native32 costs remain inside FULL PREP, no new grant or reset.

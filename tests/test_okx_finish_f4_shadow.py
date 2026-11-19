@@ -19,12 +19,12 @@ CYCLE = 'c'*64
 
 class ShadowAssemblyTests(unittest.TestCase):
     def test_real_container_namespace_derived_only_from_original_stage_mount(self):
-        for stage in (1,2,3):
+        for stage in (1,2,3,4):
             for mode in ('canary','scheduled'):
                 relative=f'f4-stage-{stage}/{mode}'
                 self.assertEqual(s.reported_folder(Path(s.CONTROL)/relative),Path('/output')/relative)
         self.assertEqual(s.reported_folder(Path('/tmp/generated/worker')),Path('/tmp/generated/worker'))
-        for relative in ('','f4-stage-0/canary','f4-stage-4/scheduled','f4-stage-1/fixtures',
+        for relative in ('','f4-stage-0/canary','f4-stage-5/scheduled','f4-stage-1/fixtures',
                 'f4-stage-1/canary/cycle','f4-prep22/worker'):
             with self.subTest(relative=relative),self.assertRaisesRegex(QualificationError,'SESSION_MOUNT'):
                 s.reported_folder(Path(s.CONTROL)/relative)
