@@ -466,6 +466,8 @@ def _run_cycle(mode,progress):
         guard();activation.host()
         if mode=='canary':
             reg,pin=register_cycle(mode,config,db,shared,meter)
+            if 'actual_host_profile' in progress:
+                exclusive_json(folder/'actual-host-profile.json',progress['actual_host_profile'])
         else:
             from tools.okx_overnight.f_finish_f4_worker import work_lease
             work_lease(shared,reg,now_ms=now_ms())

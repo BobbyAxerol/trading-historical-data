@@ -45,6 +45,13 @@ class ProtocolTests(unittest.TestCase):
     def test_profile_renderer_has_no_arbitrary_parent_escape(self):
         with self.assertRaises(ValueError):p.native_profile_paths('/generated',finite_name='../other')
 
+    def test_both_explicit_m4_contexts_keep_system_metadata_import_proof(self):
+        for name in ('F4COMPLETE_20261119_STAGE3_BRIDGE','F4COMPLETE_20261119_STAGE3_BRIDGE_CORRECTED'):
+            code=p.system_metadata_bootstrap('/generated/source.zip','a'*64,context_name=name)
+            ast.parse(code);self.assertIn(repr(name),code)
+            self.assertIn('FROZEN_SYSTEM_METADATA_PASS_NOT_COMMISSIONING',code)
+        with self.assertRaises(ValueError):p.system_metadata_bootstrap('/generated/source.zip','a'*64,context_name='latest')
+
     def test_complete_root_import_closure_without_producer(self):
         repo=Path(__file__).resolve().parents[1]
         script=('import sys,resource,importlib,json;'

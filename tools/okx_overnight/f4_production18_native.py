@@ -274,10 +274,19 @@ def r_prior(attempt,memory_gib):
             return None
         if attempt==30:
             assert CONTEXT['name']==f4r_context.COMPLETE_M4_CORRECTED_NAME
-            first=json.loads(read(folder_for(28,2)/'result.json'))
-            if first['status']=='PASS':
-                assert json.loads(read(folder_for(29,1)/'result.json'))['status']=='STOP_RETAINED'
-            else:assert first['status']=='STOP_RETAINED'
+            initial=folder_for(28,2)
+            if not (initial/'native-start-intent.json').exists():
+                from tools.okx_overnight.f4_m4_correction import defect
+                stopped=defect(read(initial/'source.zip'),json.loads(read(initial/'config.json')))
+                receipt=initial/'prestart-stop.json'
+                if receipt.exists():assert json.loads(read(receipt))==stopped
+                else:exclusive_json(receipt,stopped)
+                assert not (folder_for(29,1)/'native-start-intent.json').exists()
+            else:
+                first=json.loads(read(initial/'result.json'))
+                if first['status']=='PASS':
+                    assert json.loads(read(folder_for(29,1)/'result.json'))['status']=='STOP_RETAINED'
+                else:assert first['status']=='STOP_RETAINED'
             assert not (ROOT/'whole-mode-measurement-m4').exists()
             return None
         first=folder_for(attempt-1,2);value=json.loads(read(first/'result.json'))

@@ -69,3 +69,12 @@ No new native start was consumed by an initial static freeze refusal: a
 directly imported unittest.TestCase was incorrectly selectable as an empty
 class by the conservative inventory. Use the existing module-qualified test
 style; preserve that source-side refusal, not a native FAIL or retry.
+
+Source011f2a0 was frozen as initial28 with856IDs, but its independent system
+metadata preflight refused the newly explicit M4 context BEFORE the native
+start intent/Docker create. No actual native28/29 start was used. Original
+ZIP/config remain immutable. The one approved technical correction selects
+30/31 explicitly; its preflight-stop receipt authenticates the frozen old
+allowlist AST, rather than fabricating a failed container result. No market
+or old-start retry is permitted. New explicit M4 protocol regression and
+43other source tests PASS/zero skips (44total,1.097s).
