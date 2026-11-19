@@ -83,7 +83,11 @@ the project's physical state root; the actual closeout result is recorded
 below after execution. No completion ETA can be honestly derived from this
 STOP;20November10:00Vietnam remains a hard end, not a promise of completion.
 
-## Actual retained terminal —19November2026 08:11:11 UTC
+## Actual retained terminal —19November2026 07:51:11 UTC
+
+UTC display corrected from08:11:11 by converting the original observed
+epoch1795074671998ms. No receipt, completion SHA, ledger timestamp or debit
+was changed; this corrects only the human-readable timestamp.
 
 Closeout source commit `44f4c88`; exact runtime completion SHA256:
 `d50e1213b7f668bfd9a1241f99969677f2a6c90154b75fbe7735506fe732b277`.

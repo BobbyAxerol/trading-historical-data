@@ -23,7 +23,7 @@ class Pricing(unittest.TestCase):
         self.assertEqual(venue['worker']['requests'],2*123)
         self.assertEqual(rest['worker']['requests'],2*82)
         self.assertEqual(archive['transaction']['requests'],0)
-        self.assertEqual(venue['worker']['wall_millis'],2*(100000+26000+92678+1200000))
+        self.assertEqual(venue['worker']['wall_millis'],2*(100000+26000+120000+1200000))
         self.assertGreater(venue['transaction']['cpu_millis']-venue['worker']['cpu_millis'],920000)
         self.assertGreater(rest['transaction']['read_bytes'],rest['worker']['read_bytes'])
         self.assertNotEqual(rest,venue)

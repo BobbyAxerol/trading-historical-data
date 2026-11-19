@@ -49,7 +49,7 @@ def mode_prices(records,proof_pin,density):
                 wall_millis=old.millis(sum(weights[k]*v['wall_seconds'] for k,v in maximum.items())),
                 read_bytes=int(sum(weights[k]*v['rchar_bytes'] for k,v in maximum.items())))
             finalizer=dict(cpu_millis=old.millis(phase.CAPS['daily_finalizer'][0]),
-                wall_millis=old.millis(phase.CAPS['daily_finalizer'][0]),read_bytes=phase.CAPS['daily_finalizer'][1])
+                wall_millis=phase.WALL_CAPS['daily_finalizer']*1000,read_bytes=phase.CAPS['daily_finalizer'][1])
             # 5 minute +20 feature +16 daily native windows, <=3 pages each.
             transport=dict(requests=3*(5+20+16),response_bytes=3*(5+20+16)*(128*1024+1))
             worker=price(old_scan,source,finalizer,wire,transport,candidate)
