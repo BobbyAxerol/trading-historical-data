@@ -272,3 +272,23 @@ this ONE authenticated extra PREP token/budget/source beside the unchanged
 original hold. Two standard full settlements, not one oversized settlement,
 precede market reservation. Whole FIT/calendar includes BOTH holds. These
 source statements are not claims of actual native/measurement/market PASS.
+
+## M3 actual lifecycle fixture —19November09:56UTC
+
+M3 source4967aa9/d64117f committed and additive PREP authority appended once,
+SHA256 `7a2fddfb07559fbc1031fc6239868f92919e2101284568b7594d0792c82f11ab`.
+Original2,000CPU hold unchanged; separate500CPU hold pending. Necessary bound
+2,497.825CPU/32,852,692,256readB; this is not market admission.
+
+ONE actual tiny manager fixture exited0 with0.155989CPU-s, invocation
+`077305edf0154fc9a8244e681eb3e016`. Unit remains loaded/active/exited/MainPID0,
+with actual1CPU/128MiB/swap0/private network and matching start/end kernel
+witnesses. The first parent collector stopped on its incorrect assumption
+that post-exit ControlGroup remains nonempty. Actual systemd249 clears it.
+Preserve first observation/ZIP/parent STOP; do not execute another fixture.
+
+Collector now joins actual loaded Id/Slice/Invocation to BOTH exact kernel
+witnesses and permits the genuinely empty post-exit field, without replacing
+it with a requested value.66 regression PASS/0skip in1.583s. Metadata-only
+completion of the SAME process-free unit is next; native26/27, measurement,
+market, manifest and timers remain untouched at this checkpoint.

@@ -9,7 +9,7 @@ import time
 
 from tools.okx_overnight.authority import exclusive_json,exclusive_bytes
 
-FIELDS=('LoadState','ActiveState','SubState','MainPID','Result','ExecMainCode','ExecMainStatus',
+FIELDS=('Id','Slice','LoadState','ActiveState','SubState','MainPID','Result','ExecMainCode','ExecMainStatus',
     'NRestarts','CPUUsageNSec','MemoryMax','MemorySwapMax','CPUQuotaPerSecUSec','PrivateNetwork',
     'NoNewPrivileges','CapabilityBoundingSet','InvocationID','ControlGroup','RemainAfterExit',
     'ExecMainExitTimestampMonotonic')
@@ -30,7 +30,8 @@ def checked(facts,*,memory):
     assert facts['CPUQuotaPerSecUSec']=='1s' and facts['PrivateNetwork']=='yes'
     assert facts['NoNewPrivileges']=='yes' and facts['CapabilityBoundingSet']==''
     assert len(facts['InvocationID'])==32 and all(c in '0123456789abcdef' for c in facts['InvocationID'])
-    assert facts['ControlGroup'].startswith('/primus.slice/primus-build.slice/')
+    assert facts['Slice']=='primus-build.slice' and facts['Id'].endswith('.service')
+    assert '/' not in facts['Id'] and facts['ControlGroup'] in ('','/primus.slice/primus-build.slice/'+facts['Id'])
     assert int(facts['CPUUsageNSec'])>0 and int(facts['ExecMainExitTimestampMonotonic'])>0
     return facts
 
@@ -50,7 +51,11 @@ def kernel():
 def checked_kernel(start,end,facts,*,memory):
     for value in (start,end):
         assert value['uid']==value['euid']==1000 and type(value['pid']) is int and value['pid']>1
-        assert value['invocation']==facts['InvocationID'] and value['cgroup']=='/sys/fs/cgroup'+facts['ControlGroup']
+        # systemd249 legitimately clears ControlGroup after the process exits.
+        # Preserve that actual empty field; join the observed start/end kernel
+        # identity to the exact loaded manager Id/Slice/Invocation instead.
+        assert value['invocation']==facts['InvocationID']
+        assert value['cgroup']=='/sys/fs/cgroup/primus.slice/primus-build.slice/'+facts['Id']
         assert value['cpu_max']=='100000 100000' and value['memory_max']==str(memory) and value['swap_max']=='0'
         assert value['memory_events']['oom_kill']=='0' and value['memory_events']['oom']=='0'
         assert value['no_new_privileges']=='1' and value['cap_bnd']=='0'*16 and value['interfaces']==['lo']
@@ -65,7 +70,8 @@ def wait_collect(unit,folder,*,memory,wall):
         if facts['MainPID']=='0' and facts['SubState'] in ('exited','failed','dead'):break
         assert facts['ActiveState'] in ('activating','active') and time.monotonic()-started<wall+10
         time.sleep(1)
-    exclusive_bytes(folder/'actual-unit.txt',raw)
+    name='actual-unit-final.txt' if (folder/'actual-unit.txt').exists() else 'actual-unit.txt'
+    exclusive_bytes(folder/name,raw)
     checked(facts,memory=memory)
     start=json.loads((folder/'kernel-start.json').read_bytes());end=json.loads((folder/'kernel-end.json').read_bytes())
     checked_kernel(start,end,facts,memory=memory)
@@ -78,7 +84,7 @@ def wait_collect(unit,folder,*,memory,wall):
         and v.get('MESSAGE_ID')=='39f53479d3a045ac8e11786248231fbf' for v in rows)
     exclusive_json(folder/'actual-manager-journal.json',rows)
     exclusive_json(folder/'manager-collected.json',dict(status='REAL_LOADED_EXITED_MANAGER_AND_KERNEL',
-        invocation=facts['InvocationID'],actual_unit_sha256=hashlib.sha256(raw).hexdigest(),
+        invocation=facts['InvocationID'],actual_unit_path=name,actual_unit_sha256=hashlib.sha256(raw).hexdigest(),
         cpu_usage_nsec=int(facts['CPUUsageNSec']),no_oom=True,restarts=0))
     return facts
 
@@ -89,8 +95,9 @@ def release(unit,folder,facts):
     assert current==facts and current['MainPID']=='0' and current['SubState']=='exited'
     assert (folder/'terminal.json').is_file()
     subprocess.check_call(['sudo','-n','systemctl','stop',unit+'.service'],timeout=10)
+    observed=json.loads((folder/'manager-collected.json').read_bytes())
     exclusive_json(folder/'manager-release.json',dict(status='COMPLETED_OWN_UNIT_RELEASED_AFTER_PROOF',
-        invocation=facts['InvocationID'],actual_unit_sha256=hashlib.sha256((folder/'actual-unit.txt').read_bytes()).hexdigest()))
+        invocation=facts['InvocationID'],actual_unit_sha256=observed['actual_unit_sha256']))
 
 
 def fixture():
@@ -132,4 +139,33 @@ def fixture():
     release(unit,folder,facts);print(json.dumps(dict(status='M3_ACTUAL_MANAGER_FIXTURE_PASS',actual_unit=facts)))
 
 
-if __name__=='__main__':fixture()
+def collect_existing_fixture():
+    """Only finish metadata collection for the SAME completed one-use unit.
+
+    Never executes the fixture again. Original first observation/ZIP stay
+    unchanged; the source-side assertion stop is recorded separately.
+    """
+    from tools.okx_overnight.n02_tests import normal_slot
+    from tools.okx_overnight import f4_production18 as p,f4r_context as c
+    normal_slot();p.authority();assert c.context()['name']==c.COMPLETE_M3_NAME
+    folder=p.ROOT/'m3-manager-fixture';unit='primus-hmd-okx-f4complete-m3-manager-fixture-20261119'
+    intent=json.loads((folder/'intent.json').read_bytes())
+    assert hashlib.sha256((p.ROOT/'manager-fixture-source.zip').read_bytes()).hexdigest()==intent['source_zip_sha256']
+    first=(folder/'actual-unit.txt').read_bytes();old=dict(line.split('=',1) for line in first.decode().splitlines())
+    assert old['MainPID']=='0' and old['Result']=='success' and old['LoadState']=='loaded'
+    assert old['ControlGroup']=='' and not (folder/'terminal.json').exists()
+    exclusive_json(folder/'parent-first-stop.json',dict(status='COLLECTOR_ASSERTION_STOP_RETAINED',
+        actual_observation_sha256=hashlib.sha256(first).hexdigest(),source_zip_sha256=intent['source_zip_sha256'],
+        reason='MANAGER_CLEARED_POST_EXIT_CGROUP_CHILD_KERNEL_WITNESSES_RETAINED',extra_unit_starts=0))
+    facts=wait_collect(unit,folder,memory=128*1024**2,wall=30)
+    assert int(facts['CPUUsageNSec'])<=2_000_000_000 and facts['InvocationID']==old['InvocationID']
+    exclusive_json(folder/'terminal.json',dict(status='PASS_OFFLINE_MANAGER_LIFECYCLE_NOT_COMMISSIONING',
+        source_zip_sha256=intent['source_zip_sha256'],actual_unit=facts,provider_requests=0,
+        original_collector_stop_retained=True,metadata_only_completion=True,extra_unit_starts=0))
+    release(unit,folder,facts);print(json.dumps(dict(status='M3_SAME_ACTUAL_MANAGER_FIXTURE_COLLECTED',actual_unit=facts)))
+
+
+if __name__=='__main__':
+    import sys
+    assert sys.argv[1:] in ([],['collect-existing'])
+    (collect_existing_fixture if sys.argv[1:] else fixture)()

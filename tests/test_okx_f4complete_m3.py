@@ -99,7 +99,7 @@ class ManagerCorrection(unittest.TestCase):
             self.assertEqual(measurement_limits(context['name']),(150,8*1024**3,192*1024**2))
 
     def facts(self):
-        return dict(LoadState='loaded',ActiveState='active',SubState='exited',RemainAfterExit='yes',
+        return dict(Id='fixture.service',Slice='primus-build.slice',LoadState='loaded',ActiveState='active',SubState='exited',RemainAfterExit='yes',
             MainPID='0',Result='success',ExecMainCode='1',ExecMainStatus='0',NRestarts='0',
             MemoryMax=str(2*1024**3),MemorySwapMax='0',CPUQuotaPerSecUSec='1s',PrivateNetwork='yes',
             NoNewPrivileges='yes',CapabilityBoundingSet='',InvocationID='a'*32,
@@ -120,6 +120,8 @@ class ManagerCorrection(unittest.TestCase):
             memory_max=str(2*1024**3),swap_max='0',memory_events={'oom':'0','oom_kill':'0'},
             no_new_privileges='1',cap_bnd='0'*16,interfaces=['lo'])
         m.checked_kernel(value,value,facts,memory=2*1024**3)
+        m.checked(dict(facts,ControlGroup=''),memory=2*1024**3)
+        m.checked_kernel(value,value,dict(facts,ControlGroup=''),memory=2*1024**3)
         for bad in (dict(value,invocation='b'*32),dict(value,interfaces=['lo','eth0']),
                 dict(value,memory_events={'oom':'0','oom_kill':'1'}),dict(value,cap_bnd='1'*16)):
             with self.assertRaises(AssertionError):m.checked_kernel(value,bad,facts,memory=2*1024**3)
