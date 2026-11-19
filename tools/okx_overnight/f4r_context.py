@@ -20,7 +20,11 @@ COMPLETE_M3_NAME = 'F4COMPLETE_20261119_STAGE2_MANAGER_CORRECTED'
 COMPLETE_M4_NAME = 'F4COMPLETE_20261119_STAGE3_BRIDGE'
 COMPLETE_M4_CORRECTED_NAME = 'F4COMPLETE_20261119_STAGE3_BRIDGE_CORRECTED'
 M4_CONTEXTS=(COMPLETE_M4_NAME,COMPLETE_M4_CORRECTED_NAME)
-COMPLETE_CONTEXTS=(COMPLETE_NAME,COMPLETE_CORRECTED_NAME,COMPLETE_M_NAME,COMPLETE_M2_NAME,COMPLETE_M3_NAME,*M4_CONTEXTS)
+COMPLETE_M5_NAME='F4M5_20261119_STAGE4_PRECREATE'
+COMPLETE_M5_CORRECTED_NAME='F4M5_20261119_STAGE4_PRECREATE_CORRECTED'
+M5_CONTEXTS=(COMPLETE_M5_NAME,COMPLETE_M5_CORRECTED_NAME)
+SPLIT_CONTEXTS=(*M4_CONTEXTS,*M5_CONTEXTS)
+COMPLETE_CONTEXTS=(COMPLETE_NAME,COMPLETE_CORRECTED_NAME,COMPLETE_M_NAME,COMPLETE_M2_NAME,COMPLETE_M3_NAME,*SPLIT_CONTEXTS)
 FULL_CONTEXTS=(FINISH_NAME,FINISH_CORRECTED_NAME,*COMPLETE_CONTEXTS)
 CONTROL = Path('/mnt/primus_market_data_01/primus/historical-market-data/state/okx_historical/phase_f_finish/20261115-F-v1')
 
@@ -32,7 +36,9 @@ def selected(value=None):
 
 
 def authority_module(name):
-    if name in M4_CONTEXTS:
+    if name in M5_CONTEXTS:
+        from tools.okx_overnight import f4complete_m5_authority as authority
+    elif name in M4_CONTEXTS:
         from tools.okx_overnight import f4complete_m4_authority as authority
     elif name==COMPLETE_M3_NAME:
         from tools.okx_overnight import f4complete_m3_authority as authority
@@ -54,6 +60,14 @@ def authority_module(name):
 
 def context():
     if not selected():return None
+    if os.environ.get(KEY) in M5_CONTEXTS:
+        name=os.environ[KEY];authority=authority_module(name)
+        return dict(name=name,root=CONTROL/'f4complete-m5-20261119-v1',stage=CONTROL/'f4-stage-4',
+            stage_name='f4-stage-4',first=authority.FIRST,deadline=authority.DEADLINE,
+            prep_end=authority.PREP_END,token=authority.TOKEN,worker_token=authority.WORKER_TOKEN,
+            manifest=authority.MANIFEST,origin=CONTROL/'f4-shared/canonical-origin-stage4.json',
+            native_pair=(('native-34-2g','native-35-1g') if name==COMPLETE_M5_CORRECTED_NAME
+                else ('native-32-2g','native-33-1g')))
     if os.environ.get(KEY) in M4_CONTEXTS:
         name=os.environ[KEY];authority=authority_module(name)
         return dict(name=name,root=CONTROL/'f4complete-m4-20261119-v1',stage=CONTROL/'f4-stage-3',

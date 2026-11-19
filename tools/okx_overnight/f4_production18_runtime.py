@@ -68,7 +68,8 @@ def frozen_bootstrap(pin,relative,registration_pin):
 
 def container_name(mode):
     require(mode in {'canary','scheduled'},'F4_PRODUCTION_EXPLICIT_CONTAINER_MODE')
-    prefix=('primus-hmd-okx-f4-m4-stage3-' if CONTEXT and
+    prefix=('primus-hmd-okx-f4-m5-stage4-' if CONTEXT and
+        CONTEXT['name'] in f4r_context.M5_CONTEXTS else 'primus-hmd-okx-f4-m4-stage3-' if CONTEXT and
         CONTEXT['name'] in f4r_context.M4_CONTEXTS else
         'primus-hmd-okx-f4-r-stage2-' if CONTEXT else 'primus-hmd-okx-f4-production18-')
     return prefix+mode
@@ -203,7 +204,7 @@ class HostMeter:
 
 
 def allocation(canonical_inodes=()):
-    roots=[CONTROL/name for name in ('f4-stage-1','f4-stage-2','f4-stage-3','f4-shared')
+    roots=[CONTROL/name for name in ('f4-stage-1','f4-stage-2','f4-stage-3','f4-stage-4','f4-shared')
         if (CONTROL/name).is_dir()]
     require(roots,'F4_PRODUCTION_EXISTING_OWNED_ROOTS')
     seen=set(canonical_inodes);total=None
@@ -349,12 +350,12 @@ def admitted_report(config,db,shared,*,manifest_pin,registration=None):
             'F4_PRODUCTION_SAME_REGISTERED_PENDING_WORK_ONLY')
         hold=json.loads(work_lease(shared,registration,now_ms=clock)['reserved'])
         for k in remaining:remaining[k]+=hold[k]
-        if not (CONTEXT and CONTEXT['name'] in f4r_context.M4_CONTEXTS):
+        if not (CONTEXT and CONTEXT['name'] in f4r_context.SPLIT_CONTEXTS):
             paid=paid_canary_credit(config,db,shared,registration,manifest_pin=manifest_pin,clock=clock)
             for k in remaining:remaining[k]+=paid[k]
     terms=doc(ROOT/'qualified-costs.json')
     pins=dict(terms['pins'],source_sha256=config['source_zip_sha256'],manifest_sha256=manifest_pin)
-    m4=CONTEXT and CONTEXT['name'] in f4r_context.M4_CONTEXTS
+    m4=CONTEXT and CONTEXT['name'] in f4r_context.SPLIT_CONTEXTS
     result=fit.screen(terms=terms['terms'],pins=pins,scope=fit.SCOPE,
         f4_remaining=f4,whole_remaining=whole_remaining,
         daily_remaining=daily.costs(**daily.CAPS) if m4 else remaining,
@@ -443,7 +444,7 @@ def run_cycle(mode):
     or a retry. The exception and all original evidence remain unchanged.
     """
     progress={}
-    if CONTEXT and CONTEXT['name'] in f4r_context.M4_CONTEXTS:
+    if CONTEXT and CONTEXT['name'] in f4r_context.SPLIT_CONTEXTS:
         from tools.okx_overnight.f4_host_profile import enforce
         progress['actual_host_profile']=enforce()
         folder=STAGE/mode

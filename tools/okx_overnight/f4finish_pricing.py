@@ -89,9 +89,10 @@ def build(config,*,policy=authority):
     density,_=old._old(proofs,OLD_MANIFEST)
     m3=config['native_profiles']['finite'].endswith('/native-26-2g')
     m4=config['native_profiles']['finite'].endswith(('/native-28-2g','/native-30-2g'))
+    m5=config['native_profiles']['finite'].endswith(('/native-32-2g','/native-34-2g'))
     m2=config['native_profiles']['finite'].endswith('/native-24-2g')
     corrected=m2 or config['native_profiles']['finite'].endswith('/native-22-2g')
-    folder=packet.ROOT/('whole-mode-measurement-m4' if m4 else 'whole-mode-measurement-m2' if m3 else
+    folder=packet.ROOT/('whole-mode-measurement-m5' if m5 else 'whole-mode-measurement-m4' if m4 else 'whole-mode-measurement-m2' if m3 else
         'whole-mode-measurement-m1' if corrected else 'whole-mode-measurement')
     terminal,_=proofs.doc(folder/'terminal.json')
     measured,measurement_pin=proofs.doc(folder/'result.json',expected=terminal['result_sha256'])
@@ -108,7 +109,7 @@ def build(config,*,policy=authority):
         and actual['MemoryMax']==str(2*GIB) and actual['MemorySwapMax']=='0'
         and actual['CPUQuotaPerSecUSec']=='1s' and actual['PrivateNetwork']=='yes',
         'F4FINISH_ACTUAL_MEASUREMENT_MANAGER_TERMINAL')
-    if m3 or m4:
+    if m3 or m4 or m5:
         from tools.okx_overnight import f4_measure_manager as manager
         manager.checked(actual,memory=2*GIB)
         start,_=proofs.doc(folder/'kernel-start.json');end,_=proofs.doc(folder/'kernel-end.json')

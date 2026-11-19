@@ -1,0 +1,76 @@
+"""One real CREATE/inspect and NO START; not kernel/market proof."""
+import json
+import os
+from pathlib import Path
+import resource
+import signal
+import subprocess
+import time
+from tools.okx_overnight import f4r_context as c,f4complete_m5_authority as a
+from tools.okx_overnight import f4_production18_runtime as r,f4_production18_control as ctl
+from tools.okx_overnight.authority import exclusive_bytes,exclusive_json
+
+FOLDER=c.CONTROL/'f4-m5-precreate'
+
+def checked(value,*,argv,source,pin):
+    from tools.okx_overnight.f4_production18_protocol import IMAGE
+    host,state=value['HostConfig'],value['State']
+    assert value['Image']==IMAGE and len(value['Id'])==64 and value['RestartCount']==0
+    assert state['Status']=='created' and not state['Running'] and state['Pid']==0
+    assert not state['OOMKilled'] and not state['Error']
+    assert state['StartedAt']=='0001-01-01T00:00:00Z'
+    assert value['Config']['Cmd']==argv[argv.index(IMAGE)+1:]
+    assert value['Config']['Entrypoint']==['python'] and value['Config']['User']=='1000:1000'
+    assert value['Name']=='/'+argv[argv.index('--name')+1]
+    assert host['NanoCpus']==10**9 and host['Memory']==host['MemorySwap']==2*1024**3
+    assert host['PidsLimit']==128 and host['ReadonlyRootfs'] and host['NetworkMode']=='bridge'
+    assert host['RestartPolicy']['Name']=='no' and host['CapDrop']==['ALL']
+    assert host['SecurityOpt']==['no-new-privileges'] and host['CgroupParent']=='primus-build.slice'
+    actual={v['Destination']:(v['Source'],v['RW']) for v in value['Mounts']}
+    assert actual==r.profile.mount_map(str(source))
+    assert r.sha(r.read(source))==pin
+    return dict(status='ACTUAL_CREATE_INSPECT_NO_START_NOT_KERNEL_OR_MARKET_PROOF',
+        container_id=value['Id'],source_zip_sha256=pin,provider_requests=0,started=False)
+
+def run():
+    from tools.okx_overnight.f4_host_profile import enforce
+    enforce();resource.setrlimit(resource.RLIMIT_CPU,(9,10));signal.alarm(60)
+    assert c.context()['name'] in c.M5_CONTEXTS and time.time()<a.PREP_END-70
+    assert not FOLDER.exists() and not r.STAGE.exists()
+    cfg=ctl.qualified_source()
+    # Real production producer/validator for both modes BEFORE any IO.
+    config=dict(source_path=str(r.STAGE/'source.zip'),source_zip_sha256=cfg['source_zip_sha256'])
+    for mode in ('canary','scheduled'):r.precreate_shape(config,mode)
+    FOLDER.mkdir(mode=0o700)
+    source=FOLDER/'source.zip';exclusive_bytes(source,r.read(ctl.NATIVE/'source.zip'))
+    relative=(r.STAGE/'canary').relative_to(r.CONTROL).as_posix()
+    argv=r.profile.create_argv(mode='canary',name=r.container_name('canary')+'-precreate',
+        source=str(source),command=r.frozen_bootstrap(cfg['source_zip_sha256'],relative,'0'*64))
+    exclusive_json(FOLDER/'intent.json',dict(command=argv,source_zip_sha256=cfg['source_zip_sha256'],
+        mode='canary',production_source_path=config['source_path'],production_names=
+        [r.container_name(v) for v in ('canary','scheduled')],start_authorized=False))
+    cid=subprocess.check_output(argv,timeout=20).decode().strip()
+    assert len(cid)==64
+    exclusive_json(FOLDER/'create.json',dict(container_id=cid))
+    value=json.loads(subprocess.check_output(['sudo','-n','docker','inspect',cid],timeout=15))[0]
+    exclusive_json(FOLDER/'inspect.json',value)
+    result=checked(value,argv=argv,source=source,pin=cfg['source_zip_sha256'])
+    from tools.okx_overnight.a1_meter import allocation,process_io
+    usage=resource.getrusage(resource.RUSAGE_SELF);cost=allocation(FOLDER)
+    assert usage.ru_utime+usage.ru_stime<10 and process_io()['rchar']<=32*1024**2
+    assert cost['output_bytes']+16384<=2*1024**2
+    exclusive_json(FOLDER/'terminal.json',dict(result,argv_sha256=r.sha(r.finite.encoded(argv)),
+        actual_cpu_seconds=usage.ru_utime+usage.ru_stime,retained_output_bytes=cost['output_bytes']))
+    print(json.dumps(result))
+
+def require_pass(pin):
+    value=json.loads(r.read(FOLDER/'terminal.json',65536))
+    assert value['status']=='ACTUAL_CREATE_INSPECT_NO_START_NOT_KERNEL_OR_MARKET_PROOF'
+    assert value['source_zip_sha256']==pin and value['provider_requests']==0 and value['started'] is False
+    intent=json.loads(r.read(FOLDER/'intent.json',65536));argv=intent['command']
+    assert r.sha(r.finite.encoded(argv))==value['argv_sha256']
+    observed=json.loads(subprocess.check_output(['sudo','-n','docker','inspect',value['container_id']],timeout=15))[0]
+    checked(observed,argv=argv,source=FOLDER/'source.zip',pin=pin)
+    return value
+
+if __name__=='__main__':run()

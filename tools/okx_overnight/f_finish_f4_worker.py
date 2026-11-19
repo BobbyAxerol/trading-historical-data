@@ -75,7 +75,7 @@ def deny_child_processes(event,args):
 def registration(reg,*,relative,now):
     """Validate frozen content only; supplied hashes are not source proof."""
     require(type(reg) is dict and reg.get('schema')==SCHEMA
-        and type(relative) is str and re.fullmatch(r'f4-stage-[1-3]/(fixtures|canary|scheduled)',relative)
+        and type(relative) is str and re.fullmatch(r'f4-stage-[1-4]/(fixtures|canary|scheduled)',relative)
         and reg.get('relative_folder')==relative and reg.get('mode')==relative.split('/')[1]
         and reg['mode'] in profile.MODES,'F4_WORKER_EXACT_SUBSTAGE_REGISTRATION')
     for field in ('source_zip_sha256','manifest_sha256','finite_token','activation_binding',
@@ -238,7 +238,7 @@ def allocation():
     Includes original finite-control DB/journal bytes too. Metadata-only walks
     dedupe payload hardlinks; no raw reads, deletions or per-restart baseline.
     """
-    roots=[ROOT/name for name in ('f4-stage-1','f4-stage-2','f4-stage-3','f4-shared')
+    roots=[ROOT/name for name in ('f4-stage-1','f4-stage-2','f4-stage-3','f4-stage-4','f4-shared')
         if (ROOT/name).is_dir()]
     require(roots,'F4_WORKER_EXISTING_OWNED_OUTPUT_ROOTS')
     result=meter.allocation_many(roots)
@@ -264,7 +264,7 @@ class Session:
         self.shared=None;self.fdb=None;self.latest=None;self.container_id=None
         self.last=-math.inf;self.last_host=-math.inf;self.logical=0
         self.output_highwater=0;self.growth_highwater=0
-        require(type(relative) is str and re.fullmatch(r'f4-stage-[1-3]/(fixtures|canary|scheduled)',relative),
+        require(type(relative) is str and re.fullmatch(r'f4-stage-[1-4]/(fixtures|canary|scheduled)',relative),
             'F4_WORKER_ONLY_ORIGINAL_FROZEN_SUBSTAGE_PATH')
         self.folder=ROOT/relative;self.regpin=finite.digest(registration_pin)
         self.reg=json.loads(pinned(self.folder/'registration.json',self.regpin))

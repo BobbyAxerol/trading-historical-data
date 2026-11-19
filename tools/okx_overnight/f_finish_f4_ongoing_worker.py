@@ -211,7 +211,7 @@ def measured(reg, *, now, cpu, rchar, logical, allocation, output_highwater,
 
 
 def allocation():
-    roots = [ROOT/name for name in ('f4-stage-1', 'f4-stage-2', 'f4-stage-3',
+    roots = [ROOT/name for name in ('f4-stage-1', 'f4-stage-2', 'f4-stage-3', 'f4-stage-4',
         'f4-shared', 'f4-ongoing') if (ROOT/name).is_dir()]
     require(roots, 'F4_ONGOING_WORKER_ORIGINAL_OWNED_OUTPUT_ROOTS')
     result = meter.allocation_many(roots)

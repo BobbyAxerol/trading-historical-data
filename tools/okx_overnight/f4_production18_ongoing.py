@@ -47,7 +47,7 @@ ROOT_FINALIZATION_RESERVE = protocol.ROOT_FINALIZATION_RESERVE
 
 def host_allocation(canonical_inodes=()):
     """Host-only borrowed OLD shadow accounting; no worker schema changes."""
-    roots=[ROOT/name for name in ('f4-stage-1','f4-stage-2','f4-stage-3','f4-shared','f4-ongoing')
+    roots=[ROOT/name for name in ('f4-stage-1','f4-stage-2','f4-stage-3','f4-stage-4','f4-shared','f4-ongoing')
         if (ROOT/name).is_dir()]
     require(roots,'F4_ONGOING_HOST_EXISTING_OWNED_ALLOCATION_ROOTS')
     seen=set(canonical_inodes);result=None
@@ -80,7 +80,7 @@ def initial_origin(frozen,measured):
     # The protected graph pins the actual predecessor, never a hardcoded
     # stage1 path or a discovered "latest successful" registration.
     result_path=Path(proof['actual_original_cycles']['canary']['path'])
-    allowed={ROOT/name/'canary/result.json' for name in ('f4-stage-1','f4-stage-2','f4-stage-3')}
+    allowed={ROOT/name/'canary/result.json' for name in ('f4-stage-1','f4-stage-2','f4-stage-3','f4-stage-4')}
     require(result_path in allowed,'F4_ONGOING_HOST_EXACT_PINNED_FINITE_GENERATION')
     path=result_path.parent/'registration.json'
     measured.charge('read_bytes',path.stat().st_size)
@@ -89,7 +89,8 @@ def initial_origin(frozen,measured):
     require(reg['mode']=='canary' and reg['source_zip_sha256']==body['source_sha256']
         and reg['scope_sha256']==body['scope_sha256'] and reg['activation_binding']==body['activation'],
         'F4_ONGOING_HOST_ORIGINAL_CANARY_PROVENANCE_NOT_NEW_AUTHORITY')
-    origin=('canonical-origin-stage3.json' if result_path.is_relative_to(ROOT/'f4-stage-3') else
+    origin=('canonical-origin-stage4.json' if result_path.is_relative_to(ROOT/'f4-stage-4') else
+        'canonical-origin-stage3.json' if result_path.is_relative_to(ROOT/'f4-stage-3') else
         'canonical-origin-stage2.json' if result_path.is_relative_to(ROOT/'f4-stage-2') else 'canonical-origin.json')
     path=ROOT/'f4-shared'/origin
     measured.charge('read_bytes',path.stat().st_size)
@@ -213,7 +214,7 @@ def run(mode):
     normal_slot()
     from tools.okx_overnight import f4r_context
     context=f4r_context.context()
-    if context and context['name'] in f4r_context.M4_CONTEXTS:
+    if context and context['name'] in f4r_context.SPLIT_CONTEXTS:
         from tools.okx_overnight.f4_host_profile import enforce
         enforce()
     measured = Meter(); measured.guard()

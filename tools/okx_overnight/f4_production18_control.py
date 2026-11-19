@@ -141,11 +141,17 @@ def work_limits(priced):
 def prepare():
     """Close original PREP once and reserve ONE WORKER only after whole FIT."""
     normal_slot();resource.setrlimit(resource.RLIMIT_CPU,(55,60))
+    if CONTEXT and CONTEXT['name'] in f4r_context.M5_CONTEXTS:
+        from tools.okx_overnight.f4_host_profile import enforce
+        enforce()
     authority,state=packet.authority();packet.activation.host()
     if CONTEXT and CONTEXT['name'] in f4r_context.FULL_CONTEXTS:
         from tools.okx_overnight.f4finish_preflight import require_possible
         require_possible(policy=f4r_context.authority_module(CONTEXT['name']))
     cfg=qualified_source()
+    if CONTEXT and CONTEXT['name'] in f4r_context.M5_CONTEXTS:
+        from tools.okx_overnight.f4_m5_precreate import require_pass
+        require_pass(cfg['source_zip_sha256'])
     require(sha(read(runtime.STORAGE/'_primus_metadata/release_manifest.json'))==packet.MANIFEST,
         'F4_CONTROL_ORIGINAL_EXPLICIT_MANIFEST_NO_REPIN')
     scope=sha(encoded(dict(schema='HMD_F4_ORIGINAL_SIX_FAMILY_PRODUCTION_SCOPE_V1',
@@ -253,7 +259,11 @@ def prepare():
 
 def queue_scheduled():
     """Real root-owned timer; distinct work reserved only after canary settles."""
-    normal_slot();config=runtime.approved_config();db=runtime.original_db()
+    normal_slot()
+    if CONTEXT and CONTEXT['name'] in f4r_context.M5_CONTEXTS:
+        from tools.okx_overnight.f4_host_profile import enforce
+        enforce()
+    config=runtime.approved_config();db=runtime.original_db()
     meter=runtime.HostMeter(config['per_cycle_work_limits'],DEADLINE)
     bounds=HostPhases(guard=meter.guard,charge=meter.charge)
     with runtime.shared_open(config) as shared:
@@ -264,7 +274,7 @@ def queue_scheduled():
         result=doc(STAGE/'canary/host-cycle-result.json')
         require(result['mode']=='canary' and result['same_finite_worker_pending'] is True,
             'F4_CONTROL_REAL_CANARY_COMPLETE_BEFORE_TIMER')
-        if CONTEXT and CONTEXT['name'] in f4r_context.M4_CONTEXTS:
+        if CONTEXT and CONTEXT['name'] in f4r_context.SPLIT_CONTEXTS:
             from tools.okx_overnight.f4_m4_day import cycle_price,fits
             priced=doc(ROOT/'whole-fit-before-admission-pair700.json')['priced_subset_with_margin']
             clock=now_ms();state=shared.report(now_ms=clock)
@@ -313,7 +323,11 @@ def queue_scheduled():
 @phase_bound('scheduled_heartbeat')
 def heartbeat():
     """A progress document only; not a synthetic commissioning certificate."""
-    normal_slot();config=runtime.approved_config();db=runtime.original_db()
+    normal_slot()
+    if CONTEXT and CONTEXT['name'] in f4r_context.M5_CONTEXTS:
+        from tools.okx_overnight.f4_host_profile import enforce
+        enforce()
+    config=runtime.approved_config();db=runtime.original_db()
     with runtime.shared_open(config) as shared:
         runtime.lease_guard(config,db,shared)
         publication=doc(STAGE/'host-scheduled/cycle-publication.json')
