@@ -226,6 +226,21 @@ class Context(unittest.TestCase):
             self.assertIn('--property=Restart=no',args)
         with self.assertRaises(AssertionError):w.argv('retry','')
 
+    def test_canary_rechecks_day_after_normal_slot_before_any_runtime_work(self):
+        from tools.okx_overnight import f4now_waiter as w
+        from tools.okx_overnight import n02_tests
+        with patch.object(n02_tests,'normal_slot'),patch.object(w,'day_ready',return_value=False),\
+                patch.object(w.r,'run_cycle') as run:
+            w.admitted_canary();run.assert_not_called()
+
+    def test_busy_controller_does_not_join_moving_frontier_before_wait(self):
+        import inspect
+        from tools.okx_overnight import f4_production18_install as p
+        source=inspect.getsource(p._foreman)
+        busy=source[source.index('if other_cycle:'):source.index('p=n2_services.worker_profile')]
+        self.assertIn('else:cfg,chain=current()',busy)
+        self.assertNotIn('current()',busy.split('else:')[0])
+
     def test_protected_prices_preserve_mode_work_and_network_caps(self):
         from tests.test_okx_f4_production18_ongoing import OngoingCoordinatorTests
         from tools.okx_overnight import f4_production18_protocol as p

@@ -40,3 +40,18 @@ Actual lightweight source check:71 stdlib/generated fixtures PASS/zero skips,
 1.176seconds. This is NOT matching-image/native or commissioning evidence.
 Next: separately frozen source/config, native36/2GiB then37/1GiB, actual
 CREATE-only, five-phase measurement and whole-path FIT before provider work.
+
+## Pre-start technical correction; no initial start consumed
+
+The immutable initial freeze36 has899tests/396members, source1c7390b,
+ZIP5300f58c38abc012a0d8b0214b01680862fca964c1890b87c560c88a2744e4b9,
+configfd3573c7892e39df4123cd403d1a0fee4b15cd8e2f584a382fc17cee3301880d.
+No native-start intent/container/provider exists for36 or37. Review found
+that a busy root controller still joined a frontier another mode could be
+publishing. The single permitted PRE-MARKET correction avoids that join and
+rechecks finite day fit AFTER acquiring a potentially long-waited build slot.
+The exclusive pre-market-source-correction.json retains both original pins
+and explicitly says PRE_START_WITHDRAWN, never native FAIL/PASS.
+Initial36/37 rights are not recycled. Corrected source must freshly qualify
+38/2GiB ->39/1GiB, same complete ZIP/all prior875IDs, zero skips; no further
+technical correction or market retry is available in this card.

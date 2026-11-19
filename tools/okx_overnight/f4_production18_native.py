@@ -283,7 +283,18 @@ def r_prior(attempt,memory_gib):
         if attempt==38:
             assert CONTEXT['name']==f4r_context.NOW_CORRECTED_NAME
             values=[json.loads(read(p.parent/'result.json')) for p in ROOT.glob('native-3[67]-*g/native-start-intent.json')]
-            assert values and any(v['status']=='STOP_RETAINED' for v in values)
+            if not values:
+                # One pre-provider correction is also legitimate BEFORE a
+                # container start. Retain the withdrawn immutable freeze; do
+                # not fabricate a native FAIL or reuse its initial starts.
+                stop=json.loads(read(ROOT/'pre-market-source-correction.json'))
+                old=ROOT/'native-36-2g'
+                assert stop['status']=='PRE_START_WITHDRAWN_TECHNICAL_CORRECTION_NO_CONTAINER_NO_PROVIDER'
+                assert stop['config_sha256']==sha(read(old/'config.json'))
+                assert stop['source_zip_sha256']==sha(read(old/'source.zip'))
+                assert stop['provider_requests']==stop['container_starts']==0
+                assert not list(ROOT.glob('native-*-*g/native-start-intent.json'))
+            else:assert any(v['status']=='STOP_RETAINED' for v in values)
             return None
         first=folder_for(attempt-1,2);value=json.loads(read(first/'result.json'))
         assert value['status']=='PASS' and value['failure'] is None

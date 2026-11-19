@@ -555,7 +555,14 @@ def _foreman(mode,*,other_cycle=False):
     require(os.getuid()==os.geteuid()==0,'F4_ROOT_FOREMAN_ONLY')
     from tools.okx_overnight.f4_production18_protocol import ROOT_FINALIZATION_RESERVE
     _meter=Finalization(own_limits=ROOT_FINALIZATION_RESERVE)
-    name=n2_services.name(mode);cfg,chain=current()
+    name=n2_services.name(mode)
+    if other_cycle:
+        # The lock owner may be BETWEEN its own CAS and frontier promotion.
+        # Do not read/join that moving frontier merely to defer another mode.
+        protected(ROOT/'runtime-config.json');cfg=doc(ROOT/'runtime-config.json',65536)
+        from tools.okx_overnight.f4_production18_protocol import checked_config
+        checked_config(cfg);chain=None
+    else:cfg,chain=current()
     p=n2_services.worker_profile(mode)
     events=STATE/'f4-shared/foreman'
     require(events.is_dir() and events.resolve()==events,'F4_FOREMAN_EXISTING_OWN_EVENT_ROOT')

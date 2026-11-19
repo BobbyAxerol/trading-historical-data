@@ -46,7 +46,7 @@ def bootstrap(pin,statement):
 
 def argv(name,code,*,root=False,wall=600):
     unit='primus-hmd-okx-f4-now-'+name+'-20261119'
-    assert name in ('canary','queue','heartbeat','alert','complete','install','finish')
+    assert name.split('-')[0] in ('canary','queue','heartbeat','alert','complete','install','finish')
     base=['sudo','-n','systemd-run','--wait','--pipe','--unit='+unit,
         '--property=User='+('root' if root else 'bobby'),
         '--property=WorkingDirectory='+str(r.packet.REPO),'--property=Slice=primus-build.slice',
@@ -56,6 +56,27 @@ def argv(name,code,*,root=False,wall=600):
         '--setenv=PRIMUS_HMD_FINISH_F_APPROVED=approved']
     return base+([] if root else ['/usr/local/bin/primus-build','--wait','--'])+[
         '/usr/bin/python3' if root else r.PYTHON,'-I','-B','-c',code]
+
+def day_ready(delay=0):
+    from tools.okx_overnight import f4_m4_day,f4r_stop
+    stamp=r.now_ms()
+    state=daily.read_status(r.SHARED/'ledger.sqlite',binding=f4r_stop.SHARED_BINDING,
+        policy_digest=f4r_stop.SHARED_POLICY,now_ms=stamp)
+    assert state['pending_reservations']==0 and state['stop_reason'] is None
+    price=read(r.ROOT/'whole-fit-before-admission-pair700.json')['priced_subset_with_margin']
+    return f4_m4_day.fits(f4_m4_day.cycle_price(price),
+        {k:state['caps'][k]-state['charged'][k] for k in daily.CAPS},
+        now_ms=stamp,deadline_ms=a.DEADLINE*1000,delay_ms=delay)
+
+def admitted_canary():
+    """Recheck after acquiring a possibly long-waited normal build slot."""
+    from tools.okx_overnight.n02_tests import normal_slot
+    normal_slot()
+    if not day_ready():
+        print(json.dumps(dict(status='WAITING_PRE_WORK_ADMISSION_NO_WORK_STARTED',
+            provider_requests=0,updater_cycle_complete=False)),flush=True)
+        return
+    r.run_cycle('canary')
 
 class Waiter:
     def __init__(self):
@@ -70,6 +91,7 @@ class Waiter:
         assert (node/'memory.swap.max').read_text().strip()=='0'
         resource.setrlimit(resource.RLIMIT_CPU,(39,40))
         self.cfg=r.approved_config();self.pin=self.cfg['source_zip_sha256'];self.observed={};self.cache=set()
+        self.deferrals=0
         FOLDER.mkdir(mode=0o700)
         exclusive_json(FOLDER/'intent.json',dict(source_zip_sha256=self.pin,deadline=a.DEADLINE,
             not_before=NOT_BEFORE,unit=UNIT,no_idle_build_slot=True,market_retry=False))
@@ -81,6 +103,9 @@ class Waiter:
         assert allocation(FOLDER)['output_bytes']<8*1024**2 and time.time()<a.DEADLINE-180
 
     def action(self,name,statement,*,root=False,wall=600):
+        if name in ('canary','queue'):
+            self.deferrals+=1;assert self.deferrals<=8
+            name=name+'-'+str(self.deferrals)
         self.guard();path=FOLDER/(name+'-intent.json')
         args=argv(name,bootstrap(self.pin,statement),root=root,wall=wall)
         exclusive_json(path,dict(argv=args,source_zip_sha256=self.pin,epoch=time.time()))
@@ -95,17 +120,18 @@ class Waiter:
                 time.sleep(30)
             assert process.returncode==0
         clean(show('primus-hmd-okx-f4-now-'+name+'-20261119.service'))
-        exclusive_json(FOLDER/(name+'-done.json'),dict(status='ACTUAL_UNIT_EXIT0',epoch=time.time()))
+        rows=[]
+        for line in (FOLDER/(name+'.out')).read_bytes().splitlines():
+            if line.startswith(b'{'):
+                value=json.loads(line)
+                if isinstance(value,dict):rows.append(value)
+        waiting=any(str(v.get('status','')).startswith('WAIT') for v in rows)
+        exclusive_json(FOLDER/(name+'-done.json'),dict(status='PRE_WORK_WAIT_NO_CYCLE' if waiting
+            else 'ACTUAL_UNIT_EXIT0',epoch=time.time()))
+        return not waiting
 
     def day_ready(self,delay=0):
-        from tools.okx_overnight import f4_m4_day,f4r_stop
-        state=daily.read_status(r.SHARED/'ledger.sqlite',binding=f4r_stop.SHARED_BINDING,
-            policy_digest=f4r_stop.SHARED_POLICY,now_ms=r.now_ms())
-        assert state['pending_reservations']==0 and state['stop_reason'] is None
-        price=read(r.ROOT/'whole-fit-before-admission-pair700.json')['priced_subset_with_margin']
-        return f4_m4_day.fits(f4_m4_day.cycle_price(price),
-            {k:state['caps'][k]-state['charged'][k] for k in daily.CAPS},
-            now_ms=r.now_ms(),deadline_ms=a.DEADLINE*1000,delay_ms=delay)
+        return day_ready(delay)
 
     def observe(self):
         from tools.okx_overnight import n2_services
@@ -137,12 +163,14 @@ class Waiter:
             if step=='CANARY':
                 if self.day_ready():
                     wall=self.cfg['per_cycle_work_limits']['wall_millis']//1000
-                    self.action('canary','from tools.okx_overnight.f4_production18_runtime import run_cycle;run_cycle("canary")',wall=wall)
+                    if not self.action('canary','from tools.okx_overnight.f4now_waiter import admitted_canary;admitted_canary()',wall=wall):
+                        time.sleep(60);continue
                     assert read(r.STAGE/'canary/host-cycle-result.json')['same_finite_worker_pending'] is True
                     canary=True
             elif step=='SCHEDULED':
                 if not scheduled_queued and self.day_ready(600000):
-                    self.action('queue','from tools.okx_overnight.f4_production18_control import queue_scheduled;queue_scheduled()')
+                    if not self.action('queue','from tools.okx_overnight.f4_production18_control import queue_scheduled;queue_scheduled()'):
+                        time.sleep(60);continue
                     assert (r.ROOT/'scheduled-queue-intent.json').exists();scheduled_queued=True
                 if scheduled_queued:
                     facts=show('primus-hmd-okx-f4-stage-5-scheduled.service')
