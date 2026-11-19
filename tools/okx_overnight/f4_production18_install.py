@@ -558,14 +558,14 @@ def foreman(mode):
         '--property=NoNewPrivileges=yes','--property=PrivateNetwork=yes',
         '--property=RestrictAddressFamilies=AF_UNIX','--property=Restart=no',
         '--property=BindReadOnlyPaths='+str(ROOT),
-        '--property=RuntimeMaxSec='+str(p['wall_seconds']+30),
-        '/usr/local/bin/primus-build','--wait','--',*bobby_command(mode,cfg)]
+        '--property=RuntimeMaxSec='+str(n2_services.transaction_wall_seconds(mode)+30),
+        '/usr/local/bin/primus-build','--',*bobby_command(mode,cfg)]
     write_document(event/'intent.json',dict(unit=unit,mode=mode,argv=argv,
         accepted_control_sha256=cfg['accepted_control_sha256'],frontier=chain,
         actual_invocation=invocation,actual_trigger=trigger,epoch=time.time()))
     # Bound root-owned output WHILE the child runs. A completed log above the
     # debit cannot be repaired by checking size only after an unbounded wait.
-    deadline=time.monotonic()+p['wall_seconds']+60
+    deadline=time.monotonic()+n2_services.transaction_wall_seconds(mode)+60
     with (event/'stdout.log').open('xb') as out,(event/'stderr.log').open('xb') as err:
         process=subprocess.Popen(argv,stdout=out,stderr=err,stdin=subprocess.DEVNULL)
         try:

@@ -10,17 +10,38 @@ from pathlib import Path
 KEY = 'PRIMUS_HMD_F4_CONTEXT'
 NAME = 'F4R_20261119_STAGE2'
 RM_NAME = 'F4RM_20261119_STAGE2'
+FINISH_NAME = 'F4FINISH_20261119_STAGE2'
+FINISH_CORRECTED_NAME = 'F4FINISH_20261119_STAGE2_CORRECTED'
 CONTROL = Path('/mnt/primus_market_data_01/primus/historical-market-data/state/okx_historical/phase_f_finish/20261115-F-v1')
 
 
 def selected(value=None):
     value = os.environ.get(KEY, '') if value is None else value
-    if value not in ('', NAME, RM_NAME):raise ValueError('F4_EXPLICIT_KNOWN_CONTEXT_ONLY')
-    return value in (NAME,RM_NAME)
+    if value not in ('', NAME, RM_NAME, FINISH_NAME, FINISH_CORRECTED_NAME):raise ValueError('F4_EXPLICIT_KNOWN_CONTEXT_ONLY')
+    return value != ''
+
+
+def authority_module(name):
+    if name in (FINISH_NAME,FINISH_CORRECTED_NAME):
+        from tools.okx_overnight import f4finish_authority as authority
+    elif name==RM_NAME:
+        from tools.okx_overnight import f4rm_authority as authority
+    elif name==NAME:
+        from tools.okx_overnight import f4r_authority as authority
+    else:raise ValueError('F4_EXACT_CONTEXT_AUTHORITY')
+    return authority
 
 
 def context():
     if not selected():return None
+    if os.environ.get(KEY) in (FINISH_NAME,FINISH_CORRECTED_NAME):
+        name=os.environ[KEY];authority=authority_module(name)
+        return dict(name=name,root=CONTROL/'f4finish-20261119-v1',stage=CONTROL/'f4-stage-2',
+            stage_name='f4-stage-2',first=authority.FIRST,deadline=authority.DEADLINE,
+            token=authority.TOKEN,worker_token=authority.WORKER_TOKEN,manifest=authority.MANIFEST,
+            origin=CONTROL/'f4-shared/canonical-origin-stage2.json',
+            native_pair=(('native-16-2g','native-17-1g') if name==FINISH_CORRECTED_NAME
+                else ('native-14-2g','native-15-1g')))
     if os.environ.get(KEY)==RM_NAME:
         from tools.okx_overnight import f4rm_authority as authority
         return dict(name=RM_NAME,root=CONTROL/'f4rm-20261119-v1',stage=CONTROL/'f4-stage-2',

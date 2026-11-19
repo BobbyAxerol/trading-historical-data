@@ -112,10 +112,7 @@ def begin():
 
 def authority():
     if CONTEXT:
-        if CONTEXT['name']==f4r_context.RM_NAME:
-            from tools.okx_overnight import f4rm_authority as recovery
-        else:
-            from tools.okx_overnight import f4r_authority as recovery
+        recovery=f4r_context.authority_module(CONTEXT['name'])
         with sqlite3.connect((activation.RUN/'budget.sqlite').as_uri()+'?mode=ro',uri=True) as db:
             value,pin=recovery.authority(db)
             finite.require(time.time()<recovery.DEADLINE-180,'F4R_FIXED_PACKET_END')

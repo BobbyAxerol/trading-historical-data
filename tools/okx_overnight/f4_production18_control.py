@@ -141,7 +141,11 @@ def work_limits(priced):
 def prepare():
     """Close original PREP once and reserve ONE WORKER only after whole FIT."""
     normal_slot();resource.setrlimit(resource.RLIMIT_CPU,(55,60))
-    authority,state=packet.authority();packet.activation.host();cfg=qualified_source()
+    authority,state=packet.authority();packet.activation.host()
+    if CONTEXT and CONTEXT['name'] in (f4r_context.FINISH_NAME,f4r_context.FINISH_CORRECTED_NAME):
+        from tools.okx_overnight.f4finish_preflight import require_possible
+        require_possible()
+    cfg=qualified_source()
     require(sha(read(runtime.STORAGE/'_primus_metadata/release_manifest.json'))==packet.MANIFEST,
         'F4_CONTROL_ORIGINAL_EXPLICIT_MANIFEST_NO_REPIN')
     scope=sha(encoded(dict(schema='HMD_F4_ORIGINAL_SIX_FAMILY_PRODUCTION_SCOPE_V1',
@@ -165,15 +169,32 @@ def prepare():
             -time.time()-180)*1000)),
         temp_cap_bytes=4*GIB)
     exclusive_json(ROOT/'whole-fit-before-admission-pair700.json',report);fit.require_fit(report)
-    if CONTEXT:
+    finish_cost=None
+    if CONTEXT and CONTEXT['name'] in (f4r_context.FINISH_NAME,f4r_context.FINISH_CORRECTED_NAME):
+        from tools.okx_overnight import f4finish_pricing,f4finish_fit
+        finish_cost=f4finish_pricing.build(config)
+        complete=f4finish_fit.screen(finite_cycles=finish_cost['finite_price'],modes=finish_cost['modes'],
+            prep=finish_cost['prep_debit'],finalization=finish_cost['finalization'],now_ms=now_ms())
+        exclusive_json(ROOT/'finish-qualified-prices.json',finish_cost)
+        exclusive_json(ROOT/'complete-pipeline-and-mode-fit.json',complete)
+        f4finish_fit.require_fit(complete)
+    elif CONTEXT:
         from tools.okx_overnight import f4r_fit
         complete=f4r_fit.screen(report['priced_subset_with_margin'],now_ms=now_ms())
         exclusive_json(ROOT/'complete-pipeline-and-mode-fit.json',complete)
         f4r_fit.require_fit(complete)
     limits=work_limits(report['priced_subset_with_margin'])
     config['per_cycle_work_limits']=limits
-    config['ongoing_work_limits']={mode:dict(limits,wall_millis=min(limits['wall_millis'],
-        n2_services.worker_profile(mode)['wall_seconds']*1000)) for mode in n2_services.MODES}
+    if finish_cost is not None:
+        config['ongoing_work_limits']={mode:daily.costs(**{k:record['transaction'][k]
+            for k in ('cpu_millis','read_bytes','output_bytes','wall_millis')})
+            for mode,record in finish_cost['modes'].items()}
+        config['finish_inclusive_price']=complete['inclusive_new_price']
+        config['finish_prep_debit']=finish_cost['prep_debit']
+        config['finite_hold_includes_installed_observation_and_closeout']=True
+    else:
+        config['ongoing_work_limits']={mode:dict(limits,wall_millis=min(limits['wall_millis'],
+            n2_services.transaction_wall_seconds(mode)*1000)) for mode in n2_services.MODES}
     runtime.prepare_shared(config)
     if not CONTEXT:(SHARED/'foreman').mkdir(mode=0o750)
     exclusive_bytes(STAGE/'source.zip',read(NATIVE/'source.zip'))
@@ -183,8 +204,9 @@ def prepare():
     # CPU. It covers coding/controllers/native/failed preparation too.
     with runtime.original_db() as db:
         if CONTEXT:
-            from tools.okx_overnight import f4r_authority as prep
-            prep_token,prep_budget=prep.TOKEN,prep.PREP
+            prep=f4r_context.authority_module(CONTEXT['name'])
+            prep_token=prep.TOKEN
+            prep_budget=finish_cost['prep_debit'] if finish_cost is not None else prep.PREP
         else:
             recovery.pending(db,now_ms=now_ms())
             prep_token,prep_budget=recovery.TOKEN,recovery.PREP
@@ -194,6 +216,13 @@ def prepare():
             basis='FULL_APPROVED_PREP_CONSERVATIVE_DEBIT_NOT_FAKE_MEASUREMENT',
             actual=prep_budget,original_token=prep_token))
         budget=finite.costs(**{k:report['priced_subset_with_margin'][k] for k in finite.costs()})
+        if finish_cost is not None:
+            # Financial prepayment, not an installed-cycle completion claim.
+            # Keep ONE original market generation. Both installed observations
+            # and closeout retain a full conservative debit in this SAME hold;
+            # the unchanged ongoing ledger independently meters actual work.
+            budget={k:budget[k]+finish_cost['finalization'][k]+sum(
+                v['transaction'][k] for v in finish_cost['modes'].values()) for k in budget}
         finite.reserve(db,binding=authority['binding'],token=runtime.WORKER_TOKEN,
             stage='F4',kind='WORKER',source_sha=cfg['source_zip_sha256'],budget=budget,
             now_ms=now_ms(),temp_peak_bytes=report['priced_subset_with_margin']['temp_peak_bytes'])

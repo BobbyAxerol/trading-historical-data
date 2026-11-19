@@ -24,6 +24,7 @@ from tools.okx_overnight import f_finish_f4_profile as profile
 from tools.okx_overnight import f_finish_f4_supervisor as supervisor
 from tools.okx_overnight.f_finish_f4_worker import bounded, pinned
 from tools.okx_overnight.n02_tests import normal_slot
+from tools.okx_overnight import n2_services
 
 MIB = 1024**2
 
@@ -226,6 +227,8 @@ class OngoingHost:
         exclusive_json(folder/'launch-intent.json', dict(argv=argv, registration_sha256=self.registration_pin,
             source_sha256=self.work.source_sha256, epoch=time.time(), automatic_retry=False))
         cid = None; sample = None; qualified = False; started = time.time()
+        worker_deadline=n2_services.worker_deadline(reg['mode'],started=started,
+            work_deadline=self.work.deadline_ms/1000)
         try:
             cid = subprocess.check_output(argv, timeout=30).strip().decode('ascii'); ongoing.daily.identifier(cid)
             actual = supervisor.inspect_same(cid, guard=self.guard)
@@ -233,11 +236,12 @@ class OngoingHost:
                 'F4_ONGOING_HOST_EXACT_CREATED_NOT_PREEXISTING_CONTAINER')
             exclusive_json(folder/'container.json', dict(container_id=cid, created_epoch=time.time()))
             watchdog = _arm_watchdog(cid=cid, command=self.command, source_pin=self.work.source_sha256,
-                name=name, deadline=self.work.deadline_ms/1000, now=time.time())
+                name=name, deadline=worker_deadline, now=time.time())
             exclusive_json(folder/'watchdog.json', watchdog); self.guard()
             subprocess.run(['sudo', '-n', 'docker', 'start', cid], check=True, timeout=30, capture_output=True)
             while True:
                 self.guard(); now = time.time()
+                require(now<worker_deadline,'F4_ONGOING_HOST_INDEPENDENT_WORKER_WALL_STOP')
                 require(now*1000 < self.work.deadline_ms-60000, 'F4_ONGOING_HOST_ORIGINAL_WORK_DEADLINE_STOP')
                 actual = supervisor.inspect_same(cid, guard=self.guard); state = supervisor.state(actual, cid=cid)
                 if (folder/'kernel.json').is_file():

@@ -100,10 +100,7 @@ def maximum():
     with sqlite3.connect((packet.activation.RUN/'budget.sqlite').as_uri()+'?mode=ro',uri=True) as db:
         if packet.CONTEXT:
             from tools.okx_overnight import f4r_context
-            if packet.CONTEXT['name']==f4r_context.RM_NAME:
-                from tools.okx_overnight import f4rm_authority as recovery
-            else:
-                from tools.okx_overnight import f4r_authority as recovery
+            recovery=f4r_context.authority_module(packet.CONTEXT['name'])
             value,_=recovery.authority(db)
             return value['max_offline_starts']
         return effective_max(db)

@@ -25,7 +25,10 @@ def screen(priced,*,now_ms):
         exceeded.append('finite.same_utc_day_or_packet_end')
     modes={}
     for mode in n2_services.MODES:
-        profile=n2_services.worker_profile(mode)
+        # Historical R/RM screen keeps its approved900s REST/venue profiles.
+        # FINISH has a separate authenticated price/clock screen; changing
+        # N2 source descriptors must not reinterpret closed predecessor fits.
+        profile=dict(n2_services.worker_profile(mode),wall_seconds=3600 if mode=='eth-archive' else 900)
         # This is a conservative bound, not a measured per-mode completion.
         # Until a narrower native path is qualified, never omit its full work.
         wall=profile['wall_seconds']*1000

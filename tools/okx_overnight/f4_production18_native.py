@@ -35,7 +35,9 @@ DOC = 'OKX_F4_PRODUCTION_NATIVE_QUALIFICATION_20261118.md'
 CONTEXT=f4r_context.context()
 if CONTEXT:
     DEADLINE=CONTEXT['deadline']
-    DOC=('OKX_F4_RM_NATIVE_QUALIFICATION_20261119.md' if CONTEXT['name']==f4r_context.RM_NAME
+    DOC=('OKX_F4_FINISH_NATIVE_QUALIFICATION_20261119.md' if CONTEXT['name'] in
+        (f4r_context.FINISH_NAME,f4r_context.FINISH_CORRECTED_NAME) else
+        'OKX_F4_RM_NATIVE_QUALIFICATION_20261119.md' if CONTEXT['name']==f4r_context.RM_NAME
         else 'OKX_F4_R_NATIVE_QUALIFICATION_20261119.md')
 MIB, GIB = 1024**2, 1024**3
 NEW = tuple('tests.test_okx_finish_f4_'+name for name in (
@@ -58,6 +60,13 @@ NEW = tuple('tests.test_okx_finish_f4_'+name for name in (
     'tests.test_okx_f4rm_rotation',
     'tests.test_okx_f4rm_bounded_plan',
     'tests.test_okx_f4rm_context',
+    'tests.test_okx_f4_daily_rotation',
+    'tests.test_okx_f4finish_authority',
+    'tests.test_okx_f4finish_context',
+    'tests.test_okx_f4finish_clocks',
+    'tests.test_okx_f4finish_fit',
+    'tests.test_okx_f4finish_pricing',
+    'tests.test_okx_f4finish_preflight',
     'tests.test_okx_f4_production18_protocol',
     'tests.test_okx_f4_production18_wire_wall',
     'tests.test_okx_f4_production18_native_density',
@@ -70,6 +79,8 @@ NEW = tuple('tests.test_okx_finish_f4_'+name for name in (
     'tests.test_okx_f4_production18_costs',
     'tests.test_okx_f4_production18_control')
 SOURCE_ROOTS = (MODULE, 'tools/okx_overnight/f4_production18.py',
+    'tools/okx_overnight/f4finish_measure.py',
+    'tools/okx_overnight/f4finish_pricing.py',
     'tools/okx_overnight/f4_production18_runtime.py',
     'tools/okx_overnight/f4_production18_install.py',
     'tools/okx_overnight/f4_production18_ongoing.py',
@@ -100,15 +111,17 @@ def call(argv, timeout=20):
 
 
 def folder_for(attempt, memory_gib):
-    numbers=((12,13) if CONTEXT and CONTEXT['name']==f4r_context.RM_NAME
+    numbers=((14,15,16,17) if CONTEXT and CONTEXT['name'] in
+        (f4r_context.FINISH_NAME,f4r_context.FINISH_CORRECTED_NAME) else
+        (12,13) if CONTEXT and CONTEXT['name']==f4r_context.RM_NAME
         else (8,9,10,11) if CONTEXT else (1,2,3,4,5,6,7))
     assert type(attempt) is int and attempt in numbers
     assert type(memory_gib) is int and memory_gib in (1, 2)
     assert attempt != 1 or memory_gib == 2
     assert attempt not in (4,7) or memory_gib == 1
     assert attempt not in (5,6) or memory_gib == 2
-    assert attempt not in (8,10,12) or memory_gib == 2
-    assert attempt not in (9,11,13) or memory_gib == 1
+    assert attempt not in (8,10,12,14,16) or memory_gib == 2
+    assert attempt not in (9,11,13,15,17) or memory_gib == 1
     return ROOT/('native-%d-%dg' % (attempt, memory_gib))
 
 
@@ -230,6 +243,30 @@ def prior(attempt, memory_gib):
 def r_prior(attempt,memory_gib):
     """Two explicit groups only; a failed8 never consumes/transfers start9."""
     folder_for(attempt,memory_gib)
+    if CONTEXT['name'] in (f4r_context.FINISH_NAME,f4r_context.FINISH_CORRECTED_NAME):
+        from tools.okx_overnight import f4finish_authority as finish
+        base=approved.activation.RUN/'f4rm-20261119-v1'
+        assert sha(read(base/'completion.json'))==finish.COMPLETION
+        assert not (approved.activation.RUN/'f4-stage-2').exists()
+        if attempt==14:
+            assert CONTEXT['name']==f4r_context.FINISH_NAME
+            assert not list(ROOT.glob('native-*-*g/native-start-intent.json'))
+            return None
+        if attempt==16:
+            assert CONTEXT['name']==f4r_context.FINISH_CORRECTED_NAME
+            values=[]
+            for number,memory in ((14,2),(15,1)):
+                path=folder_for(number,memory)
+                if (path/'native-start-intent.json').exists():
+                    values.append(json.loads(read(path/'result.json')))
+            assert values and any(v['status']=='STOP_RETAINED' for v in values)
+            assert all(v['status'] in ('PASS','STOP_RETAINED') for v in values)
+            assert not (folder_for(16,2)/'native-start-intent.json').exists()
+            return None
+        first=folder_for(attempt-1,2);value=json.loads(read(first/'result.json'))
+        assert (first/'native-start-intent.json').exists() and value['status']=='PASS' and value['failure'] is None
+        assert value['report']['status']=='FROZEN_NATIVE_PASS_NOT_COMMISSIONING'
+        return first
     if CONTEXT['name']==f4r_context.RM_NAME:
         from tools.okx_overnight import f4rm_authority as rm
         base=approved.activation.RUN/'f4r-20261119-v1'
@@ -273,6 +310,9 @@ def freeze(attempt=1, memory_gib=2):
     """Source/config freeze only. Printed hashes require a separate card commit."""
     resource.setrlimit(resource.RLIMIT_CPU, (55, 60))
     approved.authority(); assert attempt<=count.maximum()
+    if CONTEXT and CONTEXT['name'] in (f4r_context.FINISH_NAME,f4r_context.FINISH_CORRECTED_NAME):
+        from tools.okx_overnight.f4finish_preflight import require_possible
+        require_possible()
     previous_result = prior(attempt, memory_gib)
     folder = folder_for(attempt, memory_gib); assert not folder.exists()
     previous = json.loads(read(approved.activation.RUN/'f4-whole-old-measure-20261118-v1/config.json'))
@@ -291,6 +331,11 @@ def freeze(attempt=1, memory_gib=2):
         for name in sorted(set(previous['source_sha256']) | set(extra))}
     raw, members = pack(files); pin = sha(raw)
     ids = selector_ids(files, selectors)
+    if CONTEXT and CONTEXT['name'] in (f4r_context.FINISH_NAME,f4r_context.FINISH_CORRECTED_NAME):
+        prior_config=read(approved.activation.RUN/'f4rm-20261119-v1/native-12-2g/config.json')
+        assert sha(prior_config)=='2ac58fca003ede64fef7907848d69b9454ec6e10a29c0fe274f65c12a4630b09'
+        retained=json.loads(prior_config)['params']['expected_test_ids']
+        assert len(retained)==744 and set(retained)<=set(ids),'F4FINISH_RETAIN_ALL_744_IDS'
     if CONTEXT and CONTEXT['name']==f4r_context.RM_NAME:
         prior_config=read(approved.activation.RUN/'f4r-20261119-v1/native-11-1g/config.json')
         assert sha(prior_config)=='f526c72d433a2acd4cd839592d1654dae2851c85e09f2dc8c79f4d3e7807743b'
@@ -337,7 +382,8 @@ def inside(pin, params):
     from tools.okx_overnight.a1_meter import own_cgroup, process_io
     from tools.okx_overnight.f_finish_f4_rfq_preflight import optional_peak
     deadline=DEADLINE
-    if params.get('execution_context') in (f4r_context.NAME,f4r_context.RM_NAME):
+    if params.get('execution_context') in (f4r_context.NAME,f4r_context.RM_NAME,
+            f4r_context.FINISH_NAME,f4r_context.FINISH_CORRECTED_NAME):
         from tools.okx_overnight.f4r_authority import DEADLINE as deadline
     assert params['deadline_epoch'] == deadline and time.time() < deadline-620
     assert params['memory_bytes'] in (GIB, 2*GIB)
@@ -416,7 +462,11 @@ def logs(cid):
 
 def run(attempt=1, memory_gib=2):
     normal_slot(); resource.setrlimit(resource.RLIMIT_CPU, (55, 60))
-    approved.authority(); prior(attempt, memory_gib); folder = folder_for(attempt, memory_gib)
+    approved.authority()
+    if CONTEXT and CONTEXT['name'] in (f4r_context.FINISH_NAME,f4r_context.FINISH_CORRECTED_NAME):
+        from tools.okx_overnight.f4finish_preflight import require_possible
+        require_possible()
+    prior(attempt, memory_gib); folder = folder_for(attempt, memory_gib)
     config = json.loads(read(folder/'config.json')); raw = read(folder/'source.zip')
     card = call(['git', 'show', 'HEAD:'+DOC]).decode()
     assert sha(raw) == config['source_zip_sha256'] and sha(read(folder/'config.json')) in card
@@ -439,6 +489,8 @@ def run(attempt=1, memory_gib=2):
     starts = list(ROOT.glob('native-*-*g/native-start-intent.json'))
     maximum=count.maximum()
     assert attempt<=maximum and len(starts)<maximum and not (folder/'native-start-intent.json').exists()
+    if CONTEXT and CONTEXT['name'] in (f4r_context.FINISH_NAME,f4r_context.FINISH_CORRECTED_NAME):
+        assert len(starts)<4,'F4FINISH_FOUR_NATIVE_STARTS_TOTAL'
     host_admission(bulk=ROOT, local=approved.activation.RUNTIME/'logs'); approved.activation.host()
     exclusive_json(folder/'native-start-intent.json', dict(config_sha256=sha(read(folder/'config.json')),
         parent_token=TOKEN, attempt=attempt, epoch=time.time()))

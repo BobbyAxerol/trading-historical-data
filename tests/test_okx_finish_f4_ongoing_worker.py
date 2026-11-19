@@ -169,7 +169,7 @@ class RegistrationTests(unittest.TestCase):
             bad = deepcopy(reg); bad['work'][key] = value
             with self.subTest(key=key),self.assertRaises(QualificationError):
                 w.registration(bad,relative=RELATIVE,now_ms=NOW)
-        for key,value in (('requests',1),('wall_millis',900001),('cpu_millis',True),
+        for key,value in (('requests',1),('wall_millis',5400001),('cpu_millis',True),
                 ('read_bytes',w.worker.CODEC_READ_RESERVE),('output_bytes',w.MIB)):
             bad = deepcopy(reg); bad['work_limits'][key] = value
             with self.subTest(cost=key),self.assertRaises(QualificationError):

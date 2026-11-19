@@ -14,7 +14,10 @@ from collectors.okx.venue_bars import require
 
 MIB=1024**2
 CAPS={'rfq':(90,256*MIB),'nitro':(30,64*MIB),
-    'worker_old':(92.677285,3528086653)}
+    'worker_old':(92.677285,3528086653),
+    # Separate from the cumulative OLD freeze/allocator/union. Never hide
+    # complete-day reader work inside the sixteen newly appended cells.
+    'daily_finalizer':(92.677285,3528086653)}
 
 
 def usage():

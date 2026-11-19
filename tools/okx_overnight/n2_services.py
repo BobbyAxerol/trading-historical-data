@@ -26,8 +26,21 @@ def worker_profile(mode):
     name(mode)
     prior = n04_services.profile('archive' if mode == 'eth-archive' else 'rest')
     return dict(cpu_count=prior['cpu_percent']//100,
-        memory_bytes=prior['memory_bytes'], wall_seconds=prior['wall_seconds'],
+        memory_bytes=prior['memory_bytes'], wall_seconds=3600,
         cgroup_parent='primus-build.slice', pids=128, swap_bytes=0, restart='no')
+
+
+def transaction_wall_seconds(mode):
+    """Approved FINISH host+worker+publisher/users clock, not worker CPU."""
+    name(mode)
+    return 3600 if mode=='eth-archive' else 5400
+
+
+def worker_deadline(mode,*,started,work_deadline):
+    """An independently enforced worker clock cannot borrow host time."""
+    if not (type(started) in (int,float) and type(work_deadline) in (int,float)
+            and 0<started<work_deadline):raise ValueError('N2_EXACT_WORKER_CLOCK')
+    return min(work_deadline,started+worker_profile(mode)['wall_seconds'])
 
 
 def service(mode):
@@ -49,7 +62,7 @@ def service(mode):
         'MemoryMax='+str(CONTROLLER_MEMORY), 'MemorySwapMax=0', 'TasksMax=128',
         'ExecStart=/usr/bin/python3 -I -B '+CONTROL+'/control.py --mode '+mode
             +' --accepted '+CONTROL+'/accepted.json',
-        'TimeoutStartSec='+str(p['wall_seconds']+60), 'TimeoutStopSec=30',
+        'TimeoutStartSec='+str(transaction_wall_seconds(mode)+60), 'TimeoutStopSec=30',
         'KillMode=control-group', 'Restart=no', 'NoNewPrivileges=yes',
         'CapabilityBoundingSet=', 'AmbientCapabilities=', 'PrivateNetwork=yes',
         'RestrictAddressFamilies=AF_UNIX', 'ProtectHome=yes',

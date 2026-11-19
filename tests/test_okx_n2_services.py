@@ -17,8 +17,8 @@ class N2ServiceTests(unittest.TestCase):
         self.assertFalse(set(result['files']) & set(n04_services.descriptors()['files']))
 
     def test_actual_worker_profiles_separate_from_bounded_controller(self):
-        for mode, cpus, memory, wall in (('eth-rest', 1, 1024**3, 900),
-                ('venue', 1, 1024**3, 900), ('eth-archive', 2, 2*1024**3, 3600)):
+        for mode, cpus, memory, wall in (('eth-rest', 1, 1024**3, 3600),
+                ('venue', 1, 1024**3, 3600), ('eth-archive', 2, 2*1024**3, 3600)):
             with self.subTest(mode=mode):
                 p = c.worker_profile(mode)
                 self.assertEqual((p['cpu_count'], p['memory_bytes'], p['wall_seconds']), (cpus, memory, wall))
@@ -27,7 +27,7 @@ class N2ServiceTests(unittest.TestCase):
                 text = c.service(mode)
                 for line in ('Slice=primus-build.slice', 'CPUQuota=25%',
                         'MemoryMax=268435456', 'MemorySwapMax=0', 'TasksMax=128',
-                        'TimeoutStartSec='+str(wall+60), 'Restart=no'):
+                        'TimeoutStartSec='+str(c.transaction_wall_seconds(mode)+60), 'Restart=no'):
                     self.assertIn(line+'\n', text)
                 self.assertNotIn('set-property', text)
 

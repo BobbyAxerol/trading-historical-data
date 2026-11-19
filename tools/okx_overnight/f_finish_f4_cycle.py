@@ -178,6 +178,7 @@ class Cycle:
         # 0.5s; wire, decode/output reservations still force checks before IO.
         self._session_guard=session.guard;self.guard=self._candidate_guard
         self.old_phase=SourcePhase('worker_old');self.old_phase.decode=512*MIB
+        self.daily_phase=SourcePhase('daily_finalizer')
         self._allocation_checked=0;self.candidate_high_water=0;self.temp_high_water=0
         self.root=session.folder/'cycle';self.candidate=session.folder/'candidate'
         require(not self.root.exists() and not self.candidate.exists(),
@@ -198,6 +199,8 @@ class Cycle:
         """
         require(type(incoming) is int and incoming>=0,'F4_CYCLE_CANDIDATE_NEXT_IO_BOUND')
         if self.old_phase.active:self.old_phase.check()
+        daily_phase=getattr(self,'daily_phase',None)
+        if daily_phase is not None and daily_phase.active:daily_phase.check()
         self._session_guard(incoming,force=force)
         now=time.monotonic()
         if not force and not incoming and now-self._allocation_checked<.5:return
@@ -217,6 +220,11 @@ class Cycle:
                 if kind=='read_bytes':self.old_phase.logical+=size
                 else:self.old_phase.decode+=size
                 self.old_phase.check()
+            daily_phase=getattr(self,'daily_phase',None)
+            if daily_phase is not None and daily_phase.active:
+                if kind=='read_bytes':daily_phase.logical+=size
+                else:daily_phase.decode+=size
+                daily_phase.check()
             self.s.charge_decode(size)
         else:self.guard(size,force=True)
 
@@ -280,7 +288,8 @@ class Cycle:
                     status=value['status'],completed_groups=sum(len(v) for v in reports.values())))
             for dataset,index in indexes.items():
                 if dataset==DAILY_ID and self.ongoing and 'mode_rotation' in self.s.reg:
-                    index.finalize_daily_rotation(readers,now_ms=self.plan_clock)
+                    with self.daily_phase.scope():
+                        index.finalize_daily_rotation(readers,now_ms=self.plan_clock)
                 receipt=index.finish();body=deepcopy(descriptors[dataset])
                 proof=dict(status='F4_PRIVATE_VENUE_ORIGINAL_CAPTURE_AND_PUBLIC_OVERLAP',
                     predecessor_sha256=index.snapshot,groups=reports[dataset],index=receipt,

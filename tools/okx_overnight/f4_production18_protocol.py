@@ -30,7 +30,7 @@ def checked_config(body):
             and limits['requests']==limits['response_bytes']==0
             and limits['cpu_millis']>60000 and limits['read_bytes']>512*MIB
             and limits['output_bytes']>MIB
-            and 120000<limits['wall_millis']<=n2_services.worker_profile(mode)['wall_seconds']*1000,
+            and 120000<limits['wall_millis']<=n2_services.transaction_wall_seconds(mode)*1000,
             'F4_ONGOING_COORDINATOR_CAP_BACKED_INCLUSIVE_WORK_LIMITS')
     return body
 
@@ -91,7 +91,8 @@ def frozen_bootstrap(pin,relative,registration_pin):
 
 def system_metadata_bootstrap(source,pin,*,context_name=None):
     """Actual system interpreter imports only the exact authenticated ZIP."""
-    require(context_name in (None,'F4R_20261119_STAGE2','F4RM_20261119_STAGE2'),
+    require(context_name in (None,'F4R_20261119_STAGE2','F4RM_20261119_STAGE2',
+        'F4FINISH_20261119_STAGE2','F4FINISH_20261119_STAGE2_CORRECTED'),
         'F4_PROTOCOL_EXACT_METADATA_CONTEXT')
     selected=('os.environ["PRIMUS_HMD_F4_CONTEXT"]='+repr(context_name)
         if context_name else 'os.environ.pop("PRIMUS_HMD_F4_CONTEXT",None)')

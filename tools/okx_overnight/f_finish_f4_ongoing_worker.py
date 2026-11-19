@@ -148,7 +148,7 @@ def registration(reg, *, relative, now_ms):
             'growth_baseline_sha256', 'request_plan_sha256'):
         identifier(reg[key])
     work = registered_work(reg['work']); limits = costs(**reg['work_limits'])
-    maximum_wall = n2_services.worker_profile(reg['mode'])['wall_seconds'] * 1000
+    maximum_wall = n2_services.transaction_wall_seconds(reg['mode']) * 1000
     require(reg['work_limits'] == limits == json.loads(work.limits)
         and limits['requests'] == limits['response_bytes'] == 0
         and 60000 < limits['cpu_millis'] <= CAPS['cpu_millis']
@@ -341,6 +341,8 @@ class OngoingSession:
         self.reg = json.loads(worker.pinned(self.folder/'registration.json', self.regpin))
         self.work = registration(self.reg, relative=relative, now_ms=int(time.time()*1000))
         self.profile = execution_profile(self.reg['mode'])
+        self.worker_deadline=n2_services.worker_deadline(self.reg['mode'],started=time.time(),
+            work_deadline=self.work.deadline_ms/1000)
         self.kernel = worker.security_profile(kernel_facts(self.reg['source_zip_sha256']), self.reg, self.profile)
         self.cgroup = meter.own_cgroup()
         tasks = list(Path('/proc/self/task').iterdir())
@@ -444,6 +446,7 @@ class OngoingSession:
         mono = time.monotonic()
         if not force and reserved == 0 and mono-self.last < .5: return
         now = time.time(); self.ledger.guard(int(now*1000), phase='worker_guard')
+        require(now<self.worker_deadline,'F4_ONGOING_INDEPENDENT_WORKER_WALL_STOP')
         require(int(dict(row.split() for row in (self.cgroup/'memory.events').read_text().splitlines())['oom_kill']) == 0,
             'F4_ONGOING_WORKER_ACTUAL_OOM_STOP_RETAIN_PENDING')
         sizes = allocation(); now = time.time()
