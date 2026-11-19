@@ -1,0 +1,26 @@
+# F4-RM immutable native qualification
+
+Configuration only, not a PASS, provider grant, release or updater commission.
+Authority is the approved whole [RM card](OKX_F4_RM_BOUNDED_MODE_COMPLETION_PROPOSAL_20261119.md).
+Original ledgers, all past debits and20Nov03:00UTC/10:00Vietnam end remain.
+
+## Start12 —1CPU/2GiB
+
+Functional source commit `5ddaf1592c0a9966336bdc754dc99cc254623b77`.
+348 committed immutable source members;744 ordered tests, retaining ALL707
+previous successful IDs plus37 new rotation/planner/root/authority/context
+regressions. No test skip is allowed.
+
+- ZIP `6e864fd868c68fab73236ade538a75b2335d97dcf84c7ed646af32c5a5acf0b4`.
+- Configuration `2ac58fca003ede64fef7907848d69b9454ec6e10a29c0fe274f65c12a4630b09`.
+- Ordered test IDs `3e7a577616482be888b8cd464951a9c0adabd598fd2556616eac1617cb5a0c87`.
+- Explicit context `F4RM_20261119_STAGE2`; unchanged deadline1795143600.
+- Existing immutable image; no build/pull, canonical mount or network.
+- ROroot/no swap/128PIDs/128MiBtmpfs; native255CPU-hard/600wall/2GiBread;
+  parent60CPU/16MiB output, within original pending RM PREP.
+- Actual frozen system Python3.10 metadata/import gate BEFORE start intent.
+
+Start12 may be used once. Start13 at1GiB is conditional on actual clean12 PASS,
+the IDENTICAL source ZIP and ordered suite. No14 or transfer of unused9.
+Normal Bobby build slot only; no busy-slot exception. Matching profile PASS
+is not mode-cost FIT, actual-user/source acceptance, market IO or publication.
