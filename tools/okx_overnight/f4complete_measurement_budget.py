@@ -56,3 +56,35 @@ def safe_failure(exc,phase):
         frames.append(dict(file=Path(tb.tb_frame.f_code.co_filename).name,
             function=tb.tb_frame.f_code.co_name,line=tb.tb_lineno));tb=tb.tb_next
     return dict(type=type(exc).__name__,phase=phase,locations=frames[-12:])
+
+
+def completed_m_costs(root):
+    import json
+    from tools.okx_overnight import f4complete_m2_authority as m2
+    m2.retained(root);old=retained_costs(root)
+    records=[json.loads((root/name/'result.json').read_bytes())['report']
+        for name in ('native-22-2g','native-23-1g')]
+    return dict(cpu_millis=old['cpu_millis']+120000+
+        sum(math.ceil(v['cpu_seconds']*1000) for v in records),
+        read_bytes=old['read_bytes']+sum(v['read_decode_bytes'] for v in records))
+
+
+def m2_bounds(old,*,retained_bytes,before_native):
+    require(set(old)=={'cpu_millis','read_bytes'} and all(type(v) is int and v>=0 for v in old.values())
+        and type(before_native) is bool,'F4COMPLETE_M2_EXACT_COMPLETED_COSTS')
+    output=output_plan(index_bytes=a.INDEX['bytes'],retained_bytes=retained_bytes+
+        (16*MIB if before_native else 0))
+    cpu=100000+240000+old['cpu_millis']+630000+150000
+    reads=128*MIB+GIB+old['read_bytes']+4*GIB+8*GIB
+    require(cpu<=a.PREP['cpu_millis'] and reads<=a.PREP['read_bytes'],
+        'F4COMPLETE_M2_ALL_OLD_AND_MAX_NEW_PREP_DOES_NOT_FIT')
+    return dict(status='NECESSARY_PREP_FIT_NOT_QUALIFICATION',cpu_bound_millis=cpu,
+        read_bound_bytes=reads,output=output,provider_requests=0,
+        source_control_reserves_renewed=False,financial_prep_discounted=False)
+
+
+def preflight_m2(root,storage,*,before_native=False):
+    from tools.okx_overnight.a1_meter import allocation
+    a.index_identity(storage)
+    return m2_bounds(completed_m_costs(root),retained_bytes=allocation(root)['output_bytes'],
+        before_native=before_native)

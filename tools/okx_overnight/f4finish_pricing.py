@@ -87,7 +87,8 @@ def build(config,*,policy=authority):
     records,pin,_=old._native(proofs,config)
     from tools.okx_overnight.f4r_authority import OLD_MANIFEST
     density,_=old._old(proofs,OLD_MANIFEST)
-    corrected=config['native_profiles']['finite'].endswith('/native-22-2g')
+    m2=config['native_profiles']['finite'].endswith('/native-24-2g')
+    corrected=m2 or config['native_profiles']['finite'].endswith('/native-22-2g')
     folder=packet.ROOT/('whole-mode-measurement-m1' if corrected else 'whole-mode-measurement')
     terminal,_=proofs.doc(folder/'terminal.json')
     measured,measurement_pin=proofs.doc(folder/'result.json',expected=terminal['result_sha256'])
@@ -131,9 +132,9 @@ def build(config,*,policy=authority):
                 require(result['status'] in ('PASS','STOP_RETAINED'),'F4FINISH_NO_UNKNOWN_NATIVE_TERMINAL')
                 measured_prep['cpu_millis']+=315000;measured_prep['read_bytes']+=2*GIB
     if corrected:
-        from tools.okx_overnight.f4complete_measurement_budget import retained_costs
+        from tools.okx_overnight.f4complete_measurement_budget import retained_costs,completed_m_costs
         from tools.okx_overnight.a1_meter import allocation
-        prior=retained_costs(packet.ROOT)
+        prior=(completed_m_costs if m2 else retained_costs)(packet.ROOT)
         measured_prep['cpu_millis']+=prior['cpu_millis']
         measured_prep['read_bytes']+=prior['read_bytes']
         require(allocation(packet.ROOT)['output_bytes']+32*MIB<=authority.PREP['output_bytes'],

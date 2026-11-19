@@ -29,7 +29,7 @@ if SELECTED and SELECTED['name'] in context.COMPLETE_CONTEXTS:
     authority=context.authority_module(SELECTED['name'])
     ROOT=packet.ROOT;FOLDER=ROOT/'whole-mode-measurement'
     UNIT='primus-hmd-okx-f4complete-measure-20261119'
-CORRECTED=bool(SELECTED and SELECTED['name']==context.COMPLETE_M_NAME)
+CORRECTED=bool(SELECTED and SELECTED['name'] in (context.COMPLETE_M_NAME,context.COMPLETE_M2_NAME))
 if CORRECTED:
     FOLDER=ROOT/'whole-mode-measurement-m1'
     UNIT='primus-hmd-okx-f4complete-measure-m1-20261119'
@@ -39,6 +39,12 @@ def sha(raw):return hashlib.sha256(raw).hexdigest()
 def read(path,cap=4*MIB):return packet.read(path,cap)
 def doc(path):return json.loads(read(path))
 def call(argv):return subprocess.check_output(argv,timeout=25)
+
+
+def measurement_limits(name):
+    if name==context.COMPLETE_M2_NAME:return (150,8*GIB,192*MIB)
+    if name==context.COMPLETE_M_NAME:return (400,12*GIB,192*MIB)
+    return (400,15*GIB,64*MIB)
 
 
 def run():
@@ -54,17 +60,18 @@ def run():
     config=control.qualified_source();source=ROOT/selected['native_pair'][0]/'source.zip'
     preflight=None
     if CORRECTED:
-        from tools.okx_overnight.f4complete_measurement_budget import preflight as screen
+        from tools.okx_overnight.f4complete_measurement_budget import preflight,preflight_m2
+        screen=preflight_m2 if selected['name']==context.COMPLETE_M2_NAME else preflight
         preflight=screen(ROOT,packet.activation.PHYSICAL/'storage')
     assert not FOLDER.exists() and sha(read(source))==config['source_zip_sha256']
     assert call(['sudo','-n','systemctl','show',UNIT+'.service','-pLoadState']).strip()==b'LoadState=not-found'
     assert sha(read(packet.activation.PHYSICAL/'storage/_primus_metadata/release_manifest.json'))==authority.MANIFEST
     FOLDER.mkdir(mode=0o700)
+    cpu_cap,read_cap,output_cap=measurement_limits(selected['name'])
     params=dict(source=str(source),source_zip_sha256=config['source_zip_sha256'],
         context=selected['name'],native_pair=list(selected['native_pair']),
         test_ids_sha256=config['params']['expected_test_ids_sha256'],
-        cpu_cap_seconds=400,read_decode_cap_bytes=(12 if CORRECTED else 15)*GIB,
-        output_cap_bytes=(192 if CORRECTED else 64)*MIB,preflight=preflight)
+        cpu_cap_seconds=cpu_cap,read_decode_cap_bytes=read_cap,output_cap_bytes=output_cap,preflight=preflight)
     exclusive_json(FOLDER/'intent.json',params)
     bootstrap=('import hashlib,os,sys;from pathlib import Path;'
         f'os.environ[{context.KEY!r}]={selected["name"]!r};'
@@ -115,7 +122,9 @@ def inside(params):
     from tools.okx_overnight import f_finish_f4_index as index
     from tools.okx_overnight import f_finish_f4_consumer as consumer
     from loaders.okx_venue import DAILY_ID
-    resource.setrlimit(resource.RLIMIT_CORE,(0,0));resource.setrlimit(resource.RLIMIT_CPU,(399,400))
+    cpu_cap,expected_read,expected_output=measurement_limits(params['context'])
+    assert params['cpu_cap_seconds']==cpu_cap
+    resource.setrlimit(resource.RLIMIT_CORE,(0,0));resource.setrlimit(resource.RLIMIT_CPU,(cpu_cap-1,cpu_cap))
     signal.alarm(880)
     source=Path(params['source']);assert __file__.startswith(str(source)+'/')
     assert sha(read(source))==params['source_zip_sha256']
@@ -130,7 +139,7 @@ def inside(params):
     started=time.monotonic();initial_read=process_io()['rchar'];logical=decode=0;last=0
     phases={};active_phase='bootstrap';storage=packet.activation.PHYSICAL/'storage'
     read_cap=params['read_decode_cap_bytes'];output_cap=params['output_cap_bytes']
-    assert (read_cap,output_cap)==((12*GIB,192*MIB) if CORRECTED else (15*GIB,64*MIB))
+    assert (read_cap,output_cap)==(expected_read,expected_output)
     def usage():
         cpu=resource.getrusage(resource.RUSAGE_SELF)
         return dict(cpu_seconds=cpu.ru_utime+cpu.ru_stime,
@@ -140,7 +149,7 @@ def inside(params):
         nonlocal last
         if not force and time.monotonic()-last<.05:return
         measured=usage()
-        assert measured['cpu_seconds']<395 and measured['read_decode_bytes']<read_cap
+        assert measured['cpu_seconds']<cpu_cap-5 and measured['read_decode_bytes']<read_cap
         assert measured['wall_seconds']<860 and time.time()<end-60
         assert dict(line.split() for line in (cg/'memory.events').read_text().splitlines())['oom_kill']=='0'
         assert allocation(FOLDER)['output_bytes']<output_cap-MIB

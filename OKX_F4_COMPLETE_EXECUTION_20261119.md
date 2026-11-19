@@ -174,3 +174,24 @@ No raw/data deletion, image build/pull or user environment mutation.
 Safe next proposal: [M2 arithmetic/qualification correction](OKX_F4_COMPLETE_M2_ARITHMETIC_PROPOSAL_20261119.md).
 It is NOT activated. Additional native starts cannot be inferred from the
 already consumed pair. Original clocks/costs/current endpoints stay unchanged.
+
+## M2 explicitly approved —19November09:23UTC
+
+Owner replied `Duyệt nhé, bạn làm tiếp cho xong luôn đi` to M2 at commit2d4a2f8,
+SHA256 `11a399a96bb9300f935df695bf3c301c7de3d931e703ddeed3f0de4495429949`.
+This supersedes ONLY its proposal-only status, never earlier STOP/PASS records.
+SAME original ledger/PENDING PREP2,000CPU/24GiBread/256MiBout and fixed
+10:30UTC PREP end; final21November03:00UTC unchanged. One final24/2GiB→25/1GiB
+qualification pair, all808retained IDs plus arithmetic fixtures; no fallback.
+Still-unused measurement tightened to150CPU/8GiBread,192MiBout/900wall.
+
+Corrected preflight includes authenticated actual22/23+FULL parents and all
+earlier cost/decode records, retaining FULL new-pair bounds. Necessary model
+1,970.562CPU/24,774,331,834Bread; no financial discount/renewed reserve.
+33generated regression fixtures PASS/0skip in1.318s; not native qualification
+or actual market acceptance. All future transitions still require their gates.
+
+Expanded normal-slot regression59PASS/0skip,1.283s. Read-only actual retained
+proofs reproduced the exact1,970.562CPU/24,774,331,834Bread necessary bound;
+prospective output261,787,648B includes BOTH new parent8MiB caps. Financial
+PREP remains FULL; no measurement/market start at this source checkpoint.
