@@ -108,3 +108,72 @@ Full PREP settled conservatively; exact ONE newstage3 financial WORKER
 reserved only after these gates. Calendar forecast is NOT actual timer or
 completed work; fresh per-transaction day admission remains mandatory.
 No canary/provider/publication/installed timer PASS is implied by admission.
+
+## Actual canary STOP and completed terminal settlement —19Nov11:33UTC
+
+The ONE approved stage3 canary was genuinely launched from immutable
+ZIPbab1ebee… after the normal launcher/actual own profile check. It STOPPED
+BEFORE Docker create/start/provider/CAS with
+`F4_EXACT_BOUNDED_FROZEN_COMMAND`. The producer emitted
+`primus-hmd-okx-f4m4-stage3-canary`, but the existing strict validator
+requires `primus-hmd-okx-f4-*`. This missing hyphen is our integration bug,
+not an OKX source/data defect, OOM or an external manifest change.
+
+Actual host unit `primus-hmd-okx-f4complete-m4-stage3-canary-20261119.service`:
+MainPID0/failed/exit1/restart0; verified post-attach1CPU/2GiB/swap0/128PIDs.
+Failed-host measurement:32.123CPU-s/1,707,531,616readB/3,727,360outB/
+32.827wall-s. Host-cycle intent exists; no Docker launch-intent, container,
+worker/result/kernel receipt exists. Exact Docker-name query is empty;
+wire and actual requests/response are0. Do not claim a successful canary.
+
+Preserved immutable source/registration/failure receipts:
+
+- ZIP `bab1ebee567a8e07a1562e1a7e82fb0998e82857193d8ffbafaedcb1d2da4c05`.
+- Registration `8cd4de5bef3900df0b0c09c1b3d808b8a3979fa9e1ea59c4ac2d9a8adb90342b`.
+- `f4-stage-3/canary/{production-failure,host-cycle-failure,failure-final-cost}.json`.
+
+Source-only fixaea4bbd keeps strict validation, fixes the producer prefix
+and checks the concrete profile/argv BEFORE financial/work holds or folder
+creation.45source regressions PASS/zero skips. That changed source is NOT
+qualified by the old native30/31 receipts; it has not run against providers.
+No hotpatch, another native/measurement/canary or market retry was performed.
+
+Terminal bookkeeping initially waited for the ordinary shared build slot;
+no other job was stopped and no refusal was bypassed. Once the slot freed,
+the exact M4 closure completed normally BEFORE the original shared lease
+expired. Both original holds were settled conservatively FULL, without
+refunding CPU/read/output/wall or resetting costs/clock. Finite token675001…
+is BLOCKED with `PRECREATE_CONTAINER_NAME_VALIDATION`; shared tokenfa53a5…
+is SETTLED. Both original reserved JSONs and failed evidence remain intact.
+Actual network0 is separately recorded, not confused with modeled allowance.
+
+Terminal status: `M4_BLOCKED_FULL_CHARGES_RETAINED_NO_PENDING`.
+Finite pending0/stop_reasonnull; shared pending0/stop_reasonnull. No elapsed
+acknowledgement was required. Evidence lives in
+`f4complete-m4-20261119-v1/terminal-stop/{proof,intent,finite-closed,shared-closed,finite-status,shared-status,terminal}.json`.
+
+Retained financial totals, NOT physically consumed CPU/disk/read measurements:
+finite116,311.377CPU-s/1,822,670,210,992readB/92,337,602,560outB;
+F4-only41,865.822CPU-s/615,146,866,608readB/32,889,634,816outB.
+Original whole join273,622.483CPU-s/5,874,166,548,400readB/
+238,354,956,288outB. Shared19Nov retained read67,988,081,562B leaves only
+731,395,174B of the unchanged64GiB cap. No further market work today fits
+the retained original full bounds, and no successor start is authorized.
+
+Allocated M4 evidence directory142,479,360B plus stage3 directory3,481,600B
+at11:34UTC; these are actual retained file allocations, NOT the multi-GiB
+financial output reservation. Other origin/evidence and unrelated concurrent
+host writes are separate; no claim that host-wide growth equals M4 growth.
+No raw/payload/image was deleted and no image/environment was built/installed.
+Physical host filesystem snapshot19Nov11:34UTC: `/dev/vda1` used
+476,954,472,448B/available188,839,813,120B; market volume `/dev/sda` used
+281,908,875,264B/available1,087,248,420,864B. Concurrent CI/project growth
+is not attributed to M4; these are host-wide observations, not M4 deltas.
+
+Manifest remains
+`eef3603e2c922b7d156aeb672f09b922ab682d7ea40cee2f3a455fe93336b6c7`;
+no publication occurred and no scheduled/updater OKX timers are listed.
+M4 has STOPPED, not completed commissioning. The separately written
+[M5 recovery proposal](OKX_F4_M5_PRECREATE_RECOVERY_PROPOSAL_20261119.md)
+is only a proposal: no M5 authority, new quota, start, pin change or updater
+activation is implied by writing it.
