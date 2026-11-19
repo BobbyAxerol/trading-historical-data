@@ -55,3 +55,24 @@ and explicitly says PRE_START_WITHDRAWN, never native FAIL/PASS.
 Initial36/37 rights are not recycled. Corrected source must freshly qualify
 38/2GiB ->39/1GiB, same complete ZIP/all prior875IDs, zero skips; no further
 technical correction or market retry is available in this card.
+
+## Actual source qualification and measurement PASS
+
+Winning source ZIPfe4b5821c13d4e7e3c8cebbd01f3630eafbfe75e3b651627a178325a064abb61;
+901IDs including all875old, same396members in38/2GiB and39/1GiB.
+Both actual exit0/noOOM/restart0/errors0/failures0/skips0. Measured native
+CPU68.13005/78.631976seconds; peakRSS304856/306804KiB. No canonical mount
+or provider request. Source/config hashes are in the native qualification card.
+
+One real CREATE/inspect/NO START PASS, container
+1df45e2e78d87383df9225ce241cc66dd3d5be1f531cabfec1abefecf83447ac;
+still created/never started, provider0. One matching full five-phase offline
+measurement PASS with actual manager/kernel/clean terminal:46.41483CPU-s,
+4,045,407,007read/decodeB,60.158wall-s,150456KiB peakRSS,136335360B retained
+allocation. All original physical hashes, bounded venue/REST plans, native
+daily finalizer and archive-idle source measured; no CAS/provider operation.
+This is qualification/cost evidence, NOT F4 commissioning completion.
+
+Next mandatory gate: qualified full14-term/2x remaining pipeline, same-day/
+calendar packing and original finite/stage/whole ledgers. Only PASS permits
+one new financial worker and the frozen background transition controller.

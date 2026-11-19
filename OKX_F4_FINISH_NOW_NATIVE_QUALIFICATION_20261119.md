@@ -39,3 +39,9 @@ SAME901-ID inventory2131fa0504d13c663482949d4ec974b03ee7849c22a67c337e23fbfbaf47
 SAME396members.1CPU/1GiB/no swap/offline/RO/NNP/cap-drop/128PIDs,
 unchanged255CPU/600wall/2GiBread/128MiBtmpfs plus parent60CPU/8MiBout
 inside FULL PREP. Native39 NOT_RUN when this config/hash checkpoint was written.
+
+Native39 actual PASS:901tests/0errors/0failures/0skips, exit0/noOOM/restart0;
+78.631976CPU-s,1,412,972,950read/decodeB,306804KiB peakRSS. Same source ZIP
+and inventory independently rejoined. Actual container
+d3e081989c9628d1ac9ee035f83f83ba75bb12d8d8150ff266e34ab3dc589f91.
+Both native starts are consumed, no further correction under this card.
