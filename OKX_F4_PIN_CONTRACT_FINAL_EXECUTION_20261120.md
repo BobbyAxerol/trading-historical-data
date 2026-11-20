@@ -41,3 +41,38 @@ arguments/secrets/application data read, or other-project mutation.
 At this checkpoint: authority/PREP not yet activated, no native/matching/
 CREATE/stage7 start, provider request, CAS, timer or environment change by
 this packet. The card is approved, but actual F4 remains incomplete.
+
+## Persisted-input replay and external-slot block
+
+The retained actual old-source `whole-cost-observation-pair700.json`
+(SHAb6287133aa6ef75809e35d53f8f36ac769c19d565168d884926ed66112748519)
+now replays through the repaired pure FIT and strict-JSON recomputation with
+**six pins/all14 terms**, no exceeded fields: `ARITHMETIC_FIT_NOT_ADMISSION`.
+Its source pin remains **OLD**59c6593e…; it is not current-source native/
+matching qualification, full pipeline/calendar FIT, permission or admission.
+This was a tiny read-only arithmetic diagnostic, not a build-slot bypass.
+
+At07:11UTC the external slot holder PID975621 still exists,~12min elapsed,
+0CPU-s observed. Own first waiting launcher986223 was cancelled after its
+startup cutoff; replacement1040727 used a35min pre-start guard without any
+deadline/quota extension. It too remained WAITING, then was cancelled after
+that cutoff. Both own sessions terminated143, no activation or child start.
+Holder975621 and every other-project process remained untouched. No idle
+F4 waiter is left to acquire the slot and start work late.
+
+Final read-only check07:11:26UTC:
+
+- New control root absent, new authority table absent, new PREP row absent.
+- Stage7 row absent; finite pending0; no live F4 Docker worker.
+- Finite charged remains150047961CPU-ms /2457047628076readB /
+  118549905408outputB /2historicalGET /54147historicalresponseB.
+- Canonical unchanged exactbed43ab1eec7f7297093e529ba833823f86946a0f702cdb7141f745b382add5e.
+- New-packet native/matching/CREATE/GET/CAS/updater starts0. Source/test/
+  planning work is retained, not claimed to have zero CPU cost; no financial
+  PREP activation/debit or resource admission is fabricated by this report.
+
+**BLOCKED_EXTERNAL_BUILD_SLOT_NO_ACTIVATION; F4 NOT COMPLETE.** Source is
+committed and36 focused regressions PASS. Full qualification/market work
+requires the external holder to release the ordinary slot AND fresh clock/
+resource/accounting checks inside the approved fixed window. No approval
+reset, automatic late execution, new quota request or success claim here.
