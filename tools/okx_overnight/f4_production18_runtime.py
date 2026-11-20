@@ -359,6 +359,8 @@ def admitted_report(config,db,shared,*,manifest_pin,registration=None):
             for k in remaining:remaining[k]+=paid[k]
     terms=doc(ROOT/'qualified-costs.json')
     pins=dict(terms['pins'],source_sha256=config['source_zip_sha256'],manifest_sha256=manifest_pin)
+    from tools.okx_overnight.f4_production18_costs import authenticate_pins
+    authenticate_pins(config,pins)
     m4=CONTEXT and CONTEXT['name'] in f4r_context.SPLIT_CONTEXTS
     result=fit.screen(terms=terms['terms'],pins=pins,scope=fit.SCOPE,
         f4_remaining=f4,whole_remaining=whole_remaining,

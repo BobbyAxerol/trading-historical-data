@@ -22,6 +22,7 @@ REQUIRED = (
     'scheduled_wait_heartbeat_alert', 'ongoing_integration_finalization')
 PINS = ('source_sha256', 'manifest_sha256', 'old_density_sha256',
     'old_shadow_sha256', 'maximum_venue_sha256')
+FULL_PINS = PINS + ('matching_full_density_sha256',)
 SCOPE = dict(cycles=2, physical_venue_tails=541, native_venue_plans=556,
     minute_series=5, metrics_series=5, daily_series=531, core_roles=8,
     rfq_pages_per_cycle=64, nitro_cadences=['1m', '1Dutc'],
@@ -73,7 +74,7 @@ def documented_subset(*, pins):
 
 
 def _pins(pins):
-    require(type(pins) is dict and set(pins) == set(PINS), 'F4_FIT_EXACT_PINS')
+    require(type(pins) is dict and set(pins) in (set(PINS),set(FULL_PINS)), 'F4_FIT_EXACT_PINS')
     for value in pins.values():
         digest(value)
 

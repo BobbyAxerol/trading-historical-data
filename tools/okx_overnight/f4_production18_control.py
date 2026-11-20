@@ -168,6 +168,7 @@ def prepare():
     for mode in ('canary','scheduled'):runtime.precreate_shape(config,mode)
     from tools.okx_overnight import f4_production18_costs as costing
     costs=costing.build(config)
+    costing.authenticate_pins(config,costs['pins'])
     # Preserve even a refusal, but never create a new stage/day or market hold
     # to turn unknown terms into executable authority.
     exclusive_json(ROOT/'whole-cost-observation-pair700.json',costs)
@@ -232,7 +233,7 @@ def prepare():
             prep=f4r_context.authority_module(CONTEXT['name'])
             prep_token=prep.TOKEN
             prep_budget=finish_cost['prep_debit'] if finish_cost is not None else prep.PREP
-            if CONTEXT['name']==f4r_context.RECEIPT_NAME:
+            if CONTEXT['name'] in (f4r_context.RECEIPT_NAME,*f4r_context.PIN_CONTEXTS):
                 # The combined price retains the FULL old3500 debit. It was
                 # already closed FAILED at activation, never settle it twice
                 # or relabel its failure as PASS. Charge only the new1600.

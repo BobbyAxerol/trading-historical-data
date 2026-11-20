@@ -27,6 +27,11 @@ if __import__('os').environ.get(c.KEY)==c.RECEIPT_NAME:
     DONE='f4_receipt_commissioning_complete_20261120'
     OBS='f4_receipt_observations_20261120'
     DEFERS='f4_receipt_deferrals_20261120'
+if __import__('os').environ.get(c.KEY) in c.PIN_CONTEXTS:
+    TABLE='f4_pin_shared_authority_20261120'
+    DONE='f4_pin_commissioning_complete_20261120'
+    OBS='f4_pin_observations_20261120'
+    DEFERS='f4_pin_deferrals_20261120'
 
 def exists(db,name):
     return db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?",(name,)).fetchone() is not None

@@ -52,6 +52,8 @@ if CONTEXT:
         DOC='OKX_F4_FULL_NATIVE_QUALIFICATION_20261120.md'
     if CONTEXT['name']==f4r_context.RECEIPT_NAME:
         DOC='OKX_F4_RECEIPT_NATIVE_QUALIFICATION_20261120.md'
+    if CONTEXT['name'] in f4r_context.PIN_CONTEXTS:
+        DOC='OKX_F4_PIN_NATIVE_QUALIFICATION_20261120.md'
 MIB, GIB = 1024**2, 1024**3
 NEW = tuple('tests.test_okx_finish_f4_'+name for name in (
     'worker', 'controller', 'whole_fit', 'operations', 'schedule', 'amendment',
@@ -105,6 +107,7 @@ NEW+=('tests.test_okx_f4journal',)
 NEW+=('tests.test_okx_f4full',)
 NEW+=('tests.test_okx_finish_f4_liquidity_union',)
 NEW+=('tests.test_okx_f4receipt',)
+NEW+=('tests.test_okx_f4pin',)
 SOURCE_ROOTS = (MODULE, 'tools/okx_overnight/f4_production18.py',
     'tools/okx_overnight/f4complete_activation.py',
     'tools/okx_overnight/f4complete_preflight.py',
@@ -124,6 +127,7 @@ SOURCE_ROOTS = (MODULE, 'tools/okx_overnight/f4_production18.py',
     'tools/okx_overnight/f4journal_activation.py',
     'tools/okx_overnight/f4full_activation.py',
     'tools/okx_overnight/f4receipt_activation.py',
+    'tools/okx_overnight/f4pin_activation.py',
     'tools/okx_overnight/f4full_measure.py',
     'tools/okx_overnight/f4full_pricing.py',
     'tools/okx_overnight/f_finish_f4_amendment.py',
@@ -148,7 +152,8 @@ def call(argv, timeout=20):
 
 
 def folder_for(attempt, memory_gib):
-    numbers=((48,49) if CONTEXT and CONTEXT['name']==f4r_context.RECEIPT_NAME else
+    numbers=((50,51,52,53) if CONTEXT and CONTEXT['name'] in f4r_context.PIN_CONTEXTS else
+        (48,49) if CONTEXT and CONTEXT['name']==f4r_context.RECEIPT_NAME else
         (44,45,46,47) if CONTEXT and CONTEXT['name'] in f4r_context.UNIVERSE_CONTEXTS else
         (40,41,42,43) if CONTEXT and CONTEXT['name'] in f4r_context.JOURNAL_CONTEXTS else
         (36,37,38,39) if CONTEXT and CONTEXT['name'] in f4r_context.NOW_CONTEXTS else
@@ -167,8 +172,8 @@ def folder_for(attempt, memory_gib):
     assert attempt != 1 or memory_gib == 2
     assert attempt not in (4,7) or memory_gib == 1
     assert attempt not in (5,6) or memory_gib == 2
-    assert attempt not in (8,10,12,14,16,18,20,22,24,26,28,30,32,34,36,38,40,42,44,46,48) or memory_gib == 2
-    assert attempt not in (9,11,13,15,17,19,21,23,25,27,29,31,33,35,37,39,41,43,45,47,49) or memory_gib == 1
+    assert attempt not in (8,10,12,14,16,18,20,22,24,26,28,30,32,34,36,38,40,42,44,46,48,50,52) or memory_gib == 2
+    assert attempt not in (9,11,13,15,17,19,21,23,25,27,29,31,33,35,37,39,41,43,45,47,49,51,53) or memory_gib == 1
     return ROOT/('native-%d-%dg' % (attempt, memory_gib))
 
 
@@ -290,6 +295,25 @@ def prior(attempt, memory_gib):
 def r_prior(attempt,memory_gib):
     """Two explicit groups only; a failed8 never consumes/transfers start9."""
     folder_for(attempt,memory_gib)
+    if CONTEXT['name'] in f4r_context.PIN_CONTEXTS:
+        assert not CONTEXT['stage'].exists()
+        terminal=json.loads(read(ROOT/'predecessor-proof.json'))
+        assert terminal['schema']=='HMD_F4_PIN_QUIESCENT_PREP_ACTIVATION_V1'
+        if attempt==50:
+            assert CONTEXT['name']==f4r_context.PIN_NAME
+            assert not list(ROOT.glob('native-*-*g/native-start-intent.json'))
+            return None
+        if attempt==52:
+            assert CONTEXT['name']==f4r_context.PIN_CORRECTED_NAME
+            values=[json.loads(read(p.parent/'result.json')) for p in ROOT.glob('native-5[01]-*g/native-start-intent.json')]
+            assert values and all(v['status'] in {'PASS','STOP_RETAINED'} for v in values)
+            stop=json.loads(read(ROOT/'pre-market-source-correction.json'))
+            assert stop['status']=='PIN_CONTRACT_ONE_PRE_WORK_CORRECTION'
+            assert stop['provider_requests']==stop['market_starts']==0
+            return None
+        first=folder_for(attempt-1,2);value=json.loads(read(first/'result.json'))
+        assert value['status']=='PASS' and value['failure'] is None
+        return first
     if CONTEXT['name']==f4r_context.RECEIPT_NAME:
         assert not CONTEXT['stage'].exists()
         terminal=json.loads(read(ROOT/'predecessor-full-terminal.json'))
@@ -631,6 +655,9 @@ def freeze(attempt=1, memory_gib=2):
         if CONTEXT['name']==f4r_context.RECEIPT_NAME:
             retained=json.loads(read(approved.activation.RUN/'f4-full-universe-recovery-20261120-v1/native-46-2g/config.json'))['params']['expected_test_ids']
             assert len(retained)==987 and not (Counter(retained)-Counter(ids)), 'F4RECEIPT_RETAIN_987_EXECUTION_MULTISET'
+        if CONTEXT['name'] in f4r_context.PIN_CONTEXTS:
+            retained=json.loads(read(approved.activation.RUN/'f4-full-universe-receipt-20261120-v1/native-48-2g/config.json'))['params']['expected_test_ids']
+            assert len(retained)==1000 and not (Counter(retained)-Counter(ids)), 'F4PIN_RETAIN_1000_EXECUTION_MULTISET'
         import io,zipfile
         assert sum(v.file_size for v in zipfile.ZipFile(io.BytesIO(raw)).infolist())<=expansion,\
             'F4_NATIVE_FULL_EXPANSION_CAP_BEFORE_ANY_START'

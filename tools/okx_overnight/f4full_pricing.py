@@ -9,7 +9,8 @@ MIB,GIB=1024**2,1024**3
 
 def build(config,*,policy=authority):
     from tools.okx_overnight import f4receipt_authority as receipt
-    require(policy in (authority,receipt),'F4FULL_ONLY_EXACT_CARD_PRICING')
+    from tools.okx_overnight import f4pin_authority as pin_authority
+    require(policy in (authority,receipt,pin_authority),'F4FULL_ONLY_EXACT_CARD_PRICING')
     selected=policy
     proof=old.Proofs();records,pin,_=old._native(proof,config)
     from tools.okx_overnight.f4r_authority import OLD_MANIFEST

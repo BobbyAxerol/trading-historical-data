@@ -254,12 +254,8 @@ def _priced(records,proof_pin,pins,density,shadow):
     return terms
 
 
-def build(config):
-    """Return exactly {pins,terms,status}; NEVER writes qualified-costs.json."""
-    require(type(config) is dict and config.get('manifest_sha256')==packet.MANIFEST,
-        'F4_COST_ORIGINAL_EXPLICIT_MANIFEST_REQUIRED')
-    fit.digest(config.get('source_zip_sha256'));proofs=Proofs()
-    records,pin,files=_native(proofs,config)
+def _original_manifest(config,proofs):
+    """Original unchanged physical bridge authentication, separate from pricing."""
     original_manifest=config['manifest_sha256']
     if packet.CONTEXT:
         from tools.okx_overnight import f4r_authority as recovery
@@ -288,6 +284,16 @@ def build(config):
             from tools.okx_overnight import f4full_origin
             f4full_origin.runtime_proof(packet.activation.PHYSICAL/'storage',packet.MANIFEST,
                 guard=lambda:None,verify_current=True)
+    return original_manifest
+
+
+def build(config):
+    """Return exactly {pins,terms,status}; NEVER writes qualified-costs.json."""
+    require(type(config) is dict and config.get('manifest_sha256')==packet.MANIFEST,
+        'F4_COST_ORIGINAL_EXPLICIT_MANIFEST_REQUIRED')
+    fit.digest(config.get('source_zip_sha256'));proofs=Proofs()
+    records,pin,files=_native(proofs,config)
+    original_manifest=_original_manifest(config,proofs)
     density,shadow=_old(proofs,original_manifest)
     pins=dict(source_sha256=config['source_zip_sha256'],manifest_sha256=config['manifest_sha256'],
         old_density_sha256=OLD_RESULT,old_shadow_sha256=SHADOW_RECONCILIATION,maximum_venue_sha256=pin)
@@ -335,3 +341,22 @@ def build(config):
     unknown=any(not v['qualified'] or any(x is None for x in v['cost'].values()) for v in terms.values())
     return dict(pins=pins,terms=terms,status='STOP_UNPRICED_OR_UNQUALIFIED' if unknown else
         'QUALIFIED_COSTS_NOT_ADMISSION')
+
+
+def authenticate_pins(config,pins):
+    """FULL host boundary: exact six pins, fresh same-source density proof.
+
+    The pure arithmetic helper also serves legacy five-pin callers; FULL
+    production must never silently downgrade to that legacy contract.
+    Manifest transition authentication remains at the existing host boundary.
+    """
+    fit._pins(pins)
+    require(pins['source_sha256']==config['source_zip_sha256'],
+        'F4_COST_EXACT_CURRENT_SOURCE_PIN')
+    if packet.CONTEXT:
+        from tools.okx_overnight import f4r_context,f4full_measure
+        if packet.CONTEXT['name'] in f4r_context.UNIVERSE_CONTEXTS:
+            require(set(pins)==set(fit.FULL_PINS),'F4_COST_FULL_SIX_PINS_NO_LEGACY_DOWNGRADE')
+            require(pins['matching_full_density_sha256']==f4full_measure.require_pair(config),
+                'F4_COST_AUTHENTICATED_SAME_SOURCE_MATCHING_PIN')
+    return pins

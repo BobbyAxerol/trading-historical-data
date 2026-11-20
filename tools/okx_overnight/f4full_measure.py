@@ -42,7 +42,8 @@ def scratch_plan(profile,index_bytes):
 def folder():
     selected=c.context()
     assert selected and selected['name'] in c.UNIVERSE_CONTEXTS
-    return selected['root']/('full-density-receipt' if selected['name']==c.RECEIPT_NAME else 'full-density-corrected' if
+    return selected['root']/('full-density-pin-corrected' if selected['name']==c.PIN_CORRECTED_NAME else
+        'full-density-pin' if selected['name']==c.PIN_NAME else 'full-density-receipt' if selected['name']==c.RECEIPT_NAME else 'full-density-corrected' if
         selected['name']==c.FULL_UNIVERSE_CORRECTED_NAME else 'full-density-initial')
 
 
@@ -163,7 +164,7 @@ def _execute(profile):
     from tools.okx_overnight import f4_production18 as packet, f4_production18_control as control
     from tools.okx_overnight import f4_production18_native as native, f4_production18_costs as costs
     enforce();resource.setrlimit(resource.RLIMIT_CPU,(29,30));signal.alarm(1830)
-    assert profile in PROFILES and time.time()<a.PREP_END-1830
+    assert profile in PROFILES and time.time()<c.context()['prep_end']-1830
     packet.authority();packet.activation.host();config=control.qualified_source()
     from loaders.okx_liquidity import _path
     storage=c.CONTROL.parents[3]/'storage'
@@ -202,7 +203,7 @@ def _execute(profile):
     subprocess.run(['sudo','-n','docker','start',cid],check=True,stdout=subprocess.PIPE,timeout=15)
     started=time.monotonic();actual=None
     while True:
-        assert time.time()<a.PREP_END-30 and time.monotonic()-started<1800
+        assert time.time()<c.context()['prep_end']-30 and time.monotonic()-started<1800
         actual=json.loads(subprocess.check_output(['sudo','-n','docker','inspect',cid],timeout=15))[0]
         assert actual['Id']==cid and actual['RestartCount']==0 and not actual['State']['OOMKilled']
         if not actual['State']['Running']:break
@@ -252,7 +253,7 @@ def inside(params):
         if not force and time.monotonic()-last<.5:return
         used=usage();size=allocation(out)
         assert used['cpu_seconds']<290 and used['read_decode_bytes']<12*GIB
-        assert used['wall_seconds']<1770 and time.time()<a.PREP_END-30
+        assert used['wall_seconds']<1770 and time.time()<c.context()['prep_end']-30
         temp_high=max(temp_high,size['temp_bytes']);output_high=max(output_high,size['output_bytes'])
         assert output_high<376*MIB and temp_high<=GIB
         assert dict(line.split() for line in (cg/'memory.events').read_text().splitlines())['oom_kill']=='0'

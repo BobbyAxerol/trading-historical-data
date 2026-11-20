@@ -38,6 +38,8 @@ if CONTEXT:
     if CONTEXT['name'] in f4r_context.NOW_CONTEXTS:
         WHOLE_READ_CAP=f4r_context.authority_module(CONTEXT['name']).WHOLE_READ_CAP
         WHOLE_CAPS=dict(WHOLE_CAPS,read_bytes=WHOLE_READ_CAP)
+    if CONTEXT['name'] in f4r_context.PIN_CONTEXTS:
+        WHOLE_CAPS=dict(WHOLE_CAPS,cpu_millis=320000000)
 
 
 def sha(raw):return hashlib.sha256(raw).hexdigest()
