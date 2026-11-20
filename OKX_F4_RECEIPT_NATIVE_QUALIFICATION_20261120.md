@@ -20,3 +20,16 @@ Operational ZIP59c6593e61f23301068fb843978e8b8b725eb609fdb2a6682b9f701cf1820ed1;
 Config SHA256f55f4518b76d2302cba4cbffc9c048b8b7e94b8469f58afbe802e5d9c24fac6a.
 Execution-ID SHA256e8f1cc9e6c5968dab5f47232ca39313639b49f666003951e69efff94e2f86cbd.
 Status at freeze: NOT_RUN, not commissioning.
+
+Native48 actual PASS1000/1000, zero failures/errors/skips, exit0/noOOM/restart0.
+Containerc240c4f35583c6854e32521b722227d89ef49e63f08f7b46b22189868c625dd1;
+71.413281CPU-s/71.864711wall-s/307724KiB RSS/1444729866read-decodeB.
+Offline kernel1CPU/2GiB/swap0/read-only/cap-drop/NNP/128PIDs verified.
+
+## Frozen native49 —1GiB
+
+Same413 members/1000 execution IDs and ZIP59c6593e61f23301068fb843978e8b8b725eb609fdb2a6682b9f701cf1820ed1.
+Config SHA256f4138fe51d1808ce2726aff89b5d078ad0888cfd406569b915228f01ef0864b0.
+Execution-ID SHA256e8f1cc9e6c5968dab5f47232ca39313639b49f666003951e69efff94e2f86cbd.
+Freeze HEAD626185151f6ce52d37de4cf2d24c3f91edc62d1f; functional source unchanged.
+Status at freeze: NOT_RUN, not commissioning. No third native right exists.
