@@ -72,3 +72,20 @@ Native46 /2 GiB: 410 members, 987 executions; all original916 retained.
 Same original offline profile and bounds; this is start3 of4 newly authorized
 native starts. Only native47/1 GiB may follow a native46 PASS, with identical
 ZIP/members/inventory. There is no further correction or market retry.
+
+## Native46 actual result / native47 freeze
+
+Native46 PASS all 987 executions, zero errors/failures/skips; 74.051507
+CPU-seconds, 74.741777 worker wall-seconds, peak RSS 308,756 KiB,
+1,439,694,770 bytes logical read/decode; actual exited0/noOOM/restart0.
+Container: `b45bebf6eab93860b789390e20c727e21a92c748b9972a5b861ecb2dcbb6e66c`.
+
+Native47 /1 GiB source commit: `ba270f31cced8ba8695df23e709b83cd0b31bc64`.
+Same 410 members and 987-execution inventory:
+
+- ZIP SHA256: `c8635113021cdfb5487367330e9c78c4344909a8b32f370901f1326708dca069`
+- Config SHA256: `454fe5a50ad59d0d8420697b8d19913bb6684d0cb309dcd9e296ed5f72cbf6fd`
+- Test IDs SHA256: `38def455bc86a84c3d059db9ae4e07ac3152a6950ff3eb5bee073b28c623871c`
+
+Run once with the unchanged native bounds above and 1 GiB RAM. This is the
+fourth and final newly authorized native start, not a new market generation.
