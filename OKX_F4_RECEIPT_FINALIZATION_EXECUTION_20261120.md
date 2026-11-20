@@ -42,3 +42,8 @@ new GET, financial stage7 or updater start.
 Native48 frozen:413 source members,1000 executions; complete prior987
 multiset retained plus13 new regressions. Exact config/ZIP/ID hashes are in
 the separately committed native qualification card.
+
+Native48 and49 now each PASS1000/1000, zero skips/errors/failures, actual
+exit0/noOOM/restart0, same ZIP59c6593e…; their original Docker+kernel profile
+and full committed source checks passed. Finite matching measurement started
+once, offline/canonical read-only. No additional native right remains.

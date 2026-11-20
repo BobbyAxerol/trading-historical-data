@@ -33,3 +33,10 @@ Config SHA256f4138fe51d1808ce2726aff89b5d078ad0888cfd406569b915228f01ef0864b0.
 Execution-ID SHA256e8f1cc9e6c5968dab5f47232ca39313639b49f666003951e69efff94e2f86cbd.
 Freeze HEAD626185151f6ce52d37de4cf2d24c3f91edc62d1f; functional source unchanged.
 Status at freeze: NOT_RUN, not commissioning. No third native right exists.
+
+Native49 actual PASS1000/1000, zero failures/errors/skips, exit0/noOOM/restart0.
+Container4cfc17ac4f0a1ea57743dc011919ddbbb42ae1a753513afa9f92f01eed7e1a82;
+71.735999CPU-s/71.804164wall-s. Actual offline kernel1CPU/1GiB/swap0,
+read-only/cap-drop/NNP/128PIDs verified. Same exact ZIP and inventory as48.
+Both native starts are consumed. Matching finite/ongoing and whole FIT remain
+mandatory; this pair does not mean commissioning, source data or release PASS.
