@@ -86,3 +86,65 @@ Fresh regression after the union fix: 952 inherited/current tests PASS,
 zero failures/errors/skips in 114.067 seconds; focused 78 tests also PASS in
 4.785 seconds. The complete union test module, including the new bounded-batch
 regression, is added explicitly to the corrected native inventory.
+
+## Corrected real qualification — PASS, not commissioning
+
+Corrected source `ba3e253`, ZIP
+`c8635113021cdfb5487367330e9c78c4344909a8b32f370901f1326708dca069`.
+Native46 and47 both PASS **987/987**, no failures/errors/skips, actual
+exited0/noOOM/restart0 at 1 CPU/2 GiB and 1 CPU/1 GiB respectively.
+Their CPU costs were 74.051507 and 71.751705 seconds. All four newly
+authorized native starts are now used. Qualification details and immutable
+config/inventory hashes are in the native qualification record.
+
+| Matching measurement | Actual result |
+| --- | --- |
+| Full finite /2 GiB | PASS: 541 physical tails, 556 plans, 8 core roles, 1,361,637 old liquidity events retained |
+| Same cumulative OLD phase | 75.700279 CPU-s; 3,507,146,541 readB including 512 MiB codec reserve; original caps 92.677285 CPU-s /3,528,086,653 readB |
+| Finite whole measurement | 88.521423 CPU-s /5,609,677,149 readB /106.944437 wall-s; process peak RSS 265,144 KiB; scratch peak 271,491,072B |
+| Ongoing /1 GiB | PASS: bounded venue and ETH REST, plus actual native daily finalizer |
+| Venue cumulative OLD | 36.599674 CPU-s /3,093,942,140 readB |
+| ETH REST cumulative OLD | 33.866839 CPU-s /2,718,579,718 readB |
+| Daily finalizer | 38.194690 CPU-s /1,414,338,786 readB /40.249785 wall-s |
+| Ongoing whole measurement | 118.176321 CPU-s /8,121,102,573 readB /131.072305 wall-s; process peak RSS 264,096 KiB; scratch peak 402,149,376B |
+
+Both fresh measurements independently SHA-verified all 9,752 original files.
+The full finite OLD read margin is only 20,940,112 bytes (~0.59%); PASS is
+not evidence of unlimited growth capacity. No phase cap was increased.
+Initial finite measurement failed, corrected finite and ongoing passed:
+three measurement starts total, with all prior evidence/debts retained.
+
+CREATE/inspect/NO START also PASS, container
+`72e5648baca8f8288c190066b5ba80a9774b8ba76859d00c3908cdc6c7bf4fef`.
+
+## Current terminal — STOP before financial admission
+
+The subsequent `f4_production18_control prepare` stopped while re-reading
+the successful measurement through `Proofs.doc` / `catalog.strict_json`.
+Strict JSON returns `Decimal('92.677285')`, while `checked_payload` compares
+that field to the binary `float` literal `92.677285` in the original cap.
+Those have the same decimal text but compare unequal in Python. The inner
+measurement used ordinary `json.loads`, hence its actual measurement passed.
+This is a validator/deserialization bug in this implementation, NOT failed
+market data, OOM, corrupt Parquet, or permission trouble. No tolerance-based
+comparison, type coercion bypass or rewriting of receipts was performed.
+
+Immutable runtime `pre-work-terminal.json` independently confirms all seven
+started containers are terminal/PID0/noOOM/restart0; stage7 directory,
+production config and stage7 financial row are absent. Native starts4,
+measurement starts3, precreate1, actual GET0, canonical writes0, updater starts0.
+The FULL PREP hold remains PENDING/charged in the original ledger; this is a
+financial hold, not a live process. No new controller or background worker
+from this packet is running. Existing unrelated collectors were not changed.
+
+The card's single correction and all four native starts have been consumed.
+Production source has NOT been edited again after the corrected qualification,
+and no extra start, FIT retry, new authority or quota reset was performed.
+F4 is **NOT COMPLETE**: remaining FIT/calendar, one stage7 canary, real scheduled
+cycle, users/ACL/CAS, installation and three actual mode observations are NOT RUN.
+See the separate receipt-finalization proposal; it is not execution authority.
+
+Physical snapshot at closeout: packet directory allocated 986,066,944 bytes
+(including retained private scratch); `/dev/vda1` available 169,536,679,936B,
+actual volume `/dev/sda` available 1,084,702,744,576B. No images were built/pulled,
+environments installed, raw/payload/image deleted, or branches pushed/merged.

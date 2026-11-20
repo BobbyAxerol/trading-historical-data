@@ -89,3 +89,15 @@ Same 410 members and 987-execution inventory:
 
 Run once with the unchanged native bounds above and 1 GiB RAM. This is the
 fourth and final newly authorized native start, not a new market generation.
+
+## Native47 terminal
+
+Native47 PASS all 987 executions, zero failures/errors/skips, 71.751705
+CPU-seconds, 72.607938 worker wall-seconds, process peak RSS 308,640 KiB.
+Actual container exited0/noOOM/restart0:
+`12a9a5281af17adc0901f18aa6cb8ccb20eccc51c360b943f72016a59b432ed7`.
+The later full finite and ongoing matching measurements both PASS, but the
+host receipt re-reader stopped before FIT/admission due to strict-JSON
+Decimal versus binary-float equality. See the execution record for the
+retained stop. No more native starts or corrections are available in this
+card; these results are not a commissioning or publication claim.
