@@ -101,6 +101,7 @@ NEW+=('tests.test_okx_f4_precreate_shape','tests.test_okx_f4complete_m5')
 NEW+=('tests.test_okx_f4now',)
 NEW+=('tests.test_okx_f4journal',)
 NEW+=('tests.test_okx_f4full',)
+NEW+=('tests.test_okx_finish_f4_liquidity_union',)
 SOURCE_ROOTS = (MODULE, 'tools/okx_overnight/f4_production18.py',
     'tools/okx_overnight/f4complete_activation.py',
     'tools/okx_overnight/f4complete_preflight.py',

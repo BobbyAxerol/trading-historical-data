@@ -21,6 +21,7 @@ import os
 from pathlib import Path, PurePosixPath
 import sqlite3
 import stat
+from itertools import islice
 
 from collectors.okx.liquidity_pilot.liquidity import digest, encoded
 from collectors.okx.liquidity_pilot.public_snapshot import SCHEMA
@@ -479,8 +480,14 @@ def union_locators(original, incoming, destination, *, base, external_audit_sha2
         try:
             out.set_progress_handler(lambda: (guard() or 0), 10000)
             out.executescript(SCHEMA); out.execute('PRAGMA temp_store=MEMORY')
+            # Only this NEW private output is mutable. A bounded page cache
+            # and one bulk index build avoid random page rereads for every old
+            # event. Both original indexes are recreated BEFORE reconciliation,
+            # integrity checking, hashing or any return to the caller.
+            out.execute('PRAGMA cache_size=-32768')
             out.execute('CREATE TEMP TABLE f4_series_map(source_id INTEGER PRIMARY KEY,target_id INTEGER NOT NULL)')
             out.execute('BEGIN')
+            out.execute('DROP INDEX event_range');out.execute('DROP INDEX event_part')
             for row in _stream(old, 'SELECT * FROM parts ORDER BY id', (), limits=limits, guard=check_old):
                 out.execute('INSERT INTO parts VALUES(?,?,?,?,?)', row)
             for row in _stream(new, 'SELECT * FROM parts ORDER BY id', (), limits=limits, guard=check_new):
@@ -499,14 +506,22 @@ def union_locators(original, incoming, destination, *, base, external_audit_sha2
                 out.execute('INSERT INTO f4_series_map VALUES(?,?)', (row[0], found[0] if found else next_series))
             copied = 0
             for source, check, offset in ((old, check_old, 0), (new, check_new, before['max_part_id'])):
-                for row in _stream(source, 'SELECT * FROM events ORDER BY row_id', (), limits=limits, guard=check):
-                    sid = row[1] if offset == 0 else out.execute('SELECT target_id FROM f4_series_map WHERE source_id=?', (row[1],)).fetchone()[0]
-                    out.execute('INSERT INTO events VALUES(?,?,?,?,?,?)', (row[0], sid, row[2], row[3]+offset, *row[4:]))
-                    copied += 1
-                    if copied % limits.batch_rows == 0:
-                        _require(out.execute('PRAGMA page_count').fetchone()[0]*out.execute('PRAGMA page_size').fetchone()[0]
-                                 <= limits.index_bytes, 'F4_LIQUIDITY_NEW_INDEX_OUTPUT_CAP')
+                rows=_stream(source,'SELECT * FROM events ORDER BY row_id',(),limits=limits,guard=check)
+                while True:
+                    batch=list(islice(rows,limits.batch_rows))
+                    if not batch:break
+                    if offset:
+                        batch=[(row[0],out.execute('SELECT target_id FROM f4_series_map WHERE source_id=?',
+                            (row[1],)).fetchone()[0],row[2],row[3]+offset,*row[4:]) for row in batch]
+                    out.executemany('INSERT INTO events VALUES(?,?,?,?,?,?)',batch)
+                    copied+=len(batch);check();guard()
+                    _require(out.execute('PRAGMA page_count').fetchone()[0]*out.execute('PRAGMA page_size').fetchone()[0]
+                             <= limits.index_bytes, 'F4_LIQUIDITY_NEW_INDEX_OUTPUT_CAP')
             _require(copied == before['events']+fresh['events'], 'F4_LIQUIDITY_ALL_OLD_PLUS_NEW_EVENTS_NO_DEDUPE')
+            out.execute('CREATE INDEX event_range ON events(series_id,event_ms,row_id)')
+            out.execute('CREATE INDEX event_part ON events(part_id,row_id)')
+            _require(out.execute('PRAGMA page_count').fetchone()[0]*out.execute('PRAGMA page_size').fetchone()[0]
+                     <= limits.index_bytes,'F4_LIQUIDITY_NEW_INDEX_OUTPUT_CAP')
             for (sid,) in _stream(out, 'SELECT id FROM series ORDER BY id', (), limits=limits, guard=guard):
                 count, low, high = out.execute('SELECT count(*),min(event_ms),max(event_ms) FROM events INDEXED BY event_range WHERE series_id=?', (sid,)).fetchone()
                 out.execute('UPDATE series SET rows=?,first_ms=?,last_ms=? WHERE id=?', (count, low, high, sid))

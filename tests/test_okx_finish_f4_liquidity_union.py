@@ -170,6 +170,35 @@ class LiquidityUnionTests(unittest.TestCase):
         self.assertEqual(report['rows'], 2)
         self.assertTrue(report['logical_overlap_and_revisions_not_deduplicated'])
 
+    def test_bulk_copy_keeps_batches_bounded_and_builds_both_indexes_before_full_audit(self):
+        events=[(i,5,i*60000,3,64,b'x'*32) for i in range(1,6)]
+        old=self.locator('five-old',events=events,
+            parts=[(3,'crypto/okx/liquidity/snapshot=five/part.parquet','b'*64,100,5)],
+            series=[(5,'nitro_candle','ETH-USDT_ETH-USDT-SWAP','1m',5,60000,300000)])
+        target=self.root/'bulk.sqlite';statements=[];batches=[];connect=sqlite3.connect
+        class Traced(sqlite3.Connection):
+            def executemany(self,sql,rows):
+                batch=list(rows);batches.append(len(batch))
+                return super().executemany(sql,batch)
+        def connected(path,*args,**kwargs):
+            if str(path)==str(target):
+                kwargs['factory']=Traced
+                db=connect(path,*args,**kwargs);db.set_trace_callback(statements.append);return db
+            return connect(path,*args,**kwargs)
+        with patch.object(u.sqlite3,'connect',side_effect=connected):
+            result=self.union(original=old,destination=target,base=self.base(old))
+        self.assertEqual(batches,[2,2,1,1]);self.assertEqual(result['old_events_preserved'],5)
+        inserts=[i for i,sql in enumerate(statements) if sql.startswith('INSERT INTO events VALUES')]
+        for name in ('event_range','event_part'):
+            drop=statements.index('DROP INDEX '+name)
+            built=next(i for i,sql in enumerate(statements) if sql.startswith('CREATE INDEX '+name+' ON events'))
+            self.assertLess(drop,min(inserts));self.assertLess(max(inserts),built)
+        with connect(target) as db:
+            u._metadata(db,limits=self.limits,guard=self.guard)
+            self.assertEqual(db.execute('PRAGMA integrity_check').fetchone(),('ok',))
+            self.assertEqual(list(db.execute('SELECT row_id FROM events ORDER BY row_id')),
+                [(1,),(2,),(3,),(4,),(5,),(10,)])
+
     def test_financial_revision_digest_is_preserved_exactly(self):
         incoming = self.mutate(self.incoming, 'UPDATE events SET revision=?', (b'z'*32,))
         self.union(incoming=incoming)

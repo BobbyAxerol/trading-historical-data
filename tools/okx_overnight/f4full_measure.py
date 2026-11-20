@@ -312,9 +312,13 @@ def inside(params):
     except BaseException as error:
         from tools.okx_overnight.f4complete_measurement_budget import safe_failure
         failure=safe_failure(error,profile)
+    diagnostic=None if phase is None else dict(name=phase.name,failed=phase.failed,
+        active=phase.active,cpu_seconds=max(phase.total[:2]),
+        read_bytes=max(phase.total[2],phase.logical)+phase.decode,
+        cpu_limit_seconds=phase.cpu_limit,read_limit_bytes=phase.read_limit)
     result=dict(schema='HMD_F4FULL_MATCHING_DENSITY_V1',profile=profile,
         status='PASS_MATCHING_DENSITY_NOT_COMMISSIONING' if failure is None else 'STOP_RETAINED',
-        failure=failure,payload=payload,full_sha_scan=full_hash,source_zip_sha256=params['source_zip_sha256'],
+        failure=failure,phase_diagnostic=diagnostic,payload=payload,full_sha_scan=full_hash,source_zip_sha256=params['source_zip_sha256'],
         manifest_sha256=a.MANIFEST,test_ids_sha256=params['test_ids_sha256'],kernel=kernel,
         measured=usage(),peak_rss_kib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
         retained_output=allocation(out),temp_peak_bytes=temp_high,output_peak_bytes=output_high,

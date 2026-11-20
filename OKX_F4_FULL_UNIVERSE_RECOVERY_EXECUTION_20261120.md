@@ -54,6 +54,35 @@ The approved FULL PREP hold is active. Source commit `659ca7b` is retained.
 Native44 source/config freeze completed; its immutable hashes are recorded in
 `OKX_F4_FULL_NATIVE_QUALIFICATION_20261120.md` before any native start.
 
-Native44/45, matching density measurements, stage7, publication and installed
-updater observations are NOT RUN yet. No provider request, manifest write, environment
+At the activation checkpoint native44/45, matching measurements, stage7,
+publication and installed updater observations had NOT RUN yet.
+No provider request, manifest write, environment
 installation, raw deletion, image build, push or merge has occurred in this recovery.
+
+## Initial qualification and authorized pre-Work correction
+
+Native44 and45 both PASS all 952 executions, zero errors/failures/skips,
+actual exited0/noOOM/restart0 with the identical frozen ZIP and inventory.
+Native45 used 68.6229 CPU-seconds, 69.2194 worker wall-seconds,
+311,108 KiB process peak RSS and 1,429,234,722 bytes logical read/decode.
+
+The initial finite matching measurement STOPPED before market at the unchanged
+cumulative OLD CPU/read fence. It SHA-verified all 9,752 inventory files
+(1,412,234,859 referenced bytes) and completed the full 541-tail/556-plan planner
+in 42.3194 CPU-seconds. Allocator validation then completed in 8.1346 CPU-seconds;
+the union hit the fence. Whole measurement 91.500817 CPU-seconds,
+5,637,185,171 bytes read/decode, noOOM/restart, zero GET. Original cleanup masked
+the first fence exception with PREVIOUS_RESOURCE_STOP; it is not relabelled PASS.
+The full 330 CPU-second/12 GiB/392 MiB inclusive measurement envelope remains
+charged, not its smaller observed cost. Initial ongoing measurement was NOT STARTED.
+
+The card's ONE shared pre-Work correction is being used, without a new market
+generation or cap increase: copy union events in bounded original-size batches,
+defer the two secondary indexes only on the NEW private destination until copy
+ends, then rebuild both before unchanged full metadata reconciliation, integrity
+check and hashing. A 32 MiB SQLite page cache bounds working RAM. All original
+events, IDs, revisions, paths, source/reader audits and phase fences remain.
+Fresh regression after the union fix: 952 inherited/current tests PASS,
+zero failures/errors/skips in 114.067 seconds; focused 78 tests also PASS in
+4.785 seconds. The complete union test module, including the new bounded-batch
+regression, is added explicitly to the corrected native inventory.
