@@ -47,7 +47,13 @@ are 164,716,544 bytes liquidity, 135,770,112 daily, 921,600 minute and 32,768
 metrics; the planned clones plus a 128 MiB journal reserve fit the scratch cap.
 No canonical payload is copied or deleted by this measurement.
 
-Predecessor closeout, new runtime authority/PREP activation, native44/45,
-matching density measurements, stage7, publication and installed updater
-observations are NOT RUN. No provider request, manifest write, environment
+Predecessor closeout and new authority/PREP activation PASS at 05:08 UTC:
+the exact stage6 finite/shared FULL debts were settled with authenticated
+terminal proof and actual zero network; no charge was refunded or reset.
+The approved FULL PREP hold is active. Source commit `659ca7b` is retained.
+Native44 source/config freeze completed; its immutable hashes are recorded in
+`OKX_F4_FULL_NATIVE_QUALIFICATION_20261120.md` before any native start.
+
+Native44/45, matching density measurements, stage7, publication and installed
+updater observations are NOT RUN yet. No provider request, manifest write, environment
 installation, raw deletion, image build, push or merge has occurred in this recovery.
