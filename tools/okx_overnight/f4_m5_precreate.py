@@ -16,6 +16,7 @@ if c.context() and c.context()['name'] in c.NOW_CONTEXTS:
     FOLDER=c.CONTROL/'f4-now-precreate'
     if c.context()['name'] in c.JOURNAL_CONTEXTS:FOLDER=c.CONTROL/'f4-journal-precreate'
     if c.context()['name'] in c.UNIVERSE_CONTEXTS:FOLDER=c.CONTROL/'f4-full-precreate'
+    if c.context()['name']==c.RECEIPT_NAME:FOLDER=c.context()['root']/'precreate'
 
 def checked(value,*,argv,source,pin):
     from tools.okx_overnight.f4_production18_protocol import IMAGE
@@ -49,7 +50,8 @@ def run():
     FOLDER.mkdir(mode=0o700)
     source=FOLDER/'source.zip';exclusive_bytes(source,r.read(ctl.NATIVE/'source.zip'))
     relative=(r.STAGE/'canary').relative_to(r.CONTROL).as_posix()
-    argv=r.profile.create_argv(mode='canary',name=r.container_name('canary')+'-precreate',
+    suffix='-receipt-precreate' if c.context()['name']==c.RECEIPT_NAME else '-precreate'
+    argv=r.profile.create_argv(mode='canary',name=r.container_name('canary')+suffix,
         source=str(source),command=r.frozen_bootstrap(cfg['source_zip_sha256'],relative,'0'*64))
     exclusive_json(FOLDER/'intent.json',dict(command=argv,source_zip_sha256=cfg['source_zip_sha256'],
         mode='canary',production_source_path=config['source_path'],production_names=

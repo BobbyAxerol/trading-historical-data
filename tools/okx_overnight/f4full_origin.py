@@ -18,7 +18,7 @@ def runtime_proof(storage,read_pin,*,guard,charge=None,verify_current):
         if charge is not None:charge('read_bytes',min(path.stat().st_size,cap+1))
         raw=packet.read(path,cap);guard();return raw
     with sqlite3.connect((c.CONTROL/'budget.sqlite').as_uri()+'?mode=ro',uri=True) as db:
-        authority,pin=a.authority(db)
+        authority,pin=c.authority_module(c.context()['name']).authority(db)
     raw=bounded(packet.ROOT/'initial-metadata-bridge.json',65536)
     require(hashlib.sha256(raw).hexdigest()==authority['manifest_bridge_sha256'],
         'F4FULL_ORIGIN_AUTHENTICATED_EXACT_INITIAL_METADATA_BRIDGE')

@@ -20,7 +20,7 @@ def screen(*,finite_cycles,modes,prep,finalization,now_ms,authority=f):
     f=authority
     checked(finite_cycles);checked(finalization)
     require(type(modes) is dict and set(modes)==set(n.MODES)
-        and type(prep) is dict and prep==f.PREP
+        and type(prep) is dict and prep==getattr(f,'PRICING_PREP',f.PREP)
         and f.FIRST*1000<=now_ms<f.DEADLINE*1000,'F4FINISH_FULL_MODE_PREP_CLOCK')
     exceeded=[];reports={}
     for mode,record in modes.items():

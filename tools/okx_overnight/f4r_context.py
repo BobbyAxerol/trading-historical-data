@@ -30,7 +30,8 @@ JOURNAL_CORRECTED_NAME='F4JOURNAL_20261119_STAGE6_CORRECTED'
 JOURNAL_CONTEXTS=(JOURNAL_NAME,JOURNAL_CORRECTED_NAME)
 FULL_UNIVERSE_NAME='F4FULL_20261120_STAGE7'
 FULL_UNIVERSE_CORRECTED_NAME='F4FULL_20261120_STAGE7_CORRECTED'
-UNIVERSE_CONTEXTS=(FULL_UNIVERSE_NAME,FULL_UNIVERSE_CORRECTED_NAME)
+RECEIPT_NAME='F4FULL_RECEIPT_20261120_STAGE7'
+UNIVERSE_CONTEXTS=(FULL_UNIVERSE_NAME,FULL_UNIVERSE_CORRECTED_NAME,RECEIPT_NAME)
 NOW_CONTEXTS=(NOW_NAME,NOW_CORRECTED_NAME,*JOURNAL_CONTEXTS,*UNIVERSE_CONTEXTS)
 SPLIT_CONTEXTS=(*M4_CONTEXTS,*M5_CONTEXTS,*NOW_CONTEXTS)
 COMPLETE_CONTEXTS=(COMPLETE_NAME,COMPLETE_CORRECTED_NAME,COMPLETE_M_NAME,COMPLETE_M2_NAME,COMPLETE_M3_NAME,*SPLIT_CONTEXTS)
@@ -45,7 +46,9 @@ def selected(value=None):
 
 
 def authority_module(name):
-    if name in UNIVERSE_CONTEXTS:
+    if name==RECEIPT_NAME:
+        from tools.okx_overnight import f4receipt_authority as authority
+    elif name in UNIVERSE_CONTEXTS:
         from tools.okx_overnight import f4full_authority as authority
     elif name in JOURNAL_CONTEXTS:
         from tools.okx_overnight import f4journal_authority as authority
@@ -77,11 +80,13 @@ def context():
     if not selected():return None
     if os.environ.get(KEY) in UNIVERSE_CONTEXTS:
         name=os.environ[KEY];authority=authority_module(name)
-        return dict(name=name,root=CONTROL/'f4-full-universe-recovery-20261120-v1',stage=CONTROL/'f4-stage-7',
+        return dict(name=name,root=CONTROL/('f4-full-universe-receipt-20261120-v1' if name==RECEIPT_NAME
+                else 'f4-full-universe-recovery-20261120-v1'),stage=CONTROL/'f4-stage-7',
             stage_name='f4-stage-7',first=authority.FIRST,deadline=authority.DEADLINE,
             prep_end=authority.PREP_END,token=authority.TOKEN,worker_token=authority.WORKER_TOKEN,
             manifest=authority.MANIFEST,origin=CONTROL/'f4-shared/canonical-origin-stage7.json',
-            native_pair=(('native-46-2g','native-47-1g') if name==FULL_UNIVERSE_CORRECTED_NAME
+            native_pair=(('native-48-2g','native-49-1g') if name==RECEIPT_NAME else
+                ('native-46-2g','native-47-1g') if name==FULL_UNIVERSE_CORRECTED_NAME
                 else ('native-44-2g','native-45-1g')))
     if os.environ.get(KEY) in JOURNAL_CONTEXTS:
         name=os.environ[KEY];authority=authority_module(name)

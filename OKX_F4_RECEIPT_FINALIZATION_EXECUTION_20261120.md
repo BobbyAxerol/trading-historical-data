@@ -1,0 +1,32 @@
+# F4 receipt-finalization — actual execution
+
+Owner explicitly approved `Duyệt F4 RECEIPT-FINALIZATION đúng card.` and
+continued with `Duyệt hết nhé`. Exact immutable card at4c29e262ce8c34df7558ff4a4e309cdadf576a40,
+SHA86632bb9bbf95ffaa472ed9fea9567d08e49a211a1706752506de5d2268f3d2a.
+No renewed deadline, market retry or extra data scope.
+
+## Initial checks / source repair
+
+20November2026: canonical manifest remains exactbed43ab1…; no live matching
+F4 Docker worker, no stage7 folder and no installed okx-f4-v1 controls. Old
+receipts/stop/source ZIP remain immutable. Native44–47 rights remain consumed.
+
+Repair compares the ORIGINAL numeric cap by exact JSON-decimal value across
+stdlib float and strict Decimal readers. Bool/string/nonfinite/changed caps
+are refused; no epsilon, rounding, strict-parser replacement or schema waiver.
+New fixtures cover both finite/ongoing result shapes, invalid values, exact
+authority, unchanged stage7 identity and combined conservative PREP pricing.
+
+Initial65 focused stdlib tests PASS/zero skips in2.453s. Full qualification,
+matching measurements, CREATE-only and all-stage FIT are still pending. No
+stage7, provider request, publication or updater has started in this addendum.
+
+Additional819 source/generated regression executions PASS/zero skips in64.454s
+through ordinary `primus-build`, narrowed to1CPU/2GiB/swap0. This is not the
+full frozen native inventory or actual commissioning. A final tiny fixture
+also checks the daily-finalizer exact Decimal boundary before source freeze.
+
+Accounting: settle original FULL PREP at full3500CPU/64GiBread/2GiBout with
+failure retained. The new PREP is1600CPU/32GiBread/1GiBout. Combined price
+includes both5100CPU/96GiBread/3GiBout; financial settlement never closes the
+old hold twice or relabels the old failure PASS. Original global costs remain.

@@ -29,8 +29,8 @@ def screen(*,policy=authority):
     common_output=bounds.CAPS['assembly']['output_bytes']\
         +bounds.CAPS['placement']['output_bytes']+24*MIB+2*MIB+8*MIB
     pieces={
-        'full_card_prep':dict(cpu_millis=authority.PREP['cpu_millis'],
-            output_bytes=authority.PREP['output_bytes']),
+        'full_card_prep':dict(cpu_millis=getattr(authority,'PRICING_PREP',authority.PREP)['cpu_millis'],
+            output_bytes=getattr(authority,'PRICING_PREP',authority.PREP)['output_bytes']),
         'two_finite_known_subset':dict(cpu_millis=finite_cpu,output_bytes=finite_output),
         'installed_venue_known_subset':dict(cpu_millis=2*(common_cpu+old.millis(original.OLD_CPU)
             +old.millis(phase.CAPS['daily_finalizer'][0])),

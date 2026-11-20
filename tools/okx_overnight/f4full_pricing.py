@@ -8,7 +8,9 @@ MIB,GIB=1024**2,1024**3
 
 
 def build(config,*,policy=authority):
-    require(policy is authority,'F4FULL_ONLY_EXACT_CARD_PRICING')
+    from tools.okx_overnight import f4receipt_authority as receipt
+    require(policy in (authority,receipt),'F4FULL_ONLY_EXACT_CARD_PRICING')
+    selected=policy
     proof=old.Proofs();records,pin,_=old._native(proof,config)
     from tools.okx_overnight.f4r_authority import OLD_MANIFEST
     original,_=old._old(proof,OLD_MANIFEST)
@@ -24,15 +26,17 @@ def build(config,*,policy=authority):
     # FULL PREP is retained even when correction starts remain unused. The
     # conditional maximum already includes native parent and all four density
     # parent envelopes, precreate and the finite source/control reserve.
-    upper=costs(cpu_millis=4*315000+4*330000+10000+650000,
-        read_bytes=(4*2+4*12+8)*GIB,output_bytes=2*GIB)
-    require(all(upper[k]<=authority.PREP[k] for k in upper),'F4FULL_MAX_ALL_PREP_STARTS_AND_CONTROL_FIT')
+    upper=(costs(cpu_millis=2*315000+2*330000+10000+300000,
+        read_bytes=32*GIB,output_bytes=GIB) if selected is receipt else
+        costs(cpu_millis=4*315000+4*330000+10000+650000,
+            read_bytes=(4*2+4*12+8)*GIB,output_bytes=2*GIB))
+    require(all(upper[k]<=selected.PREP[k] for k in upper),'F4FULL_MAX_ALL_PREP_STARTS_AND_CONTROL_FIT')
     from tools.okx_overnight.a1_meter import allocation
-    require(allocation(packet.ROOT)['output_bytes']+32*MIB<=authority.PREP['output_bytes'],
+    require(allocation(packet.ROOT)['output_bytes']+32*MIB<=selected.PREP['output_bytes'],
         'F4FULL_ACTUAL_ALL_RETAINED_PREP_OUTPUT_AND_CLOSEOUT')
     finalization=pricing.price(dict(cpu_millis=120000,read_bytes=GIB,output_bytes=64*MIB,
         wall_millis=600000,temp_peak_bytes=128*MIB))
     return dict(finite_cost=finite_cost,finite_price=finite_price,modes=modes,
-        prep_debit=dict(authority.PREP),finalization=finalization,
+        prep_debit=dict(getattr(selected,'PRICING_PREP',selected.PREP)),finalization=finalization,
         measurement_sha256=measurement_pin,measured_prep_plus_reserves=upper,
         measurement_basis='INDEPENDENT_MATCHING_DOCKER_RECEIPTS_FULL_PREP_CONSERVATIVELY_DEBITED')

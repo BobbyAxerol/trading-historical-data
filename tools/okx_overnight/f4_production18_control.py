@@ -232,6 +232,13 @@ def prepare():
             prep=f4r_context.authority_module(CONTEXT['name'])
             prep_token=prep.TOKEN
             prep_budget=finish_cost['prep_debit'] if finish_cost is not None else prep.PREP
+            if CONTEXT['name']==f4r_context.RECEIPT_NAME:
+                # The combined price retains the FULL old3500 debit. It was
+                # already closed FAILED at activation, never settle it twice
+                # or relabel its failure as PASS. Charge only the new1600.
+                prep.closed_prep(db)
+                require(prep_budget==prep.PRICING_PREP,'F4RECEIPT_COMBINED_PREP_PRICE')
+                prep_budget=prep.PREP
         else:
             recovery.pending(db,now_ms=now_ms())
             prep_token,prep_budget=recovery.TOKEN,recovery.PREP

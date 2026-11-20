@@ -151,7 +151,9 @@ def effective_stages(db):
 def effective_caps(db):
     from tools.okx_overnight import f4journal_authority
     from tools.okx_overnight import f4full_authority
-    return f4full_authority.effective_caps(db,f4journal_authority.effective_caps(db,CAPS))
+    from tools.okx_overnight import f4receipt_authority
+    return f4receipt_authority.effective_caps(db,
+        f4full_authority.effective_caps(db,f4journal_authority.effective_caps(db,CAPS)))
 
 
 def _limits(totals, stage=None, *, db=None):

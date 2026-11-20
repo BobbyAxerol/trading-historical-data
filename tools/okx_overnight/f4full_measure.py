@@ -4,6 +4,7 @@ Finite is FULL, ongoing is explicitly bounded. Neither can stand in for the
 other. Same fixed OLD phase caps; no GET, canonical write or accepted payload.
 """
 from contextlib import closing
+from decimal import Decimal
 import hashlib
 import json
 import math
@@ -41,8 +42,29 @@ def scratch_plan(profile,index_bytes):
 def folder():
     selected=c.context()
     assert selected and selected['name'] in c.UNIVERSE_CONTEXTS
-    return selected['root']/('full-density-corrected' if
+    return selected['root']/('full-density-receipt' if selected['name']==c.RECEIPT_NAME else 'full-density-corrected' if
         selected['name']==c.FULL_UNIVERSE_CORRECTED_NAME else 'full-density-initial')
+
+
+def exact_number(value):
+    """JSON decimal semantics, never binary-float expansion or coercion.
+
+    The stdlib in-container reader returns float; the strict host reader
+    returns Decimal. Both must represent precisely the original JSON literal.
+    Strings/bools/nonfinite values are not numeric receipt authority.
+    """
+    assert type(value) in (int,float,Decimal), 'F4FULL_RECEIPT_NUMERIC_TYPE'
+    number=Decimal(str(value))
+    assert number.is_finite(), 'F4FULL_RECEIPT_FINITE_NUMBER'
+    return number
+
+
+def checked_old_phase(phase):
+    from tools.okx_overnight.f4_production18_phase import CAPS
+    assert exact_number(phase['cpu_limit_seconds'])==exact_number(CAPS['worker_old'][0])
+    assert type(phase['read_limit_bytes']) is int and phase['read_limit_bytes']==CAPS['worker_old'][1]
+    assert Decimal(0)<exact_number(phase['cpu_seconds'])<exact_number(CAPS['worker_old'][0])
+    assert type(phase['read_bytes']) is int and 0<=phase['read_bytes']<=CAPS['worker_old'][1]
 
 
 def checked_payload(profile,body):
@@ -58,8 +80,7 @@ def checked_payload(profile,body):
         assert phase['includes_freeze_allocator_and_one_union'] is True
         assert phase['bridge_source_phases_excluded'] is True
         assert phase['initialized_codec_reserve_bytes']==512*MIB
-        assert (phase['cpu_limit_seconds'],phase['read_limit_bytes'])==CAPS['worker_old']
-        assert 0<phase['cpu_seconds']<CAPS['worker_old'][0]
+        checked_old_phase(phase)
         assert 512*MIB<=phase['read_bytes']<=CAPS['worker_old'][1]
     else:
         assert set(body)=={'venue','eth-rest','daily-complete-finalizer','archive-idle-source'}
@@ -67,16 +88,14 @@ def checked_payload(profile,body):
             assert body[mode]['rotation']['mode']==mode
             assert body[mode]['provider_requests']==0
             phase=body[mode]['worker_old_cumulative_bound']
-            assert phase['cpu_limit_seconds']==CAPS['worker_old'][0]
-            assert phase['read_limit_bytes']==CAPS['worker_old'][1]
-            assert 0<phase['cpu_seconds']<CAPS['worker_old'][0] and phase['read_bytes']<=CAPS['worker_old'][1]
+            checked_old_phase(phase)
             assert phase['includes_freeze_allocator_and_one_union'] is True
             assert body[mode]['liquidity_union']['old_events_preserved']==1361637
         daily=body['daily-complete-finalizer']
         assert daily['modeled_frontier_is_not_provider_acceptance'] is True
         assert daily['original_native_sdk_used'] is True
-        assert daily['phase_bound']['cpu_seconds']<CAPS['daily_finalizer'][0]
-        assert daily['phase_bound']['read_bytes']<=CAPS['daily_finalizer'][1]
+        assert Decimal(0)<exact_number(daily['phase_bound']['cpu_seconds'])<exact_number(CAPS['daily_finalizer'][0])
+        assert type(daily['phase_bound']['read_bytes']) is int and 0<=daily['phase_bound']['read_bytes']<=CAPS['daily_finalizer'][1]
         assert body['archive-idle-source']['archive_capture_performed'] is False
     return body
 
