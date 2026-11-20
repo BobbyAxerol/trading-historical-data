@@ -105,3 +105,59 @@ was relabelled. Exact configuration/container hashes are in the native card.
 The new-source finite matching measurement is now running through the normal
 slot and existing image, offline1CPU/2GiB; ongoing1GiB follows only on PASS.
 This is not canary, publication, updater commissioning or F4 completion.
+
+## Fresh density / CREATE / complete FIT and actual canary launch
+
+Both new-source matching profiles actually PASS, clean exit0/noOOM/restart0,
+each with full physical SHA checking of **9,752 files / 1,412,234,859 bytes**.
+
+| Profile | Actual CPU seconds | Wall seconds | Read/decode bytes | Peak RSS KiB | Peak scratch bytes |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Finite 1CPU/2GiB |82.087886|99.316861|5,609,697,260|267,940|271,491,072|
+| Ongoing 1CPU/1GiB |118.250737|119.154586|8,121,149,852|266,532|402,145,280|
+
+Finite CID `599a35dda5400d0777d57c30de33a798984a940fc806b7370ba6f097c9dc9773`;
+ongoing CID `e1de347b7f5c386482711c44e72edc32ad6bdc07a4c5c0ccc821a7f3da289509`.
+Actual CREATE/inspect NO START PASS, CID
+`c3c4c693c22d3163be4735f1420fd3b191c02e1e0718df906ea0325c0aa53469`.
+Fresh matching-pair pin
+`da51549c6cdd948d7fcf61dafa239ebffbb220156989f50e336dfca024c0a2c3`.
+Authority pin `7b766a3cf99dcf9f05a65e7f5757198d9eedc7cb3c76b02b0ce11e561d1b97f8`.
+
+`control prepare` actually returned **READY_FOR_ONE_REAL_CANARY** after closed
+six-pin/all14-term recomputation, fresh same-source native/density/CREATE,
+complete price/modes/calendar/day/finite/F4/whole FIT. Arithmetic/FIT documents
+retain their NOT_ADMISSION labels; separate `market-admission.json` reserves
+exactly the original stage7 WORKER. New PREP3500 is conservatively settled
+PASS once; both preceding FAILED PREPs5100 remain charged/FAILED unchanged.
+No optional correction52/53 was used.
+
+Inclusive card price15,873.362CPU-s /317,382,663,684readB /12,316,573,696outB,
+including all8,600PREP CPU-s (old+new), not extra spend. Remaining original
+stage7 reservation7,273.362CPU-s /145,583,971,844readB /6,947,864,576outB /
+3,110GET /1,162,611,750responseB. Fixed2x margin and original clocks retained.
+
+One frozen controller actually launched as
+`primus-hmd-okx-f4-full-waiter-20261119.service`, PID3189373 at initial check,
+0.25CPU/512MiB/swap0, no idle build slot, Restart=no, original pipeline end.
+Actual canary host unit `primus-hmd-okx-f4-full-canary-1-20261119.service`
+PID3189728 entered through ordinary `primus-build`, not an exception/bypass.
+Actual canary container
+`05d6d3deffc897225ac24d090a9544a7d940e0228d19b8e79bb686b0fe390cb8`
+was observed **running/noOOM/restart0**, with genuine kernel/registration/
+worker-progress receipts. Initial bounded progress29.52983CPU-s /
+1,873,615,127readB; not terminal and not acceptance/publication.
+
+Physical new control root679,882,752allocatedB (~648.4MiB) at the post-FIT
+measurement; physical volume available1,083,367,186,432B (~1.083TB). This is
+not total dataset size or future growth. Current matching scratch/evidence is
+retained for live qualification/closeout; no raw, payload, image or older
+evidence deleted. No environment, other project, push/merge or image change.
+
+**Current disposition: QUALIFICATION_AND_COMPLETE_FIT_PASS;
+ACTUAL_STAGE7_CANARY_RUNNING; F4_NOT_YET_COMPLETE.** Controller automatically
+handles gated canary -> genuine scheduled successor -> user/root/alert/CAS ->
+installation -> actual three-mode scheduled observation -> steady-cap
+restoration/closeout. Any failure stops with evidence, no market retry.
+The original archive calendar remains03:00UTC/10:00VN; a descriptor/active
+unit/fixture is never substituted for a genuine scheduled-cycle result.
