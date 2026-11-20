@@ -268,8 +268,10 @@ def build(config):
         with sqlite3.connect((packet.activation.RUN/'budget.sqlite').as_uri()+'?mode=ro',uri=True) as db:
             authority,_=recovery.authority(db)
         bridge,_=proofs.doc(packet.ROOT/'manifest-bridge.json',expected=authority['manifest_bridge_sha256'])
-        current=proofs.read(packet.activation.PHYSICAL/'storage/_primus_metadata/release_manifest.json',
-            expected=recovery.MANIFEST)
+        from tools.okx_overnight import f4r_context
+        full=packet.CONTEXT['name'] in f4r_context.UNIVERSE_CONTEXTS
+        current=proofs.read((packet.ROOT/'previous-read-manifest.json') if full else
+            packet.activation.PHYSICAL/'storage/_primus_metadata/release_manifest.json',expected=recovery.MANIFEST)
         require(bridge['approved_read_pin']==sha(current)==recovery.MANIFEST
             and bridge['approved_old_pin']==recovery.OLD_MANIFEST
             and bridge['old_1e1_bytes_recovered'] is False,'F4R_COST_EXACT_TRANSITIVE_READ_BRIDGE')
@@ -282,6 +284,10 @@ def build(config):
         bounds.origin_inodes(origin,packet.activation.PHYSICAL/'storage',recovery.OLD_MANIFEST,
             guard=lambda:None)
         original_manifest=recovery.OLD_MANIFEST
+        if full:
+            from tools.okx_overnight import f4full_origin
+            f4full_origin.runtime_proof(packet.activation.PHYSICAL/'storage',packet.MANIFEST,
+                guard=lambda:None,verify_current=True)
     density,shadow=_old(proofs,original_manifest)
     pins=dict(source_sha256=config['source_zip_sha256'],manifest_sha256=config['manifest_sha256'],
         old_density_sha256=OLD_RESULT,old_shadow_sha256=SHADOW_RECONCILIATION,maximum_venue_sha256=pin)
@@ -321,6 +327,11 @@ def build(config):
             'tests/test_okx_f4_production18_wire_wall.py')),
             'F4_COST_SAME_CYCLE_CUMULATIVE_TRANSPORT_PACING_BOUND_QUALIFIED')
         kernel['wall_millis']+=2*LIMIT_MS
+    if packet.CONTEXT:
+        from tools.okx_overnight import f4r_context
+        if packet.CONTEXT['name'] in f4r_context.UNIVERSE_CONTEXTS:
+            from tools.okx_overnight import f4full_measure
+            pins['matching_full_density_sha256']=f4full_measure.require_pair(config)
     unknown=any(not v['qualified'] or any(x is None for x in v['cost'].values()) for v in terms.values())
     return dict(pins=pins,terms=terms,status='STOP_UNPRICED_OR_UNQUALIFIED' if unknown else
         'QUALIFIED_COSTS_NOT_ADMISSION')

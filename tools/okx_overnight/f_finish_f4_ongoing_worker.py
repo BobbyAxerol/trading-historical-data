@@ -135,6 +135,8 @@ def registration(reg, *, relative, now_ms):
         'work_limits', 'work_deadline_ms', 'work', 'registered_at_ms', 'plan_clock_ms',
         'boot_id', 'storage_identity', 'allocation_baseline_bytes', 'growth_baseline_bytes',
         'host_namespaces'}
+    from tools.okx_overnight.f4full_anchor import enabled
+    if enabled():required |= {'root_frontier_sha256','metadata_anchor_sha256'}
     require(type(reg) is dict and required <= set(reg) <= required | {'trade_sizing_hints','mode_rotation'}
         and reg['schema'] == SCHEMA and type(relative) is str
         and re.fullmatch(r'f4-ongoing/[0-9a-f]{64}', relative)
@@ -143,6 +145,9 @@ def registration(reg, *, relative, now_ms):
     if 'mode_rotation' in reg:
         from tools.okx_overnight import f4rm_rotation as rotation
         rotation.registered(reg['mode_rotation'],mode=reg['mode'])
+    if enabled():
+        identifier(reg['root_frontier_sha256'])
+        if reg['metadata_anchor_sha256'] is not None:identifier(reg['metadata_anchor_sha256'])
     for key in ('source_zip_sha256', 'manifest_sha256', 'activation_binding', 'scope_sha256',
             'commissioning_certificate_sha256', 'accepted_control_sha256', 'daily_work_token', 'cycle_sha256',
             'growth_baseline_sha256', 'request_plan_sha256'):
@@ -283,6 +288,26 @@ class RootCommission:
             require(total <= 16*MIB, 'F4_ONGOING_ROOT_BOUNDED_PROOF_GRAPH')
             documents[pin] = data
         self.bindings = operations.commissioning_bindings(frozen, documents=documents)
+        from tools.okx_overnight import f4full_anchor as anchor
+        if anchor.enabled():
+            raw=self._read(CONTROL/'frontier.json',reg['root_frontier_sha256'],65536)
+            chain=json.loads(raw)
+            require(chain.get('metadata_anchor_sha256')==reg['metadata_anchor_sha256']
+                and chain['current_manifest_sha256']==reg['manifest_sha256'],
+                'F4FULL_ANCHOR_WORKER_EXACT_PRE_WORK_METADATA_AND_FRONTIER')
+            protected_node(CONTROL/'metadata',directory=True)
+            self.signatures[CONTROL/'metadata']=protected_node(CONTROL/'metadata',directory=True)
+            def read_anchor(path,cap):
+                return self._read(path,path.name.split('.')[0],cap)
+            config=json.loads(self._read(CONTROL/'runtime-config.json',
+                hashlib.sha256(worker.bounded(CONTROL/'runtime-config.json',65536)).hexdigest(),65536))
+            from tools.okx_overnight.f4_production18_protocol import checked_config
+            checked_config(config)
+            require(all(config[key]==reg[key] for key in ('accepted_control_sha256',
+                'source_zip_sha256','commissioning_certificate_sha256','activation_binding',
+                'scope_sha256','growth_baseline_sha256')),
+                'F4FULL_ANCHOR_WORKER_PROTECTED_CONFIG_JOINS_ACCEPTED_SOURCE')
+            anchor.verify(CONTROL,chain,config,read=read_anchor)
         self.verify(frozen)
 
     def _directories(self):

@@ -68,7 +68,8 @@ def frozen_bootstrap(pin,relative,registration_pin):
 
 def container_name(mode):
     require(mode in {'canary','scheduled'},'F4_PRODUCTION_EXPLICIT_CONTAINER_MODE')
-    prefix=('primus-hmd-okx-f4-journal-stage6-' if CONTEXT and
+    prefix=('primus-hmd-okx-f4-full-stage7-' if CONTEXT and
+        CONTEXT['name'] in f4r_context.UNIVERSE_CONTEXTS else 'primus-hmd-okx-f4-journal-stage6-' if CONTEXT and
         CONTEXT['name'] in f4r_context.JOURNAL_CONTEXTS else 'primus-hmd-okx-f4-now-stage5-' if CONTEXT and
         CONTEXT['name'] in f4r_context.NOW_CONTEXTS else 'primus-hmd-okx-f4-m5-stage4-' if CONTEXT and
         CONTEXT['name'] in f4r_context.M5_CONTEXTS else 'primus-hmd-okx-f4-m4-stage3-' if CONTEXT and

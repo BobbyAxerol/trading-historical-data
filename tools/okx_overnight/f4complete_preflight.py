@@ -18,7 +18,7 @@ def calendar_fit(prices,*,now_ms,charged,prep_wall_millis,policy=a):
         modes={k:six(v['transaction']) for k,v in prices['modes'].items()},
         finalization=six(prices['finalization']),now_ms=now_ms,
         prep_wall_millis=prep_wall_millis,deadline_ms=policy.DEADLINE*1000,current_day_charged=charged,
-        split_finite=policy.__name__.endswith(('.f4complete_m4_authority','.f4complete_m5_authority','.f4now_authority','.f4journal_authority')),
+        split_finite=policy.__name__.endswith(('.f4complete_m4_authority','.f4complete_m5_authority','.f4now_authority','.f4journal_authority','.f4full_authority')),
         caps=getattr(policy,'DAY_CAPS',None))
     finite.require(packed['status']=='FORECAST_PACKABLE_NOT_ADMISSION','F4COMPLETE_WHOLE_CALENDAR_NOT_FIT')
     return dict(price_fit=report,calendar=packed)

@@ -1,0 +1,38 @@
+"""Fresh matching density -> original14 terms/margin/all-mode whole pricing."""
+from tools.okx_overnight import f4full_authority as authority, f4full_measure as density
+from tools.okx_overnight import f4_production18_costs as old, f4_production18 as packet
+from tools.okx_overnight import f4finish_fit as fit, f4finish_pricing as pricing
+from tools.okx_overnight.f_finish_budget import costs, require
+
+MIB,GIB=1024**2,1024**3
+
+
+def build(config,*,policy=authority):
+    require(policy is authority,'F4FULL_ONLY_EXACT_CARD_PRICING')
+    proof=old.Proofs();records,pin,_=old._native(proof,config)
+    from tools.okx_overnight.f4r_authority import OLD_MANIFEST
+    original,_=old._old(proof,OLD_MANIFEST)
+    measurement_pin=density.require_pair(config)
+    finite_cost=old.build(config)
+    require(finite_cost['pins']['matching_full_density_sha256']==measurement_pin
+        and finite_cost['status']=='QUALIFIED_COSTS_NOT_ADMISSION'
+        and len(finite_cost['terms'])==14
+        and all(v['qualified'] and all(type(x) is int and x>=0 for x in v['cost'].values())
+            for v in finite_cost['terms'].values()),'F4FULL_FRESH_DENSITY_JOINS_ALL_FOURTEEN_TERMS')
+    finite_price={k:2*sum(v['cost'][k] for v in finite_cost['terms'].values()) for k in fit.FIELDS}
+    modes=pricing.mode_prices(records,pin,original)
+    # FULL PREP is retained even when correction starts remain unused. The
+    # conditional maximum already includes native parent and all four density
+    # parent envelopes, precreate and the finite source/control reserve.
+    upper=costs(cpu_millis=4*315000+4*330000+10000+650000,
+        read_bytes=(4*2+4*12+8)*GIB,output_bytes=2*GIB)
+    require(all(upper[k]<=authority.PREP[k] for k in upper),'F4FULL_MAX_ALL_PREP_STARTS_AND_CONTROL_FIT')
+    from tools.okx_overnight.a1_meter import allocation
+    require(allocation(packet.ROOT)['output_bytes']+32*MIB<=authority.PREP['output_bytes'],
+        'F4FULL_ACTUAL_ALL_RETAINED_PREP_OUTPUT_AND_CLOSEOUT')
+    finalization=pricing.price(dict(cpu_millis=120000,read_bytes=GIB,output_bytes=64*MIB,
+        wall_millis=600000,temp_peak_bytes=128*MIB))
+    return dict(finite_cost=finite_cost,finite_price=finite_price,modes=modes,
+        prep_debit=dict(authority.PREP),finalization=finalization,
+        measurement_sha256=measurement_pin,measured_prep_plus_reserves=upper,
+        measurement_basis='INDEPENDENT_MATCHING_DOCKER_RECEIPTS_FULL_PREP_CONSERVATIVELY_DEBITED')

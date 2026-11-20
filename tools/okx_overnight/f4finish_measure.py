@@ -63,6 +63,11 @@ def measurement_limits(name):
 
 
 def run():
+    if SELECTED and SELECTED['name'] in context.UNIVERSE_CONTEXTS:
+        from tools.okx_overnight import f4full_measure
+        f4full_measure.run('finite')
+        f4full_measure.run('ongoing')
+        return 0
     from tools.okx_overnight.n02_tests import normal_slot
     from tools.okx_overnight import f4_production18_control as control
     normal_slot();resource.setrlimit(resource.RLIMIT_CPU,(55,60));packet.authority()

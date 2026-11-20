@@ -166,7 +166,9 @@ def show(name,*fields):
 def frontier(value):
     keys={'schema','initial_manifest_sha256','current_manifest_sha256','previous_cycle',
         'publication_sha256','settlement_sha256','certificate_sha256'}
-    require(type(value) is dict and keys<=set(value)<=keys|{'mode_rotation'}
+    from tools.okx_overnight.f4full_anchor import enabled
+    extra={'metadata_anchor_sha256'} if enabled() else set()
+    require(type(value) is dict and keys<=set(value)<=keys|{'mode_rotation'}|extra
         and value['schema']=='HMD_F4_ONGOING_FRONTIER_V1',
         'F4_FOREMAN_EXACT_ROOT_FRONTIER')
     for key in ('initial_manifest_sha256','current_manifest_sha256','certificate_sha256'):
@@ -176,7 +178,9 @@ def frontier(value):
         'F4_FOREMAN_COMPLETE_OWN_CAS_CHAIN_NOT_PARTIAL_LATEST')
     for pin in other:
         if pin is not None:daily.identifier(pin)
-    require(other[0] is not None or value['current_manifest_sha256']==value['initial_manifest_sha256'],
+    if 'metadata_anchor_sha256' in value:daily.identifier(value['metadata_anchor_sha256'])
+    require(other[0] is not None or value['current_manifest_sha256']==value['initial_manifest_sha256']
+        or 'metadata_anchor_sha256' in value,
         'F4_FOREMAN_SEED_NOT_EXTERNAL_LATEST')
     if 'mode_rotation' in value:
         from tools.okx_overnight import f4rm_rotation as rotation
@@ -195,7 +199,7 @@ def root_bootstrap(source_sha):
         "from tools.okx_overnight.f4_production18_install import main;main()\n").encode()
 
 
-def current():
+def current(*,metadata_transition=False):
     protected(ROOT,directory=True)
     for name in ('accepted.json','certificate.json','runtime-config.json','source.zip','frontier.json','control.py'):
         protected(ROOT/name)
@@ -222,11 +226,89 @@ def current():
     operations.commissioning_bindings(frozen,documents=documents)
     chain=doc(ROOT/'frontier.json',65536);frontier(chain)
     checked_frontier(chain,cfg)
+    from tools.okx_overnight import f4full_anchor as anchor
+    if anchor.enabled():
+        require(not (ROOT/'metadata-transition.pending').exists(),
+            'F4FULL_ANCHOR_UNRESOLVED_TRANSACTION_NO_AUTOMATIC_RETRY')
+        protected(ROOT/'metadata',directory=True)
+        def anchored_read(path,cap):
+            protected(path);return read(path,cap)
+        anchored=anchor.verify(ROOT,chain,cfg,read=anchored_read)
+        actual=read(STORAGE/'_primus_metadata/release_manifest.json')
+        if anchored!=actual:
+            require(metadata_transition is True,'F4FULL_ANCHOR_DRIFT_ONLY_CLEAN_ROOT_PRE_WORK')
+            chain=_metadata_transition(cfg,chain,actual,read_anchor=anchored_read)
     require(chain['initial_manifest_sha256']==cfg['manifest_sha256']
         and chain['certificate_sha256']==cfg['commissioning_certificate_sha256']
         and sha(read(STORAGE/'_primus_metadata/release_manifest.json'))==chain['current_manifest_sha256'],
         'F4_FOREMAN_EXACT_OWN_ACCEPTED_CHAIN_NO_EXTERNAL_AUTOFOLLOW')
     return cfg,chain
+
+
+def _metadata_transition(cfg,before,actual,*,read_anchor):
+    """Serialized root-only checkpoint; no manifest write or Work retry."""
+    from tools.okx_overnight import f4full_anchor as anchor, f4r_stop
+    from tools.okx_overnight.f_finish_f4_meter import binding,policy
+    require(os.getuid()==os.geteuid()==0 and anchor.enabled(),
+        'F4FULL_ANCHOR_ONLY_ROOT_SERIALIZED_FOREMAN')
+    path=STATE/'f4-shared/ledger.sqlite'
+    check=_database(path);check.close()  # Existing exact physical file only.
+    cert=doc(ROOT/'certificate.json',ongoing.MAX_CERTIFICATE)
+    node=path.stat()
+    require(cert['ledger_identity']==dict(path=str(path),device=node.st_dev,inode=node.st_ino),
+        'F4FULL_ANCHOR_SAME_ORIGINAL_CERTIFIED_LEDGER')
+    def put(path,raw):
+        if path.exists():
+            protected(path);require(read(path,len(raw))==raw,'F4FULL_ANCHOR_IMMUTABLE_OBJECT_COLLISION')
+        else:install_bytes(path,raw)
+    lock=os.open(ROOT,os.O_RDONLY|os.O_DIRECTORY);db=None
+    try:
+        fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        db=sqlite3.connect(path.as_uri()+'?mode=rw',uri=True,timeout=0)
+        db.row_factory=sqlite3.Row;db.execute('BEGIN IMMEDIATE')
+        def clean():
+            meta=db.execute('SELECT * FROM meta WHERE id=1').fetchone()
+            require(meta is not None and meta['binding']==binding(cfg['activation_binding'],cfg['scope_sha256'])
+                and meta['policy']==policy(cfg['scope_sha256']),
+                'F4FULL_ANCHOR_ORIGINAL_SHARED_BINDING_POLICY_NOT_RESET')
+            acknowledged=f4r_stop.acknowledged(db,meta)
+            retained=f4r_stop.approved.OLD_SHARED if acknowledged else ''
+            require(not f4r_stop.active_reason(db,meta)
+                and db.execute("SELECT count(*) FROM reservations WHERE (state!='SETTLED' OR actual IS NULL) AND id!=?",
+                    (retained,)).fetchone()[0]==0,
+                'F4FULL_ANCHOR_NO_PENDING_WORK_OR_UNKNOWN_ACCOUNTING')
+            return db.in_transaction
+        require(doc(ROOT/'frontier.json',65536)==before,
+            'F4FULL_ANCHOR_FRONTIER_CHANGED_BEFORE_METADATA')
+        clean()
+        anchor.metadata.compare(read_anchor(anchor.object_path(ROOT,
+            before['current_manifest_sha256'],'manifest'),anchor.metadata.MAX_BYTES),actual,
+            old_pin=before['current_manifest_sha256'],new_pin=sha(actual))
+        intent=ROOT/'metadata-transition.pending'
+        require(not intent.exists(),'F4FULL_ANCHOR_ONE_NEW_METADATA_TRANSACTION')
+        install_bytes(intent,encoded(dict(source_zip_sha256=cfg['source_zip_sha256'],
+            accepted_control_sha256=cfg['accepted_control_sha256'],frontier_before_sha256=sha(encoded(before)),
+            old_manifest_sha256=before['current_manifest_sha256'],new_manifest_sha256=sha(actual),
+            verified_ms=int(time.time()*1000),work_started=False)))
+        after=anchor.transition(ROOT,before,cfg,actual,read=read_anchor,put=put,
+            clean=clean,now_ms=int(time.time()*1000))
+        require(read(STORAGE/'_primus_metadata/release_manifest.json')==actual
+            and doc(ROOT/'frontier.json',65536)==before,
+            'F4FULL_ANCHOR_CANONICAL_OR_FRONTIER_CHANGED_DURING_METADATA')
+        pending=ROOT/'frontier.json.pending'
+        require(not pending.exists(),'F4FULL_ANCHOR_NO_UNRESOLVED_METADATA_TRANSACTION')
+        install_bytes(pending,encoded(after));guard();os.replace(pending,ROOT/'frontier.json')
+        os.fsync(lock)
+        complete=ROOT/'metadata'/(after['metadata_anchor_sha256']+'.intent')
+        require(not complete.exists(),'F4FULL_ANCHOR_UNIQUE_COMPLETE_TRANSACTION')
+        os.rename(intent,complete)
+        metadata_fd=os.open(ROOT/'metadata',os.O_RDONLY|os.O_DIRECTORY)
+        try:os.fsync(metadata_fd);os.fsync(lock)
+        finally:os.close(metadata_fd)
+        db.rollback();return after
+    finally:
+        if db is not None:db.close()
+        os.close(lock)
 
 
 def bobby_command(mode,cfg):
@@ -556,12 +638,14 @@ def _foreman(mode,*,other_cycle=False):
     from tools.okx_overnight.f4_production18_protocol import ROOT_FINALIZATION_RESERVE
     _meter=Finalization(own_limits=ROOT_FINALIZATION_RESERVE)
     name=n2_services.name(mode)
+    from tools.okx_overnight.f4full_anchor import enabled
     if other_cycle:
         # The lock owner may be BETWEEN its own CAS and frontier promotion.
         # Do not read/join that moving frontier merely to defer another mode.
         protected(ROOT/'runtime-config.json');cfg=doc(ROOT/'runtime-config.json',65536)
         from tools.okx_overnight.f4_production18_protocol import checked_config
         checked_config(cfg);chain=None
+    elif enabled():cfg,chain=current(metadata_transition=True)
     else:cfg,chain=current()
     p=n2_services.worker_profile(mode)
     events=STATE/'f4-shared/foreman'
@@ -676,6 +760,11 @@ def promote(cfg,before,report):
     require(doc(folder/'completion.json',65536)==report,
         'F4_FOREMAN_STDOUT_REJOINS_EXACT_DURABLE_COORDINATOR_COMPLETION')
     regraw=read(folder/'registration.json',65536);reg=strict_json(regraw)
+    from tools.okx_overnight.f4full_anchor import enabled
+    if enabled():
+        require(reg.get('root_frontier_sha256')==sha(encoded(before))
+            and reg.get('metadata_anchor_sha256')==before.get('metadata_anchor_sha256'),
+            'F4FULL_ANCHOR_PUBLICATION_REJOINS_PRE_WORK_METADATA_AND_FRONTIER')
     require(reg['cycle_sha256']==cycle and reg['manifest_sha256']==before['current_manifest_sha256']
         and reg['accepted_control_sha256']==cfg['accepted_control_sha256']
         and all(reg[key]==cfg[key] for key in ('source_zip_sha256','commissioning_certificate_sha256',
@@ -797,6 +886,8 @@ def promote(cfg,before,report):
     try:
         fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
         require(doc(ROOT/'frontier.json',65536)==before,'F4_FOREMAN_ROOT_FRONTIER_CAS_CHANGED')
+        if enabled():
+            _anchor_manifest(pub['manifest_sha256'])
         install_bytes(pending,encoded(after));guard();os.replace(pending,ROOT/'frontier.json')
     finally:os.close(lock)
     fd=os.open(ROOT,os.O_RDONLY|os.O_DIRECTORY)
@@ -809,6 +900,16 @@ def install():
     from tools.okx_overnight.f4_production18_bounds import HostPhases
     bounds=HostPhases(guard=lambda:None,charge=lambda kind,amount:None)
     with bounds.phase('root_install'):return _install()
+
+
+def _anchor_manifest(pin):
+    from tools.okx_overnight import f4full_anchor as anchor
+    raw=read(STORAGE/'_primus_metadata/release_manifest.json')
+    require(sha(raw)==pin,'F4FULL_ANCHOR_ONLY_ACCEPTED_OWN_CAS_BYTES')
+    anchor.metadata.strict(raw);path=anchor.object_path(ROOT,pin,'manifest')
+    if path.exists():
+        protected(path);require(read(path,len(raw))==raw,'F4FULL_ANCHOR_EXISTING_OBJECT_IDENTICAL')
+    else:install_bytes(path,raw)
 
 
 def _install():
@@ -886,6 +987,12 @@ def _install():
         ROOT/'accepted.json':(accepted_raw,0o640),ROOT/'runtime-config.json':(encoded(ongoing_config),0o640),
         ROOT/'frontier.json':(encoded(initial_frontier),0o640),
         ROOT/'control.py':(root_bootstrap(config['source_zip_sha256']),0o640)})
+    from tools.okx_overnight import f4full_anchor as anchor
+    if anchor.enabled():
+        initial_raw=read(STORAGE/'_primus_metadata/release_manifest.json')
+        require(sha(initial_raw)==completed['manifest_sha256'],'F4FULL_ANCHOR_INSTALL_CURRENT_OWN_CAS')
+        anchor.metadata.strict(initial_raw)
+        planned[anchor.object_path(ROOT,sha(initial_raw),'manifest')]=(initial_raw,0o640)
     for filename,content in files.items():
         # Only this protected foreman's root frontier is writable; source,
         # certificate and accepted pins are never replaced by foreman code.
@@ -896,6 +1003,8 @@ def _install():
     preflight_output(planned,reserve=65536)
     ROOT.mkdir(mode=0o750);os.chown(ROOT,0,1000)
     (ROOT/'proofs').mkdir(mode=0o750);os.chown(ROOT/'proofs',0,1000)
+    if anchor.enabled():
+        (ROOT/'metadata').mkdir(mode=0o750);os.chown(ROOT/'metadata',0,1000)
     for path,(raw,mode) in planned.items():install_bytes(path,raw,mode)
     command(['/usr/bin/systemctl','daemon-reload'],timeout=20)
     for mode in n2_services.MODES:

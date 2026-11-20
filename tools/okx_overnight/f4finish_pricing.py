@@ -82,6 +82,9 @@ def mode_prices(records,proof_pin,density):
 
 
 def build(config,*,policy=authority):
+    if packet.CONTEXT and packet.CONTEXT['name'] in f4r_context.UNIVERSE_CONTEXTS:
+        from tools.okx_overnight import f4full_pricing
+        return f4full_pricing.build(config,policy=policy)
     authority=policy
     finite_cost=old.build(config);proofs=old.Proofs()
     records,pin,_=old._native(proofs,config)

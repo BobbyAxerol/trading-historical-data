@@ -16,6 +16,12 @@ if __import__('os').environ.get(c.KEY) in c.JOURNAL_CONTEXTS:
     DONE='f4_journal_recovery_commissioning_complete_20261119'
     OBS='f4_journal_recovery_observations_20261119'
     DEFERS='f4_journal_recovery_deferrals_20261119'
+if __import__('os').environ.get(c.KEY) in c.UNIVERSE_CONTEXTS:
+    a=c.authority_module(__import__('os').environ[c.KEY])
+    TABLE='f4_full_universe_shared_authority_20261120'
+    DONE='f4_full_universe_commissioning_complete_20261120'
+    OBS='f4_full_universe_observations_20261120'
+    DEFERS='f4_full_universe_deferrals_20261120'
 
 def exists(db,name):
     return db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?",(name,)).fetchone() is not None

@@ -114,6 +114,13 @@ def _inventory_origins(storage,inventory,shadow,payload,*,guard,charge):
 def canonical_seen(storage,manifest_pin,*,guard,charge):
     """Keep distinct OLD evidence/current read pins through the approved bridge."""
     from tools.okx_overnight import f4r_authority as r,f4_origin_bridge as bridge
+    from tools.okx_overnight import f4r_context, f4full_authority
+    if f4r_context.context() and f4r_context.context()['name'] in f4r_context.UNIVERSE_CONTEXTS:
+        require(manifest_pin==f4full_authority.MANIFEST,'F4FULL_ORIGIN_INITIAL_EXACT_READ_PIN')
+        from tools.okx_overnight import f4full_origin
+        proof=f4full_origin.runtime_proof(Path(storage),manifest_pin,guard=guard,charge=charge,verify_current=True)
+        old=_canonical_seen_original(storage,proof['old_pin'],guard=guard,charge=charge)
+        return bridge.wrap(old,proof)
     if manifest_pin==r.MANIFEST:
         proof=bridge.runtime_proof(Path(storage),manifest_pin,guard=guard,charge=charge,verify_current=True)
         old=_canonical_seen_original(storage,proof['old_pin'],guard=guard,charge=charge)
@@ -155,7 +162,11 @@ def origin_inodes(body,storage,manifest_pin,*,guard):
     """Verify a registration-pinned receipt's exact original inode identities."""
     from tools.okx_overnight import f4_origin_bridge as bridge
     if type(body) is dict and body.get('schema')==bridge.SCHEMA:
-        proof=bridge.runtime_proof(Path(storage),manifest_pin,guard=guard,verify_current=False)
+        from tools.okx_overnight import f4r_context
+        if f4r_context.context() and f4r_context.context()['name'] in f4r_context.UNIVERSE_CONTEXTS:
+            from tools.okx_overnight import f4full_origin
+            proof=f4full_origin.runtime_proof(Path(storage),manifest_pin,guard=guard,verify_current=False)
+        else:proof=bridge.runtime_proof(Path(storage),manifest_pin,guard=guard,verify_current=False)
         body=bridge.unwrap(body,proof);manifest_pin=proof['old_pin']
     require(type(body) is dict and set(body)=={'schema','manifest_sha256','metadata_sha256','nodes',
         'payload_bytes_read','unrelated_store_scanned'}

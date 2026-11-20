@@ -43,15 +43,19 @@ def checked_config(body):
 def checked_frontier(body,config):
     keys={'schema','initial_manifest_sha256','current_manifest_sha256','previous_cycle',
         'publication_sha256','settlement_sha256','certificate_sha256'}
-    require(type(body) is dict and keys<=set(body)<=keys|{'mode_rotation'} and body['schema']==FRONTIER_SCHEMA
+    from tools.okx_overnight.f4full_anchor import enabled
+    extra={'metadata_anchor_sha256'} if enabled() else set()
+    require(type(body) is dict and keys<=set(body)<=keys|{'mode_rotation'}|extra and body['schema']==FRONTIER_SCHEMA
         and body['initial_manifest_sha256']==config['manifest_sha256']
         and body['certificate_sha256']==config['commissioning_certificate_sha256'],
         'F4_ONGOING_COORDINATOR_ROOT_ACCEPTED_FRONTIER_NOT_PRIVATE_LATEST')
     for key in ('initial_manifest_sha256','current_manifest_sha256','certificate_sha256'):
         daily.identifier(body[key])
+    if 'metadata_anchor_sha256' in body:daily.identifier(body['metadata_anchor_sha256'])
     if body['previous_cycle'] is None:
         require(body['publication_sha256'] is body['settlement_sha256'] is None
-            and body['current_manifest_sha256']==body['initial_manifest_sha256'],
+            and (body['current_manifest_sha256']==body['initial_manifest_sha256']
+                or 'metadata_anchor_sha256' in body),
             'F4_ONGOING_COORDINATOR_FIRST_ROOT_FRONTIER_EXACT_SEED')
     else:
         for key in ('previous_cycle','publication_sha256','settlement_sha256'):daily.identifier(body[key])

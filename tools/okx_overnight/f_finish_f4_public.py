@@ -48,21 +48,31 @@ class CycleReaders:
         require(self.root.is_absolute() and self.root.resolve()==self.root,
             'F4_PUBLIC_PHYSICAL_CANONICAL_ROOT')
         guard();self.manifest=self.root/'_primus_metadata/release_manifest.json'
+        before=_identity(self.manifest)
         self.raw=pinned(self.manifest,self.pin,4*MIB);charge('read_bytes',len(self.raw))
         self.manifest_identity=_identity(self.manifest)
+        require(before==self.manifest_identity,'F4_PUBLIC_MANIFEST_CHANGED_DURING_INITIAL_HASH')
         st=self.root.stat();self.root_identity=(st.st_dev,st.st_ino)
         self.entries=json.loads(self.raw)['datasets']
         require(type(self.entries) is list and len(self.entries)<=128,
             'F4_PUBLIC_BOUNDED_FROZEN_MANIFEST_DATASETS')
 
     def check(self):
+        try:return self._check()
+        except BaseException:
+            self.closed=True;self.readers.clear();self.references.clear()
+            raise
+
+    def _check(self):
         require(not self.closed,'F4_PUBLIC_CLOSED_CYCLE_CANNOT_BE_REUSED');self.guard()
         st=self.root.stat()
         require((st.st_dev,st.st_ino)==self.root_identity
             and _identity(self.manifest)==self.manifest_identity,
             'F4_PUBLIC_CYCLE_ROOT_OR_MANIFEST_IDENTITY_CHANGED')
-        raw=pinned(self.manifest,self.pin,4*MIB);self.charge('read_bytes',len(raw))
-        require(raw==self.raw,'F4_PUBLIC_MANIFEST_CHANGED_DURING_TAIL_READ')
+        # The exact bytes were SHA-checked at construction. dev/ino/size/
+        # mtime/ctime fence every query; a final full SHA also fences close.
+        # Re-reading the same global JSON for every symbol/feature multiplies
+        # OLD IO without authenticating a different immutable snapshot.
         for path,identity in self.references.values():
             require(path.resolve()==path and _identity(path)==identity,
                 'F4_PUBLIC_CYCLE_DESCRIPTOR_IDENTITY_CHANGED')
@@ -100,7 +110,14 @@ class CycleReaders:
         return self.readers[key]
 
     def close(self):
-        if not self.closed:self.check();self.closed=True
+        if not self.closed:
+            try:
+                self.check()
+                raw=pinned(self.manifest,self.pin,4*MIB);self.charge('read_bytes',len(raw))
+                require(raw==self.raw and _identity(self.manifest)==self.manifest_identity,
+                    'F4_PUBLIC_MANIFEST_CHANGED_DURING_TAIL_READ')
+            finally:
+                self.closed=True;self.readers.clear();self.references.clear()
 
     def __enter__(self):self.check();return self
     def __exit__(self,*args):self.close()

@@ -48,6 +48,8 @@ if CONTEXT:
         DOC='OKX_F4_FINISH_NOW_NATIVE_QUALIFICATION_20261119.md'
     if CONTEXT['name'] in f4r_context.JOURNAL_CONTEXTS:
         DOC='OKX_F4_JOURNAL_NATIVE_QUALIFICATION_20261119.md'
+    if CONTEXT['name'] in f4r_context.UNIVERSE_CONTEXTS:
+        DOC='OKX_F4_FULL_NATIVE_QUALIFICATION_20261120.md'
 MIB, GIB = 1024**2, 1024**3
 NEW = tuple('tests.test_okx_finish_f4_'+name for name in (
     'worker', 'controller', 'whole_fit', 'operations', 'schedule', 'amendment',
@@ -98,6 +100,7 @@ NEW+=('tests.test_okx_f4_origin_bridge','tests.test_okx_f4_host_profile',
 NEW+=('tests.test_okx_f4_precreate_shape','tests.test_okx_f4complete_m5')
 NEW+=('tests.test_okx_f4now',)
 NEW+=('tests.test_okx_f4journal',)
+NEW+=('tests.test_okx_f4full',)
 SOURCE_ROOTS = (MODULE, 'tools/okx_overnight/f4_production18.py',
     'tools/okx_overnight/f4complete_activation.py',
     'tools/okx_overnight/f4complete_preflight.py',
@@ -115,6 +118,9 @@ SOURCE_ROOTS = (MODULE, 'tools/okx_overnight/f4_production18.py',
     'tools/okx_overnight/f4now_waiter.py',
     'tools/okx_overnight/f4now_activation.py',
     'tools/okx_overnight/f4journal_activation.py',
+    'tools/okx_overnight/f4full_activation.py',
+    'tools/okx_overnight/f4full_measure.py',
+    'tools/okx_overnight/f4full_pricing.py',
     'tools/okx_overnight/f_finish_f4_amendment.py',
     'tools/okx_overnight/f_finish_f4_ongoing_worker.py',
     'tools/okx_overnight/f_finish_f4_ongoing_host.py')
@@ -137,7 +143,8 @@ def call(argv, timeout=20):
 
 
 def folder_for(attempt, memory_gib):
-    numbers=((40,41,42,43) if CONTEXT and CONTEXT['name'] in f4r_context.JOURNAL_CONTEXTS else
+    numbers=((44,45,46,47) if CONTEXT and CONTEXT['name'] in f4r_context.UNIVERSE_CONTEXTS else
+        (40,41,42,43) if CONTEXT and CONTEXT['name'] in f4r_context.JOURNAL_CONTEXTS else
         (36,37,38,39) if CONTEXT and CONTEXT['name'] in f4r_context.NOW_CONTEXTS else
         (32,33,34,35) if CONTEXT and CONTEXT['name'] in f4r_context.M5_CONTEXTS else
         (28,29,30,31) if CONTEXT and CONTEXT['name'] in f4r_context.M4_CONTEXTS else
@@ -154,8 +161,8 @@ def folder_for(attempt, memory_gib):
     assert attempt != 1 or memory_gib == 2
     assert attempt not in (4,7) or memory_gib == 1
     assert attempt not in (5,6) or memory_gib == 2
-    assert attempt not in (8,10,12,14,16,18,20,22,24,26,28,30,32,34,36,38,40,42) or memory_gib == 2
-    assert attempt not in (9,11,13,15,17,19,21,23,25,27,29,31,33,35,37,39,41,43) or memory_gib == 1
+    assert attempt not in (8,10,12,14,16,18,20,22,24,26,28,30,32,34,36,38,40,42,44,46) or memory_gib == 2
+    assert attempt not in (9,11,13,15,17,19,21,23,25,27,29,31,33,35,37,39,41,43,45,47) or memory_gib == 1
     return ROOT/('native-%d-%dg' % (attempt, memory_gib))
 
 
@@ -277,6 +284,27 @@ def prior(attempt, memory_gib):
 def r_prior(attempt,memory_gib):
     """Two explicit groups only; a failed8 never consumes/transfers start9."""
     folder_for(attempt,memory_gib)
+    if CONTEXT['name'] in f4r_context.UNIVERSE_CONTEXTS:
+        assert not CONTEXT['stage'].exists()
+        terminal=json.loads(read(ROOT/'predecessor-full-terminal.json'))
+        assert terminal['status']=='FULL_UNIVERSE_PREDECESSOR_FULL_DEBT_RETAINED_ZERO_NETWORK'
+        if attempt==44:
+            assert CONTEXT['name']==f4r_context.FULL_UNIVERSE_NAME
+            assert not list(ROOT.glob('native-*-*g/native-start-intent.json'))
+            return None
+        if attempt==46:
+            assert CONTEXT['name']==f4r_context.FULL_UNIVERSE_CORRECTED_NAME
+            values=[json.loads(read(p.parent/'result.json')) for p in ROOT.glob('native-4[45]-*g/native-start-intent.json')]
+            assert values and all(v['status'] in {'PASS','STOP_RETAINED'} for v in values)
+            # The single correction may fix native, full-density or FIT, but
+            # must have a retained pre-Work diagnosis and never a Work start.
+            stop=json.loads(read(ROOT/'pre-market-source-correction.json'))
+            assert stop['status']=='FULL_UNIVERSE_ONE_PRE_WORK_CORRECTION'
+            assert stop['provider_requests']==stop['market_starts']==0
+            return None
+        first=folder_for(attempt-1,2);value=json.loads(read(first/'result.json'))
+        assert value['status']=='PASS' and value['failure'] is None
+        return first
     if CONTEXT['name'] in f4r_context.JOURNAL_CONTEXTS:
         assert not CONTEXT['stage'].exists()
         terminal=json.loads(read(ROOT/'predecessor-full-terminal.json'))
@@ -580,6 +608,10 @@ def freeze(attempt=1, memory_gib=2):
                 'test_multiple_symbols_four_metrics_and_daily_use_original_single_window_audits',
                 'test_production_composition_releases_previous_group_locks_and_all_journals_on_failure')]
             assert not (Counter(retained)-Counter(ids)),'F4JR_RETAIN_ALL_903_EXECUTIONS_MULTISET'
+        if CONTEXT['name'] in f4r_context.UNIVERSE_CONTEXTS:
+            from collections import Counter
+            retained=json.loads(read(approved.activation.RUN/'f4-journal-recovery-20261119-v1/native-42-2g/config.json'))['params']['expected_test_ids']
+            assert len(retained)==916 and not (Counter(retained)-Counter(ids)), 'F4FULL_RETAIN_916_EXECUTION_MULTISET'
         import io,zipfile
         assert sum(v.file_size for v in zipfile.ZipFile(io.BytesIO(raw)).infolist())<=expansion,\
             'F4_NATIVE_FULL_EXPANSION_CAP_BEFORE_ANY_START'

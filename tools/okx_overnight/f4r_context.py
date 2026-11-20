@@ -28,7 +28,10 @@ NOW_CORRECTED_NAME='F4NOW_20261119_STAGE5_CORRECTED'
 JOURNAL_NAME='F4JOURNAL_20261119_STAGE6'
 JOURNAL_CORRECTED_NAME='F4JOURNAL_20261119_STAGE6_CORRECTED'
 JOURNAL_CONTEXTS=(JOURNAL_NAME,JOURNAL_CORRECTED_NAME)
-NOW_CONTEXTS=(NOW_NAME,NOW_CORRECTED_NAME,*JOURNAL_CONTEXTS)
+FULL_UNIVERSE_NAME='F4FULL_20261120_STAGE7'
+FULL_UNIVERSE_CORRECTED_NAME='F4FULL_20261120_STAGE7_CORRECTED'
+UNIVERSE_CONTEXTS=(FULL_UNIVERSE_NAME,FULL_UNIVERSE_CORRECTED_NAME)
+NOW_CONTEXTS=(NOW_NAME,NOW_CORRECTED_NAME,*JOURNAL_CONTEXTS,*UNIVERSE_CONTEXTS)
 SPLIT_CONTEXTS=(*M4_CONTEXTS,*M5_CONTEXTS,*NOW_CONTEXTS)
 COMPLETE_CONTEXTS=(COMPLETE_NAME,COMPLETE_CORRECTED_NAME,COMPLETE_M_NAME,COMPLETE_M2_NAME,COMPLETE_M3_NAME,*SPLIT_CONTEXTS)
 FULL_CONTEXTS=(FINISH_NAME,FINISH_CORRECTED_NAME,*COMPLETE_CONTEXTS)
@@ -42,7 +45,9 @@ def selected(value=None):
 
 
 def authority_module(name):
-    if name in JOURNAL_CONTEXTS:
+    if name in UNIVERSE_CONTEXTS:
+        from tools.okx_overnight import f4full_authority as authority
+    elif name in JOURNAL_CONTEXTS:
         from tools.okx_overnight import f4journal_authority as authority
     elif name in NOW_CONTEXTS:
         from tools.okx_overnight import f4now_authority as authority
@@ -70,6 +75,14 @@ def authority_module(name):
 
 def context():
     if not selected():return None
+    if os.environ.get(KEY) in UNIVERSE_CONTEXTS:
+        name=os.environ[KEY];authority=authority_module(name)
+        return dict(name=name,root=CONTROL/'f4-full-universe-recovery-20261120-v1',stage=CONTROL/'f4-stage-7',
+            stage_name='f4-stage-7',first=authority.FIRST,deadline=authority.DEADLINE,
+            prep_end=authority.PREP_END,token=authority.TOKEN,worker_token=authority.WORKER_TOKEN,
+            manifest=authority.MANIFEST,origin=CONTROL/'f4-shared/canonical-origin-stage7.json',
+            native_pair=(('native-46-2g','native-47-1g') if name==FULL_UNIVERSE_CORRECTED_NAME
+                else ('native-44-2g','native-45-1g')))
     if os.environ.get(KEY) in JOURNAL_CONTEXTS:
         name=os.environ[KEY];authority=authority_module(name)
         return dict(name=name,root=CONTROL/'f4-journal-recovery-20261119-v1',stage=CONTROL/'f4-stage-6',
@@ -142,6 +155,7 @@ def prefix():
     return f'import os;os.environ[{KEY!r}]={os.environ[KEY]!r};' if selected() else ''
 
 def stage_pattern():
+    if os.environ.get(KEY) in UNIVERSE_CONTEXTS:return 'f4-stage-[1-7]'
     if os.environ.get(KEY) in JOURNAL_CONTEXTS:return 'f4-stage-[1-6]'
     return 'f4-stage-[1-5]' if os.environ.get(KEY) in NOW_CONTEXTS else 'f4-stage-[1-4]'
 
@@ -150,4 +164,5 @@ def expanded_cap(name=None):
 
 def allocation_stages():
     return tuple('f4-stage-'+str(n) for n in range(1,
+        8 if os.environ.get(KEY) in UNIVERSE_CONTEXTS else
         7 if os.environ.get(KEY) in JOURNAL_CONTEXTS else 6))

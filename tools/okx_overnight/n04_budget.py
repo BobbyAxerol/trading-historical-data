@@ -294,8 +294,9 @@ class DailyLedger:
                 require(actual['requests']==actual['response_bytes']==0,'N04_WORK_ACCOUNTING_FIELDS')
                 elapsed=now_ms-row['started_ms']
                 if stopped_work_proof_sha256 is not None:
-                    from tools.okx_overnight import f4journal_authority
-                    elapsed=f4journal_authority.stopped_wall(self.db,token=token,row=row,
+                    from tools.okx_overnight import f4journal_authority, f4full_authority
+                    stopped=(f4full_authority if token==f4full_authority.OLD_SHARED else f4journal_authority)
+                    elapsed=stopped.stopped_wall(self.db,token=token,row=row,
                         actual=actual,proof_sha256=stopped_work_proof_sha256,now_ms=now_ms)
                 actual['wall_millis']=max(actual['wall_millis'],elapsed)
             if any(actual[key]>limits[key] for key in CAPS):blocked='N04_ACTUAL_COST_EXCEEDS_DURABLE_RESERVATION'

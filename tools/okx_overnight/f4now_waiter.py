@@ -13,7 +13,7 @@ import time
 from tools.okx_overnight import f4r_context as c,f4now_authority as a
 from tools.okx_overnight import f4_production18_runtime as r,n04_budget as daily
 from tools.okx_overnight.authority import exclusive_json
-if os.environ.get(c.KEY) in c.JOURNAL_CONTEXTS:a=c.authority_module(os.environ[c.KEY])
+if os.environ.get(c.KEY) in (*c.JOURNAL_CONTEXTS,*c.UNIVERSE_CONTEXTS):a=c.authority_module(os.environ[c.KEY])
 
 NOT_BEFORE=a.FIRST  # No mandatory next-day wait; exact retained original clock.
 FOLDER=r.ROOT/'waiter'
@@ -21,6 +21,9 @@ UNIT='primus-hmd-okx-f4-now-waiter-20261119.service'
 UNIT_PREFIX='primus-hmd-okx-f4-now-'
 if os.environ.get(c.KEY) in c.JOURNAL_CONTEXTS:
     UNIT_PREFIX='primus-hmd-okx-f4-journal-'
+    UNIT=UNIT_PREFIX+'waiter-20261119.service'
+if os.environ.get(c.KEY) in c.UNIVERSE_CONTEXTS:
+    UNIT_PREFIX='primus-hmd-okx-f4-full-'
     UNIT=UNIT_PREFIX+'waiter-20261119.service'
 
 def read(path):return json.loads(r.read(path,65536))

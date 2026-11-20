@@ -80,38 +80,60 @@ class PublicHistory:
         self.root=Path(storage);self.guard=guard;self.charge=charge;self.manifest_pin=manifest_sha256
         require(self.root.is_absolute() and self.root.resolve()==self.root,'F4_HISTORY_PUBLIC_PHYSICAL_ROOT')
         self.manifest=self.root/'_primus_metadata/release_manifest.json'
+        before=_identity(self.manifest)
         self.raw=pinned(self.manifest,manifest_sha256,4*MIB);charge('read_bytes',len(self.raw))
         self.manifest_identity=_identity(self.manifest);self.root_node=(self.root.stat().st_dev,self.root.stat().st_ino)
-        self.references={};self.readers={};self.closed=False
+        require(before==self.manifest_identity,'F4_HISTORY_PUBLIC_MANIFEST_CHANGED_DURING_INITIAL_HASH')
+        self.references={};self.readers={};self.descriptors={};self.closed=False
         values=json.loads(self.raw)['datasets'];require(len(values)<=128,'F4_HISTORY_PUBLIC_MANIFEST_CAP')
         self.entries={v['dataset_id']:v for v in values}
         require(len(self.entries)==len(values),'F4_HISTORY_PUBLIC_NO_DUPLICATE_DATASET')
         self.check()
 
     def check(self):
+        try:return self._check()
+        except BaseException:
+            self.closed=True;self.readers.clear();self.references.clear();self.descriptors.clear()
+            raise
+
+    def _check(self):
         require(not self.closed,'F4_HISTORY_PUBLIC_CYCLE_CLOSED');self.guard()
         require((self.root.stat().st_dev,self.root.stat().st_ino)==self.root_node and _identity(self.manifest)==self.manifest_identity,
             'F4_HISTORY_PUBLIC_ROOT_OR_MANIFEST_IDENTITY_DRIFT')
-        raw=pinned(self.manifest,self.manifest_pin,4*MIB);self.charge('read_bytes',len(raw))
-        require(raw==self.raw,'F4_HISTORY_PUBLIC_MANIFEST_CANNOT_REPIN')
+        # Exact initial SHA + per-call full inode identity + final SHA. No
+        # per-leg global JSON reread and no cache survives this cycle/CAS.
         for path,identity in self.references.values():
             require(path.resolve()==path and _identity(path)==identity,'F4_HISTORY_PUBLIC_DESCRIPTOR_OR_INDEX_DRIFT')
         for reader in self.readers.values():
             require(_LiquidityReader._signature(reader)==reader.index_stat,'F4_HISTORY_PUBLIC_ORIGINAL_INDEX_DRIFT')
 
     def close(self):
-        if not self.closed:self.check();self.closed=True
+        if not self.closed:
+            try:
+                self.check()
+                raw=pinned(self.manifest,self.manifest_pin,4*MIB);self.charge('read_bytes',len(raw))
+                require(raw==self.raw and _identity(self.manifest)==self.manifest_identity,
+                    'F4_HISTORY_PUBLIC_MANIFEST_CANNOT_REPIN')
+            finally:
+                self.closed=True;self.readers.clear();self.references.clear();self.descriptors.clear()
     def __enter__(self):self.check();return self
     def __exit__(self,*args):self.close()
 
     def descriptor(self,dataset):
         self.check();require(dataset in {CORE_ID,RFQ_ID,NITRO_ID} and dataset in self.entries,
             'F4_HISTORY_PUBLIC_ONLY_EXISTING_RELEASED_DATASET')
+        if dataset in self.descriptors:
+            from copy import deepcopy
+            return deepcopy(self.descriptors[dataset])
         ref=self.entries[dataset]['release_index_reference'];path=_path(self.root,ref['path'])
+        before=_identity(path)
         raw=pinned(path,ref['sha256'],4*MIB);self.charge('read_bytes',len(raw));identity=_identity(path)
+        require(before==identity,'F4_HISTORY_PUBLIC_DESCRIPTOR_CHANGED_DURING_INITIAL_HASH')
         if dataset in self.references:require(self.references[dataset]==(path,identity),'F4_HISTORY_PUBLIC_NO_DESCRIPTOR_SWITCH')
         self.references[dataset]=(path,identity)
-        return json.loads(raw),ref['sha256']
+        value=(json.loads(raw),ref['sha256']);self.descriptors[dataset]=value
+        from copy import deepcopy
+        return deepcopy(value)
 
     def core_profiles(self):
         body,pin=self.descriptor(CORE_ID)

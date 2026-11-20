@@ -90,7 +90,8 @@ def initial_origin(frozen,measured):
     require(reg['mode']=='canary' and reg['source_zip_sha256']==body['source_sha256']
         and reg['scope_sha256']==body['scope_sha256'] and reg['activation_binding']==body['activation'],
         'F4_ONGOING_HOST_ORIGINAL_CANARY_PROVENANCE_NOT_NEW_AUTHORITY')
-    origin=('canonical-origin-stage6.json' if result_path.is_relative_to(ROOT/'f4-stage-6') else
+    origin=('canonical-origin-stage7.json' if result_path.is_relative_to(ROOT/'f4-stage-7') else
+        'canonical-origin-stage6.json' if result_path.is_relative_to(ROOT/'f4-stage-6') else
         'canonical-origin-stage5.json' if result_path.is_relative_to(ROOT/'f4-stage-5') else
         'canonical-origin-stage4.json' if result_path.is_relative_to(ROOT/'f4-stage-4') else
         'canonical-origin-stage3.json' if result_path.is_relative_to(ROOT/'f4-stage-3') else
@@ -232,6 +233,11 @@ def run(mode):
     frozen = ongoing.certificate(cert_raw, expected_sha256=config['commissioning_certificate_sha256'],
         activation=config['activation_binding'], scope=config['scope_sha256'], source_sha256=config['source_zip_sha256'])
     proof_reg = dict(config)
+    from tools.okx_overnight import f4full_anchor as anchor
+    if anchor.enabled():
+        proof_reg.update(root_frontier_sha256=hashlib.sha256(frontier_raw).hexdigest(),
+            metadata_anchor_sha256=frontier.get('metadata_anchor_sha256'),
+            manifest_sha256=frontier['current_manifest_sha256'])
     commission = worker.RootCommission(proof_reg, frozen)
     measured.canonical_inodes=initial_origin(frozen,measured)
     measured.last_allocation_facts=None
@@ -303,6 +309,9 @@ def run(mode):
                 allocation_baseline_bytes=allocation['output_bytes'], growth_baseline_bytes=baseline['allocation_bytes'],
                 host_namespaces={key:os.readlink('/proc/self/ns/'+key) for key in ('net','pid','ipc')})
             bounded_idle=False
+            if anchor.enabled():
+                reg.update(root_frontier_sha256=hashlib.sha256(frontier_raw).hexdigest(),
+                    metadata_anchor_sha256=frontier.get('metadata_anchor_sha256'))
             if mode!='eth-archive':
                 reg['mode_rotation']=dict(state=frontier.get('mode_rotation',rotation.empty()),
                     proposal_sha256=hashlib.sha256(encoded(proof['rotation'])).hexdigest())
@@ -357,6 +366,9 @@ def run(mode):
                 settlement_path=str(settlement_path), settlement_sha256=hashlib.sha256(worker.worker.bounded(settlement_path)).hexdigest(),
                 root_frontier_promoted=False, actual_archive_idle=mode=='eth-archive')
             if 'mode_rotation' in reg:result['actual_bounded_idle']=bounded_idle
+            if anchor.enabled():
+                result.update(root_frontier_sha256=reg['root_frontier_sha256'],
+                    metadata_anchor_sha256=reg['metadata_anchor_sha256'])
             totals = shared.totals(int(time.time()*1000)//daily.DAY)
             heartbeat_stamp=int(time.time()*1000)
             heartbeat = operations.heartbeat(activation=config['activation_binding'], scope=config['scope_sha256'],
