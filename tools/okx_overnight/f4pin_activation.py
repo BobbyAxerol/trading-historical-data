@@ -76,6 +76,9 @@ def begin():
     assert c.context()['name']==c.PIN_NAME and time.time()<a.PREP_END-180 and not ROOT.exists()
     card=read(activation.REPO/a.DOC)
     assert sha(card)==a.PROPOSAL and card==subprocess.check_output(['git','show',a.CARD_COMMIT+':'+a.DOC])
+    clock=read(activation.REPO/a.CLOCK_DOC)
+    assert sha(clock)==a.CLOCK_PROPOSAL and clock==subprocess.check_output(
+        ['git','show',a.CLOCK_COMMIT+':'+a.CLOCK_DOC])
     for module in ('f4pin_activation','f4pin_authority','f4r_context','f_finish_budget','f4now_day',
             'f_finish_f4_whole_fit','f4_production18_costs','f4_production18_runtime','f4_production18_control'):
         name='tools/okx_overnight/'+module+'.py'
@@ -94,6 +97,7 @@ def begin():
         assert all(before['per_stage']['F4'][k]+a.REMAINING_MAX[k]<=v
             for k,v in zip(('cpu_millis','read_bytes','output_bytes'),a.STAGE_CAP))
         ROOT.mkdir(mode=0o700);exclusive_bytes(ROOT/'approved-card.md',card)
+        exclusive_bytes(ROOT/'approved-clock-amendment.md',clock)
         for relative in ('manifest-bridge.json','initial-metadata-bridge.json',
                 'previous-read-manifest.json','read-manifest.json'):
             exclusive_bytes(ROOT/relative,read(OLD/relative))
@@ -103,7 +107,7 @@ def begin():
             actual_profile=profile,host=host,finite_before=before,whole_before=whole,
             remaining_combined_maximum=a.REMAINING_MAX,whole_caps=WHOLE_CAPS))
         # Both old PREPs were already fully settled FAILED; no settlement here.
-        receipt=a.install(db,proposal_raw=card,source_sha256=source,
+        receipt=a.install(db,proposal_raw=card,clock_raw=clock,source_sha256=source,
             closeout_proof_sha256=proof_pin,manifest_bridge_sha256=bridge_pin,now_ms=now())
         exclusive_json(ROOT/'authority.json',receipt)
         from tools.okx_overnight import f4now_day

@@ -7,10 +7,15 @@ DOC='OKX_F4_PIN_CONTRACT_FINAL_PROPOSAL_20261120.md'
 CARD_COMMIT='ac8de2355aa47b6eef705732a63eb8662de65979'
 PROPOSAL='f5e1c2327cb1ee5e61a5ea752f6264a89728bb7c47883dddb9dba7456a9759fc'
 OWNER='Duyệt F4 PIN-CONTRACT FINAL đúng card'
+CLOCK_DOC='OKX_F4_PIN_PREP_CLOCK_AMENDMENT_20261120.md'
+CLOCK_COMMIT='7a9f5a1a7421a53bf8157f724b7472b08233f221'
+CLOCK_PROPOSAL='fdc3ab323a22138c598ca979ef30ebde6f0041a8bcd25e30fe62f9cbe8467a97'
+CLOCK_OWNER='Duyệt, làm luôn đì'
 TABLE='f4_pin_contract_authority_20261120'
 PARENT_SHA='db455938dfbf0914df1032ff676078cb0f28668b08a62aa076db8f307ef57f1c'
 FIRST,DEADLINE=parent.FIRST,parent.DEADLINE
-PREP_END=1795160674  #20Nov07:44:34UTC /14:44:34VN; no launch-relative reset.
+PREVIOUS_PREP_END=1795160674
+PREP_END=1795195800  #20Nov17:30UTC /21Nov00:30VN; explicit clock-only amendment.
 MANIFEST,OLD_MANIFEST,BINDING=parent.MANIFEST,parent.OLD_MANIFEST,parent.BINDING
 WORKER_TOKEN=parent.WORKER_TOKEN
 TOKEN=hashlib.sha256(b'F4-PIN-CONTRACT-20261120-PREP-ONCE').hexdigest()
@@ -34,6 +39,8 @@ def exists(db):
 def expected():
     return dict(schema='HMD_F4_PIN_CONTRACT_AUTHORITY_V1',proposal_sha256=PROPOSAL,
         owner_approval=OWNER,parent_authority_sha256=PARENT_SHA,binding=BINDING,
+        clock_amendment_sha256=CLOCK_PROPOSAL,clock_owner_approval=CLOCK_OWNER,
+        previous_prep_end_epoch=PREVIOUS_PREP_END,
         first_epoch=FIRST,prep_end_epoch=PREP_END,deadline_epoch=DEADLINE,
         manifest_sha256=MANIFEST,predecessor_manifest_sha256=OLD_MANIFEST,
         new_caps=NEW,inclusive_caps=CAPS,prep_reservation=PREP,pricing_prep=PRICING_PREP,
@@ -74,8 +81,9 @@ def authority(db):
     return body,pin
 
 
-def install(db,*,proposal_raw,source_sha256,closeout_proof_sha256,manifest_bridge_sha256,now_ms):
+def install(db,*,proposal_raw,clock_raw,source_sha256,closeout_proof_sha256,manifest_bridge_sha256,now_ms):
     finite.require(hashlib.sha256(proposal_raw).hexdigest()==PROPOSAL
+        and hashlib.sha256(clock_raw).hexdigest()==CLOCK_PROPOSAL
         and FIRST*1000<=now_ms<(PREP_END-180)*1000,'F4PIN_CARD_FIXED_CLOCK')
     with finite.transaction(db):
         finite._meta(db,BINDING,now_ms);_,pin=parent.authority(db)

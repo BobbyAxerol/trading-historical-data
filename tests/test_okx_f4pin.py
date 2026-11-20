@@ -108,8 +108,11 @@ class PinContract(unittest.TestCase):
 
 class PinAuthority(unittest.TestCase):
     def test_exact_card_clocks_caps_and_same_worker(self):
-        self.assertEqual(a.PREP_END,1795160674)
-        self.assertLess(a.PREP_END,a.parent.PREP_END)
+        self.assertEqual(a.PREVIOUS_PREP_END,1795160674)
+        self.assertEqual(a.PREP_END,1795195800)
+        self.assertLess(a.PREVIOUS_PREP_END,a.PREP_END)
+        self.assertLess(a.PREP_END,a.DEADLINE)
+        self.assertEqual(a.expected()['clock_amendment_sha256'],a.CLOCK_PROPOSAL)
         self.assertEqual(a.WORKER_TOKEN,a.parent.WORKER_TOKEN)
         self.assertEqual(a.PRICING_PREP['cpu_millis'],8600000)
         self.assertEqual(a.REMAINING_MAX['cpu_millis'],12000000)
