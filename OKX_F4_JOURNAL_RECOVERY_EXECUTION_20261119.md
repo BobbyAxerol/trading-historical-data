@@ -173,3 +173,24 @@ Physical disk snapshot after stop (not symlink totals or packet-only growth):
 `/mnt/primus_market_data_01`1,086,665,846,784B available. Logical IO above is
 repeated read/decode accounting, NOT additional stored data. No cleanup
 was authorized or performed in this card.
+
+## 20 November — recovery card preparation, not a new canary approval
+
+Bobby approved preparing the complete recovery card (“Duyệt làm tiếp nhé”).
+Read-only checks confirm stage6 exit1/noOOM/restart0/PID0 and both parent/
+waiter MainPID0. Original finite/shared holds remain FULL/PENDING; no closeout,
+new authority, source replacement, tests/container starts, GET, CAS or updater
+installation was performed while preparing the proposal.
+
+Current manifest is now `bed43ab1eec7f7297093e529ba833823f86946a0f702cdb7141f745b382add5e`.
+Exact retained eef bytes and current bed bytes were compared: only Binance
+daily's audit_sha256 and top updated_at differ; all six eligible full OKX
+entries remain identical. No runtime read-anchor was adopted or manifest
+rewritten. The explicit initial pin transition and strictly bounded future
+metadata-only compatibility exception are PROPOSALS in the new card, not
+permission inferred from preparing it.
+
+Whole-pipeline proposed scope, profile-matching qualification, full retained
+debt, arithmetic, limits, fixed clocks, stop rules and one approval are in
+[F4 FULL-UNIVERSE RECOVERY](OKX_F4_FULL_UNIVERSE_RECOVERY_PACKET_20261120.md).
+New ceilings/starts/exceptions require approval of that fully specified card.
