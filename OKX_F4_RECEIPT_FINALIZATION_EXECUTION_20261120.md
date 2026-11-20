@@ -30,3 +30,15 @@ Accounting: settle original FULL PREP at full3500CPU/64GiBread/2GiBout with
 failure retained. The new PREP is1600CPU/32GiBread/1GiBout. Combined price
 includes both5100CPU/96GiBread/3GiBout; financial settlement never closes the
 old hold twice or relabels the old failure PASS. Original global costs remain.
+
+## Activated / frozen
+
+Source694b017 committed separately. New authoritydb455938… activated after
+fresh actual7-container quiescence and exact manifest checks. Original FULL
+PREP settled FAILED at its full3500/64GiB/2GiB; new1600/32GiB/1GiB PREP
+is the only pending hold. No stage6 settlement repeated, stop/counter cleared,
+new GET, financial stage7 or updater start.
+
+Native48 frozen:413 source members,1000 executions; complete prior987
+multiset retained plus13 new regressions. Exact config/ZIP/ID hashes are in
+the separately committed native qualification card.
