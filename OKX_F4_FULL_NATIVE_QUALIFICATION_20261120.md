@@ -46,3 +46,29 @@ Same 409 members, ZIP and 952-test inventory as native44:
 
 Native45 is authorized once with 1 GiB instead of 2 GiB; all other worker,
 parent, source, network and fixed-clock bounds above remain unchanged.
+
+## One shared pre-Work correction / native46
+
+Native45 PASS 952/952, zero errors/failures/skips; 68.6229 CPU-seconds,
+69.2194 wall-seconds, peak RSS 311,108 KiB, noOOM/restart0.
+The subsequent initial full-density measurement stopped before Work at the
+original cumulative OLD fence. Its source, inspect, result, full debt and
+diagnosis remain immutable; no initial ongoing measurement was started.
+
+The card's single correction is committed as `ba3e253f6445c5df310cc90c1814aa1a19f47375`:
+bounded batch copying and deferred secondary-index construction only on the NEW
+private union SQLite. Full reconciliation/integrity/SHA, immutable old data,
+IDs/revisions and phase caps remain unchanged. Regression 952 and focused78
+PASS; the full union test module is now explicit in the native inventory.
+Runtime `pre-market-source-correction.json` authenticates the retained failure
+and zero provider/market starts before corrected qualification.
+
+Native46 /2 GiB: 410 members, 987 executions; all original916 retained.
+
+- ZIP SHA256: `c8635113021cdfb5487367330e9c78c4344909a8b32f370901f1326708dca069`
+- Config SHA256: `7bfcf96f2b2749212adac7a83d826dfc76023123b93589edeebe4453418930a2`
+- Test IDs SHA256: `38def455bc86a84c3d059db9ae4e07ac3152a6950ff3eb5bee073b28c623871c`
+
+Same original offline profile and bounds; this is start3 of4 newly authorized
+native starts. Only native47/1 GiB may follow a native46 PASS, with identical
+ZIP/members/inventory. There is no further correction or market retry.
