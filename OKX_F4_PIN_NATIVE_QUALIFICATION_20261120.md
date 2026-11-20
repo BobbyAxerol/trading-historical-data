@@ -36,3 +36,9 @@ wall 72.244493 seconds, peak RSS 311,024 KiB. This is not market acceptance.
 - Identical 1,011-execution multiset: `3d232ddd9ee7fd724a94a4993750492143d33c8de8756a1ca96051c148963347`.
 - Same 416 source members and original native caps; only memory is 1 GiB.
 - Frozen root `f4-pin-contract-final-20261120-v1/native-51-1g`.
+
+Native51 subsequently passed all 1,011 executions, zero failures/errors/skips;
+container `9944dc6af0975f7e57fe3d3c64e00b121898e4d53940162a871c83ac6125b439`
+actually exited 0, no OOM, restart count zero. Reported CPU 76.776027 seconds,
+wall 77.079978 seconds, peak RSS 313,164 KiB. Both profiles retain the exact
+same frozen ZIP and inventory. Fresh matching/FIT/commissioning remain distinct.

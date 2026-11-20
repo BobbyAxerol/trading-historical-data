@@ -76,3 +76,32 @@ committed and36 focused regressions PASS. Full qualification/market work
 requires the external holder to release the ordinary slot AND fresh clock/
 resource/accounting checks inside the approved fixed window. No approval
 reset, automatic late execution, new quota request or success claim here.
+
+## Owner-approved clock-only continuation — 20 November, evening VN
+
+The earlier BLOCKED/no-activation checkpoint above is historical. At
+20:48 VN the ordinary slot was observed free, but PREP had expired. Bobby
+explicitly approved only extending PREP to **21 November 00:30 VN /
+20 November 17:30 UTC**, replying “Duyệt, làm luôn đì”. Immutable amendment
+commit `7a9f5a1a7421a53bf8157f724b7472b08233f221`, SHA
+`fdc3ab323a22138c598ca979ef30ebde6f0041a8bcd25e30fe62f9cbe8467a97`.
+All caps, starts, old costs and pipeline deadline remain unchanged.
+
+Source `af77ffa` authenticates both committed documents, records both hashes
+and the previous/new fixed clocks in the one authority record. No old record
+was rewritten and no second PREP was created. All36 focused tests PASS again.
+Actual normal-slot activation returned
+`PIN_PREP_ACTIVATED_OLD_FULL_DEBITS_RETAINED`; no provider request/stage7 start.
+
+Native50/2GiB and native51/1GiB each actually PASS **1,011 executions**, zero
+failures/errors/skips, clean exit0/noOOM/restart0. Both use ZIP
+`19eb883fc55da85fee393351af213f0f949ee7567cdc4242ee19e0e3ab143f16`,
+416 members, execution-ID SHA
+`3d232ddd9ee7fd724a94a4993750492143d33c8de8756a1ca96051c148963347`.
+All original1,000 execution IDs retained; configs separately frozen/committed.
+Actual CPU71.643708/76.776027s, peak RSS311,024/313,164KiB. No old48/49 PASS
+was relabelled. Exact configuration/container hashes are in the native card.
+
+The new-source finite matching measurement is now running through the normal
+slot and existing image, offline1CPU/2GiB; ongoing1GiB follows only on PASS.
+This is not canary, publication, updater commissioning or F4 completion.
