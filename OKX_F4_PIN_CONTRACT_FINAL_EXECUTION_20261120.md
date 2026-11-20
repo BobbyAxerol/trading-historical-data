@@ -1,5 +1,12 @@
 # F4 PIN-CONTRACT FINAL — actual execution
 
+**Latest status, 20 November 2026 21:18 VN: STOP_SOURCE_EMPTY_RETAINED;
+F4 NOT COMPLETE.** Native qualification and complete FIT passed, but the
+actual stage7 canary exited1 on unresolved BNB native metrics. Both financial
+ledgers are closed with zero pending reservations; canonical manifest and
+consumer environments are unchanged. The earlier running/queue observations
+below are historical, not current state. See the final closeout section.
+
 Owner explicitly approved `Duyệt F4 PIN-CONTRACT FINAL đúng card`.
 Immutable card: commitac8de2355aa47b6eef705732a63eb8662de65979;
 SHAf5e1c2327cb1ee5e61a5ea752f6264a89728bb7c47883dddb9dba7456a9759fc.
@@ -161,3 +168,74 @@ installation -> actual three-mode scheduled observation -> steady-cap
 restoration/closeout. Any failure stops with evidence, no market retry.
 The original archive calendar remains03:00UTC/10:00VN; a descriptor/active
 unit/fixture is never substituted for a genuine scheduled-cycle result.
+
+## Actual source failure and conservative closeout — 20 November 21:18 VN
+
+The actual canary stopped **exit1/noOOM/restart0**. Its container identity is
+unchanged `05d6d3deffc897225ac24d090a9544a7d940e0228d19b8e79bb686b0fe390cb8`.
+Both waiter and canary host units are failed/MainPID0/NRestarts0. The waiter
+retains `STOP_RETAINED_NO_RETRY`; the production failure retains
+`F4_SUPERVISOR_NONZERO_ACTUAL_EXIT_RETAIN_NO_RETRY`. No further market start.
+
+Exactly **9 real public GETs /137,521 response bytes** were authenticated
+against all nine original fsynced request/response/receipt SHA joins:
+
+- Five native OHLCV pages for BTC/ETH/SOL/BNB/DOGE perpetual, 300 rows each:
+  **1,500 fetched native rows**, private and not consumer accepted/published.
+- Four BNB-USDT-SWAP metrics requests: open interest, account long/short,
+  top-trader account ratio and top-trader position ratio. All four returned
+  HTTP200, code0, `data=[]`, 31 bytes each. Requested 5m window was
+  13 November 2026 08:35–16:55 UTC (15:35–23:55 VN), exclusive upper end.
+
+The native journal correctly retains `SOURCE_EMPTY_UNRESOLVED`, not EOF,
+zero-valued metrics, a complete gap-free interval or an accepted frontier.
+The subsequent full source audit refuses this incomplete window at
+`F4_AUDIT_ONE_COMPLETED_WINDOW_AND_BOUNDED_CURRENT`, stopping the transaction.
+The bounded planner resumes at the old certified frontier with overlap; it
+does not jump a historical gap. This source/coverage problem is not an OOM,
+resource refusal or a passing commissioning result.
+
+Official [OKX Trading Statistics documentation](https://www.okx.com/docs-v5/en/#trading-statistics-rest-api-get-contract-open-interest-history)
+describes the latest1,440 entries for these contract statistics endpoints.
+At5m that represents five days of dense samples; the requested window was
+about seven days old. A rolling-history limit is a plausible explanation,
+**not proven solely by this empty response**: the same documentation also
+mentions historical availability dates and pagination. No additional latest/
+older probe was made, and permanent BNB unavailability is not inferred.
+
+Closeout source commit `aee54b4` has six generated terminal-proof refusal
+tests, all PASS, and ran once through the ordinary Bobby `primus-build`
+slot. It checked exact source/cycle/container/unit/manifest identities before
+settling the original shared work and finite stage7 reservations. All prior
+failed PREPs and other costs remain unchanged. The finite stage7 row is now
+FAILED with fault `SOURCE_EMPTY_BNB_NATIVE_METRICS_RETAINED`; both ledgers
+have **zero pending reservations**. No token, clock, stop or quota was reset.
+
+Closeout receipt SHA-256:
+`911036735cc75c5d2e31e6e7199914f40785119a00a218aba6957d64245c2003`.
+It is retained at `f4-pin-contract-final-20261120-v1/failed-canary-closeout.json`
+under the existing physical F control root. Full reserved non-network costs
+were conservatively charged, **not labelled actual measured CPU/read/disk**;
+network charges retain the real9GET/137,521B. Finite cumulative charged CPU
+160,821.323s/read2,671,351,076,656B/output127,645,253,632B includes previous
+work and conservative debits, not the observed cost of this canary alone.
+
+Read-only post-closeout physical disk measurement: PIN control679,911,424B;
+stage7 control143,921,152B allocated. Volume `/dev/sda` available
+1,083,223,056,384B; system `/dev/vda1` available164,188,356,608B at that
+observation. All raw/partial/candidate/checkpoint/qualification/failure
+evidence is retained; no payload/image deletion or duplicate canonical copy.
+
+Canonical manifest remains exact
+`bed43ab1eec7f7297093e529ba833823f86946a0f702cdb7141f745b382add5e`.
+No CAS, scheduled successor, three-environment publication, root install,
+updater timer or real three-mode scheduled acceptance occurred. Existing
+consumer endpoints/environments are untouched. No image build/pull,
+other-project change, push or merge occurred.
+
+**Current disposition: STOP_SOURCE_EMPTY_RETAINED_NO_MARKET_RETRY;
+QUALIFICATION_AND_FIT_PASS; ACTUAL_CANARY_FAILED; F4_NOT_COMPLETE.**
+The pre-market correction52/53 is not a post-market retry allowance. Any
+recovery must first resolve the stale-source/gap policy without filling or
+silently certifying missing metrics, and needs separately bounded execution
+authority; it cannot reuse this consumed stage7 start or relabel receipts.
