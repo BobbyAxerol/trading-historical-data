@@ -20,3 +20,26 @@ No GET/build/publish/install/updater/raw deletion or other-project changes.
 
 Actual results and immutable configuration hashes will be appended; no PASS
 or completed worker is claimed by this preparation record.
+
+## Admission and native76 configuration
+
+Functional source commit `adac0cbc3d41f827ee85bf28fef364526d50d9b4`.
+Admission via ordinary Bobby primus-build PASS: exact healthy monitor,
+terminal predecessors, original no-pending ledgers and unchanged manifest;
+V1 conservative debit recorded separately, V2 PREP reserved. No V1 root or
+authority reopened. Exact matching container names absent.
+
+125 source regressions PASS/0skip on existing Python3.12 (3.613s).
+Preliminary hostPython3.10 run retained125tests/2errors: interpreter lacks
+sqlite_errorcode/errorname required by those SQLite fixtures; not native PASS.
+No dependency/environment install or source weakening was used.
+
+Native76:2GiB,447 source members,1143 expected test executions. Retains the
+original1122 execution multiset plus additional regression executions.
+
+- source ZIP: daa8dafdecc84487ff0f51e824e8ef08f331e28abe281798cc2cbda8da33a565
+- config: 2e7afbcf3b8ab27c012dc6475fea034488c7385c21ac31ee4a4fc83c6aab1db9
+- test-ID multiset: 57207a5145caabaf8b9e45e7b346bcb5021bbd24031cb1f1e93347f4c241c483
+
+Configuration is a separate review commit after the functional source. Start
+still requires fresh remaining-pipeline fit/host/profile/exact frozen hashes.
