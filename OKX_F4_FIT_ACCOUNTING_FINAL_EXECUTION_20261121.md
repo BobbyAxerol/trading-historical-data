@@ -45,3 +45,14 @@ Execution IDs SHA256 `2d2cbf8ab53e2cda4bad0c5991a7a9dccdf8359683e98da7c184505e65
 The actual original-ledger authority and transitive origin check PASS,
 authority SHA256 `882883455643fc03e0fa5f4565bf7a6556f2ec6b786d6e36d6c0e044d9589ee1`.
 Source/config hashes are committed separately before spending native62.
+
+## Native62 actual PASS and native63 freeze
+
+Native62 actual PASS1097/1097,0failure/error/skip, exit0/noOOM/restart0.
+Container `127d38bc0339fc6531155c772b413e7c5b3f8840493723aab04a0c2d01f4dd24`.
+CPU74.757062s; read1464082213B; peak RSS306548KiB; wall75.179s.
+Frozen source remains `c666dff9ab1e6f3a2878528569699f6f27a7acd07624ab364ca50d64dec8ab60`.
+Native63/1GiB config SHA256 `e9ade00936453f45d3239381ba15d7d06b1b976ef6d15b5cde2efd272ab41b32`.
+Exact1097 IDs SHA256 `2d2cbf8ab53e2cda4bad0c5991a7a9dccdf8359683e98da7c184505e65babf20`.
+Native63 is frozen from commit `d49f874fb61899b3c5aadc13bf020e543af3e404`;
+it is not yet started or claimed PASS at this checkpoint. No GET or market start.
