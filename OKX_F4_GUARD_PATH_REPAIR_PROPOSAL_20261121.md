@@ -103,8 +103,12 @@ Không chiếm slot khi chỉ đợi. Theo dõi bằng sleep30–60giây.
 
 ## 7. Clock và deadline
 
-Tối đa90phút kể từ activation, nhưng **hard end21Nov11:00UTC/18:00VN**;
-không activate sau09:30UTC. Planning/read-only diagnosis của lượt này cũng
+Tối đa120phút kể từ activation, nhưng **hard end21Nov11:00UTC/18:00VN**;
+không activate sau09:00UTC. Đây là trần, không phải ETA: worst-case gồm
+4×660giây native+parent,2×1830giây matching+parent,320giây source/tests và
+260giây closeout =6880giây, nhỏ hơn7200giây. Phải FIT lại phần còn lại trước
+mỗi start; không cấp lại thời gian sau khi chờ slot.
+Planning/read-only diagnosis của lượt này cũng
 tính trong quota, không lấy PREP cũ đã settled. Ghi clock thực trước sửa
 source đầu tiên; không tự gia hạn hay đặt lại clock sau lỗi fixture/slot bận.
 Deadline whole-F22Nov09:50:38UTC giữ nguyên; đây không phải cam kết chạy
