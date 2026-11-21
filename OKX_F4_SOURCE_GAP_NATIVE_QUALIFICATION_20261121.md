@@ -5,7 +5,7 @@ PREP hard end21November18:00VN, pipeline22November14:00VN, no resets.
 Source commit `a46b1e463e7ead48c11df9aa611dbd0f365338b1` follows the focused
 stage8 integration commit `c1dcb3b`. No market worker is admitted here.
 
-## Native54 — frozen, not yet executed
+## Native54 — actual PASS, zero skips
 
 Source ZIP SHA256:
 `c13d52c694b2826955b248331d89a56ff592e4088527d7b54f805100ff42ec93`
@@ -44,3 +44,21 @@ The original finite PREP remains pending as a separate accounting view.
 Real read-only transitive bridge authentication PASS against approved pin
 `f3484d82bf50598f31e14d78a6a8bd2b5227bddbfd8aceb80b755a6d7f1d3cad`.
 No canonical data, manifest, installed environment or timer was changed.
+
+Native54 actual terminal: exit0/noOOM/restart0,1069/1069 PASS,zero skips,
+77,929CPU-s/78,306wall-s,309.656KiB peak RSS,1.462.701.881read/decode bytes.
+Observed actual container/kernel/security/mount profile matched the frozen
+config. These are observed usage, not a refund of the conservative PREP.
+
+## Native55 — identical source, frozen before start
+
+Config SHA256:
+`de910c278e528594e5126dbe710315534eb0e8e32e91f97ad9e7c1b113da323c`
+
+Source ZIP remains
+`c13d52c694b2826955b248331d89a56ff592e4088527d7b54f805100ff42ec93`.
+Execution-ID multiset remains
+`0fbaf05123e64a283402f405bdaba1788d36fbe72934109d12e9c8384ee4b412`.
+Source-object commit recorded by freeze55 is config-only predecessor
+`c0651c28c154f8a25608f92bcb55a31f2820151e`; every frozen source byte is
+unchanged from54. Native55 is1CPU/1GiB/swap0/offline, same original caps.
