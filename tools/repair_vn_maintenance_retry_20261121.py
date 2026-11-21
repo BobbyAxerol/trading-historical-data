@@ -7,6 +7,7 @@ from pathlib import Path
 import resource
 import signal
 import subprocess
+import tarfile
 import time
 import zipfile
 
@@ -24,6 +25,8 @@ MANIFEST = 'f3484d82bf50598f31e14d78a6a8bd2b5227bddbfd8aceb80b755a6d7f1d3cad'
 # Never a refreshed thirty-minute clock: stop at 20:10 Asia/Saigon.
 FIRST = 1795264800  # 12:40 UTC, before the first retained clock at12:48:20
 DEADLINE = FIRST + 1800
+R1_FIRST = 1795272283  # first planning after exact VN-M1-R1 approval
+R1_DEADLINE = R1_FIRST + 1200  # 22:04:43 Asia/Saigon, never refreshed by queue
 
 
 def inspect():
@@ -198,14 +201,127 @@ def deploy():
     print('STARTED_ONE_CORRECTIVE_CYCLE', after['id'])
 
 
+def container_file(relative):
+    raw = docker('cp', CONTAINER+':/app/'+relative, '-').stdout
+    with tarfile.open(fileobj=io.BytesIO(raw), mode='r:*') as archive:
+        members = [m for m in archive.getmembers() if m.isfile()]
+        assert len(members) == 1 and members[0].size < 1024**2
+        return archive.extractfile(members[0]).read()
+
+
+def activate_r1():
+    assert time.time() < R1_DEADLINE - 720, 'not enough fixed approved wall time'
+    assert not (ROOT / 'activation-r1-intent.json').exists(), 'one extra start only'
+    assert json.loads((ROOT / 'closed-before-provider.json').read_bytes())['provider_attempts'] == 0
+    assert json.loads((ROOT / 'offline-tests-r1.json').read_bytes())['returncode'] == 0
+    meta, files = payload('-r1')
+    original_meta, original_files = payload()
+    assert files['collectors/data_health_maintenance.py'] == original_files['collectors/data_health_maintenance.py']
+    assert files['collectors/vn_maintenance_recovery.py'] == (REPO / 'collectors/vn_maintenance_recovery.py').read_bytes()
+    state = RUNTIME / 'state/maintenance/vn_m1_20261121'
+    assert not (state / 'claimed.json').exists()
+    assert not (ROOT / 'claimed.json').exists()
+    assert (RUNTIME / 'state/maintenance/vn_daily_progress.json').read_bytes() == (ROOT / 'original-progress.json').read_bytes()
+    assert os.access(RUNTIME / 'state/maintenance', os.W_OK)
+    before = inspect()
+    assert before['mounts'] == meta['before']['mounts']
+    assert str(RUNTIME / 'state')+':/app/state:rw' in before['mounts']
+    assert str(RUNTIME / 'releases')+':/app/releases:ro' in before['mounts']
+    actual = json.loads(docker('inspect', CONTAINER).stdout)[0]
+    assert actual['Config']['User'] == '1000:1000'
+    assert actual['Config']['Env'].count('PRIMUS_HMD_MAINTENANCE_VN_DAILY_LIVE_APPROVED=approved') == 1
+    for name in ('collectors/data_health_maintenance.py', 'collectors/vn_maintenance_recovery.py'):
+        assert sha(container_file(name)) == original_meta['files_sha256'][name], 'deployed source drift'
+    manifest()
+    prior_raw = (ROOT / 'authority.json').read_bytes()
+    prior = json.loads(prior_raw)
+    assert prior['deadline_epoch'] == DEADLINE and prior['request_limit'] == 100
+    save(ROOT / 'authority-original-m1.json', prior_raw)
+    grant = dict(prior, card='VN-M1-R1', first_epoch=R1_FIRST, deadline_epoch=R1_DEADLINE,
+                 prior_costs_retained=True, prior_provider_attempts=0,
+                 starts_cap=1, prior_bootstrap_start_consumed=True,
+                 clock_note='exact approved20min extension; all original cumulative caps unchanged')
+    save(ROOT / 'authority-r1.json', js(grant))
+    save(ROOT / 'activation-r1-intent.json', js(dict(epoch=time.time(), before=before,
+         candidate_sha256=meta['zip_sha256'], first_epoch=R1_FIRST,
+         deadline_epoch=R1_DEADLINE, prior_authority_sha256=sha(prior_raw),
+         original_prep_cpu_reserved=160, cycle_cpu_remaining=440)))
+    if before['state']['Running']:
+        docker('stop', '--time', '30', CONTAINER, timeout=40)
+    stopped = inspect()
+    save(ROOT / 'activation-r1-stopped.json', js(stopped))
+    assert not stopped['state']['Running'] and stopped['state']['Pid'] == 0
+    copy(CONTAINER, {'collectors/vn_maintenance_recovery.py': files['collectors/vn_maintenance_recovery.py']})
+    assert container_file('collectors/vn_maintenance_recovery.py') == files['collectors/vn_maintenance_recovery.py']
+    assert container_file('collectors/data_health_maintenance.py') == files['collectors/data_health_maintenance.py']
+    assert not inspect()['state']['Running'], 'concurrent external container start'
+    # Publish the explicitly extended grant only after the corrected helper is
+    # installed and verified. Retain both immutable authority versions.
+    save(ROOT / 'authority-r1-install.tmp', js(grant))
+    os.replace(ROOT / 'authority-r1-install.tmp', ROOT / 'authority.json')
+    docker('start', CONTAINER)
+    after = inspect()
+    save(ROOT / 'activation-r1-started.json', js(dict(epoch=time.time(), after=after,
+         helper_sha256=sha(files['collectors/vn_maintenance_recovery.py']))))
+    assert after['state']['Running'] and after['restart_count'] == before['restart_count']
+    print('VN-M1-R1_STARTED_ONE_EXTRA_ACTIVATION', CID, 'hard_end_VN=22:04:43')
+
+
+def verify_r1():
+    started = json.loads((ROOT / 'activation-r1-started.json').read_bytes())
+    before = json.loads((ROOT / 'original-progress.json').read_bytes())
+    current = json.loads((RUNTIME / 'state/maintenance/vn_daily_progress.json').read_bytes())
+    report = json.loads((RUNTIME / 'state/maintenance/vn_daily.json').read_bytes())
+    receipt_path = RUNTIME / 'state/maintenance/vn_m1_20261121/cycle-result.json'
+    receipt = json.loads(receipt_path.read_bytes()) if receipt_path.exists() else {}
+    heartbeat = json.loads((RUNTIME / 'state/heartbeats/maintenance_vn_daily.json').read_bytes())
+    monitor = json.loads((RUNTIME / 'state/monitoring/discord_monitor.json').read_bytes())
+    state = inspect()
+    manifest()
+    prefix_ok = all(current['done'].get(k) == v for k,v in before['done'].items())
+    assert prefix_ok
+    from datetime import datetime
+    fresh = lambda value: datetime.fromisoformat(value).timestamp() >= started['epoch']-1
+    passed = (receipt.get('status') == 'pass' and report.get('status') == 'pass'
+              and report.get('completed_symbols') == 398 and len(current['done']) == 398
+              and report.get('raw_audit_status') == report.get('matrix',{}).get('status') == 'pass'
+              and not report.get('errors') and fresh(report['updated_at'])
+              and heartbeat.get('status') in ('ok','sleeping') and fresh(heartbeat['updated_at'])
+              and monitor.get('status') == 'pass' and not monitor.get('blocked_checks')
+              and time.time()-datetime.fromisoformat(monitor['updated_at']).timestamp() < 180
+              and state['state']['Running'])
+    hashes = {}
+    if receipt.get('status') == report.get('status') == 'pass':
+        total = 0
+        import hashlib
+        for feature in ('open','high','low','close','volume'):
+            path = RUNTIME / 'storage/vn/equity/daily_matrix' / (feature+'.parquet')
+            total += path.stat().st_size
+            assert total <= 128*1024**2
+            digest = hashlib.sha256()
+            with path.open('rb') as stream:
+                for block in iter(lambda: stream.read(1024**2), b''): digest.update(block)
+            hashes[feature] = digest.hexdigest()
+        assert hashes == report['matrix']['hashes']
+    result = dict(status='PASS' if passed else 'WAIT_OR_FAILED', prefix339_unchanged=prefix_ok,
+         completed_symbols=len(current['done']), report_status=report.get('status'),
+         cycle=receipt, matrix=report.get('matrix'), matrix_hashes_verified=hashes,
+         heartbeat={k:heartbeat.get(k) for k in ('status','updated_at','peak_rss_mb')},
+         monitor={k:monitor.get(k) for k in ('status','operational_status','updated_at','blocked_checks')},
+         manifest_unchanged=True, container=state, updated_epoch=time.time())
+    if passed: save(ROOT / 'verification-r1.json', js(result))
+    print(json.dumps(result))
+
+
 if __name__ == '__main__':
     import argparse
     parser = argparse.ArgumentParser()
-    parser.add_argument('step', choices=('prepare', 'test', 'deploy', 'prepare_r1', 'test_r1', 'close_failed'))
+    parser.add_argument('step', choices=('prepare', 'test', 'deploy', 'prepare_r1', 'test_r1', 'close_failed', 'activate_r1', 'verify_r1'))
     args = parser.parse_args()
     assert os.getuid() == os.geteuid() == 1000 and Path.cwd().resolve() == REPO
-    assert os.environ.get('PRIMUS_HMD_VN_M1_APPROVED') == 'approved'
-    assert FIRST <= time.time() < DEADLINE
+    r1 = args.step in ('activate_r1', 'verify_r1')
+    assert os.environ.get('PRIMUS_HMD_VN_M1_R1_APPROVED' if r1 else 'PRIMUS_HMD_VN_M1_APPROVED') == 'approved'
+    assert (R1_FIRST <= time.time() < R1_DEADLINE) if r1 else (FIRST <= time.time() < DEADLINE)
     from tools.okx_overnight.f4_host_profile import enforce
     enforce(memory_bytes=1024**3)
     resource.setrlimit(resource.RLIMIT_CPU, (20, 25)); signal.alarm(120)

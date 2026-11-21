@@ -243,7 +243,7 @@ manifest change, new image/container, provider substitution or quota reset.
 An extra activation still requires a fresh FIT check against the fixed20:10VN
 end; an approval received too late cannot silently refresh that clock.
 
-### VN-M1-R1 — proposed one extra activation, NOT approved
+### VN-M1-R1 — proposal (explicitly approved; execution below)
 
 This is needed because my first activation failed at the read-only artifact
 path, not because the owner omitted approval. Request **one additional start**
@@ -271,3 +271,24 @@ means retained evidence and stop, **no second data cycle/retry or start**.
 No manifest publication/repin, F4 matching, another service, new universe,
 fallback, raw deletion, push/merge or host/global change. Exact requested
 approval: **Duyệt VN-M1-R1 đúng card**.
+
+### VN-M1-R1 approved activation window
+
+Owner: “duyệt: Duyệt VN-M1-R1 đúng card”. First retained planning clock:
+**21:44:43 Asia/Saigon**,21November; hard end **22:04:43**, including all prep,
+slot waiting and closeout. No CPU/read/output/request budget reset. Reuse the
+13/13 offline-candidate fixtures; no extra fixture/image/test loop is started.
+
+Preflight found same container had been externally started at19:58:11VN
+after the retained stopped receipt at19:58:02. Caller is unknown; do not claim
+it remained stopped. It is idle with the expired original grant, unchanged
+deployed source hashes, no claim/provider IO,339 byte-identical checkpoints.
+The approved extra activation includes stopping this idle instance, retaining
+its terminal state, installing only the exact tested helper, verifying it,
+and one start. Same CID/image/gated command/user/mounts/resources. Old and new
+authority documents are retained separately; the extended grant becomes
+visible only after corrected-helper verification while the container is stopped.
+
+The activation controller also records intent before mutation, rejects reuse,
+source/config/mount/manifest drift and insufficient720s remaining time.
+Consumer/manifest publication and F4 remain outside this recovery.
