@@ -80,7 +80,11 @@ def window(document):
     require(type(document) is dict and type(document.get('frontier')) is dict,
         'F4_CYCLE_EXACT_VENUE_DOCUMENT')
     data=deepcopy(document['frontier']);data['instrument']=Instrument(**data['instrument'])
-    result=Window(Frontier(**data),document['start_ms'],document['end_ms'])
+    bootstrap=None
+    if 'bootstrap' in document:
+        from tools.okx_overnight.f4gap_bootstrap import from_document
+        bootstrap=from_document(document['bootstrap'])
+    result=Window(Frontier(**data),document['start_ms'],document['end_ms'],bootstrap)
     require(result.document()==document,'F4_CYCLE_VENUE_DOCUMENT_ROUNDTRIP');return result
 
 

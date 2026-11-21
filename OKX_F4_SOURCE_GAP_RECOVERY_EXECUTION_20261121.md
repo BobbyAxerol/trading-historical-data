@@ -1,6 +1,6 @@
 # F4 SOURCE-GAP RECOVERY — execution, 21/11/2026
 
-## Current status — PREP source checked; activation/probe not yet started
+## Current status — source probe PASS; bootstrap source under qualification
 
 Owner approved both immutable documents:
 
@@ -38,12 +38,46 @@ The exact60 queries cover20 native streams × latest/old/begin-end boundary;
 the64GET total cap includes any failures. No adaptive universe/interval
 substitution. Store exact request/raw/hash before parsing and settlement.
 
+## Actual activation and one source probe
+
+PREP was admitted through the normal Bobby build slot at about11:16 VN.
+The immutable authority and original PREP hold were appended; stage7 was not
+restarted or settled again. One frozen ZIP probe completed at11:17:47 VN:
+**60/60 observations,60 GET,171.803 response bytes,60,77 wall seconds**.
+Process peak RSS629.120 KiB within the actual1CPU/1GiB/swap0 profile.
+These are observed usage; financial conservative reservations remain distinct.
+The probe debited its full300 CPU-s/2GiB read/128MiB output allowance, plus
+the actual60 GET/171.803 response bytes. PREP remains pending; shared pending0.
+
+All20 latest native streams have a complete six-hour candidate grid:
+**21/11/2026 [05:15,11:15) VN**,72 buckets per instrument/feature.
+All20 old-window queries returned empty, still SOURCE_EMPTY_UNRESOLVED and
+not EOF/retention proof. No source rows are canonical or consumer-released.
+Evidence under the private recovery root: `probe/source-proof.json`,
+`probe/completion.json`,60 observations and original durable wire receipts.
+
+## Bootstrap source regression
+
+Added an explicit typed bootstrap path; the default contiguous path still
+requires genuine overlap. New independent capture audits reuse all four
+original native/raw/wire/grid auditors and original typed Zstd Parquet writer.
+The immutable index copies only metadata, preserves old rows/shard references,
+and records two separate accepted intervals plus SOURCE_UNRESOLVED disposition.
+Subsequent normal tail append preserves this gap disposition.
+
+**102 scoped host regression tests PASS,zero skips in12,089s**, normal slot,
+actual1CPU/2GiB. Includes generated real Parquet/native/index regressions and
+old contiguous/source/candidate/cycle suites. An earlier run exposed a real
+missing upper-bound check in the old contiguous Window guard; fixed it to
+require start<certified_end. Also corrected a fixture's timestamp boundary
+and used the same QualificationError type in new shape validation.
+This is not full native54/55, full-density matching, acceptance or release.
+
 ## Next conditional steps
 
-Authenticate committed config/cards and actual quiescent predecessor,
-mount/health/disk/profile → append authority and reserve original PREP →
-one≤15minute probe at1CPU/1GiB. No canonical payload, manifest, environment
-or timer is changed by these entry points.
+Finish host planner/controller integration, then freeze the complete new
+source for native54/55 and fresh matching density/FIT. No canonical payload,
+manifest, environment or timer has changed in this execution.
 
 Fresh recent proof must pass before developing/freezing the bootstrap
 worker and its full native/matching qualification. Empty old responses stay

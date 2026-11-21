@@ -23,7 +23,7 @@ def validate_tail(windows,rows):
     """Pure shape/value checks (schema field list is lazy native); not trust."""
     shape=group(windows);first=windows[0];instrument=first.frontier.instrument
     require(type(rows) is list and 0<len(rows)<=MAX_ROWS
-        and [row.get('time') for row in rows]==list(range(first.frontier.certified_end_ms,
+        and [row.get('time') for row in rows]==list(range(first.new_start_ms,
             first.end_ms,first.frontier.validate())),
         'F4_CANONICAL_ONLY_FULL_NEW_TAIL_NO_OLD_OVERLAP_REWRITE')
     fields=set(projection.fields(shape['kind'],shape['amount_scale']));weight=0

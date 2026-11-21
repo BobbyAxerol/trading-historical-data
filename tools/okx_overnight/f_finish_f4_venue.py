@@ -61,16 +61,29 @@ class Window:
     frontier:Frontier
     start_ms:int
     end_ms:int
+    bootstrap:object=None
+
+    @property
+    def new_start_ms(self):
+        return self.start_ms if self.bootstrap is not None else self.frontier.certified_end_ms
 
     def request(self):
         step=self.frontier.validate()
         require(type(self.start_ms) is type(self.end_ms) is int
             and self.frontier.covered_from_ms<=self.start_ms<self.end_ms
             and self.start_ms%step==self.end_ms%step==0,'F4_VENUE_EXACT_INCREMENTAL_GRID')
-        require(self.start_ms>=self.frontier.certified_end_ms-(DAY if step==DAY else 5*MINUTE)
-            and self.end_ms>self.frontier.certified_end_ms
-            and self.end_ms-self.start_ms<=step*(300 if self.frontier.kind in {'daily','minute'} else 100),
-            'F4_VENUE_BOUNDED_OVERLAP_NO_HISTORICAL_EXPANSION_OR_BACKLOG_JUMP')
+        if self.bootstrap is None:
+            require(self.start_ms>=self.frontier.certified_end_ms-(DAY if step==DAY else 5*MINUTE)
+                and self.start_ms<self.frontier.certified_end_ms
+                and self.end_ms>self.frontier.certified_end_ms
+                and self.end_ms-self.start_ms<=step*(300 if self.frontier.kind in {'daily','minute'} else 100),
+                'F4_VENUE_BOUNDED_OVERLAP_NO_HISTORICAL_EXPANSION_OR_BACKLOG_JUMP')
+        else:
+            from tools.okx_overnight.f4gap_bootstrap import Bootstrap
+            require(type(self.bootstrap) is Bootstrap,'F4GAP_TYPED_EXPLICIT_BOOTSTRAP_NOT_OVERLAP_WAIVER')
+            self.bootstrap.validate(self.frontier)
+            require((self.start_ms,self.end_ms)==(self.bootstrap.start_ms,self.bootstrap.end_ms),
+                'F4GAP_FROZEN_BOOTSTRAP_RANGE_EXACT')
         inst=self.frontier.instrument
         require(inst.expiry_ms is None or self.end_ms<=inst.expiry_ms,'F4_VENUE_NO_POST_EXPIRY_FETCH')
         if self.frontier.kind=='minute':
@@ -83,12 +96,16 @@ class Window:
 
     def document(self):
         self.request()
-        return dict(dataset_id=DATASETS[self.frontier.kind],frontier=asdict(self.frontier),
+        body=dict(dataset_id=DATASETS[self.frontier.kind],frontier=asdict(self.frontier),
             start_ms=self.start_ms,end_ms=self.end_ms,window_end_exclusive=True,
             source_snapshot_sha256=self.frontier.snapshot_sha256,
             coverage_certificate_sha256=self.frontier.certificate_sha256,
             exact_overlap_comparison_required=True,source_empty_is_eof=False,
             accepted_frontier_advanced=False,consumer_released=False)
+        if self.bootstrap is not None:
+            body.update(bootstrap=self.bootstrap.document(),exact_overlap_comparison_required=False,
+                independent_source_audit_required=True,historical_gap_disposition='SOURCE_UNRESOLVED')
+        return body
 
 
 def next_window(frontier,*,now_ms,count=None):

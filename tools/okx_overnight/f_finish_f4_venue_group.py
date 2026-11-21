@@ -30,7 +30,7 @@ def group(windows):
     bars=kinds in {('minute',),('daily',)}
     require(bars or kinds==METRIC_KINDS,'F4_GROUP_BARS_SINGLE_OR_ALL_FOUR_NATIVE_METRICS_IN_ORDER')
     dimensions=lambda w:(w.frontier.instrument,w.frontier.covered_from_ms,w.frontier.certified_end_ms,
-        w.frontier.snapshot_sha256,w.start_ms,w.end_ms)
+        w.frontier.snapshot_sha256,w.start_ms,w.end_ms,w.bootstrap)
     require(all(dimensions(window)==dimensions(first) for window in windows),
         'F4_GROUP_SAME_NATIVE_ID_LIFECYCLE_SNAPSHOT_AND_CERTIFIED_GRID')
     documents=[window.document() for window in windows]

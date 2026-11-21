@@ -115,10 +115,14 @@ def prepare(candidate,journals,windows,*,storage,manifest_sha256,wire,cycle,dead
     current=grouped.audit_project(journals,windows,wire=wire,cycle=cycle,deadline_ms=deadline_ms,
         max_pages=max_pages,guard=guard,charge=charge)
     options={} if read_context is None else dict(context=read_context)
-    public=published.overlap(storage,windows,manifest_sha256=manifest_sha256,guard=guard,charge=charge,**options)
-    comparison=reconcile(current,public,windows,wire=wire,cycle=cycle,guard=guard,charge=charge)
+    if windows[0].bootstrap is None:
+        public=published.overlap(storage,windows,manifest_sha256=manifest_sha256,guard=guard,charge=charge,**options)
+        comparison=reconcile(current,public,windows,wire=wire,cycle=cycle,guard=guard,charge=charge)
+    else:
+        public,comparison=_bootstrap_proof(current,windows,storage=storage,
+            manifest_sha256=manifest_sha256,wire=wire,cycle=cycle,guard=guard,charge=charge,options=options)
     require(public['certificates'][0]['index']==candidate.old_index,'F4_CANDIDATE_EXACT_PRIOR_INDEX_NOT_LATEST')
-    fresh=[row for row in current['rows'] if row['time']>=windows[0].frontier.certified_end_ms]
+    fresh=[row for row in current['rows'] if row['time']>=windows[0].new_start_ms]
     if not fresh:return dict(status='F4_PRIVATE_VERIFIED_OVERLAP_NO_NEW_TAIL_NOT_RELEASE',consumer_released=False)
     folder=shape['group_sha256'];path=candidate.folder/folder;guard();path.mkdir(mode=0o700)
     require(path.resolve()==path and path.stat().st_dev==candidate.folder.stat().st_dev,
@@ -135,9 +139,47 @@ def prepare(candidate,journals,windows,*,storage,manifest_sha256,wire,cycle,dead
             maximum=4*MIB,guard=guard,charge=charge)
         reference=dict(path=candidate.prefix+'/'+folder+'/feature-provenance.jsonl',sha256=digest,bytes=len(body),
             rows=len(lineage),includes_new_and_dual_overlap_acquisitions=True)
-    candidate.append(windows,fresh,certificate=public['certificates'][0],overlap=comparison,shard=shard)
+    if windows[0].bootstrap is None:
+        candidate.append(windows,fresh,certificate=public['certificates'][0],overlap=comparison,shard=shard)
+    else:
+        candidate.append_bootstrap(windows,fresh,certificate=public['certificates'][0],source_proof=comparison,shard=shard)
     return dict(status='F4_PRIVATE_ORIGINAL_SOURCE_PUBLIC_OVERLAP_TYPED_TAIL_INDEXED_NOT_RELEASE',
         group=shape,source_reports=current['source_reports'],public_proof=public,overlap=comparison,
         shard=shard,feature_provenance_reference=reference,actual_terminal_required=True,
         reader_both_real_users_and_publication_required=True,accepted_frontier_advanced=False,
         consumer_released=False,updater_commissioned=False,provider_requests=0,raw_deleted=0)
+
+
+def _bootstrap_proof(current,windows,*,storage,manifest_sha256,wire,cycle,guard,charge,options):
+    """Independent new source AND original immutable old tail, no fake overlap.
+
+    Does not waive old index, full native/wire/feature audits, host authority,
+    installed reader, terminal container, both real users or atomic CAS.
+    """
+    from tools.okx_overnight.f4gap_bootstrap import gap
+    shape=grouped.group(windows);_wire(wire,windows,cycle);first=windows[0]
+    require(shape['kind']=='metrics' and current.get('report',{}).get('group')==shape
+        and current['report'].get('full_source_and_wire_audits_performed') is True
+        and current['report'].get('status')=='F4_PRIVATE_ALL_FEATURES_AUDITED_PROJECTED_NOT_RELEASE',
+        'F4GAP_ALL_FOUR_CURRENT_FEATURE_SOURCE_AND_WIRE_AUDITS')
+    first.bootstrap.validate(first.frontier)
+    old=published.probe(storage,first.frontier.kind,first.frontier.instrument,
+        manifest_sha256=manifest_sha256,guard=guard,charge=charge,**options)
+    certificates=[]
+    for window in windows:
+        frontier,certificate=published._certificate(window.frontier.kind,window.frontier.instrument,
+            old['certificate']['series_summary'],old['rows'],snapshot=old['certificate']['snapshot_sha256'],
+            index=old['certificate']['index'],witness=old['physical'])
+        require(frontier==window.frontier,'F4GAP_PINNED_ACTUAL_OLD_TAIL_FOR_EVERY_NATIVE_FEATURE')
+        certificates.append(certificate)
+    require(old['rows'][-1]['time']+first.frontier.validate()==first.frontier.certified_end_ms
+        and first.start_ms>first.frontier.certified_end_ms
+        and [r['time'] for r in current['rows']]==list(range(first.start_ms,first.end_ms,300000)),
+        'F4GAP_OLD_RANGE_PRESERVED_AND_NEW_ISLAND_FULL_GRID_NOT_INTERPOLATED')
+    comparison=dict(status='F4GAP_INDEPENDENT_SOURCE_AND_PINNED_OLD_TAIL_NOT_RELEASE',
+        group_sha256=shape['group_sha256'],snapshot_sha256=first.frontier.snapshot_sha256,
+        coverage_certificate_sha256=first.frontier.certificate_sha256,
+        new_rows=len(current['rows']),overlap_rows=0,gap=gap(first),consumer_released=False,
+        source_audit_sha256=hashlib.sha256(encoded(current['source_reports'])).hexdigest())
+    return dict(certificates=certificates,physical=old['physical'],old_rows=old['rows'],
+        report=dict(status='F4GAP_ACTUAL_OLD_SDK_PROOF_NO_CONTIGUOUS_OVERLAP')),comparison

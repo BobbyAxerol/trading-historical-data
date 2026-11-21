@@ -166,6 +166,33 @@ class TailIndex:
 
     def append(self,windows,rows,*,certificate,overlap,shard):
         """Append ONE exact new tail; no unqualified source/overlap authority."""
+        require(all(w.bootstrap is None for w in windows),
+            'F4_INDEX_CONTIGUOUS_APPEND_CANNOT_ACCEPT_A_BOOTSTRAP')
+        return self._append(windows,rows,certificate=certificate,overlap=overlap,shard=shard)
+
+    def append_bootstrap(self,windows,rows,*,certificate,source_proof,shard):
+        """One separately source-audited metrics island, never a fake overlap.
+
+        Current raw/native/grid/wire audits and the actual old SDK tail are
+        produced by prepare_bootstrap(). Metadata alone is not publication.
+        """
+        from tools.okx_overnight.f4gap_bootstrap import gap
+        first=windows[0];first.request()
+        require(self.dataset_id==METRICS_ID and all(w.bootstrap==first.bootstrap for w in windows)
+            and first.bootstrap is not None and type(source_proof) is dict
+            and source_proof.get('status')=='F4GAP_INDEPENDENT_SOURCE_AND_PINNED_OLD_TAIL_NOT_RELEASE'
+            and source_proof.get('gap')==gap(first)
+            and source_proof.get('group_sha256')==validate_tail(windows,rows)['group_sha256']
+            and source_proof.get('snapshot_sha256')==self.snapshot
+            and source_proof.get('coverage_certificate_sha256')==first.frontier.certificate_sha256
+            and source_proof.get('new_rows')==len(rows)==72
+            and source_proof.get('overlap_rows')==0
+            and source_proof.get('consumer_released') is False,
+            'F4GAP_EXACT_INDEPENDENT_AUDIT_NOT_SUPPLIED_OVERLAP_SUCCESS')
+        return self._append(windows,rows,certificate=certificate,overlap=source_proof,shard=shard,
+            bootstrap=source_proof['gap'])
+
+    def _append(self,windows,rows,*,certificate,overlap,shard,bootstrap=None):
         require(self.db is not None and not self.closed,'F4_INDEX_SAME_OPEN_CANDIDATE')
         self._unchanged();shape=validate_tail(windows,rows);first=windows[0];frontier=first.frontier
         if self._membership is not None:
@@ -176,11 +203,13 @@ class TailIndex:
             and hashlib.sha256(encoded(certificate)).hexdigest()==frontier.certificate_sha256
             and certificate.get('snapshot_sha256')==self.snapshot and certificate.get('index')==self.old_index,
             'F4_INDEX_EXACT_FROZEN_OLD_CERTIFICATE_NOT_LATEST_OR_ACCEPTANCE')
-        require(overlap.get('status')=='F4_PRIVATE_EXACT_PROJECTED_OVERLAP_NOT_RELEASE'
+        require(overlap.get('status')==('F4_PRIVATE_EXACT_PROJECTED_OVERLAP_NOT_RELEASE' if bootstrap is None
+                else 'F4GAP_INDEPENDENT_SOURCE_AND_PINNED_OLD_TAIL_NOT_RELEASE')
             and overlap.get('snapshot_sha256')==self.snapshot
             and overlap.get('coverage_certificate_sha256')==frontier.certificate_sha256
             and overlap.get('new_rows')==len(rows) and type(overlap.get('overlap_rows')) is int
-            and overlap['overlap_rows']>0 and overlap.get('consumer_released') is False,
+            and (overlap['overlap_rows']>0 if bootstrap is None else overlap['overlap_rows']==0)
+            and overlap.get('consumer_released') is False,
             'F4_INDEX_EXACT_RECONCILED_OVERLAP_CONTEXT_NOT_SOURCE_AUTHORITY')
         inst=frontier.instrument;interval=rows[0]['interval'];key=(inst.inst_type,inst.inst_id,shape['kind'],interval)
         require(key not in self.touched,'F4_INDEX_ONE_TAIL_PER_NATIVE_SERIES_PER_CANDIDATE')
@@ -191,6 +220,11 @@ class TailIndex:
             and tuple(old[0][4:7])==(inst.base,inst.quote,inst.expiry_ms),
             'F4_INDEX_OLD_SERIES_AND_CERTIFIED_END_EXACT_NO_TRUNCATION')
         sid=old[0][0]
+        if bootstrap is not None:
+            require('SOURCE_UNRESOLVED_BETWEEN_ACCEPTED_INTERVALS' not in old[0][8]
+                and self.db.execute('SELECT 1 FROM coverage WHERE series_id=? AND end_ms>? LIMIT 1',
+                    (sid,frontier.certified_end_ms)).fetchone() is None,
+                'F4GAP_ONE_ISLAND_ONLY_NO_EXISTING_BOOTSTRAP_OR_HIDDEN_NEW_INTERVAL')
         require(shard.get('group_sha256')==shape['group_sha256'] and shard.get('native_codec_validated') is True
             and shard.get('amount_scale')==shape['amount_scale'] and shard.get('rows')==len(rows)
             and (shard.get('first_ms'),shard.get('last_ms'))==(rows[0]['time'],rows[-1]['time'])
@@ -205,7 +239,7 @@ class TailIndex:
             maximum=16*MIB,guard=self.guard,charge=self.charge)
         require(self.db.execute('SELECT 1 FROM parts WHERE path=? LIMIT 1',(relative,)).fetchone() is None,
             'F4_INDEX_NEW_PART_PATH_NEVER_REPLACES_AN_OLD_REFERENCE')
-        start,end=frontier.certified_end_ms,first.end_ms;step=frontier.validate()
+        start,end=first.new_start_ms,first.end_ms;step=frontier.validate()
         prior=self.db.execute('SELECT rowid,start_ms,end_ms,expected,observed,missing FROM coverage '
             'WHERE series_id=? ORDER BY end_ms DESC LIMIT 1',(sid,)).fetchone()
         require(prior is not None and prior[2]<=start,'F4_INDEX_NEW_COVERAGE_CANNOT_OVERLAP_OLD_INTERVAL')
@@ -219,8 +253,11 @@ class TailIndex:
                 require(self.db.execute('SELECT count(*) FROM coverage WHERE series_id=?',(sid,)).fetchone()[0]<4096,
                     'F4_INDEX_PUBLIC_COVERAGE_INTERVAL_CAP_NO_GAP_BRIDGING')
                 self.db.execute('INSERT INTO coverage VALUES(?,?,?,?,?,?)',(sid,start,end,len(rows),len(rows),0))
+            disposition=('SOURCE_UNRESOLVED_BETWEEN_ACCEPTED_INTERVALS' if bootstrap is not None
+                or 'SOURCE_UNRESOLVED_BETWEEN_ACCEPTED_INTERVALS' in old[0][8]
+                else 'PRESERVED_PRIOR_PLUS_EXACT_TAIL_NOT_FULL_HISTORY')
             self.db.execute('UPDATE series SET rows=rows+?,last_ms=?,source_complete=0,source_disposition=? WHERE id=?',
-                (len(rows),rows[-1]['time'],'PRESERVED_PRIOR_PLUS_EXACT_TAIL_NOT_FULL_HISTORY',sid))
+                (len(rows),rows[-1]['time'],disposition,sid))
             self._account()
         self.part_identities[relative]=identity
         self.touched[key]=dict(series_id=sid,old_rows=old[0][1],new_rows=len(rows),old_first_ms=old[0][2],
