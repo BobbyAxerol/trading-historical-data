@@ -156,9 +156,12 @@ def pending(db,*,now_ms):
         and 0<probe[2]<=PROBE['response_bytes'], 'F4GAP_SAME_PREP_AND_SUCCESSFUL_SOURCE_PROBE')
     import os
     from tools.okx_overnight import f4r_context as context
-    if os.environ.get(context.KEY)==context.GAP_PIN_NAME:
+    if os.environ.get(context.KEY) in (context.GAP_PIN_NAME,context.GAP_ARGV_NAME):
         from tools.okx_overnight import f4gap_native_final
         f4gap_native_final.authority(db,base_pin=pin)
+        if os.environ[context.KEY]==context.GAP_ARGV_NAME:
+            from tools.okx_overnight import f4gap_argv_authority
+            f4gap_argv_authority.authority(db,base_pin=pin)
     return body,pin
 
 

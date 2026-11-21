@@ -29,7 +29,8 @@ def build(config,*,policy=authority):
     # conditional maximum already includes native parent and all four density
     # parent envelopes, precreate and the finite source/control reserve.
     from tools.okx_overnight import f4r_context as context
-    native_max=(6 if packet.CONTEXT and packet.CONTEXT['name']==context.GAP_PIN_NAME else 4)
+    native_max=(7 if packet.CONTEXT and packet.CONTEXT['name']==context.GAP_ARGV_NAME else
+        6 if packet.CONTEXT and packet.CONTEXT['name']==context.GAP_PIN_NAME else 4)
     upper=(costs(cpu_millis=2*315000+2*330000+10000+300000,
         read_bytes=32*GIB,output_bytes=GIB) if selected is receipt else
         costs(cpu_millis=native_max*315000+4*330000+10000+650000,

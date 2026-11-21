@@ -236,3 +236,20 @@ Manifest remains exactly`f3484d82…`; stage8 absent, no market/CAS/timer/env
 change, GET unchanged. Keep every earlier debit and both pending PREP holds.
 Separate native-argv recovery approval is required; this source repair does
 not grant another attempt or turn the failed58 receipt into qualification.
+
+## Native-argv recovery explicitly approved —21November2026
+
+Owner confirmed **“Duyệt F4 NATIVE-ARGV RECOVERY đúng card.”** Exact card
+`dcf4e42`,SHA`fa28318b841602312356065389f253b84a2022bff20dceb110e0163a4b54c01f`.
+Separate immutable same-DB record authorizes ONLY60/2GiB→61/1GiB; failed58
+remains consumed and59 is forfeited. Seven attempt ceilings (six possible
+actual native containers), four matching ceilings, original financial and
+shared PREP, tokens, read pin and18:00VN/next14:00VN clocks all unchanged.
+Mandatory hashes, actual prior terminal/container observations and original
+pending finite/shared PREP are authenticated before activation. No GET or
+market start in this count amendment. Remaining two matching starts qualify
+only the final winning ZIP; no native or market retry after a failure.
+
+95 scoped authority/protocol/native/source regression tests PASS/zero skips
+in3,234s at1CPU/2GiB through the normal Bobby slot. Functional source must
+be committed first; each frozen config/hash is a separate later commit.

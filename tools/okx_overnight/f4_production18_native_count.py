@@ -102,6 +102,10 @@ def maximum():
         with sqlite3.connect((packet.activation.RUN/'budget.sqlite').as_uri()+'?mode=ro',uri=True) as db:
             from tools.okx_overnight import f4gap_authority
             f4gap_authority.pending(db,now_ms=int(time.time()*1000))
+            if packet.CONTEXT['name']==f4r_context.GAP_ARGV_NAME:
+                from tools.okx_overnight import f4gap_argv_authority
+                f4gap_argv_authority.authority(db)
+                return 61
             if packet.CONTEXT['name']==f4r_context.GAP_PIN_NAME:
                 from tools.okx_overnight import f4gap_native_final
                 f4gap_native_final.authority(db)
