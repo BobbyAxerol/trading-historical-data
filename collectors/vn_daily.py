@@ -18,6 +18,7 @@ from collectors.common.retry import SlidingWindowRateLimiter, retry_sync
 from collectors.common.storage import PartitionedParquetStore, read_partition_file, release_unused_memory
 from collectors.vn_daily_matrix import build_matrix
 from collectors.vn_daily_universe import build_universe_report, configured_equity_symbols, configured_external_symbols
+from collectors import vn_daily_schedule as cycle
 
 DATASET = "vn_equity_1d"
 _CONFIRMED_NO_DATA_MESSAGE = "không tìm thấy dữ liệu"
@@ -213,9 +214,9 @@ def run_symbol(
         logger.info("%s daily source confirmed no data: %s", symbol, exc)
         return "source_no_data"
     if df.empty:
-        manifest.update_symbol(symbol, last_error="empty_response", last_success_at=utc_now_iso())
-        logger.warning("%s daily returned no rows", symbol)
-        return "empty_response"
+        raise RuntimeError(f"{symbol} daily empty_response is not a successful source cycle")
+
+    cycle.validate_frame(df, symbol, start, end)
 
     result = store.append(
         df,
@@ -434,10 +435,13 @@ def main() -> None:
     limiter = SlidingWindowRateLimiter(max_calls=config.get("max_calls_per_minute", 18), period_seconds=60)
     schedule_state = JsonState("vn_daily_schedule.json")
     schedule = schedule_state.read()
+    schedule = cycle.recover_legacy_failure(schedule, heartbeat.state.read())
     last_run_date: str | None = schedule.get("last_run_date")
 
     while True:
-        if args.mode == "once" or should_run(args.schedule, last_run_date):
+        if args.mode == "once" or cycle.due(args.schedule, schedule):
+            schedule = cycle.begin(schedule)
+            schedule_state.write(schedule)
             end = _effective_end_date()
             failures: list[str] = []
             for symbol in symbols:
@@ -451,7 +455,7 @@ def main() -> None:
                         force_history=args.force_history,
                         resume_success_after=resume_success_after,
                     )
-                    heartbeat.beat(symbol=symbol)
+                    heartbeat.beat(status="error" if failures else "ok", symbol=symbol, failed_count=len(failures))
                 except Exception as exc:
                     Manifest(DATASET).update_symbol(symbol, last_error=str(exc), last_failed_at=utc_now_iso())
                     logger.exception("%s daily failed", symbol)
@@ -494,14 +498,15 @@ def main() -> None:
                 )
                 if audit["status"] != "pass":
                     failures.append(f"phase_e_audit={audit['status']}: {audit['failed_symbols'][:20]}")
+            schedule = cycle.finish(schedule, failures, symbols_count=len(symbols))
+            schedule_state.write(schedule)
+            last_run_date = schedule.get("last_run_date")
+            if failures:
+                heartbeat.beat(status="error", error="daily_cycle_failed", failed_count=len(failures))
+            else:
+                heartbeat.beat(status="ok", symbols_count=len(symbols), cycle_complete=True)
             if args.fail_on_symbol_error and failures:
                 raise RuntimeError("; ".join(failures))
-            last_run_date = datetime.now().strftime("%Y-%m-%d")
-            schedule_state.write({
-                "last_run_date": last_run_date,
-                "updated_at": utc_now_iso(),
-                "symbols_count": len(symbols),
-            })
         if args.mode != "live":
             break
         sleep_with_heartbeat(
