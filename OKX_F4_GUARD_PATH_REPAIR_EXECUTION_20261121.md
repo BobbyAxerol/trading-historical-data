@@ -25,3 +25,10 @@ Execution-ID SHA256:
 Targeted50 stdlib regression PASS in1.561s under actual1CPU/2GiB normal
 slot. One initial freeze invocation used the wrong CLI shape and failed
 before config/write/start; its cost remains included. No container consumed.
+
+Native64 actual PASS1109/0errors/0failures/0skips; exit0/noOOM/restart0.
+78.115356CPU-s,78.721wall-s,1464502335read/decodeB; peakRSS306156KiB.
+Actual container `b6abefe46cb6e49c7706b794ab98bcb3d6ef7cdb7742546893e41fb743da188a`.
+Native65/1GiB uses the exact same ZIP and execution-ID hash above; separate
+config SHA `a4435e2ab8057fbd97344cc053f6b85df5aead6902025c05630f4b0257e24f0f`.
+Native65 is frozen, not yet executed at this documentation checkpoint.
