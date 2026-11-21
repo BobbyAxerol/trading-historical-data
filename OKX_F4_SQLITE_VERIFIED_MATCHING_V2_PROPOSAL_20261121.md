@@ -8,9 +8,11 @@ this document. VN repair approval is not being treated as a matching retry.
 Complete offline native qualification → actual finite/ongoing matching → full
 remaining-pipeline pricing. The VN daily failure was genuinely repaired and
 validated separately (`cf616ab`, `95651c8`); no monitor waiver was used.
-Later, the distinct maintenance VN-daily job reported59 failed source updates
-with339/398 checkpoints retained. Its recovery (VN-M1) is not authorized by
-this matching-only proposal. Do not activate V2 while that global block remains.
+The later59-symbol maintenance failure was separately recovered by approved
+VN-M1-R1 (`4795544`, `e6b652c`, result `f9086aa`):398/398 resolved, raw/five
+matrices PASS,339-prefix preserved. Current monitor no longer has that block.
+This matching-only proposal does not authorize another VN operation or reuse
+its authority/budget. Separate VN recovery PASS is not V2 activation approval.
 Require fresh healthy monitor, all predecessor processes terminal and no
 pending ledger reservations at admission. Do not reopen the failed V1 root.
 
@@ -103,3 +105,35 @@ still needs its own complete measured grant.
 
 **Duyệt F4 SQLITE-VERIFIED MATCHING V2 đúng card**, including the retrospective
 full failed-admission debit and exact190000/116000/348000CPU caps above.
+
+## 11. Read-only readiness check — 22 November 2026, 00:18–00:20 VN
+
+Owner requested continuation (“tiêp nhé”). This check does not interpret that
+as approval of the new CPU cap increases/retrospective debit in section10.
+No new execution clock has started:100minutes starts only at first planning
+after explicit approval of this V2 card, never from the old V1/VN clocks.
+
+- Monitor00:18:05VN: `pass`, operational `pass_with_accepted_waivers`,
+  `blocked_checks=[]`; VN maintenance398/398 PASS, healthy/sleeping.
+- Canonical manifest remains exactly the section4 pin.
+- Original finite ledger:0PENDING,95 terminal reservations; no null `actual`,
+  `stop_reason=null`. Shared ledger:0PENDING;100SETTLED/1OVERRUN_STOP retained.
+- Fresh read-only sums match section3:finite185990.367CPU-s,
+  F4111544.812CPU-s, whole343301.473CPU-s. These are charged amounts,
+  not new physical CPU consumption or permission to reset old costs.
+- Original non-CPU charged totals remain:finite3138017408308B read /
+  142260305920B output;F41930494063924B /82812338176B;
+  whole7189513745716B /288277659648B. No ledger write/reservation was made.
+- No verified authority table or V1/V2 private execution root exists.
+  No running container was returned by the scoped `primus-hmd-f4` name check;
+  exact predecessor CID/process terminal authentication still belongs to the
+  approved admission, not a claim certified by that name filter.
+- Space sample:local159890214912B available (~148.9GiB),
+  volume1051803402240B (~979.6GiB), above105/305GiB space floors.
+  Recheck space/inodes/monitor/pins at actual admission.
+
+Only this proposal's readiness/prerequisite text was updated. No native test,
+matching worker, price scan, GET, authority/root, cap amendment, ledger debit,
+publication, timer/updater, dependency change or service restart was performed.
+Explicit V2 approval is still needed for the4000CPU-s accounting addition,
+of which only2000CPU-s/32GiB read/1GiB output/1GiB scratch is new execution.
