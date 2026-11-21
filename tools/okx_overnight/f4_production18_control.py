@@ -368,8 +368,8 @@ def heartbeat():
         stamp=now_ms()
         beat=operations.heartbeat(activation=config['activation_binding'],scope=config['scope_sha256'],
             source_sha256=config['source_zip_sha256'],cycle=publication['cycle'],mode='eth-rest',
-            phase=('SCHEDULED_COMPLETE_WITH_SOURCE_GAPS' if 'source_gap_probe_proof' in config
-                else 'SCHEDULED_COMPLETE'),manifest_sha256=publication['manifest_sha256'],
+            phase=operations.scheduled_phase(historical_gaps='source_gap_probe_proof' in config),
+            manifest_sha256=publication['manifest_sha256'],
             observed_ms=stamp,last_progress_ms=stamp,requests=original[0],response_bytes=original[1],
             pending_rows=0,paused_series=0)
         exclusive_json(ROOT/'heartbeat.json',beat)

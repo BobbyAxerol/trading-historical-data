@@ -76,3 +76,16 @@ class SourceJoinTests(unittest.TestCase):
         payload=operations.discord_payload(beat,reason='COMMISSIONING_TEST')
         self.assertIn('source_history_complete=false',payload['content'])
         self.assertFalse(beat['data_complete']);self.assertEqual(payload['allowed_mentions'],dict(parse=[]))
+
+    def test_gap_phase_is_typed_and_shared_by_protected_commissioning(self):
+        from tools.okx_overnight import f_finish_f4_operations as operations
+        self.assertEqual(operations.scheduled_phase(),'SCHEDULED_COMPLETE')
+        self.assertEqual(operations.scheduled_phase(historical_gaps=True),'SCHEDULED_COMPLETE_WITH_SOURCE_GAPS')
+        with self.assertRaises(QualificationError):operations.scheduled_phase(historical_gaps=1)
+
+    def test_documented_gap_heartbeat_joins_the_same_complete_proof_graph(self):
+        from tests import test_okx_finish_f4_operations as fixture
+        beat=fixture.heartbeat(phase='SCHEDULED_COMPLETE_WITH_SOURCE_GAPS')
+        with patch.object(fixture,'heartbeat',return_value=beat):body,documents=fixture.fixture()
+        value=fixture.ops.commissioning_bindings(fixture.frozen(body),documents=documents)
+        self.assertFalse(value['commissioned']);self.assertFalse(value['permanent_updater'])

@@ -50,7 +50,7 @@ Native54 actual terminal: exit0/noOOM/restart0,1069/1069 PASS,zero skips,
 Observed actual container/kernel/security/mount profile matched the frozen
 config. These are observed usage, not a refund of the conservative PREP.
 
-## Native55 — identical source, frozen before start
+## Native55 — actual PASS, zero skips
 
 Config SHA256:
 `de910c278e528594e5126dbe710315534eb0e8e32e91f97ad9e7c1b113da323c`
@@ -62,3 +62,21 @@ Execution-ID multiset remains
 Source-object commit recorded by freeze55 is config-only predecessor
 `c0651c28c154f8a25608f92bcb55a31f2820151e`; every frozen source byte is
 unchanged from54. Native55 is1CPU/1GiB/swap0/offline, same original caps.
+
+Native55:1069/1069 PASS,zero skips,exit0/noOOM/restart0;74,855CPU-s,
+75,272wall-s,309.976KiB peak RSS. Independent matching finite/ongoing both
+PASS against this same ZIP on real OLD data; neither is commissioning.
+
+## Single approved pre-market correction
+
+Before any market start, review found two protected commissioning verifiers
+still required the old SCHEDULED_COMPLETE literal; the new honest gap phase
+would therefore stop after publication. Also, ongoing config intentionally
+does not carry the finite probe: its gap warning must be selected from the
+frozen, protected source context, not a missing finite-only config key.
+Fix all producers/verifiers together; preserve old non-gap behavior and the
+strict existing proof graph, actual source/user/CAS/HTTP/settlement gates.
+
+This uses the card's ONE pre-market correction, native56/57 and two fresh
+matching starts, not new quota or a market retry. Old54/55 and both matching
+receipts stay PASS/retained and their complete financial costs remain.

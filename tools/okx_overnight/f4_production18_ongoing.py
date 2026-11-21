@@ -374,8 +374,8 @@ def run(mode):
             heartbeat_stamp=int(time.time()*1000)
             heartbeat = operations.heartbeat(activation=config['activation_binding'], scope=config['scope_sha256'],
                 source_sha256=work.source_sha256, cycle=cycle_pin, mode=mode,
-                phase=('SCHEDULED_COMPLETE_WITH_SOURCE_GAPS' if 'source_gap_probe_proof' in config
-                    else 'SCHEDULED_COMPLETE'),
+                phase=operations.scheduled_phase(historical_gaps=bool(f4r_context.context()
+                    and f4r_context.context()['name'] in f4r_context.GAP_CONTEXTS)),
                 manifest_sha256=final_manifest, observed_ms=heartbeat_stamp, last_progress_ms=heartbeat_stamp,
                 requests=totals['requests'], response_bytes=totals['response_bytes'], pending_rows=0, paused_series=0)
             exclusive_json(folder/'heartbeat.json', heartbeat)

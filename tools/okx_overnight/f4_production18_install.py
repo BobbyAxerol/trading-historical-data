@@ -570,7 +570,9 @@ def verify_commissioning(config,*,allow_pending_finite=False):
         scheduled=cycles['scheduled']
         require(beat['cycle']==scheduled['cycle'] and beat['source_sha256']==config['source_zip_sha256']
             and beat['manifest_sha256']==scheduled['manifest_sha256']
-            and beat['phase']=='SCHEDULED_COMPLETE' and beat['pending_rows']==beat['paused_series']==0,
+            and beat['phase']==operations.scheduled_phase(historical_gaps=bool(CONTEXT
+                and CONTEXT['name'] in f4r_context.GAP_CONTEXTS))
+            and beat['pending_rows']==beat['paused_series']==0,
             'F4_ROOT_ACTUAL_SCHEDULED_HEARTBEAT_BINDING')
         transport=PACKET/'alert-transport.json';protected(transport);alert=doc(transport,65536)
         payload=read(PACKET/'discord-payload.json',65536)

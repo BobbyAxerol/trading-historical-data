@@ -68,6 +68,11 @@ def checked_heartbeat(value):
     return expected
 
 
+def scheduled_phase(*,historical_gaps=False):
+    require(type(historical_gaps) is bool,'F4_OPERATIONS_EXPLICIT_GAP_PHASE_NOT_GREEN_WAIVER')
+    return 'SCHEDULED_COMPLETE_WITH_SOURCE_GAPS' if historical_gaps else 'SCHEDULED_COMPLETE'
+
+
 def assess(value, *, now_ms, maximum_age_ms=120000):
     """Freshness is operator progress only, never source/worker acceptance."""
     value = checked_heartbeat(value)
@@ -201,7 +206,7 @@ def commissioning_bindings(frozen, *, documents):
         and beat['source_sha256'] == body['source_sha256']
         and beat['cycle'] == scheduled['cycle']
         and beat['manifest_sha256'] == scheduled['manifest_sha256']
-        and beat['phase'] == 'SCHEDULED_COMPLETE'
+        and beat['phase'] in {scheduled_phase(),scheduled_phase(historical_gaps=True)}
         and beat['pending_rows'] == beat['paused_series'] == 0
         and beat['observed_ms'] <= body['qualified_at_ms'],
         'F4_OPERATIONS_ORIGINAL_SCHEDULED_HEARTBEAT_NO_PENDING_OR_FOREIGN_SCOPE')
