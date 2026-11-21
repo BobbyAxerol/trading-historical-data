@@ -85,7 +85,7 @@ Correction source commit `293bc396b9ec76ee67fe87b190d804e234180447`;
 50 affected host fixtures PASS/zero skips in0,505s before freeze.
 No market generation, canonical data or installed environment was touched.
 
-## Native56 — corrected source frozen before start
+## Native56 — actual PASS, zero skips
 
 Source ZIP SHA256:
 `58b7dc8be245c0cc63088d5b3ed86257f9079b18c09e7df805e0acdc355dfcc9`
@@ -98,3 +98,20 @@ Exact1071 execution-ID multiset SHA256:
 
 425members; retain all1011 old executions plus60new. Same original native
 and full PREP caps,1CPU/2GiB/swap0/offline; not a renewed clock or quota.
+
+Actual1071/1071 PASS,zero skips,exit0/noOOM/restart0;74,849CPU-s,
+1.462.701.216read/decode bytes,309.252KiB peak RSS. Source remains unchanged.
+
+## Native57 — same corrected source frozen before start
+
+Config SHA256:
+`f4638752c9856efecc26ed695939877656be1f41809a322549a2d335b9ecd456`
+
+Source ZIP:
+`58b7dc8be245c0cc63088d5b3ed86257f9079b18c09e7df805e0acdc355dfcc9`
+
+1071 execution-ID multiset:
+`50d487ab37f569f60df2bde843c587182f200e4936c75c5b52992db74416e2bc`
+
+1CPU/1GiB/swap0/offline, unchanged per-start and aggregate caps. Fourth and
+last native start permitted by this card, not a market retry.
