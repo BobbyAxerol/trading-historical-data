@@ -1,5 +1,11 @@
 # F4 FIT-ACCOUNTING FINAL — actual execution
 
+**Current terminal status: FAILED, fully settled, no retry. F4 is NOT complete.**
+Accounting repair, native62/63, fresh density and full aggregate FIT PASS;
+the one real canary later hit the OLD-freeze CPU fence before provider GET.
+Both original ledgers now have0pending. No publication or updater enable.
+Sections below are chronological checkpoints, not continuing run authority.
+
 ## Approved scope and retained predecessor
 
 Owner approved exactly **“Duyệt F4 FIT-ACCOUNTING FINAL đúng card”** for
@@ -151,3 +157,51 @@ progress receipts; registration predates creation and contains no CID.
 Its tiny pure fixtures do not qualify a new native or market source. Settlement
 is pending until the following actual evidence is appended; no fresh run
 authority is created by any closeout.
+
+## Actual failure settlement and final verification
+
+Commit `ca1cb94` contains the once-only closeout helper and3tiny pure fixtures
+(PASS). The helper was then executed once as Bobby through normal
+`primus-build`, under1CPU/1GiB/30CPU-s/90wall-s; it actually succeeded in
+0.522s launcher elapsed. Both original APIs settled the actual terminal work;
+there was no source change inside the frozen canary, retry or new reservation.
+
+Receipt `CONTROL/f4-fit-accounting-final-20261121-v1/failure-closeout.json`:
+SHA256 `1838d44990aaadf727be4a3a21a93857f08115df2434a3b0c3c2de5b8a7cd63d`.
+Disposition `FAILED_FULL_NONNETWORK_DEBITS_RETAINED_NO_RETRY`, fault
+`OLD_FREEZE_CPU_STOP_BEFORE_PROVIDER_RETAINED`. Both ledgers0pending;
+active stop null is accounting state, NOT market-start authority. Old
+acknowledged cross-UTC-day stop and all earlier failures remain visible.
+
+Original finite conservative totals, not actual CPU/disk usage:
+
+| View | CPU-s | Logical read B | Retained output B | Actual GET | Response B |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Finite cumulative |177390.367|2990914778420|137948561408|91|462893|
+| F4 cumulative |102944.812|1783391434036|78500593664|91|462893|
+| Shared21Nov |11125.375|207947716196|5061476352|80|271225|
+
+Finite/shared are two views, not extra costs to sum. Full non-network
+reservations remain charged unchanged. Shared inclusive wall is11189361ms;
+growth highwater310464512B is preserved. Actual network joins once:
+original baseline11GET/191668B +old probe60GET/171803B +renewal20GET/99422B;
+market0GET/0B. No unknown attempt was converted to zero.
+
+Post-closeout actual read-only verification:
+
+- Manifest still `f3484d82bf50598f31e14d78a6a8bd2b5227bddbfd8aceb80b755a6d7f1d3cad`.
+- Waiter and canary supervisor failed/MainPID0/NRestarts0; Docker exited1/noOOM/restart0.
+- No scheduled directory, installation observation or root install directory.
+- Actual free bytes: `/dev/vda1`163024400384; volume1070057869312, both above floors.
+- Against card snapshot, host-wide free-space delta is root-972222464B,
+  volume-685572096B. Other projects affect these figures; not all is HMD.
+- This packet's private evidence/matching directory occupies680091648B
+  (about649MiB), retained intentionally; no raw/Parquet/checkpoint cleanup,
+  image build/pull/prune or installed environment change was performed.
+
+The next genuinely separate recovery must measure/qualify the production OLD
+freeze including its guards/progress/checkpoint cost and reconcile the fixed
+internal phase fence with whole-pipeline pricing BEFORE requesting a fresh
+market start. Aggregate FIT alone did not cover that internal-phase limit.
+This card provides no such retry or new budget. A1 remains BLOCKED; F5 and
+long historical expansion remain outside this execution.
