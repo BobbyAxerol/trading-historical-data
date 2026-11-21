@@ -154,6 +154,11 @@ def pending(db,*,now_ms):
         and tuple(row[:3])==('F4','PREP','PENDING') and json.loads(row[3])==PREP
         and probe is not None and probe[0]=='PASS' and 0<probe[1]<=64
         and 0<probe[2]<=PROBE['response_bytes'], 'F4GAP_SAME_PREP_AND_SUCCESSFUL_SOURCE_PROBE')
+    import os
+    from tools.okx_overnight import f4r_context as context
+    if os.environ.get(context.KEY)==context.GAP_PIN_NAME:
+        from tools.okx_overnight import f4gap_native_final
+        f4gap_native_final.authority(db,base_pin=pin)
     return body,pin
 
 

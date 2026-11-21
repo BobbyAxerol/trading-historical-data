@@ -36,7 +36,8 @@ PIN_CORRECTED_NAME='F4FULL_PIN_20261120_STAGE7_CORRECTED'
 PIN_CONTEXTS=(PIN_NAME,PIN_CORRECTED_NAME)
 GAP_NAME='F4_SOURCE_GAP_20261121_STAGE8'
 GAP_CORRECTED_NAME='F4_SOURCE_GAP_20261121_STAGE8_CORRECTED'
-GAP_CONTEXTS=(GAP_NAME,GAP_CORRECTED_NAME)
+GAP_PIN_NAME='F4_SOURCE_GAP_20261121_STAGE8_PIN_GUARDED'
+GAP_CONTEXTS=(GAP_NAME,GAP_CORRECTED_NAME,GAP_PIN_NAME)
 UNIVERSE_CONTEXTS=(FULL_UNIVERSE_NAME,FULL_UNIVERSE_CORRECTED_NAME,RECEIPT_NAME,*PIN_CONTEXTS,*GAP_CONTEXTS)
 NOW_CONTEXTS=(NOW_NAME,NOW_CORRECTED_NAME,*JOURNAL_CONTEXTS,*UNIVERSE_CONTEXTS)
 SPLIT_CONTEXTS=(*M4_CONTEXTS,*M5_CONTEXTS,*NOW_CONTEXTS)
@@ -95,7 +96,8 @@ def context():
             prep_end=authority.PREP_END,token=authority.TOKEN,worker_token=authority.WORKER_TOKEN,
             manifest=authority.MANIFEST,origin=CONTROL/'f4-shared/canonical-origin-stage8.json',
             native_pair=(('native-54-2g','native-55-1g') if name==GAP_NAME else
-                ('native-56-2g','native-57-1g')))
+                ('native-56-2g','native-57-1g') if name==GAP_CORRECTED_NAME else
+                ('native-58-2g','native-59-1g')))
     if os.environ.get(KEY) in UNIVERSE_CONTEXTS:
         name=os.environ[KEY];authority=authority_module(name)
         return dict(name=name,root=CONTROL/('f4-pin-contract-final-20261120-v1' if name in PIN_CONTEXTS else 'f4-full-universe-receipt-20261120-v1' if name==RECEIPT_NAME

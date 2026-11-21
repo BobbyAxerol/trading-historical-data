@@ -39,6 +39,7 @@ def ledger():
         from tools.okx_overnight.f4r_authority import immutable_record
         immutable_record(db,a.TABLE,body())
         with patch.object(a.parent,'authority',return_value=({},a.PARENT_SHA)), \
+                patch.dict('os.environ',PRIMUS_HMD_F4_CONTEXT='F4_SOURCE_GAP_20261121_STAGE8_CORRECTED'), \
                 patch.object(f,'effective_caps',return_value=a.FINITE_CAPS), \
                 patch.object(f,'effective_stages',return_value=dict(f.STAGES,F4=a.STAGE_CAP)):
             f.reserve(db,binding=a.BINDING,token=a.TOKEN,stage='F4',kind='PREP',source_sha=SRC,

@@ -28,10 +28,12 @@ def build(config,*,policy=authority):
     # FULL PREP is retained even when correction starts remain unused. The
     # conditional maximum already includes native parent and all four density
     # parent envelopes, precreate and the finite source/control reserve.
+    from tools.okx_overnight import f4r_context as context
+    native_max=(6 if packet.CONTEXT and packet.CONTEXT['name']==context.GAP_PIN_NAME else 4)
     upper=(costs(cpu_millis=2*315000+2*330000+10000+300000,
         read_bytes=32*GIB,output_bytes=GIB) if selected is receipt else
-        costs(cpu_millis=4*315000+4*330000+10000+650000,
-            read_bytes=(4*2+4*12+8)*GIB,output_bytes=2*GIB))
+        costs(cpu_millis=native_max*315000+4*330000+10000+650000,
+            read_bytes=(native_max*2+4*12+8)*GIB,output_bytes=2*GIB))
     require(all(upper[k]<=selected.PREP[k] for k in upper),'F4FULL_MAX_ALL_PREP_STARTS_AND_CONTROL_FIT')
     from tools.okx_overnight.a1_meter import allocation
     require(allocation(packet.ROOT)['output_bytes']+32*MIB<=selected.PREP['output_bytes'],

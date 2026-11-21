@@ -112,6 +112,7 @@ NEW+=('tests.test_okx_f4receipt',)
 NEW+=('tests.test_okx_f4pin',)
 NEW+=('tests.test_okx_f4gap','tests.test_okx_f4gap_bootstrap','tests.test_okx_f4gap_runtime')
 NEW+=('tests.test_okx_f4gap_revalidation',)
+NEW+=('tests.test_okx_f4gap_native_final',)
 SOURCE_ROOTS = (MODULE, 'tools/okx_overnight/f4_production18.py',
     'tools/okx_overnight/f4complete_activation.py',
     'tools/okx_overnight/f4complete_preflight.py',
@@ -156,7 +157,8 @@ def call(argv, timeout=20):
 
 
 def folder_for(attempt, memory_gib):
-    numbers=((54,55,56,57) if CONTEXT and CONTEXT['name'] in f4r_context.GAP_CONTEXTS else
+    numbers=((58,59) if CONTEXT and CONTEXT['name']==f4r_context.GAP_PIN_NAME else
+        (54,55,56,57) if CONTEXT and CONTEXT['name'] in f4r_context.GAP_CONTEXTS else
         (50,51,52,53) if CONTEXT and CONTEXT['name'] in f4r_context.PIN_CONTEXTS else
         (48,49) if CONTEXT and CONTEXT['name']==f4r_context.RECEIPT_NAME else
         (44,45,46,47) if CONTEXT and CONTEXT['name'] in f4r_context.UNIVERSE_CONTEXTS else
@@ -179,8 +181,8 @@ def folder_for(attempt, memory_gib):
     assert attempt not in (5,6) or memory_gib == 2
     assert attempt not in (8,10,12,14,16,18,20,22,24,26,28,30,32,34,36,38,40,42,44,46,48,50,52) or memory_gib == 2
     assert attempt not in (9,11,13,15,17,19,21,23,25,27,29,31,33,35,37,39,41,43,45,47,49,51,53) or memory_gib == 1
-    assert attempt not in (54,56) or memory_gib==2
-    assert attempt not in (55,57) or memory_gib==1
+    assert attempt not in (54,56,58) or memory_gib==2
+    assert attempt not in (55,57,59) or memory_gib==1
     return ROOT/('native-%d-%dg' % (attempt, memory_gib))
 
 
@@ -306,6 +308,17 @@ def r_prior(attempt,memory_gib):
         assert not CONTEXT['stage'].exists()
         probe=json.loads(read(ROOT/'probe/completion.json'))
         assert probe['status']=='SOURCE_PROBE_PASS_NOT_COMMISSIONING'
+        if CONTEXT['name']==f4r_context.GAP_PIN_NAME:
+            from tools.okx_overnight import f4gap_native_final as final
+            import sqlite3
+            with sqlite3.connect((approved.activation.RUN/'budget.sqlite').as_uri()+'?mode=ro',uri=True) as db:
+                final.authority(db)
+            if attempt==58:
+                assert len(list(ROOT.glob('native-*-*g/native-start-intent.json')))==4
+                return None
+            first=ROOT/'native-58-2g';value=json.loads(read(first/'result.json'))
+            assert value['status']=='PASS' and value['failure'] is None
+            return first
         if attempt==54:
             assert CONTEXT['name']==f4r_context.GAP_NAME
             assert not list(ROOT.glob('native-*-*g/native-start-intent.json'))
@@ -854,7 +867,8 @@ def run(attempt=1, memory_gib=2):
     maximum=count.maximum()
     assert attempt<=maximum and len(starts)<maximum and not (folder/'native-start-intent.json').exists()
     if CONTEXT and CONTEXT['name'] in f4r_context.FULL_CONTEXTS:
-        assert len(starts)<(4 if CONTEXT['name'] in f4r_context.SPLIT_CONTEXTS else
+        assert len(starts)<(6 if CONTEXT['name']==f4r_context.GAP_PIN_NAME else
+            4 if CONTEXT['name'] in f4r_context.SPLIT_CONTEXTS else
             9 if CONTEXT['name']==f4r_context.COMPLETE_M3_NAME else
             7 if CONTEXT['name']==f4r_context.COMPLETE_M2_NAME else
             5 if CONTEXT['name']==f4r_context.COMPLETE_M_NAME else 4),\

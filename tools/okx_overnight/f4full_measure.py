@@ -45,7 +45,8 @@ def scratch_plan(profile,index_bytes):
 def folder():
     selected=c.context()
     assert selected and selected['name'] in c.UNIVERSE_CONTEXTS
-    return selected['root']/('full-density-gap-corrected' if selected['name']==c.GAP_CORRECTED_NAME else
+    return selected['root']/('full-density-gap-pin-guarded' if selected['name']==c.GAP_PIN_NAME else
+        'full-density-gap-corrected' if selected['name']==c.GAP_CORRECTED_NAME else
         'full-density-gap' if selected['name']==c.GAP_NAME else
         'full-density-pin-corrected' if selected['name']==c.PIN_CORRECTED_NAME else
         'full-density-pin' if selected['name']==c.PIN_NAME else 'full-density-receipt' if selected['name']==c.RECEIPT_NAME else 'full-density-corrected' if
@@ -185,6 +186,8 @@ def _execute(profile):
     scratch=scratch_plan(profile,sizes)
     root=folder();out=root/profile
     assert not out.exists() and not c.context()['stage'].exists()
+    if c.context()['name']==c.GAP_PIN_NAME:
+        assert len(list(c.context()['root'].glob('full-density-*/*/intent.json')))<4, 'F4GAP_FINAL_MATCHING_MAX_FOUR'
     if profile=='ongoing':
         terminal=json.loads(packet.read(root/'finite/terminal.json'))
         assert terminal['status']=='PASS' and terminal['source_zip_sha256']==config['source_zip_sha256']

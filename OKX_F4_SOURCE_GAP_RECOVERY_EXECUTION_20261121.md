@@ -177,3 +177,31 @@ remaining two matching starts unused until a final source can be qualified.
 A narrow proposal asks for exactly native58/59, within the SAME PREP7000CPU/
 128GiB/2GiB and unchanged clocks/day/whole budgets, not another financial
 pool, source probe, market generation or retry. No extra starts are activated.
+
+## Final58/59 count-only approval —21November2026
+
+Owner explicitly approved **“thêm native58/59 trong PREP cũ”**, activating
+only the exact additional allowance in the immutable final-pin qualification
+addendum (`5229f30`,SHA`cbc6c1a8b02131cd90014fbf54aa20baef3b37e144c809030aa4eb747db871b8`).
+The original authority bytes remain unchanged. A separate immutable record
+in the SAME finite DB authenticates four clean native and two clean matching
+terminals, original pending PREP/probe and the exact card. No new reservation,
+GET, clock, financial cap, read pin or market-start permission is created.
+
+Fixed final context selects ONLY58/2GiB→59/1GiB. Total native maximum6,
+matching maximum4; no native retry or further corrective pair. The remaining
+two matching starts must use the winning final ZIP. Conservative preparation
+ceilings3870CPU-s/68GiBread/1648MiBout fit the unchanged PREP7000/128/2.
+PREP ends18:00VN21November; full pipeline ends14:00VN22November.
+
+85 scoped regression tests PASS/zero skips. An additional host full-suite
+attempt incorrectly selected operational context globals (9failures/27errors,
+1080tests); retained as a PREP execution error, NOT a native attempt or data
+acceptance. Native harness intentionally isolates those legacy fixtures from
+host operational context; rerunning that same isolated fixture inventory is
+required before freezing58. No market/probe start or manifest change occurred.
+
+The isolated retained inventory subsequently PASS **1080/1080, zero skips**
+in100,835s through normal Bobby primus-build at1CPU/2GiB. This includes all
+1011 retained executions plus final pin refusal and count-only regressions.
+Host fixtures do not replace the two actual native Docker qualifications.
