@@ -169,3 +169,22 @@ Exact1089 execution-ID multiset SHA256:
 
 This separate config commit precedes native60. No retry after60/61 failure;
 61must reuse this exact ZIP after an actual clean2GiB PASS.
+
+## Native60 actual PASS → native61 same source frozen
+
+Native60 actual1089/1089 PASS/zero skips, exit0/noOOM/restart0;
+76,878893CPU-s/307972KiB peak RSS/1463982474read-decode bytes.
+No provider requests, canonical mount or market worker.
+
+Native61 config SHA256:
+`8d5184c2103e9f9d377384c25c4d47091c076ad63b3cb855240404dc83d537e8`
+
+SAME winning source ZIP:
+`0e32ab25578dc293b578a41ca7ef29914dadc85e659572336ef0b14331e48fec`
+
+SAME1089 execution-ID multiset:
+`eef05a38cce9ed3df8fcbcc0d33f55cdced2e8ecfbf846dc2bfef1cb07993e48`
+
+Native61 is1CPU/1GiB/swap0/no-network/read-only, unchanged per-start limits
+and original inclusive PREP. Seventh and final permitted attempt, with58
+failure retained and59 forfeited. Separate config commit BEFORE61 start.
