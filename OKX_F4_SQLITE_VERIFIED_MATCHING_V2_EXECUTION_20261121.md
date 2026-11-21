@@ -43,3 +43,17 @@ original1122 execution multiset plus additional regression executions.
 
 Configuration is a separate review commit after the functional source. Start
 still requires fresh remaining-pipeline fit/host/profile/exact frozen hashes.
+
+## Native76 PASS; native77 configuration
+
+Native76 actual terminal exit0/noOOM/restart0;1143PASS/0errors/0failures/0skip.
+Worker77.501512CPU-s/78.554069wall-s;read_decode1465533868B;
+process peakRSS310336KiB. Cgroup memory.peak unavailable, not invented.
+CID9b6d7f85a58e02564dda2a556f01a93d0c4bc7a221c193829a84ac8b1dfadb07.
+Not commissioning or real matching acceptance.
+
+Native77:1GiB, same447members/1143test multiset and identical source ZIP.
+Config1494dfe382581efb4ec99f511db15f9041322837e88941fe867fadc121720694;
+source ZIPdaa8dafdecc84487ff0f51e824e8ef08f331e28abe281798cc2cbda8da33a565;
+IDs57207a5145caabaf8b9e45e7b346bcb5021bbd24031cb1f1e93347f4c241c483.
+No source revision or retry; successor only after actual successful terminal.
