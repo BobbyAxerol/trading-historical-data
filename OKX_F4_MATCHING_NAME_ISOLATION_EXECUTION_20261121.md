@@ -26,3 +26,8 @@ Native70 PASS1122/1122,0skip/errors/failures/OOM/restart;79.163301CPU-s,
 Native71/1GiB configSHA
 `25545355cf9a2d38ee1704b5a2d0ef3b6a3383d0b2a6f32f69aeb0c644734920`;
 sameZIP/executionID as above; not commissioning or data-acceptance evidence.
+
+Native71 PASS1122/1122,0skip/errors/failures/OOM/restart;81.647115CPU-s,
+83.399653wall-s, peakRSS303004KiB/read1464865237B. CID
+`d01b3b521852162c00f2ef7d293d88f64fef3999b8fdde283cc0ea1c483b1b78`.
+Both actual profiles qualified on identical ZIP/IDs before matching.
