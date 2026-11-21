@@ -115,3 +115,30 @@ Source ZIP:
 
 1CPU/1GiB/swap0/offline, unchanged per-start and aggregate caps. Fourth and
 last native start permitted by this card, not a market retry.
+
+## Final count-only addendum approved; native58 frozen
+
+Owner **“thêm native58/59 trong PREP cũ”** authorizes only the final
+58/2GiB→59/1GiB pair under the addendum5229f30. Native57 actual1071/1071
+PASS/zero skips/exit0/noOOM/restart0;80,015CPU-s/309232KiB peak RSS.
+All54–57 and both older-source matching terminals are retained unchanged.
+Same original finite DB count record:
+`b83391f3c50d17a840bb5d099c3496bd58a56588dac4be43aff16320a33d2ad0`.
+
+Source commit `c6eb35957d89470f552a016f8f7173a9e5042eca`;
+427members,1080execution IDs, all1011 original executions retained.
+Host isolated full inventory1080/1080 PASS/zero skips before freeze.
+
+Native58 config SHA256:
+`fb4fa8c205def76a3be9153c352d0d7e893cd3de0af57cf8d5e341dfc074ac33`
+
+Source ZIP SHA256:
+`919a95ce2e572075aa9e2a7b3ba01ce10de8a2651af655caa032183e06e5ee4b`
+
+Exact1080 execution-ID multiset SHA256:
+`82e1bf72926687a9e54b3e5c41d046261f9feac80b6a86ceaa05236ebcc76ec6`
+
+Native58 is1CPU/2GiB/swap0/no-network/read-only;255CPU-s/600wall-s/
+2GiBread-decode/128MiB tmpfs/8MiB output, separate60CPU-s parent.
+Same PREP7000CPU/128GiB/2GiB; no deadline/budget/probe/market renewal.
+This separate config commit precedes the single allowed58 start.
