@@ -24,3 +24,9 @@ Native68/2GiB configSHA
 SourceZIP `3e9e371a4e56396404ba1d77a235d532d7d61357bbdc15afa52373db5c7a75ae`,
 440 members;1119 executions retaining the original1111 multiset.
 ExecutionID SHA `59f3a767b625be7a657974473bff9affd1b7702aa6f90122d58b6c72679215b7`.
+
+Native68 PASS1119/1119,0skip/OOM/restart;84.029CPU-s/84.817wall-s,
+peakRSS305604KiB, read1464844312B.
+Native69/1GiB configSHA
+`ad2552256a0cf2b2ac5e4cd3a1ef0603d86628e3bffd87ad5c60058b813648c6`;
+same sourceZIP and executionID SHA above. Not a commissioning proof.
