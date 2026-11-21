@@ -116,3 +116,62 @@ Docker stop requested30s. Its old terminal exit code was not retained in a
 separate receipt, so this report does not certify an exit0/graceful old stop.
 The subsequent real write, complete affected-part audit and current noOOM
 state are the observed recovery evidence.
+
+## Later observation — separate maintenance job now blocks globally
+
+At10:22:32UTC, **after** the FPT repair, the distinct existing
+`maintenance-vn-daily-live` job completed with `requires_repair`:
+339/398 configured symbols checkpointed;59 early symbols had ConnectionError
+during the prior VCI outage. Raw integrity audit itself PASS,398 resolved,
+no failed symbols; CBB/KDF/DXR have explicit source-no-data evidence.
+The five matrices were produced, shape2719×396; this does not make the59
+failed source updates successful. Monitor at10:27:01UTC correctly became
+blocked again (`expected_heartbeats`, `collector_exit_alert`). FPT remained
+healthy/sleeping, its successful cycle2 and all original data unchanged.
+
+The optional corrected helper observed this new block and returned
+`WAIT_OR_SOURCE_FAILURE`; no verification-PASS receipt was fabricated.
+Read-only inspection found the same scheduler defect in maintenance: a
+failed report's `requested_end` suppresses retry even though339 completed
+checkpoints would let it resume only the59 failures.
+
+A proposed executable patch was rejected by automatic permission review:
+approval covered the FPT service, not restarting a second maintenance
+service and initiating59-symbol provider work/writes. The patch did not
+apply; no maintenance restart, new provider request or partial script/test
+was created. That rejection is not being bypassed. Current global readiness
+is BLOCKED, not the earlier transient healthy observation.
+
+## VN-M1 — separate maintenance recovery proposal, NOT approved/activated
+
+Requested scope: repair/restart only
+`primus-historical-market-data-maintenance-vn-daily-live-1`, same CID/image
+`sha256:6c969586f48e36050f83f9f844accb8587fae7cda51e1cd0be42a87fccf51ca8`,
+literal gated `python -m collectors.data_health_maintenance --job vn_daily
+--mode live`. Preserve1CPU/1536MiB. Keep all339 done checkpoint entries and
+retry only the59 failed configured symbols through the existing provider,
+partition/manifest locks and shared heavy-maintenance lock. No new universe.
+
+One corrective data cycle, no second automatic current-day recovery.
+Proposed new finite envelope:30minutes from first planning after exact VN-M1
+approval,600 inclusive CPU-seconds/8GiB read/1GiB output/1GiB scratch;
+at most295 provider history attempts (59×existing5 retries), rate-limited
+at the configured18/minute,128MiB responses. Source/test/controller included;
+fit must be checked before restart, and any cap/failure stops with evidence.
+No quota is borrowed from F4 or its failed admission.
+
+Sequence: freeze exact maintenance source/delta and original339-prefix
+evidence → ordinary-slot offline fixtures/network denied → one same-container
+restart/resume → raw398 integrity/coverage and five-matrix validation → genuine
+heartbeat/monitor check and report. Do not edit the user-owned dirty local
+`collectors/data_health_maintenance.py` or unrelated locks/compose changes.
+Retain old artifacts and failed source reports. Test/correction work before
+data start may be fixed within this envelope; no data-cycle retry.
+
+No image build/pull, source fallback/provenance substitution, fake data,
+manifest publication/repin, monitor/registry/threshold waiver, another service,
+environment/global/permission change, raw deletion, Git push/merge or F4 start.
+After this full maintenance recovery PASS, a fresh matching window remains
+a separate approval; the V2 matching proposal has not been activated.
+
+Requested exact approval: **Duyệt VN-M1 đúng phạm vi và giới hạn trên**.

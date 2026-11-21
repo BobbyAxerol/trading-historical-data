@@ -8,6 +8,9 @@ this document. VN repair approval is not being treated as a matching retry.
 Complete offline native qualification → actual finite/ongoing matching → full
 remaining-pipeline pricing. The VN daily failure was genuinely repaired and
 validated separately (`cf616ab`, `95651c8`); no monitor waiver was used.
+Later, the distinct maintenance VN-daily job reported59 failed source updates
+with339/398 checkpoints retained. Its recovery (VN-M1) is not authorized by
+this matching-only proposal. Do not activate V2 while that global block remains.
 Require fresh healthy monitor, all predecessor processes terminal and no
 pending ledger reservations at admission. Do not reopen the failed V1 root.
 
