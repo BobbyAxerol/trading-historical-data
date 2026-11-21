@@ -11,6 +11,7 @@ import math
 import os
 from pathlib import Path
 import resource
+import re
 import signal
 import sqlite3
 import subprocess
@@ -27,6 +28,33 @@ PROFILES={'finite':2*GIB,'ongoing':GIB}
 
 
 def sha(raw): return hashlib.sha256(raw).hexdigest()
+
+
+def container_name(profile,*,packet_root=None):
+    """One immutable packet identity, not the repeated measurement subfolder."""
+    assert profile in PROFILES
+    root=c.context()['root'] if packet_root is None else Path(packet_root)
+    assert root.is_absolute() and re.fullmatch('[a-z0-9][a-z0-9_.-]{0,127}',root.name)
+    return 'primus-hmd-f4-full-'+root.name+'-'+profile
+
+
+def available_names(names,existing):
+    """Pure fail-closed metadata screen; never rename/remove old containers."""
+    assert type(names) is list and len(names)==len(set(names)) and len(names) in (1,2)
+    assert all(type(v) is str for v in names) and type(existing) is list
+    assert all(type(v) is str for v in existing)
+    assert set(names).isdisjoint(existing),'F4_MATCHING_EXACT_NAME_ALREADY_EXISTS'
+    return dict(names=names,absent=True,old_containers_changed=False)
+
+
+def preflight_names(profile=None):
+    assert profile is None or profile in PROFILES
+    names=[container_name(v) for v in (PROFILES if profile is None else (profile,))]
+    prefix='primus-hmd-f4-full-'+c.context()['root'].name+'-'
+    raw=subprocess.check_output(['sudo','-n','docker','ps','-a',
+        '--filter','name='+prefix,'--format','{{.Names}}'],timeout=20)
+    assert len(raw)<=65536
+    return available_names(names,raw.decode().splitlines())
 
 
 def scratch_plan(profile,index_bytes):
@@ -123,7 +151,7 @@ def command(profile,*,source,output,inventory,params):
         'from tools.okx_overnight.f4full_measure import inside;'
         f'sys.exit(inside({params!r}))')
     argv=['sudo','-n','docker','create','--pull','never','--name',
-        'primus-hmd-f4-full-'+folder().name+'-'+profile,'--restart','no','--read-only',
+        container_name(profile),'--restart','no','--read-only',
         '--network','none','--ipc','private','--cgroup-parent','primus-build.slice',
         '--cap-drop','ALL','--security-opt','no-new-privileges','--cpus','1',
         '--memory',str(memory),'--memory-swap',str(memory),'--pids-limit','128','--user','1000:1000',
@@ -156,7 +184,7 @@ def run(profile):
                 if (out/'created.json').is_file():
                     cid=json.loads((out/'created.json').read_bytes())['container_id']
                     actual=json.loads(subprocess.check_output(['sudo','-n','docker','inspect',cid],timeout=15))[0]
-                    assert actual['Id']==cid and actual['Name']=='/primus-hmd-f4-full-'+folder().name+'-'+profile
+                    assert actual['Id']==cid and actual['Name']=='/'+container_name(profile)
                     if actual['State']['Running']:
                         subprocess.run(['sudo','-n','docker','stop','--time','5',cid],check=True,timeout=15)
                         actual=json.loads(subprocess.check_output(['sudo','-n','docker','inspect',cid],timeout=15))[0]
@@ -178,8 +206,9 @@ def _execute(profile):
     from tools.okx_overnight import f4_production18_native as native, f4_production18_costs as costs
     enforce();resource.setrlimit(resource.RLIMIT_CPU,(29,30));signal.alarm(1830)
     assert profile in PROFILES and time.time()<c.context()['prep_end']-1830
-    if c.context()['name']==c.ACK_NAME:
+    if c.context()['name'] in (c.ACK_NAME,c.NAME_NAME):
         assert time.time()+(2 if profile=='finite' else 1)*1830+260<a.DEADLINE, 'F4ACK_ALL_REMAINING_STAGES_FIT_CLOCK'
+    if c.context()['name']==c.NAME_NAME:preflight_names(profile)
     packet.authority();packet.activation.host();config=control.qualified_source()
     from loaders.okx_liquidity import _path
     storage=c.CONTROL.parents[3]/'storage'
@@ -228,7 +257,8 @@ def _execute(profile):
     while True:
         assert time.time()<c.context()['prep_end']-30 and time.monotonic()-started<1800
         actual=json.loads(subprocess.check_output(['sudo','-n','docker','inspect',cid],timeout=15))[0]
-        assert actual['Id']==cid and actual['RestartCount']==0 and not actual['State']['OOMKilled']
+        assert actual['Id']==cid and actual['Name']=='/'+container_name(profile)
+        assert actual['RestartCount']==0 and not actual['State']['OOMKilled']
         if not actual['State']['Running']:break
         if c.context()['name'] in c.OFFLINE_CONTEXTS and (out/'guard-registration.json').is_file():
             from collectors.okx.numeric_archive import atomic_json
@@ -407,6 +437,7 @@ def require_pair(config):
         actual,inspect_pin=proof.doc(base/'inspect.json',2*MIB,expected=terminal['inspect_sha256'])
         params=intent['params'];s,h=actual['State'],actual['HostConfig']
         assert terminal['status']=='PASS' and terminal['container_id']==actual['Id']
+        assert actual['Name']=='/'+container_name(profile)
         assert terminal['source_zip_sha256']==params['source_zip_sha256']==result['source_zip_sha256']==config['source_zip_sha256']
         assert result['status']=='PASS_MATCHING_DENSITY_NOT_COMMISSIONING' and result['failure'] is None
         assert result['manifest_sha256']==params['manifest_sha256']==a.MANIFEST

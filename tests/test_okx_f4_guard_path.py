@@ -202,4 +202,30 @@ class AckSnapshotTests(unittest.TestCase):
         self.assertEqual(calls[-8:],['q','r','walk','q','r','host','q','r'])
 
 
+class MatchingNameTests(unittest.TestCase):
+    def test_names_include_packet_not_repeated_subfolder_and_do_not_mutate(self):
+        from tools.okx_overnight import f4full_measure as m
+        first=Path('/private/f4-ack-snapshot-repair-20261121-v1')
+        second=Path('/private/f4-matching-name-isolation-20261121-v1')
+        values=[m.container_name(p,packet_root=root) for root in (first,second) for p in m.PROFILES]
+        self.assertEqual(len(set(values)),4)
+        self.assertTrue(all(root.name in m.container_name('finite',packet_root=root) for root in (first,second)))
+        self.assertEqual(first,Path('/private/f4-ack-snapshot-repair-20261121-v1'))
+
+    def test_invalid_identity_or_profile_refused(self):
+        from tools.okx_overnight import f4full_measure as m
+        for root in ('relative','/private/Bad Name','/private/'+'x'*129):
+            with self.assertRaises(AssertionError):m.container_name('finite',packet_root=Path(root))
+        with self.assertRaises(AssertionError):m.container_name('bad',packet_root=Path('/private/valid'))
+
+    def test_metadata_collision_fails_without_rename_or_delete(self):
+        from tools.okx_overnight import f4full_measure as m
+        wanted=['packet-finite','packet-ongoing'];existing=['old-finite']
+        self.assertTrue(m.available_names(wanted,existing)['absent'])
+        for blocked in (wanted[:1],wanted):
+            with self.assertRaises(AssertionError):m.available_names(wanted,blocked)
+        self.assertEqual(existing,['old-finite']);self.assertEqual(wanted,['packet-finite','packet-ongoing'])
+        self.assertTrue(m.available_names(['packet-ongoing'],['packet-finite'])['absent'])
+
+
 if __name__=='__main__':unittest.main()

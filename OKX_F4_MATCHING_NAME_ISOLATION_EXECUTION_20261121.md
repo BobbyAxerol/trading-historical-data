@@ -8,3 +8,9 @@ Native70/2GiB→71/1GiB, then matching finite2GiB→ongoing1GiB only onPASS.
 No provider requests, market/publication/updater or old-container mutation.
 Predecessor completion SHA b3f1e46af5414e7f430ff899f41b50121f97808c746a2134d0d0cdc2097f6ba7,
 full new ACK PREP settledFAILED/0pending; no matching worker had started.
+
+One original PREP reserved, no shared/work/network lease.25 bounded stdlib
+fixtures PASS; ACK/content readers and phase caps unchanged. Exact context
+imports/runtime/control/native70/71/pricing/closeout PASS. Actual Docker
+preflight confirms both packet-specific matching names absent; no old name,
+container or evidence was modified. Shared normal launcher/profile retained.
