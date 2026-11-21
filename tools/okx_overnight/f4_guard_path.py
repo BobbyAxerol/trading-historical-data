@@ -6,6 +6,37 @@ both, including a second resource fence after expensive work. Completion time
 is recorded only on success; exceptions never manufacture a cached PASS.
 """
 import time
+import os
+from pathlib import Path
+import stat
+from collectors.okx.venue_bars import require
+
+
+def ack_snapshot(path,maximum=65536):
+    """Read mutable atomic ACK via one stable FD, not its replaced pathname.
+
+    Unlinking the old inode changes ctime/nlink, not its payload. In-place
+    mutation still fails size/mtime/ctime checks; no cached ACK or retry.
+    Immutable pins deliberately continue using the stricter bounded reader.
+    """
+    path=Path(path)
+    require(type(maximum) is int and maximum>0 and path.is_absolute()
+        and path.resolve()==path and not path.is_symlink(),'F4_ACK_PHYSICAL_PATH')
+    fd=os.open(path,os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK)
+    try:
+        before=os.fstat(fd)
+        require(stat.S_ISREG(before.st_mode) and before.st_nlink in (0,1)
+            and 0<=before.st_size<=maximum,'F4_ACK_BOUNDED_REGULAR_FD')
+        with os.fdopen(fd,'rb',closefd=False) as stream:raw=stream.read(maximum+1)
+        after=os.fstat(fd)
+        signature=lambda st:(st.st_dev,st.st_ino,st.st_mode,st.st_uid,st.st_gid,
+            st.st_size,st.st_mtime_ns)
+        require(signature(before)==signature(after) and after.st_nlink in (0,1)
+            and (before.st_ctime_ns==after.st_ctime_ns or
+                (before.st_nlink==1 and after.st_nlink==0))
+            and len(raw)==before.st_size<=maximum,'F4_ACK_SNAPSHOT_CONTENT_DRIFT')
+        return raw
+    finally:os.close(fd)
 
 
 def _timed(state,name,call):
@@ -32,8 +63,6 @@ def run(state,*,reserved,force,quick,allocate,check,host):
         _timed(state,'resource',lambda:check(sizes))
         state._guard_sizes=dict(sizes)
         state.last=time.monotonic()
-    else:
-        _timed(state,'resource',lambda:check(state._guard_sizes))
     if force or reserved>0 or time.monotonic()-state.last_host>=15:
         _timed(state,'pin_progress',host)
         # Count pin reads/fsync time against the CURRENT call as well.

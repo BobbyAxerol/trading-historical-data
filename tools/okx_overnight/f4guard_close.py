@@ -9,6 +9,7 @@ import time
 from tools.okx_overnight import f4guard_authority as a,f4guard_control as ctl
 from tools.okx_overnight import f4fit_control as io,f_finish_budget as finite,f4r_context as c
 from tools.okx_overnight.authority import exclusive_json
+if os.environ.get(c.KEY)==c.ACK_NAME:a=c.authority_module(c.ACK_NAME)
 
 
 def close():
@@ -22,7 +23,7 @@ def close():
     assert sizes['output_bytes']+8*1024**2<=a.PREP['output_bytes'] and sizes['temp_bytes']<=finite.GIB
     starts=list(root.glob('native-*-*g/native-start-intent.json'))
     matches=list(root.glob('full-density-*/*/intent.json'))
-    assert len(starts)<=4 and len(matches)<=2
+    assert len(starts)<=a.expected()['max_native_starts'] and len(matches)<=2
     terminals=[];failures=[]
     for intent in starts:
         base=intent.parent
@@ -63,7 +64,8 @@ def close():
             assert sdb.execute("SELECT count(*) FROM reservations WHERE state='PENDING'").fetchone()[0]==0
             assert sdb.execute('SELECT count(*) FROM reservations WHERE started_ms>=?',(a.FIRST*1000,)).fetchone()[0]==0
         outcome='PASS' if passed else 'FAILED' if failures or pricing_error else 'BLOCKED'
-        fault=None if passed else 'GUARD_PATH_OFFLINE_STOP_RETAINED_NO_MARKET'
+        fault=None if passed else ('ACK_SNAPSHOT_OFFLINE_STOP_RETAINED_NO_MARKET'
+            if os.environ.get(c.KEY)==c.ACK_NAME else 'GUARD_PATH_OFFLINE_STOP_RETAINED_NO_MARKET')
         headroom={k:before['caps'][k]-before['charged'][k] for k in old}
         pipeline=None
         if pricing:

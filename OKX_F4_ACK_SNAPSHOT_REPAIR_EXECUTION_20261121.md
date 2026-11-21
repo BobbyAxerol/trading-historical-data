@@ -8,4 +8,11 @@ Manifest unchanged;0GET/market/publication/updater. Original costs retained.
 
 Predecessor closeout now settled FAILED,0pending, full2500CPU-s/40GiB/1GiB
 debit. CompletionSHA cbb62fe6d66a6a4b24e6fd510519180feb22178a7856604b8f59b704b8db70cb.
-No new container start yet. ACK fix and qualified source not frozen yet.
+Original PREP reserved once, no shared/network lease or market token.
+22 bounded stdlib fixtures PASS, including deterministic atomic replacement
+(old immutable reader rejects, mutable FD snapshot survives), unlink,
+in-place mutation, symlink/FIFO/hardlink/partial read, stale/future/wrong
+CID/pins/profile, revoked lease and immediate CPU/read stops. Immutable
+bounded/pinned implementation unchanged. Redundant cached resource check
+removed; immediate and post-expensive-work fences retained.
+No new container start yet; explicit context imports precede source freeze.

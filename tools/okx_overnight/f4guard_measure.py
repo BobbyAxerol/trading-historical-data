@@ -18,6 +18,8 @@ from tools.okx_overnight import f4fit_authority as old, f4r_context as c
 from tools.okx_overnight import f_finish_f4_worker as finite_worker
 from tools.okx_overnight import f_finish_f4_ongoing_worker as ongoing_worker
 from tools.okx_overnight import a1_meter as meter
+if c.context() and c.context()['name'] in c.OFFLINE_CONTEXTS:
+    a=c.authority_module(c.context()['name'])
 
 
 class Guard:
@@ -70,7 +72,7 @@ class Guard:
         assert f4r_stop.active_reason(self.shared,meta) is None
         self.previous_growth=meta['growth_highwater']
         assert int(dict(v.split() for v in (self.cgroup/'memory.events').read_text().splitlines())['oom_kill'])==0
-        doc=json.loads(finite_worker.bounded(self.out/'guard.json'))
+        doc=json.loads(path.ack_snapshot(self.out/'guard.json'))
         self.cid=finite_worker.ack(doc,self.reg,self.regpin,self.kernel,now=now/1000)
 
     def check(self,sizes):
