@@ -39,6 +39,9 @@ GAP_CORRECTED_NAME='F4_SOURCE_GAP_20261121_STAGE8_CORRECTED'
 GAP_PIN_NAME='F4_SOURCE_GAP_20261121_STAGE8_PIN_GUARDED'
 GAP_ARGV_NAME='F4_SOURCE_GAP_20261121_STAGE8_ARGV_RECOVERY'
 FIT_NAME='F4_FIT_ACCOUNTING_FINAL_20261121_STAGE8'
+GUARD_NAME='F4_GUARD_PATH_OFFLINE_20261121'
+GUARD_CORRECTED_NAME='F4_GUARD_PATH_OFFLINE_20261121_CORRECTED'
+OFFLINE_CONTEXTS=(GUARD_NAME,GUARD_CORRECTED_NAME)
 GAP_CONTEXTS=(GAP_NAME,GAP_CORRECTED_NAME,GAP_PIN_NAME,GAP_ARGV_NAME,FIT_NAME)
 UNIVERSE_CONTEXTS=(FULL_UNIVERSE_NAME,FULL_UNIVERSE_CORRECTED_NAME,RECEIPT_NAME,*PIN_CONTEXTS,*GAP_CONTEXTS)
 NOW_CONTEXTS=(NOW_NAME,NOW_CORRECTED_NAME,*JOURNAL_CONTEXTS,*UNIVERSE_CONTEXTS)
@@ -50,12 +53,14 @@ CONTROL = Path('/mnt/primus_market_data_01/primus/historical-market-data/state/o
 
 def selected(value=None):
     value = os.environ.get(KEY, '') if value is None else value
-    if value not in ('', NAME, RM_NAME,*FULL_CONTEXTS):raise ValueError('F4_EXPLICIT_KNOWN_CONTEXT_ONLY')
+    if value not in ('', NAME, RM_NAME,*FULL_CONTEXTS,*OFFLINE_CONTEXTS):raise ValueError('F4_EXPLICIT_KNOWN_CONTEXT_ONLY')
     return value != ''
 
 
 def authority_module(name):
-    if name==FIT_NAME:
+    if name in OFFLINE_CONTEXTS:
+        from tools.okx_overnight import f4guard_authority as authority
+    elif name==FIT_NAME:
         from tools.okx_overnight import f4fit_authority as authority
     elif name in GAP_CONTEXTS:
         from tools.okx_overnight import f4gap_authority as authority
@@ -93,6 +98,13 @@ def authority_module(name):
 
 def context():
     if not selected():return None
+    if os.environ.get(KEY) in OFFLINE_CONTEXTS:
+        name=os.environ[KEY];authority=authority_module(name);root=CONTROL/authority.ROOT_NAME
+        return dict(name=name,root=root,stage=root/'NO-MARKET',stage_name='NO-MARKET',
+            first=authority.FIRST,deadline=authority.DEADLINE,prep_end=authority.PREP_END,
+            token=authority.TOKEN,worker_token=None,manifest=authority.MANIFEST,
+            native_pair=(('native-64-2g','native-65-1g') if name==GUARD_NAME
+                else ('native-66-2g','native-67-1g')))
     if os.environ.get(KEY) in GAP_CONTEXTS:
         name=os.environ[KEY];authority=authority_module(name)
         return dict(name=name,root=CONTROL/authority.ROOT_NAME,stage=CONTROL/'f4-stage-8',
@@ -194,9 +206,9 @@ def stage_pattern():
     return 'f4-stage-[1-5]' if os.environ.get(KEY) in NOW_CONTEXTS else 'f4-stage-[1-4]'
 
 def expanded_cap(name=None):
-    return (6 if (os.environ.get(KEY) if name is None else name) in NOW_CONTEXTS else 4)*1024**2
+    return (6 if (os.environ.get(KEY) if name is None else name) in (*NOW_CONTEXTS,*OFFLINE_CONTEXTS) else 4)*1024**2
 
 def allocation_stages():
     return tuple('f4-stage-'+str(n) for n in range(1,
-        9 if os.environ.get(KEY) in GAP_CONTEXTS else 8 if os.environ.get(KEY) in UNIVERSE_CONTEXTS else
+        9 if os.environ.get(KEY) in (*GAP_CONTEXTS,*OFFLINE_CONTEXTS) else 8 if os.environ.get(KEY) in UNIVERSE_CONTEXTS else
         7 if os.environ.get(KEY) in JOURNAL_CONTEXTS else 6))
