@@ -9,7 +9,7 @@ import time
 from tools.okx_overnight import f4guard_authority as a,f4guard_control as ctl
 from tools.okx_overnight import f4fit_control as io,f_finish_budget as finite,f4r_context as c
 from tools.okx_overnight.authority import exclusive_json
-if os.environ.get(c.KEY) in (c.ACK_NAME,c.NAME_NAME):a=c.authority_module(os.environ[c.KEY])
+if os.environ.get(c.KEY) in (c.ACK_NAME,c.NAME_NAME,c.SQLITE_NAME):a=c.authority_module(os.environ[c.KEY])
 
 
 def close():
@@ -25,6 +25,12 @@ def close():
     matches=list(root.glob('full-density-*/*/intent.json'))
     assert len(starts)<=a.expected()['max_native_starts'] and len(matches)<=2
     terminals=[];failures=[]
+    stop=root/'pre-native-stop.json'
+    if stop.exists():
+        stopped=io.doc(stop)
+        assert stopped['status']=='FAILED_PRE_NATIVE' and stopped['provider_requests']==0
+        assert not starts and not matches
+        failures.append(str(stop))
     for intent in starts:
         base=intent.parent
         result=io.doc(base/'result.json');actual=io.doc(base/'inspect.json')
@@ -64,7 +70,8 @@ def close():
             assert sdb.execute("SELECT count(*) FROM reservations WHERE state='PENDING'").fetchone()[0]==0
             assert sdb.execute('SELECT count(*) FROM reservations WHERE started_ms>=?',(a.FIRST*1000,)).fetchone()[0]==0
         outcome='PASS' if passed else 'FAILED' if failures or pricing_error else 'BLOCKED'
-        fault=None if passed else ('MATCHING_NAME_OFFLINE_STOP_RETAINED_NO_MARKET'
+        fault=None if passed else ('SQLITE_GUARD_OFFLINE_STOP_RETAINED_NO_MARKET'
+            if os.environ.get(c.KEY)==c.SQLITE_NAME else 'MATCHING_NAME_OFFLINE_STOP_RETAINED_NO_MARKET'
             if os.environ.get(c.KEY)==c.NAME_NAME else 'ACK_SNAPSHOT_OFFLINE_STOP_RETAINED_NO_MARKET'
             if os.environ.get(c.KEY)==c.ACK_NAME else 'GUARD_PATH_OFFLINE_STOP_RETAINED_NO_MARKET')
         headroom={k:before['caps'][k]-before['charged'][k] for k in old}
