@@ -102,7 +102,8 @@ def maximum():
         f4guard_authority=f4r_context.authority_module(packet.CONTEXT['name'])
         with sqlite3.connect((packet.activation.RUN/'budget.sqlite').as_uri()+'?mode=ro',uri=True) as db:
             f4guard_authority.pending(db,now_ms=int(time.time()*1000))
-        return (71 if packet.CONTEXT['name']==f4r_context.NAME_NAME else
+        return (77 if packet.CONTEXT['name']==f4r_context.VERIFIED_V2_NAME else
+            71 if packet.CONTEXT['name']==f4r_context.NAME_NAME else
             69 if packet.CONTEXT['name']==f4r_context.ACK_NAME else 67)
     if packet.CONTEXT and packet.CONTEXT['name'] in f4r_context.GAP_CONTEXTS:
         with sqlite3.connect((packet.activation.RUN/'budget.sqlite').as_uri()+'?mode=ro',uri=True) as db:

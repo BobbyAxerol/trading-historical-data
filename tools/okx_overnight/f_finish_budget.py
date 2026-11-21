@@ -149,7 +149,8 @@ def effective_stages(db):
     previous=f4gap_authority.effective_stages(db,f4full_authority.effective_stages(db,f4journal_authority.effective_stages(db,f4now_authority.effective_stages(db,f4complete_m5_authority.effective_stages(db,f4complete_m4_authority.effective_stages(db,
         f4complete_authority.effective_stages(db,f4r_authority.effective_stages(db,amendment.effective_stages(db)))))))))
 
-    return f4verified_authority.effective_stages(db,previous)
+    from tools.okx_overnight import f4verified_v2_authority
+    return f4verified_v2_authority.effective_stages(db,f4verified_authority.effective_stages(db,previous))
 
 
 def effective_caps(db):
@@ -162,7 +163,8 @@ def effective_caps(db):
     previous=f4gap_authority.effective_caps(db,f4pin_authority.effective_caps(db,f4receipt_authority.effective_caps(db,
         f4full_authority.effective_caps(db,f4journal_authority.effective_caps(db,CAPS)))))
 
-    return f4verified_authority.effective_caps(db,previous)
+    from tools.okx_overnight import f4verified_v2_authority
+    return f4verified_v2_authority.effective_caps(db,f4verified_authority.effective_caps(db,previous))
 
 
 def _limits(totals, stage=None, *, db=None):

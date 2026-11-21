@@ -9,7 +9,7 @@ import time
 from tools.okx_overnight import f4guard_authority as a,f4guard_control as ctl
 from tools.okx_overnight import f4fit_control as io,f_finish_budget as finite,f4r_context as c
 from tools.okx_overnight.authority import exclusive_json
-if os.environ.get(c.KEY) in (c.ACK_NAME,c.NAME_NAME,c.SQLITE_NAME):a=c.authority_module(os.environ[c.KEY])
+if os.environ.get(c.KEY) in c.OFFLINE_CONTEXTS:a=c.authority_module(os.environ[c.KEY])
 
 
 def close():
@@ -62,7 +62,7 @@ def close():
     with io.original_db() as db:
         a.pending(db,now_ms=io.now());before=finite.status(db,binding=a.BINDING,now_ms=io.now())
         old=io.doc(root/'activation-intent.json')['finite_before']['charged']
-        expected={k:old[k]+a.PREP[k] for k in old}
+        expected={k:old[k]+a.PREP[k]+getattr(a,'RETRO',finite.costs())[k] for k in old}
         assert before['charged']==expected and before['pending']==1
         shared=io.activation.RUN/'f4-shared/ledger.sqlite'
         import sqlite3

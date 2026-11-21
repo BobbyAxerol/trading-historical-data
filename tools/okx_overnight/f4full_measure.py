@@ -206,9 +206,9 @@ def _execute(profile):
     from tools.okx_overnight import f4_production18_native as native, f4_production18_costs as costs
     enforce();resource.setrlimit(resource.RLIMIT_CPU,(29,30));signal.alarm(1830)
     assert profile in PROFILES and time.time()<c.context()['prep_end']-1830
-    if c.context()['name'] in (c.ACK_NAME,c.NAME_NAME):
+    if c.context()['name'] in (c.ACK_NAME,c.NAME_NAME,c.VERIFIED_V2_NAME):
         assert time.time()+(2 if profile=='finite' else 1)*1830+260<a.DEADLINE, 'F4ACK_ALL_REMAINING_STAGES_FIT_CLOCK'
-    if c.context()['name']==c.NAME_NAME:preflight_names(profile)
+    if c.context()['name'] in (c.NAME_NAME,c.VERIFIED_V2_NAME):preflight_names(profile)
     packet.authority();packet.activation.host();config=control.qualified_source()
     from loaders.okx_liquidity import _path
     storage=c.CONTROL.parents[3]/'storage'
