@@ -16,3 +16,11 @@ CID/pins/profile, revoked lease and immediate CPU/read stops. Immutable
 bounded/pinned implementation unchanged. Redundant cached resource check
 removed; immediate and post-expensive-work fences retained.
 No new container start yet; explicit context imports precede source freeze.
+
+Explicit context imports PASS (runtime/control/native/count/matching/pricing/
+closeout); no market origin or worker token. Source commit a05e868.
+Native68/2GiB configSHA
+`befdd7febff3d9ce7c0d8f6eec836ede3473f0602aa4ab22ff7a6757953b8d9a`.
+SourceZIP `3e9e371a4e56396404ba1d77a235d532d7d61357bbdc15afa52373db5c7a75ae`,
+440 members;1119 executions retaining the original1111 multiset.
+ExecutionID SHA `59f3a767b625be7a657974473bff9affd1b7702aa6f90122d58b6c72679215b7`.
