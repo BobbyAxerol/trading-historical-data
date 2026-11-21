@@ -72,8 +72,8 @@ class Guard:
         assert f4r_stop.active_reason(self.shared,meta) is None
         self.previous_growth=meta['growth_highwater']
         assert int(dict(v.split() for v in (self.cgroup/'memory.events').read_text().splitlines())['oom_kill'])==0
-        doc=json.loads(path.ack_snapshot(self.out/'guard.json'))
-        self.cid=finite_worker.ack(doc,self.reg,self.regpin,self.kernel,now=now/1000)
+        _,self.cid=path.checked_ack(self.out/'guard.json',finite_worker.ack,
+            self.reg,self.regpin,self.kernel)
 
     def check(self,sizes):
         cpu=int(dict(v.split() for v in (self.cgroup/'cpu.stat').read_text().splitlines())['usage_usec'])/1e6

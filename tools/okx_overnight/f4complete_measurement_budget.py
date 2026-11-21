@@ -55,7 +55,17 @@ def safe_failure(exc,phase):
     while tb is not None:
         frames.append(dict(file=Path(tb.tb_frame.f_code.co_filename).name,
             function=tb.tb_frame.f_code.co_name,line=tb.tb_lineno));tb=tb.tb_next
-    return dict(type=type(exc).__name__,phase=phase,locations=frames[-12:])
+    result=dict(type=type(exc).__name__,phase=phase,locations=frames[-12:])
+    # Whitelist only SQLite numeric/name classification, never exception text.
+    import sqlite3
+    error=exc if isinstance(exc,sqlite3.Error) else exc.__cause__
+    if isinstance(error,sqlite3.Error):
+        code=getattr(error,'sqlite_errorcode',None);name=getattr(error,'sqlite_errorname',None)
+        if (type(code) is int and 0<=code<=65535 and type(name) is str
+                and name.startswith('SQLITE_') and len(name)<=64
+                and all(ch in 'ABCDEFGHIJKLMNOPQRSTUVWXYZ_0123456789' for ch in name)):
+            result['sqlite_error']=dict(code=code,name=name)
+    return result
 
 
 def completed_m_costs(root):

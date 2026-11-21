@@ -146,6 +146,31 @@ def _stream(db, query, args, *, limits, guard):
         cursor.close()
 
 
+class SQLiteProgressGuard:
+    """Keep the FIRST original stop: sqlite3 otherwise masks callback errors.
+
+    Once stopped, every subsequent callback still interrupts. Call rethrow()
+    outside SQLite before any success return and while handling an interrupt.
+    No new identity/lease guard, exception text logging or retry is introduced.
+    """
+    def __init__(self,guard):
+        self.guard=guard
+        self.failure=None
+
+    def __call__(self):
+        if self.failure is not None:return 1
+        try:self.guard()
+        except BaseException as error:
+            self.failure=error
+            return 1
+        return 0
+
+    def rethrow(self,interrupted=None):
+        if self.failure is not None:
+            if interrupted is self.failure:raise self.failure
+            raise self.failure from interrupted
+
+
 def _series(value):
     ident, dataset, instrument, bar, count, first, last = value
     _require(_integer(ident, 1, I64) and dataset in DATASETS
@@ -247,6 +272,7 @@ def _locator(pin, *, limits, guard, charge):
     check()
     handle = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
     db = None
+    progress = None
     try:
         info = os.fstat(handle); identity = _signature(info)
         _require(stat.S_ISREG(info.st_mode) and info.st_size == pin.bytes,
@@ -263,14 +289,20 @@ def _locator(pin, *, limits, guard, charge):
         db = sqlite3.connect('file:/proc/self/fd/'+str(handle)+'?mode=ro&immutable=1', uri=True, timeout=2)
         db.execute('PRAGMA query_only=ON'); db.execute('PRAGMA cache_size=-8192')
         db.execute('PRAGMA temp_store=MEMORY'); db.execute('PRAGMA trusted_schema=OFF')
-        db.set_progress_handler(lambda: (check() or 0), 10000)
+        progress = SQLiteProgressGuard(check)
+        db.set_progress_handler(progress, 10000)
         metadata = _metadata(db, limits=limits, guard=check)
+        progress.rethrow()
         _require(metadata['max_row_id'] <= watermarks[0] and metadata['max_part_id'] <= watermarks[1],
                  'F4_LIQUIDITY_DESCRIPTOR_WATERMARK_BELOW_ACTUAL_INDEX_MAXIMUM')
         metadata['records_watermark'] = watermarks[0]
         check()
         yield db, metadata, check
+        progress.rethrow()
         check()
+    except BaseException as error:
+        if progress is not None:progress.rethrow(error)
+        raise
     finally:
         if db is not None:
             db.close()
@@ -477,8 +509,9 @@ def union_locators(original, incoming, destination, *, base, external_audit_sha2
         charge('output_bytes', limits.index_bytes); guard()
         fd = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600); os.close(fd)
         out = sqlite3.connect(target)
+        progress = SQLiteProgressGuard(guard)
         try:
-            out.set_progress_handler(lambda: (guard() or 0), 10000)
+            out.set_progress_handler(progress, 10000)
             out.executescript(SCHEMA); out.execute('PRAGMA temp_store=MEMORY')
             # Only this NEW private output is mutable. A bounded page cache
             # and one bulk index build avoid random page rereads for every old
@@ -530,8 +563,13 @@ def union_locators(original, incoming, destination, *, base, external_audit_sha2
                      'F4_LIQUIDITY_FINAL_GLOBAL_METADATA_RECONCILIATION')
             check_old(); check_new(); guard(); out.commit()
             _require(out.execute('PRAGMA integrity_check').fetchone() == ('ok',), 'F4_LIQUIDITY_NEW_INDEX_INTEGRITY')
-        except BaseException:
-            out.rollback()
+            progress.rethrow()
+        except BaseException as error:
+            try:
+                # A retained stop must not interrupt rollback itself.
+                out.set_progress_handler(None,0)
+                out.rollback()
+            finally:progress.rethrow(error)
             raise
         finally:
             out.close()

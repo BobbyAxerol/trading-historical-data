@@ -228,4 +228,144 @@ class MatchingNameTests(unittest.TestCase):
         self.assertTrue(m.available_names(['packet-ongoing'],['packet-finite'])['absent'])
 
 
+class AckValidationClockTests(unittest.TestCase):
+    def test_corrected_diagnostic_needs_no_runtime_or_missing_fixture_attribute(self):
+        from tools.okx_overnight.f4sqlite_diagnostic import probe
+        value=probe()
+        self.assertEqual(value['status'],'ACTIONABLE_SOURCE_DEFECTS_REPRODUCED')
+        self.assertEqual(value['sqlite_callback']['sqlite_errorcode'],9)
+        self.assertTrue(value['ack_pre_read_clock_false_future'])
+        self.assertEqual(value['old_actual_root_cause'],'UNKNOWN_NOT_INFERRED_FROM_FIXTURE')
+
+    def test_atomic_refresh_is_checked_against_untruncated_post_read_time(self):
+        from tests.test_okx_finish_f4_worker import registration,acknowledgement,kernel,PIN,CID
+        clock=[NOW];reader=g.ack_snapshot
+        with tempfile.TemporaryDirectory() as directory:
+            path=Path(directory)/'guard.json';next_path=path.with_name('new.json')
+            path.write_bytes(w.finite.encoded(acknowledgement()))
+            updated=acknowledgement(epoch=NOW+.0005)
+            def refresh(value):
+                next_path.write_bytes(w.finite.encoded(updated));os.replace(next_path,path)
+                raw=reader(value);clock[0]=NOW+.001;return raw
+            with self.assertRaises(QualificationError):w.ack(updated,registration(),PIN,kernel(),now=NOW)
+            with patch.object(g,'ack_snapshot',side_effect=refresh),patch.object(g.time,'time',side_effect=lambda:clock[0]):
+                document,cid=g.checked_ack(path,w.ack,registration(),PIN,kernel())
+            self.assertEqual(document,updated);self.assertEqual(cid,CID)
+
+    def test_real_finite_session_survives_refresh_between_ledger_clock_and_read(self):
+        with session_model() as m,w.Session(RELATIVE,m.pin) as session:
+            reader=g.ack_snapshot;clock=[NOW]
+            def refresh(path):
+                document=dict(m.ack,epoch=NOW+.0005)
+                next_path=path.with_name('next.json');next_path.write_bytes(w.finite.encoded(document))
+                os.replace(next_path,path);raw=reader(path);clock[0]=NOW+.001;return raw
+            with patch.object(g,'ack_snapshot',side_effect=refresh),patch.object(g.time,'time',side_effect=lambda:clock[0]):
+                session.charge_decode(1)
+            self.assertEqual(session.logical,1)
+
+    def test_true_future_stale_cid_pins_and_profile_still_fail(self):
+        from tests.test_okx_finish_f4_worker import registration,acknowledgement,kernel,PIN
+        for change in ({'epoch':NOW+1},{'epoch':NOW-90},{'container_id':'0'*64},
+                {'manifest_sha256':'0'*64},{'registration_sha256':'0'*64},{'profile_qualified':False}):
+            with self.subTest(change=change),patch.object(g,'ack_snapshot',return_value=w.finite.encoded(acknowledgement(**change))),patch.object(g.time,'time',return_value=NOW):
+                with self.assertRaises(QualificationError):g.checked_ack(Path('/modeled/guard.json'),w.ack,registration(),PIN,kernel())
+
+    def test_no_cached_green_ack_between_calls(self):
+        from tests.test_okx_finish_f4_worker import registration,acknowledgement,kernel,PIN
+        documents=[w.finite.encoded(acknowledgement()),w.finite.encoded(acknowledgement(epoch=NOW-90))]
+        with patch.object(g,'ack_snapshot',side_effect=documents) as read,patch.object(g.time,'time',return_value=NOW):
+            g.checked_ack(Path('/modeled/guard.json'),w.ack,registration(),PIN,kernel())
+            with self.assertRaises(QualificationError):g.checked_ack(Path('/modeled/guard.json'),w.ack,registration(),PIN,kernel())
+        self.assertEqual(read.call_count,2)
+
+    def test_ongoing_certificate_work_plan_and_mode_still_bound(self):
+        from tests import test_okx_finish_f4_ongoing_worker as model
+        from tests.test_okx_finish_f4_worker import kernel
+        reg=model.registration();document=model.acknowledgement(reg);path=Path('/modeled/guard.json')
+        for field in ('commissioning_certificate_sha256','accepted_control_sha256','daily_work_token',
+                'cycle_sha256','source_zip_sha256','request_plan_sha256','mode'):
+            with self.subTest(field=field),patch.object(g,'ack_snapshot',return_value=w.finite.encoded(dict(document,**{field:'invalid'}))),patch.object(g.time,'time',return_value=model.NOW/1000):
+                with self.assertRaises(QualificationError):g.checked_ack(path,model.w.acknowledgement,reg,'7'*64,kernel())
+        with patch.object(g,'ack_snapshot',return_value=w.finite.encoded(document)),patch.object(g.time,'time',return_value=model.NOW/1000):
+            self.assertEqual(g.checked_ack(path,model.w.acknowledgement,reg,'7'*64,kernel())[1],model.CID)
+
+    def test_one_helper_used_by_finite_ongoing_and_matching(self):
+        import inspect
+        from tools.okx_overnight.f_finish_f4_ongoing_worker import OngoingSession
+        from tools.okx_overnight.f4guard_measure import Guard
+        for method in (w.Session._quick_guard,OngoingSession._quick_guard,OngoingSession._authenticate,Guard.quick):
+            self.assertIn('checked_ack(',inspect.getsource(method))
+        self.assertNotIn('now=now/1000',inspect.getsource(Guard.quick))
+
+
+class SQLiteGuardCauseTests(unittest.TestCase):
+    def test_first_exception_identity_and_sqlite_interrupt_cause_survive(self):
+        import sqlite3
+        from tools.okx_overnight.f_finish_f4_liquidity_union import SQLiteProgressGuard
+        original=QualificationError('GENERATED_AUTHORITY_STOP');calls=[]
+        def stop():calls.append(1);raise original
+        progress=SQLiteProgressGuard(stop)
+        with sqlite3.connect(':memory:') as db:
+            db.set_progress_handler(progress,1)
+            try:db.execute('SELECT 1').fetchone()
+            except sqlite3.OperationalError as interrupted:
+                with self.assertRaises(QualificationError) as caught:progress.rethrow(interrupted)
+                self.assertIs(caught.exception,original);self.assertIs(caught.exception.__cause__,interrupted)
+            else:self.fail('SQL must interrupt')
+            self.assertEqual(progress(),1);self.assertEqual(calls,[1])
+
+    def test_cpu_read_revocation_and_baseexception_remain_stops(self):
+        from tools.okx_overnight.f_finish_f4_liquidity_union import SQLiteProgressGuard
+        for original in (QualificationError('GENERATED_CPU_STOP'),ValueError('GENERATED_READ_STOP'),
+                RuntimeError('GENERATED_REVOCATION_STOP'),KeyboardInterrupt()):
+            with self.subTest(type=type(original).__name__):
+                def stop():raise original
+                progress=SQLiteProgressGuard(stop);self.assertEqual(progress(),1)
+                with self.assertRaises(type(original)) as caught:progress.rethrow()
+                self.assertIs(caught.exception,original)
+
+    def test_success_does_not_interrupt_or_manufacture_exception(self):
+        import sqlite3
+        from tools.okx_overnight.f_finish_f4_liquidity_union import SQLiteProgressGuard
+        calls=[];progress=SQLiteProgressGuard(lambda:calls.append(1))
+        with sqlite3.connect(':memory:') as db:
+            db.set_progress_handler(progress,1)
+            self.assertEqual(db.execute('SELECT 42').fetchone(),(42,))
+        progress.rethrow();self.assertIsNone(progress.failure);self.assertTrue(calls)
+
+    def test_unrelated_sqlite_error_not_reclassified(self):
+        import sqlite3
+        from tools.okx_overnight.f_finish_f4_liquidity_union import SQLiteProgressGuard
+        progress=SQLiteProgressGuard(lambda:None)
+        with sqlite3.connect(':memory:') as db:
+            db.set_progress_handler(progress,1)
+            with self.assertRaises(sqlite3.OperationalError):db.execute('SELECT * FROM missing_generated_table')
+        self.assertIsNone(progress.failure);progress.rethrow()
+
+    def test_swallowed_interrupt_still_cannot_return_success(self):
+        from tools.okx_overnight.f_finish_f4_liquidity_union import SQLiteProgressGuard
+        original=RuntimeError('GENERATED_STOP')
+        def stop():raise original
+        progress=SQLiteProgressGuard(stop);self.assertEqual(progress(),1)
+        with self.assertRaises(RuntimeError) as caught:progress.rethrow()
+        self.assertIs(caught.exception,original)
+
+    def test_safe_failure_preserves_whitelisted_sqlite_code_not_secret_text(self):
+        import sqlite3
+        from tools.okx_overnight.f4complete_measurement_budget import safe_failure
+        from tools.okx_overnight.f_finish_f4_liquidity_union import SQLiteProgressGuard
+        original=ValueError('GENERATED_SECRET_MUST_NOT_BE_LOGGED')
+        def stop():raise original
+        progress=SQLiteProgressGuard(stop)
+        with sqlite3.connect(':memory:') as db:
+            db.set_progress_handler(progress,1)
+            try:db.execute('SELECT 1')
+            except sqlite3.OperationalError as interrupted:
+                try:progress.rethrow(interrupted)
+                except ValueError as error:result=safe_failure(error,'generated')
+        self.assertEqual(result['type'],'ValueError')
+        self.assertEqual(result['sqlite_error'],{'code':9,'name':'SQLITE_INTERRUPT'})
+        self.assertNotIn('GENERATED_SECRET',json.dumps(result))
+
+
 if __name__=='__main__':unittest.main()

@@ -27,6 +27,46 @@ class LiquidityUnionTests(unittest.TestCase):
         self.old = self.locator('old', row_id=9)
         self.incoming = self.locator('incoming', row_id=10, event=180000)
 
+    def test_actual_locator_callback_rethrows_original_and_keeps_input_pin(self):
+        stop=RuntimeError('GENERATED_LOCATOR_AUTHORIZATION_STOP');active=[False]
+        def guard():
+            if active[0]:raise stop
+        with self.assertRaises(RuntimeError) as caught:
+            with u._locator(self.old,limits=self.limits,guard=guard,charge=self.charge) as (db,_,_):
+                active[0]=True
+                db.execute('WITH RECURSIVE x(n) AS (VALUES(0) UNION ALL SELECT n+1 FROM x WHERE n<10000) SELECT sum(n) FROM x').fetchone()
+        self.assertIs(caught.exception,stop)
+        self.assertIsInstance(stop.__cause__,sqlite3.OperationalError)
+        self.assertEqual(hashlib.sha256(self.old.path.read_bytes()).hexdigest(),self.old.sha256)
+
+    def test_actual_union_disables_interrupted_handler_before_rollback(self):
+        target=self.root/'interrupted-union.sqlite';connect=sqlite3.connect
+        stop=RuntimeError('GENERATED_UNION_AUTHORIZATION_STOP');inside=[False];rollbacks=[];outputs=[]
+        class InterruptedOutput(sqlite3.Connection):
+            def set_progress_handler(self,handler,steps):
+                self.disabled=handler is None
+                if handler is None:return super().set_progress_handler(None,0)
+                def callback():
+                    inside[0]=True
+                    try:return handler()
+                    finally:inside[0]=False
+                return super().set_progress_handler(callback,1)
+            def rollback(self):
+                assert self.disabled
+                rollbacks.append(1);return super().rollback()
+        def connected(path,*args,**kwargs):
+            if str(path)==str(target):
+                kwargs['factory']=InterruptedOutput
+                result=connect(path,*args,**kwargs);outputs.append(result);return result
+            return connect(path,*args,**kwargs)
+        def guard():
+            if inside[0] and outputs and outputs[0].in_transaction:raise stop
+        with patch.object(u.sqlite3,'connect',side_effect=connected),self.assertRaises(RuntimeError) as caught:
+            self.union(destination=target,guard=guard)
+        self.assertIs(caught.exception,stop);self.assertEqual(rollbacks,[1])
+        self.assertTrue(target.exists())
+        self.assertEqual(hashlib.sha256(self.old.path.read_bytes()).hexdigest(),self.old.sha256)
+
     def guard(self):
         pass
 

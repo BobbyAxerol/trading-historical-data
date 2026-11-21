@@ -19,7 +19,7 @@ import re
 import stat
 import sys
 import time
-from tools.okx_overnight.f4_guard_path import ack_snapshot
+from tools.okx_overnight.f4_guard_path import checked_ack
 
 from collectors.okx.commissioning_kernel import kernel_facts
 from collectors.okx.commissioning_readiness import ExecutionProfile, PINNED_IMAGE, execution_evidence
@@ -384,9 +384,8 @@ class OngoingSession:
         while True:
             require(time.monotonic()-started < 75, 'F4_ONGOING_WORKER_ACTUAL_PROFILE_ACK_NOT_RECEIVED')
             if (self.folder/'guard.json').is_file():
-                document = json.loads(ack_snapshot(self.folder/'guard.json'))
-                cid = acknowledgement(document, self.reg, self.regpin, self.kernel,
-                    now=time.time(), bootstrap=True)
+                document,cid = checked_ack(self.folder/'guard.json',acknowledgement,
+                    self.reg,self.regpin,self.kernel,bootstrap=True)
                 if document['profile_qualified'] is True: self.container_id = cid; break
             time.sleep(.5)
         try:
@@ -428,9 +427,8 @@ class OngoingSession:
         # Independent host ACK must still refer to this ACTUAL container and
         # same root authority. Original Admission enforces same physical DB,
         # all finite response links and absence of foreign/unknown leases.
-        document = json.loads(ack_snapshot(self.folder/'guard.json'))
-        require(acknowledgement(document, self.reg, self.regpin, self.kernel,
-            now=now_ms/1000) == self.container_id, 'F4_ONGOING_WORKER_AUTH_SAME_ACTUAL_CID')
+        _,cid = checked_ack(self.folder/'guard.json',acknowledgement,self.reg,self.regpin,self.kernel)
+        require(cid == self.container_id, 'F4_ONGOING_WORKER_AUTH_SAME_ACTUAL_CID')
         worker.pinned(ROOT/'f4-shared/baseline.json', self.reg['growth_baseline_sha256'])
         self._current_controls()
 
@@ -480,8 +478,8 @@ class OngoingSession:
         require(now<self.worker_deadline,'F4_ONGOING_INDEPENDENT_WORKER_WALL_STOP')
         require(int(dict(row.split() for row in (self.cgroup/'memory.events').read_text().splitlines())['oom_kill']) == 0,
             'F4_ONGOING_WORKER_ACTUAL_OOM_STOP_RETAIN_PENDING')
-        document = json.loads(ack_snapshot(self.folder/'guard.json'))
-        require(acknowledgement(document, self.reg, self.regpin, self.kernel, now=now) == self.container_id,
+        _,cid = checked_ack(self.folder/'guard.json',acknowledgement,self.reg,self.regpin,self.kernel)
+        require(cid == self.container_id,
             'F4_ONGOING_WORKER_SAME_ACTUAL_CID_ACK')
 
     def _resource_guard(self,sizes,reserved):

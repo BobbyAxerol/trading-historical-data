@@ -18,7 +18,7 @@ import time
 from dataclasses import asdict,replace
 
 from collectors.okx.commissioning_kernel import kernel_facts
-from tools.okx_overnight.f4_guard_path import ack_snapshot
+from tools.okx_overnight.f4_guard_path import checked_ack
 from collectors.okx.numeric_archive import atomic_json
 from collectors.okx.venue_bars import require
 from tools.okx_overnight import a1_meter as meter,f_finish_budget as finite
@@ -290,8 +290,8 @@ class Session:
         while True:
             require(time.monotonic()-started<75,'F4_WORKER_ACTUAL_PROFILE_ACK_NOT_RECEIVED')
             if (self.folder/'guard.json').is_file():
-                document=json.loads(ack_snapshot(self.folder/'guard.json'))
-                cid=ack(document,self.reg,self.regpin,self.kernel,now=time.time(),bootstrap=True)
+                document,cid=checked_ack(self.folder/'guard.json',ack,
+                    self.reg,self.regpin,self.kernel,bootstrap=True)
                 if document['profile_qualified'] is True:self.container_id=cid;break
             time.sleep(.5)
         try:
@@ -345,8 +345,8 @@ class Session:
         self.ledger._finite(int(now*1000));work_lease(self.shared,self.reg,now_ms=int(now*1000))
         require(int(dict(row.split() for row in (self.cgroup/'memory.events').read_text().splitlines())['oom_kill'])==0,
             'F4_WORKER_ACTUAL_OOM_STOP_RETAIN_PENDING')
-        document=json.loads(ack_snapshot(self.folder/'guard.json'))
-        require(ack(document,self.reg,self.regpin,self.kernel,now=now)==self.container_id,
+        _,cid=checked_ack(self.folder/'guard.json',ack,self.reg,self.regpin,self.kernel)
+        require(cid==self.container_id,
             'F4_WORKER_SAME_ACTUAL_CID_ACK')
 
     def _resource_guard(self,sizes,reserved):

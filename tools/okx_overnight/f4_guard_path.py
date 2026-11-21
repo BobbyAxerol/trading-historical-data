@@ -9,6 +9,7 @@ import time
 import os
 from pathlib import Path
 import stat
+import json
 from collectors.okx.venue_bars import require
 
 
@@ -37,6 +38,18 @@ def ack_snapshot(path,maximum=65536):
             and len(raw)==before.st_size<=maximum,'F4_ACK_SNAPSHOT_CONTENT_DRIFT')
         return raw
     finally:os.close(fd)
+
+
+def checked_ack(path,validator,reg,regpin,kernel,*,bootstrap=False):
+    """Read the atomic snapshot BEFORE sampling strict, untruncated ACK time.
+
+    A controller can replace ACK while ledger checks/read are in flight. Its
+    new epoch is not future relative to validation after the read. Validators
+    still reject truly future/stale ACK, wrong CID/pins/profile; no grace/cache.
+    """
+    document=json.loads(ack_snapshot(path))
+    cid=validator(document,reg,regpin,kernel,now=time.time(),bootstrap=bootstrap)
+    return document,cid
 
 
 def _timed(state,name,call):

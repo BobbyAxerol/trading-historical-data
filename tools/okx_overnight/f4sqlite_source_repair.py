@@ -82,6 +82,40 @@ def diagnose():
     result=probe();exclusive_json(ROOT/'diagnostic.json',result);print(json.dumps(result))
 
 
+def regression():
+    profile(50);pending()
+    assert not (ROOT/'regression-intent.json').exists()
+    import io
+    import unittest
+    from tools.okx_overnight.a1_meter import process_io
+    selectors=('tests.test_okx_f4_guard_path','tests.test_okx_finish_f4_worker',
+        'tests.test_okx_finish_f4_ongoing_worker','tests.test_okx_finish_f4_liquidity_union',
+        'tests.test_okx_f4complete_m')
+    files=('tools/okx_overnight/f4_guard_path.py','tools/okx_overnight/f_finish_f4_worker.py',
+        'tools/okx_overnight/f_finish_f4_ongoing_worker.py','tools/okx_overnight/f4guard_measure.py',
+        'tools/okx_overnight/f_finish_f4_liquidity_union.py',
+        'tools/okx_overnight/f4complete_measurement_budget.py',
+        'tools/okx_overnight/f4sqlite_diagnostic.py',*[name.replace('.','/')+'.py' for name in selectors])
+    pins={name:ctl.sha(ctl.read(ctl.activation.REPO/name)) for name in files}
+    exclusive_json(ROOT/'regression-intent.json',dict(selectors=selectors,source_sha256=pins,
+        started_epoch=time.time(),cpu_limit_seconds=50,container_starts=0))
+    started=time.process_time();wall=time.monotonic();before=process_io()['rchar']
+    stream=io.StringIO()
+    result=unittest.TextTestRunner(stream=stream,verbosity=1).run(unittest.defaultTestLoader.loadTestsFromNames(selectors))
+    log=stream.getvalue().encode();assert len(log)<=256*1024
+    exclusive_bytes(ROOT/'regression.log',log)
+    cpu=time.process_time()-started;reads=process_io()['rchar']-before
+    passed=result.wasSuccessful() and not result.skipped and cpu<50 and reads<512*1024**2
+    assert all(ctl.sha(ctl.read(ctl.activation.REPO/name))==pin for name,pin in pins.items())
+    receipt=dict(status='PASS' if passed else 'FAILED',tests=result.testsRun,
+        errors=len(result.errors),failures=len(result.failures),skipped=len(result.skipped),
+        cpu_seconds=cpu,wall_seconds=time.monotonic()-wall,read_bytes=reads,
+        peak_rss_kib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
+        source_sha256=pins,container_starts=0,original_payload_read=False)
+    exclusive_json(ROOT/'regression.json',receipt)
+    print(log.decode());print(json.dumps(receipt))
+
+
 def close():
     profile(9);pending()
     proof=ctl.doc(ROOT/'regression.json')
@@ -100,5 +134,5 @@ def close():
 
 
 if __name__=='__main__':
-    assert sys.argv[1:] in (['begin'],['diagnose'],['close'])
+    assert sys.argv[1:] in (['begin'],['diagnose'],['regression'],['close'])
     globals()[sys.argv[1]]()
