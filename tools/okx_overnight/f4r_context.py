@@ -43,7 +43,8 @@ GUARD_NAME='F4_GUARD_PATH_OFFLINE_20261121'
 GUARD_CORRECTED_NAME='F4_GUARD_PATH_OFFLINE_20261121_CORRECTED'
 ACK_NAME='F4_ACK_SNAPSHOT_OFFLINE_20261121'
 NAME_NAME='F4_MATCHING_NAME_OFFLINE_20261121'
-OFFLINE_CONTEXTS=(GUARD_NAME,GUARD_CORRECTED_NAME,ACK_NAME,NAME_NAME)
+SQLITE_NAME='F4_SQLITE_GUARD_OFFLINE_20261121'
+OFFLINE_CONTEXTS=(GUARD_NAME,GUARD_CORRECTED_NAME,ACK_NAME,NAME_NAME,SQLITE_NAME)
 GAP_CONTEXTS=(GAP_NAME,GAP_CORRECTED_NAME,GAP_PIN_NAME,GAP_ARGV_NAME,FIT_NAME)
 UNIVERSE_CONTEXTS=(FULL_UNIVERSE_NAME,FULL_UNIVERSE_CORRECTED_NAME,RECEIPT_NAME,*PIN_CONTEXTS,*GAP_CONTEXTS)
 NOW_CONTEXTS=(NOW_NAME,NOW_CORRECTED_NAME,*JOURNAL_CONTEXTS,*UNIVERSE_CONTEXTS)
@@ -60,7 +61,9 @@ def selected(value=None):
 
 
 def authority_module(name):
-    if name==NAME_NAME:
+    if name==SQLITE_NAME:
+        from tools.okx_overnight import f4sqlite_authority as authority
+    elif name==NAME_NAME:
         from tools.okx_overnight import f4name_authority as authority
     elif name==ACK_NAME:
         from tools.okx_overnight import f4ack_authority as authority
@@ -110,7 +113,8 @@ def context():
             first=authority.FIRST,deadline=authority.DEADLINE,prep_end=authority.PREP_END,
             token=authority.TOKEN,worker_token=None,manifest=authority.MANIFEST,
             origin=root/'NO-MARKET-ORIGIN.json',
-            native_pair=(('native-70-2g','native-71-1g') if name==NAME_NAME else
+            native_pair=(('native-72-2g','native-73-1g') if name==SQLITE_NAME else
+                ('native-70-2g','native-71-1g') if name==NAME_NAME else
                 ('native-68-2g','native-69-1g') if name==ACK_NAME else
                 ('native-64-2g','native-65-1g') if name==GUARD_NAME
                 else ('native-66-2g','native-67-1g')))
