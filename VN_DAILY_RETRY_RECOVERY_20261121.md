@@ -100,3 +100,19 @@ direct collector/Parquet/heartbeat/monitor evidence, not assumed queue PASS.
 Manifest and all OKX/F4 ledgers/caps/failed starts remain unchanged. No native
 or matching successor was started. The prior matching admission remains STOP;
 it requires a fresh explicit window, not automatic reopening after this fix.
+
+Final housekeeping: interrupted only our optional metadata waiter while it
+was still blocked acquiring `primus-build` (exit130/KeyboardInterrupt at
+`flock`); it never started the verification command. No slot holder was
+stopped or bypassed. No repair job is intentionally left queued.
+Final direct check: VN container running/noOOM/restart0, same0.5CPU/512MiB;
+monitor updated10:22UTC with no blocked check; original F ledger pending0.
+
+This is a retained writable-layer patch in the same immutable base image:
+it survives same-container restart, not `--force-recreate`. The canonical
+repository collector/helper contain the fix for the next reviewed release;
+do not force-recreate the old image and assume the patch is still present.
+Docker stop requested30s. Its old terminal exit code was not retained in a
+separate receipt, so this report does not certify an exit0/graceful old stop.
+The subsequent real write, complete affected-part audit and current noOOM
+state are the observed recovery evidence.
