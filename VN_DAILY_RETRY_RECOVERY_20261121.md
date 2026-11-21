@@ -292,3 +292,58 @@ visible only after corrected-helper verification while the container is stopped.
 The activation controller also records intent before mutation, rejects reuse,
 source/config/mount/manifest drift and insufficient720s remaining time.
 Consumer/manifest publication and F4 remain outside this recovery.
+
+### VN-M1-R1 actual result — PASS, 21 November 21:54 VN
+
+Activation controller commit `e6b652c`; corrected candidate `4795544` reused
+the retained **13/13 offline fixtures PASS**, without another fixture/image
+loop. Actual same-container start21:47:53.901VN; one claim at21:47:55.578VN,
+genuine completed cycle21:53:44VN. Approximate corrective-cycle wall348.738s.
+No other start or data-cycle retry in R1. Container still running normally,
+same immutable base image, literal gated command/mounts/user/1CPU/1536MiB;
+noOOM, Docker restart counter0. Old terminal stops were137, not graceful0.
+
+| Check | Actual result |
+|---|---|
+| Configured progress |398/398 resolved; all339 original outcome entries identical |
+| Recovered source work |59 original failed symbols;59 native VCI history requests, no retries |
+| Provider response bytes |33,048 |
+| Whole raw audit |PASS, validated21:52:40VN;395 data-bearing symbols,0 failed |
+| Explicit source-no-data |CBB/KDF/DXR retained, not fabricated bars |
+| Matrix |All5 OHLCV features PASS;2719 dates ×396 columns |
+| Matrix date range |2016-01-04 through2026-11-20; not a uniform per-symbol start |
+| Physical matrix files |13,593,804B total; all5 SHA256 checked against current cycle report |
+|339-prefix preservation |PASS independently checked after the data cycle |
+| Cycle CPU /logical read /logical output |157.493309s /402,044,538B /23,694,660B |
+| Peak process RSS |390.16MiB, inside unchanged1536MiB profile |
+| Final monitor |21:54:05VN:pass, operational `pass_with_accepted_waivers`, blocked_checks=[] |
+| Release manifest |Unchanged `f3484d82bf50598f31e14d78a6a8bd2b5227bddbfd8aceb80b755a6d7f1d3cad` |
+
+The measured CPU above is the corrective cycle, **not** a claim that old prep
+costs disappeared: the original160CPU-second prep/controller/closeout allocation
+and all prior failed-start evidence remain. No quota or failed attempt was
+refunded. Original600CPU/8GiB/1GiB/1GiB caps retained, with no extra fetch loop.
+
+The five matrix payload hashes are identical to the pre-recovery snapshot.
+This was native overlap-upsert/verification and checkpoint recovery; the59
+successful calls do **not** prove59 new symbols or354 new unique bars were
+added. Source availability/listings/calendar remain explicit audit facts;
+PASS is not a fabricated assertion that every symbol trades on every date.
+
+Final deployed module SHA256 confirmed from inside the running container:
+maintenance `cfdc226d0d074db9d240d7b8caf33bece8d6dc43935094f623ef5a6d80929b86`;
+helper `9e7c3f91a1e3f8a82c3d42da52a6d1e3ca381a60e3c869c060df12c6df029688`.
+Independent FPT-only service remains healthy/sleeping, not restarted in R1.
+Retained recovery artifacts106,281B at21:55:33VN, no new image, redundant raw
+payload copy or cleanup/deletion. Runtime evidence:
+`releases/vn-daily-maintenance-retry/20261121-v1/verification-r1.json` and
+`state/maintenance/vn_m1_20261121/cycle-result.json`.
+
+**VN-M1-R1 is complete.** Existing ordinary future daily scheduling continues;
+the one-use grant cannot run another corrective cycle. This same-container
+writable-layer fix survives restart, not recreation of the old immutable image;
+retain the reviewed deployment recipe for the next release. No user-owned
+dirty maintenance source, dependency environment, ACL, other service or F4
+ledger was changed. B0 monitor is back to its accepted-waiver operational
+status; this is not a new full B0 test run or F4 acceptance. Next allowed gate
+is a separately approved fresh F4 matching admission, not an automatic start.
