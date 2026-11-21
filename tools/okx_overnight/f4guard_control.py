@@ -8,7 +8,7 @@ from tools.okx_overnight import f4guard_authority as a, f4fit_control as ctl
 from tools.okx_overnight import f_finish_budget as finite, f4fit_failure
 from tools.okx_overnight.authority import exclusive_bytes,exclusive_json
 from tools.okx_overnight import f4r_context as context
-if os.environ.get(context.KEY) in (context.ACK_NAME,context.NAME_NAME,context.SQLITE_NAME):
+if os.environ.get(context.KEY) in (context.ACK_NAME,context.NAME_NAME,context.SQLITE_NAME,context.VERIFIED_NAME):
     a=context.authority_module(os.environ[context.KEY])
 
 ROOT=ctl.activation.RUN/a.ROOT_NAME
@@ -19,7 +19,7 @@ def begin():
     profile=enforce();resource.setrlimit(resource.RLIMIT_CPU,(55,60))
     assert os.getuid()==os.geteuid()==1000
     assert os.environ.get('PRIMUS_HMD_F4_GUARD_OFFLINE_APPROVED')=='approved'
-    limit=(a.DEADLINE-5560 if os.environ.get(context.KEY) in (context.NAME_NAME,context.SQLITE_NAME) else
+    limit=(a.DEADLINE-5560 if os.environ.get(context.KEY) in (context.NAME_NAME,context.SQLITE_NAME,context.VERIFIED_NAME) else
         1795252800 if os.environ.get(context.KEY)==context.ACK_NAME else 1795251600)
     assert a.FIRST<=time.time()<min(limit,a.DEADLINE-180) and not ROOT.exists()
     card=ctl.read(ctl.activation.REPO/a.DOC);assert ctl.sha(card)==a.PROPOSAL
@@ -30,7 +30,7 @@ def begin():
     units={u:f4fit_failure.show(u) for u in (f4fit_failure.UNIT,f4fit_failure.HOST_UNIT)}
     actual=json.loads(subprocess.check_output(['sudo','-n','docker','inspect',f4fit_failure.CID],timeout=15))[0]
     terminal=f4fit_failure.terminal(actual)
-    if os.environ.get(context.KEY) in (context.ACK_NAME,context.NAME_NAME,context.SQLITE_NAME):
+    if os.environ.get(context.KEY) in (context.ACK_NAME,context.NAME_NAME,context.SQLITE_NAME,context.VERIFIED_NAME):
         oldroot=ctl.activation.RUN/a.parent.ROOT_NAME
         closed=ctl.read(oldroot/'completion.json');assert ctl.sha(closed)==a.CLOSEOUT
         old=json.loads(closed);assert old['finite']['pending']==0 and old['outcome']=='FAILED'
@@ -44,6 +44,12 @@ def begin():
             assert not state['State']['Running'] and state['State']['Pid']==0 and state['RestartCount']==0
     else:
         closed=ctl.read(ctl.ROOT/'failure-closeout.json');assert ctl.sha(closed)==a.CLOSEOUT
+    if os.environ.get(context.KEY)==context.VERIFIED_NAME:
+        fixroot=ctl.activation.RUN/'f4-sqlite-source-repair-20261121-v1'
+        fixed=ctl.read(fixroot/'completion.json')
+        assert ctl.sha(fixed)=='bec24fdb4811646696006d31bb298997058cf6b685418a808ba6dd8a3031b26d'
+        fixed=json.loads(fixed)
+        assert fixed['finite']['pending']==0 and fixed['status']=='SOURCE_ONLY_PASS_NOT_NATIVE_OR_MATCHING'
     manifest=ctl.read(ctl.activation.PHYSICAL/'storage/_primus_metadata/release_manifest.json')
     assert ctl.sha(manifest)==a.MANIFEST
     from tools.okx_overnight.f_finish_f2m_monitor import snapshot
