@@ -34,3 +34,14 @@ density, provider coverage, admission or updater commissioning.
 
 Native62/63, the two new matching measurements, CREATE-only,20GET renewal,
 full FIT, market, publication and installed observations are not yet claimed.
+
+## Native62 freeze — not a PASS or a start
+
+Functional source commit `67dbad6494f19599b284738ab041f2f8f792f3bd`.
+435members; exact1097execution multiset retains every original1089 execution.
+Source ZIP SHA256 `c666dff9ab1e6f3a2878528569699f6f27a7acd07624ab364ca50d64dec8ab60`.
+Native62/2GiB config SHA256 `ff001858ee173f711619501629fb7cc2bf4cb1f40172857fa91c6c09ae5dc41e`.
+Execution IDs SHA256 `2d2cbf8ab53e2cda4bad0c5991a7a9dccdf8359683e98da7c184505e65babf20`.
+The actual original-ledger authority and transitive origin check PASS,
+authority SHA256 `882883455643fc03e0fa5f4565bf7a6556f2ec6b786d6e36d6c0e044d9589ee1`.
+Source/config hashes are committed separately before spending native62.
