@@ -328,3 +328,29 @@ No workaround, retry, settlement, source hotpatch or extra qualification was
 performed. Keep all receipts/shadow/data/checkpoints and await direction for
 the narrow accounting correction and explicit closeout; this card's attempt
 and failure-stop rules do not grant another pair or market retry.
+
+## Owner-approved exact PREP closeout —21November2026
+
+Owner answered **“Duyệt hết nhé, bạn làm tiếp nhé”** to the explicit request
+to close the finite PREP FAILED/full debit and prepare the FIT correction
+packet. This approval does not activate a not-yet-written successor card.
+Through the original finite settlement API, the exact PREP token was settled
+once as FAILED/`FULL_PIPELINE_FIT_NETWORK_CAP_AS_DEBIT_RETAINED`, preserving
+the FULL7000CPU-s/128GiBread/2GiBout and zero network usage for that PREP.
+Financial charged totals are byte-for-byte unchanged before/after; the
+reservation was already included at its full amount. Pending is now0 in
+both original ledgers, shared active stop is null; no market hold or stage8.
+
+Immutable closeout receipt SHA256:
+`0f21c662645e18d0e3f22ec2e7d45c98fb9492bef6e60a05ec631d55445c5bb0`.
+
+Finite charged:168121,323CPU-s/2810937513776readB/129926955008outB/
+71GET/363471responseB. F4 charged:93675,768CPU-s/1603414169392readB/
+70478987264outB. Every failed native/count/source/measurement/FIT receipt
+is retained, including the historical safety refusal. No GET, image build,
+worker start, cleanup, environment or manifest mutation in this closeout.
+
+Next action is planning ONLY:
+`OKX_F4_FIT_ACCOUNTING_FINAL_PROPOSAL_20261121.md`. Its prospective starts,
+source-window renewal and day-read amendment require exact owner approval;
+no new authority table, reservation or execution was activated by drafting it.
