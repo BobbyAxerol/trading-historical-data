@@ -34,3 +34,25 @@ same sourceZIP and executionID SHA above. Not a commissioning proof.
 Native69 PASS1119/1119,0skip/OOM/restart;79.485CPU-s/80.567wall-s,
 peakRSS304824KiB. Both profiles have identical ZIP/IDs,0provider requests.
 Matching finite2GiB may start once, then ongoing1GiB only after finitePASS.
+
+## Terminal outcome — STOP_RETAINED_NO_RETRY
+
+Docker create failed BEFORE a new matching container was created/started:
+name `primus-hmd-f4-full-full-density-guard-finite` collided with retained
+predecessorCID `e83a3b9724fefba494fea41ef6f776e6e6c0a5b7079755b6c964c706cb5b94ef`.
+The launcher derived the name from a repeated subfolder, not packet identity.
+This is our host-launcher defect, not a market/source/schema/memory failure.
+No full SHA/planner matching claimed.0new matching starts, no ongoing attempt.
+Do not rename/delete the old container or retry under this consumed card.
+
+Both new native CIDs exited0/PID0/noOOM/restart0. Full new PREP settledFAILED,
+0pending; retained financial debit2000CPU-s/32GiB read/1GiB output, not actual
+resource usage. Original finite CPU181890.367s; F4 CPU107444.812s. Actual new
+native CPU163.514423s total; remaining pipeline price remains UNKNOWN.
+Retained output3,944,448B (3.76MiB), scratch0. At closeout root free150.29GiB,
+volume free996.56GiB. NoGET/response/publication/install/updater/raw deletion.
+Manifest remains f3484d82bf50598f31e14d78a6a8bd2b5227bddbfd8aceb80b755a6d7f1d3cad.
+
+Next requires a new explicit [name-isolation packet](OKX_F4_MATCHING_NAME_ISOLATION_PROPOSAL_20261121.md),
+not a reset/reopen of this FAILED reservation. Existing datasets/checkpoints,
+native reports, failed launch intent and original container remain retained.
