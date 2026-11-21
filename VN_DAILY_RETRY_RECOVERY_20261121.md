@@ -175,3 +175,39 @@ After this full maintenance recovery PASS, a fresh matching window remains
 a separate approval; the V2 matching proposal has not been activated.
 
 Requested exact approval: **Duyệt VN-M1 đúng phạm vi và giới hạn trên**.
+
+### VN-M1 approved execution — 21 November, 19:53 VN
+
+Owner explicitly approved: “Duyệt VN-M1 đúng card.” Only that grant is active;
+F4 matching remains inactive. First tool output was truncated, so execution
+uses an intentionally earlier conservative clock12:40UTC and fixed hard end
+**20:10 Asia/Saigon**, not a refreshed thirty-minute window. The first retained
+clock is19:48:20VN. Preparation and offline tests are inside this window.
+
+Freeze original source SHA `bac3e0c0558c48d378d5a193f29ff125f44eec8147e844b59ae15d811f208818`;
+never replace it with the user-owned dirty repository maintenance file.
+Candidate is an exact delta plus a standalone one-use grant guard. Preserve
+all339 done entries; only59 failed symbols can reach the provider. One claim
+before IO prevents another corrective cycle after failure/restart. Ordinary
+future-day live scheduling remains unchanged; this is not a grant for new
+permanent automatic retry cycles.
+
+Actual configured rate is **15/minute**, below the proposed18/minute ceiling;
+retain15. Narrow this execution to **100 attempts maximum**, below295, so
+provider work plus the previously measured~170s derived phase and closeout
+fits the remaining window (minimum720s required before deployment). A failed
+or cap-limited cycle is retained, not retried. CPU is conservatively split:
+160s prep/test/controller allowance +440s cycle, total≤600. Cycle has a7GiB
+logical-read cap and896MiB logical-output cap, leaving1GiB/128MiB for prep
+within8GiB/1GiB. No new temporary payload copies; no scratch-heavy operation.
+Response streaming is bounded per call and cumulatively, transport restricted
+to the same VCI daily-history endpoint/symbol, redirects denied. Existing
+five provider retries and limiter remain in place inside the lower total cap.
+
+Candidate offline tests in the existing image through ordinary build slot:
+**12/12 PASS**,0error/failure/skip; socket network denied. They cover same-day
+failure eligibility, one-use claim,339-prefix identity, symbol/provider scope,
+CPU/time/request/response caps, preserving failed heartbeat and preventing
+manifest publication. Original source/report/progress and candidate/test
+receipts retained in `releases/vn-daily-maintenance-retry/20261121-v1`.
+This section records candidate validation, not a successful real data cycle.
