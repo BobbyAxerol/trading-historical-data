@@ -121,3 +121,33 @@ volume-685527040B; host-wide deltas can include other projects, not all HMD.
 No image build/pull, canonical/raw/checkpoint/evidence deletion or environment
 change. Pending market/shared-work reservations are expected while writer lives;
 do not settle them early, restart the worker or repin an external manifest.
+
+## Actual canary FAILED before provider traffic — no retry
+
+The above ACTIVE observation is historical. Actual canary
+`9468c31cb26ff4a239231cc989c97944ab2dbf1317410cc6da4f1cd42fe4c0bd`
+started21Nov06:58:41UTC and ended07:00:47UTC, exit1/noOOM/restart0.
+The waiter and host supervisor are terminal failed, MainPID0, no restarts.
+First error is `F4_SOURCE_PHASE_WORKER_OLD_CPU_READ_STOP_RETAINED`.
+The original OLD-freeze phase has92.677285CPU-s and3528086653read-B fences;
+last progress has93.280087CPU-s and3003848391read/decode-B. Thus CPU,
+not read, RAM or disk, hit its fence while freezing513/541 venue tails
+(528native plans). No provider market GET occurred; canary wire is empty
+and both original network counters are0. The separate approved renewal
+previously used20GET/99422B, not zero traffic for the entire packet.
+
+Matching qualification did not catch the additional production-path cost.
+Guard/progress/SQLite/fsync overhead is a possible contributor, not a measured
+root-cause allocation. Do not raise phase caps, patch the frozen worker or
+reclassify this as data/provider corruption. The only market start is consumed.
+Manifest remains `f3484d82bf50598f31e14d78a6a8bd2b5227bddbfd8aceb80b755a6d7f1d3cad`;
+no scheduled successor, publication, environment install or updater enable.
+
+Approved card§11 permits exactly one terminal failure settlement through the
+original APIs: full conservative non-network reservations retained, actual
+zero market traffic and inclusive shared wall. The closeout helper binds
+actual Docker/systemd terminal state to separate registration/creation/
+progress receipts; registration predates creation and contains no CID.
+Its tiny pure fixtures do not qualify a new native or market source. Settlement
+is pending until the following actual evidence is appended; no fresh run
+authority is created by any closeout.
