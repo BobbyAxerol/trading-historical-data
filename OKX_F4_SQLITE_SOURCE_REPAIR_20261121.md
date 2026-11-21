@@ -44,3 +44,15 @@ RSS. Normal `primus-build`, own 1 CPU/1 GiB profile. Includes actual generated
 locator interruption and union rollback paths plus existing finite/ongoing/union
 tests. This is source verification, NOT installed/native/full-density acceptance.
 No original payload scan, native/matching/market start, GET or runtime deployment.
+
+Implementation commit `86929a2`; initial bounded correction commit `07e1b9c`.
+Source-only settlement PASS/0 pending. Completion SHA256:
+`bec24fdb4811646696006d31bb298997058cf6b685418a808ba6dd8a3031b26d`.
+Full conservative 100 CPU-s / 1 GiB read / 16 MiB output debit retained; these
+are financial reservations, not the measured 2.45 CPU-s test usage.
+
+After settlement, finite charged 185,990.367 / cap186,000 CPU-s; F4 charged
+111,544.812 / cap112,000; whole charged343,301.473 / cap344,000. Therefore
+9.633 CPU-s of finite headroom cannot cover the real native/matching pipeline.
+No automatic cap amendment or retry. Full offline successor proposal:
+`OKX_F4_SQLITE_VERIFIED_MATCHING_PROPOSAL_20261121.md`.
