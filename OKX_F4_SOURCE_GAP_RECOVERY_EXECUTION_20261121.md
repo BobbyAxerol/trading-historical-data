@@ -275,3 +275,56 @@ The fourth and last permitted matching start is ongoing1GiB, in progress.
 CREATE-only inspection and full financial/calendar FIT remain mandatory;
 no market generation, publication, installed environment or updater change
 has been authorized by these PASS receipts alone.
+
+## Fresh ongoing and CREATE-only PASS; full FIT STOP before admission
+
+Fresh winning-ZIP ongoing1GiB matching subsequently PASS, exit0/noOOM/
+restart0, zero GET; actual container
+`42187bc072e33aae1091e85a39b5f4667bde96fec57bd860a1c66b2651944b25`.
+124,707901CPU-s/8121283293read-decode bytes/127,684132wall-s,
+265948KiB peak RSS/402145280bytes scratch. Full SHA scan9752files PASS.
+All four permitted matching starts are now consumed, including the two
+retained older-source measurements; no matching retry remains.
+
+The ONE permitted CREATE-only inspection also PASS, actual container
+`970ef8adc7d7f394f46c00916fc266f4b21cbd87599f1afa2d87b89bc4938b35`.
+It remains CREATED/never started; source/profile/mount/argv checks passed.
+This container is not a market generation or a running background job.
+
+Original controller prepare then reached all14-term/six-pin/fixed2x arithmetic
+FIT, but the independent complete-pipeline screen STOPPED at
+`F4FINISH_FULL_PIPELINE_FIT_REQUIRED`. Exact retained report SHA256:
+`2ecc00c1d11c5866124180a512002a61883e7c312dc2846cb8d6d77891963f33`.
+Only failed fields are `R_RM_FINISH.requests` and
+`R_RM_FINISH.response_bytes`; there are no unknown/unpriced terms.
+
+Diagnosis, not a waiver: `f4gap_authority.RETAINED=dict(parent.CAPS)` copies
+old network CEILINGS4500GET/1610612736response bytes as if they were old
+usage. `CAPS` inherits those same network ceilings, so any positive new
+network price necessarily fails. The original approved card§9 instead keeps
+finite4000GET/16GiB and whole4500GET/16GiB, with NEW3200GET/2GiB within that
+headroom. Actual original finite ledger records71GET/363471response bytes
+(11old plus60probe), not4500GET. Neither diagnostic changes authority/caps,
+debits, the failed report, frozen source or allows execution.
+
+Computed inclusive new price is14625,338CPU-s/285203963396read bytes/
+9229565952output bytes/3174GET/1196166182response bytes. These are PRICES,
+not usage or admission. The NEW screen's skipped network-field checks must
+also be considered in a future correction; no cap should be removed or
+silently widened. Fresh day/calendar packing was NOT reached or certified.
+
+Actual fail-safe state: original shared PREP was already settled once at
+the full conservative7000CPU-s/128GiBread/2GiBout before pricing, with its
+actual inclusive wall time. Finite original PREP remains PENDING/full-held;
+stage8, market admission, canary, waiter and new timers are absent. Manifest
+remains exactly`f3484d82bf50598f31e14d78a6a8bd2b5227bddbfd8aceb80b755a6d7f1d3cad`.
+No new provider requests, payload mutation, environment install or publication.
+
+A proposed one-time finite PREP FAILED/full-debit closeout was rejected by
+the execution safety reviewer BEFORE process start, requiring explicit owner
+confirmation of that irreversible state change. Read-only verification
+confirms no closeout intent/receipt and the same single finite PREP hold.
+No workaround, retry, settlement, source hotpatch or extra qualification was
+performed. Keep all receipts/shadow/data/checkpoints and await direction for
+the narrow accounting correction and explicit closeout; this card's attempt
+and failure-stop rules do not grant another pair or market retry.
