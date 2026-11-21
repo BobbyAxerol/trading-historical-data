@@ -66,3 +66,25 @@ Both actual profiles use the exact same435-member ZIP and1097execution IDs
 frozen above. No dependency/image build, provider GET or market worker.
 The new finite matching measurement has started after this genuine pair PASS;
 its completion, ongoing matching, CREATE-only, renewal and FIT remain gated.
+
+## Fresh matching pair and CREATE-only actual PASS
+
+Finite2GiB container `bb207ae341fef060750a64da681c0bf52687bbd733f6ac50ae9824d551811af7`:
+CPU84.620301s, read5609868606B, wall98.153s, peak RSS266448KiB.
+Ongoing1GiB container `9f2cbdb6172ecb428b7e4e4032e74b4a2ac7aeed3e9f10e04440ebdafba49042`:
+CPU112.272891s, read8121294218B, wall114.594s, peak RSS265428KiB.
+Both exit0/noOOM/restart0; full9752physical-file SHA verified independently,
+all original541venue tails/556plans/8core roles and liquidity density retained.
+Temporary peaks271491072B/402145280B, no GET or public placement.
+
+New CREATE-only container `03309446f4f6cdb5e66ea65fc7f93cdde513ddef4e0c3261ed6e29d1a6b11dde`
+actually remains CREATED/NO START, matching source/profile; the old CREATE
+container is retained and independently verified never started.
+
+The exactly20-request renewal configuration is frozen in
+[the config](configs/okx_f4_fit_renewal_20261121.json), SHA256
+`56e2a9ab4259f8208c62b3b1d3e6a79091cc798abe0c428869fe34958676907d`.
+Generating it only re-authenticated original60 disk wires and read-only
+SQLite rows; `revalidate_before_capture=True` in that reader is a freshness
+policy flag, not GET execution or permission to restart the consumed probe.
+No renewal request or market is claimed before the following actual gate.
