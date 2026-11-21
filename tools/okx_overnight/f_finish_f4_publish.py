@@ -39,11 +39,12 @@ MEMBERS=('tools/okx_overnight/f_finish_f4_consumer.py','tools/okx_overnight/f_fi
 
 
 def sources(raw,pin):
+    from tools.okx_overnight.f4r_context import expanded_cap
     require(type(raw) is bytes and 0<len(raw)<=4*MIB
         and hashlib.sha256(raw).hexdigest()==consumer.pin(pin),'F4_PUBLISH_EXACT_ORIGINAL_SOURCE_ZIP')
     with zipfile.ZipFile(io.BytesIO(raw)) as archive:
         names=archive.namelist()
-        require(len(names)==len(set(names)) and sum(i.file_size for i in archive.infolist())<=4*MIB
+        require(len(names)==len(set(names)) and sum(i.file_size for i in archive.infolist())<=expanded_cap()
             and all(name in names for name in MEMBERS),'F4_PUBLISH_BOUNDED_FROZEN_PROBE_MEMBERS')
         values=[]
         for name in MEMBERS:
@@ -94,6 +95,9 @@ def cross_view(shadow,post):
             and [(v['dataset_id'],v['request'],v['sha256']) for v in before['results']]
                 ==[(v['dataset_id'],v['request'],v['sha256']) for v in after['results']],
             'F4_PUBLISH_ACTUAL_SHADOW_POST_EXACT_QUERY_AND_CODE')
+        require([v.get('gap_coverage') for v in before['results']]
+            ==[v.get('gap_coverage') for v in after['results']],
+            'F4_PUBLISH_ACTUAL_SHADOW_POST_GAP_COVERAGE_IDENTICAL')
 
 
 def publish(folder,*,source,command,registration_pin,db=None,shared=None,guard,charge,

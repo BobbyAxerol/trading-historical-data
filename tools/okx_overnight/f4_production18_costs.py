@@ -263,10 +263,12 @@ def _original_manifest(config,proofs):
         import sqlite3
         with sqlite3.connect((packet.activation.RUN/'budget.sqlite').as_uri()+'?mode=ro',uri=True) as db:
             authority,_=recovery.authority(db)
-        bridge,_=proofs.doc(packet.ROOT/'manifest-bridge.json',expected=authority['manifest_bridge_sha256'])
         from tools.okx_overnight import f4r_context
+        root=(packet.activation.RUN/'f4-pin-contract-final-20261120-v1' if packet.CONTEXT['name']
+            in f4r_context.GAP_CONTEXTS else packet.ROOT)
+        bridge,_=proofs.doc(root/'manifest-bridge.json',expected=authority['manifest_bridge_sha256'])
         full=packet.CONTEXT['name'] in f4r_context.UNIVERSE_CONTEXTS
-        current=proofs.read((packet.ROOT/'previous-read-manifest.json') if full else
+        current=proofs.read((root/'previous-read-manifest.json') if full else
             packet.activation.PHYSICAL/'storage/_primus_metadata/release_manifest.json',expected=recovery.MANIFEST)
         require(bridge['approved_read_pin']==sha(current)==recovery.MANIFEST
             and bridge['approved_old_pin']==recovery.OLD_MANIFEST
@@ -325,6 +327,12 @@ def build(config):
             and 'tests/test_okx_overnight_n04_wire.py' in files,
             'F4_COST_BOTH_ORIGINAL_WIRE_AND_F4_FORWARD_CAPS_QUALIFIED')
         kernel=terms['controller_kernel_backoff']['cost']
+        from tools.okx_overnight import f4r_context
+        if packet.CONTEXT and packet.CONTEXT['name'] in f4r_context.GAP_CONTEXTS:
+            # Fresh native watermark/grid verification belongs to the ONE
+            # canary, inside675GET and the original cumulative wire wall.
+            # Keep14 terms and fixed2x, price this new enforced CPU/read bound.
+            kernel['cpu_millis']+=10000;kernel['read_bytes']+=16*MIB
         kernel['requests']+=2*MAX_CYCLE_GETS
         kernel['response_bytes']+=2*(64*(MAX_RESPONSE+1)+(MAX_CYCLE_GETS-64)*(NATIVE_RESPONSE_BYTES+1))
         from tools.okx_overnight.f4_production18_wire_wall import LIMIT_MS

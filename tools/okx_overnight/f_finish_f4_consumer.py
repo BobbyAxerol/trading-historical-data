@@ -159,6 +159,27 @@ def exact(value):
     return value
 
 
+def gap_coverage(reader,body,instrument):
+    """Verify the installed V1 API exposes separate intervals, not MAX(time)."""
+    gaps=body['quality'].get('historical_gaps',{})
+    if not gaps:return None
+    require(type(gaps) is dict and instrument in gaps,'F4_USER_PUBLIC_GAP_CATALOGUE')
+    gap=gaps[instrument];value=reader.coverage(instrument)
+    require(value['source_history_complete'] is False
+        and value['continuous_between_intervals'] is False
+        and value['source_disposition']=='SOURCE_UNRESOLVED_BETWEEN_ACCEPTED_INTERVALS'
+        and value['quality']==body['quality'],'F4_USER_INSTALLED_READER_HONEST_GAP_QUALITY')
+    intervals=value['intervals'];start,end=gap['start_ms'],gap['end_ms']
+    require(type(start) is type(end) is int and start<end
+        and gap['source_disposition']=='SOURCE_UNRESOLVED' and gap['eof'] is False
+        and any(i['end_ms']==start for i in intervals)
+        and any(i['start_ms']==end and i['missing']==0 and i['observed']==i['expected'] for i in intervals)
+        and all(i['end_ms']<=start or i['start_ms']>=end for i in intervals),
+        'F4_USER_INSTALLED_READER_MUST_NOT_BRIDGE_SOURCE_GAP')
+    return dict(source_history_complete=False,continuous_between_intervals=False,
+        source_disposition=value['source_disposition'],gap=gap,intervals=intervals)
+
+
 def public_acl_files(params):
     """ACL checks use the canonical RW view, not a read-only shadow mount.
 
@@ -244,6 +265,7 @@ def run(params, authenticator_source):
         guard();body=document(root,params['references'][dataset],original)
         reader=cls(storage_root=root)
         request=selector(root,dataset,body,reader=reader)
+        coverage=gap_coverage(reader,body,request['instrument']) if dataset in IDS[:3] else None
         if dataset == IDS[3]:
             stamp=lambda n:datetime.fromtimestamp(n/1000,timezone.utc).isoformat()
             iterator=reader.iter_batches(kind=request['kind'],identities=[request['identity']],
@@ -261,7 +283,8 @@ def run(params, authenticator_source):
             'F4_USER_EXACT_HALF_OPEN_TIME_RANGE')
         encoded=json.dumps(exact(rows),sort_keys=True,separators=(',',':')).encode()
         require(len(encoded) <= 2*MIB, 'F4_USER_RETAINED_SMALL_QUERY_PROOF')
-        results.append(dict(dataset_id=dataset,request=request,sha256=digest(encoded),**paging))
+        results.append(dict(dataset_id=dataset,request=request,sha256=digest(encoded),**paging,
+            **(dict(gap_coverage=coverage) if coverage is not None else {})))
     guard();require(original['installed_reader'](artifact,params['artifact_reference']['version']) == (site,pins),
         'F4_USER_INSTALLED_CODE_CHANGED_DURING_QUERY')
     require(digest(original['bounded'](STORAGE/'_primus_metadata/release_manifest.json',4*MIB))

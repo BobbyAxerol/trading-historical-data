@@ -17,10 +17,11 @@ CAPS={'rfq':(90,256*MIB),'nitro':(30,64*MIB),
     'worker_old':(92.677285,3528086653),
     # Separate from the cumulative OLD freeze/allocator/union. Never hide
     # complete-day reader work inside the sixteen newly appended cells.
-    'daily_finalizer':(92.677285,3528086653)}
+    'daily_finalizer':(92.677285,3528086653),
+    'metrics_revalidation':(10,16*MIB)}
 # CPU time is not elapsed time: complete-day DuckDB/Parquet work can wait
 # on IO. This is a separate hard fence, not a larger CPU/read allowance.
-WALL_CAPS={'daily_finalizer':120}
+WALL_CAPS={'daily_finalizer':120,'metrics_revalidation':90}
 
 
 def usage():

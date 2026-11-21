@@ -90,7 +90,8 @@ def initial_origin(frozen,measured):
     require(reg['mode']=='canary' and reg['source_zip_sha256']==body['source_sha256']
         and reg['scope_sha256']==body['scope_sha256'] and reg['activation_binding']==body['activation'],
         'F4_ONGOING_HOST_ORIGINAL_CANARY_PROVENANCE_NOT_NEW_AUTHORITY')
-    origin=('canonical-origin-stage7.json' if result_path.is_relative_to(ROOT/'f4-stage-7') else
+    origin=('canonical-origin-stage8.json' if result_path.is_relative_to(ROOT/'f4-stage-8') else
+        'canonical-origin-stage7.json' if result_path.is_relative_to(ROOT/'f4-stage-7') else
         'canonical-origin-stage6.json' if result_path.is_relative_to(ROOT/'f4-stage-6') else
         'canonical-origin-stage5.json' if result_path.is_relative_to(ROOT/'f4-stage-5') else
         'canonical-origin-stage4.json' if result_path.is_relative_to(ROOT/'f4-stage-4') else
@@ -372,7 +373,9 @@ def run(mode):
             totals = shared.totals(int(time.time()*1000)//daily.DAY)
             heartbeat_stamp=int(time.time()*1000)
             heartbeat = operations.heartbeat(activation=config['activation_binding'], scope=config['scope_sha256'],
-                source_sha256=work.source_sha256, cycle=cycle_pin, mode=mode, phase='SCHEDULED_COMPLETE',
+                source_sha256=work.source_sha256, cycle=cycle_pin, mode=mode,
+                phase=('SCHEDULED_COMPLETE_WITH_SOURCE_GAPS' if 'source_gap_probe_proof' in config
+                    else 'SCHEDULED_COMPLETE'),
                 manifest_sha256=final_manifest, observed_ms=heartbeat_stamp, last_progress_ms=heartbeat_stamp,
                 requests=totals['requests'], response_bytes=totals['response_bytes'], pending_rows=0, paused_series=0)
             exclusive_json(folder/'heartbeat.json', heartbeat)

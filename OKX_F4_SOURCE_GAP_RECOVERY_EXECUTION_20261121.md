@@ -73,14 +73,72 @@ require start<certified_end. Also corrected a fixture's timestamp boundary
 and used the same QualificationError type in new shape validation.
 This is not full native54/55, full-density matching, acceptance or release.
 
+## Stage8 controller, fixed-window freshness and shared PREP
+
+The new source integrates the existing controller as a distinct stage8,
+native54/55 (conditional pre-market56/57), never a retry of FAILED stage7.
+The old manifest bridge remains authenticated as a transitive predecessor;
+the new approved read bridge is verified separately against full bytes.
+
+Host qualification: **886 tests PASS/zero skips in60,683s**, normal Bobby
+slot1CPU/2GiB. After additional consumer/public-quality/accounting changes,
+**45 affected regression tests PASS/zero skips in0,384s**. Full native and
+matching density for this source still have not run.
+
+The frozen six-hour window is not moved after seeing the probe. At canary
+start, exactly20 latest-page revalidation GETs must demonstrate both a fresh
+common native watermark and continued availability of every frozen bucket.
+They belong to the single market transaction's original675GET allowance,
+wire clock and shared/finite ledgers, not a second probe permission. Missing
+coverage or stale source stops before bootstrap publication.
+
+The shared UTC-day ledger will charge the **full PREP7000CPU-s/128GiB read/
+2GiB output** envelope as well, including planning/tests already performed.
+It does not claim these conservative debits are actual resource usage, refund
+unused CPU, backdate a reservation or change the natural UTC day. Financial
+finite and shared-day ledgers are separate views, not additive whole-F spend.
+Fresh calendar FIT must include this charge and all remaining modes.
+
+Public metrics quality will preserve explicit gap boundaries and
+source_history_complete=false. The unchanged installed reader's `.coverage()`
+must expose the separate intervals in all three real environments before
+CAS; a merged interval or false completeness stops publication. Shadow/post
+coverage must match. Gap warnings appear in commissioning heartbeat/Discord.
+
+## Consumer use of disjoint accepted intervals
+
+No import, schema, method signature or environment installation changes.
+V1 `.page()`/`.load()` return actual rows, not an automatic rejection of a
+cross-gap query. Researchers must inspect coverage before continuous tests:
+
+```python
+from data_loader import OKXFuturesMetrics5m
+
+reader = OKXFuturesMetrics5m()
+coverage = reader.coverage("ETH-USDT-SWAP")
+assert coverage["continuous_between_intervals"] is False
+print(coverage["source_history_complete"], coverage["source_disposition"])
+interval = coverage["intervals"][-1]
+assert interval["missing"] == 0
+result = reader.page(
+    instrument="ETH-USDT-SWAP",
+    start_ms=interval["start_ms"], end_ms=interval["end_ms"],
+    max_rows=1000, max_bytes=4 * 1024**2,
+)
+```
+
+Use the returned snapshot-bound cursor for subsequent pages. Do not join
+two intervals and describe the intervening absent rows as continuous tape.
+This metrics policy does not weaken orderbook replay's fail-cross-gap gate.
+
 ## Next conditional steps
 
 Finish host planner/controller integration, then freeze the complete new
 source for native54/55 and fresh matching density/FIT. No canonical payload,
 manifest, environment or timer has changed in this execution.
 
-Fresh recent proof must pass before developing/freezing the bootstrap
-worker and its full native/matching qualification. Empty old responses stay
+Fresh source revalidation must pass inside the admitted canary before
+bootstrap capture/publication. Empty old responses stay
 SOURCE_UNRESOLVED, not EOF. An incomplete recent mandatory feature stops
 the packet with retained evidence; no partial-scope commissioning claim.
 

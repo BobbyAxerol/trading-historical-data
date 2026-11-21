@@ -159,7 +159,7 @@ def venue_inventory(storage, *, guard, charge, manifest_sha256=MANIFEST):
 
 
 def venue_inputs(storage, *, now_ms, guard, charge, emit, manifest_sha256=MANIFEST,
-                 selected_series=None):
+                 selected_series=None,metrics_bootstrap_proof=None):
     """Actually re-read EVERY released venue tail once per native series.
 
     All four metrics certificates reuse the SAME original physical SDK read.
@@ -221,7 +221,15 @@ def venue_inputs(storage, *, now_ms, guard, charge, emit, manifest_sha256=MANIFE
                         certificate['series_summary'], value['rows'],
                         snapshot=certificate['snapshot_sha256'], index=certificate['index'],
                         witness=value['physical'])
-                    proposal = window_plan(frontier, now_ms=now_ms)
+                    if metrics_bootstrap_proof is not None and kind=='open_interest':
+                        from tools.okx_overnight.f4gap_bootstrap import from_proof
+                        from tools.okx_overnight.f_finish_f4_venue import Window
+                        # The window stays frozen to the original probe.
+                        # A typed bootstrap ALWAYS requires20 fresh source
+                        # proofs inside its admitted market transaction.
+                        spec=from_proof(metrics_bootstrap_proof,frontier,now_ms=now_ms,require_fresh=False)
+                        proposal=Window(frontier,spec.start_ms,spec.end_ms,spec).document()
+                    else:proposal = window_plan(frontier, now_ms=now_ms)
                     records.append(dict(frontier=asdict(frontier), certificate=proof, window=proposal,
                         state='NO_NEW_CLOSED_BUCKET_OR_EXPIRED' if proposal is None else 'BOUNDED_WINDOW_PROPOSED'))
                 output.extend(records)

@@ -47,7 +47,8 @@ class Bootstrap:
             **asdict(self), proposal_sha256=authority.PROPOSAL,
             amendment_sha256=authority.AMENDMENT_SHA,
             source_history_complete=False, gap_disposition='SOURCE_UNRESOLVED',
-            genuine_old_overlap=False, max_bootstraps_per_instrument=1)
+            genuine_old_overlap=False, max_bootstraps_per_instrument=1,
+            fresh_source_revalidation_required=True)
 
 
 def from_document(body):
@@ -59,7 +60,7 @@ def from_document(body):
     return value
 
 
-def from_proof(proof, frontier, *, now_ms):
+def from_proof(proof, frontier, *, now_ms,require_fresh=True):
     require(type(proof) is dict and proof.get('schema')=='HMD_F4_SOURCE_GAP_PROBE_PROOF_V1'
         and proof.get('status')=='SOURCE_PROOF_ONLY_NOT_COMMISSIONING'
         and proof.get('faults')==[] and proof.get('closed_bar_lag_ms')==120000
@@ -70,7 +71,9 @@ def from_proof(proof, frontier, *, now_ms):
     value=Bootstrap(proof['bootstrap_start_ms'],proof['bootstrap_end_ms'],
         proof['common_watermark_end_ms'],proof['observed_ms'],
         hashlib.sha256(encoded(proof)).hexdigest())
-    return value.validate(frontier,now_ms=now_ms)
+    require(type(require_fresh) is bool and type(now_ms) is int and proof['observed_ms']<=now_ms,
+        'F4GAP_EXACT_PROBE_CLOCK_NO_FUTURE_EVIDENCE')
+    return value.validate(frontier,now_ms=now_ms if require_fresh else None)
 
 
 def gap(window):

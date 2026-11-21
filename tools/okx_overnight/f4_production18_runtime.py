@@ -68,7 +68,8 @@ def frozen_bootstrap(pin,relative,registration_pin):
 
 def container_name(mode):
     require(mode in {'canary','scheduled'},'F4_PRODUCTION_EXPLICIT_CONTAINER_MODE')
-    prefix=('primus-hmd-okx-f4-full-stage7-' if CONTEXT and
+    prefix=('primus-hmd-okx-f4-gap-stage8-' if CONTEXT and CONTEXT['name'] in f4r_context.GAP_CONTEXTS else
+        'primus-hmd-okx-f4-full-stage7-' if CONTEXT and
         CONTEXT['name'] in f4r_context.UNIVERSE_CONTEXTS else 'primus-hmd-okx-f4-journal-stage6-' if CONTEXT and
         CONTEXT['name'] in f4r_context.JOURNAL_CONTEXTS else 'primus-hmd-okx-f4-now-stage5-' if CONTEXT and
         CONTEXT['name'] in f4r_context.NOW_CONTEXTS else 'primus-hmd-okx-f4-m5-stage4-' if CONTEXT and
@@ -595,7 +596,9 @@ def register_cycle(mode,config,db,shared,meter,*,schedule_reference=None):
     origin_pin=sha(raw);meter.install_origin(seen)
     observed=now_ms()
     plan,proof,_,_=cycle.freeze(STORAGE,now_ms=observed,guard=meter.guard,
-        charge=meter.charge,emit=lambda v:None,manifest_sha256=manifest)
+        charge=meter.charge,emit=lambda v:None,manifest_sha256=manifest,
+        **(dict(metrics_bootstrap_proof=config['source_gap_probe_proof'])
+            if mode=='canary' and CONTEXT and CONTEXT['name'] in f4r_context.GAP_CONTEXTS else {}))
     exclusive_json(folder/'request-plan.json',plan);exclusive_json(folder/'host-input-proof.json',proof)
     baseline=doc(SHARED/'baseline.json')
     stamp=STORAGE.stat()
@@ -619,6 +622,8 @@ def register_cycle(mode,config,db,shared,meter,*,schedule_reference=None):
         host_namespaces={key:os.readlink('/proc/self/ns/'+key) for key in ('net','pid','ipc')},
         plan_clock_ms=observed,
         container_name=container_name(mode))
+    if mode=='canary' and CONTEXT and CONTEXT['name'] in f4r_context.GAP_CONTEXTS:
+        reg['source_gap_probe_proof']=config['source_gap_probe_proof']
     if mode=='scheduled':
         completed=doc(STAGE/'canary/host-cycle-result.json')
         reg.update(canary_publication_sha256=sha(read(STAGE/'host-canary/cycle-publication.json')),

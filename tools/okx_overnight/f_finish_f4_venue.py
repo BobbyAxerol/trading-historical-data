@@ -164,6 +164,7 @@ class VenueWire(ReplayWire):
             require(type(pauses) is Registry and pauses.db is kwargs['ledger'].db,
                 'F4_WIRE_ORIGINAL_SHARED_GLOBAL_PAUSE_REGISTRY')
         self.venue_windows=venue_windows;self.pauses=pauses
+        self.bootstrap_validation=None;self._gap_revalidation_open=False;self._gap_revalidation_started=False
         super().__init__(**kwargs)
 
     def _validate(self,path,params):
@@ -186,6 +187,15 @@ class VenueWire(ReplayWire):
 
     def get(self,path,params):
         self._validate(path,params)
+        # Freshness is a forward-IO gate, not a reason to invalidate retained
+        # raw during a later independent audit/reconciliation of the capture.
+        for window in self.venue_windows:
+            if window.bootstrap is not None and path==window.request().path \
+                    and params.get('instId')==window.frontier.instrument.inst_id and 'end' in params:
+                from tools.okx_overnight.f4gap_revalidation import check
+                require(self.bootstrap_validation is not None,'F4GAP_CURRENT_SOURCE_REVALIDATION_BEFORE_CAPTURE')
+                current=check(self.bootstrap_validation['observations'],self.venue_windows,now_ms=self.clock_ms())
+                require(current['bootstrap']==window.bootstrap.document(),'F4GAP_SAME_FROZEN_ISLAND_NO_MOVED_CLOCK')
         # Original durable cycle-wide admissions, not a counter on each short
         # lived wire. Failures and UNKNOWN attempts count too. This is a STOP,
         # never EOF, a smaller universe or authority to renew the cycle.
@@ -202,6 +212,17 @@ class VenueWire(ReplayWire):
 
     def _validate_plan(self,path,params):
         require(type(path) is str and type(params) is dict,'F4_VENUE_EXACT_PUBLIC_PARAMETERS')
+        if self._gap_revalidation_open:
+            from tools.okx_overnight.f4gap_revalidation import items
+            if any((path,params)==(v['path'],v['params']) for v in items(self.venue_windows)):
+                # Same native series pause registry, financial/day/cycle caps,
+                # fsync/hash and bounded wire. This is not a generic allowlist.
+                from tools.okx_overnight.f_finish_f4_pauses import venue_series
+                w=next(w for w in self.venue_windows if w.bootstrap is not None
+                    and w.frontier.instrument.inst_id==params['instId'] and w.request().path==path)
+                series=venue_series(w)
+                if self.pauses is not None:self.pauses.assert_open(series,now_ms=self.clock_ms())
+                return series
         if self.core_windows:
             from collectors.okx.core_history import PATHS
             for request in self.core_windows:

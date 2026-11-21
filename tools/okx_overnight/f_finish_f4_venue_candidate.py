@@ -180,6 +180,7 @@ def _bootstrap_proof(current,windows,*,storage,manifest_sha256,wire,cycle,guard,
         group_sha256=shape['group_sha256'],snapshot_sha256=first.frontier.snapshot_sha256,
         coverage_certificate_sha256=first.frontier.certificate_sha256,
         new_rows=len(current['rows']),overlap_rows=0,gap=gap(first),consumer_released=False,
+        revalidation=wire.bootstrap_validation,
         source_audit_sha256=hashlib.sha256(encoded(current['source_reports'])).hexdigest())
     return dict(certificates=certificates,physical=old['physical'],old_rows=old['rows'],
         report=dict(status='F4GAP_ACTUAL_OLD_SDK_PROOF_NO_CONTIGUOUS_OVERLAP')),comparison

@@ -23,7 +23,8 @@ LEDGER = STATE + '/f4-shared/ledger.sqlite'
 HEARTBEAT_SCHEMA = 'HMD_F4_OPERATIONS_HEARTBEAT_V1'
 DELIVERY_SCHEMA = 'HMD_F4_DISCORD_DELIVERY_V1'
 PHASES = frozenset(('STARTING', 'WAITING_SLOT', 'RUNNING', 'PUBLISHED',
-    'SCHEDULED_COMPLETE', 'STOPPED_BUDGET', 'STOPPED_ERROR'))
+    'SCHEDULED_COMPLETE', 'PUBLISHED_WITH_SOURCE_GAPS',
+    'SCHEDULED_COMPLETE_WITH_SOURCE_GAPS', 'STOPPED_BUDGET', 'STOPPED_ERROR'))
 ALERTS = frozenset(('COMMISSIONING_TEST', 'HEARTBEAT_STALE', 'SOURCE_REVISION',
     'SOURCE_GAP', 'SOURCE_FAILURE', 'GLOBAL_BACKOFF', 'RESOURCE_STOP',
     'BUDGET_STOP', 'PUBLICATION_FAILURE', 'CONTROLLER_FAILURE'))
@@ -98,6 +99,8 @@ def discord_payload(value, *, reason):
         + '; pending_rows=' + str(value['pending_rows'])
         + '; paused_series=' + str(value['paused_series'])
         + '; observed_ms=' + str(value['observed_ms']))
+    if value['phase'].endswith('_WITH_SOURCE_GAPS'):
+        text+='; source_history_complete=false; historical_gap=SOURCE_UNRESOLVED; inspect_public_coverage=true'
     return dict(content=text, allowed_mentions=dict(parse=[]))
 
 

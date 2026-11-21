@@ -126,7 +126,7 @@ def _rfq_window(public,*,now_ms):
 
 
 def freeze(storage,*,now_ms,guard,charge,emit,manifest_sha256=readiness.MANIFEST,trade_sizing_hints=None,
-           ongoing_mode=None,rotation_state=None):
+           ongoing_mode=None,rotation_state=None,metrics_bootstrap_proof=None):
     """Read-only actual six-family source plan, no network or admission grant.
 
     Default baseline de00e259 is deliberate. A scheduled cycle can use only
@@ -135,6 +135,7 @@ def freeze(storage,*,now_ms,guard,charge,emit,manifest_sha256=readiness.MANIFEST
     ALL 531 daily products are checked, including expired/no-new-window ones.
     """
     if ongoing_mode is not None:
+        require(metrics_bootstrap_proof is None,'F4GAP_NO_ONGOING_AUTOMATIC_BOOTSTRAP')
         from tools.okx_overnight.f4rm_bounded_plan import freeze as bounded
         return bounded(storage,now_ms=now_ms,guard=guard,charge=charge,emit=emit,
             manifest_sha256=manifest_sha256,mode=ongoing_mode,rotation_state=rotation_state,
@@ -144,7 +145,9 @@ def freeze(storage,*,now_ms,guard,charge,emit,manifest_sha256=readiness.MANIFEST
     require(type(hints) is dict and not set(hints)-{i for k,i in CORE_SCOPE if k=='trades'},
         'F4_CYCLE_EXACT_NATIVE_TRADE_HINT_IDENTITIES')
     entries,descriptors=readiness.release_manifest(storage,guard=guard,charge=charge,manifest_sha256=manifest_sha256)
-    venues=readiness.venue_inputs(storage,now_ms=now_ms,guard=guard,charge=charge,emit=emit,manifest_sha256=manifest_sha256)
+    venues=readiness.venue_inputs(storage,now_ms=now_ms,guard=guard,charge=charge,emit=emit,
+        manifest_sha256=manifest_sha256,**(dict(metrics_bootstrap_proof=metrics_bootstrap_proof)
+            if metrics_bootstrap_proof is not None else {}))
     require(venues['series_counts']==VENUE_COUNTS and venues['physical_sdk_tails']==541
         and len(venues['native_plans'])==556,'F4_CYCLE_NO_SHRINK_OF_ORIGINAL_RELEASED_VENUE_SCOPE')
     windows=tuple(window(v['window']) for v in venues['native_plans'] if v['window'] is not None)
@@ -262,6 +265,10 @@ class Cycle:
             readers=stack.enter_context(CycleReaders(CANONICAL,manifest_sha256=self.s.reg['manifest_sha256'],
                 guard=self.guard,charge=self.charge))
             wire=self.wire();indexes={};reports={}
+            if any(w.bootstrap is not None for w in self.windows):
+                from tools.okx_overnight.f4gap_revalidation import run
+                revalidation=run(wire,pace=self.pace)
+                exclusive_json(self.root/'metrics-bootstrap-revalidation.json',revalidation)
             for dataset,identity in groups:
                 if dataset in indexes:continue
                 selected=[v[0] for (d,_),v in groups.items() if d==dataset]
@@ -305,6 +312,14 @@ class Cycle:
                     with self.daily_phase.scope():
                         index.finalize_daily_rotation(readers,now_ms=self.plan_clock)
                 receipt=index.finish();body=deepcopy(descriptors[dataset])
+                bootstrap_windows=[w for w in self.windows if w.bootstrap is not None
+                    and w.document()['dataset_id']==dataset]
+                if bootstrap_windows:
+                    from tools.okx_overnight.f4gap_bootstrap import gap
+                    gaps={w.frontier.instrument.inst_id:gap(w) for w in bootstrap_windows}
+                    body['quality']=dict(body['quality'],source_history_complete=False,
+                        source_disposition='SOURCE_UNRESOLVED_BETWEEN_ACCEPTED_INTERVALS',
+                        historical_gaps=gaps,continuous_between_intervals=False)
                 proof=dict(status='F4_PRIVATE_VENUE_ORIGINAL_CAPTURE_AND_PUBLIC_OVERLAP',
                     predecessor_sha256=index.snapshot,groups=reports[dataset],index=receipt,
                     consumer_released=False,actual_terminal_user_cas_required=True)
@@ -416,6 +431,8 @@ class Cycle:
             actual,proof,entries,descriptors=freeze(CANONICAL,now_ms=self.plan_clock,
                 guard=self.guard,charge=self.charge,emit=self.emit,manifest_sha256=self.s.reg['manifest_sha256'],
                 trade_sizing_hints=self.s.reg.get('trade_sizing_hints',{}),
+                **(dict(metrics_bootstrap_proof=self.s.reg['source_gap_probe_proof'])
+                    if 'source_gap_probe_proof' in self.s.reg else {}),
                 **(dict(ongoing_mode=self.s.reg['mode'],rotation_state=self.s.reg['mode_rotation']['state'])
                     if self.ongoing and 'mode_rotation' in self.s.reg else {}))
         require(actual==expected,'F4_CYCLE_ACTUAL_ALL_PUBLIC_INPUTS_MUST_MATCH_FROZEN_PLAN_BEFORE_GET')

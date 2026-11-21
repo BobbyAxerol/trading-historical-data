@@ -62,7 +62,7 @@ def unwrap(body,proof):
     return old
 
 
-def runtime_proof(storage,read_pin,*,guard,charge=None,verify_current):
+def runtime_proof(storage,read_pin,*,guard,charge=None,verify_current,root_override=None):
     """Read existing immutable authority/bridge only; never create or advance DBs.
 
     Initial capture verifies the actual current manifest. Own-CAS reuse keeps
@@ -82,7 +82,14 @@ def runtime_proof(storage,read_pin,*,guard,charge=None,verify_current):
     with sqlite3.connect(ledger.as_uri()+'?mode=ro',uri=True,timeout=0) as db:
         db.execute('PRAGMA query_only=ON')
         authority,authority_pin=r.authority(db)
-    bridge_raw=bounded(packet.ROOT/'manifest-bridge.json',65536)
+    root=packet.ROOT
+    if root_override is not None:
+        from tools.okx_overnight import f4r_context
+        require(packet.CONTEXT['name'] in f4r_context.GAP_CONTEXTS
+            and root_override==packet.activation.RUN/'f4-pin-contract-final-20261120-v1',
+            'F4GAP_ONLY_EXACT_RETAINED_TRANSITIVE_BRIDGE_ROOT')
+        root=root_override
+    bridge_raw=bounded(root/'manifest-bridge.json',65536)
     bridge=checked_bridge(bridge_raw,expected_sha256=authority['manifest_bridge_sha256'],
         old_pin=r.OLD_MANIFEST,read_pin=read_pin)
     registration=bounded(packet.activation.RUN/'f4-stage-1/canary/registration.json',65536)

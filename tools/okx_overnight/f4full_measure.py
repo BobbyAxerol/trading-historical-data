@@ -19,6 +19,9 @@ import time
 from tools.okx_overnight import f4full_authority as a, f4r_context as c
 from tools.okx_overnight.authority import exclusive_bytes, exclusive_json
 
+if c.context() and c.context()['name'] in c.GAP_CONTEXTS:
+    a=c.authority_module(c.context()['name'])
+
 MIB,GIB=1024**2,1024**3
 PROFILES={'finite':2*GIB,'ongoing':GIB}
 
@@ -42,7 +45,9 @@ def scratch_plan(profile,index_bytes):
 def folder():
     selected=c.context()
     assert selected and selected['name'] in c.UNIVERSE_CONTEXTS
-    return selected['root']/('full-density-pin-corrected' if selected['name']==c.PIN_CORRECTED_NAME else
+    return selected['root']/('full-density-gap-corrected' if selected['name']==c.GAP_CORRECTED_NAME else
+        'full-density-gap' if selected['name']==c.GAP_NAME else
+        'full-density-pin-corrected' if selected['name']==c.PIN_CORRECTED_NAME else
         'full-density-pin' if selected['name']==c.PIN_NAME else 'full-density-receipt' if selected['name']==c.RECEIPT_NAME else 'full-density-corrected' if
         selected['name']==c.FULL_UNIVERSE_CORRECTED_NAME else 'full-density-initial')
 

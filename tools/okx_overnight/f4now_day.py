@@ -32,6 +32,11 @@ if __import__('os').environ.get(c.KEY) in c.PIN_CONTEXTS:
     DONE='f4_pin_commissioning_complete_20261120'
     OBS='f4_pin_observations_20261120'
     DEFERS='f4_pin_deferrals_20261120'
+if __import__('os').environ.get(c.KEY) in c.GAP_CONTEXTS:
+    TABLE='f4_source_gap_shared_authority_20261121'
+    DONE='f4_source_gap_commissioning_complete_20261121'
+    OBS='f4_source_gap_observations_20261121'
+    DEFERS='f4_source_gap_deferrals_20261121'
 
 def exists(db,name):
     return db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?",(name,)).fetchone() is not None

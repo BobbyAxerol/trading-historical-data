@@ -196,13 +196,15 @@ def reserve(db, *, binding, token, stage, kind, source_sha, budget, now_ms,
             exact_journal=journal.permits_successor(db,token=token,stage=stage,kind=kind,previous=previous)
             from tools.okx_overnight import f4full_authority as full
             exact_full=full.permits_successor(db,token=token,stage=stage,kind=kind,previous=previous)
-            require(len(previous) < 3 or exact_m5 or exact_now or exact_journal or exact_full, 'F_THREE_NEW_STARTS_TOTAL')
+            from tools.okx_overnight import f4gap_authority as gap
+            exact_gap=gap.permits_successor(db,token=token,stage=stage,kind=kind,previous=previous)
+            require(len(previous) < 3 or exact_m5 or exact_now or exact_journal or exact_full or exact_gap, 'F_THREE_NEW_STARTS_TOTAL')
             from tools.okx_overnight import f4r_authority
             from tools.okx_overnight import f4complete_m4_authority as m4
             require(not previous or (previous[-1][0] == 'FAILED'
                 and previous[-1][1] in CORRECTIONS) or f4r_authority.permits_successor(
                     db, token=token, stage=stage, kind=kind, previous=previous)
-                    or m4.permits_successor(db,token=token,stage=stage,kind=kind,previous=previous) or exact_m5 or exact_now or exact_journal or exact_full,
+                    or m4.permits_successor(db,token=token,stage=stage,kind=kind,previous=previous) or exact_m5 or exact_now or exact_journal or exact_full or exact_gap,
                 'F_ONLY_SETTLED_TECHNICAL_CORRECTION')
         total, local = _totals(db), _totals(db, stage)
         for key in CAPS:

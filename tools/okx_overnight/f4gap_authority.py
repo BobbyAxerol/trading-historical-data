@@ -38,6 +38,14 @@ FINITE_CAPS=dict(finite.CAPS,cpu_millis=186000000,read_bytes=3009*finite.GIB)
 STAGE_CAP=(112000000,1920*finite.GIB,82*finite.GIB)
 WHOLE_CAPS=finite.costs(cpu_millis=344000000,read_bytes=7291780726784,
     output_bytes=304942678016,requests=4500,response_bytes=16*finite.GIB)
+# Existing production helpers consume these price/cap names. They are not a
+# second pool and do not alter the already appended immutable authority body.
+CAPS=dict(parent.CAPS,cpu_millis=98300000,read_bytes=1728*finite.GIB,output_bytes=68*finite.GIB)
+FINITE_READ_CAP=FINITE_CAPS['read_bytes']
+WHOLE_READ_CAP=WHOLE_CAPS['read_bytes']
+PRICING_PREP={k:PREP[k]+PROBE[k] for k in PREP}
+RETAINED=dict(parent.CAPS)
+DAY_CAPS,PROFILES,INDEX=parent.DAY_CAPS,parent.PROFILES,parent.INDEX
 
 
 def exists(db):
@@ -135,4 +143,31 @@ def permits_probe_hold(db,*,token,stage,kind,budget,source_sha,now_ms):
         and source_sha==body['source_sha256'] and len(rows)==1
         and tuple(rows[0][:3])==(TOKEN,'F4','PREP') and json.loads(rows[0][3])==PREP
         and rows[0][4]==source_sha,'F4GAP_ONLY_ONE_EXACT_PROBE_INSIDE_SAME_PREP')
+    return True
+
+
+def pending(db,*,now_ms):
+    body,pin=authority(db);finite._meta(db,BINDING,now_ms)
+    row=db.execute('SELECT stage,kind,state,reserved FROM reservations WHERE token=?',(TOKEN,)).fetchone()
+    probe=db.execute('SELECT state,gets,response FROM reservations WHERE token=?',(PROBE_TOKEN,)).fetchone()
+    finite.require(FIRST*1000<=now_ms<(PREP_END-60)*1000 and row is not None
+        and tuple(row[:3])==('F4','PREP','PENDING') and json.loads(row[3])==PREP
+        and probe is not None and probe[0]=='PASS' and 0<probe[1]<=64
+        and 0<probe[2]<=PROBE['response_bytes'], 'F4GAP_SAME_PREP_AND_SUCCESSFUL_SOURCE_PROBE')
+    return body,pin
+
+
+def permits_successor(db,*,token,stage,kind,previous):
+    if (token,stage,kind)!=(WORKER_TOKEN,'F4','WORKER') or not exists(db):return False
+    authority(db)
+    expected_previous=[('BLOCKED','PRECREATE_DECIMAL_REGISTRATION'),
+        ('BLOCKED','PRECREATE_RUNTIME_ORIGIN_BRIDGE'),('BLOCKED','PRECREATE_CONTAINER_NAME_VALIDATION'),
+        ('BLOCKED','OWNER_APPROVED_PRE_PROVIDER_HANDOFF'),('FAILED','JOURNAL_ISOLATION_MARKET_FAILURE_RETAINED'),
+        ('FAILED','FULL_UNIVERSE_OLD_PHASE_FAILURE_RETAINED'),('FAILED','SOURCE_EMPTY_BNB_NATIVE_METRICS_RETAINED')]
+    finite.require([tuple(v) for v in previous]==expected_previous,
+        'F4GAP_EXACT_NEW_STAGE8_NOT_STAGE7_RETRY')
+    prep=db.execute('SELECT state,reserved,actual FROM reservations WHERE token=?',(TOKEN,)).fetchone()
+    probe=db.execute('SELECT state FROM reservations WHERE token=?',(PROBE_TOKEN,)).fetchone()
+    finite.require(prep is not None and prep[0]=='PASS' and json.loads(prep[1])==json.loads(prep[2])==PREP
+        and probe==('PASS',), 'F4GAP_SOURCE_AND_FULL_PREP_SETTLED_BEFORE_MARKET_HOLD')
     return True

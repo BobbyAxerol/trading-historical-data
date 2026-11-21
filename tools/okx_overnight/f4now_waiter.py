@@ -25,6 +25,9 @@ if os.environ.get(c.KEY) in c.JOURNAL_CONTEXTS:
 if os.environ.get(c.KEY) in c.UNIVERSE_CONTEXTS:
     UNIT_PREFIX='primus-hmd-okx-f4-full-'
     UNIT=UNIT_PREFIX+'waiter-20261119.service'
+if os.environ.get(c.KEY) in c.GAP_CONTEXTS:
+    UNIT_PREFIX='primus-hmd-okx-f4-gap-'
+    UNIT=UNIT_PREFIX+'waiter-20261121.service'
 
 def read(path):return json.loads(r.read(path,65536))
 
@@ -197,6 +200,8 @@ class Waiter:
                 self.action('finish','from tools.okx_overnight.f4now_root import finish;finish()',root=True)
                 exclusive_json(FOLDER/'terminal.json',dict(status='FINISH_NOW_ACTUAL_INSTALLED_MODES_OBSERVED',
                     source_zip_sha256=self.pin,observed=self.observed,epoch=time.time(),
+                    **(dict(data_status='COMMISSIONED_INCREMENTAL_WITH_DOCUMENTED_HISTORICAL_GAPS',
+                        source_history_complete=False) if c.context()['name'] in c.GAP_CONTEXTS else {}),
                     archive_idle_is_not_historical_backfill=True));return
             time.sleep(60)
 

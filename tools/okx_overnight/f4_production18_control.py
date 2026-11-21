@@ -163,6 +163,14 @@ def prepare():
         finite_token=runtime.WORKER_TOKEN,source_zip_sha256=cfg['source_zip_sha256'],
         source_path=str(STAGE/'source.zip'),manifest_sha256=packet.MANIFEST,
         native_profiles=native_profile_paths(ROOT))
+    if CONTEXT and CONTEXT['name'] in f4r_context.GAP_CONTEXTS:
+        from tools.okx_overnight.f4gap_runtime import authenticate_probe
+        config['source_gap_probe_proof']=authenticate_probe(now_ms=now_ms(),revalidate_before_capture=True)
+        from tools.okx_overnight.f4gap_runtime import settle_shared_preparation
+        with daily.DailyLedger(SHARED/'ledger.sqlite',binding=runtime.dual.binding(
+                config['activation_binding'],config['scope_sha256']),
+                policy_digest=runtime.dual.policy(config['scope_sha256']),now_ms=now_ms()) as shared:
+            settle_shared_preparation(shared)
     # Source-only structural join must precede closing PREP/reserving WORKER;
     # successful native fixtures alone do not exercise concrete runtime names.
     for mode in ('canary','scheduled'):runtime.precreate_shape(config,mode)
@@ -240,6 +248,10 @@ def prepare():
                 prep.closed_prep(db)
                 require(prep_budget==prep.PRICING_PREP,'F4RECEIPT_COMBINED_PREP_PRICE')
                 prep_budget=prep.PREP
+            if CONTEXT['name'] in f4r_context.GAP_CONTEXTS:
+                require(prep_budget==prep.PRICING_PREP,'F4GAP_PREP_PLUS_ALREADY_DEBITED_PROBE_PRICE')
+                prep.pending(db,now_ms=now_ms())
+                prep_budget=prep.PREP  # Probe already settled once; never debit twice.
         else:
             recovery.pending(db,now_ms=now_ms())
             prep_token,prep_budget=recovery.TOKEN,recovery.PREP
@@ -356,7 +368,8 @@ def heartbeat():
         stamp=now_ms()
         beat=operations.heartbeat(activation=config['activation_binding'],scope=config['scope_sha256'],
             source_sha256=config['source_zip_sha256'],cycle=publication['cycle'],mode='eth-rest',
-            phase='SCHEDULED_COMPLETE',manifest_sha256=publication['manifest_sha256'],
+            phase=('SCHEDULED_COMPLETE_WITH_SOURCE_GAPS' if 'source_gap_probe_proof' in config
+                else 'SCHEDULED_COMPLETE'),manifest_sha256=publication['manifest_sha256'],
             observed_ms=stamp,last_progress_ms=stamp,requests=original[0],response_bytes=original[1],
             pending_rows=0,paused_series=0)
         exclusive_json(ROOT/'heartbeat.json',beat)
