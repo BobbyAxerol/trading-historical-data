@@ -103,6 +103,7 @@ def context():
         return dict(name=name,root=root,stage=root/'NO-MARKET',stage_name='NO-MARKET',
             first=authority.FIRST,deadline=authority.DEADLINE,prep_end=authority.PREP_END,
             token=authority.TOKEN,worker_token=None,manifest=authority.MANIFEST,
+            origin=root/'NO-MARKET-ORIGIN.json',
             native_pair=(('native-64-2g','native-65-1g') if name==GUARD_NAME
                 else ('native-66-2g','native-67-1g')))
     if os.environ.get(KEY) in GAP_CONTEXTS:

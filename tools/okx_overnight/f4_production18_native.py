@@ -325,7 +325,14 @@ def r_prior(attempt,memory_gib):
             assert CONTEXT['name']==f4r_context.GUARD_CORRECTED_NAME
             assert not list(ROOT.glob('full-density-*/*/intent.json'))
             first=json.loads(read(ROOT/'native-64-2g/result.json'))
-            if first['status']=='PASS':assert json.loads(read(ROOT/'native-65-1g/result.json'))['status']=='STOP_RETAINED'
+            if first['status']=='PASS':
+                second=json.loads(read(ROOT/'native-65-1g/result.json'))
+                if second['status']=='PASS':
+                    stopped=json.loads(read(ROOT/'pre-matching-stop.json'))
+                    assert stopped['reason']=='KeyError: origin importing f4_production18_runtime from f4_production18_control'
+                    assert stopped['source_zip_sha256']==first['source_zip_sha256']==second['source_zip_sha256']
+                    assert stopped['matching_intents']==stopped['matching_starts']==0 and len(starts)==2
+                else:assert second['status']=='STOP_RETAINED'
             else:assert first['status']=='STOP_RETAINED'
             assert len(starts) in (1,2)
             return None

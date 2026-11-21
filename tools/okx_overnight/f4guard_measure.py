@@ -37,8 +37,15 @@ class Guard:
             work_limits=limits,allocation_baseline_bytes=0,growth_baseline_bytes=0)
         self.storage_identity=storage.stat().st_dev,storage.stat().st_ino
         self.boot_id=Path('/proc/sys/kernel/random/boot_id').read_text().strip()
-        self.baseline=self.allocate()['output_bytes']
-        self.reg['allocation_baseline_bytes']=self.reg['growth_baseline_bytes']=self.baseline
+        prior_raw=finite_worker.bounded(self.retained/'f4-stage-8/canary/registration.json')
+        self.prior=json.loads(prior_raw);self.prior_pin=finite_worker.hashlib.sha256(prior_raw).hexdigest()
+        baseline=json.loads(finite_worker.pinned(self.retained/'f4-shared/baseline.json',
+            self.prior['growth_baseline_sha256']))
+        assert self.prior['manifest_sha256']==a.MANIFEST
+        assert baseline['allocation_bytes']==self.prior['growth_baseline_bytes']
+        self.reg['allocation_baseline_bytes']=self.prior['allocation_baseline_bytes']
+        self.reg['growth_baseline_bytes']=baseline['allocation_bytes']
+        self.previous_growth=0
         atomic_json(out/'guard-registration.json',dict(self.reg,offline_model_not_work_lease=True))
         self.regpin=finite_worker.hashlib.sha256((out/'guard-registration.json').read_bytes()).hexdigest()
 
@@ -61,6 +68,7 @@ class Guard:
         meta=self.shared.execute('SELECT * FROM meta WHERE id=1').fetchone()
         assert meta['growth_highwater']<=32*finite_worker.GIB and meta['last_ms']<=now
         assert f4r_stop.active_reason(self.shared,meta) is None
+        self.previous_growth=meta['growth_highwater']
         assert int(dict(v.split() for v in (self.cgroup/'memory.events').read_text().splitlines())['oom_kill'])==0
         doc=json.loads(finite_worker.bounded(self.out/'guard.json'))
         self.cid=finite_worker.ack(doc,self.reg,self.regpin,self.kernel,now=now/1000)
@@ -70,12 +78,15 @@ class Guard:
         function=finite_worker.measured if self.params['profile']=='finite' else ongoing_worker.measured
         self.latest=function(self.reg,now=time.time(),cpu=cpu,rchar=meter.process_io()['rchar'],
             logical=self.logical(),allocation=sizes,output_highwater=self.output_highwater,
-            growth_highwater=self.growth_highwater,reserved=0)
+            growth_highwater=max(self.previous_growth,self.growth_highwater),reserved=0)
         self.output_highwater=self.latest['retained_output_highwater_bytes']
         self.growth_highwater=self.latest['growth_highwater_bytes']
 
     def host(self):
         finite_worker.pinned(self.out/'guard-registration.json',self.regpin)
+        finite_worker.pinned(self.retained/'f4-stage-8/canary/registration.json',self.prior_pin)
+        finite_worker.pinned(self.retained/'f4-stage-8/canary/request-plan.json',
+            self.prior['request_plan_sha256'],4*finite_worker.MIB)
         finite_worker.pinned(self.storage/'_primus_metadata/release_manifest.json',a.MANIFEST,4*finite_worker.MIB)
         assert self.storage_identity==(self.storage.stat().st_dev,self.storage.stat().st_ino)
         assert self.retained.stat().st_dev==self.storage.stat().st_dev

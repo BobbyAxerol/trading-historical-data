@@ -62,6 +62,24 @@ class ScheduleTests(unittest.TestCase):
         self.assertIsNone(authority.WORKER_TOKEN)
         self.assertEqual(CAPS['worker_old'],(92.677285,3528086653))
 
+    def test_offline_metadata_context_is_complete_but_has_no_market_origin(self):
+        import os
+        for name in c.OFFLINE_CONTEXTS:
+            with patch.dict(os.environ,{c.KEY:name}):
+                value=c.context()
+                self.assertIsNone(value['worker_token'])
+                self.assertEqual(value['origin'],value['root']/'NO-MARKET-ORIGIN.json')
+                self.assertEqual(value['stage'],value['root']/'NO-MARKET')
+
+    def test_matching_has_no_new_baseline_or_work_lease_factory(self):
+        import inspect
+        from tools.okx_overnight.f4guard_measure import Guard
+        source=inspect.getsource(Guard)
+        self.assertIn("baseline['allocation_bytes']",source)
+        self.assertIn("self.prior['allocation_baseline_bytes']",source)
+        self.assertNotIn('.reserve(',source)
+        self.assertNotIn('self.baseline=self.allocate()',source)
+
 
 class ProductionSessionTests(unittest.TestCase):
     def test_repeated_read_decode_charges_still_charge_every_byte(self):
