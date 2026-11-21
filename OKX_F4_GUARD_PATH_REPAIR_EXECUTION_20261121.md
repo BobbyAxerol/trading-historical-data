@@ -32,3 +32,12 @@ Actual container `b6abefe46cb6e49c7706b794ab98bcb3d6ef7cdb7742546893e41fb743da18
 Native65/1GiB uses the exact same ZIP and execution-ID hash above; separate
 config SHA `a4435e2ab8057fbd97344cc053f6b85df5aead6902025c05630f4b0257e24f0f`.
 Native65 is frozen, not yet executed at this documentation checkpoint.
+
+Native65 actual PASS1109/0errors/0failures/0skips, same ZIP; actual
+container `49aaae2730192e68dac7dd95c0fe4ce639f369ec45c8beb713af60c058ad12e2`,
+exit0/noOOM/restart0,75.436844CPU-s/75.920wall-s,peakRSS307044KiB.
+No corrective pair consumed. Next: exactly two matching profiles, finite2GiB
+then ongoing1GiB, same qualified ZIP above and immutable original inventory.
+Matching mounts all retained F4 generations read-only; its shadow ACK grants
+no market/work lease. Shared scheduler, strict ACK parser, allocation walker,
+read arithmetic and atomic/fsync progress writer are actual production code.
