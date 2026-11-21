@@ -30,3 +30,7 @@ peakRSS305604KiB, read1464844312B.
 Native69/1GiB configSHA
 `ad2552256a0cf2b2ac5e4cd3a1ef0603d86628e3bffd87ad5c60058b813648c6`;
 same sourceZIP and executionID SHA above. Not a commissioning proof.
+
+Native69 PASS1119/1119,0skip/OOM/restart;79.485CPU-s/80.567wall-s,
+peakRSS304824KiB. Both profiles have identical ZIP/IDs,0provider requests.
+Matching finite2GiB may start once, then ongoing1GiB only after finitePASS.
