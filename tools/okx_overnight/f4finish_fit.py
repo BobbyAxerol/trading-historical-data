@@ -44,7 +44,7 @@ def screen(*,finite_cycles,modes,prep,finalization,now_ms,authority=f):
     total={k:prep[k]+finite_cycles[k]+finalization[k]+sum(v['transaction'][k] for v in modes.values())
         for k in costs()}
     for k,cap in f.NEW.items():
-        if k not in ('requests','response_bytes') and total[k]>cap:exceeded.append('new_inclusive.'+k)
+        if total[k]>cap:exceeded.append('new_inclusive.'+k)
     retained=getattr(f,'RETAINED',costs(cpu_millis=3160000,
         read_bytes=21*1024**3+64*1024**2,output_bytes=776*1024**2))
     for k in costs():

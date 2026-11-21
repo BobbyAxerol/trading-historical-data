@@ -29,7 +29,7 @@ def next_calendar(mode,clock):
 
 
 def pack(*,finite,modes,finalization,now_ms,prep_wall_millis,deadline_ms,
-         current_day_charged,split_finite=False,caps=None):
+         current_day_charged,split_finite=False,caps=None,dated_caps=None):
     """Try at most six orders of installed observations after finite release.
 
     Both finite cycles are conservatively kept together in one day, matching
@@ -39,13 +39,18 @@ def pack(*,finite,modes,finalization,now_ms,prep_wall_millis,deadline_ms,
     """
     checked(finite);checked(finalization);checked(current_day_charged)
     ceiling=dict(CAPS) if caps is None else checked(caps)
+    dated_caps={} if dated_caps is None else dated_caps
+    if type(dated_caps) is not dict or any(type(day) is not int for day in dated_caps):
+        raise ValueError('F4_FORECAST_EXACT_DATED_CAPS')
+    for value in dated_caps.values():checked(value)
+    def day_ceiling(day):return dated_caps.get(day,ceiling)
     if type(modes) is not dict or set(modes)!=set(MODES):
         raise ValueError('F4_FORECAST_EXACT_THREE_INSTALLED_MODES')
     for value in modes.values():checked(value)
     if any(type(v) is not int or v<0 for v in (now_ms,prep_wall_millis,deadline_ms)) \
             or not now_ms<deadline_ms<=now_ms+7*DAY:
         raise ValueError('F4_FORECAST_BOUNDED_FIXED_CLOCK')
-    if any(current_day_charged[k]>ceiling[k] for k in CAPS):
+    if any(current_day_charged[k]>day_ceiling(now_ms//DAY)[k] for k in CAPS):
         raise ValueError('F4_FORECAST_CURRENT_DAY_ALREADY_OVERRUN')
     sequences=[]
     if type(split_finite) is not bool:raise ValueError('F4_FORECAST_EXPLICIT_SPLIT_ONLY')
@@ -62,13 +67,12 @@ def pack(*,finite,modes,finalization,now_ms,prep_wall_millis,deadline_ms,
         for name in (*finite_order,*order,'finalization'):
             if name=='scheduled':clock+=600000
             cost=tasks[name]
-            if any(cost[k]>ceiling[k] for k in CAPS):failed=True;break
             while clock<deadline_ms:
                 start=next_calendar(name,clock) if name in MODES else clock
                 day=start//DAY;end=start+cost['wall_millis']
                 used=days.get(day,{k:0 for k in CAPS})
                 if end>deadline_ms:failed=True;break
-                if end>(day+1)*DAY or any(used[k]+cost[k]>ceiling[k] for k in CAPS):
+                if end>(day+1)*DAY or any(used[k]+cost[k]>day_ceiling(day)[k] for k in CAPS):
                     clock=(day+1)*DAY
                     continue
                 days[day]={k:used[k]+cost[k] for k in CAPS}

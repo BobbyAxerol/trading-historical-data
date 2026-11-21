@@ -197,7 +197,9 @@ def reserve(db, *, binding, token, stage, kind, source_sha, budget, now_ms,
             from tools.okx_overnight import f4full_authority as full
             exact_full=full.permits_successor(db,token=token,stage=stage,kind=kind,previous=previous)
             from tools.okx_overnight import f4gap_authority as gap
-            exact_gap=gap.permits_successor(db,token=token,stage=stage,kind=kind,previous=previous)
+            from tools.okx_overnight import f4fit_authority as successor
+            exact_gap=(successor.permits_successor(db,token=token,stage=stage,kind=kind,previous=previous)
+                if successor.exists(db) else gap.permits_successor(db,token=token,stage=stage,kind=kind,previous=previous))
             require(len(previous) < 3 or exact_m5 or exact_now or exact_journal or exact_full or exact_gap, 'F_THREE_NEW_STARTS_TOTAL')
             from tools.okx_overnight import f4r_authority
             from tools.okx_overnight import f4complete_m4_authority as m4

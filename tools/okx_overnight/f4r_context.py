@@ -38,7 +38,8 @@ GAP_NAME='F4_SOURCE_GAP_20261121_STAGE8'
 GAP_CORRECTED_NAME='F4_SOURCE_GAP_20261121_STAGE8_CORRECTED'
 GAP_PIN_NAME='F4_SOURCE_GAP_20261121_STAGE8_PIN_GUARDED'
 GAP_ARGV_NAME='F4_SOURCE_GAP_20261121_STAGE8_ARGV_RECOVERY'
-GAP_CONTEXTS=(GAP_NAME,GAP_CORRECTED_NAME,GAP_PIN_NAME,GAP_ARGV_NAME)
+FIT_NAME='F4_FIT_ACCOUNTING_FINAL_20261121_STAGE8'
+GAP_CONTEXTS=(GAP_NAME,GAP_CORRECTED_NAME,GAP_PIN_NAME,GAP_ARGV_NAME,FIT_NAME)
 UNIVERSE_CONTEXTS=(FULL_UNIVERSE_NAME,FULL_UNIVERSE_CORRECTED_NAME,RECEIPT_NAME,*PIN_CONTEXTS,*GAP_CONTEXTS)
 NOW_CONTEXTS=(NOW_NAME,NOW_CORRECTED_NAME,*JOURNAL_CONTEXTS,*UNIVERSE_CONTEXTS)
 SPLIT_CONTEXTS=(*M4_CONTEXTS,*M5_CONTEXTS,*NOW_CONTEXTS)
@@ -54,7 +55,9 @@ def selected(value=None):
 
 
 def authority_module(name):
-    if name in GAP_CONTEXTS:
+    if name==FIT_NAME:
+        from tools.okx_overnight import f4fit_authority as authority
+    elif name in GAP_CONTEXTS:
         from tools.okx_overnight import f4gap_authority as authority
     elif name in PIN_CONTEXTS:
         from tools.okx_overnight import f4pin_authority as authority
@@ -99,6 +102,7 @@ def context():
             native_pair=(('native-54-2g','native-55-1g') if name==GAP_NAME else
                 ('native-56-2g','native-57-1g') if name==GAP_CORRECTED_NAME else
                 ('native-58-2g','native-59-1g') if name==GAP_PIN_NAME else
+                ('native-62-2g','native-63-1g') if name==FIT_NAME else
                 ('native-60-2g','native-61-1g')))
     if os.environ.get(KEY) in UNIVERSE_CONTEXTS:
         name=os.environ[KEY];authority=authority_module(name)

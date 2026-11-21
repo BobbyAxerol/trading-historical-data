@@ -37,6 +37,11 @@ if __import__('os').environ.get(c.KEY) in c.GAP_CONTEXTS:
     DONE='f4_source_gap_commissioning_complete_20261121'
     OBS='f4_source_gap_observations_20261121'
     DEFERS='f4_source_gap_deferrals_20261121'
+if __import__('os').environ.get(c.KEY)==c.FIT_NAME:
+    TABLE='f4_fit_accounting_shared_authority_20261121'
+    DONE='f4_fit_accounting_commissioning_complete_20261121'
+    OBS='f4_fit_accounting_observations_20261121'
+    DEFERS='f4_fit_accounting_deferrals_20261121'
 
 def exists(db,name):
     return db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?",(name,)).fetchone() is not None
@@ -59,7 +64,11 @@ def authenticated(db):
 def caps(db,*,now_ms,base):
     if not selected() or not exists(db,TABLE):return dict(base)
     authenticated(db)
-    if a.FIRST*1000<=now_ms<a.DEADLINE*1000 and not exists(db,DONE):return dict(a.DAY_CAPS)
+    if a.FIRST*1000<=now_ms<a.DEADLINE*1000 and not exists(db,DONE):
+        result=dict(a.DAY_CAPS)
+        if __import__('os').environ.get(c.KEY)==c.FIT_NAME and now_ms//86400000==a.DATED_DAY:
+            result['read_bytes']=a.DATED_READ
+        return result
     return dict(base)
 
 def install(db,receipt):
