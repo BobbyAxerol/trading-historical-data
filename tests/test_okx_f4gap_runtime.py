@@ -89,3 +89,16 @@ class SourceJoinTests(unittest.TestCase):
         with patch.object(fixture,'heartbeat',return_value=beat):body,documents=fixture.fixture()
         value=fixture.ops.commissioning_bindings(fixture.frozen(body),documents=documents)
         self.assertFalse(value['commissioned']);self.assertFalse(value['permanent_updater'])
+
+    def test_protected_foreman_stops_external_repin_before_database_or_pointer_write(self):
+        from tools.okx_overnight import f4_production18_install as root, f4full_anchor as anchor
+        from unittest.mock import Mock
+        for name in context.GAP_CONTEXTS:
+            read=Mock()
+            with self.subTest(name=name),patch.object(root,'CONTEXT',dict(name=name)),\
+                    patch.object(root.os,'getuid',return_value=0),\
+                    patch.object(root.os,'geteuid',return_value=0),\
+                    patch.object(anchor,'enabled',return_value=True),patch.object(root,'_database') as database:
+                with self.assertRaisesRegex(QualificationError,'NO_AUTOMATIC_READ_REPIN'):
+                    root._metadata_transition({}, {}, b'foreign metadata',read_anchor=read)
+                database.assert_not_called();read.assert_not_called()

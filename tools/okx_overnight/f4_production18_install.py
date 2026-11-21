@@ -251,6 +251,8 @@ def _metadata_transition(cfg,before,actual,*,read_anchor):
     from tools.okx_overnight.f_finish_f4_meter import binding,policy
     require(os.getuid()==os.geteuid()==0 and anchor.enabled(),
         'F4FULL_ANCHOR_ONLY_ROOT_SERIALIZED_FOREMAN')
+    require(not CONTEXT or CONTEXT['name'] not in f4r_context.GAP_CONTEXTS,
+        'F4GAP_EXTERNAL_MANIFEST_DRIFT_STOP_NO_AUTOMATIC_READ_REPIN')
     path=STATE/'f4-shared/ledger.sqlite'
     check=_database(path);check.close()  # Existing exact physical file only.
     cert=doc(ROOT/'certificate.json',ongoing.MAX_CERTIFICATE)

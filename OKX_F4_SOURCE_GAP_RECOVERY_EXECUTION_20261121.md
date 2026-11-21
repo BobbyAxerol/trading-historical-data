@@ -1,6 +1,6 @@
 # F4 SOURCE-GAP RECOVERY — execution, 21/11/2026
 
-## Current status — source probe PASS; bootstrap source under qualification
+## Current status — qualified source, final no-auto-repin guard needs new native pair
 
 Owner approved both immutable documents:
 
@@ -144,3 +144,36 @@ the packet with retained evidence; no partial-scope commissioning claim.
 
 No cleanup is authorized for raw/checkpoints/evidence. No images built,
 pulled or pruned; no push/merge or unrelated dirty work included.
+
+## Actual native/matching closeout and remaining contract defect
+
+Native54/55 each **1069/1069 PASS/zero skips**, actual2GiB/1GiB, clean
+exit0/noOOM/restart0. Matching finite and ongoing on the same initial source
+both PASS against real OLD data. Before market, the one approved correction
+fixed protected heartbeat/ongoing gap-phase compatibility; native56/57 each
+**1071/1071 PASS/zero skips**, also clean exit0/noOOM/restart0. All receipts
+and charges remain; no evidence or start count was reset.
+
+Further root-path review found `_foreman()` still automatically entered
+`current(metadata_transition=True)` and `_metadata_transition()` could
+accept a future metadata-only external manifest. CLOCK/PIN explicitly permits
+the one approved read pin only, not further automatic repinning. This is a
+policy defect even though native fixtures PASS. Do not commission that source.
+
+Added an explicit source-gap-context refusal in `_metadata_transition`,
+BEFORE opening the writable ledger, creating transition intent or changing
+the root pointer. Own accepted CAS chains and predecessor contexts are
+unchanged. **76 scoped host regression tests PASS/zero skips in3,578s**,
+including denial-before-IO tests for both source-gap contexts. This guard is
+NOT yet full-native qualified; no source hotpatch or market worker was used.
+
+At12:08VN21November: manifest still exactly`f3484d82…`, stage8 absent,
+four native starts used, two matching starts used. Finite pending is only
+the original PREP; shared pending is only its inclusive PREP work hold.
+No market generation, publication, timer, environment or raw data changed.
+
+The card permits only four native starts and they are exhausted. Keep the
+remaining two matching starts unused until a final source can be qualified.
+A narrow proposal asks for exactly native58/59, within the SAME PREP7000CPU/
+128GiB/2GiB and unchanged clocks/day/whole budgets, not another financial
+pool, source probe, market generation or retry. No extra starts are activated.
