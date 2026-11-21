@@ -14,3 +14,8 @@ fixtures PASS; ACK/content readers and phase caps unchanged. Exact context
 imports/runtime/control/native70/71/pricing/closeout PASS. Actual Docker
 preflight confirms both packet-specific matching names absent; no old name,
 container or evidence was modified. Shared normal launcher/profile retained.
+
+Native70/2GiB source commit02ed770,441 members,1122 executions retaining1119.
+ConfigSHA `fc74bdcc047a408fcd73ebe705b83db2f62e5ec8b32295febe814287fdbe56bf`;
+ZIP `e32d3986ec760448e32bc921e0d27c40c03a04e2d8a5a4e02edc6e2a769ebe43`;
+executionID SHA `b90e1aba0fa5d1cf3330bac1d2351a62457625f98bc9cd1b08a44f697199050a`.
