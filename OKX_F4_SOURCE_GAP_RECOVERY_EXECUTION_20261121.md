@@ -253,3 +253,25 @@ only the final winning ZIP; no native or market retry after a failure.
 95 scoped authority/protocol/native/source regression tests PASS/zero skips
 in3,234s at1CPU/2GiB through the normal Bobby slot. Functional source must
 be committed first; each frozen config/hash is a separate later commit.
+
+## Winning native pair60/61 and fresh finite matching
+
+Actual native60/2GiB and61/1GiB both PASS1089/1089, zero skips,
+exit0/noOOM/restart0, same ZIP
+`0e32ab25578dc293b578a41ca7ef29914dadc85e659572336ef0b14331e48fec`.
+Separate pre-start config commits`9b023f2`/`3f27e52`; actual native results
+recorded in the qualification document and`cbba1e8`. Failed58 and forfeited59
+remain unchanged. No provider requests or canonical mount in either native.
+
+Fresh winning-ZIP finite matching PASS at1CPU/2GiB, actual terminal exit0,
+noOOM/restart0. It checked541physical venue tails,556native plans,8core
+profiles and all9752physical referenced files by SHA; original liquidity
+union preserves1361637old events. Measured85,161311CPU-s,
+5609812621read/decode bytes,97,598886wall-s and266896KiB peak RSS.
+Scratch peak271486976bytes; zero provider requests/public placement.
+This is actual read-only density qualification, NOT commissioning.
+
+The fourth and last permitted matching start is ongoing1GiB, in progress.
+CREATE-only inspection and full financial/calendar FIT remain mandatory;
+no market generation, publication, installed environment or updater change
+has been authorized by these PASS receipts alone.
