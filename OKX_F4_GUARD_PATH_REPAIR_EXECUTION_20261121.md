@@ -41,3 +41,21 @@ then ongoing1GiB, same qualified ZIP above and immutable original inventory.
 Matching mounts all retained F4 generations read-only; its shadow ACK grants
 no market/work lease. Shared scheduler, strict ACK parser, allocation walker,
 read arithmetic and atomic/fsync progress writer are actual production code.
+
+## Pre-matching bootstrap STOP; one approved corrective pair
+
+Finite matching invocation stopped on `KeyError: origin` while importing host
+control, BEFORE intent/create/start or payload access. Private
+`pre-matching-stop.json` retains this narrow failure; matching starts remain0.
+This is a source bootstrap error before matching, so the card's one corrective
+pair66/67 applies. Keep both successful64/65 receipts and every debit.
+Source `989412c3e01a9159678c75fc2b0058ca84910b9f` completes the offline context
+with an explicitly NONEXISTENT market origin. It also authenticates original
+stage8 allocation/growth baselines in matching, rather than a fresh baseline.
+13 targeted fixtures and actual corrected-context host import PASS.
+
+Native66/2GiB:439members,1111executions; source ZIP
+`ddbf675c769ed69baeec2080e21ded6d692ef8205f8ca6bdbc7ca8329681d19b`;
+config `3094ff43577b5419180c0070fc387f26328b39798024a4f6d7f2b96222ad4621`;
+execution-ID SHA `e3bbb5b40db242fa5c8b698ddc81f857db34f9218b75af87fdb7ba66cb639896`.
+Frozen only at this checkpoint. No quota/clock reset or market authorization.
