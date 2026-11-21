@@ -7,6 +7,9 @@ import time
 from tools.okx_overnight import f4guard_authority as a, f4fit_control as ctl
 from tools.okx_overnight import f_finish_budget as finite, f4fit_failure
 from tools.okx_overnight.authority import exclusive_bytes,exclusive_json
+from tools.okx_overnight import f4r_context as context
+if os.environ.get(context.KEY)==context.ACK_NAME:
+    a=context.authority_module(context.ACK_NAME)
 
 ROOT=ctl.activation.RUN/a.ROOT_NAME
 
@@ -16,7 +19,8 @@ def begin():
     profile=enforce();resource.setrlimit(resource.RLIMIT_CPU,(55,60))
     assert os.getuid()==os.geteuid()==1000
     assert os.environ.get('PRIMUS_HMD_F4_GUARD_OFFLINE_APPROVED')=='approved'
-    assert a.FIRST<=time.time()<min(1795251600,a.DEADLINE-180) and not ROOT.exists()
+    limit=1795252800 if os.environ.get(context.KEY)==context.ACK_NAME else 1795251600
+    assert a.FIRST<=time.time()<min(limit,a.DEADLINE-180) and not ROOT.exists()
     card=ctl.read(ctl.activation.REPO/a.DOC);assert ctl.sha(card)==a.PROPOSAL
     assert subprocess.check_output(['git','show',a.CARD_COMMIT+':'+a.DOC],timeout=15)==card
     source=ctl.read(ctl.activation.REPO/'tools/okx_overnight/f4guard_control.py')
@@ -25,7 +29,19 @@ def begin():
     units={u:f4fit_failure.show(u) for u in (f4fit_failure.UNIT,f4fit_failure.HOST_UNIT)}
     actual=json.loads(subprocess.check_output(['sudo','-n','docker','inspect',f4fit_failure.CID],timeout=15))[0]
     terminal=f4fit_failure.terminal(actual)
-    closed=ctl.read(ctl.ROOT/'failure-closeout.json');assert ctl.sha(closed)==a.CLOSEOUT
+    if os.environ.get(context.KEY)==context.ACK_NAME:
+        oldroot=ctl.activation.RUN/a.parent.ROOT_NAME
+        closed=ctl.read(oldroot/'completion.json');assert ctl.sha(closed)==a.CLOSEOUT
+        old=json.loads(closed);assert old['finite']['pending']==0 and old['outcome']=='FAILED'
+        for item in ctl.doc(oldroot/'closeout-intent.json')['terminals']:
+            if item.get('cid'):
+                state=json.loads(subprocess.check_output(['sudo','-n','docker','inspect',item['cid']],timeout=15))[0]
+                assert not state['State']['Running'] and state['State']['Pid']==0 and state['RestartCount']==0
+        matched=ctl.doc(oldroot/'full-density-guard/finite/created.json')['container_id']
+        state=json.loads(subprocess.check_output(['sudo','-n','docker','inspect',matched],timeout=15))[0]
+        assert not state['State']['Running'] and state['State']['Pid']==0 and state['RestartCount']==0
+    else:
+        closed=ctl.read(ctl.ROOT/'failure-closeout.json');assert ctl.sha(closed)==a.CLOSEOUT
     manifest=ctl.read(ctl.activation.PHYSICAL/'storage/_primus_metadata/release_manifest.json')
     assert ctl.sha(manifest)==a.MANIFEST
     from tools.okx_overnight.f_finish_f2m_monitor import snapshot

@@ -41,7 +41,8 @@ GAP_ARGV_NAME='F4_SOURCE_GAP_20261121_STAGE8_ARGV_RECOVERY'
 FIT_NAME='F4_FIT_ACCOUNTING_FINAL_20261121_STAGE8'
 GUARD_NAME='F4_GUARD_PATH_OFFLINE_20261121'
 GUARD_CORRECTED_NAME='F4_GUARD_PATH_OFFLINE_20261121_CORRECTED'
-OFFLINE_CONTEXTS=(GUARD_NAME,GUARD_CORRECTED_NAME)
+ACK_NAME='F4_ACK_SNAPSHOT_OFFLINE_20261121'
+OFFLINE_CONTEXTS=(GUARD_NAME,GUARD_CORRECTED_NAME,ACK_NAME)
 GAP_CONTEXTS=(GAP_NAME,GAP_CORRECTED_NAME,GAP_PIN_NAME,GAP_ARGV_NAME,FIT_NAME)
 UNIVERSE_CONTEXTS=(FULL_UNIVERSE_NAME,FULL_UNIVERSE_CORRECTED_NAME,RECEIPT_NAME,*PIN_CONTEXTS,*GAP_CONTEXTS)
 NOW_CONTEXTS=(NOW_NAME,NOW_CORRECTED_NAME,*JOURNAL_CONTEXTS,*UNIVERSE_CONTEXTS)
@@ -58,7 +59,9 @@ def selected(value=None):
 
 
 def authority_module(name):
-    if name in OFFLINE_CONTEXTS:
+    if name==ACK_NAME:
+        from tools.okx_overnight import f4ack_authority as authority
+    elif name in OFFLINE_CONTEXTS:
         from tools.okx_overnight import f4guard_authority as authority
     elif name==FIT_NAME:
         from tools.okx_overnight import f4fit_authority as authority
@@ -104,7 +107,8 @@ def context():
             first=authority.FIRST,deadline=authority.DEADLINE,prep_end=authority.PREP_END,
             token=authority.TOKEN,worker_token=None,manifest=authority.MANIFEST,
             origin=root/'NO-MARKET-ORIGIN.json',
-            native_pair=(('native-64-2g','native-65-1g') if name==GUARD_NAME
+            native_pair=(('native-68-2g','native-69-1g') if name==ACK_NAME else
+                ('native-64-2g','native-65-1g') if name==GUARD_NAME
                 else ('native-66-2g','native-67-1g')))
     if os.environ.get(KEY) in GAP_CONTEXTS:
         name=os.environ[KEY];authority=authority_module(name)
