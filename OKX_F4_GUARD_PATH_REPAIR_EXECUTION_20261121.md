@@ -71,3 +71,30 @@ Native67 actual PASS1111/0errors/0failures/0skips; exit0/noOOM/restart0,
 75.566855CPU-s/75.658wall-s; container
 `e1e5b32fda8dc3ba32534c4f6c78f06484369636ce91ca99e9dc820734b05ec7`.
 The explicit corrected66/67 pair is qualified; two matching starts remain.
+
+## Actual matching STOP —21Nov08:01UTC, never retried
+
+First actual matching container
+`e83a3b9724fefba494fea41ef6f776e6e6c0a5b7079755b6c964c706cb5b94ef`
+exited1/PID0/noOOM/restart0 at08:01:09UTC. It stopped during the physical
+hash scan, before OLD planner/allocator/union. Full9752-file hash, complete
+OLD phase qualification, second matching and remaining-pipeline pricing are
+NOT PASS/NOT RUN. No observed payload/data gate failed; no consumer change.
+
+Exact captured stack: `Guard.quick` → `worker.bounded(guard.json)` →
+`F4_WORKER_BOUNDED_INPUT_IDENTITY_DRIFT` predicate. Parent refreshes this
+mutable ACK with atomic rename. This is consistent with the path inode
+changing between FD read and final path stat; unlike immutable source pins,
+a valid mutable ACK must be read as one stable bounded FD snapshot. The
+current packet does not authorize another matching attempt to test a fix.
+
+Actual partial measurement:30.873785CPU-s/49.594wall-s,1562298926read/decodeB,
+peakRSS40636KiB. Allocation77calls/1.638595CPU-s; quick19739calls/9.258763CPU-s;
+resource39318calls/3.809761CPU-s; pin/progress3calls/0.016783CPU-s.
+These are partial, NOT a full-cycle performance claim. No resource cap or
+OOM caused this STOP; adding RAM/cores would not resolve the ACK race.
+
+Four native starts consumed; matching1/2 consumed but failed. No retry or
+second profile is admitted after this failed finite prerequisite. Full new
+2500CPU/40GiB/1GiB debit and original history must remain; terminal original
+PREP settlement is waiting for the normal build slot, without bypassing it.
