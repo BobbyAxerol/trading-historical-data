@@ -66,3 +66,8 @@ Native66 actual PASS1111/0errors/0failures/0skips; exit0/noOOM/restart0,
 Native67/1GiB is frozen with identical ZIP/execution IDs above, config
 `f1b9862c05f09b62d5bbf18882d5d3b6526a7115b420ce400c11d3693654d962`.
 This is the fourth/final native start, no additional corrective pair exists.
+
+Native67 actual PASS1111/0errors/0failures/0skips; exit0/noOOM/restart0,
+75.566855CPU-s/75.658wall-s; container
+`e1e5b32fda8dc3ba32534c4f6c78f06484369636ce91ca99e9dc820734b05ec7`.
+The explicit corrected66/67 pair is qualified; two matching starts remain.
