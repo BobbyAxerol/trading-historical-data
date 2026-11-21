@@ -144,8 +144,9 @@ def effective_stages(db):
     from tools.okx_overnight import f4now_authority
     from tools.okx_overnight import f4journal_authority
     from tools.okx_overnight import f4full_authority
-    return f4full_authority.effective_stages(db,f4journal_authority.effective_stages(db,f4now_authority.effective_stages(db,f4complete_m5_authority.effective_stages(db,f4complete_m4_authority.effective_stages(db,
-        f4complete_authority.effective_stages(db,f4r_authority.effective_stages(db,amendment.effective_stages(db))))))))
+    from tools.okx_overnight import f4gap_authority
+    return f4gap_authority.effective_stages(db,f4full_authority.effective_stages(db,f4journal_authority.effective_stages(db,f4now_authority.effective_stages(db,f4complete_m5_authority.effective_stages(db,f4complete_m4_authority.effective_stages(db,
+        f4complete_authority.effective_stages(db,f4r_authority.effective_stages(db,amendment.effective_stages(db)))))))))
 
 
 def effective_caps(db):
@@ -153,8 +154,9 @@ def effective_caps(db):
     from tools.okx_overnight import f4full_authority
     from tools.okx_overnight import f4receipt_authority
     from tools.okx_overnight import f4pin_authority
-    return f4pin_authority.effective_caps(db,f4receipt_authority.effective_caps(db,
-        f4full_authority.effective_caps(db,f4journal_authority.effective_caps(db,CAPS))))
+    from tools.okx_overnight import f4gap_authority
+    return f4gap_authority.effective_caps(db,f4pin_authority.effective_caps(db,f4receipt_authority.effective_caps(db,
+        f4full_authority.effective_caps(db,f4journal_authority.effective_caps(db,CAPS)))))
 
 
 def _limits(totals, stage=None, *, db=None):
@@ -176,8 +178,11 @@ def reserve(db, *, binding, token, stage, kind, source_sha, budget, now_ms,
         _meta(db, binding, now_ms)
         if db.execute("SELECT 1 FROM reservations WHERE state='PENDING'").fetchone():
             from tools.okx_overnight import f4complete_m3_authority as m3
+            from tools.okx_overnight import f4gap_authority as gap
             require(m3.permits_extra_hold(db,token=token,stage=stage,kind=kind,budget=budget,
-                source_sha=source_sha,now_ms=now_ms),'F_PENDING_RESERVATION_NOT_SETTLED')
+                source_sha=source_sha,now_ms=now_ms) or gap.permits_probe_hold(db,
+                    token=token,stage=stage,kind=kind,budget=budget,source_sha=source_sha,now_ms=now_ms),
+                'F_PENDING_RESERVATION_NOT_SETTLED')
         require(not db.execute('SELECT 1 FROM reservations WHERE token=?', (token,)).fetchone(),
                 'F_NO_REUSED_RESERVATION_TOKEN')
         if kind == 'WORKER':

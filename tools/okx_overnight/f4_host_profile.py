@@ -41,7 +41,7 @@ def observed(relative):
     return {key:(base/key).read_text().strip() for key in LIMITS}
 
 
-def enforce():
+def enforce(*,memory_bytes=None):
     """Narrow only our ephemeral normal scope; fail before any market work.
 
     This function requires an actual inherited ordinary build-slot FD and
@@ -49,15 +49,19 @@ def enforce():
     returned witness uses kernel observations, never requested properties.
     """
     from tools.okx_overnight.n02_tests import normal_slot
+    require(memory_bytes is None or type(memory_bytes) is int and memory_bytes in (1024**3,2*1024**3),
+        'F4_HOST_ONLY_APPROVED_ONE_OR_TWO_GIB')
+    limits=dict(LIMITS)
+    if memory_bytes is not None:limits['memory.max']=str(memory_bytes)
     admission=normal_slot()
     before=identity();pid,start,relative,unit=before
-    if observed(relative)!=LIMITS:
+    if observed(relative)!=limits:
         subprocess.run(['sudo','-n','systemctl','set-property','--runtime',unit,
-            'CPUQuota=100%','MemoryMax='+LIMITS['memory.max'],
+            'CPUQuota=100%','MemoryMax='+limits['memory.max'],
             'MemorySwapMax=0','TasksMax=128'],check=True,timeout=15)
     require(identity()==before,'F4_HOST_OWN_SCOPE_IDENTITY_UNCHANGED')
     actual=observed(relative)
-    require(actual==LIMITS,'F4_HOST_ACTUAL_POST_ATTACH_ONE_CPU_TWO_GIB')
+    require(actual==limits,'F4_HOST_ACTUAL_POST_ATTACH_ONE_CPU_TWO_GIB')
     normal_slot()
     return dict(schema='HMD_F4_POST_LAUNCHER_OWN_SCOPE_V1',pid=pid,start_ticks=start,
         cgroup=relative,unit=unit,actual_limits=actual,normal_slot=admission,
