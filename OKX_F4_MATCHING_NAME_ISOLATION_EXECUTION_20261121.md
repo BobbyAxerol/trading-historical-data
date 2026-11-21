@@ -19,3 +19,10 @@ Native70/2GiB source commit02ed770,441 members,1122 executions retaining1119.
 ConfigSHA `fc74bdcc047a408fcd73ebe705b83db2f62e5ec8b32295febe814287fdbe56bf`;
 ZIP `e32d3986ec760448e32bc921e0d27c40c03a04e2d8a5a4e02edc6e2a769ebe43`;
 executionID SHA `b90e1aba0fa5d1cf3330bac1d2351a62457625f98bc9cd1b08a44f697199050a`.
+
+Native70 PASS1122/1122,0skip/errors/failures/OOM/restart;79.163301CPU-s,
+80.215774wall-s, peakRSS304236KiB/read1464861479B. CID
+`e2054d03b81a783a60c4a4b368563b5f532959b46e207eccdcb77b08e2e37045`.
+Native71/1GiB configSHA
+`25545355cf9a2d38ee1704b5a2d0ef3b6a3383d0b2a6f32f69aeb0c644734920`;
+sameZIP/executionID as above; not commissioning or data-acceptance evidence.
