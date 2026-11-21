@@ -9,7 +9,7 @@ import time
 from tools.okx_overnight import f4guard_authority as a,f4guard_control as ctl
 from tools.okx_overnight import f4fit_control as io,f_finish_budget as finite,f4r_context as c
 from tools.okx_overnight.authority import exclusive_json
-if os.environ.get(c.KEY)==c.ACK_NAME:a=c.authority_module(c.ACK_NAME)
+if os.environ.get(c.KEY) in (c.ACK_NAME,c.NAME_NAME):a=c.authority_module(os.environ[c.KEY])
 
 
 def close():
@@ -64,7 +64,8 @@ def close():
             assert sdb.execute("SELECT count(*) FROM reservations WHERE state='PENDING'").fetchone()[0]==0
             assert sdb.execute('SELECT count(*) FROM reservations WHERE started_ms>=?',(a.FIRST*1000,)).fetchone()[0]==0
         outcome='PASS' if passed else 'FAILED' if failures or pricing_error else 'BLOCKED'
-        fault=None if passed else ('ACK_SNAPSHOT_OFFLINE_STOP_RETAINED_NO_MARKET'
+        fault=None if passed else ('MATCHING_NAME_OFFLINE_STOP_RETAINED_NO_MARKET'
+            if os.environ.get(c.KEY)==c.NAME_NAME else 'ACK_SNAPSHOT_OFFLINE_STOP_RETAINED_NO_MARKET'
             if os.environ.get(c.KEY)==c.ACK_NAME else 'GUARD_PATH_OFFLINE_STOP_RETAINED_NO_MARKET')
         headroom={k:before['caps'][k]-before['charged'][k] for k in old}
         pipeline=None

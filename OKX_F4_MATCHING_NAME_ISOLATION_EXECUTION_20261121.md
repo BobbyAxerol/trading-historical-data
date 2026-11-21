@@ -1,0 +1,10 @@
+# F4 matching name isolation — approved offline execution
+
+Exact [card](OKX_F4_MATCHING_NAME_ISOLATION_PROPOSAL_20261121.md) approved.
+First planning21Nov15:28:12VN/08:28:12UTC, fixed deadline17:08:12VN/10:08:12UTC.
+NEW2000CPU-s/32GiB read/1GiB output/1GiB scratch; max4 starts, zero retry.
+Original caps, manifest and all previous FAILED/full debits retained.
+Native70/2GiB→71/1GiB, then matching finite2GiB→ongoing1GiB only onPASS.
+No provider requests, market/publication/updater or old-container mutation.
+Predecessor completion SHA b3f1e46af5414e7f430ff899f41b50121f97808c746a2134d0d0cdc2097f6ba7,
+full new ACK PREP settledFAILED/0pending; no matching worker had started.
