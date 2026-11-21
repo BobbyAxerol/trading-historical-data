@@ -188,3 +188,16 @@ SAME1089 execution-ID multiset:
 Native61 is1CPU/1GiB/swap0/no-network/read-only, unchanged per-start limits
 and original inclusive PREP. Seventh and final permitted attempt, with58
 failure retained and59 forfeited. Separate config commit BEFORE61 start.
+
+## Native61 actual PASS; winning full pair qualified
+
+Actual1089/1089 PASS,zero errors/failures/skips, exit0/noOOM/restart0.
+Container`25c37c0b56254889fd1068a1c1d5e7bc0d000f3f51bb0a7f514439a261382194`;
+79,094127CPU-s/79,620432wall-s/308512KiB peak RSS/
+1463982783read-decode bytes. Both actual native profiles use the exact
+winning ZIP and execution multiset above; no provider request or canonical
+mount. This qualifies offline source only, NOT market commissioning.
+
+Continue only with the two remaining fresh matching density measurements,
+one CREATE-only inspection and all original financial/calendar/source gates.
+Retain58 failure,59 forfeiture and all earlier costs/evidence unchanged.
