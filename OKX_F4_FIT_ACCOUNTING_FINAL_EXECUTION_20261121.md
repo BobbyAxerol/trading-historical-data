@@ -56,3 +56,13 @@ Native63/1GiB config SHA256 `e9ade00936453f45d3239381ba15d7d06b1b976ef6d15b5cde2
 Exact1097 IDs SHA256 `2d2cbf8ab53e2cda4bad0c5991a7a9dccdf8359683e98da7c184505e65babf20`.
 Native63 is frozen from commit `d49f874fb61899b3c5aadc13bf020e543af3e404`;
 it is not yet started or claimed PASS at this checkpoint. No GET or market start.
+
+## Actual native pair PASS
+
+Native63 actual PASS1097/1097,0failure/error/skip, exit0/noOOM/restart0.
+Container `806353d29e402c099a6883ebd9597e82efbe7af4a5daef9e5c1d68d2bb2a6e45`.
+CPU79.122998s; read1464084806B; peak RSS304816KiB; wall79.491s.
+Both actual profiles use the exact same435-member ZIP and1097execution IDs
+frozen above. No dependency/image build, provider GET or market worker.
+The new finite matching measurement has started after this genuine pair PASS;
+its completion, ongoing matching, CREATE-only, renewal and FIT remain gated.
