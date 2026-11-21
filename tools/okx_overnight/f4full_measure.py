@@ -45,7 +45,8 @@ def scratch_plan(profile,index_bytes):
 def folder():
     selected=c.context()
     assert selected and selected['name'] in c.UNIVERSE_CONTEXTS
-    return selected['root']/('full-density-gap-argv' if selected['name']==c.GAP_ARGV_NAME else
+    return selected['root']/('full-density-fit-final' if selected['name']==c.FIT_NAME else
+        'full-density-gap-argv' if selected['name']==c.GAP_ARGV_NAME else
         'full-density-gap-pin-guarded' if selected['name']==c.GAP_PIN_NAME else
         'full-density-gap-corrected' if selected['name']==c.GAP_CORRECTED_NAME else
         'full-density-gap' if selected['name']==c.GAP_NAME else
@@ -189,6 +190,10 @@ def _execute(profile):
     assert not out.exists() and not c.context()['stage'].exists()
     if c.context()['name'] in (c.GAP_PIN_NAME,c.GAP_ARGV_NAME):
         assert len(list(c.context()['root'].glob('full-density-*/*/intent.json')))<4, 'F4GAP_FINAL_MATCHING_MAX_FOUR'
+    if c.context()['name']==c.FIT_NAME:
+        previous=packet.activation.RUN/'f4-source-gap-recovery-20261120-v1'
+        assert len(list(previous.glob('full-density-*/*/intent.json')))==4
+        assert len(list(c.context()['root'].glob('full-density-*/*/intent.json')))<2, 'F4FIT_MAX_SIX_MATCHING'
     if profile=='ongoing':
         terminal=json.loads(packet.read(root/'finite/terminal.json'))
         assert terminal['status']=='PASS' and terminal['source_zip_sha256']==config['source_zip_sha256']

@@ -45,6 +45,12 @@ def run():
     assert c.context()['name'] in (*c.M5_CONTEXTS,*c.NOW_CONTEXTS) and time.time()<a.PREP_END-70
     assert not FOLDER.exists() and not r.STAGE.exists()
     cfg=ctl.qualified_source()
+    if c.context()['name']==c.FIT_NAME:
+        old=c.CONTROL/'f4-source-gap-recovery-20261120-v1/precreate'
+        terminal=json.loads(r.read(old/'terminal.json',65536));intent=json.loads(r.read(old/'intent.json',65536))
+        from tools.okx_overnight.f4fit_authority import OLD_WINNING_ZIP
+        actual=json.loads(subprocess.check_output(['sudo','-n','docker','inspect',terminal['container_id']],timeout=15))[0]
+        checked(actual,argv=intent['command'],source=old/'source.zip',pin=OLD_WINNING_ZIP)
     # Real production producer/validator for both modes BEFORE any IO.
     config=dict(source_path=str(r.STAGE/'source.zip'),source_zip_sha256=cfg['source_zip_sha256'])
     for mode in ('canary','scheduled'):r.precreate_shape(config,mode)

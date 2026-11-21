@@ -11,7 +11,8 @@ def build(config,*,policy=authority):
     from tools.okx_overnight import f4receipt_authority as receipt
     from tools.okx_overnight import f4pin_authority as pin_authority
     from tools.okx_overnight import f4gap_authority as gap_authority
-    require(policy in (authority,receipt,pin_authority,gap_authority),'F4FULL_ONLY_EXACT_CARD_PRICING')
+    from tools.okx_overnight import f4fit_authority
+    require(policy in (authority,receipt,pin_authority,gap_authority,f4fit_authority),'F4FULL_ONLY_EXACT_CARD_PRICING')
     selected=policy
     proof=old.Proofs();records,pin,_=old._native(proof,config)
     from tools.okx_overnight.f4r_authority import OLD_MANIFEST
@@ -31,7 +32,9 @@ def build(config,*,policy=authority):
     from tools.okx_overnight import f4r_context as context
     native_max=(7 if packet.CONTEXT and packet.CONTEXT['name']==context.GAP_ARGV_NAME else
         6 if packet.CONTEXT and packet.CONTEXT['name']==context.GAP_PIN_NAME else 4)
-    upper=(costs(cpu_millis=2*315000+2*330000+10000+300000,
+    upper=(costs(cpu_millis=2000000,read_bytes=32*GIB,output_bytes=GIB,
+        requests=20,response_bytes=16*MIB) if selected is f4fit_authority else
+        costs(cpu_millis=2*315000+2*330000+10000+300000,
         read_bytes=32*GIB,output_bytes=GIB) if selected is receipt else
         costs(cpu_millis=native_max*315000+4*330000+10000+650000,
             read_bytes=(native_max*2+4*12+8)*GIB,output_bytes=2*GIB))
@@ -41,6 +44,13 @@ def build(config,*,policy=authority):
         'F4FULL_ACTUAL_ALL_RETAINED_PREP_OUTPUT_AND_CLOSEOUT')
     finalization=pricing.price(dict(cpu_millis=120000,read_bytes=GIB,output_bytes=64*MIB,
         wall_millis=600000,temp_peak_bytes=128*MIB))
+    if selected is f4fit_authority:
+        require(all(finite_price[k]<=v for k,v in costs(cpu_millis=8000000,
+            read_bytes=190*GIB,output_bytes=6*GIB,requests=2700,response_bytes=GIB).items()),
+            'F4FIT_FINITE_REALLOCATION_NOT_A_PRICE_DISCOUNT')
+        installed={k:finalization[k]+sum(v['transaction'][k] for v in modes.values()) for k in costs()}
+        require(all(installed[k]<=v for k,v in costs(cpu_millis=6000000,read_bytes=160*GIB,
+            output_bytes=6*GIB,requests=410,response_bytes=512*MIB).items()),'F4FIT_INSTALLED_REALLOCATION_CAP')
     return dict(finite_cost=finite_cost,finite_price=finite_price,modes=modes,
         prep_debit=dict(getattr(selected,'PRICING_PREP',selected.PREP)),finalization=finalization,
         measurement_sha256=measurement_pin,measured_prep_plus_reserves=upper,

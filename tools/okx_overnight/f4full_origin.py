@@ -22,6 +22,8 @@ def runtime_proof(storage,read_pin,*,guard,charge=None,verify_current):
     with sqlite3.connect((c.CONTROL/'budget.sqlite').as_uri()+'?mode=ro',uri=True) as db:
         authority,pin=c.authority_module(c.context()['name']).authority(db)
         if gap:previous_authority,previous_pin=policy.parent.authority(db)
+        if c.context() and c.context()['name']==c.FIT_NAME:
+            previous_authority,previous_pin=policy.parent.parent.authority(db)
     root=(c.CONTROL/'f4-pin-contract-final-20261120-v1') if gap else packet.ROOT
     new_current=None;new_bridge=None
     if gap:

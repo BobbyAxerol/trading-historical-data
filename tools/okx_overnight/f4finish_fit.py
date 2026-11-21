@@ -44,7 +44,12 @@ def screen(*,finite_cycles,modes,prep,finalization,now_ms,authority=f):
     total={k:prep[k]+finite_cycles[k]+finalization[k]+sum(v['transaction'][k] for v in modes.values())
         for k in costs()}
     for k,cap in f.NEW.items():
-        if total[k]>cap:exceeded.append('new_inclusive.'+k)
+        # Historical cards used NEW as a non-network allocation (their zero
+        # network fields were not an approved zero-GET mandate). Preserve
+        # those immutable contexts; FINAL explicitly bounds ALL five fields.
+        network=k in ('requests','response_bytes')
+        if (not network or getattr(f,'ENFORCE_NEW_NETWORK',False)) and total[k]>cap:
+            exceeded.append('new_inclusive.'+k)
     retained=getattr(f,'RETAINED',costs(cpu_millis=3160000,
         read_bytes=21*1024**3+64*1024**2,output_bytes=776*1024**2))
     for k in costs():

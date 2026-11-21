@@ -1,0 +1,36 @@
+# F4 FIT-ACCOUNTING FINAL — actual execution
+
+## Approved scope and retained predecessor
+
+Owner approved exactly **“Duyệt F4 FIT-ACCOUNTING FINAL đúng card”** for
+[the immutable card](OKX_F4_FIT_ACCOUNTING_FINAL_PROPOSAL_20261121.md), commit
+`5bb40c7`, SHA256 `095a390ea2bbabaa413250891a5b57eadcffaac60e3a241726946e519ccdf1fe`.
+No A1/F5/backfill, image/dependency/environment change or Git push is included.
+The old PREP remains FAILED/full debit; its receipt SHA is
+`0f21c662645e18d0e3f22ec2e7d45c98fb9492bef6e60a05ec631d55445c5bb0`.
+
+## Corrective accounting and PREP
+
+Commit `c5ab6e7` separates historical network debt from approved ceilings,
+adds the exact successor authority and dated shared read amendment in the
+original databases. The one corrective PREP was actually reserved through
+Bobby's normal `primus-build` launcher; no market or GET occurred at activation.
+Private evidence is under `CONTROL/f4-fit-accounting-final-20261121-v1`.
+The fixed first-planning clock,18:00VN PREP end,22Nov14:00VN pipeline end,
+original stage8 market token and manifest `f3484d82…` are unchanged.
+
+## Preparation tests before qualification
+
+Nine initial accounting fixtures PASS. The first complete working-source
+regression ran1097 tests/0failures/2legacy-fixture errors/0skips, CPU65.683s;
+the two historical contexts used NEW as non-network allocation. Corrected
+context-specific enforcement preserves those old contexts and checks every
+NEW field for FINAL;41 targeted tests then PASS.
+
+The fresh complete preparation regression PASS **1097/1097**,0failures,
+0errors,0skips, CPU74.278s, peak RSS629120KiB,103.109s elapsed. This is a
+preparation result, NOT the required real native62/63 qualification, matching
+density, provider coverage, admission or updater commissioning.
+
+Native62/63, the two new matching measurements, CREATE-only,20GET renewal,
+full FIT, market, publication and installed observations are not yet claimed.

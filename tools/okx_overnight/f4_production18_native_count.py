@@ -100,6 +100,10 @@ def maximum():
     from tools.okx_overnight import f4r_context
     if packet.CONTEXT and packet.CONTEXT['name'] in f4r_context.GAP_CONTEXTS:
         with sqlite3.connect((packet.activation.RUN/'budget.sqlite').as_uri()+'?mode=ro',uri=True) as db:
+            if packet.CONTEXT['name']==f4r_context.FIT_NAME:
+                from tools.okx_overnight import f4fit_authority
+                f4fit_authority.pending(db,now_ms=int(time.time()*1000))
+                return 63
             from tools.okx_overnight import f4gap_authority
             f4gap_authority.pending(db,now_ms=int(time.time()*1000))
             if packet.CONTEXT['name']==f4r_context.GAP_ARGV_NAME:

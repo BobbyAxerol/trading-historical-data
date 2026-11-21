@@ -67,6 +67,15 @@ def source_proof(records,*,now_ms):
     expected={(v,b+'-USDT-SWAP',k) for v in ('latest','old','boundary') for b in CORE5 for k in KINDS}
     require(len(set(keys))==60 and set(keys)==expected,'F4GAP_NO_DROPPED_NATIVE_STREAM')
     latest=[r for r in records if r['variant']=='latest']
+    return latest_source_proof(latest,now_ms=now_ms,old_empty=[dict(inst_id=r['inst_id'],kind=r['kind'])
+        for r in records if r['variant']=='old' and not r['rows']])
+
+
+def latest_source_proof(latest,*,now_ms,old_empty):
+    expected={(b+'-USDT-SWAP',k) for b in CORE5 for k in KINDS}
+    require(type(latest) is list and len(latest)==20 and all(r['variant']=='latest' for r in latest)
+        and len({(r['inst_id'],r['kind']) for r in latest})==20
+        and {(r['inst_id'],r['kind']) for r in latest}==expected,'F4GAP_EXACT_TWENTY_LATEST_STREAMS')
     faults=[]
     for r in latest:
         if not r['timestamps_ms']:faults.append(dict(inst_id=r['inst_id'],kind=r['kind'],reason='RECENT_SOURCE_EMPTY_UNRESOLVED'))
@@ -82,8 +91,7 @@ def source_proof(records,*,now_ms):
         status='SOURCE_PROOF_ONLY_NOT_COMMISSIONING' if not faults else 'STOP_RECENT_SOURCE_PROOF_INCOMPLETE',
         faults=faults,observed_ms=now_ms,common_watermark_end_ms=common,
         bootstrap_start_ms=start,bootstrap_end_ms=end,closed_bar_lag_ms=120000,
-        old_source_empty_streams=[dict(inst_id=r['inst_id'],kind=r['kind']) for r in records
-            if r['variant']=='old' and not r['rows']],
+        old_source_empty_streams=old_empty,
         source_history_complete=False,consumer_released=False,updater_commissioned=False,
         rows_are_source_proof_not_canonical=True)
 

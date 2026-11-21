@@ -1,8 +1,10 @@
 """Pure regression fixtures; no runtime authority, provider or admission."""
 from copy import deepcopy
 import unittest
+from unittest.mock import patch
 from tools.okx_overnight import f4fit_authority as a, f4gap_authority as old
 from tools.okx_overnight import f4finish_fit as fit, f4_calendar_forecast as cal
+from tools.okx_overnight import f4fit_renewal as renewal, f4r_context as context
 
 
 class Accounting(unittest.TestCase):
@@ -52,6 +54,44 @@ class Accounting(unittest.TestCase):
         self.assertEqual(cal.pack(**args)['status'],'FORECAST_PACKABLE_NOT_ADMISSION')
         args.update(now_ms=start+cal.DAY,deadline_ms=start+2*cal.DAY)
         self.assertEqual(cal.pack(**args)['status'],'FORECAST_NO_COMPLETE_PACKING')
+
+    def test_new_context_has_unique_prep_but_same_unused_market_stage(self):
+        from tools.okx_overnight import f4_production18_native as native
+        with patch.dict('os.environ',{context.KEY:context.FIT_NAME}):
+            selected=context.context()
+            self.assertEqual(selected['root'].name,a.ROOT_NAME)
+            self.assertEqual(selected['native_pair'],('native-62-2g','native-63-1g'))
+            self.assertEqual(selected['worker_token'],old.WORKER_TOKEN)
+            from tools.okx_overnight import f4_production18_runtime as runtime
+            with patch.object(runtime,'CONTEXT',selected):
+                self.assertEqual(runtime.container_name('canary'),'primus-hmd-okx-f4-fit-final-stage8-canary')
+            with patch.object(native,'CONTEXT',selected):
+                for attempt,memory in ((62,1),(63,2),(60,2),(61,1),(64,2)):
+                    with self.assertRaises(AssertionError):native.folder_for(attempt,memory)
+
+    def test_renewal_has_exact_twenty_requests_and_preserves_old_empty_proof(self):
+        from tests.test_okx_f4gap_runtime import observations,NOW
+        from tools.okx_overnight import f4gap_probe as probe
+        records=observations();original=probe.source_proof(records,now_ms=NOW)
+        latest=[r for r in records if r['variant']=='latest']
+        value=renewal.proof(latest,now_ms=NOW,original=original)
+        self.assertEqual(len(renewal.items()),20)
+        self.assertEqual(value['old_source_empty_streams'],original['old_source_empty_streams'])
+        self.assertTrue(value['renewal']['original_unused_window_forfeited'])
+        self.assertFalse(value['source_history_complete'])
+        self.assertFalse(value['consumer_released'])
+        for wrong in (latest[:-1],latest+[latest[0]]):
+            with self.assertRaises(Exception):renewal.proof(wrong,now_ms=NOW,original=original)
+
+    def test_renewal_missing_bucket_or_stale_source_is_not_qualified(self):
+        from tests.test_okx_f4gap_runtime import observations,NOW
+        from tools.okx_overnight import f4gap_probe as probe
+        records=observations();original=probe.source_proof(records,now_ms=NOW)
+        latest=[r for r in records if r['variant']=='latest']
+        latest[0]['timestamps_ms']=[];latest[0]['max_ms']=None
+        with self.assertRaises(Exception):renewal.proof(latest,now_ms=NOW,original=original)
+        latest=[r for r in observations() if r['variant']=='latest']
+        with self.assertRaises(Exception):renewal.proof(latest,now_ms=NOW+40*60000,original=original)
 
 
 if __name__=='__main__':unittest.main()

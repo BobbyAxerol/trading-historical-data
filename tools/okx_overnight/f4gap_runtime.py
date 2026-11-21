@@ -33,7 +33,12 @@ def authenticate_probe(*,now_ms,guard=lambda:None,charge=lambda *args:None,reval
         guard();raw=activation.read(path,cap);charge('read_bytes',len(raw));return raw
     def doc(path,cap=131072):return json.loads(read(path,cap))
     with sqlite3.connect((activation.RUN/'budget.sqlite').as_uri()+'?mode=ro',uri=True) as db:
-        authority,_=a.pending(db,now_ms=now_ms)
+        from tools.okx_overnight import f4r_context as c
+        if c.context() and c.context()['name']==c.FIT_NAME:
+            from tools.okx_overnight import f4fit_authority
+            f4fit_authority.pending(db,now_ms=now_ms)
+            authority,_=a.authority(db)
+        else:authority,_=a.pending(db,now_ms=now_ms)
         financial=db.execute('SELECT state,gets,response FROM reservations WHERE token=?',(a.PROBE_TOKEN,)).fetchone()
     cfg=doc(root/'probe-config.json');plan=probe.validate_plan(cfg['probe_plan'])
     require(hashlib.sha256(read(root/'probe-source.zip',6*1024**2)).hexdigest()

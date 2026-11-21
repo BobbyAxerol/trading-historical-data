@@ -31,6 +31,7 @@ CAPS=dict(parent.CAPS,requests=4000,response_bytes=16*finite.GIB)
 # to the immutable original activation snapshot before installing authority.
 RETAINED=dict(parent.RETAINED,requests=11,response_bytes=191668)
 PRICING_PREP={k:parent.PRICING_PREP[k]+PREP[k] for k in PREP}
+ENFORCE_NEW_NETWORK=True
 DAY_CAPS=dict(parent.DAY_CAPS)
 DATED_DAY=20778
 DATED_READ=272*finite.GIB
@@ -38,8 +39,7 @@ PROFILES,INDEX=parent.PROFILES,parent.INDEX
 FINITE_READ_CAP,WHOLE_READ_CAP=parent.FINITE_READ_CAP,parent.WHOLE_READ_CAP
 
 
-def exists(db):return parent.exists_table(db,TABLE) if hasattr(parent,'exists_table') else bool(
-    db.execute('SELECT 1 FROM sqlite_master WHERE name=?',(TABLE,)).fetchone())
+def exists(db):return bool(db.execute('SELECT 1 FROM sqlite_master WHERE name=?',(TABLE,)).fetchone())
 
 
 def expected():
@@ -65,6 +65,8 @@ def validate(body):
 
 def closed_old(db):
     parent.authority(db)
+    from tools.okx_overnight import f4gap_argv_authority
+    f4gap_argv_authority.authority(db)
     row=db.execute('SELECT state,fault,reserved,actual,gets,response FROM reservations WHERE token=?',
         (parent.TOKEN,)).fetchone()
     finite.require(row is not None and row[:2]==('FAILED','FULL_PIPELINE_FIT_NETWORK_CAP_AS_DEBIT_RETAINED')

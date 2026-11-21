@@ -164,9 +164,12 @@ def prepare():
         source_path=str(STAGE/'source.zip'),manifest_sha256=packet.MANIFEST,
         native_profiles=native_profile_paths(ROOT))
     if CONTEXT and CONTEXT['name'] in f4r_context.GAP_CONTEXTS:
-        from tools.okx_overnight.f4gap_runtime import authenticate_probe
+        if CONTEXT['name']==f4r_context.FIT_NAME:
+            from tools.okx_overnight.f4fit_renewal import authenticate as authenticate_probe
+            from tools.okx_overnight.f4fit_control import settle_shared_preparation
+        else:
+            from tools.okx_overnight.f4gap_runtime import authenticate_probe,settle_shared_preparation
         config['source_gap_probe_proof']=authenticate_probe(now_ms=now_ms(),revalidate_before_capture=True)
-        from tools.okx_overnight.f4gap_runtime import settle_shared_preparation
         with daily.DailyLedger(SHARED/'ledger.sqlite',binding=runtime.dual.binding(
                 config['activation_binding'],config['scope_sha256']),
                 policy_digest=runtime.dual.policy(config['scope_sha256']),now_ms=now_ms()) as shared:
@@ -252,6 +255,11 @@ def prepare():
                 require(prep_budget==prep.PRICING_PREP,'F4GAP_PREP_PLUS_ALREADY_DEBITED_PROBE_PRICE')
                 prep.pending(db,now_ms=now_ms())
                 prep_budget=prep.PREP  # Probe already settled once; never debit twice.
+                if CONTEXT['name']==f4r_context.FIT_NAME:
+                    from tools.okx_overnight.f4fit_control import actual_prep
+                    prep_budget=actual_prep(db)
+                    require(prep_budget['requests']==20 and 0<prep_budget['response_bytes']<=prep.PREP['response_bytes'],
+                        'F4FIT_ACTUAL_RENEWAL_GETS_NO_SECOND_SETTLEMENT')
         else:
             recovery.pending(db,now_ms=now_ms())
             prep_token,prep_budget=recovery.TOKEN,recovery.PREP

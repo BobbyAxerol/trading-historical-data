@@ -56,6 +56,8 @@ if CONTEXT:
         DOC='OKX_F4_PIN_NATIVE_QUALIFICATION_20261120.md'
     if CONTEXT['name'] in f4r_context.GAP_CONTEXTS:
         DOC='OKX_F4_SOURCE_GAP_NATIVE_QUALIFICATION_20261121.md'
+    if CONTEXT['name']==f4r_context.FIT_NAME:
+        DOC='OKX_F4_FIT_ACCOUNTING_FINAL_EXECUTION_20261121.md'
 MIB, GIB = 1024**2, 1024**3
 NEW = tuple('tests.test_okx_finish_f4_'+name for name in (
     'worker', 'controller', 'whole_fit', 'operations', 'schedule', 'amendment',
@@ -114,6 +116,7 @@ NEW+=('tests.test_okx_f4gap','tests.test_okx_f4gap_bootstrap','tests.test_okx_f4
 NEW+=('tests.test_okx_f4gap_revalidation',)
 NEW+=('tests.test_okx_f4gap_native_final',)
 NEW+=('tests.test_okx_f4gap_argv',)
+NEW+=('tests.test_okx_f4fit_accounting',)
 SOURCE_ROOTS = (MODULE, 'tools/okx_overnight/f4_production18.py',
     'tools/okx_overnight/f4complete_activation.py',
     'tools/okx_overnight/f4complete_preflight.py',
@@ -158,7 +161,8 @@ def call(argv, timeout=20):
 
 
 def folder_for(attempt, memory_gib):
-    numbers=((60,61) if CONTEXT and CONTEXT['name']==f4r_context.GAP_ARGV_NAME else
+    numbers=((62,63) if CONTEXT and CONTEXT['name']==f4r_context.FIT_NAME else
+        (60,61) if CONTEXT and CONTEXT['name']==f4r_context.GAP_ARGV_NAME else
         (58,59) if CONTEXT and CONTEXT['name']==f4r_context.GAP_PIN_NAME else
         (54,55,56,57) if CONTEXT and CONTEXT['name'] in f4r_context.GAP_CONTEXTS else
         (50,51,52,53) if CONTEXT and CONTEXT['name'] in f4r_context.PIN_CONTEXTS else
@@ -183,8 +187,8 @@ def folder_for(attempt, memory_gib):
     assert attempt not in (5,6) or memory_gib == 2
     assert attempt not in (8,10,12,14,16,18,20,22,24,26,28,30,32,34,36,38,40,42,44,46,48,50,52) or memory_gib == 2
     assert attempt not in (9,11,13,15,17,19,21,23,25,27,29,31,33,35,37,39,41,43,45,47,49,51,53) or memory_gib == 1
-    assert attempt not in (54,56,58,60) or memory_gib==2
-    assert attempt not in (55,57,59,61) or memory_gib==1
+    assert attempt not in (54,56,58,60,62) or memory_gib==2
+    assert attempt not in (55,57,59,61,63) or memory_gib==1
     return ROOT/('native-%d-%dg' % (attempt, memory_gib))
 
 
@@ -306,6 +310,18 @@ def prior(attempt, memory_gib):
 def r_prior(attempt,memory_gib):
     """Two explicit groups only; a failed8 never consumes/transfers start9."""
     folder_for(attempt,memory_gib)
+    if CONTEXT['name']==f4r_context.FIT_NAME:
+        from tools.okx_overnight import f4fit_authority as final
+        old=approved.activation.RUN/final.parent.ROOT_NAME
+        assert not CONTEXT['stage'].exists()
+        assert len(list(old.glob('native-*-*g/native-start-intent.json')))==7
+        assert not (old/'native-59-1g').exists()
+        if attempt==62:
+            assert not list(ROOT.glob('native-*-*g/native-start-intent.json'))
+            return None
+        first=ROOT/'native-62-2g';value=json.loads(read(first/'result.json'))
+        assert value['status']=='PASS' and value['failure'] is None
+        return first
     if CONTEXT['name'] in f4r_context.GAP_CONTEXTS:
         assert not CONTEXT['stage'].exists()
         probe=json.loads(read(ROOT/'probe/completion.json'))
@@ -713,6 +729,9 @@ def freeze(attempt=1, memory_gib=2):
         if CONTEXT['name'] in f4r_context.GAP_CONTEXTS:
             retained=json.loads(read(approved.activation.RUN/'f4-pin-contract-final-20261120-v1/native-50-2g/config.json'))['params']['expected_test_ids']
             assert len(retained)==1011 and not (Counter(retained)-Counter(ids)), 'F4GAP_RETAIN_ALL_1011_EXECUTIONS'
+        if CONTEXT['name']==f4r_context.FIT_NAME:
+            retained=json.loads(read(approved.activation.RUN/'f4-source-gap-recovery-20261120-v1/native-60-2g/config.json'))['params']['expected_test_ids']
+            assert len(retained)==1089 and not (Counter(retained)-Counter(ids)), 'F4FIT_RETAIN_ALL_1089_EXECUTIONS'
         import io,zipfile
         assert sum(v.file_size for v in zipfile.ZipFile(io.BytesIO(raw)).infolist())<=expansion,\
             'F4_NATIVE_FULL_EXPANSION_CAP_BEFORE_ANY_START'
@@ -883,7 +902,8 @@ def run(attempt=1, memory_gib=2):
     maximum=count.maximum()
     assert attempt<=maximum and len(starts)<maximum and not (folder/'native-start-intent.json').exists()
     if CONTEXT and CONTEXT['name'] in f4r_context.FULL_CONTEXTS:
-        assert len(starts)<(7 if CONTEXT['name']==f4r_context.GAP_ARGV_NAME else
+        assert len(starts)<(2 if CONTEXT['name']==f4r_context.FIT_NAME else
+            7 if CONTEXT['name']==f4r_context.GAP_ARGV_NAME else
             6 if CONTEXT['name']==f4r_context.GAP_PIN_NAME else
             4 if CONTEXT['name'] in f4r_context.SPLIT_CONTEXTS else
             9 if CONTEXT['name']==f4r_context.COMPLETE_M3_NAME else
