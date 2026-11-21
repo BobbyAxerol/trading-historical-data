@@ -1,0 +1,46 @@
+# F4 SOURCE-GAP — frozen native qualification, 21 November 2026
+
+Owner-approved card + CLOCK/PIN amendment; no new resource or start grant.
+PREP hard end21November18:00VN, pipeline22November14:00VN, no resets.
+Source commit `a46b1e463e7ead48c11df9aa611dbd0f365338b1` follows the focused
+stage8 integration commit `c1dcb3b`. No market worker is admitted here.
+
+## Native54 — frozen, not yet executed
+
+Source ZIP SHA256:
+`c13d52c694b2826955b248331d89a56ff592e4088527d7b54f805100ff42ec93`
+
+Config SHA256:
+`36eacccc5883d0d0e43445c5a3af12b16cf8591ea313b5b9f3effac20546d94d`
+
+Exact execution-ID multiset SHA256:
+`0fbaf05123e64a283402f405bdaba1788d36fbe72934109d12e9c8384ee4b412`
+
+1069 tests,425 source members; preserve all1011 old execution IDs with
+multiplicity, add58 new executions. Zero skips required. Frozen source and
+this config/card are separate commits. No mutable checkout bind into Docker.
+
+Existing pinned image only, no pull/build. Normal Bobby primus-build slot,
+aggregate3CPU/8GiB unchanged. Each native is1CPU, read-only root, no network,
+no capabilities, no-new-privileges, swap0,128PIDs;54uses2GiB,55uses1GiB.
+Original caps per start:255CPU-s/600wall-s,2GiB read/decode,128MiB tmpfs,
+8MiB retained output. Parent remains separately bounded and included in PREP.
+
+Only actual clean exit0/noOOM/restart0 and exact full inventory can PASS.
+Native54/55 are source qualification, not real-source acceptance, full-density
+matching, FIT/admission, publication or commissioning. Pair55 must reuse this
+exact source. Optional56/57 is only the single approved pre-market correction.
+
+## Original shared accounting and retained partial append
+
+The first shared-authority append succeeded; the following PREP reservation
+refused the un-hashed scope identifiers before creating a lease. The focused
+fix authenticates that exact partial append and uses SHA256 scope identifiers.
+It does not repeat a probe/native/market start or rewrite the authority.
+The original ledger now holds full PREP7000CPU-s/128GiBread/2GiBout and the
+inclusive preparation wall bound; all old debit/growth/stop records remain.
+The original finite PREP remains pending as a separate accounting view.
+
+Real read-only transitive bridge authentication PASS against approved pin
+`f3484d82bf50598f31e14d78a6a8bd2b5227bddbfd8aceb80b755a6d7f1d3cad`.
+No canonical data, manifest, installed environment or timer was changed.
