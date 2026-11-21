@@ -142,3 +142,30 @@ Native58 is1CPU/2GiB/swap0/no-network/read-only;255CPU-s/600wall-s/
 2GiBread-decode/128MiB tmpfs/8MiB output, separate60CPU-s parent.
 Same PREP7000CPU/128GiB/2GiB; no deadline/budget/probe/market renewal.
 This separate config commit precedes the single allowed58 start.
+
+## Native-argv recovery60 — frozen before the single approved start
+
+Native58 stopped before sudo/Docker exec with E2BIG, no container ID;
+failure retained,59 forfeited. Owner explicitly approved the exact
+NATIVE-ARGV RECOVERY card. Same-DB recovery record:
+`f231d9dd7032a5aa27b37e2054e6d0c02543ac0eb32e82ccc479fbdeb4fd28f5`.
+Same original PREP7000CPU/128GiB/2GiB/clocks/manifest; no new financial pool,
+GET, source probe or market retry.95 scoped source regressions PASS/zero skips.
+
+Source commit`26fdfe317e7f0875310a305d7892c774103f3d02`,429members,
+1089execution IDs; retain all1011 original executions and all regressions.
+Compressed transport preserves full parameters/hash, and argv is screened
+before freeze/start intent. Native60 is1CPU/2GiB/no-network/read-only/swap0,
+original255CPU/600wall/2GiBread/128MiB tmpfs/8MiBout plus60CPU parent.
+
+Native60 config SHA256:
+`b4d96f56a431268c1a9117c5f14fd6cf8b8a46fb54ab07c35587fbe0815259df`
+
+Source ZIP SHA256:
+`0e32ab25578dc293b578a41ca7ef29914dadc85e659572336ef0b14331e48fec`
+
+Exact1089 execution-ID multiset SHA256:
+`eef05a38cce9ed3df8fcbcc0d33f55cdced2e8ecfbf846dc2bfef1cb07993e48`
+
+This separate config commit precedes native60. No retry after60/61 failure;
+61must reuse this exact ZIP after an actual clean2GiB PASS.
