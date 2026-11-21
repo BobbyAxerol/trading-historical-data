@@ -80,3 +80,21 @@ strict existing proof graph, actual source/user/CAS/HTTP/settlement gates.
 This uses the card's ONE pre-market correction, native56/57 and two fresh
 matching starts, not new quota or a market retry. Old54/55 and both matching
 receipts stay PASS/retained and their complete financial costs remain.
+
+Correction source commit `293bc396b9ec76ee67fe87b190d804e234180447`;
+50 affected host fixtures PASS/zero skips in0,505s before freeze.
+No market generation, canonical data or installed environment was touched.
+
+## Native56 — corrected source frozen before start
+
+Source ZIP SHA256:
+`58b7dc8be245c0cc63088d5b3ed86257f9079b18c09e7df805e0acdc355dfcc9`
+
+Config SHA256:
+`e7f56db7cfbdc082e7d7ed197963b6fa785962af06d574b1de7e887c641bed12`
+
+Exact1071 execution-ID multiset SHA256:
+`50d487ab37f569f60df2bde843c587182f200e4936c75c5b52992db74416e2bc`
+
+425members; retain all1011 old executions plus60new. Same original native
+and full PREP caps,1CPU/2GiB/swap0/offline; not a renewed clock or quota.
