@@ -85,18 +85,27 @@ def prepare_shared():
         before=shared.report(now_ms=int(time.time()*1000))
         require(before['pending_reservations']==0 and before['stop_reason'] is None,
             'F4GAP_SAME_CLEAN_SHARED_LEDGER_NO_RESET')
-        f4now_day.install(shared.db,receipt)
+        if f4now_day.exists(shared.db,f4now_day.TABLE):
+            existing=f4now_day.authenticated(shared.db)
+            require(existing['authority']==receipt['authority']
+                and existing['finite_authority_sha256']==receipt['sha256']
+                and (root/'shared-authority.json').is_file()
+                and not (root/'shared-prep-reservation.json').exists(),
+                'F4GAP_EXACT_PARTIAL_AUTHORITY_APPEND_ONLY_NO_USED_PREP_RETRY')
+        else:f4now_day.install(shared.db,receipt)
         after=shared.report(now_ms=int(time.time()*1000))
         require(after['charged']==before['charged'] and after['growth_highwater_bytes']==before['growth_highwater_bytes'],
             'F4GAP_SHARED_APPEND_NO_OLD_DEBIT_OR_GROWTH_RESET')
-        exclusive_json(root/'shared-authority.json',dict(status='APPENDED_SAME_LEDGER_NO_MARKET_START',
-            before=before,after=after,provider_requests=0))
+        if not (root/'shared-authority.json').exists():
+            exclusive_json(root/'shared-authority.json',dict(status='APPENDED_SAME_LEDGER_NO_MARKET_START',
+                before=before,after=after,provider_requests=0))
         # The same PREP covers planning/tests already performed and all still
         # admitted qualification. Charge its FULL financial envelope in the
         # real UTC day as well; small observed CPU is not a refund or free IO.
         limits=daily.costs(**a.PREP,wall_millis=(a.PREP_END-a.FIRST)*1000)
-        lease=shared.reserve(kind='work',cycle='F4-SOURCE-GAP-PREP-20261121',
-            item='WHOLE-PREP-INCLUSIVE-NO-MARKET',limits=limits,now_ms=int(time.time()*1000))
+        lease=shared.reserve(kind='work',cycle=hashlib.sha256(b'F4-SOURCE-GAP-PREP-20261121').hexdigest(),
+            item=hashlib.sha256(b'WHOLE-PREP-INCLUSIVE-NO-MARKET').hexdigest(),
+            limits=limits,now_ms=int(time.time()*1000))
         exclusive_json(root/'shared-prep-reservation.json',dict(lease=lease,
             inclusive_start_epoch=a.FIRST,late_accounting_of_prior_preparation=True,
             original_finite_prep_token=a.TOKEN,market_worker_starts=0))
