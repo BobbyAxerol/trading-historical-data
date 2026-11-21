@@ -88,3 +88,36 @@ Generating it only re-authenticated original60 disk wires and read-only
 SQLite rows; `revalidate_before_capture=True` in that reader is a freshness
 policy flag, not GET execution or permission to restart the consumed probe.
 No renewal request or market is claimed before the following actual gate.
+
+## Renewal, full FIT and one real market admission
+
+The one renewal actually PASS:20GET/99422response bytes, full common72-bucket
+grid; start1795222200000/end1795243800000. Original60wires and their proof
+stay intact; the unused old window is forfeited, no second source selection.
+Corrective PREP is now PASS: full2000CPU-s/32GiBread/1GiBout conservative
+non-network debit, actual20GET/99422B network, settled once in original ledgers.
+
+Fresh full FIT PASS: all14terms/sixpins/fixed2x and independent original
+headrooms, all NEW fields and dated calendar. Full inclusive price is
+16569044CPU-ms/319563701764readB/10303307776outB/3194GET/1212943398responseB.
+This is priced capacity, NOT measured CPU/disk consumption or source completion.
+The dated21Nov read cap is272GiB;22Nov remains256GiB, steady64GiB unchanged.
+Evidence hashes:
+
+- `complete-pipeline-and-mode-fit.json`: `b1c21d5fc0a936542e6da0168928ff3ddf7b0fe5feb62e1b7a70798f88bfd5c3`.
+- `fresh-complete-calendar-fit.json`: `8a22a80a3271eba96ea794b8b2cbcf274038509d6166d42ca8997d301706798d`.
+- `market-admission.json`: `00bb9ea982cd4f9d91f87668b0c8d769456259105f4501d404f27f9c8d9fc418`.
+
+The original unused market token is now reserved exactly once. Frozen waiter
+`primus-hmd-okx-f4-fit-final-waiter-20261121.service` actually ACTIVE/running,
+0restarts,CPUQuota25%/512MiB/no idle build slot; it sleeps between checks.
+Actual canary container prefix `9468c31cb26f` was observed running under
+`primus-hmd-okx-f4-fit-final-stage8-canary`. This is NOT canary acceptance,
+publication, installed-reader PASS or updater commissioning yet.
+
+At that checkpoint, filesystem free bytes:root163959201792,
+volume1070057914368. Versus the card snapshot:root-37421056B,
+volume-685527040B; host-wide deltas can include other projects, not all HMD.
+No image build/pull, canonical/raw/checkpoint/evidence deletion or environment
+change. Pending market/shared-work reservations are expected while writer lives;
+do not settle them early, restart the worker or repin an external manifest.
