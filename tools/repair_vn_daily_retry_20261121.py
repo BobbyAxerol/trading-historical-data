@@ -223,7 +223,10 @@ def verify():
     heartbeat = json.loads((RUNTIME/'state/heartbeats/vn_equity_1d.json').read_bytes())
     schedule = json.loads((RUNTIME/'state/vn_daily_schedule.json').read_bytes())
     monitor = json.loads((RUNTIME/'state/monitoring/discord_monitor.json').read_bytes())
-    after = datetime.fromisoformat(heartbeat['updated_at']).timestamp() >= datetime.fromisoformat(state['state']['StartedAt'].replace('Z','+00:00')).timestamp()-1
+    # Docker emits nanosecond RFC3339 timestamps, unsupported by Python3.10
+    # fromisoformat. Compare with our retained numeric pre-stop intent instead.
+    intent = json.loads((ROOT/'deployment-intent.json').read_bytes())
+    after = datetime.fromisoformat(heartbeat['updated_at']).timestamp() >= intent['observed_epoch']-1
     passed = (after and heartbeat['status'] in {'ok','sleeping'} and schedule.get('cycle_status') == 'ok'
               and monitor['status'] == 'pass' and not monitor.get('blocked_checks')
               and 0 <= time.time()-datetime.fromisoformat(monitor['updated_at']).timestamp() < 180)

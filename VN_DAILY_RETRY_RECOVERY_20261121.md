@@ -50,3 +50,53 @@ The global monitor will recover only from real successful collector work.
 11 tiny stdlib scheduling tests PASS. Installed-candidate integration and
 deployment have not run at the time of this source commit; actual results
 will be appended. Fixing this prerequisite alone is not F4 commissioning.
+
+## Actual result — recovered, no monitor waiver
+
+Source commit `cf616ab`. Candidate installed-image fixtures: **15/15 PASS**,
+0 failure/error/skip, network denied, 2.919339417s wall. Artifact SHA256
+`385058ddecf390009d43632dde85436009ef5977237f41c1a0e7d6cfa0dc86d1`;
+ZIP `4ae67781f28a35d78a42129afb2ae2abaeb6f1f640ae74f62ea12251a81593a8`.
+
+Only container `8237c5cb52ce909b597f634e33212b117a6f88c3ccec2e520d08c360a7b10fed`
+was stopped/started, same image/mounts/entrypoint/command/resources.
+Started 10:16:35.538533707 UTC; source hashes checked after deployment.
+Actual collector success at **10:16:45 UTC /17:16:45 VN**:
+`FPT daily wrote 6 rows latest=2026-11-20T00:00:00`.
+These are overlap-upsert rows, not six guaranteed new unique dates.
+Schedule retains failed cycle1 and successful cycle2; no attempt reset.
+Heartbeat `ok`, `cycle_complete=true`; schedule `cycle_status=ok`.
+The genuine monitor observation at10:17UTC had `status=pass`,
+`operational_status=pass_with_accepted_waivers`, `blocked_checks=[]`.
+
+One bounded physical Parquet audit PASS in the existing service profile:
+
+| FPT2026 part | Actual |
+|---|---|
+| Physical file | `storage/vn/equity/1d/symbol=FPT/year=2026/part.parquet` |
+| Rows/range |219; 2026-01-05–2026-11-20 |
+| Physical bytes |12,235 |
+| Duplicate `(symbol,time)` |0 |
+| Source |`vnstock_vci` |
+|13–20November overlap |6 rows |
+| Schema |time/ingested_at timestamp[ns], symbol/source string, OHLC double, volume int64 |
+| OHLCV/time/source validation |PASS, no invalid rows |
+| SHA256 |`d49a9e4c1bac8155b8eec061632442ceb2f0b052bdce3a57d3378b5e0c43140a` |
+| Audit peak RSS |111252KiB |
+
+This is a one-part validation, not a full VN-universe coverage certificate.
+Retained repair artifact directory:29,108B at observation, no image build,
+new container, dependency install or redundant payload copy. Original source,
+failed heartbeat/schedule, patch and test evidence remain recoverable there.
+
+The optional verification helper initially rejected Docker's nanosecond
+timestamp on host Python3.10; corrected to compare the numeric retained
+pre-stop intent with the post-start heartbeat. This was a reporting error,
+not a failed collector, second deployment or extra data request. Its next
+metadata-only invocation queued behind the ordinary shared build slot;
+no slot bypass or interference with the holder. The observations above are
+direct collector/Parquet/heartbeat/monitor evidence, not assumed queue PASS.
+
+Manifest and all OKX/F4 ledgers/caps/failed starts remain unchanged. No native
+or matching successor was started. The prior matching admission remains STOP;
+it requires a fresh explicit window, not automatic reopening after this fix.
