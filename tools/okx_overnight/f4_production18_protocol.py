@@ -75,6 +75,13 @@ def native_profile_paths(packet_root,*,finite_name='native-6-2g',ongoing_name='n
 
 def native_bootstrap(pin,params):
     from tools.okx_overnight.f4r_context import expanded_cap
+    # Preserve every execution ID without crossing Linux MAX_ARG_STRLEN.
+    # Compression changes transport only, never the suite or its exact hash.
+    import base64,hashlib,json,zlib
+    payload=json.dumps(params,sort_keys=True,separators=(',',':')).encode()
+    assert len(payload)<=1024**2,'F4_NATIVE_PARAMETER_DOCUMENT_CAP'
+    packed=base64.b85encode(zlib.compress(payload,9)).decode()
+    digest=hashlib.sha256(payload).hexdigest()
     return ('import hashlib,io,os,sys,zipfile;from pathlib import Path;'
         'raw=Path("/source.zip").read_bytes();'
         f'assert hashlib.sha256(raw).hexdigest()=={pin!r};'
@@ -83,7 +90,11 @@ def native_bootstrap(pin,params):
         'assert all(not Path(n).is_absolute() and ".." not in Path(n).parts and "\\\\" not in n for n in names);'
         'z.extractall("/tmp/source");os.chdir("/tmp/source");sys.path.insert(0,"/tmp/source");'
         'from tools.okx_overnight.f4_production18_native import inside;'
-        f'sys.exit(inside({pin!r},{params!r}))')
+        'import base64,json,zlib;d=zlib.decompressobj();'
+        f'params_raw=d.decompress(base64.b85decode({packed!r}),1048577);'
+        'assert len(params_raw)<=1048576 and d.eof and not d.unconsumed_tail and not d.unused_data;'
+        f'assert hashlib.sha256(params_raw).hexdigest()=={digest!r};'
+        f'sys.exit(inside({pin!r},json.loads(params_raw)))')
 
 
 def frozen_bootstrap(pin,relative,registration_pin):

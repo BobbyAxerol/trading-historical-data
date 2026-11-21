@@ -205,3 +205,34 @@ The isolated retained inventory subsequently PASS **1080/1080, zero skips**
 in100,835s through normal Bobby primus-build at1CPU/2GiB. This includes all
 1011 retained executions plus final pin refusal and count-only regressions.
 Host fixtures do not replace the two actual native Docker qualifications.
+
+## Native58 stopped BEFORE Docker exec —21November2026
+
+Count-only record actually appended once:
+`b83391f3c50d17a840bb5d099c3496bd58a56588dac4be43aff16320a33d2ad0`.
+Source/config were separately committed as`c6eb359`/`31b2540`.
+Native58 STOP_RETAINED: Python subprocess raised `OSError/E2BIG` while
+executing sudo, BEFORE Docker was spawned or any container ID existed.
+The exclusive native-start intent and result are retained; it is a consumed
+attempt, NOT a PASS or an unused/refunded attempt. Native59 remains unstarted
+and cannot qualify1GiB without the required same-source2GiB PASS.
+
+Exact retained native58 result SHA256:
+`461e3a0ded664e1dd87cad121d0e608044daf02719643881ba97b68af26340ec`.
+The prior1071-test argument was130699bytes;1080tests increased it to131819,
+above Linux MAX_ARG_STRLEN131072bytes (32×4096B pages). This is a launcher
+transport defect, not Docker memory, CPU pressure, source API or market data.
+
+Source-only repair compresses the SAME canonical JSON parameters, checks
+their SHA256 after bounded1MiB decompression, and passes every unchanged ID
+to the existing native inventory verifier. Actual1080-ID argument34354bytes.
+Added preflight64KiB/single-argument and128KiB/whole-argv checks BEFORE freeze
+IO/start intent. No tests are removed, no resource/pin/data gate weakened.
+33 scoped protocol/native/count/runtime tests PASS/zero skips in1,386s,
+including an actual harmless Python subprocess round-trip of2000test IDs
+and refusal of an oversized parameter document. No native/Docker retry.
+
+Manifest remains exactly`f3484d82…`; stage8 absent, no market/CAS/timer/env
+change, GET unchanged. Keep every earlier debit and both pending PREP holds.
+Separate native-argv recovery approval is required; this source repair does
+not grant another attempt or turn the failed58 receipt into qualification.

@@ -10,6 +10,31 @@ from tools.okx_overnight import f4_production18_protocol as p
 
 
 class ProtocolTests(unittest.TestCase):
+    def test_large_inventory_transport_roundtrips_without_exec_argument_overflow(self):
+        import hashlib,tempfile,zipfile
+        # Actual generated decoder, harmless child/fake inside(), no Docker
+        # or original source/runtime IO; retain all generated execution IDs.
+        params={'expected_test_ids':['tests.generated.Retained.test_'+str(i)+'x'*80 for i in range(2000)]}
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory);target=root/'expanded';archive=root/'source.zip'
+            with zipfile.ZipFile(archive,'w') as zipped:
+                for name in ('tools/__init__.py','tools/okx_overnight/__init__.py'):
+                    zipped.writestr(name,'')
+                zipped.writestr('tools/okx_overnight/f4_production18_native.py',
+                    'import json\ndef inside(pin,params):\n print(json.dumps(params,sort_keys=True));return 0\n')
+            pin=hashlib.sha256(archive.read_bytes()).hexdigest()
+            code=p.native_bootstrap(pin,params)
+            code=code.replace('Path("/source.zip")','Path('+repr(str(archive))+')')
+            code=code.replace('"/tmp/source"',repr(str(target)))
+            self.assertLess(len(code.encode())+1,64*1024)
+            run=subprocess.run([sys.executable,'-I','-B','-c',code],capture_output=True,
+                text=True,timeout=10,check=True)
+            self.assertEqual(json.loads(run.stdout),params)
+
+    def test_parameter_document_over_cap_refuses_before_exec(self):
+        with self.assertRaisesRegex(AssertionError,'PARAMETER_DOCUMENT_CAP'):
+            p.native_bootstrap('a'*64,{'oversize':'x'*(1024**2)})
+
     def test_renderers_match_qualified_previous_exact_bytes(self):
         from tools.okx_overnight import f4_production18_native as n
         from tools.okx_overnight import f4_production18_runtime as r

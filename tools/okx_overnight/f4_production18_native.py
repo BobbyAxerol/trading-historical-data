@@ -728,6 +728,9 @@ def freeze(attempt=1, memory_gib=2):
         '-e', 'PYTHONDONTWRITEBYTECODE=1', '-e', 'OMP_NUM_THREADS=1', '-e', 'OPENBLAS_NUM_THREADS=1',
         '-e', 'MALLOC_ARENA_MAX=2', '--mount', 'type=bind,src='+str(folder/'source.zip')+',dst=/source.zip,readonly',
         '--entrypoint', 'python', IMAGE, '-I', '-B', '-c', bootstrap(pin, params)]
+    # Refuse BEFORE freeze IO/start intent, never drop retained execution IDs.
+    assert max(len(arg.encode())+1 for arg in argv)<64*1024, 'F4_NATIVE_SINGLE_ARG_64K_PREFLIGHT'
+    assert sum(len(arg.encode())+1 for arg in argv)<128*1024, 'F4_NATIVE_TOTAL_ARGV_128K_PREFLIGHT'
     folder.mkdir(mode=0o700)
     exclusive_bytes(folder/'source.zip', raw)
     config = dict(source_commit=head, source_sha256=members, source_zip_sha256=pin,
