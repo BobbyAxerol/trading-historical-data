@@ -59,3 +59,10 @@ Native66/2GiB:439members,1111executions; source ZIP
 config `3094ff43577b5419180c0070fc387f26328b39798024a4f6d7f2b96222ad4621`;
 execution-ID SHA `e3bbb5b40db242fa5c8b698ddc81f857db34f9218b75af87fdb7ba66cb639896`.
 Frozen only at this checkpoint. No quota/clock reset or market authorization.
+
+Native66 actual PASS1111/0errors/0failures/0skips; exit0/noOOM/restart0,
+76.144263CPU-s/76.537wall-s; container
+`48dba1cbdcc22555e82215647c8078b3d7b24dcbf4e2875154d6791df71d2ffa`.
+Native67/1GiB is frozen with identical ZIP/execution IDs above, config
+`f1b9862c05f09b62d5bbf18882d5d3b6526a7115b420ce400c11d3693654d962`.
+This is the fourth/final native start, no additional corrective pair exists.
