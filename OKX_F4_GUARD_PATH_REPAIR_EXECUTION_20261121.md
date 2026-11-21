@@ -11,3 +11,17 @@ Source and configuration are committed separately. Native64/65 precede the
 two matching measurements. One corrective native pair66/67 is permitted only
 for technical errors before matching; no matching retry. Actual results will
 be appended, not inferred from old receipts.
+
+## Qualification64 — frozen, not yet executed
+
+Functional source commit `ee5c724fe1335a2d32710beaee10c6a5d749e5e8`.
+439 source members; 1109 executions, retaining the complete multiset1097.
+Native64/2GiB config SHA256:
+`93bd6c4b53afce49f2128772a294abf22079b4abbdc6693ab1fddd38ee70622b`.
+ZIP: `826396cbcb64f40c1fd2e8388d5473f70276dfbcc21ff82285e0e69ac6116acf`.
+Execution-ID SHA256:
+`781a7b691922d612271ff1cbef3af45c324d770de78cf757073a1b639084bcbc`.
+
+Targeted50 stdlib regression PASS in1.561s under actual1CPU/2GiB normal
+slot. One initial freeze invocation used the wrong CLI shape and failed
+before config/write/start; its cost remains included. No container consumed.
