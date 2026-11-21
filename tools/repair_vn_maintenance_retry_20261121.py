@@ -98,9 +98,9 @@ def prepare():
     print('PREPARED_NOT_DEPLOYED', str(ROOT))
 
 
-def payload():
-    meta = json.loads((ROOT / 'artifact.json').read_bytes())
-    raw = (ROOT / 'code.zip').read_bytes()
+def payload(suffix=''):
+    meta = json.loads((ROOT / ('artifact'+suffix+'.json')).read_bytes())
+    raw = (ROOT / ('code'+suffix+'.zip')).read_bytes()
     assert sha(raw) == meta['zip_sha256']
     with zipfile.ZipFile(io.BytesIO(raw)) as archive:
         files = {k: archive.read(k) for k in archive.namelist()}
@@ -108,23 +108,68 @@ def payload():
     return meta, files
 
 
-def test():
-    payload()
+def prepare_r1():
+    # Technical correction before any data request; old artifact stays intact.
+    meta, files = payload()
+    assert not (ROOT / 'claimed.json').exists()
+    assert not (RUNTIME / 'state/maintenance/vn_m1_20261121/claimed.json').exists()
+    assert (RUNTIME / 'state/maintenance/vn_daily_progress.json').read_bytes() == (ROOT / 'original-progress.json').read_bytes()
+    files['collectors/vn_maintenance_recovery.py'] = (REPO / 'collectors/vn_maintenance_recovery.py').read_bytes()
+    files['tests/test_vn_maintenance_retry.py'] = (REPO / 'tests/test_vn_maintenance_retry.py').read_bytes()
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, 'w', compression=zipfile.ZIP_DEFLATED) as archive:
+        for name, body in sorted(files.items()): archive.writestr(name, body)
+    save(ROOT / 'code-r1.zip', buffer.getvalue())
+    save(ROOT / 'artifact-r1.json', js(dict(before=meta['before'], zip_sha256=sha(buffer.getvalue()),
+        files_sha256={k:sha(v) for k,v in files.items()}, manifest_sha256=MANIFEST,
+        prior_artifact_retained=True, new_activation_not_authorized_by_this_step=True)))
+    print('CORRECTED_CANDIDATE_ONLY_NO_RESTART')
+
+
+def test(suffix=''):
+    payload(suffix)
     code = '''import socket,signal,resource,sys,unittest,json
 resource.setrlimit(resource.RLIMIT_CPU,(30,35));signal.alarm(90)
 def denied(*a,**k):raise RuntimeError('offline network denied')
 socket.socket.connect=denied;socket.create_connection=denied
-sys.path.insert(0,'/app/releases/vn-daily-maintenance-retry/20261121-v1/code.zip')
+sys.path.insert(0,ZIP_PATH)
 r=unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.loadTestsFromName('tests.test_vn_maintenance_retry'))
 print(json.dumps(dict(tests=r.testsRun,errors=len(r.errors),failures=len(r.failures),skipped=len(r.skipped))))
 raise SystemExit(0 if r.wasSuccessful() and not r.skipped and r.testsRun>=10 else 1)
-'''
+'''.replace('ZIP_PATH', repr('/app/releases/vn-daily-maintenance-retry/20261121-v1/code'+suffix+'.zip'))
     start = time.time()
     proc = subprocess.run(['sudo', '-n', 'docker', 'exec', CONTAINER, 'python', '-B', '-c', code], capture_output=True, timeout=95)
-    save(ROOT / 'offline-tests.log', proc.stdout + proc.stderr)
-    save(ROOT / 'offline-tests.json', js(dict(returncode=proc.returncode, wall_seconds=time.time()-start, network='denied')))
+    save(ROOT / ('offline-tests'+suffix+'.log'), proc.stdout + proc.stderr)
+    save(ROOT / ('offline-tests'+suffix+'.json'), js(dict(returncode=proc.returncode, wall_seconds=time.time()-start, network='denied')))
     print((proc.stdout + proc.stderr).decode())
     proc.check_returncode()
+
+
+def test_r1():
+    test('-r1')
+
+
+def close_failed():
+    assert (ROOT / 'deployed.json').is_file()
+    assert not (ROOT / 'claimed.json').exists()
+    assert not (RUNTIME / 'state/maintenance/vn_m1_20261121/claimed.json').exists()
+    assert (RUNTIME / 'state/maintenance/vn_daily_progress.json').read_bytes() == (ROOT / 'original-progress.json').read_bytes()
+    before = inspect()
+    logs = docker('logs', '--since', '2026-11-21T12:54:00Z', '--tail', '100', CONTAINER)
+    assert b'Read-only file system' in logs.stderr + logs.stdout
+    save(ROOT / 'bootstrap-failure.log', logs.stdout + logs.stderr)
+    # Stop the failed granted recovery, not an unrelated service or lock holder.
+    docker('stop', '--time', '30', CONTAINER, timeout=40)
+    after = inspect()
+    manifest()
+    assert not after['state']['Running']
+    save(ROOT / 'closed-before-provider.json', js(dict(status='BLOCKED_RETAINED',
+         before=before, after=after, epoch=time.time(), provider_attempts=0,
+         evidence='claim open failed before Guard/transport installation; progress byte-identical',
+         completed_prefix=339, remaining_symbols=59, manifest_unchanged=True,
+         corrected_candidate_tests=json.loads((ROOT / 'offline-tests-r1.json').read_bytes()),
+         extra_restart_not_authorized=True)))
+    print('STOPPED_FAILED_RECOVERY; 339 PREFIX RETAINED; 0 PROVIDER ATTEMPTS; NO RESTART')
 
 
 def deploy():
@@ -156,7 +201,7 @@ def deploy():
 if __name__ == '__main__':
     import argparse
     parser = argparse.ArgumentParser()
-    parser.add_argument('step', choices=('prepare', 'test', 'deploy'))
+    parser.add_argument('step', choices=('prepare', 'test', 'deploy', 'prepare_r1', 'test_r1', 'close_failed'))
     args = parser.parse_args()
     assert os.getuid() == os.geteuid() == 1000 and Path.cwd().resolve() == REPO
     assert os.environ.get('PRIMUS_HMD_VN_M1_APPROVED') == 'approved'

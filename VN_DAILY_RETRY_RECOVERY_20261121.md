@@ -142,7 +142,7 @@ apply; no maintenance restart, new provider request or partial script/test
 was created. That rejection is not being bypassed. Current global readiness
 is BLOCKED, not the earlier transient healthy observation.
 
-## VN-M1 — separate maintenance recovery proposal, NOT approved/activated
+## VN-M1 — original proposal (subsequently approved; actual result below)
 
 Requested scope: repair/restart only
 `primus-historical-market-data-maintenance-vn-daily-live-1`, same CID/image
@@ -211,3 +211,63 @@ CPU/time/request/response caps, preserving failed heartbeat and preventing
 manifest publication. Original source/report/progress and candidate/test
 receipts retained in `releases/vn-daily-maintenance-retry/20261121-v1`.
 This section records candidate validation, not a successful real data cycle.
+
+### Actual VN-M1 activation — bootstrap failed, no data work
+
+Implementation commit `c49088a`. Same-container start at19:55:02VN,
+same image/command/mounts/resources, restart counter0. The first correction
+failed at19:55:04VN **before claim reservation, Guard creation or provider
+transport**: `/app/releases` is intentionally mounted read-only. The helper
+incorrectly placed its mutable `claimed.json` there. This was an implementation
+error, not a VCI outage, RAM issue, missing data, or permission to remount it.
+
+The339-entry progress file remains byte-identical to the preserved original;
+**0 provider attempts**,59 symbols still outstanding. Do not report398/398,
+raw audit renewal, matrix renewal or global readiness PASS for this attempt.
+Old pre-stop exit137 was retained; `OOMKilled=false`. Docker stop reached its
+30s timeout; it is not a certified graceful exit0.
+
+Corrected candidate keeps immutable authority/code under read-only releases
+and puts mutable grant claim/result under
+`state/maintenance/vn_m1_20261121`. No mount/ACL change. Original artifact and
+failure logs retained; candidate revision has a new ZIP/hash, not an overwritten
+successful receipt. **13/13 corrected offline fixtures PASS**,0error/failure/skip,
+including a regression preventing mutable checkpoint paths under releases.
+This is candidate PASS, **not deployment or real provider recovery PASS**.
+
+The one permitted start was consumed. An additional same-container restart
+was requested separately; it has **not** been assumed from the original card.
+The failed scoped recovery is stopped with preserved evidence rather than
+left repeatedly failing in its loop. No second data cycle, F4 matching,
+manifest change, new image/container, provider substitution or quota reset.
+An extra activation still requires a fresh FIT check against the fixed20:10VN
+end; an approval received too late cannot silently refresh that clock.
+
+### VN-M1-R1 — proposed one extra activation, NOT approved
+
+This is needed because my first activation failed at the read-only artifact
+path, not because the owner omitted approval. Request **one additional start**
+of the exact same now-stopped container, with only the corrected candidate
+helper from `code-r1.zip`; preserve tested main-module delta, CID/image,
+literal gated command, mounts and1CPU/1536MiB. Verify deployed/candidate hashes,
+339 byte-identical checkpoints, read-write state bind and manifest pin before
+activation. Do not recreate, rebuild, install or change permissions.
+
+Extend only the execution window to **20minutes from first planning after
+explicit VN-M1-R1 approval**, including slot wait, preparation and closeout.
+No budget reset: total original **600CPU-seconds/8GiB read/1GiB output/1GiB
+scratch/128MiB responses** remains; all prior work stays charged within the
+conservative160CPU-second prep allocation, including further activation and
+closeout. The actual data cycle remains≤440CPU-seconds/7GiB logical read/
+896MiB logical output, **100 total provider attempts at existing15/minute**.
+Prior attempts consumed0 provider calls; preserve that fact, not a new quota.
+At least720s must remain before the sole additional start, otherwise STOP.
+
+Reuse corrected13/13 offline fixtures and immutable artifacts; no extra
+unbudgeted test/build loop. Run only the still-unstarted59-symbol corrective
+cycle, then existing full raw398 audit, universe/five matrices and genuine
+heartbeat/monitor verification. Keep339-prefix outcomes identical. Fail/cap
+means retained evidence and stop, **no second data cycle/retry or start**.
+No manifest publication/repin, F4 matching, another service, new universe,
+fallback, raw deletion, push/merge or host/global change. Exact requested
+approval: **Duyệt VN-M1-R1 đúng card**.

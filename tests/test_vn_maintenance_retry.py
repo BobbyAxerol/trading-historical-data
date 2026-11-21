@@ -16,19 +16,24 @@ class RecoveryTests(unittest.TestCase):
                     done={'AAA':'written'}, failed_symbols=['BID'], request_limit=100)
 
     def test_pending_only_failed_same_day(self):
-        with tempfile.TemporaryDirectory() as tmp, patch.object(recovery, 'ROOT', Path(tmp)):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(recovery, 'ROOT', Path(tmp)), patch.object(recovery, 'STATE', Path(tmp)/'state'):
             (Path(tmp)/'authority.json').write_text(json.dumps(self.grant()))
             self.assertTrue(recovery.pending(dict(status='requires_repair', requested_end='2026-11-21'), '2026-11-21'))
             self.assertFalse(recovery.pending(dict(status='pass', requested_end='2026-11-21'), '2026-11-21'))
             self.assertFalse(recovery.pending(dict(status='requires_repair', requested_end='2026-11-20'), '2026-11-21'))
 
     def test_claim_prevents_second_cycle(self):
-        with tempfile.TemporaryDirectory() as tmp, patch.object(recovery, 'ROOT', Path(tmp)):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(recovery, 'ROOT', Path(tmp)), patch.object(recovery, 'STATE', Path(tmp)/'state'):
             (Path(tmp)/'authority.json').write_text(json.dumps(self.grant()))
-            (Path(tmp)/'claimed.json').write_text('{}')
+            (Path(tmp)/'state').mkdir()
+            (Path(tmp)/'state/claimed.json').write_text('{}')
             self.assertFalse(recovery.pending(dict(status='requires_repair', requested_end='2026-11-21'), '2026-11-21'))
             with self.assertRaises(FileExistsError):
                 recovery.run(MagicMock(), MagicMock(), MagicMock())
+
+    def test_runtime_state_never_uses_read_only_releases(self):
+        self.assertEqual(str(recovery.STATE), '/app/state/maintenance/vn_m1_20261121')
+        self.assertNotEqual(recovery.STATE, recovery.ROOT)
 
     def test_completed_prefix_is_preserved(self):
         guard = recovery.Guard(self.grant())

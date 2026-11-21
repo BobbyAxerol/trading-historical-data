@@ -6,12 +6,13 @@ import signal
 import time
 
 ROOT = Path('/app/releases/vn-daily-maintenance-retry/20261121-v1')
+STATE = Path('/app/state/maintenance/vn_m1_20261121')
 ACTIVE = None
 
 
 def pending(report, end):
     path = ROOT / 'authority.json'
-    if not path.is_file() or (ROOT / 'claimed.json').exists():
+    if not path.is_file() or (STATE / 'claimed.json').exists():
         return False
     grant = json.loads(path.read_text())
     return (time.time() < grant['deadline_epoch'] - 240 and
@@ -106,7 +107,8 @@ def run(job, logger, heartbeat):
     grant = json.loads((ROOT / 'authority.json').read_text())
     if time.time() >= grant['deadline_epoch'] - 240:
         raise RecoveryLimit('VN-M1 insufficient remaining fixed window')
-    with (ROOT / 'claimed.json').open('x') as stream:
+    STATE.mkdir(parents=True, exist_ok=True)
+    with (STATE / 'claimed.json').open('x') as stream:
         json.dump(dict(epoch=time.time(), prior_failed_cycle_retained=True), stream)
         stream.flush()
         import os
@@ -154,5 +156,5 @@ def run(job, logger, heartbeat):
                        consumed={k: final[k] - guard.start[k] for k in final},
                        prior_failed_cycle_retained=True, recovery_attempt=2,
                        no_second_current_day_recovery=True)
-        with (ROOT / 'cycle-result.json').open('x') as stream:
+        with (STATE / 'cycle-result.json').open('x') as stream:
             json.dump(receipt, stream, indent=2, sort_keys=True)
