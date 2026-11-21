@@ -141,6 +141,8 @@ def work_limits(priced):
 
 def prepare():
     """Close original PREP once and reserve ONE WORKER only after whole FIT."""
+    require(not CONTEXT or CONTEXT['name'] not in f4r_context.OFFLINE_CONTEXTS,
+        'F4GUARD_OFFLINE_CONTEXT_HAS_NO_MARKET_AUTHORITY')
     normal_slot();resource.setrlimit(resource.RLIMIT_CPU,(55,60))
     if CONTEXT and CONTEXT['name'] in (*f4r_context.M5_CONTEXTS,*f4r_context.NOW_CONTEXTS):
         from tools.okx_overnight.f4_host_profile import enforce

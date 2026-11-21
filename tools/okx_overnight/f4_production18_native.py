@@ -58,6 +58,8 @@ if CONTEXT:
         DOC='OKX_F4_SOURCE_GAP_NATIVE_QUALIFICATION_20261121.md'
     if CONTEXT['name']==f4r_context.FIT_NAME:
         DOC='OKX_F4_FIT_ACCOUNTING_FINAL_EXECUTION_20261121.md'
+    if CONTEXT['name'] in f4r_context.OFFLINE_CONTEXTS:
+        DOC='OKX_F4_GUARD_PATH_REPAIR_EXECUTION_20261121.md'
 MIB, GIB = 1024**2, 1024**3
 NEW = tuple('tests.test_okx_finish_f4_'+name for name in (
     'worker', 'controller', 'whole_fit', 'operations', 'schedule', 'amendment',
@@ -161,7 +163,8 @@ def call(argv, timeout=20):
 
 
 def folder_for(attempt, memory_gib):
-    numbers=((62,63) if CONTEXT and CONTEXT['name']==f4r_context.FIT_NAME else
+    numbers=((64,65,66,67) if CONTEXT and CONTEXT['name'] in f4r_context.OFFLINE_CONTEXTS else
+        (62,63) if CONTEXT and CONTEXT['name']==f4r_context.FIT_NAME else
         (60,61) if CONTEXT and CONTEXT['name']==f4r_context.GAP_ARGV_NAME else
         (58,59) if CONTEXT and CONTEXT['name']==f4r_context.GAP_PIN_NAME else
         (54,55,56,57) if CONTEXT and CONTEXT['name'] in f4r_context.GAP_CONTEXTS else
@@ -189,6 +192,8 @@ def folder_for(attempt, memory_gib):
     assert attempt not in (9,11,13,15,17,19,21,23,25,27,29,31,33,35,37,39,41,43,45,47,49,51,53) or memory_gib == 1
     assert attempt not in (54,56,58,60,62) or memory_gib==2
     assert attempt not in (55,57,59,61,63) or memory_gib==1
+    assert attempt not in (64,66) or memory_gib==2
+    assert attempt not in (65,67) or memory_gib==1
     return ROOT/('native-%d-%dg' % (attempt, memory_gib))
 
 
@@ -310,6 +315,23 @@ def prior(attempt, memory_gib):
 def r_prior(attempt,memory_gib):
     """Two explicit groups only; a failed8 never consumes/transfers start9."""
     folder_for(attempt,memory_gib)
+    if CONTEXT['name'] in f4r_context.OFFLINE_CONTEXTS:
+        assert not CONTEXT['stage'].exists()
+        starts=list(ROOT.glob('native-*-*g/native-start-intent.json'))
+        if attempt==64:
+            assert CONTEXT['name']==f4r_context.GUARD_NAME and not starts
+            return None
+        if attempt==66:
+            assert CONTEXT['name']==f4r_context.GUARD_CORRECTED_NAME
+            assert not list(ROOT.glob('full-density-*/*/intent.json'))
+            first=json.loads(read(ROOT/'native-64-2g/result.json'))
+            if first['status']=='PASS':assert json.loads(read(ROOT/'native-65-1g/result.json'))['status']=='STOP_RETAINED'
+            else:assert first['status']=='STOP_RETAINED'
+            assert len(starts) in (1,2)
+            return None
+        first=folder_for(attempt-1,2);value=json.loads(read(first/'result.json'))
+        assert value['status']=='PASS' and value['failure'] is None
+        return first
     if CONTEXT['name']==f4r_context.FIT_NAME:
         from tools.okx_overnight import f4fit_authority as final
         old=approved.activation.RUN/final.parent.ROOT_NAME
@@ -643,6 +665,9 @@ def r_prior(attempt,memory_gib):
 def freeze(attempt=1, memory_gib=2):
     """Source/config freeze only. Printed hashes require a separate card commit."""
     resource.setrlimit(resource.RLIMIT_CPU, (55, 60))
+    if CONTEXT and CONTEXT['name'] in f4r_context.OFFLINE_CONTEXTS:
+        from tools.okx_overnight.f4_host_profile import enforce
+        enforce()
     approved.authority(); assert attempt<=count.maximum()
     if CONTEXT and CONTEXT['name'] in f4r_context.FULL_CONTEXTS:
         from tools.okx_overnight.f4finish_preflight import require_possible
@@ -657,13 +682,15 @@ def freeze(attempt=1, memory_gib=2):
     folder = folder_for(attempt, memory_gib); assert not folder.exists()
     previous = json.loads(read(approved.activation.RUN/'f4-whole-old-measure-20261118-v1/config.json'))
     selectors = list(dict.fromkeys(list(previous['params']['classes'])+list(NEW)))
+    if CONTEXT and CONTEXT['name'] in f4r_context.OFFLINE_CONTEXTS:
+        selectors+=['tests.test_okx_f4_guard_path']
     head = call(['git', 'rev-parse', 'HEAD']).decode().strip()
     # Re-walk ALL previous members too: an old root can now import a new
     # module, which cannot be omitted merely because its filename was absent
     # from the earlier source map.
     roots = list(SOURCE_ROOTS)+list(previous['source_sha256'])+[
         name.replace('.', '/')+'.py' for name in NEW]
-    if CONTEXT and CONTEXT['name'] in (*f4r_context.M5_CONTEXTS,*f4r_context.NOW_CONTEXTS):
+    if CONTEXT and CONTEXT['name'] in (*f4r_context.M5_CONTEXTS,*f4r_context.NOW_CONTEXTS,*f4r_context.OFFLINE_CONTEXTS):
         # Full transitive closure of EVERY retained selector and all explicit
         # dynamic production roots. Only unreferenced completed measurement
         # entrypoints are no longer arbitrary roots; no test/source transform.
@@ -680,11 +707,15 @@ def freeze(attempt=1, memory_gib=2):
     expansion=f4r_context.expanded_cap(CONTEXT['name'] if CONTEXT else '')
     extra = closure(REPO, roots,expanded_cap=expansion)
     for name, raw in extra.items(): assert call(['git', 'show', head+':'+name]) == raw, name
-    names=(set(extra) if CONTEXT and CONTEXT['name'] in (*f4r_context.M5_CONTEXTS,*f4r_context.NOW_CONTEXTS)
+    names=(set(extra) if CONTEXT and CONTEXT['name'] in (*f4r_context.M5_CONTEXTS,*f4r_context.NOW_CONTEXTS,*f4r_context.OFFLINE_CONTEXTS)
         else set(previous['source_sha256']) | set(extra))
     files = {name:call(['git', 'show', head+':'+name]) for name in sorted(names)}
     raw, members = pack(files,expanded_cap=expansion); pin = sha(raw)
     ids = selector_ids(files, selectors)
+    if CONTEXT and CONTEXT['name'] in f4r_context.OFFLINE_CONTEXTS:
+        from collections import Counter
+        retained=json.loads(read(approved.activation.RUN/'f4-fit-accounting-final-20261121-v1/native-62-2g/config.json'))['params']['expected_test_ids']
+        assert len(retained)==1097 and not (Counter(retained)-Counter(ids)),'F4GUARD_RETAIN_1097_MULTISET'
     if CONTEXT and CONTEXT['name'] in f4r_context.FULL_CONTEXTS:
         prior_config=read(approved.activation.RUN/'f4rm-20261119-v1/native-12-2g/config.json')
         assert sha(prior_config)=='2ac58fca003ede64fef7907848d69b9454ec6e10a29c0fe274f65c12a4630b09'
@@ -787,7 +818,7 @@ def inside(pin, params):
     from tools.okx_overnight.a1_meter import own_cgroup, process_io
     from tools.okx_overnight.f_finish_f4_rfq_preflight import optional_peak
     deadline=DEADLINE
-    if params.get('execution_context') in (f4r_context.NAME,f4r_context.RM_NAME,*f4r_context.FULL_CONTEXTS):
+    if params.get('execution_context') in (f4r_context.NAME,f4r_context.RM_NAME,*f4r_context.FULL_CONTEXTS,*f4r_context.OFFLINE_CONTEXTS):
         deadline=f4r_context.authority_module(params['execution_context']).DEADLINE
     assert params['deadline_epoch'] == deadline and time.time() < deadline-620
     assert params['memory_bytes'] in (GIB, 2*GIB)
@@ -866,6 +897,9 @@ def logs(cid):
 
 def run(attempt=1, memory_gib=2):
     normal_slot(); resource.setrlimit(resource.RLIMIT_CPU, (55, 60))
+    if CONTEXT and CONTEXT['name'] in f4r_context.OFFLINE_CONTEXTS:
+        from tools.okx_overnight.f4_host_profile import enforce
+        enforce()
     approved.authority()
     if CONTEXT and CONTEXT['name'] in f4r_context.FULL_CONTEXTS:
         from tools.okx_overnight.f4finish_preflight import require_possible
@@ -901,6 +935,8 @@ def run(attempt=1, memory_gib=2):
     starts = list(ROOT.glob('native-*-*g/native-start-intent.json'))
     maximum=count.maximum()
     assert attempt<=maximum and len(starts)<maximum and not (folder/'native-start-intent.json').exists()
+    if CONTEXT and CONTEXT['name'] in f4r_context.OFFLINE_CONTEXTS:
+        assert len(starts)<4 and not list(ROOT.glob('full-density-*/*/intent.json'))
     if CONTEXT and CONTEXT['name'] in f4r_context.FULL_CONTEXTS:
         assert len(starts)<(2 if CONTEXT['name']==f4r_context.FIT_NAME else
             7 if CONTEXT['name']==f4r_context.GAP_ARGV_NAME else

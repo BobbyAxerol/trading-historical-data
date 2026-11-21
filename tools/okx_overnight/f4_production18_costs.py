@@ -265,9 +265,9 @@ def _original_manifest(config,proofs):
             authority,_=recovery.authority(db)
         from tools.okx_overnight import f4r_context
         root=(packet.activation.RUN/'f4-pin-contract-final-20261120-v1' if packet.CONTEXT['name']
-            in f4r_context.GAP_CONTEXTS else packet.ROOT)
+            in (*f4r_context.GAP_CONTEXTS,*f4r_context.OFFLINE_CONTEXTS) else packet.ROOT)
         bridge,_=proofs.doc(root/'manifest-bridge.json',expected=authority['manifest_bridge_sha256'])
-        full=packet.CONTEXT['name'] in f4r_context.UNIVERSE_CONTEXTS
+        full=packet.CONTEXT['name'] in (*f4r_context.UNIVERSE_CONTEXTS,*f4r_context.OFFLINE_CONTEXTS)
         current=proofs.read((root/'previous-read-manifest.json') if full else
             packet.activation.PHYSICAL/'storage/_primus_metadata/release_manifest.json',expected=recovery.MANIFEST)
         require(bridge['approved_read_pin']==sha(current)==recovery.MANIFEST
@@ -343,7 +343,7 @@ def build(config):
         kernel['wall_millis']+=2*LIMIT_MS
     if packet.CONTEXT:
         from tools.okx_overnight import f4r_context
-        if packet.CONTEXT['name'] in f4r_context.UNIVERSE_CONTEXTS:
+        if packet.CONTEXT['name'] in (*f4r_context.UNIVERSE_CONTEXTS,*f4r_context.OFFLINE_CONTEXTS):
             from tools.okx_overnight import f4full_measure
             pins['matching_full_density_sha256']=f4full_measure.require_pair(config)
     unknown=any(not v['qualified'] or any(x is None for x in v['cost'].values()) for v in terms.values())
@@ -363,7 +363,7 @@ def authenticate_pins(config,pins):
         'F4_COST_EXACT_CURRENT_SOURCE_PIN')
     if packet.CONTEXT:
         from tools.okx_overnight import f4r_context,f4full_measure
-        if packet.CONTEXT['name'] in f4r_context.UNIVERSE_CONTEXTS:
+        if packet.CONTEXT['name'] in (*f4r_context.UNIVERSE_CONTEXTS,*f4r_context.OFFLINE_CONTEXTS):
             require(set(pins)==set(fit.FULL_PINS),'F4_COST_FULL_SIX_PINS_NO_LEGACY_DOWNGRADE')
             require(pins['matching_full_density_sha256']==f4full_measure.require_pair(config),
                 'F4_COST_AUTHENTICATED_SAME_SOURCE_MATCHING_PIN')

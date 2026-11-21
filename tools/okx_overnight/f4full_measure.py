@@ -19,7 +19,7 @@ import time
 from tools.okx_overnight import f4full_authority as a, f4r_context as c
 from tools.okx_overnight.authority import exclusive_bytes, exclusive_json
 
-if c.context() and c.context()['name'] in c.GAP_CONTEXTS:
+if c.context() and c.context()['name'] in (*c.GAP_CONTEXTS,*c.OFFLINE_CONTEXTS):
     a=c.authority_module(c.context()['name'])
 
 MIB,GIB=1024**2,1024**3
@@ -44,8 +44,9 @@ def scratch_plan(profile,index_bytes):
 
 def folder():
     selected=c.context()
-    assert selected and selected['name'] in c.UNIVERSE_CONTEXTS
-    return selected['root']/('full-density-fit-final' if selected['name']==c.FIT_NAME else
+    assert selected and selected['name'] in (*c.UNIVERSE_CONTEXTS,*c.OFFLINE_CONTEXTS)
+    return selected['root']/('full-density-guard' if selected['name'] in c.OFFLINE_CONTEXTS else
+        'full-density-fit-final' if selected['name']==c.FIT_NAME else
         'full-density-gap-argv' if selected['name']==c.GAP_ARGV_NAME else
         'full-density-gap-pin-guarded' if selected['name']==c.GAP_PIN_NAME else
         'full-density-gap-corrected' if selected['name']==c.GAP_CORRECTED_NAME else
@@ -121,7 +122,7 @@ def command(profile,*,source,output,inventory,params):
         'z.extractall("/tmp/source");os.chdir("/tmp/source");sys.path.insert(0,"/tmp/source");'
         'from tools.okx_overnight.f4full_measure import inside;'
         f'sys.exit(inside({params!r}))')
-    return ['sudo','-n','docker','create','--pull','never','--name',
+    argv=['sudo','-n','docker','create','--pull','never','--name',
         'primus-hmd-f4-full-'+folder().name+'-'+profile,'--restart','no','--read-only',
         '--network','none','--ipc','private','--cgroup-parent','primus-build.slice',
         '--cap-drop','ALL','--security-opt','no-new-privileges','--cpus','1',
@@ -133,6 +134,10 @@ def command(profile,*,source,output,inventory,params):
         '--mount','type=bind,src='+str(output)+',dst=/output',
         '--mount','type=bind,src='+str(inventory)+',dst=/inventory.sqlite,readonly',
         '--entrypoint','python',IMAGE,'-I','-B','-c',bootstrap]
+    if c.context()['name'] in c.OFFLINE_CONTEXTS:
+        offset=argv.index('--entrypoint')
+        argv[offset:offset]=['--mount','type=bind,src='+str(c.CONTROL)+',dst=/retained,readonly']
+    return argv
 
 
 def run(profile):
@@ -188,6 +193,8 @@ def _execute(profile):
     scratch=scratch_plan(profile,sizes)
     root=folder();out=root/profile
     assert not out.exists() and not c.context()['stage'].exists()
+    if c.context()['name'] in c.OFFLINE_CONTEXTS:
+        assert len(list(c.context()['root'].glob('full-density-*/*/intent.json')))<2
     if c.context()['name'] in (c.GAP_PIN_NAME,c.GAP_ARGV_NAME):
         assert len(list(c.context()['root'].glob('full-density-*/*/intent.json')))<4, 'F4GAP_FINAL_MATCHING_MAX_FOUR'
     if c.context()['name']==c.FIT_NAME:
@@ -221,6 +228,11 @@ def _execute(profile):
         actual=json.loads(subprocess.check_output(['sudo','-n','docker','inspect',cid],timeout=15))[0]
         assert actual['Id']==cid and actual['RestartCount']==0 and not actual['State']['OOMKilled']
         if not actual['State']['Running']:break
+        if c.context()['name'] in c.OFFLINE_CONTEXTS and (out/'guard-registration.json').is_file():
+            from collectors.okx.numeric_archive import atomic_json
+            atomic_json(out/'guard.json',dict(registration_sha256=sha(packet.read(out/'guard-registration.json')),
+                manifest_sha256=a.MANIFEST,container_id=cid,epoch=time.time(),profile_qualified=True,
+                offline_ack_not_market_authority=True))
         time.sleep(10)
     exclusive_json(out/'inspect.json',actual)
     exclusive_bytes(out/'output.log',native.logs(cid))
@@ -256,14 +268,18 @@ def inside(params):
     assert os.statvfs(storage).f_flag&os.ST_RDONLY and not os.statvfs(out).f_flag&os.ST_RDONLY
     assert sha((storage/'_primus_metadata/release_manifest.json').read_bytes())==a.MANIFEST
     started=time.monotonic();last=0;logical=0;decode=512*MIB;phase=None
+    guarded=None;offline=c.context()['name'] in c.OFFLINE_CONTEXTS
     temp_high=output_high=0
     def usage():
         cpu=int(dict(v.split() for v in (cg/'cpu.stat').read_text().splitlines())['usage_usec'])/1e6
-        return dict(cpu_seconds=cpu,read_decode_bytes=max(logical,process_io()['rchar'])+decode,
+        reads=(logical+process_io()['rchar'] if offline else max(logical,process_io()['rchar']))+decode
+        return dict(cpu_seconds=cpu,read_decode_bytes=reads,
             wall_seconds=time.monotonic()-started)
     def guard(force=False):
         nonlocal last,temp_high,output_high
         if phase is not None:phase.check()
+        if guarded is not None:
+            guarded(force);return
         if not force and time.monotonic()-last<.5:return
         used=usage();size=allocation(out)
         assert used['cpu_seconds']<290 and used['read_decode_bytes']<12*GIB
@@ -276,9 +292,19 @@ def inside(params):
         nonlocal logical,decode
         assert type(size) is int and size>=0
         if kind=='read_bytes':logical+=size
-        elif kind=='decode_bytes':decode+=size
+        elif kind=='decode_bytes':
+            if offline:logical+=size
+            else:decode+=size
         else:assert kind=='output_bytes' and size<=384*MIB
-        guard()
+        guard(kind=='output_bytes')
+    if offline:
+        from tools.okx_overnight.f4guard_measure import Guard
+        guarded=Guard(out=out,storage=storage,kernel=kernel,params=params,cgroup=cg,logical=lambda:logical)
+        wait=time.monotonic()
+        while not (out/'guard.json').is_file():
+            assert time.monotonic()-wait<45;time.sleep(.2)
+    emit=(guarded.emit if guarded is not None else
+        lambda value:print('F4FULL_DENSITY_PROGRESS '+json.dumps(value),flush=True))
     payload=None;failure=None;full_hash=None
     try:
         guard(True)
@@ -306,14 +332,14 @@ def inside(params):
             phase=phases.SourcePhase('worker_old');phase.decode=512*MIB
             payload=density.probe(storage,scratch/'density',manifest_sha256=a.MANIFEST,
                 now_ms=params['now_ms'],guard=guard,charge=charge,
-                emit=lambda value:print('F4FULL_DENSITY_PROGRESS '+json.dumps(value),flush=True),source_phase=phase)
+                emit=emit,source_phase=phase)
             phase=None
         else:
             payload={};scratch=out/'_scratch';scratch.mkdir(mode=0o700)
             for mode in ('venue','eth-rest'):
                 phase=phases.SourcePhase('worker_old');phase.decode=512*MIB
                 payload[mode]=density.probe(storage,scratch/('density-'+mode),manifest_sha256=a.MANIFEST,
-                    now_ms=params['now_ms'],guard=guard,charge=charge,emit=lambda value:None,
+                    now_ms=params['now_ms'],guard=guard,charge=charge,emit=emit,
                     source_phase=phase,ongoing_mode=mode,rotation_state=rotation.empty())
                 phase=None
             phase=phases.SourcePhase('daily_finalizer')
@@ -357,6 +383,12 @@ def inside(params):
         measured=usage(),peak_rss_kib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
         retained_output=allocation(out),temp_peak_bytes=temp_high,output_peak_bytes=output_high,
         provider_requests=0,public_placement=False,updater_commissioned=False)
+    if guarded is not None:
+        result['production_guard']=dict(scheduler='tools.okx_overnight.f4_guard_path.run',
+            retained_stages=list(c.allocation_stages()),retained_readonly=True,
+            costs=guarded._guard_costs,read_basis='RCHAR_PLUS_EVERY_LOGICAL_READ_AND_DECODE_PLUS_512M',
+            actual_original_work_lease=False,offline_prep_only=True)
+        guarded.close()
     exclusive_json(out/'result.json',result)
     return int(failure is not None)
 
@@ -392,6 +424,10 @@ def require_pair(config):
         expected={'/source.zip':(config['native_profiles']['finite']+'/source.zip',False),
             '/canonical':(str(c.CONTROL.parents[3]/'storage'),False),'/output':(str(base),True),
             '/inventory.sqlite':(str(c.CONTROL/'f4-whole-old-shadow-final-20261118-v1/whole-old-shadow/inventory.sqlite'),False)}
+        if c.context()['name'] in c.OFFLINE_CONTEXTS:
+            expected['/retained']=(str(c.CONTROL),False)
+            assert result['production_guard']['retained_readonly'] is True
+            assert result['production_guard']['retained_stages']==list(c.allocation_stages())
         assert {m['Destination']:(m['Source'],m['RW']) for m in actual['Mounts']}==expected
         costs._kernel(result['kernel'],memory)
         measured=result['measured']

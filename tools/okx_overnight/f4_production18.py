@@ -42,6 +42,8 @@ if CONTEXT:
         WHOLE_CAPS=dict(WHOLE_CAPS,cpu_millis=320000000)
     if CONTEXT['name'] in f4r_context.GAP_CONTEXTS:
         WHOLE_CAPS=dict(f4r_context.authority_module(CONTEXT['name']).WHOLE_CAPS)
+    if CONTEXT['name'] in f4r_context.OFFLINE_CONTEXTS:
+        WHOLE_CAPS=dict(f4r_context.authority_module(CONTEXT['name']).WHOLE_CAPS)
 
 
 def sha(raw):return hashlib.sha256(raw).hexdigest()

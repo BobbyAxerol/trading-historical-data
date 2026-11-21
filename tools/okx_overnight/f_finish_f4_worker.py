@@ -232,22 +232,24 @@ def measured(reg,*,now,cpu,rchar,logical,allocation,output_highwater,growth_high
     return value
 
 
-def allocation():
+def allocation(*,root=None,stages=None):
     """Count only all retained F4 generations/shared state, not huge F2/F3 IO.
 
     Includes original finite-control DB/journal bytes too. Metadata-only walks
     dedupe payload hardlinks; no raw reads, deletions or per-restart baseline.
     """
-    roots=[ROOT/name for name in (*__import__('tools.okx_overnight.f4r_context',fromlist=['allocation_stages']).allocation_stages(),'f4-shared')
-        if (ROOT/name).is_dir()]
+    root=ROOT if root is None else root
+    stages=(__import__('tools.okx_overnight.f4r_context',fromlist=['allocation_stages']).allocation_stages()
+        if stages is None else stages)
+    roots=[root/name for name in (*stages,'f4-shared') if (root/name).is_dir()]
     require(roots,'F4_WORKER_EXISTING_OWNED_OUTPUT_ROOTS')
     result=meter.allocation_many(roots)
     for name in ('budget.sqlite','budget.sqlite-journal','budget.sqlite-wal','budget.sqlite-shm'):
-        path=ROOT/name
+        path=root/name
         try:st=path.lstat()
         except FileNotFoundError:
             require(name!='budget.sqlite','F4_WORKER_ORIGINAL_FINITE_DB_MISSING');continue
-        require(stat.S_ISREG(st.st_mode) and st.st_dev==ROOT.stat().st_dev and st.st_nlink==1,
+        require(stat.S_ISREG(st.st_mode) and st.st_dev==root.stat().st_dev and st.st_nlink==1,
             'F4_WORKER_NO_FINITE_DB_LINK_ALIAS_OR_DEVICE_DRIFT')
         result['output_bytes']+=max(st.st_size,st.st_blocks*512)
     return result
@@ -326,39 +328,37 @@ class Session:
 
     def charge_decode(self,size):
         require(type(size) is int and size>=0,'F4_WORKER_EXACT_LOGICAL_READ_DECODE_CHARGE')
-        self.logical+=size;self.guard(force=True)
+        self.logical+=size;self.guard()
 
     def growth(self):
         self.guard(force=True);return self.growth_highwater
 
     def guard(self,reserved=0,*,force=False):
         require(type(reserved) is int and reserved>=0 and type(force) is bool,'F4_WORKER_EXACT_RESPONSE_RESERVATION')
-        mono=time.monotonic()
-        if not force and reserved==0 and mono-self.last<.5:return
+        from tools.okx_overnight.f4_guard_path import run
+        run(self,reserved=reserved,force=force,quick=self._quick_guard,allocate=allocation,
+            check=lambda sizes:self._resource_guard(sizes,reserved),host=self._host_guard)
+
+    def _quick_guard(self):
         now=time.time()
         self.ledger._finite(int(now*1000));work_lease(self.shared,self.reg,now_ms=int(now*1000))
-        cpu=int(dict(row.split() for row in (self.cgroup/'cpu.stat').read_text().splitlines())['usage_usec'])/1e6
         require(int(dict(row.split() for row in (self.cgroup/'memory.events').read_text().splitlines())['oom_kill'])==0,
             'F4_WORKER_ACTUAL_OOM_STOP_RETAIN_PENDING')
-        sizes=allocation()
-        # Include the walk itself in the current fence. On a large accepted
-        # shadow the metadata walk can exceed the throttle interval; sampling
-        # its start as the last check would rescan on every following file.
-        now=time.time()
+        document=json.loads(bounded(self.folder/'guard.json'))
+        require(ack(document,self.reg,self.regpin,self.kernel,now=now)==self.container_id,
+            'F4_WORKER_SAME_ACTUAL_CID_ACK')
+
+    def _resource_guard(self,sizes,reserved):
         cpu=int(dict(row.split() for row in (self.cgroup/'cpu.stat').read_text().splitlines())['usage_usec'])/1e6
-        self.ledger._finite(int(now*1000));work_lease(self.shared,self.reg,now_ms=int(now*1000))
         previous_growth=self.shared.db.execute('SELECT growth_highwater FROM meta WHERE id=1').fetchone()[0]
-        self.latest=measured(self.reg,now=now,cpu=cpu,rchar=meter.process_io()['rchar'],logical=self.logical,
+        self.latest=measured(self.reg,now=time.time(),cpu=cpu,rchar=meter.process_io()['rchar'],logical=self.logical,
             allocation=sizes,output_highwater=self.output_highwater,
             growth_highwater=max(previous_growth,self.growth_highwater),reserved=reserved)
         self.output_highwater=self.latest['retained_output_highwater_bytes']
         self.growth_highwater=self.latest['growth_highwater_bytes']
-        document=json.loads(bounded(self.folder/'guard.json'))
-        require(ack(document,self.reg,self.regpin,self.kernel,now=now)==self.container_id,
-            'F4_WORKER_SAME_ACTUAL_CID_ACK')
-        self.last=time.monotonic()
-        if mono-self.last_host<15 and not force and reserved==0:return
-        self.last_host=mono
+
+    def _host_guard(self):
+        now=time.time()
         pinned(self.folder/'registration.json',self.regpin)
         pinned(self.folder/'request-plan.json',self.reg['request_plan_sha256'],4*MIB)
         require(Path('/proc/sys/kernel/random/boot_id').read_text().strip()==self.reg['boot_id'],

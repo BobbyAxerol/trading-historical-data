@@ -215,18 +215,20 @@ def measured(reg, *, now, cpu, rchar, logical, allocation, output_highwater,
         temp_bytes=allocation['temp_bytes'], reserved_response_bytes=reserved)
 
 
-def allocation():
-    roots = [ROOT/name for name in (*__import__('tools.okx_overnight.f4r_context',fromlist=['allocation_stages']).allocation_stages(),
-        'f4-shared', 'f4-ongoing') if (ROOT/name).is_dir()]
+def allocation(*,root=None,stages=None):
+    root=ROOT if root is None else root
+    stages=(__import__('tools.okx_overnight.f4r_context',fromlist=['allocation_stages']).allocation_stages()
+        if stages is None else stages)
+    roots = [root/name for name in (*stages,'f4-shared', 'f4-ongoing') if (root/name).is_dir()]
     require(roots, 'F4_ONGOING_WORKER_ORIGINAL_OWNED_OUTPUT_ROOTS')
     result = meter.allocation_many(roots)
     # Retained finite metadata still occupies disk; NO opening/querying of a
     # finite database or requirement that a finite lease remain live exists.
     for name in ('budget.sqlite', 'budget.sqlite-journal', 'budget.sqlite-wal', 'budget.sqlite-shm'):
-        path = ROOT/name
+        path = root/name
         try: node = path.lstat()
         except FileNotFoundError: continue
-        require(stat.S_ISREG(node.st_mode) and node.st_dev == ROOT.stat().st_dev and node.st_nlink == 1,
+        require(stat.S_ISREG(node.st_mode) and node.st_dev == root.stat().st_dev and node.st_nlink == 1,
             'F4_ONGOING_WORKER_NO_RETAINED_CONTROL_LINK_ALIAS')
         result['output_bytes'] += max(node.st_size, node.st_blocks*512)
     return result
@@ -460,7 +462,7 @@ class OngoingSession:
 
     def charge_decode(self, size):
         require(type(size) is int and size >= 0, 'F4_ONGOING_WORKER_EXACT_LOGICAL_READ_DECODE_CHARGE')
-        self.logical += size; self.guard(force=True)
+        self.logical += size; self.guard()
 
     def growth(self):
         self.guard(force=True); return self.growth_highwater
@@ -468,13 +470,21 @@ class OngoingSession:
     def guard(self, reserved=0, *, force=False):
         require(type(reserved) is int and reserved >= 0 and type(force) is bool,
             'F4_ONGOING_WORKER_EXACT_RESPONSE_RESERVATION')
-        mono = time.monotonic()
-        if not force and reserved == 0 and mono-self.last < .5: return
+        from tools.okx_overnight.f4_guard_path import run
+        run(self,reserved=reserved,force=force,quick=self._quick_guard,allocate=allocation,
+            check=lambda sizes:self._resource_guard(sizes,reserved),host=self._host_guard)
+
+    def _quick_guard(self):
         now = time.time(); self.ledger.guard(int(now*1000), phase='worker_guard')
         require(now<self.worker_deadline,'F4_ONGOING_INDEPENDENT_WORKER_WALL_STOP')
         require(int(dict(row.split() for row in (self.cgroup/'memory.events').read_text().splitlines())['oom_kill']) == 0,
             'F4_ONGOING_WORKER_ACTUAL_OOM_STOP_RETAIN_PENDING')
-        sizes = allocation(); now = time.time()
+        document = json.loads(worker.bounded(self.folder/'guard.json'))
+        require(acknowledgement(document, self.reg, self.regpin, self.kernel, now=now) == self.container_id,
+            'F4_ONGOING_WORKER_SAME_ACTUAL_CID_ACK')
+
+    def _resource_guard(self,sizes,reserved):
+        now=time.time()
         cpu = int(dict(row.split() for row in (self.cgroup/'cpu.stat').read_text().splitlines())['usage_usec'])/1e6
         self.ledger.guard(int(now*1000), phase='worker_guard_after_allocation')
         previous = self.shared.db.execute('SELECT growth_highwater FROM meta WHERE id=1').fetchone()[0]
@@ -483,12 +493,9 @@ class OngoingSession:
             growth_highwater=max(previous, self.growth_highwater), reserved=reserved)
         self.output_highwater = self.latest['retained_output_highwater_bytes']
         self.growth_highwater = self.latest['growth_highwater_bytes']
-        document = json.loads(worker.bounded(self.folder/'guard.json'))
-        require(acknowledgement(document, self.reg, self.regpin, self.kernel, now=now) == self.container_id,
-            'F4_ONGOING_WORKER_SAME_ACTUAL_CID_ACK')
-        self.last = time.monotonic()
-        if mono-self.last_host < 15 and not force and reserved == 0: return
-        self.last_host = mono
+
+    def _host_guard(self):
+        now=time.time()
         worker.pinned(self.folder/'registration.json', self.regpin)
         worker.pinned(self.folder/'request-plan.json', self.reg['request_plan_sha256'], 4*MIB)
         self._current_controls(force=True)

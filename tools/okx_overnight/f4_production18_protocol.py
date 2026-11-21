@@ -122,7 +122,7 @@ def ongoing_bootstrap(relative,registration_pin):
 def system_metadata_bootstrap(source,pin,*,context_name=None):
     """Actual system interpreter imports only the exact authenticated ZIP."""
     from tools.okx_overnight import f4r_context
-    require(context_name in (None,f4r_context.NAME,f4r_context.RM_NAME,*f4r_context.FULL_CONTEXTS),
+    require(context_name in (None,f4r_context.NAME,f4r_context.RM_NAME,*f4r_context.FULL_CONTEXTS,*f4r_context.OFFLINE_CONTEXTS),
         'F4_PROTOCOL_EXACT_METADATA_CONTEXT')
     selected=('os.environ["PRIMUS_HMD_F4_CONTEXT"]='+repr(context_name)
         if context_name else 'os.environ.pop("PRIMUS_HMD_F4_CONTEXT",None)')

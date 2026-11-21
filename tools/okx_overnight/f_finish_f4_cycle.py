@@ -181,8 +181,8 @@ class Cycle:
             'F4_CYCLE_ACTUAL_ADMITTED_LIVE_SESSION_REQUIRED')
         self.ongoing=ongoing
         self.s=session;self.cycle=session.reg['cycle_sha256'];self.deadline=session.reg['work_deadline_ms']
-        # Original Session throttles expensive allocation/kernel checks to
-        # 0.5s; wire, decode/output reservations still force checks before IO.
+        # Read/decode always check lease/ACK/CPU/read immediately. Allocation
+        # is cadence-bound; output/network/terminal reservations force it.
         self._session_guard=session.guard;self.guard=self._candidate_guard
         self.old_phase=SourcePhase('worker_old');self.old_phase.decode=512*MIB
         self.daily_phase=SourcePhase('daily_finalizer')
@@ -239,8 +239,11 @@ class Cycle:
         # Atomic bounded latest observation, not an ever-growing row tape.
         from collectors.okx.numeric_archive import atomic_json
         self.guard();body=encoded(value);require(len(body)<=2*MIB,'F4_CYCLE_PROGRESS_BOUND')
-        atomic_json(self.s.folder/'cycle-progress.json',dict(cycle=self.cycle,epoch=time.time(),value=value,
-            accepted_frontier_advanced=False,consumer_released=False));self.guard()
+        from tools.okx_overnight.f4_guard_path import progress
+        progress(self,write=lambda:atomic_json(self.s.folder/'cycle-progress.json',
+            dict(cycle=self.cycle,epoch=time.time(),value=value,
+                accepted_frontier_advanced=False,consumer_released=False)))
+        self.guard()
 
     def wire(self,page=None,bridge=None):
         return self.s.wire(venue_windows=self.windows,core_windows=self.core,catalogue=(),spreads=(SPREAD,),
