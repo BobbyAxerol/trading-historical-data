@@ -53,3 +53,25 @@ compares snapshot serialization against its exact canonical bytes.
 Both baseline and candidate execute the same Guard.quick/check, including
 old/new policy implementations respectively. Numeric summaries now print
 even on a performance failure. No gate, clock or quota is reduced/renewed.
+
+## Probe2 PASS and native78 freeze
+
+Source `d533293`: probe2 container7b0be819… exit0/noOOM/restart0.
+64 oracle tests PASS; 8,000 whole quick+resource calls per arm, ABBA over
+finite and ongoing. Baseline7.184671496 CPU-s versus candidate4.651034194;
+reduction35.26448%; finite32.13424%, ongoing38.24212%. Whole probe13.489799
+cgroup CPU-s,18,232,620read bytes,42,472KiB peak RSS. No market dataset read.
+Container/ZIP/log/report retained. Names and full transitive origin preflight
+PASS at the approved current pin; no manifest rewrite.
+
+Native78 finite2GiB config freeze (not yet executed):
+
+- Source commit `d533293a432c8c61667476eaa2bc004a5b6a1835`.
+- Config SHA `73702d96fb066125a2b8fd4aacf61126dfbe3b69156e8fd26cc68248f75c3dfe`.
+- Source ZIP `9272eface740834d96d00988a748dbb19f6d1658e771a645199e95aadf9da0af`.
+- Test IDs SHA `7a1b4f52400518fc0f6ead9a07143fc713181f2a8dc279474327de9c1dc9cf49`.
+- 449 modules,1,160 executions; full1,143 V2 multiset retained plus17 new.
+
+An initial freeze CLI invocation used named flags; positional parser refused
+before any freeze/start. Correct positional freeze succeeded. That planning
+cost remains inside the same PREP; this is not a native container retry.
