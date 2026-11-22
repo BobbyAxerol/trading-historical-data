@@ -145,5 +145,17 @@ class GuardCostTests(unittest.TestCase):
         with patch.object(authority.parent,'MANIFEST',hashlib.sha256(raw).hexdigest()),patch.object(authority,'MANIFEST',hashlib.sha256(changed).hexdigest()):
             with self.assertRaisesRegex(stop.finite.Refused,'ONLY_APPROVED_TWO_LEAF'):authority.bridge(raw,changed)
 
+    def test_policy_hash_is_exact_and_all_mutable_inputs_invalidate(self):
+        budget=stop.finite
+        self.assertEqual(budget.policy_sha(),budget.policy_sha_original())
+        for name,value in (('ACTIVATED',budget.ACTIVATED+1),('DEADLINE',budget.DEADLINE+1),
+                ('CAPS',dict(budget.CAPS,cpu_millis=123)),
+                ('STAGES',dict(budget.STAGES,F4=(1,2,3))),('TEMP_CAP',7),
+                ('CORRECTIONS',budget.CORRECTIONS|{'GENERATED'}),
+                ('HARD_FAILURES',budget.HARD_FAILURES|{'GENERATED'})):
+            with self.subTest(name=name),patch.object(budget,name,value):
+                self.assertEqual(budget.policy_sha(),budget.policy_sha_original())
+        self.assertEqual(budget.policy_sha(),budget.policy_sha_original())
+
 
 if __name__=='__main__':unittest.main()

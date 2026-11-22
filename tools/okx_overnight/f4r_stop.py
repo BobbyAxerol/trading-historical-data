@@ -84,7 +84,7 @@ def _proof_context():
     return (SCHEMA,STOP,SHARED_BINDING,SHARED_POLICY,finite.policy_sha(),
         approved.SCHEMA,approved.PROPOSAL,approved.OWNER,approved.BINDING,
         approved.FIRST,approved.DEADLINE,approved.MANIFEST,
-        finite.encoded(approved.CAPS),finite.encoded(approved.PREP),tuple(approved.STAGE_CAP),
+        tuple(approved.CAPS.items()),tuple(approved.PREP.items()),tuple(approved.STAGE_CAP),
         approved.OLD_FINITE,approved.OLD_SHARED,approved.OLD_SOURCE,
         approved.OLD_FAILURE,approved.OLD_REGISTRATION,approved.validate,check_rows)
 

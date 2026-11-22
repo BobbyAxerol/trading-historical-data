@@ -5,6 +5,7 @@ mount/health/locks, data/reader gates and one-heavy admission. Generated ledger
 tests do not prove those. Never open an original market-data database here.
 """
 from contextlib import contextmanager
+from functools import lru_cache
 import hashlib
 import json
 import sqlite3
@@ -57,17 +58,46 @@ def costs(**values):
     return out
 
 
+def _policy_snapshot():
+    return (ACTIVATED,DEADLINE,tuple(CAPS.items()),
+        tuple((k,tuple(v)) for k,v in STAGES.items()),TEMP_CAP,
+        tuple(sorted(CORRECTIONS)),tuple(sorted(HARD_FAILURES)))
+
+
+def _policy_document(snapshot):
+    activated,deadline,caps,stages,temp,corrections,failures=snapshot
+    value=dict(schema='HMD_OKX_FINISH_F_BUDGET_V1',activated=activated,
+        deadline=deadline,caps=dict(caps),stages=dict(stages),temp_peak_bytes=temp,
+        max_new_worker_starts=3,a1_new_full_starts=0,corrections=list(corrections),
+        hard_failures=list(failures),get_interval_millis=1000,
+        pending_blocks_new_reservation=True,raw_delete=False,worker_or_publication_authority=False)
+    return value
+
+
 def policy():
-    return dict(schema='HMD_OKX_FINISH_F_BUDGET_V1', activated=ACTIVATED,
-        deadline=DEADLINE, caps=CAPS, stages=STAGES, temp_peak_bytes=TEMP_CAP,
-        max_new_worker_starts=3, a1_new_full_starts=0,
-        corrections=sorted(CORRECTIONS), hard_failures=sorted(HARD_FAILURES),
-        get_interval_millis=1000, pending_blocks_new_reservation=True,
-        raw_delete=False, worker_or_publication_authority=False)
+    # Retained original canonical definition, also the uncached oracle.
+    return dict(schema='HMD_OKX_FINISH_F_BUDGET_V1',activated=ACTIVATED,
+        deadline=DEADLINE,caps=CAPS,stages=STAGES,temp_peak_bytes=TEMP_CAP,
+        max_new_worker_starts=3,a1_new_full_starts=0,
+        corrections=sorted(CORRECTIONS),hard_failures=sorted(HARD_FAILURES),
+        get_interval_millis=1000,pending_blocks_new_reservation=True,
+        raw_delete=False,worker_or_publication_authority=False)
+
+
+def policy_sha_original():return hashlib.sha256(encoded(policy())).hexdigest()
+
+
+@lru_cache(maxsize=16)
+def _policy_digest(snapshot):
+    raw=encoded(_policy_document(snapshot))
+    require(raw==encoded(policy()),'F_POLICY_PURE_SNAPSHOT_EXACT_CANONICAL_BYTES')
+    return hashlib.sha256(raw).hexdigest()
 
 
 def policy_sha():
-    return hashlib.sha256(encoded(policy())).hexdigest()
+    # Every mutable policy input is sampled each time; cache only the pure
+    # serialization/hash. No DB/authority/lease/state or clock is cached.
+    return _policy_digest(_policy_snapshot())
 
 
 @contextmanager

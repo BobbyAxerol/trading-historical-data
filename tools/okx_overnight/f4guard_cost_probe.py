@@ -60,7 +60,8 @@ def generated():
             guard.params['profile']=profile
             guard._guard_costs={};cpu=time.process_time();wall=time.monotonic();before=meter.process_io()['rchar']
             function=stop.acknowledged_original if name=='baseline' else stop.acknowledged
-            with patch.object(stop,'acknowledged',function):
+            policy=budget.policy_sha_original if name=='baseline' else budget.policy_sha
+            with patch.object(stop,'acknowledged',function),patch.object(budget,'policy_sha',policy):
                 for _ in range(2000):guard.quick();guard.check(sizes)
             values.append(dict(name=name,profile=profile,calls=2000,cpu_seconds=time.process_time()-cpu,
                 wall_seconds=time.monotonic()-wall,read_bytes=meter.process_io()['rchar']-before,
@@ -70,7 +71,6 @@ def generated():
         per_profile={p:1-sum(v['cpu_seconds'] for v in values if v['name']=='candidate' and v['profile']==p)/
             sum(v['cpu_seconds'] for v in values if v['name']=='baseline' and v['profile']==p)
             for p in ('finite','ongoing')}
-        assert all(v>=.25 for v in per_profile.values()),'F4COST_EACH_PROFILE_25_PERCENT_GATE'
         return dict(samples=values,savings=1-candidate/baseline,per_profile_savings=per_profile,
             production_methods=['Guard.quick','Guard.check'],callbacks_per_arm=8000,
             baseline_cpu_seconds=baseline,candidate_cpu_seconds=candidate,
@@ -90,12 +90,13 @@ def inside():
         'tests.test_okx_f4_guard_cost','tests.test_okx_f4r_recovery','tests.test_okx_f4_guard_path'])
     result=unittest.TextTestRunner(stream=io.StringIO()).run(suite)
     assert result.wasSuccessful() and not result.skipped
-    value=generated();assert value['savings']>=.25,'F4COST_WHOLE_QUICK_RESOURCE_25_PERCENT_GATE'
-    value.update(status='PASS',oracle_pass=True,oracle_tests=result.testsRun,
+    value=generated();passed=value['savings']>=.25 and all(v>=.25 for v in value['per_profile_savings'].values())
+    value.update(status='PASS' if passed else 'FAILED_PERFORMANCE_GATE',oracle_pass=True,oracle_tests=result.testsRun,
         cpu_seconds=resource.getrusage(resource.RUSAGE_SELF).ru_utime+resource.getrusage(resource.RUSAGE_SELF).ru_stime,
         read_bytes=meter.process_io()['rchar'],rss_kib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
         cgroup_cpu_seconds=int(dict(v.split() for v in (cg/'cpu.stat').read_text().splitlines())['usage_usec'])/1e6)
     print('F4_GUARD_COST_PROBE '+json.dumps(value),flush=True)
+    assert passed,'F4COST_WHOLE_QUICK_RESOURCE_25_PERCENT_GATE'
 
 
 def run():

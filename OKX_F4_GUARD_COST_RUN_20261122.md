@@ -39,4 +39,17 @@ CPU reduction before freezing any native candidate. Actual OLD cap stays
 
 ## Runtime results
 
-Pending admission/probe/native/matching/pricing; no completion claim.
+Source8b29a86 admitted under original clock and full4,000CPU/64GiB/2GiB
+reservation. Probe1 container9a63645e… exited1/noOOM/restart0: equivalence
+suite passed but performance gate did not; native/matching NOT started.
+The probe's assertion preceded its numeric summary, so exact per-arm CPU is
+UNKNOWN, not0; retain conservative full200CPU/4GiB probe envelope inside
+the original grant. Original container/ZIP/log/failure/inspect remain retained.
+
+Before the second and final allowed probe, policy serialization/hash is also
+content-keyed with bounded cache and tests for every mutable policy input.
+The original policy definition remains the uncached oracle; every cache miss
+compares snapshot serialization against its exact canonical bytes.
+Both baseline and candidate execute the same Guard.quick/check, including
+old/new policy implementations respectively. Numeric summaries now print
+even on a performance failure. No gate, clock or quota is reduced/renewed.
