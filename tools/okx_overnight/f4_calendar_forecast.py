@@ -29,7 +29,7 @@ def next_calendar(mode,clock):
 
 
 def pack(*,finite,modes,finalization,now_ms,prep_wall_millis,deadline_ms,
-         current_day_charged,split_finite=False,caps=None,dated_caps=None):
+         current_day_charged,split_finite=False,caps=None,dated_caps=None,mode_order=None):
     """Try at most six orders of installed observations after finite release.
 
     Both finite cycles are conservatively kept together in one day, matching
@@ -61,7 +61,9 @@ def pack(*,finite,modes,finalization,now_ms,prep_wall_millis,deadline_ms,
         half=cycle_price(finite)
         tasks.update(canary=half,scheduled=half)
         finite_order=('canary','scheduled')
-    for order in permutations(MODES):
+    if mode_order is not None and mode_order!=MODES:
+        raise ValueError('F4_FORECAST_EXACT_ACTUAL_COMMISSIONING_ORDER')
+    for order in (permutations(MODES) if mode_order is None else (mode_order,)):
         clock=now_ms+prep_wall_millis;days={now_ms//DAY:dict(current_day_charged)}
         steps=[];failed=False
         for name in (*finite_order,*order,'finalization'):

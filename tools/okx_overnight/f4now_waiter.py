@@ -31,6 +31,9 @@ if os.environ.get(c.KEY) in c.GAP_CONTEXTS:
 if os.environ.get(c.KEY)==c.FIT_NAME:
     UNIT_PREFIX='primus-hmd-okx-f4-fit-final-'
     UNIT=UNIT_PREFIX+'waiter-20261121.service'
+if os.environ.get(c.KEY) in c.COMMISSION_CONTEXTS:
+    UNIT_PREFIX='primus-hmd-okx-f4-commission-'
+    UNIT=UNIT_PREFIX+'waiter-20261122.service'
 
 def read(path):return json.loads(r.read(path,65536))
 

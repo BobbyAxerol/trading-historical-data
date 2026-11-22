@@ -70,3 +70,45 @@ Next allowed gate is approval of the narrow
 retain consumed stage8 FAILED, authorize exactly one new stage9 generation.
 All quotas, start counts, first/deadline, scope and manifest pin stay unchanged.
 No market/native/renewal starts until this contradiction is resolved.
+
+## Approved stage9 correction — 22Nov, original clock retained
+
+Owner explicitly approved: “Giữ stage8 FAILED, cho phép một successor stage9
+mới; giữ mọi quota và clock card gốc.” The immutable refusal above remains
+true historical evidence. Correction card `017e9b3` SHA
+`d9a600ee20543eb55dfd6a33a5e74472d0f6838524b589e8e3029228be3754f7`.
+New stage9 is not a retry/relabel of stage8. Same07:17:31UTC first,
+10:17:31UTC PREP end,23Nov07:00UTC hard end and same inclusive grant.
+
+Source wiring uses the original financial/shared databases, immutable eight
+old generations, full original baseline, exact existing source/manifest pins
+and dated commissioning caps. Offline PREP does not fabricate shared market
+Work. Actual renewal alone reserves its bounded shared Work. All91retained
+network links are authenticated byte-for-byte (SHA
+`7e2760d97e8ac1e095babce9a9adf5b08c41814e7ae1c919413dd79b9d3ae23e`),
+not replayed or mistaken for current commissioning data.
+
+Financial network usage is actual, not a request/response cap. Full prepaid
+non-network installed costs stay in the ONE stage9 WORKER; after that worker
+settles actual finite traffic, a zero-non-network410GET/512MiB accounting hold
+retains the already-budgeted installed network component until all three
+natural observations settle. This grants no provider request or worker start,
+changes no quota and never reopens a settled row. Foreign/pending links remain
+fail-closed. Post-commission verification accepts only the exact settled hold.
+
+Host verification during PREP:96focused regression tests PASS/0skip (1.369s),
+covering correction authority, append-only generated SQLite records, old-cost
+retention, fixed clocks, dated caps, bounds, actual network and calendar order.
+An earlier full host rehearsal inherited the production context into legacy
+fixtures incorrectly (9failures/27errors); evidence is retained, not counted
+as native PASS. Rehearsal with the native runner's actual context-isolated
+bootstrap:1194PASS/0skip,108.779s. Source subsequently added generated-accounting
+fixtures; fresh frozen native2GiB→1GiB remains mandatory. No native starts
+were consumed by these host checks.
+
+Read-only forecast at07:50UTC: `FORECAST_PACKABLE_NOT_ADMISSION`, assuming all
+remaining PREP until the original hard end and actual venue→REST→archive order;
+upper finalization23Nov03:32UTC/10:32VN. Not an ETA or commissioning PASS.
+Before activation, no new ledger mutation, API call, container start, CAS or
+updater enablement has occurred. Entire planning/test/source cost belongs to
+the SAME full4500CPU/64GiB/2GiB conservative PREP, not a second grant.

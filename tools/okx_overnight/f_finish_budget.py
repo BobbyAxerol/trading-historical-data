@@ -131,6 +131,17 @@ def create(db, *, binding, now_ms):
             (binding, policy_sha(), now_ms, None, 0))
 
 
+def effective_deadline(db):
+    from tools.okx_overnight import f4r_context as context
+    import os
+    if os.environ.get(context.KEY) in context.COMMISSION_CONTEXTS:
+        from tools.okx_overnight import f4commission_authority as commission
+        if commission.exists(db):
+            commission.authority(db)
+            return commission.DEADLINE
+    return DEADLINE
+
+
 def _meta(db, binding, now_ms, *, active=True):
     digest(binding)
     row = db.execute('SELECT binding,policy,last_ms,last_get_ms,temp_peak,stop_reason '
@@ -139,7 +150,7 @@ def _meta(db, binding, now_ms, *, active=True):
             'F_IMMUTABLE_BINDING_AND_POLICY')
     require(type(now_ms) is int and row[2] <= now_ms, 'F_NO_BACKDATED_CLOCK')
     if active:
-        require(ACTIVATED*1000 <= now_ms < DEADLINE*1000, 'F_FIXED_DEADLINE')
+        require(ACTIVATED*1000 <= now_ms < effective_deadline(db)*1000, 'F_FIXED_DEADLINE')
         require(row[5] is None, 'F_STOPPED_RETAINED_LEDGER')
     return row
 
@@ -182,8 +193,9 @@ def effective_stages(db):
     from tools.okx_overnight import f4verified_v2_authority
     from tools.okx_overnight import f4guard_cost_authority
     from tools.okx_overnight import f4union_authority
-    return f4union_authority.effective_stages(db,f4guard_cost_authority.effective_stages(db,
-        f4verified_v2_authority.effective_stages(db,f4verified_authority.effective_stages(db,previous))))
+    from tools.okx_overnight import f4commission_authority
+    return f4commission_authority.effective_stages(db,f4union_authority.effective_stages(db,f4guard_cost_authority.effective_stages(db,
+        f4verified_v2_authority.effective_stages(db,f4verified_authority.effective_stages(db,previous)))))
 
 
 def effective_caps(db):
@@ -199,8 +211,9 @@ def effective_caps(db):
     from tools.okx_overnight import f4verified_v2_authority
     from tools.okx_overnight import f4guard_cost_authority
     from tools.okx_overnight import f4union_authority
-    return f4union_authority.effective_caps(db,f4guard_cost_authority.effective_caps(db,
-        f4verified_v2_authority.effective_caps(db,f4verified_authority.effective_caps(db,previous))))
+    from tools.okx_overnight import f4commission_authority
+    return f4commission_authority.effective_caps(db,f4union_authority.effective_caps(db,f4guard_cost_authority.effective_caps(db,
+        f4verified_v2_authority.effective_caps(db,f4verified_authority.effective_caps(db,previous)))))
 
 
 def _limits(totals, stage=None, *, db=None):
@@ -244,13 +257,15 @@ def reserve(db, *, binding, token, stage, kind, source_sha, budget, now_ms,
             from tools.okx_overnight import f4fit_authority as successor
             exact_gap=(successor.permits_successor(db,token=token,stage=stage,kind=kind,previous=previous)
                 if successor.exists(db) else gap.permits_successor(db,token=token,stage=stage,kind=kind,previous=previous))
-            require(len(previous) < 3 or exact_m5 or exact_now or exact_journal or exact_full or exact_gap, 'F_THREE_NEW_STARTS_TOTAL')
+            from tools.okx_overnight import f4commission_authority as commission
+            exact_commission=commission.permits_successor(db,token=token,stage=stage,kind=kind,previous=previous)
+            require(len(previous) < 3 or exact_m5 or exact_now or exact_journal or exact_full or exact_gap or exact_commission, 'F_THREE_NEW_STARTS_TOTAL')
             from tools.okx_overnight import f4r_authority
             from tools.okx_overnight import f4complete_m4_authority as m4
             require(not previous or (previous[-1][0] == 'FAILED'
                 and previous[-1][1] in CORRECTIONS) or f4r_authority.permits_successor(
                     db, token=token, stage=stage, kind=kind, previous=previous)
-                    or m4.permits_successor(db,token=token,stage=stage,kind=kind,previous=previous) or exact_m5 or exact_now or exact_journal or exact_full or exact_gap,
+                    or m4.permits_successor(db,token=token,stage=stage,kind=kind,previous=previous) or exact_m5 or exact_now or exact_journal or exact_full or exact_gap or exact_commission,
                 'F_ONLY_SETTLED_TECHNICAL_CORRECTION')
         total, local = _totals(db), _totals(db, stage)
         for key in CAPS:
@@ -311,7 +326,7 @@ def settle(db, *, binding, token, actual, outcome, fault=None, now_ms,
         reason = meta[5]
         if fault in HARD_FAILURES:
             reason = fault
-        elif now_ms >= DEADLINE*1000:
+        elif now_ms >= effective_deadline(db)*1000:
             reason = reason or 'DEADLINE'
         elif overrun or temp_peak_bytes > TEMP_CAP:
             reason = reason or 'ACCOUNTING_OVERRUN'
@@ -332,10 +347,10 @@ def status(db, *, binding, now_ms):
         pending = db.execute("SELECT count(*) FROM reservations WHERE state='PENDING'").fetchone()[0]
         starts = {s: db.execute("SELECT count(*) FROM reservations WHERE stage=? AND kind='WORKER'",
                                (s,)).fetchone()[0] for s in STAGES}
-        return dict(status='STOPPED_RETAINED' if meta[5] or now_ms >= DEADLINE*1000
+        return dict(status='STOPPED_RETAINED' if meta[5] or now_ms >= effective_deadline(db)*1000
                     else 'PENDING_RESERVED' if pending else 'LEDGER_READY_NOT_WORKER_AUTHORITY',
             binding=meta[0], policy_sha256=meta[1], activated_epoch=ACTIVATED,
-            deadline_epoch=DEADLINE, charged=_totals(db), caps=effective_caps(db),
+            deadline_epoch=effective_deadline(db), charged=_totals(db), caps=effective_caps(db),
             per_stage={s: _totals(db, s) for s in STAGES}, pending=pending,
             effective_stage_caps=effective_stages(db),
             new_worker_starts=starts, temp_peak_bytes=meta[4], stop_reason=meta[5],

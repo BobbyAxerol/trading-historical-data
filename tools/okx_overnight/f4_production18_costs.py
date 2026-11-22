@@ -346,7 +346,7 @@ def build(config):
         if packet.CONTEXT['name'] in (*f4r_context.UNIVERSE_CONTEXTS,*f4r_context.OFFLINE_CONTEXTS):
             from tools.okx_overnight import f4full_measure
             pins['matching_full_density_sha256']=f4full_measure.require_pair(config)
-            if packet.CONTEXT['name'] in f4r_context.UNION_CONTEXTS:
+            if packet.CONTEXT['name'] in f4r_context.QUALIFIED_OLD_CONTEXTS:
                 bound=f4full_measure.qualified_old_bound(config)
                 terms['old_six_family_metadata']=_known(cpu=fit.OLD_FREEZES*bound['cpu_millis'],
                     read=fit.OLD_FREEZES*bound['read_bytes'],wall=fit.OLD_FREEZES*bound['wall_millis'],

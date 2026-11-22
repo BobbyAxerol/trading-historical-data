@@ -125,16 +125,17 @@ def headrooms(authority,state):
     return f4,finite.costs(**{k:packet.WHOLE_CAPS[k]-used[k] for k in used})
 
 
-def work_limits(priced):
+def work_limits(priced,*,shared_caps=None):
     """Two disjoint work leases inside the admitted original two-cycle cost."""
-    require(all(type(priced.get(k)) is int and 0<=priced[k]<=daily.CAPS[k]
+    caps=daily.CAPS if shared_caps is None else daily.costs(**shared_caps)
+    require(all(type(priced.get(k)) is int and 0<=priced[k]<=caps[k]
         for k in ('cpu_millis','read_bytes','output_bytes','wall_millis')),
         'F4_CONTROL_ALL_CYCLES_SHARE_ONE_ORIGINAL_DAY')
     result=daily.costs(**{k:(priced[k]+1)//2 for k in
         ('cpu_millis','read_bytes','output_bytes','wall_millis')})
     require(result['cpu_millis']>60000 and result['read_bytes']>512*MIB
         and result['output_bytes']>MIB and result['wall_millis']>120000
-        and all(result[k]<=daily.CAPS[k] for k in daily.CAPS),
+        and all(result[k]<=caps[k] for k in daily.CAPS),
         'F4_CONTROL_EACH_CYCLE_INSIDE_ORIGINAL_SHARED_DAY')
     return result
 
@@ -166,7 +167,10 @@ def prepare():
         source_path=str(STAGE/'source.zip'),manifest_sha256=packet.MANIFEST,
         native_profiles=native_profile_paths(ROOT))
     if CONTEXT and CONTEXT['name'] in f4r_context.GAP_CONTEXTS:
-        if CONTEXT['name']==f4r_context.FIT_NAME:
+        if CONTEXT['name'] in f4r_context.COMMISSION_CONTEXTS:
+            from tools.okx_overnight.f4fit_renewal import authenticate as authenticate_probe
+            from tools.okx_overnight.f4commission_control import settle_shared_preparation
+        elif CONTEXT['name']==f4r_context.FIT_NAME:
             from tools.okx_overnight.f4fit_renewal import authenticate as authenticate_probe
             from tools.okx_overnight.f4fit_control import settle_shared_preparation
         else:
@@ -219,7 +223,12 @@ def prepare():
         complete=f4r_fit.screen(report['priced_subset_with_margin'],now_ms=now_ms())
         exclusive_json(ROOT/'complete-pipeline-and-mode-fit.json',complete)
         f4r_fit.require_fit(complete)
-    limits=work_limits(report['priced_subset_with_margin'])
+    dated_caps=None
+    if CONTEXT and CONTEXT['name'] in f4r_context.COMMISSION_CONTEXTS:
+        dated_caps=daily.read_status(SHARED/'ledger.sqlite',binding=runtime.dual.binding(
+            config['activation_binding'],config['scope_sha256']),policy_digest=runtime.dual.policy(
+            config['scope_sha256']),now_ms=now_ms())['caps']
+    limits=work_limits(report['priced_subset_with_margin'],shared_caps=dated_caps)
     config['per_cycle_work_limits']=limits
     if finish_cost is not None:
         config['ongoing_work_limits']={mode:daily.costs(**{k:record['transaction'][k]
@@ -257,8 +266,11 @@ def prepare():
                 require(prep_budget==prep.PRICING_PREP,'F4GAP_PREP_PLUS_ALREADY_DEBITED_PROBE_PRICE')
                 prep.pending(db,now_ms=now_ms())
                 prep_budget=prep.PREP  # Probe already settled once; never debit twice.
-                if CONTEXT['name']==f4r_context.FIT_NAME:
-                    from tools.okx_overnight.f4fit_control import actual_prep
+                if CONTEXT['name']==f4r_context.FIT_NAME or CONTEXT['name'] in f4r_context.COMMISSION_CONTEXTS:
+                    if CONTEXT['name'] in f4r_context.COMMISSION_CONTEXTS:
+                        from tools.okx_overnight.f4commission_control import actual_prep
+                    else:
+                        from tools.okx_overnight.f4fit_control import actual_prep
                     prep_budget=actual_prep(db)
                     require(prep_budget['requests']==20 and 0<prep_budget['response_bytes']<=prep.PREP['response_bytes'],
                         'F4FIT_ACTUAL_RENEWAL_GETS_NO_SECOND_SETTLEMENT')
@@ -497,13 +509,20 @@ def complete():
         'F4_CONTROL_ONE_ORIGINAL_CERTIFICATE_BEFORE_FIXED_DEADLINE')
     observed=installer.verify_commissioning(config,allow_pending_finite=True)
     with runtime.original_db() as db:
-        row=db.execute('SELECT reserved FROM reservations WHERE token=?',
+        row=db.execute('SELECT reserved,gets,response FROM reservations WHERE token=?',
             (config['finite_token'],)).fetchone()
         require(row is not None,'F4_CONTROL_EXISTING_ORIGINAL_FINITE_HOLD')
         actual=finite.costs(**strict_json(row[0]))
+        if CONTEXT and CONTEXT['name'] in f4r_context.COMMISSION_CONTEXTS:
+            from tools.okx_overnight.f4commission_network import closed_actual
+            actual=closed_actual(actual,row[1],row[2])
         finite.settle(db,binding=config['activation_binding'],token=config['finite_token'],
             actual=actual,outcome='PASS',now_ms=now_ms())
     final=installer.verify_commissioning(config)
+    if CONTEXT and CONTEXT['name'] in f4r_context.COMMISSION_CONTEXTS:
+        from tools.okx_overnight.f4commission_network import reserve_observations
+        with runtime.original_db() as db:
+            reserve_observations(db,source_sha=config['source_zip_sha256'],now_ms=now_ms())
     proofs=ROOT/'commissioning-proofs';require(not proofs.exists(),'F4_CONTROL_ONE_PROOF_GRAPH')
     proofs.mkdir(mode=0o750);os.chown(proofs,0,1000)
     documents={}

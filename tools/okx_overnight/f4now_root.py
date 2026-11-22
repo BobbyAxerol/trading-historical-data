@@ -70,6 +70,10 @@ def finish():
         checked=state(db,cfg,int(time.time()*1000));seen=day.observed(db)
         assert set(seen)==set(day.ORDER) and checked['pending_reservations']==0 and not checked['stop_reason']
         assert all(v['report']['source_zip_sha256']==cfg['source_zip_sha256'] for v in seen.values())
+        from tools.okx_overnight import f4r_context as context
+        if os.environ.get(context.KEY) in context.COMMISSION_CONTEXTS:
+            from tools.okx_overnight.f4commission_network import settle_observations
+            settle_observations(db,seen,cfg,now_ms=int(time.time()*1000))
         from tools.okx_overnight.f4r_authority import immutable_record
         assert not day.exists(db,day.DONE)
         with day.a.finite.transaction(db):

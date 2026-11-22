@@ -42,6 +42,12 @@ if __import__('os').environ.get(c.KEY)==c.FIT_NAME:
     DONE='f4_fit_accounting_commissioning_complete_20261121'
     OBS='f4_fit_accounting_observations_20261121'
     DEFERS='f4_fit_accounting_deferrals_20261121'
+if __import__('os').environ.get(c.KEY) in c.COMMISSION_CONTEXTS:
+    a=c.authority_module(__import__('os').environ[c.KEY])
+    TABLE='f4_commissioning_shared_authority_20261122'
+    DONE='f4_commissioning_complete_20261122'
+    OBS='f4_commissioning_observations_20261122'
+    DEFERS='f4_commissioning_deferrals_20261122'
 
 def exists(db,name):
     return db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?",(name,)).fetchone() is not None
@@ -65,6 +71,8 @@ def caps(db,*,now_ms,base):
     if not selected() or not exists(db,TABLE):return dict(base)
     authenticated(db)
     if a.FIRST*1000<=now_ms<a.DEADLINE*1000 and not exists(db,DONE):
+        if __import__('os').environ.get(c.KEY) in c.COMMISSION_CONTEXTS:
+            return dict(a.DATED_CAPS.get(now_ms//86400000,base))
         result=dict(a.DAY_CAPS)
         if __import__('os').environ.get(c.KEY)==c.FIT_NAME and now_ms//86400000==a.DATED_DAY:
             result['read_bytes']=a.DATED_READ

@@ -34,7 +34,11 @@ def authenticate_probe(*,now_ms,guard=lambda:None,charge=lambda *args:None,reval
     def doc(path,cap=131072):return json.loads(read(path,cap))
     with sqlite3.connect((activation.RUN/'budget.sqlite').as_uri()+'?mode=ro',uri=True) as db:
         from tools.okx_overnight import f4r_context as c
-        if c.context() and c.context()['name']==c.FIT_NAME:
+        if c.context() and c.context()['name'] in c.COMMISSION_CONTEXTS:
+            from tools.okx_overnight import f4commission_authority
+            f4commission_authority.authority(db)
+            authority,_=a.authority(db)
+        elif c.context() and c.context()['name']==c.FIT_NAME:
             from tools.okx_overnight import f4fit_authority
             f4fit_authority.pending(db,now_ms=now_ms)
             authority,_=a.authority(db)

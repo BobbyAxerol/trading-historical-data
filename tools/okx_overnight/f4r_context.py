@@ -50,8 +50,13 @@ COST_NAME='F4_GUARD_COST_COMPLETION_OFFLINE_20261122'
 UNION_NAME='F4_WHOLE_UNION_QUALIFICATION_OFFLINE_20261122'
 UNION_CORRECTED_NAME='F4_WHOLE_UNION_QUALIFICATION_OFFLINE_20261122_CORRECTED'
 UNION_CONTEXTS=(UNION_NAME,UNION_CORRECTED_NAME)
+COMMISSION_NAME='F4_COMMISSIONING_COMPLETION_20261122_STAGE9'
+COMMISSION_CORRECTED_NAME=COMMISSION_NAME+'_CORRECTED'
+COMMISSION_CONTEXTS=(COMMISSION_NAME,COMMISSION_CORRECTED_NAME)
+QUALIFIED_OLD_CONTEXTS=(*UNION_CONTEXTS,*COMMISSION_CONTEXTS)
 OFFLINE_CONTEXTS=(GUARD_NAME,GUARD_CORRECTED_NAME,ACK_NAME,NAME_NAME,SQLITE_NAME,VERIFIED_NAME,VERIFIED_V2_NAME,COST_NAME,*UNION_CONTEXTS)
-GAP_CONTEXTS=(GAP_NAME,GAP_CORRECTED_NAME,GAP_PIN_NAME,GAP_ARGV_NAME,FIT_NAME)
+QUALIFICATION_CONTEXTS=(*OFFLINE_CONTEXTS,*COMMISSION_CONTEXTS)
+GAP_CONTEXTS=(GAP_NAME,GAP_CORRECTED_NAME,GAP_PIN_NAME,GAP_ARGV_NAME,FIT_NAME,*COMMISSION_CONTEXTS)
 UNIVERSE_CONTEXTS=(FULL_UNIVERSE_NAME,FULL_UNIVERSE_CORRECTED_NAME,RECEIPT_NAME,*PIN_CONTEXTS,*GAP_CONTEXTS)
 NOW_CONTEXTS=(NOW_NAME,NOW_CORRECTED_NAME,*JOURNAL_CONTEXTS,*UNIVERSE_CONTEXTS)
 SPLIT_CONTEXTS=(*M4_CONTEXTS,*M5_CONTEXTS,*NOW_CONTEXTS)
@@ -67,7 +72,9 @@ def selected(value=None):
 
 
 def authority_module(name):
-    if name in UNION_CONTEXTS:
+    if name in COMMISSION_CONTEXTS:
+        from tools.okx_overnight import f4commission_authority as authority
+    elif name in UNION_CONTEXTS:
         from tools.okx_overnight import f4union_authority as authority
     elif name==COST_NAME:
         from tools.okx_overnight import f4guard_cost_authority as authority
@@ -121,6 +128,14 @@ def authority_module(name):
 
 def context():
     if not selected():return None
+    if os.environ.get(KEY) in COMMISSION_CONTEXTS:
+        name=os.environ[KEY];authority=authority_module(name)
+        return dict(name=name,root=CONTROL/authority.ROOT_NAME,stage=CONTROL/'f4-stage-9',
+            stage_name='f4-stage-9',first=authority.FIRST,deadline=authority.DEADLINE,
+            prep_end=authority.PREP_END,token=authority.TOKEN,worker_token=authority.WORKER_TOKEN,
+            manifest=authority.MANIFEST,origin=CONTROL/'f4-shared/canonical-origin-stage9.json',
+            native_pair=(('native-86-2g','native-87-1g') if name==COMMISSION_CORRECTED_NAME
+                else ('native-84-2g','native-85-1g')))
     if os.environ.get(KEY) in OFFLINE_CONTEXTS:
         name=os.environ[KEY];authority=authority_module(name);root=CONTROL/authority.ROOT_NAME
         return dict(name=name,root=root,stage=root/'NO-MARKET',stage_name='NO-MARKET',
@@ -232,6 +247,7 @@ def prefix():
     return f'import os;os.environ[{KEY!r}]={os.environ[KEY]!r};' if selected() else ''
 
 def stage_pattern():
+    if os.environ.get(KEY) in COMMISSION_CONTEXTS:return 'f4-stage-[1-9]'
     if os.environ.get(KEY) in GAP_CONTEXTS:return 'f4-stage-[1-8]'
     if os.environ.get(KEY) in UNIVERSE_CONTEXTS:return 'f4-stage-[1-7]'
     if os.environ.get(KEY) in JOURNAL_CONTEXTS:return 'f4-stage-[1-6]'
@@ -242,5 +258,6 @@ def expanded_cap(name=None):
 
 def allocation_stages():
     return tuple('f4-stage-'+str(n) for n in range(1,
+        10 if os.environ.get(KEY) in COMMISSION_CONTEXTS else
         9 if os.environ.get(KEY) in (*GAP_CONTEXTS,*OFFLINE_CONTEXTS) else 8 if os.environ.get(KEY) in UNIVERSE_CONTEXTS else
         7 if os.environ.get(KEY) in JOURNAL_CONTEXTS else 6))

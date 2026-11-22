@@ -98,6 +98,11 @@ def install(db,*,binding,source_sha256,proposal_raw,previous_results_sha256,now_
 
 def maximum():
     from tools.okx_overnight import f4r_context
+    if packet.CONTEXT and packet.CONTEXT['name'] in f4r_context.COMMISSION_CONTEXTS:
+        a=f4r_context.authority_module(packet.CONTEXT['name'])
+        with sqlite3.connect((packet.activation.RUN/'budget.sqlite').as_uri()+'?mode=ro',uri=True) as db:
+            a.pending(db,now_ms=int(time.time()*1000))
+        return 87
     if packet.CONTEXT and packet.CONTEXT['name'] in f4r_context.OFFLINE_CONTEXTS:
         f4guard_authority=f4r_context.authority_module(packet.CONTEXT['name'])
         with sqlite3.connect((packet.activation.RUN/'budget.sqlite').as_uri()+'?mode=ro',uri=True) as db:

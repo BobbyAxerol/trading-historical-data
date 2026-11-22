@@ -1,0 +1,101 @@
+"""Exact historical links and actual network debit; no provider/start grant.
+
+Non-network installed cost is prepaid in the ONE stage9 WORKER. A separate
+zero-nonnetwork accounting hold retains only its410GET/512MiB network reserve
+after that worker settles actual finite traffic, then settles from the three
+root-verified natural observations. Never edit a settled row or call a cap
+measured traffic. No new worker, request, source, budget or reset is granted.
+"""
+import hashlib
+import json
+from tools.okx_overnight import f4commission_authority as a,f_finish_budget as f
+
+LEGACY_TOKENS={
+    '5339074d5e51702cd4b2b8277bbd91f74754ea9727372bd30096a1e07f254693',
+    '80769b9cbb195c36bb36ee2df5033d9e9e090fb7fce57418a58db69c51fa10c1',
+    '924213d42a531e9ee1bf9b3f8e238634d6ee450d4b5cdd2c7c9db0d40fb08cef',
+    'a473420c6a714e573107a16f4268e7c9b5666362868a5ec34ac2561b864dace8'}
+
+
+def retained_links(rows,*,require_renewal):
+    old=[tuple(r[k] for k in ('token','finite_token','before_gets','state','response_before','response_bytes'))
+        for r in rows if r['finite_token'] in LEGACY_TOKENS]
+    f.require(len(old)==91 and hashlib.sha256(f.encoded(sorted(old))).hexdigest()==a.LEGACY_LINK_SHA,
+        'F4COMMISSION_ALL_91_OLD_LINK_BYTES_UNCHANGED_NOT_REPLAYED')
+    renewed=[r for r in rows if r['finite_token']==a.TOKEN]
+    f.require((not renewed and not require_renewal) or (len(renewed)==20
+        and sorted(r['before_gets'] for r in renewed)==list(range(20))
+        and all(r['state']=='RESPONSE_DEBITED' and type(r['response_bytes']) is int
+            and r['response_bytes']>0 for r in renewed)
+        and sum(r['response_bytes'] for r in renewed)<=a.PREP['response_bytes']),
+        'F4COMMISSION_EXACT_ONE_SETTLED_RENEWAL_LINK_SET')
+    return LEGACY_TOKENS|{a.TOKEN}
+
+
+def closed_actual(reserved,gets,response):
+    value=f.costs(**reserved)
+    f.require(type(gets) is int and type(response) is int and 0<=gets<=value['requests']
+        and 0<=response<=value['response_bytes'],'F4COMMISSION_ACTUAL_NETWORK_NOT_CAP_AS_USAGE')
+    return dict(value,requests=gets,response_bytes=response)
+
+
+def pending_observations(db,*,source_sha,required=False):
+    row=db.execute('SELECT stage,kind,state,source_sha,reserved,actual,gets,response FROM reservations WHERE token=?',(a.OBS_TOKEN,)).fetchone()
+    if row is None:
+        f.require(not required,'F4COMMISSION_INSTALLED_NETWORK_RESERVE_REQUIRED')
+        return False
+    a.authority(db)
+    f.require((row[0],row[1],row[3])==('F4','PROBE',source_sha)
+        and json.loads(row[4])==a.OBS_NETWORK,'F4COMMISSION_EXACT_ACCOUNTING_HOLD_NOT_PROVIDER_AUTHORITY')
+    if row[2]=='PASS':
+        f.require(not required and row[5] is not None and row[6:]==(0,0),
+            'F4COMMISSION_SETTLED_OBSERVATIONS_NOT_REOPENED')
+        actual=json.loads(row[5])
+        f.require(f.costs(**actual)==actual and all(0<=actual[k]<=a.OBS_NETWORK[k] for k in actual),
+            'F4COMMISSION_SETTLED_INSTALLED_ACTUAL_NETWORK_ONLY')
+        return False
+    f.require(row[2]=='PENDING' and row[5] is None and row[6:]==(0,0),
+        'F4COMMISSION_UNSPENT_ACCOUNTING_HOLD_ONLY')
+    return True
+
+
+def reserve_observations(db,*,source_sha,now_ms):
+    a.authority(db)
+    row=db.execute('SELECT state,gets,response,actual FROM reservations WHERE token=?',(a.WORKER_TOKEN,)).fetchone()
+    f.require(row is not None and row[0]=='PASS' and json.loads(row[3])['requests']==row[1]
+        and json.loads(row[3])['response_bytes']==row[2],
+        'F4COMMISSION_FINITE_TRAFFIC_SETTLED_ACTUAL_BEFORE_INSTALLED_HOLD')
+    f.reserve(db,binding=a.BINDING,token=a.OBS_TOKEN,stage='F4',kind='PROBE',
+        source_sha=source_sha,budget=a.OBS_NETWORK,now_ms=now_ms)
+
+
+def settle_observations(shared,seen,cfg,*,now_ms):
+    import sqlite3
+    from tools.okx_overnight import f4r_context as c
+    from tools.okx_overnight.authority import exclusive_json
+    f.require(set(seen)=={'venue','eth-rest','eth-archive'},'F4COMMISSION_THREE_VERIFIED_NATURAL_OBSERVATIONS')
+    totals=f.costs();cycles=set()
+    for mode,value in seen.items():
+        report=value['report'];cycle=report['cycle'];f.digest(cycle)
+        f.require(value['mode']==mode and value['scheduled_execution_observed'] is True
+            and report['source_zip_sha256']==cfg['source_zip_sha256'] and cycle not in cycles,
+            'F4COMMISSION_DISTINCT_SAME_SOURCE_ACTUAL_OBSERVATIONS')
+        cycles.add(cycle)
+        work=shared.execute("SELECT state,actual FROM reservations WHERE kind='work' AND cycle=?",(cycle,)).fetchall()
+        f.require(len(work)==1 and work[0]['state']=='SETTLED' and work[0]['actual'] is not None,
+            'F4COMMISSION_NATURAL_WORK_TERMINAL_AND_SETTLED')
+        rows=shared.execute("SELECT id,state,actual FROM reservations WHERE kind='get' AND cycle=?",(cycle,)).fetchall()
+        for row in rows:
+            f.require(row['state']=='SETTLED' and row['actual'] is not None
+                and not shared.execute('SELECT 1 FROM f4_finite_links WHERE token=?',(row['id'],)).fetchone(),
+                'F4COMMISSION_NO_PENDING_OR_DOUBLE_CHARGED_FINITE_NETWORK')
+            actual=json.loads(row['actual'])
+            f.require(actual['requests']==1,'F4COMMISSION_ACTUAL_INSTALLED_GET')
+            for k in ('requests','response_bytes'):totals[k]+=actual[k]
+    f.require(all(totals[k]<=a.OBS_NETWORK[k] for k in totals),'F4COMMISSION_INSTALLED_NETWORK_COMPONENT_CAP')
+    with sqlite3.connect((c.CONTROL/'budget.sqlite').as_uri()+'?mode=rw',uri=True,isolation_level=None) as db:
+        pending_observations(db,source_sha=cfg['source_zip_sha256'],required=True)
+        f.settle(db,binding=a.BINDING,token=a.OBS_TOKEN,actual=totals,outcome='PASS',now_ms=now_ms)
+        exclusive_json(c.context()['root']/'installed-network-settlement.json',dict(actual=totals,
+            token=a.OBS_TOKEN,cycles=sorted(cycles),nonnetwork_prepaid_in_stage9=True,
+            no_provider_authority=True,finite=f.status(db,binding=a.BINDING,now_ms=now_ms)))

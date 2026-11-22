@@ -192,11 +192,19 @@ class Admission:
             'F4_ONGOING_ORIGINAL_FINITE_LINK_SCHEMA_REQUIRED_NO_CREATE_OR_RESET')
         rows = self.db.execute('SELECT l.*,r.kind,r.state AS reservation_state,r.actual '
             'FROM f4_finite_links l LEFT JOIN reservations r ON r.id=l.token LIMIT 4001')
+        from tools.okx_overnight import f4r_context as context
+        import os
+        retained=set();own_count=0
+        if os.environ.get(context.KEY) in context.COMMISSION_CONTEXTS:
+            from tools.okx_overnight.f4commission_network import retained_links
+            rows=list(rows)
+            retained=retained_links(rows,require_renewal=True)
         count = 0
         for row in rows:
             count += 1
             daily.identifier(row['token']); daily.identifier(row['finite_token'])
-            require(count <= 4000 and row['finite_token'] in body['finite_worker_tokens']
+            own_count+=int(row['finite_token'] in body['finite_worker_tokens'])
+            require(count <= 4000 and row['finite_token'] in set(body['finite_worker_tokens'])|retained
                 and row['state'] == 'RESPONSE_DEBITED' and row['kind'] == 'get'
                 and row['reservation_state'] == 'SETTLED' and row['actual'] is not None
                 and all(type(row[key]) is int and row[key] >= 0
@@ -207,6 +215,7 @@ class Admission:
                 and all(actual[key] == 0 for key in daily.CAPS if key not in {'requests', 'response_bytes'}),
                 'F4_ONGOING_ORIGINAL_FINITE_RESPONSE_AND_DAILY_SETTLEMENT_MUST_MATCH')
         require(count > 0, 'F4_ONGOING_ACTUAL_COMMISSIONING_LINKS_NOT_EMPTY_FIXTURE_CLAIM')
+        if retained:require(own_count>0,'F4COMMISSION_CURRENT_CANARY_AND_SCHEDULED_LINKS_REQUIRED')
 
     def _item(self, cycle, day, limits):
         return hashlib.sha256(encoded([SCHEMA, self.frozen.sha256,

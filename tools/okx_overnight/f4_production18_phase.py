@@ -30,7 +30,7 @@ def bounds(name,*,context_name=None):
     if context_name is not None:
         from tools.okx_overnight import f4r_context as context
         require(context.selected(context_name),'F4_SOURCE_PHASE_EXPLICIT_CONTEXT')
-        if context_name in context.UNION_CONTEXTS and name=='worker_old':
+        if context_name in context.QUALIFIED_OLD_CONTEXTS and name=='worker_old':
             from tools.okx_overnight.f4union_authority import OLD_BOUND
             return OLD_BOUND
     return CAPS[name]

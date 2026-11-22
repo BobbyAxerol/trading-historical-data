@@ -18,7 +18,7 @@ from tools.okx_overnight import f4fit_authority as old, f4r_context as c
 from tools.okx_overnight import f_finish_f4_worker as finite_worker
 from tools.okx_overnight import f_finish_f4_ongoing_worker as ongoing_worker
 from tools.okx_overnight import a1_meter as meter
-if c.context() and c.context()['name'] in c.OFFLINE_CONTEXTS:
+if c.context() and c.context()['name'] in c.QUALIFICATION_CONTEXTS:
     a=c.authority_module(c.context()['name'])
 
 
@@ -35,7 +35,7 @@ class Guard:
         limits=finite_worker.costs(cpu_millis=330000,read_bytes=12*finite_worker.GIB,
             output_bytes=376*finite_worker.MIB,wall_millis=1800000)
         work_wall=1770
-        if c.context()['name'] in c.UNION_CONTEXTS:
+        if c.context()['name'] in c.QUALIFIED_OLD_CONTEXTS:
             bound=a.MATCHING[params['profile']]
             limits.update(cpu_millis=bound['cpu']*1000,read_bytes=bound['read'],wall_millis=bound['wall']*1000)
             work_wall=bound['wall']-30
@@ -48,7 +48,7 @@ class Guard:
         self.prior=json.loads(prior_raw);self.prior_pin=finite_worker.hashlib.sha256(prior_raw).hexdigest()
         baseline=json.loads(finite_worker.pinned(self.retained/'f4-shared/baseline.json',
             self.prior['growth_baseline_sha256']))
-        if c.context()['name'] in (c.COST_NAME,*c.UNION_CONTEXTS):
+        if c.context()['name'] in (c.COST_NAME,*c.QUALIFIED_OLD_CONTEXTS):
             from tools.okx_overnight import f4verified_v2_authority
             assert self.prior['manifest_sha256']==f4verified_v2_authority.MANIFEST
             a.bridge(finite_worker.bounded(self.retained/'f4-source-gap-recovery-20261120-v1/read-manifest.json'),

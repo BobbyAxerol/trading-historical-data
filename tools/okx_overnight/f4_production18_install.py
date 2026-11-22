@@ -550,10 +550,16 @@ def verify_commissioning(config,*,allow_pending_finite=False):
         row=finite.execute('SELECT stage,kind,source_sha,state,actual FROM reservations WHERE token=?',
             (config['finite_token'],)).fetchone()
         expected='PENDING' if allow_pending_finite else 'PASS'
+        pending_allowed=[config['finite_token']]
+        if CONTEXT and CONTEXT['name'] in f4r_context.COMMISSION_CONTEXTS:
+            from tools.okx_overnight.f4commission_network import pending_observations
+            if pending_observations(finite,source_sha=config['source_zip_sha256']):
+                from tools.okx_overnight.f4commission_authority import OBS_TOKEN
+                pending_allowed.append(OBS_TOKEN)
         require(row is not None and tuple(row[:4])==('F4','WORKER',config['source_zip_sha256'],expected)
             and (allow_pending_finite or row[4] is not None)
-            and finite.execute("SELECT count(*) FROM reservations WHERE state='PENDING' AND token!=?",
-                (config['finite_token'],)).fetchone()[0]==0,
+            and finite.execute("SELECT count(*) FROM reservations WHERE state='PENDING' AND token NOT IN ("+
+                ','.join('?' for _ in pending_allowed)+')',pending_allowed).fetchone()[0]==0,
             'F4_ROOT_EXACT_ORIGINAL_FINITE_DISPOSITION_NO_FOREIGN_PENDING')
         from tools.okx_overnight import f4r_stop
         meta=shared.execute('SELECT * FROM meta WHERE id=1').fetchone()

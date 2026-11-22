@@ -20,7 +20,7 @@ import time
 from tools.okx_overnight import f4full_authority as a, f4r_context as c
 from tools.okx_overnight.authority import exclusive_bytes, exclusive_json
 
-if c.context() and c.context()['name'] in (*c.GAP_CONTEXTS,*c.OFFLINE_CONTEXTS):
+if c.context() and c.context()['name'] in (*c.GAP_CONTEXTS,*c.QUALIFICATION_CONTEXTS):
     a=c.authority_module(c.context()['name'])
 
 MIB,GIB=1024**2,1024**3
@@ -31,7 +31,7 @@ def measurement_limits(profile,*,context_name=None):
     assert profile in PROFILES
     if context_name is not None:
         assert c.selected(context_name)
-        if context_name in c.UNION_CONTEXTS:
+        if context_name in c.QUALIFIED_OLD_CONTEXTS:
             from tools.okx_overnight.f4union_authority import MATCHING
             return dict(MATCHING[profile])
     return dict(cpu=300,read=12*GIB,wall=1800)
@@ -82,8 +82,9 @@ def scratch_plan(profile,index_bytes):
 
 def folder():
     selected=c.context()
-    assert selected and selected['name'] in (*c.UNIVERSE_CONTEXTS,*c.OFFLINE_CONTEXTS)
-    return selected['root']/('full-density-guard' if selected['name'] in c.OFFLINE_CONTEXTS else
+    assert selected and selected['name'] in (*c.UNIVERSE_CONTEXTS,*c.QUALIFICATION_CONTEXTS)
+    return selected['root']/('full-density-commissioning' if selected['name'] in c.COMMISSION_CONTEXTS else
+        'full-density-guard' if selected['name'] in c.QUALIFICATION_CONTEXTS else
         'full-density-fit-final' if selected['name']==c.FIT_NAME else
         'full-density-gap-argv' if selected['name']==c.GAP_ARGV_NAME else
         'full-density-gap-pin-guarded' if selected['name']==c.GAP_PIN_NAME else
@@ -173,7 +174,7 @@ def command(profile,*,source,output,inventory,params):
         '--mount','type=bind,src='+str(output)+',dst=/output',
         '--mount','type=bind,src='+str(inventory)+',dst=/inventory.sqlite,readonly',
         '--entrypoint','python',IMAGE,'-I','-B','-c',bootstrap]
-    if c.context()['name'] in c.OFFLINE_CONTEXTS:
+    if c.context()['name'] in c.QUALIFICATION_CONTEXTS:
         offset=argv.index('--entrypoint')
         argv[offset:offset]=['--mount','type=bind,src='+str(c.CONTROL)+',dst=/retained,readonly']
     return argv
@@ -219,8 +220,8 @@ def _execute(profile):
     limits=measurement_limits(profile,context_name=c.context()['name'])
     enforce();resource.setrlimit(resource.RLIMIT_CPU,(29,30));signal.alarm(limits['wall']+30)
     assert profile in PROFILES and time.time()<c.context()['prep_end']-limits['wall']-30
-    if c.context()['name'] in c.UNION_CONTEXTS:
-        assert time.time()+a.remaining(time.time(),native=0,finite_profile=profile=='finite',prep=False)<a.DEADLINE
+    if c.context()['name'] in c.QUALIFIED_OLD_CONTEXTS:
+        assert time.time()+a.remaining(time.time(),native=0,finite_profile=profile=='finite',prep=False)<c.context()['prep_end']
         preflight_names(profile);a.health()
     if c.context()['name'] in (c.ACK_NAME,c.NAME_NAME,c.VERIFIED_V2_NAME,c.COST_NAME):
         assert time.time()+(2 if profile=='finite' else 1)*1830+300<a.DEADLINE, 'F4ACK_ALL_REMAINING_STAGES_FIT_CLOCK'
@@ -241,7 +242,7 @@ def _execute(profile):
     scratch=scratch_plan(profile,sizes)
     root=folder();out=root/profile
     assert not out.exists() and not c.context()['stage'].exists()
-    if c.context()['name'] in c.OFFLINE_CONTEXTS:
+    if c.context()['name'] in c.QUALIFICATION_CONTEXTS:
         assert len(list(c.context()['root'].glob('full-density-*/*/intent.json')))<2
     if c.context()['name'] in (c.GAP_PIN_NAME,c.GAP_ARGV_NAME):
         assert len(list(c.context()['root'].glob('full-density-*/*/intent.json')))<4, 'F4GAP_FINAL_MATCHING_MAX_FOUR'
@@ -277,7 +278,7 @@ def _execute(profile):
         assert actual['Id']==cid and actual['Name']=='/'+container_name(profile)
         assert actual['RestartCount']==0 and not actual['State']['OOMKilled']
         if not actual['State']['Running']:break
-        if c.context()['name'] in c.OFFLINE_CONTEXTS and (out/'guard-registration.json').is_file():
+        if c.context()['name'] in c.QUALIFICATION_CONTEXTS and (out/'guard-registration.json').is_file():
             from collectors.okx.numeric_archive import atomic_json
             atomic_json(out/'guard.json',dict(registration_sha256=sha(packet.read(out/'guard-registration.json')),
                 manifest_sha256=a.MANIFEST,container_id=cid,epoch=time.time(),profile_qualified=True,
@@ -318,7 +319,7 @@ def inside(params):
     assert os.statvfs(storage).f_flag&os.ST_RDONLY and not os.statvfs(out).f_flag&os.ST_RDONLY
     assert sha((storage/'_primus_metadata/release_manifest.json').read_bytes())==a.MANIFEST
     started=time.monotonic();last=0;logical=0;decode=512*MIB;phase=None
-    guarded=None;offline=c.context()['name'] in c.OFFLINE_CONTEXTS
+    guarded=None;offline=c.context()['name'] in c.QUALIFICATION_CONTEXTS
     temp_high=output_high=0
     def usage():
         cpu=int(dict(v.split() for v in (cg/'cpu.stat').read_text().splitlines())['usage_usec'])/1e6
@@ -476,7 +477,7 @@ def require_pair(config):
         expected={'/source.zip':(config['native_profiles']['finite']+'/source.zip',False),
             '/canonical':(str(c.CONTROL.parents[3]/'storage'),False),'/output':(str(base),True),
             '/inventory.sqlite':(str(c.CONTROL/'f4-whole-old-shadow-final-20261118-v1/whole-old-shadow/inventory.sqlite'),False)}
-        if c.context()['name'] in c.OFFLINE_CONTEXTS:
+        if c.context()['name'] in c.QUALIFICATION_CONTEXTS:
             expected['/retained']=(str(c.CONTROL),False)
             assert result['production_guard']['retained_readonly'] is True
             assert result['production_guard']['retained_stages']==list(c.allocation_stages())
@@ -501,7 +502,7 @@ def require_pair(config):
 
 def qualified_old_bound(config):
     """Current enforced CPU/read and measured wall; never old-receipt relabel."""
-    assert c.context()['name'] in c.UNION_CONTEXTS
+    assert c.context()['name'] in c.QUALIFIED_OLD_CONTEXTS
     require_pair(config)
     from tools.okx_overnight.f4_production18_costs import Proofs,millis
     from tools.okx_overnight.f4_production18_phase import active_old_bound

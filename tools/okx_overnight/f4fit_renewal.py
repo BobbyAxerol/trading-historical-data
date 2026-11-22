@@ -17,6 +17,9 @@ from tools.okx_overnight.n04_wire import JsonWire
 from tools.okx_overnight.authority import exclusive_bytes,exclusive_json
 
 CONFIG='configs/okx_f4_fit_renewal_20261121.json'
+if c.context() and c.context()['name'] in c.COMMISSION_CONTEXTS:
+    from tools.okx_overnight import f4commission_authority as a,f4commission_control as ctl
+    CONFIG='configs/okx_f4_commission_renewal_20261122.json'
 def items():
     return [dict(variant='latest',kind=k,instrument=asdict(Instrument(b+'-USDT-SWAP','SWAP',b,'USDT')),
         path=METRIC_ROUTES[k],params=dict(instId=b+'-USDT-SWAP',period='5m',limit='100'))
@@ -66,7 +69,10 @@ def run():
     from tools.okx_overnight.f4full_measure import require_pair
     from tools.okx_overnight.f4_m5_precreate import require_pass
     enforce(memory_bytes=1024**3);resource.setrlimit(resource.RLIMIT_CPU,(95,100))
-    assert c.context()['name']==c.FIT_NAME and os.environ.get('PRIMUS_HMD_F4_FIT_ACCOUNTING_APPROVED')=='approved'
+    assert ((c.context()['name'] in c.COMMISSION_CONTEXTS
+        and os.environ.get('PRIMUS_HMD_F4_COMMISSIONING_APPROVED')=='approved')
+        or (c.context()['name']==c.FIT_NAME
+        and os.environ.get('PRIMUS_HMD_F4_FIT_ACCOUNTING_APPROVED')=='approved'))
     assert time.time()<a.PREP_END-180
     cfg=candidate_config();raw=ctl.read(ctl.activation.REPO/CONFIG)
     assert json.loads(raw)==cfg
@@ -91,7 +97,12 @@ def run():
         a.pending(db,now_ms=ctl.now())
         row=db.execute('SELECT gets,response FROM reservations WHERE token=?',(a.TOKEN,)).fetchone()
         assert row==(0,0)
-        before=shared.report(now_ms=ctl.now());assert before['pending_reservations']==1
+        before=shared.report(now_ms=ctl.now())
+        if c.context()['name'] in c.COMMISSION_CONTEXTS:
+            assert before['pending_reservations']==0
+            ctl.reserve_renewal_shared_work(shared)
+            before=shared.report(now_ms=ctl.now())
+        assert before['pending_reservations']==1
         exclusive_json(folder/'intent.json',dict(config_sha256=ctl.sha(raw),started_ms=ctl.now(),
             finite_token=a.TOKEN,old_proof_sha256=cfg['original60_proof_sha256'],automatic_retry=False))
         scope=ctl.doc(ctl.OLD/'probe-config.json')['scope_sha256']

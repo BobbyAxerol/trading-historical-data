@@ -31,7 +31,7 @@ def mode_prices(records,proof_pin,density,*,old_scan_bound=None,context_name=Non
     core=old._metrics(records,b'F4_CORE_DENSITY',('index','funding','borrow','trades'))
     full_old_wall=old.millis(sum(Decimal(str(v['wall_seconds'])) for v in density['payload']['measured']))
     if context_name is not None:require(f4r_context.selected(context_name),'F4UNION_EXPLICIT_PRICE_CONTEXT')
-    if context_name in f4r_context.UNION_CONTEXTS:
+    if context_name in f4r_context.QUALIFIED_OLD_CONTEXTS:
         cpu,read=phase.bounds('worker_old',context_name=context_name)
         require(type(old_scan_bound) is dict and set(old_scan_bound)=={'cpu_millis','read_bytes','wall_millis'}
             and old_scan_bound['cpu_millis']==old.millis(cpu) and old_scan_bound['read_bytes']==read
