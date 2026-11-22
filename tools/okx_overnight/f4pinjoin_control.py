@@ -25,7 +25,7 @@ def retained():
             ('intent.json','terminal.json','inspect.json','created.json') if kind=='matching' else
             ('intent.json','terminal.json','inspect.json','create.json'))
         for name in names:
-            path=folder/name;receipts[str(path.relative_to(root))]=ctl.sha(ctl.read(path))
+            path=folder/name;receipts[str(path.relative_to(root))]=ctl.sha(ctl.read(path,1024**2))
     return receipts
 
 
