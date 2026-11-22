@@ -36,3 +36,38 @@ Status before activation: SOURCE_READY; no successor container/GET/CAS/timer
 yet. Native/config/actual outcomes will be appended factually, not inferred
 from source fixtures or requested limits. A1 remains BLOCKED_RETAINED; no
 F5, raw deletion, image build/pull, venv edit, external repin or Git push.
+
+## Admission outcome — 22 November 2026
+
+Source commits a93c809 and 057b25b are retained. The ordinary Bobby launcher
+was queued with `primus-build --wait` at approximately13:25:55UTC. Its host
+PID1882932 remained blocked on the shared slot; the holder was PID1863155
+in `/home/bobby/portal-t3-core-20261122`. No holder process was stopped,
+changed or bypassed.
+
+At13:44:01UTC (20:44:01VN), the full11760s initial PREP envelope could no
+longer fit before the approved17:00UTC PREP end. The successor root still
+did not exist. After rechecking the exact UID1000 launcher PID and arguments,
+ONLY the waiting F4 PID1882932 received SIGTERM; session25060 ended143.
+This was cancellation of an unstarted queue, NOT a failed native container
+or permission to replay any old attempt.
+
+Post-cancellation read-only checks confirm:
+
+- New successor root absent; stage9 directory absent.
+- New CLOCK authority table absent; CLOCK PREP reservations0;
+  stage9 worker reservations0; pending reservations0.
+- Manifest SHA256 remains
+  c64ebe764f7e17b3a4b5e00c8a95be91e1ecbeadd4c39965d86364562ef6673b.
+- New native/matching/CREATE/market starts0; new provider GET0; no CAS,
+  environment changes, raw deletion or updater installation occurred.
+- Old FAILED receipts/checkpoints and their fully retained costs are not
+  reset or rewritten. Source preparation cost is not asserted to be zero;
+  no new PREP was admitted or settled.
+
+Status: `NOT_ADMITTED_SHARED_SLOT_WINDOW_ELAPSED`; F4 is NOT commissioned.
+No F4 CLOCK waiter remains queued. The unchanged whole hard end remains
+14:00VN23Nov; it does not authorize shrinking PREP, borrowing another
+packet's quota, extending either clock or bypassing the shared slot. A
+future admission requires a feasible fresh whole-pipeline calendar and
+explicit authority for any required clock changes, not another blind retry.
