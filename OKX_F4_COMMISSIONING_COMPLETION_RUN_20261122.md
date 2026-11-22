@@ -284,3 +284,15 @@ renewal fixtures included. Activation additionally authenticates old receipt
 hashes, one original PENDING reservation, exact unusedstage9, freshhealth/
 mount/host, physical retained output and whole-calendar forecast INCLUDING
 the renewal envelope. No full data scan/provider traffic is used for admission.
+
+Activation source`9518e0d5360ed20adb136e47b978ae69aae006e6` returned
+`REQUALIFICATION_SAME_ORIGINAL_PENDING_PREP`; appended authority SHA
+`ec28f04ff384aede586f5d1188b55c1239afd2d10e7751f8d39a241cd015db1d`.
+Same original fullPREP held once, newreservation0/providerGET0; PREPend
+1795356000/14UTC22Nov, wholeend1795417200/07UTC23Nov. No market start.
+
+Native88,2GiB freeze:461members,1211testexecutions, retained1173multiset.
+Source ZIP`87da17e8ea0b7d078a155c56d6f98171162f31e524b49f2cfc67388b1e3fb6be`;
+configSHA`a541def72d9b483281d1a5e78aec5b24f7a338ca5b2b599453c73651702f8da4`;
+testIDorder/multisetSHA`69d3d575161a5802f4eaf1cec67b51217cffb72b8a72c9cc8d07a97d48b6b1cb`.
+This pin is a separate review commit, not an actual native PASS.
