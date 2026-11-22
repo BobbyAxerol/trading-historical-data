@@ -18,6 +18,7 @@ if c.context() and c.context()['name'] in c.NOW_CONTEXTS:
     if c.context()['name'] in c.UNIVERSE_CONTEXTS:FOLDER=c.CONTROL/'f4-full-precreate'
     if c.context()['name'] in (c.RECEIPT_NAME,*c.PIN_CONTEXTS):FOLDER=c.context()['root']/'precreate'
     if c.context()['name'] in c.GAP_CONTEXTS:FOLDER=c.context()['root']/'precreate'
+    if c.context()['name']==c.CLOCK_CORRECTED_NAME:FOLDER=c.context()['root']/'precreate-corrected'
 
 def checked(value,*,argv,source,pin):
     from tools.okx_overnight.f4_production18_protocol import IMAGE

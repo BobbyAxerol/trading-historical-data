@@ -26,6 +26,12 @@ authority, full11760s admission, old costs/no reset, context isolation,
 clock/lease/user projection and producer/pin/screen integration. These are
 small stdlib fixtures, NOT actual Docker qualification or commissioning.
 
+Pre-freeze source review also gives the permitted corrective candidate its
+own CREATE-only directory; failure closeout inspects BOTH exact candidate
+directories only in the new clock context. Existing contexts keep their old
+path semantics. Additional84tiny fixtures PASS/0skip/0fail,1.620s. This is
+still source preparation before any new native qualification.
+
 Status before activation: SOURCE_READY; no successor container/GET/CAS/timer
 yet. Native/config/actual outcomes will be appended factually, not inferred
 from source fixtures or requested limits. A1 remains BLOCKED_RETAINED; no

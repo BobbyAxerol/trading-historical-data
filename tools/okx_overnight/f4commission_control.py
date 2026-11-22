@@ -152,8 +152,10 @@ def failed_preparation():
         and not (ROOT/'failed-preparation-closeout.json').exists()
         and not (c.context()['stage']/'canary').exists(),'F4COMMISSION_PRE_MARKET_FAILURE_ONLY_ONCE')
     terminals=[]
+    create_pattern=('precreate*/create.json' if c.context()['name'] in c.CLOCK_CONTEXTS
+        else 'precreate/create.json')
     for pattern,filename in (('native-*-*g/launch.json','container_id'),
-            ('full-density-*/*/created.json','container_id'),('precreate/create.json','container_id')):
+            ('full-density-*/*/created.json','container_id'),(create_pattern,'container_id')):
         for path in ROOT.glob(pattern):
             cid=doc(path)[filename]
             actual=json.loads(subprocess.check_output(['sudo','-n','docker','inspect',cid],timeout=15))[0]
