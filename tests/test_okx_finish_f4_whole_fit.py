@@ -114,6 +114,58 @@ class WholeFitTests(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             self.screen()
 
+    def current_matching_old(self):
+        self.complete_generated_terms()
+        self.pins['matching_full_density_sha256'] = 'b'*64
+        term = self.terms['old_six_family_metadata']
+        term['evidence_sha256'] = self.pins['matching_full_density_sha256']
+        term['cost'].update(cpu_millis=960000, read_bytes=24*1024**3,
+            wall_millis=960000)
+
+    def test_current_matching_old_pin_and_full_bound_keep_original_receipt(self):
+        original_pin = self.pins['old_density_sha256']
+        self.current_matching_old()
+        result = self.screen()
+        self.assertEqual(result['status'], 'ARITHMETIC_FIT_NOT_ADMISSION')
+        self.assertEqual(result['pins']['old_density_sha256'], original_pin)
+        self.assertNotEqual(result['terms']['old_six_family_metadata']['evidence_sha256'],
+            original_pin)
+        self.assertEqual(result['priced_subset_with_margin']['read_bytes'],
+            2*sum(v['cost']['read_bytes'] for v in self.terms.values()))
+        self.assertIsNone(fit.require_fit(result))
+        self.assertFalse(result['inputs_authenticated_by_this_helper'])
+        self.assertFalse(result['worker_admitted'])
+
+    def test_current_matching_pin_cannot_replace_full_cpu_read_or_wall_bound(self):
+        self.current_matching_old()
+        for field in ('cpu_millis', 'read_bytes', 'wall_millis'):
+            saved = deepcopy(self.terms)
+            self.terms['old_six_family_metadata']['cost'][field] -= 1
+            with self.subTest(field=field), self.assertRaisesRegex(RuntimeError,
+                    'CURRENT_MATCHING_OLD_FULL_FORWARD_BOUND'):
+                self.screen()
+            self.terms = saved
+
+    def test_current_old_requires_exact_matching_pin_and_all_historical_pins(self):
+        self.current_matching_old()
+        for pins in ({k:v for k,v in self.pins.items()
+                if k != 'matching_full_density_sha256'},
+                {**self.pins, 'matching_full_density_sha256': 'c'*64},
+                {k:v for k,v in self.pins.items() if k != 'old_density_sha256'}):
+            with self.subTest(pins=pins), self.assertRaises(RuntimeError):
+                self.screen(pins=pins)
+        self.terms['full_old_shadow_hash_link']['evidence_sha256'] = 'b'*64
+        with self.assertRaisesRegex(RuntimeError, 'ORIGINAL_MEASUREMENT_PIN'):
+            self.screen()
+
+    def test_legacy_full_pin_callers_keep_original_bound_without_repin(self):
+        self.complete_generated_terms()
+        self.pins['matching_full_density_sha256'] = 'b'*64
+        result = self.screen()
+        self.assertEqual(result['status'], 'ARITHMETIC_FIT_NOT_ADMISSION')
+        self.assertEqual(result['terms']['old_six_family_metadata']['evidence_sha256'],
+            self.pins['old_density_sha256'])
+
     def test_host_and_worker_freeze_both_cycles_cannot_be_priced_as_two_scans(self):
         term = self.terms['old_six_family_metadata']['cost']
         self.assertEqual(term['cpu_millis'], 370710)

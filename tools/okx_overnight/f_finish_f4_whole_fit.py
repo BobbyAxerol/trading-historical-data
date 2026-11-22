@@ -139,11 +139,30 @@ def screen(*, terms, pins, scope, f4_remaining, whole_remaining,
             ('full_old_shadow_hash_link', SHADOW_CPU, SHADOW_READ),
             ('venue_maximum_native', VENUE_CPU, None)):
         term = terms[name]
-        require(term['evidence_sha256'] == pins[{
+        original_pin = pins[{
             'old_six_family_metadata': 'old_density_sha256',
             'full_old_shadow_hash_link': 'old_shadow_sha256',
-            'venue_maximum_native': 'maximum_venue_sha256'}[name]],
-            'F4_FIT_ORIGINAL_MEASUREMENT_PIN_REQUIRED')
+            'venue_maximum_native': 'maximum_venue_sha256'}[name]]
+        # The producer authenticates BOTH the historical receipt and the
+        # current full-density pair before calling this pure helper. Current
+        # qualified OLD uses that pair's pin and its unchanged 240s/6GiB
+        # forward bound, not a substituted historical pin or a tiny fixture.
+        # Keep the historical pin independently present, and require the
+        # larger four-freeze bound in every dimension on this exact branch.
+        current_old = (name == 'old_six_family_metadata'
+            and 'matching_full_density_sha256' in pins
+            and term['evidence_sha256'] == pins['matching_full_density_sha256'])
+        if current_old:
+            require(term['cost']['cpu_millis'] is not None
+                and term['cost']['cpu_millis'] >= OLD_FREEZES*240000
+                and term['cost']['read_bytes'] is not None
+                and term['cost']['read_bytes'] >= OLD_FREEZES*6*1024**3
+                and term['cost']['wall_millis'] is not None
+                and term['cost']['wall_millis'] >= OLD_FREEZES*240000,
+                'F4_FIT_CURRENT_MATCHING_OLD_FULL_FORWARD_BOUND_REQUIRED')
+        else:
+            require(term['evidence_sha256'] == original_pin,
+                'F4_FIT_ORIGINAL_MEASUREMENT_PIN_REQUIRED')
         repeats = OLD_FREEZES if name == 'old_six_family_metadata' else 2
         require(term['cost']['cpu_millis'] is not None
             and term['cost']['cpu_millis'] >= _millis(repeats*cpu),

@@ -350,3 +350,74 @@ config is now recorded in`configs/okx_f4_commission_renewal_20261122.json`:
 one20GET latestmetrics proof, originalfirst/wholeend retained, amendedPREPend.
 Commit config before its sole execution; neither CREATE nor config publication
 claims source proof, market PASS, manifest CAS or updater commissioning.
+
+One renewal PASS: exactly20actualGET/99464responseB, common six-hour source
+window22Nov03:45–09:45UTC. No second renewal, replay of the original60probes,
+missing-stream waiver or source-age relaxation. Source proof/received bytes
+are retained; the one actual shared renewal WORK obligation stays pending
+until the original prepare API settles it once. Reserved20GET/16MiB and
+full PREP are not a claim that all limits were consumed as actual traffic.
+
+Fresh prepare/admission submitted through normal shared build launcher;
+at09:51UTC it is still waiting for the slot and has not started stage9.
+All4native and3matching starts used; CREATE-only remains never-started.
+No manifest CAS, updater installation or market container start yet.
+
+## Admission stopped before market — 22Nov09:52UTC
+
+Prepare obtained the normal slot and stopped at
+`F4_FIT_ORIGINAL_MEASUREMENT_PIN_REQUIRED`. The authenticated cost producer
+uses current matching pin
+`1d697d27152ac3c0cf7db5c59c989ec18a56c8e9fa1d58ef678c32a6d38bff75`
+for OLD960000CPU-ms/24GiBread/960000wall-ms (four240s/6GiB freezes).
+The pure arithmetic validator still requires the historical OLD receipt
+`ded348a129f58d0d71ce313ff703dac7b5f15983b3e5e02588f7f6236a460289`.
+Both proofs are retained and distinct; substituting one pin for the other
+would falsify provenance. This is a producer/validator contract defect, not
+data loss, missing RAM or an upstream source error.
+
+The original API already settled the actual shared renewal work once before
+the refusal. No stage9 directory, market-admission receipt, WORKER reserve,
+canary, CAS or updater. Preserve whole-cost-observation-pair700.json; do not
+overwrite or rerun the consumed prepare path.
+
+Candidate corrects only the pure validator contract: retain all historical
+pins and allow the separately authenticated full matching pin only for OLD
+with the full240s/6GiB×4CPU/read/wall floors. Four regression fixtures cover
+the exact new shape, missing/tampered pins, all floors and legacy callers.
+No source qualification/price/admission PASS is transferred to this change.
+
+First focused72fixture invocation inherited runtime requalification context:
+67PASS/1fixturefailure/4fixtureerrors (generated DBs do not have runtime
+authority table, generated source pin is not the actual runtime ZIP). This
+is not a second native or matching failure. Context-neutral generated-fixture
+invocation and original failed-preparation closeout are queued through the
+normal slot; neither authorizes an admission retry.
+
+All current4native/3matching rights are consumed. New source needs fresh
+qualification, not editing old PASS receipts or pretending the old ZIP still
+matches. A new proposed card is
+`OKX_F4_PIN_JOIN_COMPLETION_PROPOSAL_20261122.md`; it is NOT approved or active.
+Keep every old cost/first/clock and never refund the failed PREP as0.
+
+Context-neutral regression72PASS/0skip,0.642s, normal1CPU/1GiB slot.
+Original failed-preparation API exited0. CloseoutSHA
+`d3acf5557598c2dee7de396c9617647032928ec20bee9e538bd8671fa2c69951`:
+`STOP_RETAINED_NO_MARKET_RETRY`, all8actualcontainers terminal/CREATED only,
+no live writer. Full4500CPU-s/64GiBread/2GiBout charged once asFAILED,
+actual20GET/99464responseB. Finite pending0/shared pending0, stop_reason null.
+Finite cumulative202990.367CPU-s/3412895315252readB/150850240512outB,
+111actualGET/562357responseB (91old+20renewal, not a reset).
+Shared renewal100CPU-s/64MiBread/32MiBout conservative work charged once,
+actual271613wall-ms/20GET/99464responseB; growth highwater310841344B.
+No market-admission receipt/stage9/installation. The failed prepare path is
+closed, not resumable under its consumed grant. New proposed successor
+remains unapproved; no new allowance or source pin has been activated.
+
+Final physical checks: manifest unchanged
+`c64ebe764f7e17b3a4b5e00c8a95be91e1ecbeadd4c39965d86364562ef6673b`;
+new root201files/824750080allocatedB (scratch/failed evidence included),
+no cleanup/deletion. Rootfs available157581623296B; physicalvolume
+available1007544070144B, not symlink-size estimates. No new background data
+worker from this card remains running. Existing other-project services/jobs
+were not changed or stopped.
