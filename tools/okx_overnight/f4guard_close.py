@@ -21,6 +21,8 @@ def close():
     from tools.okx_overnight.a1_meter import allocation
     sizes=allocation(root)
     assert sizes['output_bytes']+8*1024**2<=a.PREP['output_bytes'] and sizes['temp_bytes']<=finite.GIB
+    if c.context()['name']==c.COST_NAME:
+        assert sizes['output_bytes']+sizes['temp_bytes']+8*1024**2<=a.PREP['output_bytes']
     starts=list(root.glob('native-*-*g/native-start-intent.json'))
     matches=list(root.glob('full-density-*/*/intent.json'))
     assert len(starts)<=a.expected()['max_native_starts'] and len(matches)<=2

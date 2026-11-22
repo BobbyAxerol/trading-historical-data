@@ -8,7 +8,7 @@ from tools.okx_overnight import f4guard_authority as a, f4fit_control as ctl
 from tools.okx_overnight import f_finish_budget as finite, f4fit_failure
 from tools.okx_overnight.authority import exclusive_bytes,exclusive_json
 from tools.okx_overnight import f4r_context as context
-if os.environ.get(context.KEY) in (context.ACK_NAME,context.NAME_NAME,context.SQLITE_NAME,context.VERIFIED_NAME,context.VERIFIED_V2_NAME):
+if os.environ.get(context.KEY) in (context.ACK_NAME,context.NAME_NAME,context.SQLITE_NAME,context.VERIFIED_NAME,context.VERIFIED_V2_NAME,context.COST_NAME):
     a=context.authority_module(os.environ[context.KEY])
 
 ROOT=ctl.activation.RUN/a.ROOT_NAME
@@ -19,18 +19,23 @@ def begin():
     profile=enforce();resource.setrlimit(resource.RLIMIT_CPU,(55,60))
     assert os.getuid()==os.geteuid()==1000
     assert os.environ.get('PRIMUS_HMD_F4_GUARD_OFFLINE_APPROVED')=='approved'
-    limit=(a.DEADLINE-5560 if os.environ.get(context.KEY) in (context.NAME_NAME,context.SQLITE_NAME,context.VERIFIED_NAME,context.VERIFIED_V2_NAME) else
+    cost=os.environ.get(context.KEY)==context.COST_NAME
+    limit=(a.DEADLINE-a.remaining(time.time()) if cost else a.DEADLINE-5560 if os.environ.get(context.KEY) in (context.NAME_NAME,context.SQLITE_NAME,context.VERIFIED_NAME,context.VERIFIED_V2_NAME) else
         1795252800 if os.environ.get(context.KEY)==context.ACK_NAME else 1795251600)
     assert a.FIRST<=time.time()<min(limit,a.DEADLINE-180) and not ROOT.exists()
     card=ctl.read(ctl.activation.REPO/a.DOC);assert ctl.sha(card)==a.PROPOSAL
     assert subprocess.check_output(['git','show',a.CARD_COMMIT+':'+a.DOC],timeout=15)==card
+    if cost:
+        amended=ctl.read(ctl.activation.REPO/a.AMEND_DOC)
+        assert ctl.sha(amended)==a.AMEND_SHA
+        assert subprocess.check_output(['git','show',a.AMEND_COMMIT+':'+a.AMEND_DOC],timeout=15)==amended
     source=ctl.read(ctl.activation.REPO/'tools/okx_overnight/f4guard_control.py')
     assert subprocess.check_output(['git','show','HEAD:tools/okx_overnight/f4guard_control.py'],timeout=15)==source
     host=ctl.activation.host()
     units={u:f4fit_failure.show(u) for u in (f4fit_failure.UNIT,f4fit_failure.HOST_UNIT)}
     actual=json.loads(subprocess.check_output(['sudo','-n','docker','inspect',f4fit_failure.CID],timeout=15))[0]
     terminal=f4fit_failure.terminal(actual)
-    if os.environ.get(context.KEY) in (context.ACK_NAME,context.NAME_NAME,context.SQLITE_NAME,context.VERIFIED_NAME,context.VERIFIED_V2_NAME):
+    if os.environ.get(context.KEY) in (context.ACK_NAME,context.NAME_NAME,context.SQLITE_NAME,context.VERIFIED_NAME,context.VERIFIED_V2_NAME,context.COST_NAME):
         oldroot=ctl.activation.RUN/a.parent.ROOT_NAME
         closed=ctl.read(oldroot/'completion.json');assert ctl.sha(closed)==a.CLOSEOUT
         old=json.loads(closed);assert old['finite']['pending']==0 and old['outcome']=='FAILED'
@@ -52,12 +57,25 @@ def begin():
         assert fixed['finite']['pending']==0 and fixed['status']=='SOURCE_ONLY_PASS_NOT_NATIVE_OR_MATCHING'
     manifest=ctl.read(ctl.activation.PHYSICAL/'storage/_primus_metadata/release_manifest.json')
     assert ctl.sha(manifest)==a.MANIFEST
+    if cost:
+        a.bridge(ctl.read(ctl.activation.RUN/'f4-source-gap-recovery-20261120-v1/read-manifest.json'),manifest)
+        audit=ctl.read(ctl.activation.RUNTIME/'state/audits/binance_daily_matrix_phase_e.json')
+        assert ctl.sha(audit)=='2faa1a67efa53ae03addab9600630e4f7d3d566e6edfba2857e835494c64584b'
+        assert json.loads(audit)['status']=='pass'
     from tools.okx_overnight.f_finish_f2m_monitor import snapshot
     health=snapshot(ctl.activation.RUNTIME/'state/monitoring/discord_monitor.json')
     assert health['healthy'],'F4GUARD_CURRENT_MONITOR_NOT_HEALTHY'
     with ctl.original_db() as db:
         before=finite.status(db,binding=a.BINDING,now_ms=ctl.now());a.predecessor(db)
         assert before['pending']==0 and before['stop_reason'] is None
+        if cost:
+            assert before['caps']==dict(finite.CAPS,cpu_millis=190000000,read_bytes=3009*finite.GIB)
+            assert tuple(before['effective_stage_caps']['F4'])==(116000000,1920*finite.GIB,82*finite.GIB)
+            assert before['charged']==finite.costs(cpu_millis=189990367,read_bytes=3206736885044,
+                output_bytes=144407789568,requests=91,response_bytes=462893)
+            assert all(before['charged'][k]+a.PREP[k]<=a.FINITE_CAPS[k] for k in a.PREP)
+            assert all(before['per_stage']['F4'][k]+a.PREP[k]<=cap
+                for k,cap in zip(('cpu_millis','read_bytes','output_bytes'),a.STAGE_CAP))
         original=ctl.doc(ctl.activation.RUN/'f4-production-completion-20261118-v1/authority.json')
         whole={k:original['whole_amended_before'][k]+before['charged'][k]-
             original['original_ledger_before']['charged'][k] for k in a.WHOLE_CAPS}

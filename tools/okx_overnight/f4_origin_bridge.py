@@ -85,7 +85,7 @@ def runtime_proof(storage,read_pin,*,guard,charge=None,verify_current,root_overr
     root=packet.ROOT
     if root_override is not None:
         from tools.okx_overnight import f4r_context
-        require(packet.CONTEXT['name'] in f4r_context.GAP_CONTEXTS
+        require(packet.CONTEXT['name'] in (*f4r_context.GAP_CONTEXTS,f4r_context.COST_NAME)
             and root_override==packet.activation.RUN/'f4-pin-contract-final-20261120-v1',
             'F4GAP_ONLY_EXACT_RETAINED_TRANSITIVE_BRIDGE_ROOT')
         root=root_override

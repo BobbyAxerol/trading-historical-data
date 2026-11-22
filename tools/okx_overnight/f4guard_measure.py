@@ -43,7 +43,11 @@ class Guard:
         self.prior=json.loads(prior_raw);self.prior_pin=finite_worker.hashlib.sha256(prior_raw).hexdigest()
         baseline=json.loads(finite_worker.pinned(self.retained/'f4-shared/baseline.json',
             self.prior['growth_baseline_sha256']))
-        assert self.prior['manifest_sha256']==a.MANIFEST
+        if c.context()['name']==c.COST_NAME:
+            assert self.prior['manifest_sha256']==a.parent.MANIFEST
+            a.bridge(finite_worker.bounded(self.retained/'f4-source-gap-recovery-20261120-v1/read-manifest.json'),
+                finite_worker.bounded(storage/'_primus_metadata/release_manifest.json'))
+        else:assert self.prior['manifest_sha256']==a.MANIFEST
         assert baseline['allocation_bytes']==self.prior['growth_baseline_bytes']
         self.reg['allocation_baseline_bytes']=self.prior['allocation_baseline_bytes']
         self.reg['growth_baseline_bytes']=baseline['allocation_bytes']
@@ -61,7 +65,7 @@ class Guard:
     def quick(self):
         now=int(time.time()*1000)
         from tools.okx_overnight import f_finish_budget as budget,f4r_stop
-        budget._meta(self.db,a.BINDING,now)
+        path._timed(self,'ledger_meta',lambda:budget._meta(self.db,a.BINDING,now))
         assert now<a.DEADLINE*1000
         row=self.db.execute('SELECT stage,kind,state,reserved,gets,response FROM reservations WHERE token=?',(a.TOKEN,)).fetchone()
         assert row[:3]==('F4','PREP','PENDING') and json.loads(row[3])==a.PREP and row[4:]==(0,0)
@@ -69,11 +73,13 @@ class Guard:
         assert failed[0]=='FAILED' and failed[2:]==(0,0);json.loads(failed[1])
         meta=self.shared.execute('SELECT * FROM meta WHERE id=1').fetchone()
         assert meta['growth_highwater']<=32*finite_worker.GIB and meta['last_ms']<=now
-        assert f4r_stop.active_reason(self.shared,meta) is None
+        assert path._timed(self,'historical_stop',lambda:f4r_stop.active_reason(self.shared,meta)) is None
         self.previous_growth=meta['growth_highwater']
-        assert int(dict(v.split() for v in (self.cgroup/'memory.events').read_text().splitlines())['oom_kill'])==0
-        _,self.cid=path.checked_ack(self.out/'guard.json',finite_worker.ack,
-            self.reg,self.regpin,self.kernel)
+        def oom():
+            assert int(dict(v.split() for v in (self.cgroup/'memory.events').read_text().splitlines())['oom_kill'])==0
+        path._timed(self,'oom_io',oom)
+        _,self.cid=path._timed(self,'ack_snapshot_validation',lambda:path.checked_ack(
+            self.out/'guard.json',finite_worker.ack,self.reg,self.regpin,self.kernel))
 
     def check(self,sizes):
         cpu=int(dict(v.split() for v in (self.cgroup/'cpu.stat').read_text().splitlines())['usage_usec'])/1e6

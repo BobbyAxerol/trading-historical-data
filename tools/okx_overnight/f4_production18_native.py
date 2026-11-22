@@ -66,6 +66,8 @@ if CONTEXT:
         DOC='OKX_F4_MATCHING_NAME_ISOLATION_EXECUTION_20261121.md'
     if CONTEXT['name']==f4r_context.VERIFIED_V2_NAME:
         DOC='OKX_F4_SQLITE_VERIFIED_MATCHING_V2_EXECUTION_20261121.md'
+    if CONTEXT['name']==f4r_context.COST_NAME:
+        DOC='OKX_F4_GUARD_COST_RUN_20261122.md'
 MIB, GIB = 1024**2, 1024**3
 NEW = tuple('tests.test_okx_finish_f4_'+name for name in (
     'worker', 'controller', 'whole_fit', 'operations', 'schedule', 'amendment',
@@ -125,8 +127,10 @@ NEW+=('tests.test_okx_f4gap_revalidation',)
 NEW+=('tests.test_okx_f4gap_native_final',)
 NEW+=('tests.test_okx_f4gap_argv',)
 NEW+=('tests.test_okx_f4fit_accounting',)
-if CONTEXT and CONTEXT['name']==f4r_context.VERIFIED_V2_NAME:
+if CONTEXT and CONTEXT['name'] in (f4r_context.VERIFIED_V2_NAME,f4r_context.COST_NAME):
     NEW+=('tests.test_okx_f4verified_v2',)
+if CONTEXT and CONTEXT['name']==f4r_context.COST_NAME:
+    NEW+=('tests.test_okx_f4_guard_cost',)
 SOURCE_ROOTS = (MODULE, 'tools/okx_overnight/f4_production18.py',
     'tools/okx_overnight/f4complete_activation.py',
     'tools/okx_overnight/f4complete_preflight.py',
@@ -171,7 +175,8 @@ def call(argv, timeout=20):
 
 
 def folder_for(attempt, memory_gib):
-    numbers=((76,77) if CONTEXT and CONTEXT['name']==f4r_context.VERIFIED_V2_NAME else
+    numbers=((78,79) if CONTEXT and CONTEXT['name']==f4r_context.COST_NAME else
+        (76,77) if CONTEXT and CONTEXT['name']==f4r_context.VERIFIED_V2_NAME else
         (70,71) if CONTEXT and CONTEXT['name']==f4r_context.NAME_NAME else
         (68,69) if CONTEXT and CONTEXT['name']==f4r_context.ACK_NAME else
         (64,65,66,67) if CONTEXT and CONTEXT['name'] in f4r_context.OFFLINE_CONTEXTS else
@@ -207,6 +212,8 @@ def folder_for(attempt, memory_gib):
     assert attempt not in (65,67,69,71) or memory_gib==1
     assert attempt!=76 or memory_gib==2
     assert attempt!=77 or memory_gib==1
+    assert attempt!=78 or memory_gib==2
+    assert attempt!=79 or memory_gib==1
     return ROOT/('native-%d-%dg' % (attempt, memory_gib))
 
 
@@ -331,6 +338,14 @@ def r_prior(attempt,memory_gib):
     if CONTEXT['name'] in f4r_context.OFFLINE_CONTEXTS:
         assert not CONTEXT['stage'].exists()
         starts=list(ROOT.glob('native-*-*g/native-start-intent.json'))
+        if CONTEXT['name']==f4r_context.COST_NAME:
+            if attempt==78:
+                assert not starts
+                return None
+            assert attempt==79 and len(starts)==1
+            first=folder_for(78,2);value=json.loads(read(first/'result.json'))
+            assert value['status']=='PASS' and value['failure'] is None
+            return first
         if CONTEXT['name']==f4r_context.VERIFIED_V2_NAME:
             if attempt==76:
                 assert not starts
@@ -760,6 +775,12 @@ def freeze(attempt=1, memory_gib=2):
         from collections import Counter
         retained=json.loads(read(approved.activation.RUN/'f4-fit-accounting-final-20261121-v1/native-62-2g/config.json'))['params']['expected_test_ids']
         assert len(retained)==1097 and not (Counter(retained)-Counter(ids)),'F4GUARD_RETAIN_1097_MULTISET'
+        if CONTEXT['name']==f4r_context.COST_NAME:
+            retained=json.loads(read(approved.activation.RUN/'f4-sqlite-verified-matching-20261121-v2/native-76-2g/config.json'))['params']['expected_test_ids']
+            assert len(retained)==1143 and not (Counter(retained)-Counter(ids)),'F4COST_RETAIN_1143_MULTISET'
+            assert json.loads(read(ROOT/'host-names-preflight.json'))['absent'] is True
+            probe=json.loads(read(ROOT/'probe-pass.json'))
+            assert probe['status']=='PASS' and probe['oracle_pass'] and probe['savings']>=.25
         if CONTEXT['name']==f4r_context.VERIFIED_V2_NAME:
             retained=json.loads(read(approved.activation.RUN/'f4-matching-name-isolation-20261121-v1/native-70-2g/config.json'))['params']['expected_test_ids']
             assert len(retained)==1122 and not (Counter(retained)-Counter(ids)),'F4V2_RETAIN_1122_MULTISET'
@@ -973,8 +994,8 @@ def run(attempt=1, memory_gib=2):
     assert config['parent_token'] == TOKEN and config['deadline_epoch'] == DEADLINE
     assert config['attempt'] == attempt and config['memory_gib'] == memory_gib
     assert time.time() < DEADLINE-660
-    if CONTEXT and CONTEXT['name'] in (f4r_context.ACK_NAME,f4r_context.NAME_NAME,f4r_context.VERIFIED_V2_NAME):
-        remaining=(2 if attempt in (68,70,76) else 1)*660+2*1830+260
+    if CONTEXT and CONTEXT['name'] in (f4r_context.ACK_NAME,f4r_context.NAME_NAME,f4r_context.VERIFIED_V2_NAME,f4r_context.COST_NAME):
+        remaining=(2 if attempt in (68,70,76,78) else 1)*660+2*1830+300
         assert time.time()+remaining<DEADLINE,'F4ACK_ALL_REMAINING_STAGES_FIT_CLOCK'
     if CONTEXT and CONTEXT['name'] in f4r_context.COMPLETE_CONTEXTS:
         assert time.time()<CONTEXT['prep_end']-660,'F4COMPLETE_NATIVE_INSIDE_ORIGINAL_PREP_CLOCK'
@@ -994,7 +1015,7 @@ def run(attempt=1, memory_gib=2):
     maximum=count.maximum()
     assert attempt<=maximum and len(starts)<maximum and not (folder/'native-start-intent.json').exists()
     if CONTEXT and CONTEXT['name'] in f4r_context.OFFLINE_CONTEXTS:
-        assert len(starts)<(2 if CONTEXT['name'] in (f4r_context.ACK_NAME,f4r_context.NAME_NAME,f4r_context.VERIFIED_V2_NAME) else 4) and not list(ROOT.glob('full-density-*/*/intent.json'))
+        assert len(starts)<(2 if CONTEXT['name'] in (f4r_context.ACK_NAME,f4r_context.NAME_NAME,f4r_context.VERIFIED_V2_NAME,f4r_context.COST_NAME) else 4) and not list(ROOT.glob('full-density-*/*/intent.json'))
     if CONTEXT and CONTEXT['name'] in f4r_context.FULL_CONTEXTS:
         assert len(starts)<(2 if CONTEXT['name']==f4r_context.FIT_NAME else
             7 if CONTEXT['name']==f4r_context.GAP_ARGV_NAME else
@@ -1010,6 +1031,8 @@ def run(attempt=1, memory_gib=2):
         assert config['output_cap_bytes']==8*MIB
         assert allocation(folder)['output_bytes']+4*MIB+MIB<=8*MIB,'F4COMPLETE_M_NATIVE_OUTPUT_PREFLIGHT'
     host_admission(bulk=ROOT, local=approved.activation.RUNTIME/'logs'); approved.activation.host()
+    if CONTEXT and CONTEXT['name']==f4r_context.COST_NAME:
+        f4r_context.authority_module(CONTEXT['name']).health()
     exclusive_json(folder/'native-start-intent.json', dict(config_sha256=sha(read(folder/'config.json')),
         parent_token=TOKEN, attempt=attempt, epoch=time.time()))
     cid = actual = report = None; failure = None; rawlog = b''; started = time.monotonic()

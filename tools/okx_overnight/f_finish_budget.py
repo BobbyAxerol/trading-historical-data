@@ -150,7 +150,9 @@ def effective_stages(db):
         f4complete_authority.effective_stages(db,f4r_authority.effective_stages(db,amendment.effective_stages(db)))))))))
 
     from tools.okx_overnight import f4verified_v2_authority
-    return f4verified_v2_authority.effective_stages(db,f4verified_authority.effective_stages(db,previous))
+    from tools.okx_overnight import f4guard_cost_authority
+    return f4guard_cost_authority.effective_stages(db,
+        f4verified_v2_authority.effective_stages(db,f4verified_authority.effective_stages(db,previous)))
 
 
 def effective_caps(db):
@@ -164,7 +166,9 @@ def effective_caps(db):
         f4full_authority.effective_caps(db,f4journal_authority.effective_caps(db,CAPS)))))
 
     from tools.okx_overnight import f4verified_v2_authority
-    return f4verified_v2_authority.effective_caps(db,f4verified_authority.effective_caps(db,previous))
+    from tools.okx_overnight import f4guard_cost_authority
+    return f4guard_cost_authority.effective_caps(db,
+        f4verified_v2_authority.effective_caps(db,f4verified_authority.effective_caps(db,previous)))
 
 
 def _limits(totals, stage=None, *, db=None):
