@@ -26,12 +26,22 @@ def price(*values):
     return {k:2*sum(v.get(k,0) for v in values) for k in fit.FIELDS}
 
 
-def mode_prices(records,proof_pin,density):
+def mode_prices(records,proof_pin,density,*,old_scan_bound=None,context_name=None):
     maximum=old._metrics(records,b'F4_MAXIMUM_WINDOW',('minute','open_interest','daily'))
     core=old._metrics(records,b'F4_CORE_DENSITY',('index','funding','borrow','trades'))
     full_old_wall=old.millis(sum(Decimal(str(v['wall_seconds'])) for v in density['payload']['measured']))
-    old_scan=dict(cpu_millis=old.millis(original.OLD_CPU),read_bytes=original.OLD_READ,
-        wall_millis=max(old.millis(original.OLD_CPU),full_old_wall))
+    if context_name is not None:require(f4r_context.selected(context_name),'F4UNION_EXPLICIT_PRICE_CONTEXT')
+    if context_name in f4r_context.UNION_CONTEXTS:
+        cpu,read=phase.bounds('worker_old',context_name=context_name)
+        require(type(old_scan_bound) is dict and set(old_scan_bound)=={'cpu_millis','read_bytes','wall_millis'}
+            and old_scan_bound['cpu_millis']==old.millis(cpu) and old_scan_bound['read_bytes']==read
+            and type(old_scan_bound['wall_millis']) is int and old_scan_bound['wall_millis']>=old.millis(cpu),
+            'F4UNION_CURRENT_SAME_SOURCE_CUMULATIVE_BOUND_REQUIRED_FOR_PRICING')
+        old_scan=dict(old_scan_bound)
+    else:
+        require(old_scan_bound is None,'F4UNION_NO_RELABEL_OF_LEGACY_PRICE')
+        old_scan=dict(cpu_millis=old.millis(original.OLD_CPU),read_bytes=original.OLD_READ,
+            wall_millis=max(old.millis(original.OLD_CPU),full_old_wall))
     # Same original enforced host phases and SIX real user units per CAS.
     common=dict(cpu_millis=bounds.CAPS['assembly']['cpu_millis']+bounds.CAPS['placement']['cpu_millis']+6*consumer.CPU*1000,
         wall_millis=bounds.CAPS['assembly']['wall_millis']+bounds.CAPS['placement']['wall_millis']+6*consumer.WALL*1000,

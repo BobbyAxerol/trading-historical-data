@@ -34,8 +34,13 @@ class Guard:
         for db in (self.db,self.shared):db.execute('PRAGMA query_only=ON')
         limits=finite_worker.costs(cpu_millis=330000,read_bytes=12*finite_worker.GIB,
             output_bytes=376*finite_worker.MIB,wall_millis=1800000)
+        work_wall=1770
+        if c.context()['name'] in c.UNION_CONTEXTS:
+            bound=a.MATCHING[params['profile']]
+            limits.update(cpu_millis=bound['cpu']*1000,read_bytes=bound['read'],wall_millis=bound['wall']*1000)
+            work_wall=bound['wall']-30
         self.reg=dict(source_zip_sha256=params['source_zip_sha256'],manifest_sha256=a.MANIFEST,
-            deadline_epoch=a.DEADLINE,work_deadline_ms=min(a.DEADLINE-30,time.time()+1770)*1000,
+            deadline_epoch=a.DEADLINE,work_deadline_ms=min(a.DEADLINE-30,time.time()+work_wall)*1000,
             work_limits=limits,allocation_baseline_bytes=0,growth_baseline_bytes=0)
         self.storage_identity=storage.stat().st_dev,storage.stat().st_ino
         self.boot_id=Path('/proc/sys/kernel/random/boot_id').read_text().strip()
@@ -43,8 +48,9 @@ class Guard:
         self.prior=json.loads(prior_raw);self.prior_pin=finite_worker.hashlib.sha256(prior_raw).hexdigest()
         baseline=json.loads(finite_worker.pinned(self.retained/'f4-shared/baseline.json',
             self.prior['growth_baseline_sha256']))
-        if c.context()['name']==c.COST_NAME:
-            assert self.prior['manifest_sha256']==a.parent.MANIFEST
+        if c.context()['name'] in (c.COST_NAME,*c.UNION_CONTEXTS):
+            from tools.okx_overnight import f4verified_v2_authority
+            assert self.prior['manifest_sha256']==f4verified_v2_authority.MANIFEST
             a.bridge(finite_worker.bounded(self.retained/'f4-source-gap-recovery-20261120-v1/read-manifest.json'),
                 finite_worker.bounded(storage/'_primus_metadata/release_manifest.json'))
         else:assert self.prior['manifest_sha256']==a.MANIFEST

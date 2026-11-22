@@ -6,6 +6,7 @@ OLD allocator/union and installed consumers remain independently accounted.
 """
 import resource
 import signal
+import sys
 import threading
 import time
 from contextlib import contextmanager
@@ -24,6 +25,23 @@ CAPS={'rfq':(90,256*MIB),'nitro':(30,64*MIB),
 WALL_CAPS={'daily_finalizer':120,'metrics_revalidation':90}
 
 
+def bounds(name,*,context_name=None):
+    require(name in CAPS,'F4_SOURCE_PHASE_KNOWN_NAME')
+    if context_name is not None:
+        from tools.okx_overnight import f4r_context as context
+        require(context.selected(context_name),'F4_SOURCE_PHASE_EXPLICIT_CONTEXT')
+        if context_name in context.UNION_CONTEXTS and name=='worker_old':
+            from tools.okx_overnight.f4union_authority import OLD_BOUND
+            return OLD_BOUND
+    return CAPS[name]
+
+
+def active_old_bound():
+    from tools.okx_overnight import f4r_context as context
+    value=context.context()
+    return bounds('worker_old',context_name=None if value is None else value['name'])
+
+
 def usage():
     from tools.okx_overnight.a1_meter import own_cgroup,process_io
     group=own_cgroup();fields=dict(line.split() for line in (group/'cpu.stat').read_text().splitlines())
@@ -33,10 +51,11 @@ def usage():
 
 
 class SourcePhase:
-    def __init__(self,name):
+    def __init__(self,name,*,context_name=None):
         require(name in CAPS and threading.current_thread() is threading.main_thread(),
             'F4_SOURCE_PHASE_EXACT_MAIN_THREAD_RESOURCE_PROFILE')
-        self.name=name;self.cpu_limit,self.read_limit=CAPS[name]
+        self.name=name;self.cpu_limit,self.read_limit=bounds(name,context_name=context_name)
+        self.context_name=context_name;self.cleanup_failure=None
         self.total=[0,0,0];self.logical=0;self.decode=0;self.active=False;self.failed=False
         self.sampling=False;self.last=0
         self.wall_limit=WALL_CAPS.get(name);self.total_wall=0
@@ -93,9 +112,14 @@ class SourcePhase:
 
     @contextmanager
     def scope(self):
-        self.start()
-        try:yield self
-        finally:self.close()
+        from tools.okx_overnight.f4_failure_cleanup import finish
+        try:
+            self.start()
+            yield self
+        finally:
+            primary=sys.exc_info()[1]
+            finish(primary,self.close)
+            if primary is not None:self.cleanup_failure=getattr(primary,'_hmd_cleanup_failures',None)
 
     def close(self):
         if not self.active:return
@@ -105,9 +129,9 @@ class SourcePhase:
                 current=usage()
                 self.total=[self.total[i]+max(0,current[i]-self.before[i]) for i in range(3)]
             finally:
+                elapsed=max(0,time.monotonic()-self.wall_started)
+                self.total_wall+=elapsed
                 if self.wall_limit is not None:
-                    elapsed=max(0,time.monotonic()-self.wall_started)
-                    self.total_wall+=elapsed
                     signal.setitimer(signal.ITIMER_REAL,0)
                     signal.signal(signal.SIGALRM,self.previous_alarm)
                     remaining,interval=self.previous_wall_timer

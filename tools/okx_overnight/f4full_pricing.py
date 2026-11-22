@@ -17,7 +17,8 @@ def build(config,*,policy=authority):
     from tools.okx_overnight import f4name_authority
     from tools.okx_overnight import f4verified_v2_authority
     from tools.okx_overnight import f4guard_cost_authority
-    require(policy in (authority,receipt,pin_authority,gap_authority,f4fit_authority,f4guard_authority,f4ack_authority,f4name_authority,f4verified_v2_authority,f4guard_cost_authority),'F4FULL_ONLY_EXACT_CARD_PRICING')
+    from tools.okx_overnight import f4union_authority
+    require(policy in (authority,receipt,pin_authority,gap_authority,f4fit_authority,f4guard_authority,f4ack_authority,f4name_authority,f4verified_v2_authority,f4guard_cost_authority,f4union_authority),'F4FULL_ONLY_EXACT_CARD_PRICING')
     selected=policy
     proof=old.Proofs();records,pin,_=old._native(proof,config)
     from tools.okx_overnight.f4r_authority import OLD_MANIFEST
@@ -30,14 +31,15 @@ def build(config,*,policy=authority):
         and all(v['qualified'] and all(type(x) is int and x>=0 for x in v['cost'].values())
             for v in finite_cost['terms'].values()),'F4FULL_FRESH_DENSITY_JOINS_ALL_FOURTEEN_TERMS')
     finite_price={k:2*sum(v['cost'][k] for v in finite_cost['terms'].values()) for k in fit.FIELDS}
-    modes=pricing.mode_prices(records,pin,original)
+    modes=pricing.mode_prices(records,pin,original,**(
+        dict(old_scan_bound=density.qualified_old_bound(config),context_name=packet.CONTEXT['name']) if selected is f4union_authority else {}))
     # FULL PREP is retained even when correction starts remain unused. The
     # conditional maximum already includes native parent and all four density
     # parent envelopes, precreate and the finite source/control reserve.
     from tools.okx_overnight import f4r_context as context
     native_max=(7 if packet.CONTEXT and packet.CONTEXT['name']==context.GAP_ARGV_NAME else
         6 if packet.CONTEXT and packet.CONTEXT['name']==context.GAP_PIN_NAME else 4)
-    upper=(dict(selected.PREP) if selected in (f4guard_authority,f4ack_authority,f4name_authority,f4verified_v2_authority,f4guard_cost_authority) else
+    upper=(dict(selected.PREP) if selected in (f4guard_authority,f4ack_authority,f4name_authority,f4verified_v2_authority,f4guard_cost_authority,f4union_authority) else
         costs(cpu_millis=2000000,read_bytes=32*GIB,output_bytes=GIB,
         requests=20,response_bytes=16*MIB) if selected is f4fit_authority else
         costs(cpu_millis=2*315000+2*330000+10000+300000,

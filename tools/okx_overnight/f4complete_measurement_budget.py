@@ -56,6 +56,16 @@ def safe_failure(exc,phase):
         frames.append(dict(file=Path(tb.tb_frame.f_code.co_filename).name,
             function=tb.tb_frame.f_code.co_name,line=tb.tb_lineno));tb=tb.tb_next
     result=dict(type=type(exc).__name__,phase=phase,locations=frames[-12:])
+    cleanup=getattr(exc,'_hmd_cleanup_failures',None)
+    if cleanup:result['cleanup_failures']=list(cleanup[:4])
+    chain=[];seen={id(exc)};prior=exc
+    for _ in range(4):
+        prior=prior.__cause__ if prior.__cause__ is not None else prior.__context__
+        if prior is None or id(prior) in seen:break
+        seen.add(id(prior))
+        from tools.okx_overnight.f4_failure_cleanup import shape
+        chain.append(shape(prior))
+    if chain:result['exception_chain']=chain
     # Whitelist only SQLite numeric/name classification, never exception text.
     import sqlite3
     error=exc if isinstance(exc,sqlite3.Error) else exc.__cause__

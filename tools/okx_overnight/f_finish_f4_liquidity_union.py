@@ -13,7 +13,7 @@ captures, overlap/revision qualification, native reader or user acceptance.
 All those independent gates, locks, process-rchar/CPU/RSS/deadline accounting,
 new-part linking and release remain the admitted caller's responsibility.
 """
-from contextlib import contextmanager
+from contextlib import contextmanager, closing
 from dataclasses import dataclass
 import hashlib
 import json
@@ -21,7 +21,10 @@ import os
 from pathlib import Path, PurePosixPath
 import sqlite3
 import stat
+import sys
+import time
 from itertools import islice
+from tools.okx_overnight.f4_failure_cleanup import finish as cleanup
 
 from collectors.okx.liquidity_pilot.liquidity import digest, encoded
 from collectors.okx.liquidity_pilot.public_snapshot import SCHEMA
@@ -143,7 +146,7 @@ def _stream(db, query, args, *, limits, guard):
                 return
             yield from values
     finally:
-        cursor.close()
+        cleanup(sys.exc_info()[1],cursor.close)
 
 
 class SQLiteProgressGuard:
@@ -304,9 +307,7 @@ def _locator(pin, *, limits, guard, charge):
         if progress is not None:progress.rethrow(error)
         raise
     finally:
-        if db is not None:
-            db.close()
-        os.close(handle)
+        cleanup(sys.exc_info()[1],*([] if db is None else [db.close]),lambda:os.close(handle))
 
 
 def authenticated_id_base(original, *, guard, charge, limits=Limits()):
@@ -470,7 +471,7 @@ def append_records(store, base, rows, *, guard, state_key=None, state=None):
 
 
 def union_locators(original, incoming, destination, *, base, external_audit_sha256,
-                   guard, charge, limits=Limits()):
+                   guard, charge, limits=Limits(), emit=None):
     """New three-table public locator; preserve ALL old events and immutable paths.
 
     SQL-backed series reconciliation, bounded streaming inserts; no whole-history
@@ -490,6 +491,17 @@ def union_locators(original, incoming, destination, *, base, external_audit_sha2
     _require(type(base) is IdBase and type(original) is type(incoming) is LocatorPin
              and _sha(external_audit_sha256), 'F4_LIQUIDITY_EXPLICIT_BASE_AND_AUDIT_EVIDENCE_PIN')
     base.validate(); limits.validate()
+    _require(emit is None or callable(emit),'F4_LIQUIDITY_EXPLICIT_BOUNDED_PROGRESS')
+    from tools.okx_overnight.a1_meter import process_io
+    marks=[];previous=[time.process_time(),time.monotonic(),process_io()['rchar']]
+    def mark(name):
+        guard();current=[time.process_time(),time.monotonic(),process_io()['rchar']]
+        value=dict(phase=name,cpu_seconds=current[0]-previous[0],
+            wall_seconds=current[1]-previous[1],rchar_bytes=current[2]-previous[2])
+        marks.append(value);previous[:]=current
+        _require(len(marks)<=8,'F4_LIQUIDITY_BOUNDED_SUBPHASE_REPORT')
+        if emit is not None:emit(dict(liquidity_union_subphase=value))
+        guard()
     _require((original.sha256, original.bytes, original.descriptor_sha256) ==
              (base.original_index_sha256, base.original_index_bytes, base.original_descriptor_sha256),
              'F4_LIQUIDITY_EXACT_ORIGINAL_BASE_NO_REPIN')
@@ -498,6 +510,7 @@ def union_locators(original, incoming, destination, *, base, external_audit_sha2
              and not target.exists() and not target.is_symlink(), 'F4_LIQUIDITY_NEW_PHYSICAL_DESTINATION_ONLY')
     with _locator(original, limits=limits, guard=guard, charge=charge) as (old, before, check_old), \
             _locator(incoming, limits=limits, guard=guard, charge=charge) as (new, fresh, check_new):
+        mark('all_original_and_incoming_input_validation')
         _require(before['max_row_id'] == base.original_indexed_max_row_id
                  and before['records_watermark'] == base.original_max_row_id
                  and new.execute('SELECT min(row_id) FROM events').fetchone()[0] > base.original_max_row_id,
@@ -537,22 +550,26 @@ def union_locators(original, incoming, destination, *, base, external_audit_sha2
                     _require(next_series <= I64, 'F4_LIQUIDITY_SERIES_ID_EXHAUSTION')
                     out.execute('INSERT INTO series VALUES(?,?,?,?,?,?,?)', (next_series, *row[1:]))
                 out.execute('INSERT INTO f4_series_map VALUES(?,?)', (row[0], found[0] if found else next_series))
+            mark('copy_parts_and_series')
             copied = 0
             for source, check, offset in ((old, check_old, 0), (new, check_new, before['max_part_id'])):
-                rows=_stream(source,'SELECT * FROM events ORDER BY row_id',(),limits=limits,guard=check)
-                while True:
-                    batch=list(islice(rows,limits.batch_rows))
-                    if not batch:break
-                    if offset:
-                        batch=[(row[0],out.execute('SELECT target_id FROM f4_series_map WHERE source_id=?',
-                            (row[1],)).fetchone()[0],row[2],row[3]+offset,*row[4:]) for row in batch]
-                    out.executemany('INSERT INTO events VALUES(?,?,?,?,?,?)',batch)
-                    copied+=len(batch);check();guard()
-                    _require(out.execute('PRAGMA page_count').fetchone()[0]*out.execute('PRAGMA page_size').fetchone()[0]
-                             <= limits.index_bytes, 'F4_LIQUIDITY_NEW_INDEX_OUTPUT_CAP')
+                # Close the suspended generator BEFORE its owning locator DB.
+                with closing(_stream(source,'SELECT * FROM events ORDER BY row_id',(),limits=limits,guard=check)) as rows:
+                    while True:
+                        batch=list(islice(rows,limits.batch_rows))
+                        if not batch:break
+                        if offset:
+                            batch=[(row[0],out.execute('SELECT target_id FROM f4_series_map WHERE source_id=?',
+                                (row[1],)).fetchone()[0],row[2],row[3]+offset,*row[4:]) for row in batch]
+                        out.executemany('INSERT INTO events VALUES(?,?,?,?,?,?)',batch)
+                        copied+=len(batch);check();guard()
+                        _require(out.execute('PRAGMA page_count').fetchone()[0]*out.execute('PRAGMA page_size').fetchone()[0]
+                                 <= limits.index_bytes, 'F4_LIQUIDITY_NEW_INDEX_OUTPUT_CAP')
             _require(copied == before['events']+fresh['events'], 'F4_LIQUIDITY_ALL_OLD_PLUS_NEW_EVENTS_NO_DEDUPE')
+            mark('copy_all_events')
             out.execute('CREATE INDEX event_range ON events(series_id,event_ms,row_id)')
             out.execute('CREATE INDEX event_part ON events(part_id,row_id)')
+            mark('rebuild_both_indexes')
             _require(out.execute('PRAGMA page_count').fetchone()[0]*out.execute('PRAGMA page_size').fetchone()[0]
                      <= limits.index_bytes,'F4_LIQUIDITY_NEW_INDEX_OUTPUT_CAP')
             for (sid,) in _stream(out, 'SELECT id FROM series ORDER BY id', (), limits=limits, guard=guard):
@@ -561,18 +578,19 @@ def union_locators(original, incoming, destination, *, base, external_audit_sha2
             final = _metadata(out, limits=limits, guard=guard)
             _require(final['events'] == copied and final['parts'] == before['parts']+fresh['parts'],
                      'F4_LIQUIDITY_FINAL_GLOBAL_METADATA_RECONCILIATION')
+            mark('full_output_metadata_reconciliation')
             check_old(); check_new(); guard(); out.commit()
             _require(out.execute('PRAGMA integrity_check').fetchone() == ('ok',), 'F4_LIQUIDITY_NEW_INDEX_INTEGRITY')
             progress.rethrow()
+            mark('commit_and_integrity_check')
         except BaseException as error:
-            try:
-                # A retained stop must not interrupt rollback itself.
-                out.set_progress_handler(None,0)
-                out.rollback()
-            finally:progress.rethrow(error)
+            # A retained stop must not interrupt rollback or be replaced by it.
+            primary=progress.failure if progress.failure is not None else error
+            cleanup(primary,lambda:out.set_progress_handler(None,0),out.rollback)
+            progress.rethrow(error)
             raise
         finally:
-            out.close()
+            cleanup(sys.exc_info()[1],out.close)
         _require(0 < target.stat().st_size <= limits.index_bytes, 'F4_LIQUIDITY_FINAL_INDEX_CAP')
         with target.open('rb') as stream:
             os.fsync(stream.fileno()); result_sha = hashlib.sha256()
@@ -588,6 +606,7 @@ def union_locators(original, incoming, destination, *, base, external_audit_sha2
         finally:
             os.close(directory)
         check_old(); check_new()
+        mark('full_hash_fsync_and_final_identity')
     return dict(status='F4_PRIVATE_OLD_PRESERVING_LIQUIDITY_METADATA_UNION_NOT_ACCEPTANCE',
                 index=dict(sha256=result_sha.hexdigest(), bytes=target.stat().st_size),
                 original_id_base=base.document(), old_events_preserved=before['events'],
@@ -599,4 +618,5 @@ def union_locators(original, incoming, destination, *, base, external_audit_sha2
                 rfq_package_and_native_readback_audit_still_required=True,
                 native_reader_and_actual_user_qualification_still_required=True,
                 new_provider_requests=0, new_parquet_payload_bytes=0,
-                accepted_frontier_advanced=False, data_accepted=False, consumer_released=False)
+                accepted_frontier_advanced=False, data_accepted=False, consumer_released=False,
+                measured_subphases=marks)

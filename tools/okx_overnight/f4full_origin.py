@@ -10,10 +10,10 @@ from tools.okx_overnight.f_finish_budget import require
 
 def runtime_proof(storage,read_pin,*,guard,charge=None,verify_current):
     from tools.okx_overnight import f4_production18 as packet
-    cost=bool(c.context() and c.context()['name']==c.COST_NAME)
+    cost=bool(c.context() and c.context()['name'] in (c.COST_NAME,*c.UNION_CONTEXTS))
     gap=bool(c.context() and c.context()['name'] in c.GAP_CONTEXTS) or cost
     policy=c.authority_module(c.context()['name']) if gap else a
-    require(c.context() and c.context()['name'] in (*c.UNIVERSE_CONTEXTS,c.COST_NAME) and read_pin==policy.MANIFEST,
+    require(c.context() and c.context()['name'] in (*c.UNIVERSE_CONTEXTS,c.COST_NAME,*c.UNION_CONTEXTS) and read_pin==policy.MANIFEST,
         'F4FULL_ORIGIN_EXPLICIT_APPROVED_READ_ANCHOR')
     selected=policy
     if cost:

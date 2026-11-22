@@ -47,7 +47,10 @@ SQLITE_NAME='F4_SQLITE_GUARD_OFFLINE_20261121'
 VERIFIED_NAME='F4_SQLITE_VERIFIED_MATCHING_OFFLINE_20261121'
 VERIFIED_V2_NAME='F4_SQLITE_VERIFIED_MATCHING_OFFLINE_20261121_V2'
 COST_NAME='F4_GUARD_COST_COMPLETION_OFFLINE_20261122'
-OFFLINE_CONTEXTS=(GUARD_NAME,GUARD_CORRECTED_NAME,ACK_NAME,NAME_NAME,SQLITE_NAME,VERIFIED_NAME,VERIFIED_V2_NAME,COST_NAME)
+UNION_NAME='F4_WHOLE_UNION_QUALIFICATION_OFFLINE_20261122'
+UNION_CORRECTED_NAME='F4_WHOLE_UNION_QUALIFICATION_OFFLINE_20261122_CORRECTED'
+UNION_CONTEXTS=(UNION_NAME,UNION_CORRECTED_NAME)
+OFFLINE_CONTEXTS=(GUARD_NAME,GUARD_CORRECTED_NAME,ACK_NAME,NAME_NAME,SQLITE_NAME,VERIFIED_NAME,VERIFIED_V2_NAME,COST_NAME,*UNION_CONTEXTS)
 GAP_CONTEXTS=(GAP_NAME,GAP_CORRECTED_NAME,GAP_PIN_NAME,GAP_ARGV_NAME,FIT_NAME)
 UNIVERSE_CONTEXTS=(FULL_UNIVERSE_NAME,FULL_UNIVERSE_CORRECTED_NAME,RECEIPT_NAME,*PIN_CONTEXTS,*GAP_CONTEXTS)
 NOW_CONTEXTS=(NOW_NAME,NOW_CORRECTED_NAME,*JOURNAL_CONTEXTS,*UNIVERSE_CONTEXTS)
@@ -64,7 +67,9 @@ def selected(value=None):
 
 
 def authority_module(name):
-    if name==COST_NAME:
+    if name in UNION_CONTEXTS:
+        from tools.okx_overnight import f4union_authority as authority
+    elif name==COST_NAME:
         from tools.okx_overnight import f4guard_cost_authority as authority
     elif name==VERIFIED_V2_NAME:
         from tools.okx_overnight import f4verified_v2_authority as authority
@@ -122,7 +127,9 @@ def context():
             first=authority.FIRST,deadline=authority.DEADLINE,prep_end=authority.PREP_END,
             token=authority.TOKEN,worker_token=None,manifest=authority.MANIFEST,
             origin=root/'NO-MARKET-ORIGIN.json',
-            native_pair=(('native-78-2g','native-79-1g') if name==COST_NAME else
+            native_pair=(('native-82-2g','native-83-1g') if name==UNION_CORRECTED_NAME else
+                ('native-80-2g','native-81-1g') if name==UNION_NAME else
+                ('native-78-2g','native-79-1g') if name==COST_NAME else
                 ('native-76-2g','native-77-1g') if name==VERIFIED_V2_NAME else
                 ('native-74-2g','native-75-1g') if name==VERIFIED_NAME else
                 ('native-72-2g','native-73-1g') if name==SQLITE_NAME else

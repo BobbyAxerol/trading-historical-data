@@ -123,7 +123,7 @@ def probe(storage,output,*,manifest_sha256,now_ms,guard,charge,emit,source_phase
         union=measure('original_WHOLE_liquidity_union_with_ONE_synthetic_metadata_event',lambda:u.union_locators(
             original,incoming,output/'NOT_FOR_RELEASE-union.sqlite',base=base,
             external_audit_sha256=hashlib.sha256(b'DENSITY_ONLY_NO_SOURCE_AUDIT').hexdigest(),
-            guard=guard,charge=charge))
+            guard=guard,charge=charge,emit=emit))
         require(union['incoming_events_retained']==1 and union['old_events_preserved']+1==union['rows']
             and not union['data_accepted'] and not union['external_audit_verified'] and not union['consumer_released'],
             'F4_DENSITY_REAL_ALL_OLD_METADATA_NOT_ACCEPTED_GENERATED_EVENT')
@@ -140,5 +140,5 @@ def probe(storage,output,*,manifest_sha256,now_ms,guard,charge,emit,source_phase
         result['worker_old_cumulative_bound']=dict(source_phase.check(force=True),
             cpu_limit_seconds=source_phase.cpu_limit,read_limit_bytes=source_phase.read_limit,
             includes_freeze_allocator_and_one_union=True,bridge_source_phases_excluded=True,
-            initialized_codec_reserve_bytes=512*MIB)
+            initialized_codec_reserve_bytes=512*MIB,measured_wall_seconds=source_phase.total_wall)
     exclusive_json(output/'density-result.json',result);guard();return result

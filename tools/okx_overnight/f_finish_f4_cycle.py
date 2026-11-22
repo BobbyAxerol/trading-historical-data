@@ -184,7 +184,9 @@ class Cycle:
         # Read/decode always check lease/ACK/CPU/read immediately. Allocation
         # is cadence-bound; output/network/terminal reservations force it.
         self._session_guard=session.guard;self.guard=self._candidate_guard
-        self.old_phase=SourcePhase('worker_old');self.old_phase.decode=512*MIB
+        from tools.okx_overnight import f4r_context as context
+        selected=context.context()
+        self.old_phase=SourcePhase('worker_old',context_name=None if selected is None else selected['name']);self.old_phase.decode=512*MIB
         self.daily_phase=SourcePhase('daily_finalizer')
         self._allocation_checked=0;self.candidate_high_water=0;self.temp_high_water=0
         self.root=session.folder/'cycle';self.candidate=session.folder/'candidate'

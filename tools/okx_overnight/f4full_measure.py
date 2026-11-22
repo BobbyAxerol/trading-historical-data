@@ -27,6 +27,16 @@ MIB,GIB=1024**2,1024**3
 PROFILES={'finite':2*GIB,'ongoing':GIB}
 
 
+def measurement_limits(profile,*,context_name=None):
+    assert profile in PROFILES
+    if context_name is not None:
+        assert c.selected(context_name)
+        if context_name in c.UNION_CONTEXTS:
+            from tools.okx_overnight.f4union_authority import MATCHING
+            return dict(MATCHING[profile])
+    return dict(cpu=300,read=12*GIB,wall=1800)
+
+
 def sha(raw): return hashlib.sha256(raw).hexdigest()
 
 
@@ -97,15 +107,16 @@ def exact_number(value):
     return number
 
 
-def checked_old_phase(phase):
-    from tools.okx_overnight.f4_production18_phase import CAPS
-    assert exact_number(phase['cpu_limit_seconds'])==exact_number(CAPS['worker_old'][0])
-    assert type(phase['read_limit_bytes']) is int and phase['read_limit_bytes']==CAPS['worker_old'][1]
-    assert Decimal(0)<exact_number(phase['cpu_seconds'])<exact_number(CAPS['worker_old'][0])
-    assert type(phase['read_bytes']) is int and 0<=phase['read_bytes']<=CAPS['worker_old'][1]
+def checked_old_phase(phase,*,context_name=None):
+    from tools.okx_overnight.f4_production18_phase import bounds
+    cpu,read=bounds('worker_old',context_name=context_name)
+    assert exact_number(phase['cpu_limit_seconds'])==exact_number(cpu)
+    assert type(phase['read_limit_bytes']) is int and phase['read_limit_bytes']==read
+    assert Decimal(0)<exact_number(phase['cpu_seconds'])<exact_number(cpu)
+    assert type(phase['read_bytes']) is int and 0<=phase['read_bytes']<=read
 
 
-def checked_payload(profile,body):
+def checked_payload(profile,body,*,context_name=None):
     """Pure scope join; PASS/count-only is insufficient without cumulative proof."""
     from tools.okx_overnight.f4_production18_phase import CAPS
     assert profile in PROFILES and type(body) is dict
@@ -118,15 +129,15 @@ def checked_payload(profile,body):
         assert phase['includes_freeze_allocator_and_one_union'] is True
         assert phase['bridge_source_phases_excluded'] is True
         assert phase['initialized_codec_reserve_bytes']==512*MIB
-        checked_old_phase(phase)
-        assert 512*MIB<=phase['read_bytes']<=CAPS['worker_old'][1]
+        checked_old_phase(phase,context_name=context_name)
+        assert 512*MIB<=phase['read_bytes']<=phase['read_limit_bytes']
     else:
         assert set(body)=={'venue','eth-rest','daily-complete-finalizer','archive-idle-source'}
         for mode in ('venue','eth-rest'):
             assert body[mode]['rotation']['mode']==mode
             assert body[mode]['provider_requests']==0
             phase=body[mode]['worker_old_cumulative_bound']
-            checked_old_phase(phase)
+            checked_old_phase(phase,context_name=context_name)
             assert phase['includes_freeze_allocator_and_one_union'] is True
             assert body[mode]['liquidity_union']['old_events_preserved']==1361637
         daily=body['daily-complete-finalizer']
@@ -194,7 +205,8 @@ def run(profile):
                 exclusive_json(out/'terminal.json',dict(status='STOP_RETAINED_NO_RETRY',
                     failure=safe_failure(error,profile),container_id=cid,
                     actual_terminal_observed=actual is not None and not actual['State']['Running'],
-                    full_inclusive_measurement_debit=dict(cpu_millis=330000,read_bytes=12*GIB,
+                    full_inclusive_measurement_debit=dict(cpu_millis=(measurement_limits(profile,context_name=c.context()['name'])['cpu']+30)*1000,
+                        read_bytes=measurement_limits(profile,context_name=c.context()['name'])['read'],
                         output_bytes=384*MIB+8*MIB),provider_requests=0))
         raise
     finally:signal.alarm(0)
@@ -204,8 +216,12 @@ def _execute(profile):
     from tools.okx_overnight.f4_host_profile import enforce
     from tools.okx_overnight import f4_production18 as packet, f4_production18_control as control
     from tools.okx_overnight import f4_production18_native as native, f4_production18_costs as costs
-    enforce();resource.setrlimit(resource.RLIMIT_CPU,(29,30));signal.alarm(1830)
-    assert profile in PROFILES and time.time()<c.context()['prep_end']-1830
+    limits=measurement_limits(profile,context_name=c.context()['name'])
+    enforce();resource.setrlimit(resource.RLIMIT_CPU,(29,30));signal.alarm(limits['wall']+30)
+    assert profile in PROFILES and time.time()<c.context()['prep_end']-limits['wall']-30
+    if c.context()['name'] in c.UNION_CONTEXTS:
+        assert time.time()+a.remaining(time.time(),native=0,finite_profile=profile=='finite',prep=False)<a.DEADLINE
+        preflight_names(profile);a.health()
     if c.context()['name'] in (c.ACK_NAME,c.NAME_NAME,c.VERIFIED_V2_NAME,c.COST_NAME):
         assert time.time()+(2 if profile=='finite' else 1)*1830+300<a.DEADLINE, 'F4ACK_ALL_REMAINING_STAGES_FIT_CLOCK'
     if c.context()['name'] in (c.NAME_NAME,c.VERIFIED_V2_NAME,c.COST_NAME):preflight_names(profile)
@@ -256,7 +272,7 @@ def _execute(profile):
     subprocess.run(['sudo','-n','docker','start',cid],check=True,stdout=subprocess.PIPE,timeout=15)
     started=time.monotonic();actual=None
     while True:
-        assert time.time()<c.context()['prep_end']-30 and time.monotonic()-started<1800
+        assert time.time()<c.context()['prep_end']-30 and time.monotonic()-started<limits['wall']
         actual=json.loads(subprocess.check_output(['sudo','-n','docker','inspect',cid],timeout=15))[0]
         assert actual['Id']==cid and actual['Name']=='/'+container_name(profile)
         assert actual['RestartCount']==0 and not actual['State']['OOMKilled']
@@ -278,7 +294,7 @@ def _execute(profile):
     assert h['RestartPolicy']['Name']=='no' and h['CgroupParent']=='primus-build.slice'
     assert actual['Config']['User']=='1000:1000' and actual['Config']['Cmd']==argv[argv.index(native.IMAGE)+1:]
     assert body['status']=='PASS_MATCHING_DENSITY_NOT_COMMISSIONING' and body['failure'] is None
-    checked_payload(profile,body['payload'])
+    checked_payload(profile,body['payload'],context_name=c.context()['name'])
     exclusive_json(out/'terminal.json',dict(status='PASS',source_zip_sha256=params['source_zip_sha256'],
         result_sha256=sha(packet.read(out/'result.json',8*MIB)),inspect_sha256=sha(packet.read(out/'inspect.json',2*MIB)),
         container_id=cid,provider_requests=0))
@@ -295,7 +311,8 @@ def inside(params):
     from tools.okx_overnight.f4_production18_costs import _kernel
     profile=params['profile'];assert profile in PROFILES and c.context()['name']==params['context']
     assert __file__.startswith('/tmp/source/') and params['manifest_sha256']==a.MANIFEST
-    resource.setrlimit(resource.RLIMIT_CORE,(0,0));resource.setrlimit(resource.RLIMIT_CPU,(295,300));signal.alarm(1800)
+    limits=measurement_limits(profile,context_name=c.context()['name'])
+    resource.setrlimit(resource.RLIMIT_CORE,(0,0));resource.setrlimit(resource.RLIMIT_CPU,(limits['cpu']-5,limits['cpu']));signal.alarm(limits['wall'])
     kernel=kernel_facts(params['source_zip_sha256']);_kernel(kernel,PROFILES[profile]);cg=own_cgroup()
     storage=Path('/canonical');out=Path('/output')
     assert os.statvfs(storage).f_flag&os.ST_RDONLY and not os.statvfs(out).f_flag&os.ST_RDONLY
@@ -315,8 +332,8 @@ def inside(params):
             guarded(force);return
         if not force and time.monotonic()-last<.5:return
         used=usage();size=allocation(out)
-        assert used['cpu_seconds']<290 and used['read_decode_bytes']<12*GIB
-        assert used['wall_seconds']<1770 and time.time()<c.context()['prep_end']-30
+        assert used['cpu_seconds']<limits['cpu']-10 and used['read_decode_bytes']<limits['read']
+        assert used['wall_seconds']<limits['wall']-30 and time.time()<c.context()['prep_end']-30
         temp_high=max(temp_high,size['temp_bytes']);output_high=max(output_high,size['output_bytes'])
         assert output_high<376*MIB and temp_high<=GIB
         assert dict(line.split() for line in (cg/'memory.events').read_text().splitlines())['oom_kill']=='0'
@@ -362,7 +379,7 @@ def inside(params):
         exclusive_json(out/'full-sha.json',full_hash)
         if profile=='finite':
             scratch=out/'_scratch';scratch.mkdir(mode=0o700)
-            phase=phases.SourcePhase('worker_old');phase.decode=512*MIB
+            phase=phases.SourcePhase('worker_old',context_name=c.context()['name']);phase.decode=512*MIB
             payload=density.probe(storage,scratch/'density',manifest_sha256=a.MANIFEST,
                 now_ms=params['now_ms'],guard=guard,charge=charge,
                 emit=emit,source_phase=phase)
@@ -370,7 +387,7 @@ def inside(params):
         else:
             payload={};scratch=out/'_scratch';scratch.mkdir(mode=0o700)
             for mode in ('venue','eth-rest'):
-                phase=phases.SourcePhase('worker_old');phase.decode=512*MIB
+                phase=phases.SourcePhase('worker_old',context_name=c.context()['name']);phase.decode=512*MIB
                 payload[mode]=density.probe(storage,scratch/('density-'+mode),manifest_sha256=a.MANIFEST,
                     now_ms=params['now_ms'],guard=guard,charge=charge,emit=emit,
                     source_phase=phase,ongoing_mode=mode,rotation_state=rotation.empty())
@@ -400,7 +417,7 @@ def inside(params):
                 phase_bound=phase.check(force=True));phase=None
             payload['archive-idle-source']=dict(archive_capture_performed=False,provider_requests=0,
                 actual_root_certificate_not_yet_issued=True)
-        checked_payload(profile,payload);guard(True)
+        checked_payload(profile,payload,context_name=c.context()['name']);guard(True)
         assert sha((storage/'_primus_metadata/release_manifest.json').read_bytes())==a.MANIFEST
     except BaseException as error:
         from tools.okx_overnight.f4complete_measurement_budget import safe_failure
@@ -408,7 +425,8 @@ def inside(params):
     diagnostic=None if phase is None else dict(name=phase.name,failed=phase.failed,
         active=phase.active,cpu_seconds=max(phase.total[:2]),
         read_bytes=max(phase.total[2],phase.logical)+phase.decode,
-        cpu_limit_seconds=phase.cpu_limit,read_limit_bytes=phase.read_limit)
+        cpu_limit_seconds=phase.cpu_limit,read_limit_bytes=phase.read_limit,
+        cleanup_failure=phase.cleanup_failure)
     result=dict(schema='HMD_F4FULL_MATCHING_DENSITY_V1',profile=profile,
         status='PASS_MATCHING_DENSITY_NOT_COMMISSIONING' if failure is None else 'STOP_RETAINED',
         failure=failure,phase_diagnostic=diagnostic,payload=payload,full_sha_scan=full_hash,source_zip_sha256=params['source_zip_sha256'],
@@ -465,8 +483,9 @@ def require_pair(config):
         assert {m['Destination']:(m['Source'],m['RW']) for m in actual['Mounts']}==expected
         costs._kernel(result['kernel'],memory)
         measured=result['measured']
-        assert 0<measured['cpu_seconds']<300 and 0<measured['read_decode_bytes']<12*GIB
-        assert 0<measured['wall_seconds']<1800 and result['provider_requests']==0
+        limits=measurement_limits(profile,context_name=c.context()['name'])
+        assert 0<measured['cpu_seconds']<limits['cpu'] and 0<measured['read_decode_bytes']<limits['read']
+        assert 0<measured['wall_seconds']<limits['wall'] and result['provider_requests']==0
         assert 0<=result['temp_peak_bytes']<=GIB and 0<=result['output_peak_bytes']<384*MIB
         assert result['retained_output']['temp_bytes']<=GIB
         assert result['retained_output']['output_bytes']<384*MIB
@@ -475,9 +494,29 @@ def require_pair(config):
         assert result['full_sha_scan']['files']==params['inventory_files']==9752
         assert result['full_sha_scan']['full_physical_sha_checked'] is True
         assert result['full_sha_scan']['referenced_bytes']==params['referenced_bytes']
-        checked_payload(profile,result['payload'])
+        checked_payload(profile,result['payload'],context_name=c.context()['name'])
         pins.append([terminal_pin,intent_pin,result_pin,inspect_pin])
     return sha(json.dumps(pins,separators=(',',':')).encode())
+
+
+def qualified_old_bound(config):
+    """Current enforced CPU/read and measured wall; never old-receipt relabel."""
+    assert c.context()['name'] in c.UNION_CONTEXTS
+    require_pair(config)
+    from tools.okx_overnight.f4_production18_costs import Proofs,millis
+    from tools.okx_overnight.f4_production18_phase import active_old_bound
+    proof=Proofs();phases=[]
+    for profile in PROFILES:
+        base=folder()/profile;terminal,_=proof.doc(base/'terminal.json')
+        body,_=proof.doc(base/'result.json',8*MIB,expected=terminal['result_sha256'])
+        values=([body['payload']] if profile=='finite' else [body['payload'][v] for v in ('venue','eth-rest')])
+        for value in values:
+            phase=value['worker_old_cumulative_bound'];checked_old_phase(phase,context_name=c.context()['name'])
+            wall=exact_number(phase['measured_wall_seconds'])
+            assert 0<wall<measurement_limits(profile,context_name=c.context()['name'])['wall']
+            phases.append(wall)
+    cpu,read=active_old_bound()
+    return dict(cpu_millis=millis(cpu),read_bytes=read,wall_millis=max(millis(cpu),millis(max(phases))))
 
 
 if __name__=='__main__': run(sys.argv[1])
