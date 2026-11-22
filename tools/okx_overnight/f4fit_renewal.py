@@ -58,7 +58,7 @@ def candidate_config():
     return dict(schema='HMD_F4_FIT_ONE_RENEWAL_CONFIG_V1',proposal_sha256=a.PROPOSAL,
         source_zip_sha256=cfg['source_zip_sha256'],source_commit=cfg['source_commit'],
         original60_proof_sha256=ctl.sha(encoded(original)),requests=items(),
-        finite_token=a.TOKEN,first_epoch=a.FIRST,prep_end_epoch=a.PREP_END,
+        finite_token=a.TOKEN,first_epoch=a.FIRST,prep_end_epoch=c.context()['prep_end'],
         deadline_epoch=a.DEADLINE,max_gets=20,max_response_bytes=16*1024**2)
 
 
@@ -73,7 +73,7 @@ def run():
         and os.environ.get('PRIMUS_HMD_F4_COMMISSIONING_APPROVED')=='approved')
         or (c.context()['name']==c.FIT_NAME
         and os.environ.get('PRIMUS_HMD_F4_FIT_ACCOUNTING_APPROVED')=='approved'))
-    assert time.time()<a.PREP_END-180
+    assert time.time()<c.context()['prep_end']-180
     cfg=candidate_config();raw=ctl.read(ctl.activation.REPO/CONFIG)
     assert json.loads(raw)==cfg
     from tools.okx_overnight.f4gap_control import git
@@ -85,7 +85,7 @@ def run():
     original=authenticate_probe(now_ms=ctl.now(),revalidate_before_capture=True)
     folder=ctl.ROOT/'renewal';assert not folder.exists();folder.mkdir(mode=0o700)
     (folder/'wire').mkdir(mode=0o700);exclusive_bytes(folder/'config.json',raw)
-    end=min(time.time()+300,a.PREP_END-60)
+    end=min(time.time()+300,c.context()['prep_end']-60)
     signal.signal(signal.SIGALRM,lambda *_:(_ for _ in ()).throw(TimeoutError('F4FIT_RENEWAL_WALL')))
     signal.alarm(max(1,int(end-time.time())))
     def guard(response_bound=0):

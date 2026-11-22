@@ -42,7 +42,7 @@ def checked(value,*,argv,source,pin):
 def run():
     from tools.okx_overnight.f4_host_profile import enforce
     enforce();resource.setrlimit(resource.RLIMIT_CPU,(9,10));signal.alarm(60)
-    assert c.context()['name'] in (*c.M5_CONTEXTS,*c.NOW_CONTEXTS) and time.time()<a.PREP_END-70
+    assert c.context()['name'] in (*c.M5_CONTEXTS,*c.NOW_CONTEXTS) and time.time()<c.context()['prep_end']-70
     assert not FOLDER.exists() and not r.STAGE.exists()
     cfg=ctl.qualified_source()
     if c.context()['name']==c.FIT_NAME:

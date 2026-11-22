@@ -68,9 +68,16 @@ def authenticated_deadline(db):
     rows=db.execute('SELECT body,sha256 FROM '+TABLE).fetchall()
     finite.require(len(rows)==1,'F4COMMISSION_ONE_EXACT_DEADLINE_RECORD')
     raw,pin=tuple(rows[0]);stamp=time.monotonic()
+    from tools.okx_overnight import f4r_context as c
+    if __import__('os').environ.get(c.KEY)==c.COMMISSION_REQUAL_NAME:
+        from tools.okx_overnight import f4commission_requal as q
+        # Exact appended record on every call too; no new recursive ancestry.
+        qraw,qpin=q.witness(db)
+        witness_raw=(raw,qraw,qpin)
+    else:witness_raw=raw
     prior=_DEADLINE_WITNESSES.get(db)
     if prior is not None:
-        finite.require((raw,pin)==prior[:2] and stamp>=prior[2],
+        finite.require((witness_raw,pin)==prior[:2] and stamp>=prior[2],
             'F4COMMISSION_IMMUTABLE_DEADLINE_WITNESS_NO_AUTO_REPIN')
     if prior is None or stamp-prior[2]>=15:
         body,verified=authority(db)
@@ -78,7 +85,7 @@ def authenticated_deadline(db):
             'F4COMMISSION_FULL_ANCESTRY_VERIFIED_BEFORE_CLOCK_EXTENSION')
         if prior is None and len(_DEADLINE_WITNESSES)>=4:
             _DEADLINE_WITNESSES.popitem(last=False)
-        _DEADLINE_WITNESSES[db]=(raw,pin,stamp)
+        _DEADLINE_WITNESSES[db]=(witness_raw,pin,stamp)
     _DEADLINE_WITNESSES.move_to_end(db)
     return DEADLINE
 
@@ -138,6 +145,10 @@ def authority(db):
     raw,pin=rows[0];body=validate(json.loads(raw))
     finite.require(hashlib.sha256(raw.encode()).hexdigest()==pin
         and body['parent_authority_sha256']==parent_pin,'F4COMMISSION_AUTHENTIC_PARENT')
+    from tools.okx_overnight import f4r_context as c
+    if __import__('os').environ.get(c.KEY)==c.COMMISSION_REQUAL_NAME:
+        from tools.okx_overnight import f4commission_requal as q
+        q.authenticate(db,pin)
     return body,pin
 
 
@@ -164,7 +175,9 @@ def install(db,*,proposal_raw,amendment_raw,source_sha256,now_ms):
 def pending(db,*,now_ms):
     body,pin=authority(db);finite._meta(db,BINDING,now_ms)
     row=db.execute('SELECT stage,kind,state,reserved FROM reservations WHERE token=?',(TOKEN,)).fetchone()
-    finite.require(FIRST*1000<=now_ms<(PREP_END-60)*1000 and row is not None
+    from tools.okx_overnight import f4r_context as c
+    end=c.context()['prep_end'] if __import__('os').environ.get(c.KEY)==c.COMMISSION_REQUAL_NAME else PREP_END
+    finite.require(FIRST*1000<=now_ms<(end-60)*1000 and row is not None
         and row[:3]==('F4','PREP','PENDING') and json.loads(row[3])==PREP,
         'F4COMMISSION_ORIGINAL_FIXED_PENDING_PREP')
     return body,pin

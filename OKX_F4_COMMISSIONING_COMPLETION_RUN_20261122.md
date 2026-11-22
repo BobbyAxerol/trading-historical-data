@@ -258,3 +258,29 @@ using authenticated priorprice and ACTUAL shared-day0charged snapshot is
 packable through03:32UTC23Nov; not new source qualification/admission/ETA.
 No additional test run for the unchanged candidate, no build/pull, no runtime
 pin update, no claim that the latest broad approval activated these changes.
+
+## Explicit DEADLINE-FIX approval — 22Nov09:11UTC
+
+Owner explicitly approved matchingtotal3/actualcontainerstotal12,
+PREP until21:00VN22Nov, unchanged budget and hardend14:00VN23Nov, exactly
+the card at`2bda592` SHA
+`6fab2847c842f9229e05818fb9a6818e84954f4f7a6c15db5d14723dfebb072e`.
+This is not a new grant or reset of the07:17:31UTCfirst. Original authority
+body/clock, old FAILED/PASS rows and originalPENDING PREP stay unchanged.
+One separate immutable amendment authenticates the new PREPend14UTC only
+for the explicit requalification context, native88/89 and matchingfinite/
+ongoing under distinct names/folders. All original bounds/caps unchanged.
+
+Source integrates the candidate deadline hot-path fix with an exact-record
+check for the appended authority on EVERY hot call; full ancestry first-use/
+15s still applies, with no fresh safety observation cached. Native/freezer,
+matching,CREATE-only and renewal use the same explicit amendedPREPend.
+62focused generated fixtures PASS/0skip,1.414s in normal build slot1CPU/1GiB;
+no extra container/API start, no runtime authority activation yet.
+
+Final integration regression:104PASS/0skip,3.110s in the same normal build
+envelope; source/clock/context,original ledger,full-density/CREATE shape and
+renewal fixtures included. Activation additionally authenticates old receipt
+hashes, one original PENDING reservation, exact unusedstage9, freshhealth/
+mount/host, physical retained output and whole-calendar forecast INCLUDING
+the renewal envelope. No full data scan/provider traffic is used for admission.

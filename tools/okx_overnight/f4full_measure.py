@@ -45,7 +45,9 @@ def container_name(profile,*,packet_root=None):
     assert profile in PROFILES
     root=c.context()['root'] if packet_root is None else Path(packet_root)
     assert root.is_absolute() and re.fullmatch('[a-z0-9][a-z0-9_.-]{0,127}',root.name)
-    return 'primus-hmd-f4-full-'+root.name+'-'+profile
+    selected=c.context()
+    suffix='-requal' if selected and selected['name']==c.COMMISSION_REQUAL_NAME else ''
+    return 'primus-hmd-f4-full-'+root.name+suffix+'-'+profile
 
 
 def available_names(names,existing):
@@ -83,7 +85,8 @@ def scratch_plan(profile,index_bytes):
 def folder():
     selected=c.context()
     assert selected and selected['name'] in (*c.UNIVERSE_CONTEXTS,*c.QUALIFICATION_CONTEXTS)
-    return selected['root']/('full-density-commissioning' if selected['name'] in c.COMMISSION_CONTEXTS else
+    return selected['root']/('full-density-commissioning-requal' if selected['name']==c.COMMISSION_REQUAL_NAME else
+        'full-density-commissioning' if selected['name'] in c.COMMISSION_CONTEXTS else
         'full-density-guard' if selected['name'] in c.QUALIFICATION_CONTEXTS else
         'full-density-fit-final' if selected['name']==c.FIT_NAME else
         'full-density-gap-argv' if selected['name']==c.GAP_ARGV_NAME else
@@ -243,7 +246,8 @@ def _execute(profile):
     root=folder();out=root/profile
     assert not out.exists() and not c.context()['stage'].exists()
     if c.context()['name'] in c.QUALIFICATION_CONTEXTS:
-        assert len(list(c.context()['root'].glob('full-density-*/*/intent.json')))<2
+        maximum=3 if c.context()['name']==c.COMMISSION_REQUAL_NAME else 2
+        assert len(list(c.context()['root'].glob('full-density-*/*/intent.json')))<maximum
     if c.context()['name'] in (c.GAP_PIN_NAME,c.GAP_ARGV_NAME):
         assert len(list(c.context()['root'].glob('full-density-*/*/intent.json')))<4, 'F4GAP_FINAL_MATCHING_MAX_FOUR'
     if c.context()['name']==c.FIT_NAME:

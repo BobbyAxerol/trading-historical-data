@@ -52,7 +52,8 @@ UNION_CORRECTED_NAME='F4_WHOLE_UNION_QUALIFICATION_OFFLINE_20261122_CORRECTED'
 UNION_CONTEXTS=(UNION_NAME,UNION_CORRECTED_NAME)
 COMMISSION_NAME='F4_COMMISSIONING_COMPLETION_20261122_STAGE9'
 COMMISSION_CORRECTED_NAME=COMMISSION_NAME+'_CORRECTED'
-COMMISSION_CONTEXTS=(COMMISSION_NAME,COMMISSION_CORRECTED_NAME)
+COMMISSION_REQUAL_NAME=COMMISSION_NAME+'_REQUALIFIED'
+COMMISSION_CONTEXTS=(COMMISSION_NAME,COMMISSION_CORRECTED_NAME,COMMISSION_REQUAL_NAME)
 QUALIFIED_OLD_CONTEXTS=(*UNION_CONTEXTS,*COMMISSION_CONTEXTS)
 OFFLINE_CONTEXTS=(GUARD_NAME,GUARD_CORRECTED_NAME,ACK_NAME,NAME_NAME,SQLITE_NAME,VERIFIED_NAME,VERIFIED_V2_NAME,COST_NAME,*UNION_CONTEXTS)
 QUALIFICATION_CONTEXTS=(*OFFLINE_CONTEXTS,*COMMISSION_CONTEXTS)
@@ -130,11 +131,14 @@ def context():
     if not selected():return None
     if os.environ.get(KEY) in COMMISSION_CONTEXTS:
         name=os.environ[KEY];authority=authority_module(name)
+        from tools.okx_overnight import f4commission_requal
         return dict(name=name,root=CONTROL/authority.ROOT_NAME,stage=CONTROL/'f4-stage-9',
             stage_name='f4-stage-9',first=authority.FIRST,deadline=authority.DEADLINE,
-            prep_end=authority.PREP_END,token=authority.TOKEN,worker_token=authority.WORKER_TOKEN,
+            prep_end=(f4commission_requal.PREP_END if name==COMMISSION_REQUAL_NAME else authority.PREP_END),
+            token=authority.TOKEN,worker_token=authority.WORKER_TOKEN,
             manifest=authority.MANIFEST,origin=CONTROL/'f4-shared/canonical-origin-stage9.json',
-            native_pair=(('native-86-2g','native-87-1g') if name==COMMISSION_CORRECTED_NAME
+            native_pair=(('native-88-2g','native-89-1g') if name==COMMISSION_REQUAL_NAME else
+                ('native-86-2g','native-87-1g') if name==COMMISSION_CORRECTED_NAME
                 else ('native-84-2g','native-85-1g')))
     if os.environ.get(KEY) in OFFLINE_CONTEXTS:
         name=os.environ[KEY];authority=authority_module(name);root=CONTROL/authority.ROOT_NAME

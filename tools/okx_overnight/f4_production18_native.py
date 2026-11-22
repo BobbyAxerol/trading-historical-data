@@ -139,6 +139,8 @@ if CONTEXT and CONTEXT['name'] in f4r_context.QUALIFIED_OLD_CONTEXTS:
     NEW+=('tests.test_okx_f4_whole_union',)
 if CONTEXT and CONTEXT['name'] in f4r_context.COMMISSION_CONTEXTS:
     NEW+=('tests.test_okx_f4commission_preflight','tests.test_okx_f4commission')
+if CONTEXT and CONTEXT['name']==f4r_context.COMMISSION_REQUAL_NAME:
+    NEW+=('tests.test_okx_f4commission_requal',)
 SOURCE_ROOTS = (MODULE, 'tools/okx_overnight/f4_production18.py',
     'tools/okx_overnight/f4complete_activation.py',
     'tools/okx_overnight/f4complete_preflight.py',
@@ -183,7 +185,8 @@ def call(argv, timeout=20):
 
 
 def folder_for(attempt, memory_gib):
-    numbers=((86,87) if CONTEXT and CONTEXT['name']==f4r_context.COMMISSION_CORRECTED_NAME else
+    numbers=((88,89) if CONTEXT and CONTEXT['name']==f4r_context.COMMISSION_REQUAL_NAME else
+        (86,87) if CONTEXT and CONTEXT['name']==f4r_context.COMMISSION_CORRECTED_NAME else
         (84,85) if CONTEXT and CONTEXT['name']==f4r_context.COMMISSION_NAME else
         (82,83) if CONTEXT and CONTEXT['name']==f4r_context.UNION_CORRECTED_NAME else
         (80,81) if CONTEXT and CONTEXT['name']==f4r_context.UNION_NAME else
@@ -354,6 +357,17 @@ def r_prior(attempt,memory_gib):
     if CONTEXT['name'] in f4r_context.COMMISSION_CONTEXTS:
         assert not CONTEXT['stage'].exists()
         starts=list(ROOT.glob('native-*-*g/native-start-intent.json'))
+        if CONTEXT['name']==f4r_context.COMMISSION_REQUAL_NAME:
+            from tools.okx_overnight.f4commission_requal import retained
+            evidence=retained(ROOT)
+            appended=json.loads(read(ROOT/'requalification-authority.json'))
+            assert sha(approved.finite.encoded(evidence))==appended['authority']['retained_sha256']
+            assert len(starts)==(2 if attempt==88 else 3)
+            if attempt==88:return None
+            assert attempt==89
+            first=folder_for(88,2);value=json.loads(read(first/'result.json'))
+            assert value['status']=='PASS' and value['failure'] is None
+            return first
         first_no=86 if CONTEXT['name']==f4r_context.COMMISSION_CORRECTED_NAME else 84
         if attempt==first_no:
             if first_no==84:assert not starts

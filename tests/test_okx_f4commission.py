@@ -192,7 +192,8 @@ class CommissioningTests(unittest.TestCase):
     def test_native_pair_and_stage_names_are_isolated(self):
         from tools.okx_overnight import f4_production18_native as native,f4_production18_runtime as runtime
         from pathlib import Path
-        for name,numbers in ((c.COMMISSION_NAME,(84,85)),(c.COMMISSION_CORRECTED_NAME,(86,87))):
+        for name,numbers in ((c.COMMISSION_NAME,(84,85)),(c.COMMISSION_CORRECTED_NAME,(86,87)),
+                (c.COMMISSION_REQUAL_NAME,(88,89))):
             with patch.dict(os.environ,{c.KEY:name}):
                 ctx=c.context()
             with patch.object(native,'CONTEXT',ctx),patch.object(native,'ROOT',ctx['root']):
