@@ -49,3 +49,33 @@ calendar/headroom/predecessor-terminal gates PASS before activation.
 Both source and configuration are separately committed before the one
 native90 start. Runtime root: state/okx_historical/phase_f_finish/20261115-F-v1/
 f4-pin-join-completion-20261122-v1. Native90 not yet run at this record.
+
+## Native90 actual failure and mandatory closeout
+
+The one native90 start has completed:1224test executions,1222PASS,
+2errors/0failures/0skips, exit1/noOOM/restart0/PID0. CID
+8980496a28c5d218edd9ac6cef5273ed2396e7f2359cc2a467afd9f602d79a96.
+Actual CPU80.861949s, workerwall81.656697s, parentelapsed84.559335s,
+read/decode1466184036B, peakRSS310780KiB. Kernel memory.peak was unavailable;
+no synthetic peak or successful qualification is inferred.
+
+Both errors are PublishCompositionTests using the real host clock with the
+retained finite consumer FINISH1795341038 (22Nov09:50:38UTC/16:50:38VN).
+This is NOT merely a fixture issue: the live finite consumer still rejects
+deadlines beyond that old FINISH. Source review also finds direct old finite
+clock checks in worker registration/supervisor, and a host-cycle path gate
+limited to stages1–3. These require explicit-context composition repair and
+regressions before any newly qualified market run; changing only test time
+would hide genuine later failures.
+
+The installed normal-slot closeout API independently observed the exact CID
+terminal and settled this successor PREP FAILED once at FULL2500CPU-s/
+48GiBread/2GiBout, actual0GET/0responseB. Old4500CPU/64GiB/2GiB and actual
+20GET/99464B remain charged. Original finite pending0, shared pending0,
+historical stop/ACK retained. Finite charged205490367CPU-ms/
+3464434922804readB/152997724160outB/111GET/562357responseB. Nothing refunded.
+
+Native91, new matching, CREATE, renewal, stage9 market, publication and timer
+installation were NOT attempted. No data/manifest/environment was changed.
+No failure retry is permitted by this card. All source, logs and receipts
+remain immutable; current status STOP_RETAINED_NO_MARKET_RETRY.

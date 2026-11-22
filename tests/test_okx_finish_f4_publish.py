@@ -27,7 +27,24 @@ class PublishCompositionTests(unittest.TestCase):
     def parameters(self,document,accounts,**changes):
         args=dict(mode='shadow',cycle='c'*64,manifest_pin='d'*64,canonical_pin='e'*64,
             deadline=FINISH,probe=b'# frozen consumer',original=b'# frozen original',accounts=accounts)
-        args.update(changes);return p.parameters(document,**args)
+        args.update(changes)
+        # A retained finite fixture must not expire with the host wall clock.
+        # This is test-only; production parameters() still reads the real time.
+        with patch.object(p.time,'time',return_value=FINISH-600):
+            return p.parameters(document,**args)
+
+    def test_real_parameter_builder_still_refuses_expired_query_clock(self):
+        document,accounts=self.inputs()
+        with patch.object(p.time,'time',return_value=FINISH),self.assertRaisesRegex(
+                ValueError,'BOUNDED_EXACT_QUERY_CLOCK'):
+            p.parameters(document,mode='shadow',cycle='c'*64,manifest_pin='d'*64,
+                canonical_pin='e'*64,deadline=FINISH,probe=b'# frozen consumer',
+                original=b'# frozen original',accounts=accounts)
+
+    def test_future_deadline_does_not_silently_extend_original_consumer_clock(self):
+        document,accounts=self.inputs()
+        with self.assertRaisesRegex(ValueError,'ORIGINAL_FINITE_CLOCK'):
+            self.parameters(document,accounts,deadline=FINISH+1)
 
     def test_three_exact_environments_and_every_historical_reader_preserved(self):
         document,accounts=self.inputs();before=deepcopy(document);rows=self.parameters(document,accounts)
