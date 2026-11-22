@@ -296,3 +296,21 @@ Source ZIP`87da17e8ea0b7d078a155c56d6f98171162f31e524b49f2cfc67388b1e3fb6be`;
 configSHA`a541def72d9b483281d1a5e78aec5b24f7a338ca5b2b599453c73651702f8da4`;
 testIDorder/multisetSHA`69d3d575161a5802f4eaf1cec67b51217cffb72b8a72c9cc8d07a97d48b6b1cb`.
 This pin is a separate review commit, not an actual native PASS.
+
+Native88 actual terminal:1211PASS/0skip/0failure/0error, Docker exit0/Pid0,
+noOOM/restart0; CPU84.491066s/wall85.741926s/read-decode1466075603B,
+peakRSS308252KiB. Actual container
+`e8184d0900166079f5e1f084c1e131658807e0297367c62e29816fb9277e19ce`.
+The pinned source/config/test multiset above were used unchanged, offline,
+without mounting canonical data. This is one native profile, not matching,
+source renewal, publication or updater commissioning.
+
+Native89 freeze is waiting through the installed normal shared build launcher;
+the prior exit75 and queued launcher have not started a container or consumed
+a native start. Do not bypass another session's slot or treat waiting as PASS.
+
+Native89 freeze obtained the normal slot and exited0, sourcecommit`9b7930d`.
+Identical ZIP`87da17e8ea0b7d078a155c56d6f98171162f31e524b49f2cfc67388b1e3fb6be`,
+461members/1211executions and identical testIDorder/multiset pin above;
+1GiB configSHA`dfb8fe88f328b601723f30ef70f7762cc9a8b3242fc41a34e36fd71afa89739e`.
+Commit this pin before the actual native89 start; freeze is not execution PASS.
