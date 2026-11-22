@@ -144,7 +144,8 @@ if CONTEXT and CONTEXT['name'] in f4r_context.COMMISSION_CONTEXTS:
 if CONTEXT and CONTEXT['name']==f4r_context.COMMISSION_REQUAL_NAME:
     NEW+=('tests.test_okx_f4commission_requal',)
 if CONTEXT and CONTEXT['name']==f4r_context.PINJOIN_NAME:
-    NEW+=('tests.test_okx_f4commission_requal','tests.test_okx_f4pinjoin')
+    NEW+=('tests.test_okx_f4commission_requal','tests.test_okx_f4pinjoin',
+        'tests.test_okx_f4_finite_clock')
 SOURCE_ROOTS = (MODULE, 'tools/okx_overnight/f4_production18.py',
     'tools/okx_overnight/f4complete_activation.py',
     'tools/okx_overnight/f4complete_preflight.py',

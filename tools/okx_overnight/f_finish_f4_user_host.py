@@ -128,6 +128,32 @@ class ActualUsers:
         lease(self.db,activation=self.activation,token=self.token,source_pin=self.source_pin,
             now_ms=int(time.time()*1000))
 
+    def finite_query_authority(self,*,cycle,deadline):
+        """Project the SAME fresh admitted worker; never grant/extend its lease."""
+        self.admitted()
+        require(getattr(self,'ongoing_host',None) is None,
+            'F4_HOST_USERS_FINITE_CLOCK_NEVER_FROM_ONGOING_AUTHORITY')
+        if deadline<=consumer.FINISH:return None
+        from tools.okx_overnight import f4r_context as context
+        value=context.context()
+        require(value is not None and value['name'] in context.COMMISSION_CONTEXTS,
+            'F4_HOST_USERS_EXPLICIT_STAGE9_FINITE_CLOCK_REQUIRED')
+        authority=context.authority_module(value['name'])
+        body,pin=authority.authority(self.db)
+        require(body['binding']==self.activation and body['worker_token']==self.token
+            and body['stage_name']==value['stage_name']=='f4-stage-9'
+            and body['first_epoch']==value['first']==consumer.STAGE9_FIRST
+            and body['deadline_epoch']==value['deadline']==consumer.STAGE9_END
+            and authority.authenticated_deadline(self.db)==consumer.STAGE9_END
+            and time.time()<deadline-30 and deadline<=consumer.STAGE9_END,
+            'F4_HOST_USERS_SAME_AUTHENTICATED_WORKER_FIXED_CARD_CLOCK')
+        consumer.pin(cycle)
+        return dict(schema=consumer.FINITE_QUERY,stage=body['stage_name'],
+            authority_sha256=pin,card_sha256=body['proposal_sha256'],
+            activation_binding=self.activation,finite_token=self.token,
+            source_zip_sha256=self.source_pin,cycle=cycle,first_epoch=body['first_epoch'],
+            hard_end_epoch=body['deadline_epoch'],query_deadline_epoch=deadline)
+
     def one(self,params,source,original_source,*,proposed_path=None):
         self.admitted();_,name=consumer.config(params,now=time.time())
         if self.ongoing_host is not None:
@@ -135,6 +161,9 @@ class ActualUsers:
                 'F4_HOST_USERS_EXACT_ORIGINAL_ONGOING_QUERY_AUTHORITY')
         else:
             require('ongoing_work' not in params, 'F4_HOST_USERS_NO_ONGOING_PARAMS_IN_FINITE_RUNNER')
+            require(params.get('finite_work')==self.finite_query_authority(
+                cycle=params['cycle'],deadline=params['deadline_epoch']),
+                'F4_HOST_USERS_EXACT_ORIGINAL_FINITE_QUERY_AUTHORITY')
         require(params['mode'] in {'shadow','post'},'F4_HOST_USERS_NEW_CANDIDATE_OR_POST_ONLY')
         record=pwd.getpwnam(params['username'])
         require(record.pw_uid == params['uid'] and record.pw_gid == params['gid']

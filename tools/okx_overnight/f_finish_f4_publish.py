@@ -56,10 +56,12 @@ def sources(raw,pin):
 
 
 def parameters(document,*,mode,cycle,manifest_pin,canonical_pin,deadline,probe,original,accounts,
-        ongoing_host=None):
+        ongoing_host=None,finite_host=None):
     """Pure explicit parameters; actual accounts are independently checked by runner."""
     require(mode in {'shadow','post'} and type(document) is dict
         and type(accounts) is list and len(accounts)==3,'F4_PUBLISH_EXACT_FINITE_QUERY_INPUTS')
+    require(finite_host is None or type(finite_host) is ActualUsers and ongoing_host is None
+        and finite_host.ongoing_host is None,'F4_PUBLISH_EXACT_TYPED_FINITE_HOST_NO_ONGOING_MIX')
     entries={v['dataset_id']:v for v in document['datasets']}
     require(len(entries)==len(document['datasets']) and set(consumer.IDS)<=set(entries),
         'F4_PUBLISH_ALL_SIX_PROVENANCE_PRESERVED')
@@ -79,6 +81,9 @@ def parameters(document,*,mode,cycle,manifest_pin,canonical_pin,deadline,probe,o
                 and deadline == ongoing_host.work.deadline_ms/1000,
                 'F4_PUBLISH_EXACT_TYPED_ONGOING_WORK_CLOCK')
             p['ongoing_work']=ongoing_host.query_authority()
+        elif finite_host is not None:
+            finite_work=finite_host.finite_query_authority(cycle=cycle,deadline=deadline)
+            if finite_work is not None:p['finite_work']=finite_work
         consumer.config(p,now=time.time());result.append(p)
     return result
 
@@ -172,7 +177,8 @@ def publish(folder,*,source,command,registration_pin,db=None,shared=None,guard,c
             return parameters(document,mode=mode,cycle=reg['cycle_sha256'],
                 manifest_pin=report['manifest_sha256'],canonical_pin=canonical_pin,
                 deadline=reg['deadline_epoch'] if ongoing_host is None else ongoing_host.work.deadline_ms/1000,
-                probe=probe,original=original,accounts=accounts,ongoing_host=ongoing_host)
+                probe=probe,original=original,accounts=accounts,ongoing_host=ongoing_host,
+                finite_host=units if ongoing_host is None else None)
         before=units.three(params('shadow',reg['manifest_sha256']),probe,original,proposed_path=proposed)
         bounds.call('placement',place.unchanged)
         cas=bounds.call('placement',place.commit);exclusive_json(work/'cas-readback.json',cas)

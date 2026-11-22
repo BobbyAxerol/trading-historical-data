@@ -75,6 +75,7 @@ def deny_child_processes(event,args):
 
 def registration(reg,*,relative,now):
     """Validate frozen content only; supplied hashes are not source proof."""
+    from tools.okx_overnight import f4r_context
     require(type(reg) is dict and reg.get('schema')==SCHEMA
         and type(relative) is str and re.fullmatch(__import__('tools.okx_overnight.f4r_context',fromlist=['stage_pattern']).stage_pattern()+r'/(fixtures|canary|scheduled)',relative) # legacy f4-stage-[1-4]
         and reg.get('relative_folder')==relative and reg.get('mode')==relative.split('/')[1]
@@ -85,7 +86,7 @@ def registration(reg,*,relative,now):
     for field in ('phase_started_epoch','deadline_epoch'):
         require(type(reg.get(field)) in (int,float) and math.isfinite(reg[field]),'F4_WORKER_ORIGINAL_FINITE_CLOCK')
     require(finite.ACTIVATED<=reg['phase_started_epoch']<=now<reg['deadline_epoch']-60
-        and reg['deadline_epoch']<=finite.DEADLINE,'F4_WORKER_NO_PHASE_OR_F_CLOCK_RESET')
+        and reg['deadline_epoch']<=f4r_context.finite_clock_limit(),'F4_WORKER_NO_PHASE_OR_F_CLOCK_RESET')
     limits=costs(**reg.get('work_limits',{}))
     require(reg.get('work_limits')==limits
         and limits['requests']==limits['response_bytes']==0 and limits['cpu_millis']>60000

@@ -123,6 +123,7 @@ def watchdog_argv(*,cid,command,source_pin,name,deadline,now):
     starting Docker. Never remove the container: retain actual terminal facts.
     Root controls touch only this named CID after checking original image/Cmd.
     """
+    from tools.okx_overnight import f4r_context
     finite.digest(cid);finite.digest(source_pin)
     require(type(name) is str and name.startswith('primus-hmd-okx-f4-')
         and all(c in 'abcdefghijklmnopqrstuvwxyz0123456789-' for c in name)
@@ -130,7 +131,7 @@ def watchdog_argv(*,cid,command,source_pin,name,deadline,now):
         and all(type(v) is str and '\x00' not in v and 0<len(v)<=65536 for v in command)
         and sum(map(len,command))<=32768
         and all(type(v) in (int,float) and math.isfinite(v) for v in (deadline,now))
-        and finite.ACTIVATED<=now<deadline-90 and deadline<=finite.DEADLINE,
+        and finite.ACTIVATED<=now<deadline-90 and deadline<=f4r_context.finite_clock_limit(),
         'F4_SUPERVISOR_FINITE_EXACT_WATCHDOG_NOT_ONGOING_SERVICE')
     code=('import json,subprocess;'
         f'cid={cid!r};expected={command!r};'
@@ -243,11 +244,12 @@ def run_one(*,folder,mode,name,source,command,reg,registration_pin,db,activation
     registration_identity=pin_identity(folder/'registration.json',registration_pin)
     budget=lease(db,activation=activation,token=token,
         source_pin=source_pin,now_ms=int(clock()*1000))
+    from tools.okx_overnight import f4r_context
     require(a.document(folder/'registration.json')==reg
         and reg.get('mode')==mode and reg.get('source_zip_sha256')==source_pin
         and reg.get('finite_token')==token
         and type(reg.get('deadline_epoch')) in (int,float)
-        and reg['deadline_epoch']<=finite.DEADLINE and clock()<reg['deadline_epoch']-90,
+        and reg['deadline_epoch']<=f4r_context.finite_clock_limit() and clock()<reg['deadline_epoch']-90,
         'F4_SUPERVISOR_ORIGINAL_FROZEN_SUBSTAGE_REGISTRATION')
     for fn in (admit,guard,watchdog_install,clock,sleep):require(callable(fn),'F4_SUPERVISOR_REQUIRED_ACTUAL_HOST_GATES')
     require(not any((folder/name).exists() for name in ('launch-intent.json','container.json','terminal.json','failure.json',

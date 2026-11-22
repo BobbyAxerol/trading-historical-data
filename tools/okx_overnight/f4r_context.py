@@ -261,6 +261,25 @@ def stage_pattern():
     if os.environ.get(KEY) in JOURNAL_CONTEXTS:return 'f4-stage-[1-6]'
     return 'f4-stage-[1-5]' if os.environ.get(KEY) in NOW_CONTEXTS else 'f4-stage-[1-4]'
 
+
+def finite_clock_limit():
+    """Pure content bound, NOT ledger authority or permission to start IO.
+
+    The stage9 card already has a different, fixed hard end. Actual callers
+    still authenticate its immutable authority and SAME pending worker lease.
+    Never mutate the retained finite budget's global policy/default deadline.
+    """
+    name=os.environ.get(KEY)
+    if name in COMMISSION_CONTEXTS:return authority_module(name).DEADLINE
+    from tools.okx_overnight.f_finish_budget import DEADLINE
+    return DEADLINE
+
+
+def live_stage_names():
+    """Content-only path gate; the actual host still authenticates both DBs."""
+    return tuple('f4-stage-'+str(n) for n in range(1,
+        10 if os.environ.get(KEY) in COMMISSION_CONTEXTS else 4))
+
 def expanded_cap(name=None):
     return (6 if (os.environ.get(KEY) if name is None else name) in (*NOW_CONTEXTS,*OFFLINE_CONTEXTS) else 4)*1024**2
 

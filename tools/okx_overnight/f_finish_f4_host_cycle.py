@@ -69,11 +69,13 @@ def authenticate(folder,*,source,command,registration_pin,db,shared,guard,charge
     helpers, but cannot inject a storage path, inspect callback or green
     attestation to turn those fixtures into actual host/source acceptance.
     """
+    from tools.okx_overnight import f4r_context
     normal_slot();guard();root=Path(profile.CONTROL);folder=Path(folder)
     require(folder.is_absolute() and folder.resolve()==folder and folder.is_dir()
         and folder.is_relative_to(root),'F4_HOST_CYCLE_OWN_ORIGINAL_PHYSICAL_FOLDER')
     relative=folder.relative_to(root).as_posix()
-    require(relative in {f'f4-stage-{n}/{m}' for n in (1,2,3) for m in ('canary','scheduled')},
+    require(relative in {stage+'/'+m for stage in f4r_context.live_stage_names()
+        for m in ('canary','scheduled')},
         'F4_HOST_CYCLE_ONLY_ORIGINAL_LIVE_SUBSTAGE')
     pins={}
     def read(name,maximum,pin=None):

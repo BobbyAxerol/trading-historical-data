@@ -27,6 +27,12 @@ IDS = ('okx_ohlcv_1m_v1', 'okx_futures_metrics_5m_v1', 'okx_daily_universe_v1',
     'okx_core_history_v1', 'okx_rfq_public_executions_v1', 'okx_nitro_market_history_v1')
 CPU, WALL, READ, DECODE = 45, 90, 768*MIB, 128*MIB
 ONGOING_QUERY = 'HMD_F4_ONGOING_INSTALLED_QUERY_WORK_V1'
+FINITE_QUERY = 'HMD_F4_AUTHENTICATED_FINITE_INSTALLED_QUERY_V1'
+# A read-only projection of the already approved stage9 clock, not a grant.
+# Only ActualUsers, after fresh authority AND pending-WORKER authentication,
+# may attach this envelope. Legacy/default and ongoing clocks stay separate.
+STAGE9_FIRST,STAGE9_END = 1795331851,1795417200
+STAGE9_TOKEN = 'a2aa2d7b4c4120f22bd3dee78caa6ded4c04fb38594cb600279450b4341d2119'
 
 
 def require(ok, reason):
@@ -47,7 +53,7 @@ def config(p, *, now):
         'mode', 'cycle', 'manifest_sha256', 'canonical_manifest_sha256', 'references',
         'artifact_reference', 'reader_artifact_references', 'deadline_epoch',
         'probe_source_sha256', 'authenticator_sha256'}
-    require(type(p) is dict and set(p) in (fields, fields | {'ongoing_work'}),
+    require(type(p) is dict and set(p) in (fields, fields | {'ongoing_work'}, fields | {'finite_work'}),
         'F4_USER_EXACT_CONFIG')
     uid = {'bobby': 1000, 'thanhvuong': 1001}.get(p['username'])
     require(uid is not None and type(p['uid']) is type(p['gid']) is int
@@ -60,7 +66,24 @@ def config(p, *, now):
     require(p['mode'] in {'baseline', 'shadow', 'post'}
         and type(p['deadline_epoch']) in (int, float) and math.isfinite(p['deadline_epoch'])
         and now < p['deadline_epoch']-30, 'F4_USER_BOUNDED_EXACT_QUERY_CLOCK')
-    if 'ongoing_work' not in p:
+    if 'finite_work' in p:
+        authority=p['finite_work']
+        require(type(authority) is dict and set(authority)=={'schema','stage',
+            'authority_sha256','card_sha256','activation_binding','finite_token',
+            'source_zip_sha256','cycle','first_epoch','hard_end_epoch','query_deadline_epoch'}
+            and authority['schema']==FINITE_QUERY and authority['stage']=='f4-stage-9'
+            and p['mode'] in {'shadow','post'} and authority['cycle']==p['cycle']
+            and type(authority['first_epoch']) is type(authority['hard_end_epoch']) is int
+            and authority['first_epoch']==STAGE9_FIRST and authority['hard_end_epoch']==STAGE9_END
+            and authority['finite_token']==STAGE9_TOKEN
+            and type(authority['query_deadline_epoch']) in (int,float)
+            and authority['query_deadline_epoch']==p['deadline_epoch']
+            and STAGE9_FIRST<=now<p['deadline_epoch']-30
+            and p['deadline_epoch']<=STAGE9_END,
+            'F4_USER_AUTHENTICATED_FIXED_STAGE9_FINITE_QUERY_NOT_NEW_AUTHORITY')
+        for key in ('authority_sha256','card_sha256','activation_binding',
+                'finite_token','source_zip_sha256','cycle'):pin(authority[key])
+    elif 'ongoing_work' not in p:
         require(p['deadline_epoch'] <= FINISH, 'F4_USER_ORIGINAL_FINITE_CLOCK')
     else:
         authority = p['ongoing_work']
