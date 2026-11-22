@@ -153,3 +153,11 @@ config SHA `4d78e64fdf1e61689242271f3be9f094dfbc7639c6907e70d39dd2f1485d08bd`.
 459members,1200expected executions, retained1173multiset intact.
 Expected-ID SHA
 `017696a0bf4c7c9a6aab2679487aae2d3e117ef6927a32d6ec1640035adebe6a`.
+
+Native86 actual PASS1200/0skip/0failure/0error; CID
+`5a2b23df7147cc320662bcbd26561d3d99f58826844cde5c94b82398c94fc59e`,
+exit0/Pid0/noOOM/restart0. CPU85.662546s,wall88.115276s,
+read/decode1466031107B,RSS310112KiB. This is offline qualification only.
+Native87,1GiB config SHA
+`2f22c270a83bbbc3ba85206379d9e90c9f9add255cf197b2eb90fa9ad2a0a2bb`,
+same ZIP/test IDs/1200executions/459members. No source/fixture changes.
