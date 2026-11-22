@@ -314,3 +314,12 @@ Identical ZIP`87da17e8ea0b7d078a155c56d6f98171162f31e524b49f2cfc67388b1e3fb6be`,
 461members/1211executions and identical testIDorder/multiset pin above;
 1GiB configSHA`dfb8fe88f328b601723f30ef70f7762cc9a8b3242fc41a34e36fd71afa89739e`.
 Commit this pin before the actual native89 start; freeze is not execution PASS.
+
+Native89 actual terminal:1211PASS/0skip/0failure/0error, exit0/Pid0,
+noOOM/restart0, CPU80.322199s/wall81.087875s/read-decode1466072837B,
+peakRSS307548KiB. Actual1GiB container
+`d73b91d37a2138eaf8ea49106b0e8c3e25409ea5ca20a20a7effaec0d645affb`.
+Both new native profiles now qualify the exact same committed ZIP and suite;
+all4native starts used. No provider request, canonical mount or consumer
+publication occurred. Next is the distinct one-shot finite then ongoing
+matching; no replay of the old failed finite receipt.
