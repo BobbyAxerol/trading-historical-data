@@ -10,6 +10,9 @@ from tools.okx_overnight import f_finish_budget as finite,n04_budget as daily
 
 
 class CommissioningTests(unittest.TestCase):
+    def setUp(self):a._DEADLINE_WITNESSES.clear()
+    def tearDown(self):a._DEADLINE_WITNESSES.clear()
+
     def body(self):
         return dict(deepcopy(a.expected()),source_sha256='a'*64,parent_authority_sha256='b'*64)
 
@@ -95,13 +98,62 @@ class CommissioningTests(unittest.TestCase):
             self.assertFalse(a.exists(db))
 
     def test_deadline_extension_requires_exact_selected_authority(self):
+        body=self.body();raw=finite.encoded(body).decode()
+        import hashlib
+        pin=hashlib.sha256(raw.encode()).hexdigest()
         with sqlite3.connect(':memory:') as db,patch.object(a,'exists',return_value=True),\
-                patch.object(a,'authority',return_value=(self.body(),'c'*64)) as check:
+                patch.object(a,'authority',return_value=(body,pin)) as check:
+            db.execute('CREATE TABLE '+a.TABLE+'(body,sha256)')
+            db.execute('INSERT INTO '+a.TABLE+' VALUES(?,?)',(raw,pin))
             with patch.dict(os.environ,{c.KEY:c.COMMISSION_NAME}):
                 self.assertEqual(finite.effective_deadline(db),a.DEADLINE)
             with patch.dict(os.environ,{c.KEY:''}):
                 self.assertEqual(finite.effective_deadline(db),finite.DEADLINE)
             check.assert_called_once()
+
+    def deadline_fixture(self,db):
+        import hashlib
+        body=self.body();raw=finite.encoded(body).decode();pin=hashlib.sha256(raw.encode()).hexdigest()
+        db.execute('CREATE TABLE '+a.TABLE+'(body,sha256)')
+        db.execute('INSERT INTO '+a.TABLE+' VALUES(?,?)',(raw,pin))
+        return body,pin
+
+    def test_hot_deadline_retains_record_check_without_recursive_authority_per_row(self):
+        with sqlite3.connect(':memory:') as db:
+            proof=self.deadline_fixture(db)
+            with patch.object(a,'authority',return_value=proof) as check,\
+                    patch.object(a.time,'monotonic',return_value=100) as clock:
+                for _ in range(10000):self.assertEqual(a.authenticated_deadline(db),a.DEADLINE)
+                check.assert_called_once()
+                clock.return_value=114.999;a.authenticated_deadline(db);check.assert_called_once()
+                clock.return_value=115;a.authenticated_deadline(db);self.assertEqual(check.call_count,2)
+                clock.return_value=130;check.side_effect=RuntimeError('generated ancestor changed')
+                with self.assertRaises(RuntimeError):a.authenticated_deadline(db)
+
+    def test_deadline_changed_or_missing_record_fails_before_interval(self):
+        with sqlite3.connect(':memory:') as db:
+            proof=self.deadline_fixture(db)
+            with patch.object(a,'authority',return_value=proof) as check,patch.object(a.time,'monotonic',return_value=100):
+                a.authenticated_deadline(db)
+                db.execute('UPDATE '+a.TABLE+" SET sha256='changed'")
+                with self.assertRaises(Exception):a.authenticated_deadline(db)
+                self.assertEqual(check.call_count,1)
+                db.execute('DELETE FROM '+a.TABLE)
+                with self.assertRaises(Exception):a.authenticated_deadline(db)
+
+    def test_deadline_witness_never_crosses_connections_or_unbounded_memory(self):
+        connections=[sqlite3.connect(':memory:') for _ in range(6)]
+        try:
+            proofs=[self.deadline_fixture(db) for db in connections]
+            with patch.object(a,'authority',side_effect=proofs) as check,patch.object(a.time,'monotonic',return_value=100):
+                for db in connections:a.authenticated_deadline(db)
+                self.assertEqual(check.call_count,6)
+                self.assertEqual(len(a._DEADLINE_WITNESSES),4)
+                self.assertNotIn(connections[0],a._DEADLINE_WITNESSES)
+            connections[-1].close()
+            with self.assertRaises(sqlite3.ProgrammingError):a.authenticated_deadline(connections[-1])
+        finally:
+            for db in connections:db.close()
 
     def test_changed_old_history_never_grants_successor(self):
         with sqlite3.connect(':memory:') as db,patch.object(a,'exists',return_value=True),\

@@ -161,3 +161,66 @@ read/decode1466031107B,RSS310112KiB. This is offline qualification only.
 Native87,1GiB config SHA
 `2f22c270a83bbbc3ba85206379d9e90c9f9add255cf197b2eb90fa9ad2a0a2bb`,
 same ZIP/test IDs/1200executions/459members. No source/fixture changes.
+
+## Matching finite — STOP_RETAINED_NO_RETRY
+
+Native87 PASS1200/0skip/0failure/0error,exit0/Pid0/noOOM/restart0;
+CID `95694b43d30caf34036c56b5677d2d77d6d6fda30ab344db043462de9ea267e3`.
+CPU82.172496s,wall84.945133s,read/decode1466029402B,RSS312016KiB.
+
+Matching finite CID
+`5486e7e70fda158c71d26fca4dae12f9b99f0fceeab8e6fb2a33b85536f8f040`,
+actual started08:19:44UTC,finished08:30:15UTC,exited1/Pid0/noOOM/restart0.
+Preserved worker result and outer terminal independently: outer assertion
+records nonzero exit; inner original exception chain records
+`F4_WORKER_CPU_READ_TEMP_OUTPUT_GROWTH_OR_TIME_STOP` at the CPU forward fence.
+Measured570.037794CPU-s/630.210456wall-s/7468745198read-decodeB;600CPU
+envelope correctly holds30CPU forward reserve. OLD itself231.278232CPU-s,
+under unchanged240; no resource guard was relaxed. Conservative matching
+630CPU/16GiB/411041792outputB remains INSIDE the original full PREP obligation,
+not an additional free/second debit. Scratch/checkpoint/output retained.
+
+All9752physical SHA files,1412234859referencedB,completed before the stop.
+This is not complete data/union acceptance. No ongoing matching, CREATE-only,
+renewal, stage9 market reservation/start, manifest CAS or updater installation.
+Do not reuse native86/87 PASS for a changed source or retry this matching slot.
+
+### Root cause and source-only correction, not a retry grant
+
+My new `effective_deadline()` called the complete historical authority chain
+on EACH hot `_meta()` guard invocation. Qualification observes ~130000guard
+calls; the prior version spent7.21CPU-s in ledger_meta/129936calls, while the
+new version already spent233.84CPU-s/27238calls. This is a wiring/performance
+regression, not upstream source failure, data loss, lack of RAM or a need to
+download the payload again.
+
+Candidate fix: authenticate the full chain on first use of each exact SQLite
+connection, compare the immutable authority record bytes/pin EVERY call and
+re-authenticate full ancestry at most15seconds apart (existing pin cadence).
+At most4connection witnesses; no transfer between connections, no auto-repin,
+changed/missing records fail immediately. Fresh clock/stop/ACK/lease/IO/OOM/
+growth and full headroom/admission authentication remain unchanged.
+
+100focused tests PASS/0skip,1.922s,including10000hot fixture checks,15s refresh,
+ancestry failure,tampering/missing record,cross-connection and bounded cache.
+Read-only benchmark on the ORIGINAL database in normal1CPU/1GiB build scope:
+100deep validations0.660936914CPU-s;10000correctedhot `_meta` calls
+0.489458715CPU-s,~135x lower CPU per call,SQLite total_changes=0.
+This is NOT frozen native/matching/commissioning PASS for the candidate.
+
+At08:35:36UTC: stage8 still exact FAILED/0GET/0response; stage9 market token
+absent and stage9 directory absent. Original PREP remains PENDING_RESERVED,
+full4500CPU/64GiB/2GiB/20GET/16MiB held once, actual0newGET/0response.
+Shared0pending. Health healthy/no blocked checks/B0pass_with_accepted_waivers.
+Manifest still exact `c64ebe764f7e17b3a4b5e00c8a95be91e1ecbeadd4c39965d86364562ef6673b`.
+No active commissioning worker; old services untouched. Reserved network
+headroom is not actual traffic. All old costs/refusal and both failed
+invocations remain retained.
+
+Current card forbids matching retry. Further execution of the candidate needs
+explicit new qualification-start authority and a fresh all-stage cost/clock
+fit, not replay/overwrite of a used slot. No extra native/matching start,
+quota reallocation or clock extension has been activated. Original PREP end
+10:17:31UTC and hard end23Nov07:00UTC remain unchanged; after the PREP window
+no candidate start is permitted. Keep the full pending obligation until its
+one-time original-API settlement; never refund it as zero actual cost.

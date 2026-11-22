@@ -137,8 +137,7 @@ def effective_deadline(db):
     if os.environ.get(context.KEY) in context.COMMISSION_CONTEXTS:
         from tools.okx_overnight import f4commission_authority as commission
         if commission.exists(db):
-            commission.authority(db)
-            return commission.DEADLINE
+            return commission.authenticated_deadline(db)
     return DEADLINE
 
 

@@ -1,6 +1,8 @@
 """Explicit stage9 successor; all eight consumed market generations retained."""
 import hashlib
 import json
+import time
+from collections import OrderedDict
 from tools.okx_overnight import f4union_authority as parent, f4fit_authority as market
 from tools.okx_overnight import f_finish_budget as finite, f4commission_preflight as preflight
 
@@ -48,6 +50,37 @@ OLD_HISTORY=[('BLOCKED','PRECREATE_DECIMAL_REGISTRATION'),('BLOCKED','PRECREATE_
     ('BLOCKED','PRECREATE_CONTAINER_NAME_VALIDATION'),('BLOCKED','OWNER_APPROVED_PRE_PROVIDER_HANDOFF'),
     ('FAILED','JOURNAL_ISOLATION_MARKET_FAILURE_RETAINED'),('FAILED','FULL_UNIVERSE_OLD_PHASE_FAILURE_RETAINED'),
     ('FAILED','SOURCE_EMPTY_BNB_NATIVE_METRICS_RETAINED'),('FAILED','OLD_FREEZE_CPU_STOP_BEFORE_PROVIDER_RETAINED')]
+
+# Bounded, process-local witnesses of one exact SQLite connection/immutable
+# record. Never cache clock/stop/ACK/lease/resource/growth observations.
+_DEADLINE_WITNESSES=OrderedDict()
+
+
+def authenticated_deadline(db):
+    """Exact record every call; full ancestry at first call and <=15s cadence.
+
+    The original hot _meta path must not recursively re-parse the entire
+    historical authority chain ~130,000 times per scan. Fresh clock/stop and
+    every original guard remain in the caller. A changed/missing record fails
+    immediately, not an auto-refresh. New connections never inherit a witness.
+    Full headroom/admission APIs still authenticate the complete chain.
+    """
+    rows=db.execute('SELECT body,sha256 FROM '+TABLE).fetchall()
+    finite.require(len(rows)==1,'F4COMMISSION_ONE_EXACT_DEADLINE_RECORD')
+    raw,pin=tuple(rows[0]);stamp=time.monotonic()
+    prior=_DEADLINE_WITNESSES.get(db)
+    if prior is not None:
+        finite.require((raw,pin)==prior[:2] and stamp>=prior[2],
+            'F4COMMISSION_IMMUTABLE_DEADLINE_WITNESS_NO_AUTO_REPIN')
+    if prior is None or stamp-prior[2]>=15:
+        body,verified=authority(db)
+        finite.require(pin==verified and finite.encoded(body).decode()==raw,
+            'F4COMMISSION_FULL_ANCESTRY_VERIFIED_BEFORE_CLOCK_EXTENSION')
+        if prior is None and len(_DEADLINE_WITNESSES)>=4:
+            _DEADLINE_WITNESSES.popitem(last=False)
+        _DEADLINE_WITNESSES[db]=(raw,pin,stamp)
+    _DEADLINE_WITNESSES.move_to_end(db)
+    return DEADLINE
 
 
 def health():return parent.health()
