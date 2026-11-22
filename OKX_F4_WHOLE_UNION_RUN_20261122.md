@@ -47,3 +47,17 @@ Attempt80 (2GiB), source commit
 - source ZIP `c7ae8948167c7b67f937cac4f9a797ba01c9736e9f8b3d5933475c4c98f80ee0`
 - exact1173 test IDs SHA `922cfe31968c7220606b37f30052127ffdd40ab30873bf6b5b3a65e9708c8f97`
 -452 source members; container NOT_STARTED at pin commit.
+
+Attempt80 actual result: **1173 PASS,0failures,0errors,0skip**;
+89.160422CPU-s,90.969415wall-s,1465856754read/decode bytes,
+309912KiB peakRSS. Container
+`99fb4e51ee9755b9e407bcb4b96d8ecb15d4dafe357c21842f2d3d3674020d3b`
+terminal exit0/noOOM/restart0. No canonical mount, network or market start.
+
+Attempt81 (1GiB), source commit
+`38f1d1a0b1faaad57698fc7113e705d26bc608d1`:
+
+- config SHA `3357d68ec4fb405f155b6dc7a189093582bf439be8681ae4f1dc2843080acc95`
+- identical source ZIP `c7ae8948167c7b67f937cac4f9a797ba01c9736e9f8b3d5933475c4c98f80ee0`
+- identical1173 IDs SHA `922cfe31968c7220606b37f30052127ffdd40ab30873bf6b5b3a65e9708c8f97`
+-452 source members; container NOT_STARTED at pin commit.
