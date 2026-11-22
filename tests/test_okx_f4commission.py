@@ -151,6 +151,20 @@ class CommissioningTests(unittest.TestCase):
             with patch.object(runtime,'CONTEXT',ctx):
                 self.assertEqual(runtime.container_name('canary'),'primus-hmd-okx-f4-commission-stage9-canary')
 
+    def test_prestart_witness_is_revalidated_never_overwritten(self):
+        from tools.okx_overnight import f4_production18_native as native
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        value=dict(status='FROZEN_SYSTEM_METADATA_PASS_NOT_COMMISSIONING',source_zip_sha256='a'*64)
+        with TemporaryDirectory() as path,patch.object(native,'CONTEXT',dict(name=c.COMMISSION_NAME)):
+            folder=Path(path)
+            native.system_preflight_record(folder,value)
+            p=folder/'system310-preflight.json';before=p.stat();raw=p.read_bytes()
+            native.system_preflight_record(folder,value)
+            self.assertEqual((p.stat().st_ino,p.stat().st_mtime_ns,p.read_bytes()),
+                (before.st_ino,before.st_mtime_ns,raw))
+            with self.assertRaises(Exception):native.system_preflight_record(folder,dict(value,source_zip_sha256='b'*64))
+
     def test_dated_commission_caps_expire_and_ordinary_caps_unchanged(self):
         from tools.okx_overnight import f4now_day as day
         self.assertEqual(set(a.DATED_CAPS),{20779,20780})

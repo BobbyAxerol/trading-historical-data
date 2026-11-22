@@ -128,3 +128,20 @@ Test-ID multiset/order SHA
 `46510ca723e545c1e166ba9a8d1798a3d601b950e294a2b5407963168d0a4626`.
 Freeze is not a test PASS or market admission;2GiB→1GiB native results and
 both same-source matching measurements must PASS before renewal/market.
+
+### Technical correction before any native start
+
+Native84 run first stopped at `N_HOST_MEMORY_FLOOR` before start-intent:
+available approximately7.7GiB below8GiB. Its successful Python3.10 metadata
+preflight had already been written. At08:09UTC host memory recovered to8.2GiB;
+the next pre-start invocation hit `FileExistsError` on that exclusive receipt.
+No container/create/start-intent/result, GET or matching start occurred.
+Neither invocation is claimed as native PASS or a consumed container start.
+
+Keep native84 ZIP/config/system receipt untouched. Corrective pair86/87,
+already inside the card's maximum4native starts, uses a fresh committed ZIP.
+The correction revalidates an identical existing system witness without
+overwriting it and explicitly permits a zero-start preflight correction only
+against these exact native84 config/ZIP pins and no matching start. It never
+fabricates a failed terminal container.29focused fixture/native/context tests
+PASS/0skip,0.403s. Same PREP reservation, fixed clock and all historical costs.

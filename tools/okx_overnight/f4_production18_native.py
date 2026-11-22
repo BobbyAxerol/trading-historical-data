@@ -358,9 +358,21 @@ def r_prior(attempt,memory_gib):
         if attempt==first_no:
             if first_no==84:assert not starts
             else:
-                assert 1<=len(starts)<=2
-                assert any(json.loads(read(p.parent/'result.json'))['status']!='PASS' for p in starts)
-                assert all((p.parent/'inspect.json').is_file() for p in starts)
+                if starts:
+                    assert 1<=len(starts)<=2
+                    assert any(json.loads(read(p.parent/'result.json'))['status']!='PASS' for p in starts)
+                    assert all((p.parent/'inspect.json').is_file() for p in starts)
+                else:
+                    # A pre-start host refusal is not a fabricated failed
+                    # container. Retain its source/config/receipt untouched.
+                    first=ROOT/'native-84-2g'
+                    assert sha(read(first/'config.json'))=='5930df9bb1954ceb2bb2b7a290d6a97423c3ad96aadc30722cad437ee6b644c7'
+                    assert sha(read(first/'source.zip'))=='97797c1e1cf4ad11ef7ba1f910813ead459f2239fa02caac90cdd1b7c32c3ce9'
+                    witness=json.loads(read(first/'system310-preflight.json'))
+                    assert witness['source_zip_sha256']=='97797c1e1cf4ad11ef7ba1f910813ead459f2239fa02caac90cdd1b7c32c3ce9'
+                    assert witness['status']=='FROZEN_SYSTEM_METADATA_PASS_NOT_COMMISSIONING'
+                    assert not any((first/v).exists() for v in ('native-start-intent.json','launch.json','result.json'))
+                    assert not list(ROOT.glob('full-density-*/*/created.json'))
             return None
         assert attempt==first_no+1
         first=folder_for(first_no,2);value=json.loads(read(first/'result.json'))
@@ -1025,6 +1037,13 @@ def logs(cid):
         process.stdout.close()
 
 
+def system_preflight_record(folder,compatible):
+    path=folder/'system310-preflight.json'
+    if CONTEXT and CONTEXT['name'] in f4r_context.COMMISSION_CONTEXTS and path.exists():
+        assert json.loads(read(path))==compatible,'F4COMMISSION_RETAIN_EXACT_PREFLIGHT_NO_OVERWRITE'
+    else:exclusive_json(path,compatible)
+
+
 def run(attempt=1, memory_gib=2):
     normal_slot(); resource.setrlimit(resource.RLIMIT_CPU, (55, 60))
     if CONTEXT and CONTEXT['name'] in f4r_context.QUALIFICATION_CONTEXTS:
@@ -1068,7 +1087,7 @@ def run(attempt=1, memory_gib=2):
         assert compatible['version']==[3,10] and compatible['imports']==9
         assert compatible['source_zip_sha256']==config['source_zip_sha256']
         assert compatible['status']=='FROZEN_SYSTEM_METADATA_PASS_NOT_COMMISSIONING'
-        exclusive_json(folder/'system310-preflight.json',compatible)
+        system_preflight_record(folder,compatible)
     starts = list(ROOT.glob('native-*-*g/native-start-intent.json'))
     maximum=count.maximum()
     assert attempt<=maximum and len(starts)<maximum and not (folder/'native-start-intent.json').exists()
