@@ -145,3 +145,11 @@ overwriting it and explicitly permits a zero-start preflight correction only
 against these exact native84 config/ZIP pins and no matching start. It never
 fabricates a failed terminal container.29focused fixture/native/context tests
 PASS/0skip,0.403s. Same PREP reservation, fixed clock and all historical costs.
+
+Corrected source commit `729baaf8ff1b4ebae10a7c1381f4cca44145e823`.
+Native86,2GiB ZIP
+`d3b6c412d4c5515a0789861750bf5bf0b1739a10f234a235851e53d62c6418bb`;
+config SHA `4d78e64fdf1e61689242271f3be9f094dfbc7639c6907e70d39dd2f1485d08bd`.
+459members,1200expected executions, retained1173multiset intact.
+Expected-ID SHA
+`017696a0bf4c7c9a6aab2679487aae2d3e117ef6927a32d6ec1640035adebe6a`.
