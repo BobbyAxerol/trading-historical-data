@@ -323,3 +323,30 @@ Both new native profiles now qualify the exact same committed ZIP and suite;
 all4native starts used. No provider request, canonical mount or consumer
 publication occurred. Next is the distinct one-shot finite then ongoing
 matching; no replay of the old failed finite receipt.
+
+Requalified finite matching PASS, actual container
+`a385c79dec3d265c10da1b8b9d68393193588e267fd84f6bce7948264a6a4861`,
+exit0/Pid0/noOOM/restart0. CPU205.797132s/wall240.254191s/read-decode
+9023786215B, peakRSS265688KiB; retained allocated271519744B includes
+271491072Bscratch. Full physical SHA9752files/1412234859referencedB checked.
+Same committed native ZIP; no provider requests or public placement.
+The repaired hot ledger check used17.776484CPU-s/129922calls, rather than
+the failed version233.84CPU-s/27238calls; no fresh safety guard was removed.
+This PASS qualifies finite density only, not commissioning. Ongoing uses
+the separate final authorized matching start,1CPU/1GiB, same source.
+
+Requalified ongoing matching PASS, actual container
+`4ece05d88b7201a5803728bb615ab31a86b416b37502265105b7e58eda474010`,
+exit0/Pid0/noOOM/restart0. CPU322.065632s/wall342.254211s/read-decode
+12654465210B, peakRSS259144KiB; retained allocated401981440B includes
+401952768Bscratch. Again9752physical SHA files/1412234859referencedB checked.
+Daily finalizer47.146974CPU-s/1423044549readB/49.744127wall-s. Both matching
+profiles PASS under the unchanged limits; all3matching starts now used.
+
+CREATE-only actual container
+`2f35e9cdd9e821ef3c241ffbcd1707af7a3692df8eeacaa44499ce15884df18b`
+inspected in CREATED state, never started, same ZIP; no GET. Exact renewal
+config is now recorded in`configs/okx_f4_commission_renewal_20261122.json`:
+one20GET latestmetrics proof, originalfirst/wholeend retained, amendedPREPend.
+Commit config before its sole execution; neither CREATE nor config publication
+claims source proof, market PASS, manifest CAS or updater commissioning.
