@@ -224,3 +224,37 @@ quota reallocation or clock extension has been activated. Original PREP end
 10:17:31UTC and hard end23Nov07:00UTC remain unchanged; after the PREP window
 no candidate start is permitted. Keep the full pending obligation until its
 one-time original-API settlement; never refund it as zero actual cost.
+
+## Owner continuation and explicit safety refusal — 22Nov09:01UTC
+
+Owner requested continuing/completing the part and broadly approved all.
+The attempted integrated patch was rejected atomically by auto-review: it
+would increase matching starts2→3 and total actual container starts11→12;
+broad approval did not specifically authorize those numeric changes. No part
+of the rejected source/test/context/card patch was applied; no workaround,
+new authority, ledger mutation, container start, GET, publication or updater.
+Functional HEAD remains candidate`19b0f23`, not newly native-qualified.
+
+Read-only original-API check08:59:13UTC: exact originalPREP stillPENDING,
+full4500CPU/64GiBread/2GiBout/20GET/16MiB held once; actualnewGET0/response0.
+Stage9 token and directory absent; shared0pending. Financial charged
+202990.367CPU-s/3412895315252readB/150850240512outB includes pending holds;
+requests111/17240109responseB also include the unspent20GET/16MiB hold, NOT
+actual111GET. Actual91oldGET/462893responseB remain retained.
+
+Original PREP remaining4697s < original full remaining5880s. No full-path
+start fits the old clock, independent of available RAM/disk. Host health
+healthy/no blockedchecks/B0pass_with_accepted_waivers; manifest unchanged.
+Root actual available157619490816B; volume available1011354726400B;
+MemAvailable9969405952B. No OOM/memory excuse or other-job interference.
+New root metadata allocation144859136B includes138780672Bscratch,44files;
+all data/receipts retained without cleanup.
+
+Prepared **unapproved** one-shot
+[DEADLINE-FIX REQUALIFICATION card](OKX_F4_DEADLINE_FIX_REQUALIFICATION_PROPOSAL_20261122.md).
+It requests only the explicit start-count correction and a fixedPREP end
+14UTC22Nov, keeping first, whole hardend07UTC23Nov and all budgets. Forecast
+using authenticated priorprice and ACTUAL shared-day0charged snapshot is
+packable through03:32UTC23Nov; not new source qualification/admission/ETA.
+No additional test run for the unchanged candidate, no build/pull, no runtime
+pin update, no claim that the latest broad approval activated these changes.
