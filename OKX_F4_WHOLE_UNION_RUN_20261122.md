@@ -34,3 +34,16 @@ fixtures PASS,1loader ERROR); this was a selector typo, not a container start.
 Corrected selection179tests PASS/0skip,5.620s. Same179 under explicit new
 context PASS/0skip,8.831s, both through normal primus-build and own1CPU/2GiB
 profile. All planning/test costs remain inside the new full conservative grant.
+
+## Native source qualification
+
+Admission reserved the entire grant once, with no market reservation. Names
+and transitive-origin preflight PASS; no existing container was reused.
+
+Attempt80 (2GiB), source commit
+`f72cee1086e7dad1a412ee5fcae3d0b6d4647f42`:
+
+- config SHA `c72648a22fa726fae7d57b31c9e04d6db4d7bada8084c6d23eb70e9a54e3f1d5`
+- source ZIP `c7ae8948167c7b67f937cac4f9a797ba01c9736e9f8b3d5933475c4c98f80ee0`
+- exact1173 test IDs SHA `922cfe31968c7220606b37f30052127ffdd40ab30873bf6b5b3a65e9708c8f97`
+-452 source members; container NOT_STARTED at pin commit.
