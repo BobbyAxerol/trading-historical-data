@@ -48,6 +48,13 @@ Attempt80 (2GiB), source commit
 - exact1173 test IDs SHA `922cfe31968c7220606b37f30052127ffdd40ab30873bf6b5b3a65e9708c8f97`
 -452 source members; container NOT_STARTED at pin commit.
 
+Attempt81 actual result: **1173 PASS,0failures,0errors,0skip**;
+81.881742CPU-s,83.141490wall-s,1465857445read/decode bytes,
+310940KiB peakRSS. Container
+`a7394625d6c2187b32ce97046596607f21107c0ce47c68cc7a9e94140cd1c651`
+terminal exit0/noOOM/restart0 at13:48:29VN. Both profiles used the same ZIP
+and exact test-ID multiset; no corrective native pair was needed.
+
 Attempt80 actual result: **1173 PASS,0failures,0errors,0skip**;
 89.160422CPU-s,90.969415wall-s,1465856754read/decode bytes,
 309912KiB peakRSS. Container
