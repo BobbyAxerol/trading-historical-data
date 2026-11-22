@@ -75,3 +75,17 @@ Native78 finite2GiB config freeze (not yet executed):
 An initial freeze CLI invocation used named flags; positional parser refused
 before any freeze/start. Correct positional freeze succeeded. That planning
 cost remains inside the same PREP; this is not a native container retry.
+
+## Native78 PASS / native79 freeze
+
+Native78 actual container `e8a9e0bb5ca7da1eb21f71e140daa0b86dc0d3bcae46a08f48a53e20857fc901`:
+1,160 PASS/zero skips, exit0/noOOM/restart0,86.116193CPU-s,
+87.399583worker-wall-s,1,465,691,163read+decode bytes,309,064KiB peak RSS.
+
+Native79 lower1GiB config freeze, same449 modules/1,160 IDs and identical ZIP:
+
+- Config SHA `58f5275ac70044dc2fd3a0955ab0df3edd862c37c355e6257fdf11f7734df9b2`.
+- Source ZIP `9272eface740834d96d00988a748dbb19f6d1658e771a645199e95aadf9da0af`.
+- IDs SHA `7a1b4f52400518fc0f6ead9a07143fc713181f2a8dc279474327de9c1dc9cf49`.
+- Source commit `17d63b517720a12ad09ba31393166020bd300312`; only docs moved
+  after prior functional commit. Native79 not yet executed at this freeze.
