@@ -74,6 +74,8 @@ if CONTEXT:
         DOC='OKX_F4_COMMISSIONING_COMPLETION_RUN_20261122.md'
     if CONTEXT['name']==f4r_context.PINJOIN_NAME:
         DOC='OKX_F4_PIN_JOIN_EXECUTION_20261122.md'
+    if CONTEXT['name'] in f4r_context.CLOCK_CONTEXTS:
+        DOC='OKX_F4_STAGE9_CLOCK_EXECUTION_20261122.md'
 MIB, GIB = 1024**2, 1024**3
 NEW = tuple('tests.test_okx_finish_f4_'+name for name in (
     'worker', 'controller', 'whole_fit', 'operations', 'schedule', 'amendment',
@@ -143,9 +145,11 @@ if CONTEXT and CONTEXT['name'] in f4r_context.COMMISSION_CONTEXTS:
     NEW+=('tests.test_okx_f4commission_preflight','tests.test_okx_f4commission')
 if CONTEXT and CONTEXT['name']==f4r_context.COMMISSION_REQUAL_NAME:
     NEW+=('tests.test_okx_f4commission_requal',)
-if CONTEXT and CONTEXT['name']==f4r_context.PINJOIN_NAME:
+if CONTEXT and CONTEXT['name'] in f4r_context.SUCCESSOR_CONTEXTS:
     NEW+=('tests.test_okx_f4commission_requal','tests.test_okx_f4pinjoin',
         'tests.test_okx_f4_finite_clock')
+if CONTEXT and CONTEXT['name'] in f4r_context.CLOCK_CONTEXTS:
+    NEW+=('tests.test_okx_f4clock',)
 SOURCE_ROOTS = (MODULE, 'tools/okx_overnight/f4_production18.py',
     'tools/okx_overnight/f4complete_activation.py',
     'tools/okx_overnight/f4complete_preflight.py',
@@ -190,7 +194,8 @@ def call(argv, timeout=20):
 
 
 def folder_for(attempt, memory_gib):
-    numbers=((90,91) if CONTEXT and CONTEXT['name']==f4r_context.PINJOIN_NAME else
+    numbers=((92,93,94,95) if CONTEXT and CONTEXT['name'] in f4r_context.CLOCK_CONTEXTS else
+        (90,91) if CONTEXT and CONTEXT['name']==f4r_context.PINJOIN_NAME else
         (88,89) if CONTEXT and CONTEXT['name']==f4r_context.COMMISSION_REQUAL_NAME else
         (86,87) if CONTEXT and CONTEXT['name']==f4r_context.COMMISSION_CORRECTED_NAME else
         (84,85) if CONTEXT and CONTEXT['name']==f4r_context.COMMISSION_NAME else
@@ -363,6 +368,20 @@ def r_prior(attempt,memory_gib):
     if CONTEXT['name'] in f4r_context.COMMISSION_CONTEXTS:
         assert not CONTEXT['stage'].exists()
         starts=list(ROOT.glob('native-*-*g/native-start-intent.json'))
+        if CONTEXT['name'] in f4r_context.CLOCK_CONTEXTS:
+            from tools.okx_overnight.f4clock_control import retained,corrective_ready
+            evidence=retained();appended=json.loads(read(ROOT/'authority.json'))
+            assert sha(approved.finite.encoded(evidence))==appended['authority']['retained_sha256']
+            first_no=92 if CONTEXT['name']==f4r_context.CLOCK_NAME else 94
+            if attempt==first_no:
+                if first_no==92:assert not starts
+                else:corrective_ready(ROOT)
+                return None
+            assert attempt==first_no+1 and len(starts)==(1 if first_no==92 else
+                len([p for p in starts if p.parent.name.startswith(('native-92-','native-93-'))])+1)
+            first=folder_for(first_no,2);value=json.loads(read(first/'result.json'))
+            assert value['status']=='PASS' and value['failure'] is None
+            return first
         if CONTEXT['name']==f4r_context.PINJOIN_NAME:
             from tools.okx_overnight.f4pinjoin_control import retained
             evidence=retained();appended=json.loads(read(ROOT/'authority.json'))

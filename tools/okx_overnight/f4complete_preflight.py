@@ -18,11 +18,11 @@ def calendar_fit(prices,*,now_ms,charged,prep_wall_millis,policy=a):
         modes={k:six(v['transaction']) for k,v in prices['modes'].items()},
         finalization=six(prices['finalization']),now_ms=now_ms,
         prep_wall_millis=prep_wall_millis,deadline_ms=policy.DEADLINE*1000,current_day_charged=charged,
-        split_finite=policy.__name__.endswith(('.f4complete_m4_authority','.f4complete_m5_authority','.f4now_authority','.f4journal_authority','.f4full_authority','.f4receipt_authority','.f4pin_authority','.f4gap_authority','.f4fit_authority','.f4commission_authority','.f4pinjoin_authority')),
+        split_finite=policy.__name__.endswith(('.f4complete_m4_authority','.f4complete_m5_authority','.f4now_authority','.f4journal_authority','.f4full_authority','.f4receipt_authority','.f4pin_authority','.f4gap_authority','.f4fit_authority','.f4commission_authority','.f4pinjoin_authority','.f4clock_authority')),
         caps=getattr(policy,'DAY_CAPS',None),
         dated_caps=({policy.DATED_DAY:dict(policy.DAY_CAPS,read_bytes=policy.DATED_READ)}
             if policy.__name__.endswith('.f4fit_authority') else getattr(policy,'DATED_CAPS',None)),
-        mode_order=(calendar.MODES if policy.__name__.endswith(('.f4commission_authority','.f4pinjoin_authority')) else None))
+        mode_order=(calendar.MODES if policy.__name__.endswith(('.f4commission_authority','.f4pinjoin_authority','.f4clock_authority')) else None))
     finite.require(packed['status']=='FORECAST_PACKABLE_NOT_ADMISSION','F4COMPLETE_WHOLE_CALENDAR_NOT_FIT')
     return dict(price_fit=report,calendar=packed)
 

@@ -23,6 +23,9 @@ if c.context() and c.context()['name'] in c.COMMISSION_CONTEXTS:
     if c.context()['name']==c.PINJOIN_NAME:
         a=c.authority_module(c.PINJOIN_NAME)
         CONFIG='configs/okx_f4_pin_join_renewal_20261122.json'
+    if c.context()['name'] in c.CLOCK_CONTEXTS:
+        a=c.authority_module(c.context()['name'])
+        CONFIG='configs/okx_f4_stage9_clock_renewal_20261122.json'
 def items():
     return [dict(variant='latest',kind=k,instrument=asdict(Instrument(b+'-USDT-SWAP','SWAP',b,'USDT')),
         path=METRIC_ROUTES[k],params=dict(instId=b+'-USDT-SWAP',period='5m',limit='100'))
@@ -86,10 +89,11 @@ def run():
             ongoing=str(c.context()['root']/c.context()['native_pair'][1]))))
     require_pass(cfg['source_zip_sha256'])
     original=authenticate_probe(now_ms=ctl.now(),revalidate_before_capture=True)
-    if c.context()['name']==c.PINJOIN_NAME:
+    if c.context()['name'] in c.SUCCESSOR_CONTEXTS:
         # Exact old evidence is retained; this successor is conditional on
         # the UNCHANGED freshness gate, not a discretionary extra20GET.
-        old=ctl.doc(c.CONTROL/a.OLD_ROOT_NAME/'renewal/source-proof.json')
+        old_root=(a.parent.OLD_ROOT_NAME if c.context()['name'] in c.CLOCK_CONTEXTS else a.OLD_ROOT_NAME)
+        old=ctl.doc(c.CONTROL/old_root/'renewal/source-proof.json')
         assert ctl.now()-120000-old['common_watermark_end_ms']>1800000
     folder=ctl.ROOT/'renewal';assert not folder.exists();folder.mkdir(mode=0o700)
     (folder/'wire').mkdir(mode=0o700);exclusive_bytes(folder/'config.json',raw)

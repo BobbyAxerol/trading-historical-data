@@ -54,7 +54,11 @@ COMMISSION_NAME='F4_COMMISSIONING_COMPLETION_20261122_STAGE9'
 COMMISSION_CORRECTED_NAME=COMMISSION_NAME+'_CORRECTED'
 COMMISSION_REQUAL_NAME=COMMISSION_NAME+'_REQUALIFIED'
 PINJOIN_NAME='F4_PIN_JOIN_COMPLETION_20261122_STAGE9'
-COMMISSION_CONTEXTS=(COMMISSION_NAME,COMMISSION_CORRECTED_NAME,COMMISSION_REQUAL_NAME,PINJOIN_NAME)
+CLOCK_NAME='F4_STAGE9_CLOCK_COMPLETION_20261122'
+CLOCK_CORRECTED_NAME=CLOCK_NAME+'_CORRECTED'
+CLOCK_CONTEXTS=(CLOCK_NAME,CLOCK_CORRECTED_NAME)
+SUCCESSOR_CONTEXTS=(PINJOIN_NAME,*CLOCK_CONTEXTS)
+COMMISSION_CONTEXTS=(COMMISSION_NAME,COMMISSION_CORRECTED_NAME,COMMISSION_REQUAL_NAME,*SUCCESSOR_CONTEXTS)
 QUALIFIED_OLD_CONTEXTS=(*UNION_CONTEXTS,*COMMISSION_CONTEXTS)
 OFFLINE_CONTEXTS=(GUARD_NAME,GUARD_CORRECTED_NAME,ACK_NAME,NAME_NAME,SQLITE_NAME,VERIFIED_NAME,VERIFIED_V2_NAME,COST_NAME,*UNION_CONTEXTS)
 QUALIFICATION_CONTEXTS=(*OFFLINE_CONTEXTS,*COMMISSION_CONTEXTS)
@@ -74,7 +78,9 @@ def selected(value=None):
 
 
 def authority_module(name):
-    if name==PINJOIN_NAME:
+    if name in CLOCK_CONTEXTS:
+        from tools.okx_overnight import f4clock_authority as authority
+    elif name==PINJOIN_NAME:
         from tools.okx_overnight import f4pinjoin_authority as authority
     elif name in COMMISSION_CONTEXTS:
         from tools.okx_overnight import f4commission_authority as authority
@@ -140,7 +146,9 @@ def context():
             prep_end=(f4commission_requal.PREP_END if name==COMMISSION_REQUAL_NAME else authority.PREP_END),
             token=authority.TOKEN,worker_token=authority.WORKER_TOKEN,
             manifest=authority.MANIFEST,origin=CONTROL/'f4-shared/canonical-origin-stage9.json',
-            native_pair=(('native-90-2g','native-91-1g') if name==PINJOIN_NAME else
+            native_pair=(('native-92-2g','native-93-1g') if name==CLOCK_NAME else
+                ('native-94-2g','native-95-1g') if name==CLOCK_CORRECTED_NAME else
+                ('native-90-2g','native-91-1g') if name==PINJOIN_NAME else
                 ('native-88-2g','native-89-1g') if name==COMMISSION_REQUAL_NAME else
                 ('native-86-2g','native-87-1g') if name==COMMISSION_CORRECTED_NAME
                 else ('native-84-2g','native-85-1g')))

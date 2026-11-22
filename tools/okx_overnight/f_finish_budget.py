@@ -136,8 +136,8 @@ def effective_deadline(db):
     import os
     if os.environ.get(context.KEY) in context.COMMISSION_CONTEXTS:
         from tools.okx_overnight import f4commission_authority as commission
-        if os.environ.get(context.KEY)==context.PINJOIN_NAME:
-            candidate=context.authority_module(context.PINJOIN_NAME)
+        if os.environ.get(context.KEY) in context.SUCCESSOR_CONTEXTS:
+            candidate=context.authority_module(os.environ[context.KEY])
             if candidate.exists(db):commission=candidate
         if commission.exists(db):
             return commission.authenticated_deadline(db)
@@ -200,8 +200,8 @@ def effective_stages(db):
         f4verified_v2_authority.effective_stages(db,f4verified_authority.effective_stages(db,previous)))))
     from tools.okx_overnight import f4r_context as context
     import os
-    if os.environ.get(context.KEY)==context.PINJOIN_NAME:
-        result=context.authority_module(context.PINJOIN_NAME).effective_stages(db,result)
+    if os.environ.get(context.KEY) in context.SUCCESSOR_CONTEXTS:
+        result=context.authority_module(os.environ[context.KEY]).effective_stages(db,result)
     return result
 
 
@@ -223,8 +223,8 @@ def effective_caps(db):
         f4verified_v2_authority.effective_caps(db,f4verified_authority.effective_caps(db,previous)))))
     from tools.okx_overnight import f4r_context as context
     import os
-    if os.environ.get(context.KEY)==context.PINJOIN_NAME:
-        result=context.authority_module(context.PINJOIN_NAME).effective_caps(db,result)
+    if os.environ.get(context.KEY) in context.SUCCESSOR_CONTEXTS:
+        result=context.authority_module(os.environ[context.KEY]).effective_caps(db,result)
     return result
 
 
@@ -272,8 +272,8 @@ def reserve(db, *, binding, token, stage, kind, source_sha, budget, now_ms,
             from tools.okx_overnight import f4commission_authority as commission
             from tools.okx_overnight import f4r_context as context
             import os
-            if os.environ.get(context.KEY)==context.PINJOIN_NAME:
-                commission=context.authority_module(context.PINJOIN_NAME)
+            if os.environ.get(context.KEY) in context.SUCCESSOR_CONTEXTS:
+                commission=context.authority_module(os.environ[context.KEY])
             exact_commission=commission.permits_successor(db,token=token,stage=stage,kind=kind,previous=previous)
             require(len(previous) < 3 or exact_m5 or exact_now or exact_journal or exact_full or exact_gap or exact_commission, 'F_THREE_NEW_STARTS_TOTAL')
             from tools.okx_overnight import f4r_authority

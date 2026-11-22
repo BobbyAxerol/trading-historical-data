@@ -11,7 +11,7 @@ from tools.okx_overnight import f_finish_activation as activation, f_finish_budg
 from tools.okx_overnight import f4r_context as c, f4r_stop, n04_budget as daily
 from tools.okx_overnight.authority import exclusive_bytes,exclusive_json
 
-if os.environ.get(c.KEY)==c.PINJOIN_NAME:a=c.authority_module(c.PINJOIN_NAME)
+if os.environ.get(c.KEY) in c.SUCCESSOR_CONTEXTS:a=c.authority_module(os.environ[c.KEY])
 
 ROOT=activation.RUN/a.ROOT_NAME
 OLD=activation.RUN/'f4-source-gap-recovery-20261120-v1'
@@ -120,7 +120,7 @@ def begin():
 def reserve_renewal_shared_work(shared):
     limits=daily.costs(cpu_millis=100000,read_bytes=64*1024**2,
         output_bytes=32*1024**2,wall_millis=300000)
-    cycle=(sha(a.TOKEN.encode()) if os.environ.get(c.KEY)==c.PINJOIN_NAME else sha(b'F4-COMMISSION-RENEWAL-20261122'))
+    cycle=(sha(a.TOKEN.encode()) if os.environ.get(c.KEY) in c.SUCCESSOR_CONTEXTS else sha(b'F4-COMMISSION-RENEWAL-20261122'))
     start=now();lease=shared.reserve(kind='work',cycle=cycle,
         item=sha(b'ONE-20-GET-RENEWAL-ACTUAL-WORK-NOT-OFFLINE-PREP'),limits=limits,now_ms=start)
     exclusive_json(ROOT/'renewal-shared-work.json',dict(lease=lease,started_ms=start))
