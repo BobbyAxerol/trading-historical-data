@@ -79,3 +79,33 @@ Native91, new matching, CREATE, renewal, stage9 market, publication and timer
 installation were NOT attempted. No data/manifest/environment was changed.
 No failure retry is permitted by this card. All source, logs and receipts
 remain immutable; current status STOP_RETAINED_NO_MARKET_RETRY.
+
+## Candidate repair, not a new runtime attempt
+
+Commit0f9efc8 retains the actual failure/closeout and fixes fixture clock
+determinism, while explicitly testing that expired/default production queries
+still refuse. Commit31d96a6 fixes the remaining stage9 composition:
+
+- Explicit stage9 content clocks in worker registration and supervisor/
+  watchdog; retained finite policy/default deadline is never mutated.
+- Actual host-cycle stage9 path support only in its explicit context, with
+  the original physical-DB, pending lease, exact CID and native gates intact.
+- Read-only finite consumer clock projection produced only by ActualUsers
+  after fresh immutable authority plus SAME pending worker authentication.
+  Host independently compares it again before launching each user probe.
+  Thanhvuong receives no access to private state, and no venv is changed.
+- Legacy/default, ongoing-day work and finite stage9 clocks remain distinct.
+  The approved originalfirst/hardend and unused stage9 token are exact;
+  no arbitrary future deadline or fabricated projection can grant a host run.
+
+Tiny stdlib regression83PASS/0skip/0fail in0.888s; includes12new generated
+clock/lease/path fixtures. The static native selector inventory also finds
+exactly those12unique IDs; no imported TestCase duplication was introduced.
+They are added to the candidate native suite, but NO new native ZIP has been
+frozen or executed. These tests do not attest actual qualification/CAS/timers.
+
+Read-only final checks: canonical manifestSHA remains
+c64ebe764f7e17b3a4b5e00c8a95be91e1ecbeadd4c39965d86364562ef6673b;
+stage9 directory absent; successor retained allocation2097152B; root free
+157543927808B, volume free1007521734656B. No cleanup/raw deletion was needed.
+Closeout SHAfe688ba848894ea5bfca3d777e8bf1006339bd5b342cb90b9abb59c4c82c4f15.
