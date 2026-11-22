@@ -112,3 +112,19 @@ upper finalization23Nov03:32UTC/10:32VN. Not an ETA or commissioning PASS.
 Before activation, no new ledger mutation, API call, container start, CAS or
 updater enablement has occurred. Entire planning/test/source cost belongs to
 the SAME full4500CPU/64GiB/2GiB conservative PREP, not a second grant.
+
+## Activation and frozen primary native pair
+
+Source commit `0d21648364d3ab23f14b657b2ec08b46dab37ed9`.
+Activation returned `STAGE9_PREP_RESERVED_NO_MARKET`; original stage8 stays
+FAILED, full conservative PREP reserved once, shared charged/growth/pending
+unchanged. Exact new matching container names absent; old containers untouched.
+
+Native84,2GiB source ZIP
+`97797c1e1cf4ad11ef7ba1f910813ead459f2239fa02caac90cdd1b7c32c3ce9`,
+459members,1199expected test executions; all1173retained executions included.
+Config SHA `5930df9bb1954ceb2bb2b7a290d6a97423c3ad96aadc30722cad437ee6b644c7`.
+Test-ID multiset/order SHA
+`46510ca723e545c1e166ba9a8d1798a3d601b950e294a2b5407963168d0a4626`.
+Freeze is not a test PASS or market admission;2GiB→1GiB native results and
+both same-source matching measurements must PASS before renewal/market.
