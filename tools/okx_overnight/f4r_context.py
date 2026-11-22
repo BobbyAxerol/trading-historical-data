@@ -53,7 +53,8 @@ UNION_CONTEXTS=(UNION_NAME,UNION_CORRECTED_NAME)
 COMMISSION_NAME='F4_COMMISSIONING_COMPLETION_20261122_STAGE9'
 COMMISSION_CORRECTED_NAME=COMMISSION_NAME+'_CORRECTED'
 COMMISSION_REQUAL_NAME=COMMISSION_NAME+'_REQUALIFIED'
-COMMISSION_CONTEXTS=(COMMISSION_NAME,COMMISSION_CORRECTED_NAME,COMMISSION_REQUAL_NAME)
+PINJOIN_NAME='F4_PIN_JOIN_COMPLETION_20261122_STAGE9'
+COMMISSION_CONTEXTS=(COMMISSION_NAME,COMMISSION_CORRECTED_NAME,COMMISSION_REQUAL_NAME,PINJOIN_NAME)
 QUALIFIED_OLD_CONTEXTS=(*UNION_CONTEXTS,*COMMISSION_CONTEXTS)
 OFFLINE_CONTEXTS=(GUARD_NAME,GUARD_CORRECTED_NAME,ACK_NAME,NAME_NAME,SQLITE_NAME,VERIFIED_NAME,VERIFIED_V2_NAME,COST_NAME,*UNION_CONTEXTS)
 QUALIFICATION_CONTEXTS=(*OFFLINE_CONTEXTS,*COMMISSION_CONTEXTS)
@@ -73,7 +74,9 @@ def selected(value=None):
 
 
 def authority_module(name):
-    if name in COMMISSION_CONTEXTS:
+    if name==PINJOIN_NAME:
+        from tools.okx_overnight import f4pinjoin_authority as authority
+    elif name in COMMISSION_CONTEXTS:
         from tools.okx_overnight import f4commission_authority as authority
     elif name in UNION_CONTEXTS:
         from tools.okx_overnight import f4union_authority as authority
@@ -137,7 +140,8 @@ def context():
             prep_end=(f4commission_requal.PREP_END if name==COMMISSION_REQUAL_NAME else authority.PREP_END),
             token=authority.TOKEN,worker_token=authority.WORKER_TOKEN,
             manifest=authority.MANIFEST,origin=CONTROL/'f4-shared/canonical-origin-stage9.json',
-            native_pair=(('native-88-2g','native-89-1g') if name==COMMISSION_REQUAL_NAME else
+            native_pair=(('native-90-2g','native-91-1g') if name==PINJOIN_NAME else
+                ('native-88-2g','native-89-1g') if name==COMMISSION_REQUAL_NAME else
                 ('native-86-2g','native-87-1g') if name==COMMISSION_CORRECTED_NAME
                 else ('native-84-2g','native-85-1g')))
     if os.environ.get(KEY) in OFFLINE_CONTEXTS:

@@ -136,6 +136,9 @@ def effective_deadline(db):
     import os
     if os.environ.get(context.KEY) in context.COMMISSION_CONTEXTS:
         from tools.okx_overnight import f4commission_authority as commission
+        if os.environ.get(context.KEY)==context.PINJOIN_NAME:
+            candidate=context.authority_module(context.PINJOIN_NAME)
+            if candidate.exists(db):commission=candidate
         if commission.exists(db):
             return commission.authenticated_deadline(db)
     return DEADLINE
@@ -193,8 +196,13 @@ def effective_stages(db):
     from tools.okx_overnight import f4guard_cost_authority
     from tools.okx_overnight import f4union_authority
     from tools.okx_overnight import f4commission_authority
-    return f4commission_authority.effective_stages(db,f4union_authority.effective_stages(db,f4guard_cost_authority.effective_stages(db,
+    result=f4commission_authority.effective_stages(db,f4union_authority.effective_stages(db,f4guard_cost_authority.effective_stages(db,
         f4verified_v2_authority.effective_stages(db,f4verified_authority.effective_stages(db,previous)))))
+    from tools.okx_overnight import f4r_context as context
+    import os
+    if os.environ.get(context.KEY)==context.PINJOIN_NAME:
+        result=context.authority_module(context.PINJOIN_NAME).effective_stages(db,result)
+    return result
 
 
 def effective_caps(db):
@@ -211,8 +219,13 @@ def effective_caps(db):
     from tools.okx_overnight import f4guard_cost_authority
     from tools.okx_overnight import f4union_authority
     from tools.okx_overnight import f4commission_authority
-    return f4commission_authority.effective_caps(db,f4union_authority.effective_caps(db,f4guard_cost_authority.effective_caps(db,
+    result=f4commission_authority.effective_caps(db,f4union_authority.effective_caps(db,f4guard_cost_authority.effective_caps(db,
         f4verified_v2_authority.effective_caps(db,f4verified_authority.effective_caps(db,previous)))))
+    from tools.okx_overnight import f4r_context as context
+    import os
+    if os.environ.get(context.KEY)==context.PINJOIN_NAME:
+        result=context.authority_module(context.PINJOIN_NAME).effective_caps(db,result)
+    return result
 
 
 def _limits(totals, stage=None, *, db=None):
@@ -257,6 +270,10 @@ def reserve(db, *, binding, token, stage, kind, source_sha, budget, now_ms,
             exact_gap=(successor.permits_successor(db,token=token,stage=stage,kind=kind,previous=previous)
                 if successor.exists(db) else gap.permits_successor(db,token=token,stage=stage,kind=kind,previous=previous))
             from tools.okx_overnight import f4commission_authority as commission
+            from tools.okx_overnight import f4r_context as context
+            import os
+            if os.environ.get(context.KEY)==context.PINJOIN_NAME:
+                commission=context.authority_module(context.PINJOIN_NAME)
             exact_commission=commission.permits_successor(db,token=token,stage=stage,kind=kind,previous=previous)
             require(len(previous) < 3 or exact_m5 or exact_now or exact_journal or exact_full or exact_gap or exact_commission, 'F_THREE_NEW_STARTS_TOTAL')
             from tools.okx_overnight import f4r_authority

@@ -72,6 +72,8 @@ if CONTEXT:
         DOC='OKX_F4_WHOLE_UNION_RUN_20261122.md'
     if CONTEXT['name'] in f4r_context.COMMISSION_CONTEXTS:
         DOC='OKX_F4_COMMISSIONING_COMPLETION_RUN_20261122.md'
+    if CONTEXT['name']==f4r_context.PINJOIN_NAME:
+        DOC='OKX_F4_PIN_JOIN_EXECUTION_20261122.md'
 MIB, GIB = 1024**2, 1024**3
 NEW = tuple('tests.test_okx_finish_f4_'+name for name in (
     'worker', 'controller', 'whole_fit', 'operations', 'schedule', 'amendment',
@@ -141,6 +143,8 @@ if CONTEXT and CONTEXT['name'] in f4r_context.COMMISSION_CONTEXTS:
     NEW+=('tests.test_okx_f4commission_preflight','tests.test_okx_f4commission')
 if CONTEXT and CONTEXT['name']==f4r_context.COMMISSION_REQUAL_NAME:
     NEW+=('tests.test_okx_f4commission_requal',)
+if CONTEXT and CONTEXT['name']==f4r_context.PINJOIN_NAME:
+    NEW+=('tests.test_okx_f4commission_requal','tests.test_okx_f4pinjoin')
 SOURCE_ROOTS = (MODULE, 'tools/okx_overnight/f4_production18.py',
     'tools/okx_overnight/f4complete_activation.py',
     'tools/okx_overnight/f4complete_preflight.py',
@@ -185,7 +189,8 @@ def call(argv, timeout=20):
 
 
 def folder_for(attempt, memory_gib):
-    numbers=((88,89) if CONTEXT and CONTEXT['name']==f4r_context.COMMISSION_REQUAL_NAME else
+    numbers=((90,91) if CONTEXT and CONTEXT['name']==f4r_context.PINJOIN_NAME else
+        (88,89) if CONTEXT and CONTEXT['name']==f4r_context.COMMISSION_REQUAL_NAME else
         (86,87) if CONTEXT and CONTEXT['name']==f4r_context.COMMISSION_CORRECTED_NAME else
         (84,85) if CONTEXT and CONTEXT['name']==f4r_context.COMMISSION_NAME else
         (82,83) if CONTEXT and CONTEXT['name']==f4r_context.UNION_CORRECTED_NAME else
@@ -357,6 +362,16 @@ def r_prior(attempt,memory_gib):
     if CONTEXT['name'] in f4r_context.COMMISSION_CONTEXTS:
         assert not CONTEXT['stage'].exists()
         starts=list(ROOT.glob('native-*-*g/native-start-intent.json'))
+        if CONTEXT['name']==f4r_context.PINJOIN_NAME:
+            from tools.okx_overnight.f4pinjoin_control import retained
+            evidence=retained();appended=json.loads(read(ROOT/'authority.json'))
+            assert sha(approved.finite.encoded(evidence))==appended['authority']['retained_sha256']
+            assert len(starts)==(0 if attempt==90 else 1)
+            if attempt==90:return None
+            assert attempt==91
+            first=folder_for(90,2);value=json.loads(read(first/'result.json'))
+            assert value['status']=='PASS' and value['failure'] is None
+            return first
         if CONTEXT['name']==f4r_context.COMMISSION_REQUAL_NAME:
             from tools.okx_overnight.f4commission_requal import retained
             evidence=retained(ROOT)
@@ -1084,7 +1099,8 @@ def run(attempt=1, memory_gib=2):
     if CONTEXT and CONTEXT['name'] in f4r_context.QUALIFIED_OLD_CONTEXTS:
         a=f4r_context.authority_module(CONTEXT['name'])
         starts=list(ROOT.glob('native-*-*g/native-start-intent.json'))
-        assert time.time()+a.remaining(time.time(),native=4-len(starts),prep=False)<CONTEXT['prep_end']
+        native_total=2 if CONTEXT['name']==f4r_context.PINJOIN_NAME else 4
+        assert time.time()+a.remaining(time.time(),native=native_total-len(starts),prep=False)<CONTEXT['prep_end']
     if CONTEXT and CONTEXT['name'] in (f4r_context.ACK_NAME,f4r_context.NAME_NAME,f4r_context.VERIFIED_V2_NAME,f4r_context.COST_NAME):
         remaining=(2 if attempt in (68,70,76,78) else 1)*660+2*1830+300
         assert time.time()+remaining<DEADLINE,'F4ACK_ALL_REMAINING_STAGES_FIT_CLOCK'

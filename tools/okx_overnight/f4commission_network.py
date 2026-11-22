@@ -9,6 +9,9 @@ measured traffic. No new worker, request, source, budget or reset is granted.
 import hashlib
 import json
 from tools.okx_overnight import f4commission_authority as a,f_finish_budget as f
+from tools.okx_overnight import f4r_context as c
+import os
+if os.environ.get(c.KEY)==c.PINJOIN_NAME:a=c.authority_module(c.PINJOIN_NAME)
 
 LEGACY_TOKENS={
     '5339074d5e51702cd4b2b8277bbd91f74754ea9727372bd30096a1e07f254693',
@@ -22,6 +25,15 @@ def retained_links(rows,*,require_renewal):
         for r in rows if r['finite_token'] in LEGACY_TOKENS]
     f.require(len(old)==91 and hashlib.sha256(f.encoded(sorted(old))).hexdigest()==a.LEGACY_LINK_SHA,
         'F4COMMISSION_ALL_91_OLD_LINK_BYTES_UNCHANGED_NOT_REPLAYED')
+    retained_tokens=set(LEGACY_TOKENS)
+    if os.environ.get(c.KEY)==c.PINJOIN_NAME:
+        prior=[tuple(r[k] for k in ('token','finite_token','before_gets','state','response_before','response_bytes'))
+            for r in rows if r['finite_token']==a.parent.TOKEN]
+        f.require(len(prior)==20 and sum(r[-1] for r in prior)==99464
+            and hashlib.sha256(f.encoded(sorted(prior))).hexdigest()==
+                '91dbb4c5e5c3a6a58e64cd3b006c73f71c89c3d117e18cb872a51e14a43420bb',
+            'F4PINJOIN_ALL_TWENTY_OLD_RENEWAL_LINKS_IMMUTABLE')
+        retained_tokens.add(a.parent.TOKEN)
     renewed=[r for r in rows if r['finite_token']==a.TOKEN]
     f.require((not renewed and not require_renewal) or (len(renewed)==20
         and sorted(r['before_gets'] for r in renewed)==list(range(20))
@@ -29,7 +41,7 @@ def retained_links(rows,*,require_renewal):
             and r['response_bytes']>0 for r in renewed)
         and sum(r['response_bytes'] for r in renewed)<=a.PREP['response_bytes']),
         'F4COMMISSION_EXACT_ONE_SETTLED_RENEWAL_LINK_SET')
-    return LEGACY_TOKENS|{a.TOKEN}
+    return retained_tokens|{a.TOKEN}
 
 
 def closed_actual(reserved,gets,response):

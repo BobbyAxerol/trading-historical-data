@@ -20,6 +20,9 @@ CONFIG='configs/okx_f4_fit_renewal_20261121.json'
 if c.context() and c.context()['name'] in c.COMMISSION_CONTEXTS:
     from tools.okx_overnight import f4commission_authority as a,f4commission_control as ctl
     CONFIG='configs/okx_f4_commission_renewal_20261122.json'
+    if c.context()['name']==c.PINJOIN_NAME:
+        a=c.authority_module(c.PINJOIN_NAME)
+        CONFIG='configs/okx_f4_pin_join_renewal_20261122.json'
 def items():
     return [dict(variant='latest',kind=k,instrument=asdict(Instrument(b+'-USDT-SWAP','SWAP',b,'USDT')),
         path=METRIC_ROUTES[k],params=dict(instId=b+'-USDT-SWAP',period='5m',limit='100'))
@@ -83,6 +86,11 @@ def run():
             ongoing=str(c.context()['root']/c.context()['native_pair'][1]))))
     require_pass(cfg['source_zip_sha256'])
     original=authenticate_probe(now_ms=ctl.now(),revalidate_before_capture=True)
+    if c.context()['name']==c.PINJOIN_NAME:
+        # Exact old evidence is retained; this successor is conditional on
+        # the UNCHANGED freshness gate, not a discretionary extra20GET.
+        old=ctl.doc(c.CONTROL/a.OLD_ROOT_NAME/'renewal/source-proof.json')
+        assert ctl.now()-120000-old['common_watermark_end_ms']>1800000
     folder=ctl.ROOT/'renewal';assert not folder.exists();folder.mkdir(mode=0o700)
     (folder/'wire').mkdir(mode=0o700);exclusive_bytes(folder/'config.json',raw)
     end=min(time.time()+300,c.context()['prep_end']-60)

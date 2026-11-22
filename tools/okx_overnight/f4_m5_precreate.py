@@ -58,6 +58,7 @@ def run():
     source=FOLDER/'source.zip';exclusive_bytes(source,r.read(ctl.NATIVE/'source.zip'))
     relative=(r.STAGE/'canary').relative_to(r.CONTROL).as_posix()
     suffix='-gap-precreate' if c.context()['name'] in c.GAP_CONTEXTS else '-pin-precreate' if c.context()['name'] in c.PIN_CONTEXTS else '-receipt-precreate' if c.context()['name']==c.RECEIPT_NAME else '-precreate'
+    if c.context()['name']==c.PINJOIN_NAME:suffix='-pin-join-precreate'
     argv=r.profile.create_argv(mode='canary',name=r.container_name('canary')+suffix,
         source=str(source),command=r.frozen_bootstrap(cfg['source_zip_sha256'],relative,'0'*64))
     exclusive_json(FOLDER/'intent.json',dict(command=argv,source_zip_sha256=cfg['source_zip_sha256'],
