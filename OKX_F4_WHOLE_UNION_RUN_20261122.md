@@ -48,6 +48,22 @@ Attempt80 (2GiB), source commit
 - exact1173 test IDs SHA `922cfe31968c7220606b37f30052127ffdd40ab30873bf6b5b3a65e9708c8f97`
 -452 source members; container NOT_STARTED at pin commit.
 
+## Finite actual full-density measurement
+
+**PASS_MATCHING_DENSITY_NOT_COMMISSIONING**, container
+`8d9bf7ec6dc7a5ebde2a43d9e0037c54b0a26fcca4e81d4c328894d88e74d117`.
+213.113332CPU-s,251.276425wall-s,9017820970read/decode bytes,
+267180KiB peakRSS. Full SHA checked9752physical files/1412234859referenced
+bytes;541venue tails/556native plans/8core profiles retained. OLD cumulative
+freeze+allocator+one union165.734956CPU-s/3593772447read bytes/
+170.098594wall-s, below240CPU/6GiB. Union kept every1361637original event,
+with one synthetic metadata event only; no new Parquet payload, rewrite,
+provider request, accepted frontier or consumer release. Every measured union
+subphase, including full reconciliation and final hash/fsync, completed.
+
+Actual container exit0/Pid0/noOOM/restart0. Ongoing starts only after this PASS
+and fresh monitor/manifest/origin checks; no matching retry is authorized.
+
 Attempt81 actual result: **1173 PASS,0failures,0errors,0skip**;
 81.881742CPU-s,83.141490wall-s,1465857445read/decode bytes,
 310940KiB peakRSS. Container
