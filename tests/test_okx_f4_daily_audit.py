@@ -141,5 +141,15 @@ class DailyAuditTests(unittest.TestCase):
         (control/'frontier.json').write_bytes(encoded(dict(chain,previous_cycle='b'*64)))
         with self.assertRaisesRegex(Exception,'CAS_RACE'):run()
 
+    def test_existing_manifest_lock_is_read_only_namespace_compatible(self):
+        control,state,cfg,chain,run=self.fixture();original_open=os.open;seen=[]
+        def readonly_lock(path,flags,*args,**kwargs):
+            if str(path)==str(state/'locks/manifest__storage_release.lock'):
+                seen.append(flags)
+                self.assertEqual(flags&os.O_ACCMODE,os.O_RDONLY)
+            return original_open(path,flags,*args,**kwargs)
+        with patch.object(root.os,'open',side_effect=readonly_lock):run()
+        self.assertEqual(len(seen),1)
+
 
 if __name__=='__main__':unittest.main()

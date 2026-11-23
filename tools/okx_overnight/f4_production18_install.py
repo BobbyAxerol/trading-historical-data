@@ -344,7 +344,10 @@ def _daily_audit_transition(cfg,before,actual,*,read_anchor):
         manifest_lock=Path(audit.MANIFEST_LOCK)
         require(manifest_lock.resolve()==manifest_lock and manifest_lock.is_file()
             and not manifest_lock.is_symlink(),'F4AUDIT_ORIGINAL_MANIFEST_LOCK')
-        manifest_fd=os.open(manifest_lock,os.O_RDWR|os.O_NOFOLLOW|os.O_NONBLOCK)
+        # flock(LOCK_EX) is valid on a read-only FD. The root foreman's
+        # ProtectSystem=strict mount is intentionally NOT made writable just
+        # to lock an existing inode; the lock file's bytes are never changed.
+        manifest_fd=os.open(manifest_lock,os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK)
         manifest_node=os.fstat(manifest_fd)
         require(stat.S_ISREG(manifest_node.st_mode),'F4AUDIT_REGULAR_MANIFEST_LOCK')
         fcntl.flock(manifest_fd,fcntl.LOCK_EX|fcntl.LOCK_NB)
