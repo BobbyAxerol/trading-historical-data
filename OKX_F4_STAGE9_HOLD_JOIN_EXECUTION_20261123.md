@@ -72,3 +72,46 @@ Old92/94 PASS receipts and retired93/95 remain unchanged.
 One finite matching measurement has now been launched in the normal slot;
 ongoing matching and CREATE-only remain NOT_RUN. This is not full FIT,
 market commissioning or permission to bypass their actual gates.
+
+## Actual finite matching PASS; long-lived handoff STOP —23Nov08:38UTC
+
+The one finite measurement finished `PASS_MATCHING_DENSITY_NOT_COMMISSIONING`:
+249.596075CPU-s/287.687315wall-s/9029990429readB. All9752 referenced physical
+files received full SHA checks (1412234859referencedB). Actual CID
+efe0e6196e22112ddfe579f289d6e7a489dd62e9fc50146183b06a1b98882148
+is exited0/PID0/noOOM/restart0. No ongoing matching start, CREATE, renewal,
+market, publication or updater activation followed.
+
+Subsequent source review found a new lifecycle defect introduced in this
+correction: `finite_prework` calls `finite._meta` with `active=True` BEFORE
+examining the empty pending set. Thus a qualified installed updater with
+zero pending still inherits the expired finite commissioning deadline.
+The generated in-memory clean-ledger reproduction uses the real `_meta`
+and an explicitly assumed qualified authority/deadline: at deadline-1s it
+returnsNone; at deadline+1s it raises`Refused F_FIXED_DEADLINE`. It never
+touches a runtime ledger. This is a regression in our correction, NOT an
+actual provider outage or a failed market cycle.
+
+The approved reschedule card explicitly calls for a recurring stable
+handoff, and `f4_production18_ongoing` excludes finite lifetime authority.
+Native96/97 PASS does not waive that missing lifetime test. The frozen
+95ba1bf source/ZIP and both PASS receipts remain unchanged; no third source
+correction is allowed by HOLD-JOIN. STOP before further starts rather than
+commission a known short-lived updater. The SAME PREP remains pending,
+not closed/reopened/refunded. A new exact proposal is prepared, NOT activated:
+[ONGOING-LIFETIME FINAL](OKX_F4_ONGOING_LIFETIME_FINAL_PROPOSAL_20261123.md).
+
+Read-only closeout: finite pending1 (same PREP), stopnull; charged
+210490367CPU-ms/3567514137908readB/157292691456outB/131GET/17339573responseB.
+The last two include reserved20GET/16MiB, NOT new actual traffic. Actual new
+GET0. Shared pending0/stopnull/today charges0, growth310841344B retained.
+All three exact N2 timers are not-found/inactive. No own active worker remains.
+
+This reschedule directory retains279994368allocatedB (267.02MiB), including
+271495168B scratch (258.92MiB); net+275763200B (~262.99MiB) over the prior
+4231168B snapshot. Durable non-temp output8499200B. The worker's reported
+temp-peak counter0 is NOT described as zero physical scratch; retained
+filesystem allocation independently shows the scratch above. No cleanup or
+deletion was performed. Free root144120651776B (134.22GiB), volume
+1071102853120B (997.54GiB) at this snapshot; host-wide free-space deltas are
+not attributed solely to HMD. B0 remains`pass_with_accepted_waivers`.
