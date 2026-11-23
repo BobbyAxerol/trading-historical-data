@@ -230,3 +230,29 @@ volume available1084996689920B (1010.48GiB). All retained PREP roots occupy
 1509326848B (1.406GiB), including673443840B current-root scratch. These are
 retained test/measurement/failure proofs, NOT new downloaded history. No raw,
 checkpoint, referenced scratch, evidence, container or image was deleted.
+
+### Owner clarified automatic approval —23Nov19:07:22UTC /24Nov02:07:22VN
+
+Owner: “đãbảo là auto duyệt rồi mà sao bạn cứ hỏi lại hoài v”. This explicitly
+confirms executing the immediately preceding bounded host-recovery proposal,
+not asking again for an in-budget technical correction. Fixed correction
+window ends23Nov19:37:22UTC; no reset of the existing financial clocks/caps.
+Post FULL200CPU/1GiB-read/16MiB-output supplement inside unused margin, not
+a new hold. Combined15840CPU/259845521408readB/6803161088outputB, below the
+SAME16000CPU/288GiB/8GiB original holds. Correction preparation/tests included.
+
+Implement new host-only adapters, with AST parity against the original renewal
+and prepare functions: EXACT same bodies, only the local CREATE-proof import
+uses the independently authenticated successor proof. New modules are outside
+the already-qualified ZIP; no existing frozen source is edited. Preserve all
+native/matching qualification, original network20GET/16MiB, pricing14terms /
+fourOLD /2x margin, source/hash/actual-user/CAS gates and full conservative
+financial settlement. Original CREATE action/STOP remain failed; original
+terminal remains absent. The existing container is inspected, never started.
+
+28 small generated/AST regression tests PASS/0skip in1.882s. An initial test
+file SyntaxError was corrected before any runtime attempt; its0.212s wall
+cost is retained inside FULL supplement, not a new container start or retry.
+Registration/forward execution still require committed host code, a fresh
+actual inspect, actual original native/matching proofs, shared pending0/ACK,
+same manifest and an immutable successor witness in the ORIGINAL budget DB.
