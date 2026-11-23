@@ -26,6 +26,15 @@ kernel 1 CPU / 2 GiB / swap 0 / PIDs 128 / no network / read-only root.
 Kernel memory.peak is unavailable, not invented from RSS.
 Native 99 frozen with SAME ZIP, all 479 members and 1,298 ordered IDs.
 
+Native 99 actually PASS: 1,298 executions, errors/failures/skips 0;
+CID `0086f30c1e4a4f18814e0114eecaa742bdbb037fd6bdb715a632ff264023bbc9`,
+CPU 85.090881 s, worker wall 86.067968 s, read/decode 1,478,734,222 B,
+RSS peak 313,124 KiB. Actual exit 0 / PID 0 / OOM false / restart 0,
+kernel 1 CPU / 1 GiB / swap 0 / PIDs 128 / no network / read-only root.
+Memory.peak remains unavailable. Qualification is NOT commissioning PASS.
+The one new finite full-density matching action has been launched; its PASS
+must be established from actual immutable worker/terminal receipts.
+
 ## Authority and boundaries
 
 Bobby approved: **Duyệt F4 PREP-ACCOUNTING CLOSEOUT đúng card**.
