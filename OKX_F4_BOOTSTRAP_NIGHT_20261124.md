@@ -89,3 +89,21 @@ Fresh-process fixtures cover root/native106–107/parser/precreate/renewal/waite
 joins. Also corrected exact-policy whole-pricing and split-calendar joins
 before any source freeze, without reducing14 terms, fourOLD or2× margin.
 This is NOT actual native qualification, data acceptance or commissioning.
+
+### Actual bootstrap and freeze106 PASS
+
+Source commit`dc6818b5eccec81a927b5df3c7841114ba48a5fb`. Actual bootstrap
+`BOOTSTRAP_FREEZER_CONTRACT_PASS_SAME_THREE_HOLDS`: the real missing host-name
+preflight now exists and is checked by the actual freezer reader BEFORE
+authority registration. No financial reservation, GET or market start added.
+Fresh freeze106 PASS; all1326 legacy test IDs retained,489source members:
+
+```text
+native106_config_sha256 eb9aa0ec33dcf89b36b30c7cc6a8cb8c6144642aa216e9cf33d9802e11ba5271
+source_zip_sha256 d29e1902d6c14f654e8d8742ffb9cfa682b04a4b84c46c24e8ebab2e5ad034b5
+expected_test_ids_sha256 87bc8c45ae181616eea91820ae4d9fa90e2a7b5abba489cb0652e116c96b10a6
+expected_tests 1345
+```
+
+Native106 NOT_STARTED at this separate config-pin commit; three fresh RAM
+samples then immediate normal-launcher/in-slot recheck precede the start.
