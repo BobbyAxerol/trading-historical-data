@@ -32,8 +32,61 @@ CPU 85.090881 s, worker wall 86.067968 s, read/decode 1,478,734,222 B,
 RSS peak 313,124 KiB. Actual exit 0 / PID 0 / OOM false / restart 0,
 kernel 1 CPU / 1 GiB / swap 0 / PIDs 128 / no network / read-only root.
 Memory.peak remains unavailable. Qualification is NOT commissioning PASS.
-The one new finite full-density matching action has been launched; its PASS
-must be established from actual immutable worker/terminal receipts.
+The one new finite full-density matching action was launched once. Its actual
+terminal is **STOP_RETAINED_NO_RETRY**, not PASS (details below).
+
+## Actual matching STOP — 23 Nov approximately 09:57 UTC
+
+CID `0b918f08f137821a841a39e254b6b35db82238e1b4ef3c706fcdfe694dfd2ba8`
+is actually exited 1 / PID 0 / OOM false / restart 0. No ongoing matching,
+CREATE, renewal, market or updater was started after this failure.
+
+Full physical SHA scan completed: **9,752 files / 1,412,234,859 referenced B**.
+This is input hash proof, NOT full data acceptance or commissioned release.
+The worker then stopped in the unchanged resource/finalization-reserve gate:
+570.027417 CPU-s / 614.666348 wall-s / 7,443,492,030 read-decode B;
+peak RSS 153,008 KiB. It did not exceed 600 CPU-s or fail for lack of RAM.
+
+The new `f4prep_closeout.authenticated_deadline()` revalidates the complete
+immutable witness/ancestry on each live `_meta` call, unlike the bounded
+15-second immutable-proof cache in original RESCHEDULE. This implementation
+regression was introduced by our new recovery code, not market-data errors.
+Actual finite `ledger_meta`: 44,670 calls / 428.126749 CPU-s. Previous
+qualified finite: 130,011 calls / 44.470632 CPU-s. Correct native fixtures
+did not establish full-density cost qualification.
+
+Immutable failure pins:
+
+```text
+result_sha256 9d2f7326a0f0e3780fd1446b9358ef4159fe9a4690f5fd868e5891012d31fd88
+terminal_sha256 44ffbdf9f7093993ecadb4a5f5230f2b1a0b6796ad7dee035b1d413538f1fda6
+inspect_sha256 d4b6d73cade8a48b394f0fb5ebaecdb547b008a40a2b7d73407a5fc0f3a3db61
+action_result_sha256 2ef16e2d722388f9e620583a88079a06a00e689550dc3d42a2277a9fd8c1ac8c
+```
+
+The original measurement failure receipt retains 630 CPU-s / 16 GiB read /
+392 MiB output. The new outer action receipt conservatively retains the
+LARGER full posted **630 CPU-s / (16 GiB + 64 MiB) read / 392 MiB output**,
+including parent work. It measured host cgroup CPU 5.084665 s and host rchar
+48,555,470 B separately; missing logical counters are not refunded.
+
+Read-only final snapshot: only SAME new PREP token
+`0a57333c12912b3aac5d5e5d8ff266a86cb185ec762d9065b54e34d3ab4d994f`
+pending / actual GET 0 / response 0; finite active stop null. Shared pending 0 /
+active stop null / original historical ACK true. Stage 9 absent. Reserved
+requests are not reported as performed requests. Finite charged totals retain
+215,490.367 CPU-s / 3,670,593,353,012 read B / 161,587,658,752 output B,
+including every full historical debit and the full pending new PREP.
+
+New preparation root allocation: 143,155,200 B, including retained scratch
+138,780,672 B; no cleanup/deletion. Free-space snapshot: root 146,993,205,248 B,
+volume 1,086,363,586,560 B. Those host-wide free values are not attributed as
+this packet's writes. Canonical manifest remains exactly
+`d3dd5a1e1c31271c0d5695b5522ab744e3a9d73e97dd05aee0e6485cc36e6653`.
+
+No retry or source hotpatch. A fourth candidate and extra source qualification
+starts require separate approval; the new proposal does not itself grant it:
+[Cached-witness qualification](OKX_F4_CACHED_WITNESS_QUALIFICATION_PROPOSAL_20261123.md).
 
 ## Authority and boundaries
 
