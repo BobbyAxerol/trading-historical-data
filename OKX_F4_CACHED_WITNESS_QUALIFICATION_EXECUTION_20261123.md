@@ -54,6 +54,26 @@ Both native profiles are now qualified, not full matching/commissioning.
 Next approved action is ONE fresh `finite_cached`, preserving the failed
 old finite ZIP/receipts/full debit; no ongoing action before actual PASS.
 
+## Actual full-density finite PASS
+
+CID `15d83159be429dcc46f959d94c35446d38088f778c3feb07724ed2406d08d834`,
+actual exit0/PID0/noOOM/restart0. Same source ZIP as native100/101.
+Status `PASS_MATCHING_DENSITY_NOT_COMMISSIONING`, failure null / GET0.
+CPU **210.155367 s**, wall **234.171976 s**, read-decode **9,026,108,728 B**,
+peak RSS **265,324 KiB**. Payload authenticates 541 physical venue tails /
+556 native plans / eight core profiles / 1,361,637 preserved original events.
+Full scan final `ledger_meta`: 129,906 calls / 24.194814 CPU-s, compared with
+the failed previous 44,670 / 428.126749. This is measured metadata cost,
+not a claimed global backfill speedup. Original failed receipt/debit retained.
+
+```text
+result_sha256 288b7e0fa308de61ff293e17faa0cef31f4ecd83aac1e364f84e778b23ed40a4
+inspect_sha256 c2908c0c63b6fedeede6434cec54fb5ec8d19471898068c19432262158b155b1
+```
+
+The ONE unused original ongoing matching action is now launched under this
+same qualified source; no CREATE/renewal/market/publication/updater yet.
+
 ## Approval / unchanged authority
 
 Bobby explicitly approved **Duyệt F4 CACHED-WITNESS QUALIFICATION đúng card**.
