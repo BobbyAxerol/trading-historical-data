@@ -55,6 +55,36 @@ expected_tests 1261
 members 472
 ```
 
+## Actual final check —23Nov08:03UTC /15:03VN
+
+Native94 actually PASS:1262executions/errors0/failures0/skips0,
+CPU87.791669s/wall89.302206s/read1470534758B/peakRSS304072KiB,
+exit0/PID0/noOOM/restart0. Native92 and94 both remain immutable PASS.
+No93/95/matching/CREATE/renewal/market/timer start has been made.
+
+Finite pending1 is ONLY the same PREP, gets0/response0. Its full reserved
+20GET/16MiB appears in conservative charged totals; that is NOT traffic
+performed. Actual shared pending0/stopnull/today charges0, growth highwater
+310841344B retained. Stage9 worker reservation is absent. Three N2 timers
+are actually not-found/inactive. Both Docker containers exited safely.
+PREP retained allocation4231168B (~4.04MiB), volume free1071378718720B
+(~997.8GiB), root free145228148736B (~135.3GiB). No payload deletion.
+
+STOP BEFORE further starts: source review found a second lifecycle conflict.
+The exact passive installed-network accounting hold stays finite PENDING
+until all three natural observations, but the new metadata gate requires
+finite pending0. The archive natural trigger follows tomorrow's expected
+daily audit, so these gates can conflict. No market was launched into this
+known issue.95 remains unused to preserve two actual starts for one final
+pair without increasing the original start pool; no second source correction
+has been performed. The SAME PREP stays pending, NOT reset or closed/reopened.
+
+[Proposed exact HOLD-JOIN amendment](OKX_F4_STAGE9_HOLD_JOIN_PROPOSAL_20261123.md)
+requests only the authenticated passive-hold exception and a second source
+correction within the original financial/start/clock ceilings. It is NOT
+approved by the RESCHEDULE23 reply. Next gate is that explicit decision;
+B0 remains`pass_with_accepted_waivers`, updater not commissioned.
+
 Config/doc pin commit is separate from functional source; native93 must
 reuse the same ZIP, ordered execution inventory and source-member hashes.
 
