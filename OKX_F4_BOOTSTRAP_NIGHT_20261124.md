@@ -272,3 +272,66 @@ config is separately committed at configs/okx_f4_bootstrap_night_renewal_2026112
 same qualified source commitdc6818b and exact original20 public requests.
 No API request or market start at config-pin time; renewal/whole FIT remain
 pending and do not represent commissioning.
+
+### Actual renewal PASS / whole financial FIT PASS / calendar STOP
+
+Renewal ran exactly ONCE:20GET/99325responseB, source-proof PASS,
+common window1795439400000–1795461000000ms. Original renewal allowance is now
+consumed: never reset or repeat these requests. Original token retains
+GET20/response99325/actualNULL; both other PREP holds remain actualNULL/GET0.
+Shared ledger pending0/stopnull/historicalACK, with full100CPU/64MiBread/
+32MiBout renewal reservation charged. No market worker reserved or started.
+
+Whole14-term/fourOLD/2x financial screens PASS. Inclusive price25629.302CPU /
+501485000244readB /15537799168outputB /3130GET /1179388966responseB,
+below the unchanged27500CPU/515396075520readB/19327352832outputB/
+3180GET/2147384184responseB inclusive caps. These are conservative FULL
+future prices, NOT actual consumed resources or downloaded bytes.
+
+Next mandatory calendar gate refused: F4COMPLETE_WHOLE_CALENDAR_NOT_FIT.
+This was BEFORE prepare_shared, PREP settlement, stage9, source copy or market
+admission. All remain absent/pending. FULL60CPU/2GiBread/64MiBout failed FIT
+allowance retained; actual host5.466253CPU/5.735200wall/read-rchar56964735B.
+
+The blocker is real, NOT another CREATE/read bug or low resource admission:
+actual installed commissioning policy fixes venue→eth-rest→eth-archive,
+while the archive timer is03:00UTC DAILY. With the unchanged conservative
+finite and mode wall bounds, venue is packed24Nov00:00UTC→01:38:27UTC,
+eth-rest01:45UTC→03:23:08UTC; archive03:00UTC24Nov is missed. Its next natural
+start is25Nov03:00UTC =25Nov10:00VN, and archive+closeout need32more minutes.
+The original fixed end25Nov06:00VN fails, and even the owner's auto window
+25Nov10:00VN cannot contain completion. A purely hypothetical11:00VN end
+packs at10:32VN; this is NOT authority, a changed deadline or an actual ETA.
+
+The tempting alternative permutation venue→archive→eth-rest WOULD pack in
+the old window but DOES NOT match frozen runtime wanted/decision/
+record_observation. Never mark that alternate forecast as actual FIT, force
+the archive timer, silently reorder observed modes, change the deadline or
+start partial commissioning past a failed mandatory gate. A genuine remedy
+must explicitly change/qualify scheduling policy or the completion window;
+the present automatic window alone does not solve this constraint. No new
+request for already-approved in-budget host recovery is needed or made.
+
+```text
+host_closeout_terminal_sha256 e884362c308a3d54090d0bff44fa3465ceba8dbfde831e50d30e5dfa29ca306c
+host_closeout_proof_sha256 2486006251da657f33a092891a288b3e818dfd30bd9b3940be10bdcbfcdc997b
+renewal_completion_sha256 c3fab05d08d4facc24f9be6338d2293fc40e476f1a4b7c0c807b83da40020fe2
+renewal_source_proof_sha256 fc4ac9e3b0ddc5a507ba590f4916a754559db3c7eaecfe94b795e734f9ce95f9
+fit_failed_action_sha256 1dd80d3adaa0d034aef4395ae917273602de292b61279d74113fff36c2a2ffa2
+successor_calendar_STOP_sha256 2879b8bdb49fc1dfee69e262b9eb2213d52c106b4feb13289431f439ffe7fe77
+```
+
+Current actual state: no packet worker/waiter running; no stage9/admission,
+canary, publication, installed updater or new timer. Existing unrelated data
+services were not stopped. Manifest remainsd3dd5a1e…6653, original CREATE
+still never started and original missing terminal still absent. Retained
+PREP physical allocation1509797888B. No images, raw, checkpoints, scratch or
+evidence deleted; accepted data and completed native/matching work preserved.
+
+31 small generated tests PASS/0skip in1.884s, including three calendar
+regressions. They prove the fixed-order refusal at both existing ends,
+hypothetical10:32VN completion with a later end is NOT an execution grant,
+and a free permutation cannot replace the actual runtime order. An initial
+calendar fixture omitted dated day-caps and was corrected; its failed2.085s
+test run remains inside FULL200CPU host supplement. No native/container or
+runtime action was retried by these fixture corrections.
