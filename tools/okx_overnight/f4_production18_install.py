@@ -1152,10 +1152,10 @@ def preflight_output(planned,*,reserve):
     guard()
 
 
-def main():
+def main(argv=None):
     parser=argparse.ArgumentParser();parser.add_argument('--mode',choices=n2_services.MODES)
     parser.add_argument('--accepted');parser.add_argument('--install',action='store_true')
-    args=parser.parse_args()
+    args=parser.parse_args(argv)
     require((args.install and args.mode is None and args.accepted is None)
         or (not args.install and args.mode in n2_services.MODES and args.accepted==str(ROOT/'accepted.json')),
         'F4_INSTALL_EXACT_CLI_MODE')

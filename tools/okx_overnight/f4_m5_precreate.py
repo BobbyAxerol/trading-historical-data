@@ -19,6 +19,24 @@ if c.context() and c.context()['name'] in c.NOW_CONTEXTS:
     if c.context()['name'] in (c.RECEIPT_NAME,*c.PIN_CONTEXTS):FOLDER=c.context()['root']/'precreate'
     if c.context()['name'] in c.GAP_CONTEXTS:FOLDER=c.context()['root']/'precreate'
     if c.context()['name'] in c.CLOCK_CORRECTED_CONTEXTS:FOLDER=c.context()['root']/'precreate-corrected'
+    if c.context()['name']==c.PRODUCER_NAME:FOLDER=c.context()['root']/'precreate-producer-contract'
+
+def candidate_name():
+    """Explicit fresh producer name; production names and validator unchanged."""
+    if c.context()['name']==c.PRODUCER_NAME:
+        return 'primus-hmd-okx-f4-stage9-producer-contract-precreate'
+    suffix='-gap-precreate' if c.context()['name'] in c.GAP_CONTEXTS else '-pin-precreate' if c.context()['name'] in c.PIN_CONTEXTS else '-receipt-precreate' if c.context()['name']==c.RECEIPT_NAME else '-precreate'
+    if c.context()['name']==c.PINJOIN_NAME:suffix='-pin-join-precreate'
+    if c.context()['name'] in c.CLOCK_CONTEXTS:
+        suffix='-stage9-clock'+('-corrected' if c.context()['name'] in c.CLOCK_CORRECTED_CONTEXTS else '')+'-precreate'
+    return r.container_name('canary')+suffix
+
+def available_name(name,existing):
+    import re
+    assert re.fullmatch('primus-hmd-okx-f4-[a-z0-9-]{1,48}',name),'F4_PRECREATE_EXACT_NAME_BOUND'
+    assert type(existing) is list and all(type(v) is str for v in existing)
+    assert name not in existing,'F4_PRECREATE_NAME_COLLISION_RETAIN_OLD'
+    return name
 
 def checked(value,*,argv,source,pin):
     from tools.okx_overnight.f4_production18_protocol import IMAGE
@@ -55,14 +73,14 @@ def run():
     # Real production producer/validator for both modes BEFORE any IO.
     config=dict(source_path=str(r.STAGE/'source.zip'),source_zip_sha256=cfg['source_zip_sha256'])
     for mode in ('canary','scheduled'):r.precreate_shape(config,mode)
+    name=candidate_name()
+    names=subprocess.check_output(['sudo','-n','docker','ps','-a','--format','{{.Names}}'],timeout=15)
+    assert len(names)<=65536
+    available_name(name,names.decode().splitlines())
     FOLDER.mkdir(mode=0o700)
     source=FOLDER/'source.zip';exclusive_bytes(source,r.read(ctl.NATIVE/'source.zip'))
     relative=(r.STAGE/'canary').relative_to(r.CONTROL).as_posix()
-    suffix='-gap-precreate' if c.context()['name'] in c.GAP_CONTEXTS else '-pin-precreate' if c.context()['name'] in c.PIN_CONTEXTS else '-receipt-precreate' if c.context()['name']==c.RECEIPT_NAME else '-precreate'
-    if c.context()['name']==c.PINJOIN_NAME:suffix='-pin-join-precreate'
-    if c.context()['name'] in c.CLOCK_CONTEXTS:
-        suffix='-stage9-clock'+('-corrected' if c.context()['name'] in c.CLOCK_CORRECTED_CONTEXTS else '')+'-precreate'
-    argv=r.profile.create_argv(mode='canary',name=r.container_name('canary')+suffix,
+    argv=r.profile.create_argv(mode='canary',name=name,
         source=str(source),command=r.frozen_bootstrap(cfg['source_zip_sha256'],relative,'0'*64))
     exclusive_json(FOLDER/'intent.json',dict(command=argv,source_zip_sha256=cfg['source_zip_sha256'],
         mode='canary',production_source_path=config['source_path'],production_names=

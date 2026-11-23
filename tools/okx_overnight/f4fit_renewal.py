@@ -186,8 +186,12 @@ def authenticate(*,now_ms,guard=lambda:None,charge=lambda *args:None,revalidate_
     return actual
 
 
-if __name__=='__main__':
+def main(argv=None):
     import sys
-    if sys.argv[1:]==['print-config']:print(json.dumps(candidate_config(),sort_keys=True,separators=(',',':')))
-    elif sys.argv[1:]==['run']:run()
+    argv=sys.argv[1:] if argv is None else argv
+    if argv==['print-config']:print(json.dumps(candidate_config(),sort_keys=True,separators=(',',':')))
+    elif argv==['run']:run()
     else:raise ValueError('F4FIT_EXPLICIT_FREEZE_OR_ONE_RUN')
+
+
+if __name__=='__main__':main()

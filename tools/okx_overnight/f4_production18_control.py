@@ -277,7 +277,8 @@ def prepare():
         else:
             recovery.pending(db,now_ms=now_ms())
             prep_token,prep_budget=recovery.TOKEN,recovery.PREP
-        holds=(prep.prep_holds() if CONTEXT and CONTEXT['name']==f4r_context.COMPLETE_M3_NAME
+        holds=(prep.prep_holds(db) if CONTEXT and CONTEXT['name']==f4r_context.PRODUCER_NAME else
+            prep.prep_holds() if CONTEXT and CONTEXT['name']==f4r_context.COMPLETE_M3_NAME
             else ((prep_token,prep_budget),))
         require({k:sum(b[k] for _,b in holds) for k in prep_budget}==prep_budget,
             'F4_PREP_FULL_HOLDS_SUM_NO_REFUND')
@@ -586,10 +587,10 @@ def complete():
         certificate_sha256=frozen.sha256)))
 
 
-def main():
+def main(argv=None):
     parser=argparse.ArgumentParser();parser.add_argument('mode',choices=(
         'prepare','queue-scheduled','heartbeat','alert','complete'))
-    mode=parser.parse_args().mode
+    mode=parser.parse_args(argv).mode
     dict(prepare=prepare,**{'queue-scheduled':queue_scheduled},heartbeat=heartbeat,
         alert=alert,complete=complete)[mode]()
 

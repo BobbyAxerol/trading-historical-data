@@ -105,7 +105,11 @@ def base_witness(db):
 def witness(db):
     value=base_witness(db)
     from tools.okx_overnight import f4cached_witness as qualification
-    if qualification.selected():qualification.authenticate(db,parent_sha256=value[1])
+    if qualification.selected():
+        _,parent=qualification.authenticate(db,parent_sha256=value[1])
+        from tools.okx_overnight import f4producer_contract as producer
+        if producer.selected():producer.authenticate(db,parent_sha256=parent)
+        else:finite.require(not producer.exists(db),'F4PRODUCER_OLD_CONTEXT_RETIRED')
     else:finite.require(not qualification.exists(db),'F4CACHE_OLD_CANDIDATE_RETIRED')
     return value
 
@@ -126,13 +130,15 @@ def authority(db):
 def authenticated_deadline(db):
     # Settlement may authenticate this immutable clock before closing the old
     # PREP. Operational authority additionally requires closed_prep + pending.
-    if os.environ.get(c.KEY)!=c.CACHED_NAME:
+    if os.environ.get(c.KEY) not in (c.CACHED_NAME,c.PRODUCER_NAME):
         witness(db);return DEADLINE
     from tools.okx_overnight import f4cached_witness as qualification
     # ONLY immutable proof is cached. _meta still reads binding/policy/clock/
     # stop on EVERY call; no budget, pending, network or health value is cached.
     records=[]
-    for table in (TABLE,qualification.TABLE):
+    from tools.okx_overnight import f4producer_contract as producer
+    tables=(TABLE,qualification.TABLE,producer.TABLE) if producer.selected() else (TABLE,qualification.TABLE)
+    for table in tables:
         rows=db.execute('SELECT body,sha256 FROM '+table).fetchall()
         finite.require(len(rows)==1,'F4CACHE_ONE_IMMUTABLE_RECORD')
         raw,pin=rows[0]

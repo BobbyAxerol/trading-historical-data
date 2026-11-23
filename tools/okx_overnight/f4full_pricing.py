@@ -20,9 +20,9 @@ def build(config,*,policy=authority):
     from tools.okx_overnight import f4union_authority
     from tools.okx_overnight import f4commission_authority
     from tools.okx_overnight import f4pinjoin_authority
-    from tools.okx_overnight import f4clock_authority,f4reschedule_authority,f4prep_closeout
-    require(policy in (authority,receipt,pin_authority,gap_authority,f4fit_authority,f4guard_authority,f4ack_authority,f4name_authority,f4verified_v2_authority,f4guard_cost_authority,f4union_authority,f4commission_authority,f4pinjoin_authority,f4clock_authority,f4reschedule_authority,f4prep_closeout),'F4FULL_ONLY_EXACT_CARD_PRICING')
-    if policy in (f4pinjoin_authority,f4clock_authority,f4reschedule_authority,f4prep_closeout):
+    from tools.okx_overnight import f4clock_authority,f4reschedule_authority,f4prep_closeout,f4producer_contract
+    require(policy in (authority,receipt,pin_authority,gap_authority,f4fit_authority,f4guard_authority,f4ack_authority,f4name_authority,f4verified_v2_authority,f4guard_cost_authority,f4union_authority,f4commission_authority,f4pinjoin_authority,f4clock_authority,f4reschedule_authority,f4prep_closeout,f4producer_contract),'F4FULL_ONLY_EXACT_CARD_PRICING')
+    if policy in (f4pinjoin_authority,f4clock_authority,f4reschedule_authority,f4prep_closeout,f4producer_contract):
         require(policy.selected(),'F4PINJOIN_PRICING_ONLY_EXPLICIT_CONTEXT')
     selected=policy
     proof=old.Proofs();records,pin,_=old._native(proof,config)
@@ -37,21 +37,23 @@ def build(config,*,policy=authority):
             for v in finite_cost['terms'].values()),'F4FULL_FRESH_DENSITY_JOINS_ALL_FOURTEEN_TERMS')
     finite_price={k:2*sum(v['cost'][k] for v in finite_cost['terms'].values()) for k in fit.FIELDS}
     modes=pricing.mode_prices(records,pin,original,**(
-        dict(old_scan_bound=density.qualified_old_bound(config),context_name=packet.CONTEXT['name']) if selected in (f4union_authority,f4commission_authority,f4pinjoin_authority,f4clock_authority,f4reschedule_authority,f4prep_closeout) else {}))
+        dict(old_scan_bound=density.qualified_old_bound(config),context_name=packet.CONTEXT['name']) if selected in (f4union_authority,f4commission_authority,f4pinjoin_authority,f4clock_authority,f4reschedule_authority,f4prep_closeout,f4producer_contract) else {}))
     # FULL PREP is retained even when correction starts remain unused. The
     # conditional maximum already includes native parent and all four density
     # parent envelopes, precreate and the finite source/control reserve.
     from tools.okx_overnight import f4r_context as context
     native_max=(7 if packet.CONTEXT and packet.CONTEXT['name']==context.GAP_ARGV_NAME else
         6 if packet.CONTEXT and packet.CONTEXT['name']==context.GAP_PIN_NAME else 4)
-    upper=(dict(selected.PREP) if selected in (f4guard_authority,f4ack_authority,f4name_authority,f4verified_v2_authority,f4guard_cost_authority,f4union_authority,f4commission_authority,f4pinjoin_authority,f4clock_authority,f4reschedule_authority,f4prep_closeout) else
+    upper=(dict(selected.PRICING_PREP) if selected is f4producer_contract else
+        dict(selected.PREP) if selected in (f4guard_authority,f4ack_authority,f4name_authority,f4verified_v2_authority,f4guard_cost_authority,f4union_authority,f4commission_authority,f4pinjoin_authority,f4clock_authority,f4reschedule_authority,f4prep_closeout) else
         costs(cpu_millis=2000000,read_bytes=32*GIB,output_bytes=GIB,
         requests=20,response_bytes=16*MIB) if selected is f4fit_authority else
         costs(cpu_millis=2*315000+2*330000+10000+300000,
         read_bytes=32*GIB,output_bytes=GIB) if selected is receipt else
         costs(cpu_millis=native_max*315000+4*330000+10000+650000,
             read_bytes=(native_max*2+4*12+8)*GIB,output_bytes=2*GIB))
-    require(all(upper[k]<=selected.PREP[k] for k in upper),'F4FULL_MAX_ALL_PREP_STARTS_AND_CONTROL_FIT')
+    prep_cap=getattr(selected,'PRICING_PREP',selected.PREP) if selected is f4producer_contract else selected.PREP
+    require(all(upper[k]<=prep_cap[k] for k in upper),'F4FULL_MAX_ALL_PREP_STARTS_AND_CONTROL_FIT')
     from tools.okx_overnight.a1_meter import allocation
     require(allocation(packet.ROOT)['output_bytes']+32*MIB<=selected.PREP['output_bytes'],
         'F4FULL_ACTUAL_ALL_RETAINED_PREP_OUTPUT_AND_CLOSEOUT')
@@ -64,7 +66,7 @@ def build(config,*,policy=authority):
         installed={k:finalization[k]+sum(v['transaction'][k] for v in modes.values()) for k in costs()}
         require(all(installed[k]<=v for k,v in costs(cpu_millis=6000000,read_bytes=160*GIB,
             output_bytes=6*GIB,requests=410,response_bytes=512*MIB).items()),'F4FIT_INSTALLED_REALLOCATION_CAP')
-    if selected in (f4commission_authority,f4pinjoin_authority,f4clock_authority,f4reschedule_authority,f4prep_closeout):
+    if selected in (f4commission_authority,f4pinjoin_authority,f4clock_authority,f4reschedule_authority,f4prep_closeout,f4producer_contract):
         require(all(finite_price[k]<=v for k,v in costs(cpu_millis=5000000,
             read_bytes=88*GIB,output_bytes=7*GIB//2,requests=2700,response_bytes=GIB).items()),
             'F4COMMISSION_FINITE_APPROVED_COMPONENT')

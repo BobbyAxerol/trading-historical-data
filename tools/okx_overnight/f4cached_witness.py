@@ -29,7 +29,7 @@ EXTRA={
 }
 
 
-def selected():return os.environ.get(c.KEY)==c.CACHED_NAME
+def selected():return os.environ.get(c.KEY) in (c.CACHED_NAME,c.PRODUCER_NAME)
 def exists(db):return bool(db.execute('SELECT 1 FROM sqlite_master WHERE name=?',(TABLE,)).fetchone())
 
 

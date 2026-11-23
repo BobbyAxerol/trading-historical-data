@@ -23,11 +23,19 @@ COMMANDS={
     'native100':('f4_production18_native','run','100','2'),
     'freeze101':('f4_production18_native','freeze','101','1'),
     'native101':('f4_production18_native','run','101','1'),
+    'freeze102':('f4_production18_native','freeze','102','2'),
+    'native102':('f4_production18_native','run','102','2'),
+    'freeze103':('f4_production18_native','freeze','103','1'),
+    'native103':('f4_production18_native','run','103','1'),
+    'finite_producer':('f4full_measure','finite'),
+    'ongoing_producer':('f4full_measure','ongoing'),
+    'create_producer':('f4_m5_precreate',),
     'finite_cached':('f4full_measure','finite'),
     'finite':('f4full_measure','finite'),
     'ongoing':('f4full_measure','ongoing'),
     'create':('f4_m5_precreate',),
-    'renewal':('f4fit_renewal',),
+    'renewal_config':('f4fit_renewal','print-config'),
+    'renewal':('f4fit_renewal','run'),
     'whole_fit_prepare':('f4_production18_control','prepare'),
 }
 
@@ -51,8 +59,15 @@ def own_cpu():
 def post(root,name,*,now_ms):
     f.require(name in COMMANDS and a.selected(),'F4CLOSEOUT_EXACT_ACTION_CONTEXT')
     validate_plan(json.loads((root/'action-plan.json').read_bytes()))
+    producer=os.environ.get(c.KEY)==c.PRODUCER_NAME
     cached=os.environ.get(c.KEY)==c.CACHED_NAME
-    if cached:
+    if producer:
+        from tools.okx_overnight import f4producer_contract as qualification
+        qualification.amended_plan(root);qualification.failed_proof(root)
+        f.require(name in {'freeze102','native102','freeze103','native103','finite_producer',
+            'ongoing_producer','create_producer','renewal_config','renewal','whole_fit_prepare'},
+            'F4PRODUCER_ONLY_FRESH_OR_UNUSED_ACTION')
+    elif cached:
         from tools.okx_overnight import f4cached_witness as qualification
         qualification.amended_plan(root);qualification.failed_proof(root)
         f.require(name in set(qualification.EXTRA)|{'ongoing','create','renewal','whole_fit_prepare'},
@@ -64,9 +79,11 @@ def post(root,name,*,now_ms):
         f.require(old['name']!=name and (root/('action-'+old['name']+'-result.json')).is_file(),
             'F4CLOSEOUT_NO_RETRY_OR_UNRESOLVED_ACTION')
         result=json.loads((root/('action-'+old['name']+'-result.json')).read_bytes())
-        retained_failure=cached and old['name']=='finite' and path.name=='action-finite-intent.json'
+        retained_failure=((cached and old['name']=='finite') or
+            (producer and old['name'] in ('finite','create')))
         f.require(result['status']=='PASS' or retained_failure,'F4CLOSEOUT_PRIOR_FAILED_ACTION_STOPS')
-    upper=(qualification.EXTRA[name] if cached and name in qualification.EXTRA else control.ACTIONS[name])
+    upper=(qualification.plan()['actions'][name] if producer else
+        qualification.EXTRA[name] if cached and name in qualification.EXTRA else control.ACTIONS[name])
     f.require(now_ms+upper['wall_seconds']*1000<a.PREP_END*1000,
         'F4CLOSEOUT_ACTION_FIXED_CLOCK')
     value=dict(name=name,upper=upper,started_ms=now_ms,command=list(COMMANDS[name]),
@@ -80,7 +97,8 @@ def run(name):
     from tools.okx_overnight import f4commission_control as ctl
     from tools.okx_overnight.a1_meter import allocation,process_io
     enforce();root=c.context()['root']
-    with ctl.original_db() as db:a.pending(db,now_ms=ctl.now())
+    policy=c.authority_module(os.environ[c.KEY])
+    with ctl.original_db() as db:policy.pending(db,now_ms=ctl.now())
     posted=post(root,name,now_ms=ctl.now())
     before_cpu=own_cpu();before_io=process_io();started=time.monotonic()
     command=COMMANDS[name];status='PASS';exit_code=0;error_type=None
