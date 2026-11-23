@@ -61,3 +61,24 @@ Freeze104 PASS; all1326 old ordered IDs retained plus9 new fixtures. This is
 not native PASS. Actual pair104/105, matching, conditional renewal and complete
 price/calendar FIT still required. Only documentation/config pins change HEAD;
 all frozen functional bytes stay identical before any native action.
+
+### Native104 actual PASS / native105 frozen pin
+
+Three spaced RAM samples and in-slot recheck PASS before104 action intent.
+Actual104 container9eed623b44a9c32af9e29dff77ab7ca1a90efb6f34180fd0b8a6a61034c97512:
+1335/1335 PASS,0failure/error/skip; CPU82.514799s, worker wall83.315061s,
+read/decode1,499,328,072B, peak RSS311908KiB. Kernel1CPU/2GiB/swap0/PIDs128,
+network onlylo, capability0/no-new-privileges/read-only-root. Host independently
+verified actual exited/exit0/PID0/noOOM/restart0. Full posted315CPU upper stays;
+no actual-counter refund. GET0/market0, no publication/updater.
+
+Freeze105 PASS, SAME487-member ZIP and1335 IDs as104:
+
+```text
+native105_config_sha256 46495dc6e086c32addd8fe76b2713b1bf3c8b890dc0679002e06f114952745bd
+source_zip_sha256 a15637d55c545f12f9627ab2f3f2bbc7d68688da149754c11ad916ab1403df72
+expected_test_ids_sha256 ee3066d50003c6b01bbed566b2de42d1df444ad15c2deb59385adc793da7f0da
+```
+
+Native105 NOT_RUN at this config-pin commit. New memory screen then actual
+1GiB profile must PASS; old104 proof does not replace105 or full matching.
