@@ -205,6 +205,26 @@ already-approved unstarted renewal/FIT/commissioning steps only if this
 recovery and all unchanged gates PASS. This recommendation is NOT execution
 authority; no new allowance/reservation or recovery terminal has been written.
 
+Proposed single host-recovery allowance, AWAITING explicit approval:200CPU-s /
+1GiB ALL reads /16MiB ALL output /30min,1CPU/2GiB/swap0 through the normal
+launcher. This includes preparation, offline host-contract fixtures, failed
+CREATE accounting review, fresh inspect and successor receipt; a corrected
+64MiB closeout-read sublimit is included, not added. Use only the existing
+360CPU unallocated financial margin: combined FULL plan becomes15840CPU-s /
+259845521408readB /6803161088outputB, still inside the SAME three holds.
+Do not discount the original32MiB debit or impute its missing absolute
+baseline as zero. If a defensible conservative bound cannot be established,
+STOP rather than qualify unknown cost. No new financial cap/clock/GET/start.
+
+The host recovery must be separately committed/tested, not a patch to any
+file in the already-qualified worker source. It must bind the exact failed
+intent/result/STOP, exact created container and still-identical qualified ZIP;
+revalidate actual noSTART/profile and both native/matching proofs. A new
+explicit successor witness may authorize only the unstarted original actions.
+Original failure records remain FAILED/STOP; never rewrite their status or
+manufacture the missing original successful terminal. No new native/matching,
+CREATE/START or worker ZIP is authorized by this host-recovery proposal.
+
 Physical disk closeout: root available146633891840B (136.56GiB); market-data
 volume available1084996689920B (1010.48GiB). All retained PREP roots occupy
 1509326848B (1.406GiB), including673443840B current-root scratch. These are
