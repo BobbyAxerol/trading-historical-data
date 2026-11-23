@@ -256,3 +256,19 @@ cost is retained inside FULL supplement, not a new container start or retry.
 Registration/forward execution still require committed host code, a fresh
 actual inspect, actual original native/matching proofs, shared pending0/ACK,
 same manifest and an immutable successor witness in the ORIGINAL budget DB.
+
+### Actual host closeout PASS; renewal config pin
+
+Host correction commitf8059f9. Actual independent closeout PASS on the SAME
+existing created container and qualified worker ZIP; absolute process read
+31260504B, below64MiB,0GET/noSTART. Both actual native and matching proofs
+were revalidated; immutable host successor witness recorded in original DB,
+without changing financial reservation rows. Original STOP/action remain
+FAILED and original terminal remains absent. Generated28tests also reran
+PASS/0skip in2.024s before this one closeout attempt.
+
+Unstarted renewal_config action PASS through successor controller. Exact
+config is separately committed at configs/okx_f4_bootstrap_night_renewal_20261124.json,
+same qualified source commitdc6818b and exact original20 public requests.
+No API request or market start at config-pin time; renewal/whole FIT remain
+pending and do not represent commissioning.
