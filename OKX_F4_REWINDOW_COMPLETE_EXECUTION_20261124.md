@@ -40,3 +40,24 @@ other-project intervention, push or merge. B0 pass_with_accepted_waivers.
 
 NOT_RUN at source-preparation commit. Append real frozen hashes and actual
 results here before each native action; never count a proposed start as run.
+
+### Bootstrap PASS / native104 source and config freeze
+
+Functional source commit`c632748a96df343fb3f94aa2b44932296c440daf`.
+Bootstrap PASS`THREE_EXACT_PREP_HOLDS_NO_MARKET`; original reservations remain
+untouched, one offline supplemental posted via original reserve API. No shared
+day grant, traffic, market, publication or environment change. Generated suite
+rerun after adding bounded memory screen:89/89 PASS,0skip in3.887s.
+
+```text
+native104_config_sha256 5e267ca92b73930ef9997c3bbf21269a86c85c9a691c2c0fe480b493120ccd3b
+source_zip_sha256 a15637d55c545f12f9627ab2f3f2bbc7d68688da149754c11ad916ab1403df72
+expected_test_ids_sha256 ee3066d50003c6b01bbed566b2de42d1df444ad15c2deb59385adc793da7f0da
+members 487
+expected_tests 1335
+```
+
+Freeze104 PASS; all1326 old ordered IDs retained plus9 new fixtures. This is
+not native PASS. Actual pair104/105, matching, conditional renewal and complete
+price/calendar FIT still required. Only documentation/config pins change HEAD;
+all frozen functional bytes stay identical before any native action.
