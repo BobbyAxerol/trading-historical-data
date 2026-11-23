@@ -1,5 +1,26 @@
 # F4 CACHED-WITNESS QUALIFICATION — execution evidence
 
+## Frozen native 100 — not yet native PASS
+
+Source/test commit `3be880c`; immutable qualification appended from committed
+source `7814cdb6bd9c41200e29885810b2652d8d86901c` on SAME original ledger/PREP.
+Qualification SHA256
+`58df5e7a21ae3c2f357fbcec9cd0c4d3504e5cd79c953c3b4b97efaac30766bc`.
+Status `SAME_PREP_CACHED_QUALIFICATION_NO_MARKET`; no reservation or traffic.
+
+```text
+attempt 100 / 2 GiB / 1 CPU / network none
+config_sha256 58f4b4a2323474fd679f1d90db8c972247652a0dd63d613f1792071c707e95ee
+source_zip_sha256 a09c4ead857fbdd2f16bfca8810fa45c8e5bcda5ca8a37999cc6e7990bca047a
+expected_test_ids_sha256 1f7ca47aa5823e797414aceca025e9cd818181d6684b1af6e70f3fedda33d083
+expected_tests 1313 / all 1298 earlier executions retained / 481 members
+source_commit 7814cdb6bd9c41200e29885810b2652d8d86901c
+deadline_epoch 1795503600
+```
+
+This separately committed pin is not permission for another source/start,
+nor a claim that native or full matching has passed.
+
 ## Approval / unchanged authority
 
 Bobby explicitly approved **Duyệt F4 CACHED-WITNESS QUALIFICATION đúng card**.
