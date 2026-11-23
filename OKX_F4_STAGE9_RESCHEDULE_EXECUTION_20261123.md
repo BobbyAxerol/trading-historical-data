@@ -57,3 +57,31 @@ members 472
 
 Config/doc pin commit is separate from functional source; native93 must
 reuse the same ZIP, ordered execution inventory and source-member hashes.
+
+## Native92 PASS and one approved source-only correction
+
+Actual92 exited0/PID0/noOOM/restart0:1261 executions, errors0/failures0/
+skips0, CPU80.047523s, wall81.015243s, read1470473018B, peakRSS311188KiB.
+Kernel cgroup memory.peak is unavailable, not invented.
+
+Before any matching/market/93 start, production service review identified a
+path/open-mode defect: the existing manifest lock was unnecessarily opened
+O_RDWR although the root foreman has ProtectSystem=strict. A new fixture
+reproduced the defect (flags2 instead of0). Commit3089c21 changes only the
+open toO_RDONLY (exclusive flock still applies) and adds that regression.
+The focused60cases PASS.92 stays PASS;93 is unused and not substituted for
+the corrected source. The card's ONE source-only correction is now used;
+no further source retry or market retry is authorized. All costs remain in
+the SAME PREP. Immutable correction marker retains92 terminal hash
+39ddfbb5b73fcf3d556b3ecb89131a7d776a5d606317b33335dfed552792e160.
+
+Native94/2GiB frozen, NOT YET executed at this pin checkpoint:
+
+```text
+source_commit 3089c21780cd582de53221892c7f0769aa2b1015
+source_zip_sha256 7e0688a2fb68486aa3612caead93f188805e206ef0603da0a7cc2c7c8dffe3d9
+config_sha256 7c4de3f81932625e1efb126fe9fb42ad558632e99a9a7a7f9ae7bd8c93458979
+expected_test_ids_sha256 c2e6388821b1097b290e6fdb0533b8aaedfe04cee53afdbb0b8608aaa24f8b53
+expected_tests 1262
+members 472
+```
