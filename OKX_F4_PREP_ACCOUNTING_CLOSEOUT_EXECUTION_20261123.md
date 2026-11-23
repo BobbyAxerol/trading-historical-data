@@ -1,5 +1,22 @@
 # F4 PREP-ACCOUNTING CLOSEOUT — execution evidence
 
+## Current immutable qualification pins
+
+Bootstrap PASS: `METERED_PREP_RESERVED_NO_MARKET`; old PREP FULL/FAILED,
+one new PREP pending; no provider/market start. Freeze 98 completed once:
+
+```text
+source_commit e6fe403584f4ea89f472d9a8c078d4d39e1f6faa
+source_zip_sha256 fbd06620cb14e7caae32bc51cba63f9fc6ed10f5fb09e7c430455bea73a2fd82
+native98_config_sha256 0088c0c57748fa561f77fc51d197806b4467ea4db1f6a36c9fdf7878a8daafa8
+expected_test_ids_sha256 32ced51b241a2e255a92e8f0a7f32299e96454a328bb4c7f8a0330a14a56ed14
+expected_tests 1298
+members 479
+```
+
+All earlier 1,278 IDs retained as a multiset; 20 additional executions.
+Freeze is not qualification PASS; native 98/99 must run against these pins.
+
 ## Authority and boundaries
 
 Bobby approved: **Duyệt F4 PREP-ACCOUNTING CLOSEOUT đúng card**.
