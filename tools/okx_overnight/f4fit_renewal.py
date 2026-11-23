@@ -94,7 +94,10 @@ def run():
     if c.context()['name'] in c.SUCCESSOR_CONTEXTS:
         # Exact old evidence is retained; this successor is conditional on
         # the UNCHANGED freshness gate, not a discretionary extra20GET.
-        old_root=(a.parent.OLD_ROOT_NAME if c.context()['name'] in c.CLOCK_CONTEXTS else a.OLD_ROOT_NAME)
+        if c.context()['name']==c.CLOSEOUT_NAME:
+            from tools.okx_overnight import f4reschedule_authority as historical
+            old_root=historical.parent.OLD_ROOT_NAME
+        else:old_root=(a.parent.OLD_ROOT_NAME if c.context()['name'] in c.CLOCK_CONTEXTS else a.OLD_ROOT_NAME)
         old=ctl.doc(c.CONTROL/old_root/'renewal/source-proof.json')
         assert ctl.now()-120000-old['common_watermark_end_ms']>1800000
     folder=ctl.ROOT/'renewal';assert not folder.exists();folder.mkdir(mode=0o700)

@@ -59,9 +59,10 @@ CLOCK_CORRECTED_NAME=CLOCK_NAME+'_CORRECTED'
 RESCHEDULE_NAME='F4_STAGE9_RESCHEDULE23_20261123'
 RESCHEDULE_CORRECTED_NAME=RESCHEDULE_NAME+'_CORRECTED'
 HOLD_JOIN_NAME='F4_STAGE9_HOLD_JOIN_20261123'
-RESCHEDULE_CONTEXTS=(RESCHEDULE_NAME,RESCHEDULE_CORRECTED_NAME,HOLD_JOIN_NAME)
+CLOSEOUT_NAME='F4_PREP_ACCOUNTING_CLOSEOUT_20261123'
+RESCHEDULE_CONTEXTS=(RESCHEDULE_NAME,RESCHEDULE_CORRECTED_NAME,HOLD_JOIN_NAME,CLOSEOUT_NAME)
 CLOCK_INITIAL_CONTEXTS=(CLOCK_NAME,RESCHEDULE_NAME)
-CLOCK_CORRECTED_CONTEXTS=(CLOCK_CORRECTED_NAME,RESCHEDULE_CORRECTED_NAME,HOLD_JOIN_NAME)
+CLOCK_CORRECTED_CONTEXTS=(CLOCK_CORRECTED_NAME,RESCHEDULE_CORRECTED_NAME,HOLD_JOIN_NAME,CLOSEOUT_NAME)
 CLOCK_CONTEXTS=(*CLOCK_INITIAL_CONTEXTS,*CLOCK_CORRECTED_CONTEXTS)
 SUCCESSOR_CONTEXTS=(PINJOIN_NAME,*CLOCK_CONTEXTS)
 COMMISSION_CONTEXTS=(COMMISSION_NAME,COMMISSION_CORRECTED_NAME,COMMISSION_REQUAL_NAME,*SUCCESSOR_CONTEXTS)
@@ -84,7 +85,9 @@ def selected(value=None):
 
 
 def authority_module(name):
-    if name in RESCHEDULE_CONTEXTS:
+    if name==CLOSEOUT_NAME:
+        from tools.okx_overnight import f4prep_closeout as authority
+    elif name in RESCHEDULE_CONTEXTS:
         from tools.okx_overnight import f4reschedule_authority as authority
     elif name in CLOCK_CONTEXTS:
         from tools.okx_overnight import f4clock_authority as authority
@@ -154,7 +157,8 @@ def context():
             prep_end=(f4commission_requal.PREP_END if name==COMMISSION_REQUAL_NAME else authority.PREP_END),
             token=authority.TOKEN,worker_token=authority.WORKER_TOKEN,
             manifest=authority.MANIFEST,origin=CONTROL/'f4-shared/canonical-origin-stage9.json',
-            native_pair=(('native-96-2g','native-97-1g') if name==HOLD_JOIN_NAME else
+            native_pair=(('native-98-2g','native-99-1g') if name==CLOSEOUT_NAME else
+                ('native-96-2g','native-97-1g') if name==HOLD_JOIN_NAME else
                 ('native-92-2g','native-93-1g') if name in CLOCK_INITIAL_CONTEXTS else
                 ('native-94-2g','native-95-1g') if name in CLOCK_CORRECTED_CONTEXTS else
                 ('native-90-2g','native-91-1g') if name==PINJOIN_NAME else

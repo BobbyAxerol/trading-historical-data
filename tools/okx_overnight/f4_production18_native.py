@@ -78,6 +78,8 @@ if CONTEXT:
         DOC='OKX_F4_STAGE9_CLOCK_EXECUTION_20261122.md'
     if CONTEXT['name'] in f4r_context.RESCHEDULE_CONTEXTS:
         DOC='OKX_F4_STAGE9_RESCHEDULE_EXECUTION_20261123.md'
+    if CONTEXT['name']==f4r_context.CLOSEOUT_NAME:
+        DOC='OKX_F4_PREP_ACCOUNTING_CLOSEOUT_EXECUTION_20261123.md'
 MIB, GIB = 1024**2, 1024**3
 NEW = tuple('tests.test_okx_finish_f4_'+name for name in (
     'worker', 'controller', 'whole_fit', 'operations', 'schedule', 'amendment',
@@ -154,8 +156,10 @@ if CONTEXT and CONTEXT['name'] in f4r_context.CLOCK_CONTEXTS:
     NEW+=('tests.test_okx_f4clock',)
 if CONTEXT and CONTEXT['name'] in f4r_context.RESCHEDULE_CONTEXTS:
     NEW+=('tests.test_okx_f4reschedule','tests.test_okx_f4_daily_audit')
-if CONTEXT and CONTEXT['name']==f4r_context.HOLD_JOIN_NAME:
+if CONTEXT and CONTEXT['name'] in (f4r_context.HOLD_JOIN_NAME,f4r_context.CLOSEOUT_NAME):
     NEW+=('tests.test_okx_f4hold_join',)
+if CONTEXT and CONTEXT['name']==f4r_context.CLOSEOUT_NAME:
+    NEW+=('tests.test_okx_f4_ongoing_lifetime','tests.test_okx_f4prep_closeout')
 SOURCE_ROOTS = (MODULE, 'tools/okx_overnight/f4_production18.py',
     'tools/okx_overnight/f4complete_activation.py',
     'tools/okx_overnight/f4complete_preflight.py',
@@ -200,7 +204,8 @@ def call(argv, timeout=20):
 
 
 def folder_for(attempt, memory_gib):
-    numbers=((96,97) if CONTEXT and CONTEXT['name']==f4r_context.HOLD_JOIN_NAME else
+    numbers=((98,99) if CONTEXT and CONTEXT['name']==f4r_context.CLOSEOUT_NAME else
+        (96,97) if CONTEXT and CONTEXT['name']==f4r_context.HOLD_JOIN_NAME else
         (92,93,94,95) if CONTEXT and CONTEXT['name'] in f4r_context.CLOCK_CONTEXTS else
         (90,91) if CONTEXT and CONTEXT['name']==f4r_context.PINJOIN_NAME else
         (88,89) if CONTEXT and CONTEXT['name']==f4r_context.COMMISSION_REQUAL_NAME else
@@ -375,6 +380,17 @@ def r_prior(attempt,memory_gib):
     if CONTEXT['name'] in f4r_context.COMMISSION_CONTEXTS:
         assert not CONTEXT['stage'].exists()
         starts=list(ROOT.glob('native-*-*g/native-start-intent.json'))
+        if CONTEXT['name']==f4r_context.CLOSEOUT_NAME:
+            from tools.okx_overnight import f4prep_closeout_control as control
+            evidence=control.retained()
+            receipt=json.loads(read(ROOT/'authority.json'))
+            assert sha(approved.finite.encoded(evidence))==receipt['authority']['retained_sha256']
+            assert len(starts)==(0 if attempt==98 else 1)
+            if attempt==98:return None
+            assert attempt==99
+            first=folder_for(98,2);value=json.loads(read(first/'result.json'))
+            assert value['status']=='PASS' and value['failure'] is None
+            return first
         if CONTEXT['name'] in f4r_context.CLOCK_CONTEXTS:
             from tools.okx_overnight.f4clock_control import retained,corrective_ready
             evidence=retained();appended=json.loads(read(ROOT/'authority.json'))
@@ -894,6 +910,16 @@ def freeze(attempt=1, memory_gib=2):
     files = {name:call(['git', 'show', head+':'+name]) for name in sorted(names)}
     raw, members = pack(files,expanded_cap=expansion); pin = sha(raw)
     ids = selector_ids(files, selectors)
+    if CONTEXT and CONTEXT['name']==f4r_context.CLOSEOUT_NAME:
+        from collections import Counter
+        qualification=json.loads(read(ROOT/'authority.json'))['authority']
+        for name,raw_member in files.items():
+            assert call(['git','show',qualification['source_commit']+':'+name])==raw_member,\
+                'F4CLOSEOUT_SAME_COMMITTED_SOURCE'
+        old_root=ROOT.parent/f4r_context.authority_module(CONTEXT['name']).OLD_ROOT_NAME
+        retained=json.loads(read(old_root/'native-96-2g/config.json'))['params']['expected_test_ids']
+        assert len(retained)==1278 and not (Counter(retained)-Counter(ids)),\
+            'F4CLOSEOUT_ALL1278_IDS_RETAINED'
     if CONTEXT and CONTEXT['name']==f4r_context.HOLD_JOIN_NAME:
         from collections import Counter
         qualification=json.loads(read(ROOT/'hold-join-qualification.json'))['authority']
@@ -1144,7 +1170,7 @@ def run(attempt=1, memory_gib=2):
     if CONTEXT and CONTEXT['name'] in f4r_context.QUALIFIED_OLD_CONTEXTS:
         a=f4r_context.authority_module(CONTEXT['name'])
         starts=list(ROOT.glob('native-*-*g/native-start-intent.json'))
-        native_total=2 if CONTEXT['name']==f4r_context.PINJOIN_NAME else 4
+        native_total=2 if CONTEXT['name'] in (f4r_context.PINJOIN_NAME,f4r_context.CLOSEOUT_NAME) else 4
         assert time.time()+a.remaining(time.time(),native=native_total-len(starts),prep=False)<CONTEXT['prep_end']
     if CONTEXT and CONTEXT['name'] in (f4r_context.ACK_NAME,f4r_context.NAME_NAME,f4r_context.VERIFIED_V2_NAME,f4r_context.COST_NAME):
         remaining=(2 if attempt in (68,70,76,78) else 1)*660+2*1830+300
@@ -1169,7 +1195,7 @@ def run(attempt=1, memory_gib=2):
     if CONTEXT and CONTEXT['name'] in f4r_context.OFFLINE_CONTEXTS:
         assert len(starts)<(2 if CONTEXT['name'] in (f4r_context.ACK_NAME,f4r_context.NAME_NAME,f4r_context.VERIFIED_V2_NAME,f4r_context.COST_NAME) else 4) and not list(ROOT.glob('full-density-*/*/intent.json'))
     if CONTEXT and CONTEXT['name'] in f4r_context.FULL_CONTEXTS:
-        assert len(starts)<(2 if CONTEXT['name']==f4r_context.FIT_NAME else
+        assert len(starts)<(2 if CONTEXT['name'] in (f4r_context.FIT_NAME,f4r_context.CLOSEOUT_NAME) else
             7 if CONTEXT['name']==f4r_context.GAP_ARGV_NAME else
             6 if CONTEXT['name']==f4r_context.GAP_PIN_NAME else
             4 if CONTEXT['name'] in f4r_context.SPLIT_CONTEXTS else

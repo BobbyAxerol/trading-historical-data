@@ -48,6 +48,11 @@ def validate(value):
 
 def authenticate(db,*,parent_sha256):
     f.require(selected(),'F4HOLD_EXPLICIT_CONTEXT_ONLY')
+    return historical(db,parent_sha256=parent_sha256)
+
+
+def historical(db,*,parent_sha256):
+    """Verify immutable history without selecting or reviving its authority."""
     rows=db.execute('SELECT body,sha256 FROM '+TABLE).fetchall()
     f.require(len(rows)==1,'F4HOLD_ONE_APPEND_ONLY_QUALIFICATION')
     raw,pin=rows[0]
@@ -60,30 +65,32 @@ def authenticate(db,*,parent_sha256):
 def finite_prework(db,*,source_sha,now_ms):
     """Caller holds the original finite read transaction until final settlement."""
     f.require(db.in_transaction,'F4HOLD_LOCKED_ORIGINAL_FINITE_SNAPSHOT')
-    if not selected():
+    closeout=os.environ.get(c.KEY)==c.CLOSEOUT_NAME
+    if not selected() and not closeout:
         f.require(db.execute("SELECT count(*) FROM reservations WHERE state='PENDING'").fetchone()[0]==0,
             'F4AUDIT_NO_FINITE_WORK_IN_FLIGHT')
         return None
-    f.digest(source_sha);a.authority(db)
+    policy=c.authority_module(c.CLOSEOUT_NAME) if closeout else a
+    f.digest(source_sha);policy.authority(db)
     # Installed root provenance is independently authenticated by the caller.
     # A settled finite ledger is historical provenance, not ongoing authority.
     # Keep binding/policy/nonbackdated clock AND stop checks after its expiry.
-    meta=f._meta(db,a.BINDING,now_ms,active=False)
+    meta=f._meta(db,policy.BINDING,now_ms,active=False)
     f.require(meta[5] is None,'F_STOPPED_RETAINED_LEDGER')
     # Unknown costs/status remain blocking, including outside the pending set.
     f.require(not db.execute("SELECT 1 FROM reservations WHERE state NOT IN ('PASS','FAILED','BLOCKED','PENDING') "
         "OR (state!='PENDING' AND actual IS NULL)").fetchone(),'F4HOLD_NO_UNKNOWN_FINITE_ACCOUNTING')
     pending=db.execute("SELECT token FROM reservations WHERE state='PENDING'").fetchall()
     if not pending:return None
-    f.require(len(pending)==1 and pending[0][0]==a.OBS_TOKEN,'F4HOLD_NO_FINITE_WORK_IN_FLIGHT')
+    f.require(len(pending)==1 and pending[0][0]==policy.OBS_TOKEN,'F4HOLD_NO_FINITE_WORK_IN_FLIGHT')
     # An unresolved finite hold still needs active finite authority; it must
     # never inherit the settled-provenance lifetime exception above.
-    f._meta(db,a.BINDING,now_ms)
+    f._meta(db,policy.BINDING,now_ms)
     from tools.okx_overnight.f4commission_network import pending_observations
     f.require(pending_observations(db,source_sha=source_sha,required=True),
         'F4HOLD_INDEPENDENT_ORIGINAL_AUTHORITY_AND_SAME_QUALIFIED_SOURCE')
     # This is evidence only; it neither settles nor changes the reservation.
-    return dict(token=a.OBS_TOKEN,source_sha256=source_sha,provider_authority=False)
+    return dict(token=policy.OBS_TOKEN,source_sha256=source_sha,provider_authority=False)
 
 
 def retained(root):

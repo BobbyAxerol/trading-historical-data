@@ -125,6 +125,9 @@ def base_authority(db):
 
 def authority(db):
     body,pin=base_authority(db)
+    finite.require(not db.execute('SELECT 1 FROM sqlite_master WHERE name=?',
+        ('f4_prep_accounting_closeout_20261123',)).fetchone(),
+        'F4CLOSEOUT_OLD_OPERATIONAL_CONTEXT_RETIRED')
     from tools.okx_overnight import f4hold_join as join
     if join.selected():join.authenticate(db,parent_sha256=pin)
     else:finite.require(not db.execute('SELECT 1 FROM sqlite_master WHERE name=?',
@@ -134,6 +137,9 @@ def authority(db):
 
 def authenticated_deadline(db):
     finite.require(selected(),'F4CLOCK_EXPLICIT_CONTEXT_REQUIRED')
+    finite.require(not db.execute('SELECT 1 FROM sqlite_master WHERE name=?',
+        ('f4_prep_accounting_closeout_20261123',)).fetchone(),
+        'F4CLOSEOUT_OLD_OPERATIONAL_CONTEXT_RETIRED')
     parent.parent.authenticated_deadline(db)
     raw,pin=witness(db)
     from tools.okx_overnight import f4hold_join as join

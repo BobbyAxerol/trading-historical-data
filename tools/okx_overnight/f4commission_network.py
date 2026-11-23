@@ -27,7 +27,10 @@ def retained_links(rows,*,require_renewal):
         'F4COMMISSION_ALL_91_OLD_LINK_BYTES_UNCHANGED_NOT_REPLAYED')
     retained_tokens=set(LEGACY_TOKENS)
     if os.environ.get(c.KEY) in c.SUCCESSOR_CONTEXTS:
-        original=(a.parent.parent if os.environ.get(c.KEY) in c.CLOCK_CONTEXTS else a.parent)
+        if os.environ.get(c.KEY)==c.CLOSEOUT_NAME:
+            from tools.okx_overnight import f4reschedule_authority
+            original=f4reschedule_authority.parent.parent
+        else:original=(a.parent.parent if os.environ.get(c.KEY) in c.CLOCK_CONTEXTS else a.parent)
         prior=[tuple(r[k] for k in ('token','finite_token','before_gets','state','response_before','response_bytes'))
             for r in rows if r['finite_token']==original.TOKEN]
         f.require(len(prior)==20 and sum(r[-1] for r in prior)==99464

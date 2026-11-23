@@ -78,7 +78,15 @@ def authenticated(db):
         and hashlib.sha256(raw.encode()).hexdigest()==pin,'F4NOW_SHARED_AMENDMENT_HASH')
     value=json.loads(raw)
     a.finite.require(set(value)=={'authority','finite_authority_sha256'},'F4NOW_SHARED_AMENDMENT_FIELDS')
-    a.validate(value['authority']);a.finite.digest(value['finite_authority_sha256'])
+    # The closeout adds no shared-day quota or witness: authenticate the
+    # original immutable RESCHEDULE authority, never rewrite its body.
+    if __import__('os').environ.get(c.KEY)==c.CLOSEOUT_NAME:
+        from tools.okx_overnight import f4reschedule_authority as historical
+        historical.validate(value['authority'])
+        a.finite.require(a.DATED_CAPS==historical.DATED_CAPS and a.DAY_CAPS==historical.DAY_CAPS,
+            'F4CLOSEOUT_NO_NEW_SHARED_DAY_GRANT')
+    else:a.validate(value['authority'])
+    a.finite.digest(value['finite_authority_sha256'])
     a.finite.require(hashlib.sha256(a.finite.encoded(value['authority'])).hexdigest()
         ==value['finite_authority_sha256'],'F4NOW_SHARED_JOINS_EXACT_FINITE_AUTHORITY')
     return value

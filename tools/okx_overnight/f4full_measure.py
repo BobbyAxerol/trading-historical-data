@@ -249,7 +249,8 @@ def _execute(profile):
     root=folder();out=root/profile
     assert not out.exists() and not c.context()['stage'].exists()
     if c.context()['name'] in c.QUALIFICATION_CONTEXTS:
-        maximum=4 if c.context()['name'] in c.CLOCK_CORRECTED_CONTEXTS else 3 if c.context()['name']==c.COMMISSION_REQUAL_NAME else 2
+        maximum=(2 if c.context()['name']==c.CLOSEOUT_NAME else
+            4 if c.context()['name'] in c.CLOCK_CORRECTED_CONTEXTS else 3 if c.context()['name']==c.COMMISSION_REQUAL_NAME else 2)
         assert len(list(c.context()['root'].glob('full-density-*/*/intent.json')))<maximum
     if c.context()['name'] in (c.GAP_PIN_NAME,c.GAP_ARGV_NAME):
         assert len(list(c.context()['root'].glob('full-density-*/*/intent.json')))<4, 'F4GAP_FINAL_MATCHING_MAX_FOUR'
