@@ -31,6 +31,11 @@ source_zip_sha256 86a588b303ef05f8a729060a9a660d19c01423b856ced0db9b548f113935cc
 expected_test_ids_sha256 38d4175f284d98c89ed25c452ac8bdd61944185aa41d3264421ae118d089041c
 ```
 
+Native97 now actually PASS:1278executions/errors0/failures0/skips0,
+CPU88.652410s/wall89.777257s/read1474596172B/peakRSS311552KiB,
+exit0/PID0/noOOM/restart0; zeroGET. Both final profiles qualified,
+not market commissioning. See current HOLD-JOIN execution above.
+
 Owner approved the exact card at commit420a39f, SHA256
 399456605aeb0c7f20f8f8c3978325f52c48770d4605b0b06451e396d6fc9808.
 

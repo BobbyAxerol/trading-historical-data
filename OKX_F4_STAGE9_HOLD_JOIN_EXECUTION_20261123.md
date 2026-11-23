@@ -50,3 +50,25 @@ B0 remains `pass_with_accepted_waivers`. Next gate: final source regression
 and commit, append qualification under fresh normal-slot/host/clock gates,
 freeze and separately pin96/97, then execute actual profiles. Matching,
 CREATE, renewal, market, publication and timers have NOT started here.
+
+## Actual final native pair —23Nov2026
+
+Functional source95ba1bf, separate config/doc pinsf5a1313/d4fe590. The
+qualification was appended once, SHA256
+740774b91c718dce76ce24823b040e3397a60f3ff863eaa06cf673abf4e408ba;
+no new reservation, GET or clock. Both profiles retain all1262 prior IDs.
+
+| Profile | Actual result | CPU-s | Wall-s | Read B | Peak RSS KiB |
+| --- | --- | ---: | ---: | ---: | ---: |
+|96,2GiB|1278PASS/0error/0failure/0skip|81.724055|82.627445|1474595570|311532|
+|97,1GiB|1278PASS/0error/0failure/0skip|88.652410|89.777257|1474596172|311552|
+
+Both actual Docker exit0/PID0/noOOM/restart0,1CPU/swap0/128PIDs,
+networknone/read-only root. Kernel memory.peak unavailable, not invented.
+SAME ZIP86a588b303ef05f8a729060a9a660d19c01423b856ced0db9b548f113935ccab;
+474members/ordered-ID SHA38d4175f284d98c89ed25c452ac8bdd61944185aa41d3264421ae118d089041c.
+Old92/94 PASS receipts and retired93/95 remain unchanged.
+
+One finite matching measurement has now been launched in the normal slot;
+ongoing matching and CREATE-only remain NOT_RUN. This is not full FIT,
+market commissioning or permission to bypass their actual gates.
