@@ -71,3 +71,28 @@ No F4 CLOCK waiter remains queued. The unchanged whole hard end remains
 packet's quota, extending either clock or bypassing the shared slot. A
 future admission requires a feasible fresh whole-pipeline calendar and
 explicit authority for any required clock changes, not another blind retry.
+
+## Read-only continuation audit —23Nov2026
+
+Bobby requested continuation. At14:23VN the previous whole hard end14:00VN
+had expired. No runtime authority/reservation was inferred from a new
+unspecified deadline. Finite charges still exactly match the retained
+baseline205490367CPU-ms/3464434922804readB/152997724160outB/111GET/562357B;
+stage9/CLOCK PREP absent, finite/shared pending0, stopnull with historical
+ACK preserved. Monitor healthy; three N2 timers not-found/inactive.
+
+Current manifest is d3dd5a1e1c31271c0d5695b5522ab744e3a9d73e97dd05aee0e6485cc36e6653,
+not c64. Exact semantic comparison proves only the Binance daily matrix
+audit SHA and top-level updated_at changed; current4393B audit SHA
+cccc269d0877d8856d4d5d69e01ff5bc6961e17d3139871ae078364929e3cd38
+matches its manifest reference and status`pass`. All19 dataset entries and
+other fields are unchanged. No manifest mutation/re-pin was performed.
+
+Read-only retained-price calculation gives a complete feasible prospective
+calendar, but it does not activate clocks or qualify new source. See
+[the proposed single amendment](OKX_F4_STAGE9_RESCHEDULE_PROPOSAL_20261123.md)
+for exact clocks, unchanged budgets, initial pin and narrow pre-Work
+metadata handoff needed to avoid the same benign daily drift blocking the
+future updater. This turn performed0providerGET/0containerstart/0CAS/
+0timerinstallation; no cleanup or user-environment change. Source/planning
+CPU/IO is not asserted zero and remains inside the unspent PREP obligation.
