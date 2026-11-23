@@ -20,9 +20,12 @@ if c.context() and c.context()['name'] in c.NOW_CONTEXTS:
     if c.context()['name'] in c.GAP_CONTEXTS:FOLDER=c.context()['root']/'precreate'
     if c.context()['name'] in c.CLOCK_CORRECTED_CONTEXTS:FOLDER=c.context()['root']/'precreate-corrected'
     if c.context()['name']==c.PRODUCER_NAME:FOLDER=c.context()['root']/'precreate-producer-contract'
+    if c.context()['name'] in c.REWINDOW_CONTEXTS:FOLDER=c.context()['root']/'precreate-rewindow'
 
 def candidate_name():
     """Explicit fresh producer name; production names and validator unchanged."""
+    if c.context()['name'] in c.REWINDOW_CONTEXTS:
+        return 'primus-hmd-okx-f4-rewindow-'+('corrective-' if c.context()['name']==c.REWINDOW_CORRECTED_NAME else '')+'precreate'
     if c.context()['name']==c.PRODUCER_NAME:
         return 'primus-hmd-okx-f4-stage9-producer-contract-precreate'
     suffix='-gap-precreate' if c.context()['name'] in c.GAP_CONTEXTS else '-pin-precreate' if c.context()['name'] in c.PIN_CONTEXTS else '-receipt-precreate' if c.context()['name']==c.RECEIPT_NAME else '-precreate'

@@ -139,7 +139,7 @@ def settle_shared_preparation(shared):
 
 
 def actual_prep(db):
-    if os.environ.get(c.KEY)==c.PRODUCER_NAME:
+    if os.environ.get(c.KEY) in (c.PRODUCER_NAME,*c.REWINDOW_CONTEXTS):
         return {k:sum(v[k] for _,v in a.prep_holds(db)) for k in a.PREP}
     row=db.execute('SELECT gets,response FROM reservations WHERE token=?',(a.TOKEN,)).fetchone()
     finite.require(row is not None,'F4COMMISSION_ORIGINAL_PREP_PRESENT')

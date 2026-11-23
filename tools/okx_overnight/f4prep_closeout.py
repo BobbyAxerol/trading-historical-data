@@ -108,7 +108,10 @@ def witness(db):
     if qualification.selected():
         _,parent=qualification.authenticate(db,parent_sha256=value[1])
         from tools.okx_overnight import f4producer_contract as producer
-        if producer.selected():producer.authenticate(db,parent_sha256=parent)
+        if producer.selected():
+            _,parent=producer.authenticate(db,parent_sha256=parent)
+            from tools.okx_overnight import f4rewindow as successor
+            if successor.exists(db):successor.authenticate(db,parent_sha256=parent)
         else:finite.require(not producer.exists(db),'F4PRODUCER_OLD_CONTEXT_RETIRED')
     else:finite.require(not qualification.exists(db),'F4CACHE_OLD_CANDIDATE_RETIRED')
     return value

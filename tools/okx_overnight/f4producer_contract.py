@@ -36,7 +36,7 @@ def __getattr__(name):
     return getattr(base,name)
 
 
-def selected():return os.environ.get(c.KEY)==c.PRODUCER_NAME
+def selected():return os.environ.get(c.KEY) in (c.PRODUCER_NAME,*c.REWINDOW_CONTEXTS)
 def exists(db):return bool(db.execute('SELECT 1 FROM sqlite_master WHERE name=?',(TABLE,)).fetchone())
 
 

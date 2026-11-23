@@ -1,0 +1,210 @@
+"""Metered successor bootstrap/actions; no background or market side effects at import."""
+import hashlib
+import io
+import json
+import os
+from pathlib import Path
+import resource
+import runpy
+import signal
+import sqlite3
+import subprocess
+import sys
+import time
+import zipfile
+from tools.okx_overnight import f4rewindow as a,f4r_context as c,f_finish_budget as f
+from tools.okx_overnight.authority import exclusive_bytes,exclusive_json
+
+MIB,GIB=1024**2,1024**3
+MODULE='tools/okx_overnight/f4rewindow_control.py'
+COMMANDS={'freeze_a':('f4_production18_native','freeze'),
+    'native_a':('f4_production18_native','run'),
+    'freeze_b':('f4_production18_native','freeze'),
+    'native_b':('f4_production18_native','run'),
+    'finite':('f4full_measure','finite'),'ongoing':('f4full_measure','ongoing'),
+    'create':('f4_m5_precreate',),'renewal_config':('f4fit_renewal','print-config'),
+    'renewal':('f4fit_renewal','run'),'whole_fit_prepare':('f4_production18_control','prepare')}
+ORDER=tuple(COMMANDS)
+
+
+def read(path,cap=8*MIB):
+    with Path(path).open('rb') as stream:raw=stream.read(cap+1)
+    f.require(len(raw)<=cap,'F4REWINDOW_BOUNDED_METADATA');return raw
+def sha(raw):return hashlib.sha256(raw).hexdigest()
+def doc(path):return json.loads(read(path))
+def call(args):return subprocess.check_output(args,timeout=30)
+def command(name):
+    f.require(name in COMMANDS and a.selected(),'F4REWINDOW_EXACT_ARGV')
+    args=COMMANDS[name]
+    if name in ('freeze_a','native_a','freeze_b','native_b'):
+        first=104 if os.environ[c.KEY]==c.REWINDOW_NAME else 106
+        second=name.endswith('_b')
+        args+= (str(first+int(second)), '1' if second else '2')
+    return args
+
+
+def retained():
+    from tools.okx_overnight import f4host_readmission as h
+    root=c.CONTROL/a.OLD_ROOT_NAME;facts={}
+    h.retained(root,before_native=True)
+    for name,pin in dict(h.FAILURES,**{'producer-host-readmission/STOP.json':
+            '5ae76af3ccbf52e6bdd4be80d8cfb5e979fcfae40c220596252095bbaafcd194'}).items():
+        f.require(sha(read(root/name))==pin,'F4REWINDOW_EXACT_FAILED_PREDECESSOR');facts[name]=pin
+    config=doc(root/'native-102-2g/config.json');raw=read(root/'native-102-2g/source.zip')
+    f.require(sha(raw)==h.ZIP and sha(read(root/'native-102-2g/config.json'))==h.CONFIG
+        and config['params']['expected_tests']==1326 and len(config['source_sha256'])==483,
+        'F4REWINDOW_ORIGINAL_FROZEN_PROOF')
+    with zipfile.ZipFile(io.BytesIO(raw)) as z:
+        f.require(set(z.namelist())==set(config['source_sha256']),'F4REWINDOW_OLD_CLOSURE_COMPLETE')
+        for name,pin in config['source_sha256'].items():
+            f.require(sha(z.read(name))==pin,'F4REWINDOW_OLD_ARCHIVE_UNCHANGED')
+    facts.update(old_zip=h.ZIP,old_config=h.CONFIG,old_ids=h.IDS)
+    for rel in ('native-100-2g','native-101-1g','full-density-cached-witness/finite','full-density-cached-witness/ongoing'):
+        old=doc(root/rel/'inspect.json');value=json.loads(call(['sudo','-n','docker','inspect',old['Id']]))[0]
+        f.require(value['Id']==old['Id'] and value['State']['Status']=='exited'
+            and value['State']['Pid']==value['State']['ExitCode']==0 and not value['State']['OOMKilled']
+            and value['RestartCount']==0,'F4REWINDOW_ACTUAL_PREDECESSOR_TERMINALS')
+        facts[rel+'/inspect.json']=sha(read(root/rel/'inspect.json'))
+    cid='2f35e9cdd9e821ef3c241ffbcd1707af7a3692df8eeacaa44499ce15884df18b'
+    value=json.loads(call(['sudo','-n','docker','inspect',cid]))[0]
+    f.require(value['State']['Status']=='created' and value['State']['Pid']==0
+        and value['State']['StartedAt']=='0001-01-01T00:00:00Z' and value['RestartCount']==0,
+        'F4REWINDOW_OLD_CREATED_RETAINED_UNSTARTED')
+    return facts
+
+
+def begin():
+    from tools.okx_overnight import f4commission_control as ctl,f4r_stop,n04_budget as daily,f4now_day,f4full_measure
+    from tools.okx_overnight.f4_host_profile import enforce
+    enforce(memory_bytes=GIB);resource.setrlimit(resource.RLIMIT_CPU,(95,100));signal.alarm(180)
+    f.require(os.getuid()==os.geteuid()==1000 and os.environ.get(c.KEY)==c.REWINDOW_NAME
+        and os.environ.get('PRIMUS_HMD_F4_REWINDOW_APPROVED')=='approved','F4REWINDOW_EXACT_OWNER')
+    a.clock(time.time(),initial=True)
+    f.require(time.time()<a.PREPARATION_FIRST+1800,'F4REWINDOW_ORIGINAL_SOURCE_PREP_WINDOW')
+    root=c.context()['root'];repo=ctl.activation.REPO
+    f.require(not root.exists() and not c.context()['stage'].exists(),'F4REWINDOW_ONE_FRESH_ROOT_NO_MARKET')
+    card=read(repo/a.DOC);source=read(repo/MODULE);commit=call(['git','rev-parse','HEAD']).decode().strip()
+    f.require(sha(card)==a.PROPOSAL and call(['git','show',a.CARD_COMMIT+':'+a.DOC])==card
+        and call(['git','show',commit+':'+MODULE])==source,'F4REWINDOW_EXACT_COMMITTED_CARD_SOURCE')
+    facts=retained()
+    f.require(sha(read(ctl.activation.PHYSICAL/'storage/_primus_metadata/release_manifest.json'))==a.MANIFEST,
+        'F4REWINDOW_MANIFEST_UNCHANGED')
+    health=a.health();host=ctl.activation.host();names=f4full_measure.preflight_names()
+    with ctl.original_db() as db,daily.DailyLedger(ctl.SHARED/'ledger.sqlite',binding=f4r_stop.SHARED_BINDING,
+            policy_digest=f4r_stop.SHARED_POLICY,now_ms=ctl.now()) as shared:
+        before=shared.report(now_ms=ctl.now())
+        f.require(before['pending_reservations']==0 and before['stop_reason'] is None
+            and before['historical_stop_acknowledged'],'F4REWINDOW_SHARED_QUIESCENT_ACK')
+        f4now_day.authenticated(shared.db)
+        root.mkdir(mode=0o700)
+        exclusive_bytes(root/'approved-card.md',card);exclusive_json(root/'action-plan.json',a.plan())
+        exclusive_json(root/'host-names-preflight.json',names)
+        exclusive_json(root/'activation-intent.json',dict(first_preparation_epoch=a.PREPARATION_FIRST,
+            health=health,host=host,shared=before,retained=facts,provider_requests=0))
+        receipt=a.install(db,proposal_raw=card,source_commit=commit,source_sha256=sha(source),
+            retained_sha256=sha(f.encoded(facts)),now_ms=ctl.now())
+        exclusive_json(root/'authority.json',receipt)
+        f.reserve(db,binding=a.BINDING,token=a.EXTRA_TOKEN,stage='F4',kind='PREP',source_sha=sha(source),
+            budget=a.EXTRA,now_ms=ctl.now(),temp_peak_bytes=4*GIB)
+        a.pending(db,now_ms=ctl.now())
+        after=shared.report(now_ms=ctl.now())
+        f.require(before['charged']==after['charged'] and after['pending_reservations']==0,
+            'F4REWINDOW_NO_NEW_SHARED_GRANT')
+        exclusive_json(root/'activation-result.json',dict(status='THREE_EXACT_PREP_HOLDS_NO_MARKET',
+            finite=f.status(db,binding=a.BINDING,now_ms=ctl.now()),shared=after,full_plan=a.plan()['full_upper_total']))
+    signal.alarm(0);print(json.dumps(dict(status='THREE_EXACT_PREP_HOLDS_NO_MARKET',root=str(root))))
+
+
+def post(root,name,*,now_ms):
+    a.clock(now_ms/1000)
+    f.require(doc(root/'action-plan.json')==a.plan(),'F4REWINDOW_IMMUTABLE_POSTED_PLAN')
+    f.require(name in ORDER,'F4REWINDOW_EXACT_ACTION')
+    for prior in ORDER[:ORDER.index(name)]:
+        path=root/('action-'+prior+'-result.json')
+        f.require(path.is_file() and doc(path)['status']=='PASS','F4REWINDOW_ORDERED_ACTUAL_PASS')
+    f.require(not (root/'STOP.json').exists() and not (root/('action-'+name+'-intent.json')).exists(),
+        'F4REWINDOW_NO_RETRY_STOP_OR_REUSED_INTENT')
+    candidate=1 if os.environ[c.KEY]==c.REWINDOW_NAME else 2
+    upper=a.plan()['actions']['rewindow%d_%s'%(candidate,name)]
+    f.require(now_ms+upper['wall_seconds']*1000<a.PREP_END*1000,'F4REWINDOW_ACTION_FIXED_CLOCK')
+    if name.startswith('native_'):
+        memory=next(int(x.split()[1])*1024 for x in Path('/proc/meminfo').read_text().splitlines() if x.startswith('MemAvailable:'))
+        receipt=doc(root/('memory-'+name+'.json'))
+        f.require(memory>=8*GIB and receipt['native']==name and len(receipt['samples'])==3
+            and all(x['bytes']>=8*GIB for x in receipt['samples'])
+            and all(receipt['samples'][i+1]['epoch']-receipt['samples'][i]['epoch']>=15 for i in range(2))
+            and 0<=time.time()-receipt['samples'][-1]['epoch']<=60,'F4REWINDOW_FRESH_MEMORY_BEFORE_INTENT')
+    value=dict(name=name,upper=upper,command=list(command(name)),started_ms=now_ms,
+        accounting_basis='FULL_POSTED_UPPER_NO_REFUND')
+    exclusive_json(root/('action-'+name+'-intent.json'),value);return value
+
+
+def memory_screen(name):
+    """A bounded IDLE unit; never acquires or holds the normal build slot."""
+    from tools.okx_overnight.a1_meter import own_cgroup
+    f.require(name in ('native_a','native_b') and a.selected()
+        and os.getuid()==os.geteuid()==1000
+        and os.environ.get('PRIMUS_HMD_F4_REWINDOW_APPROVED')=='approved','F4REWINDOW_MEMORY_OWNER')
+    cg=own_cgroup()
+    f.require('primus-build-' not in str(cg) and (cg/'cpu.max').read_text().strip()=='25000 100000'
+        and (cg/'memory.max').read_text().strip()==str(512*MIB)
+        and (cg/'memory.swap.max').read_text().strip()=='0','F4REWINDOW_REAL_IDLE_PROFILE')
+    resource.setrlimit(resource.RLIMIT_CPU,(29,30));signal.alarm(1800)
+    root=c.context()['root'];first=root/'memory-wait-first.json'
+    if first.exists():started=doc(first)['epoch']
+    else:started=time.time();exclusive_json(first,dict(epoch=started,total_wait_wall_cap=1800))
+    end=min(started+1800,a.PREP_END-a.remaining(0)-1);samples=[]
+    f.require(not (root/'STOP.json').exists() and not (root/('memory-'+name+'.json')).exists(),
+        'F4REWINDOW_NO_REPLAY_MEMORY_RECEIPT')
+    while time.time()<end:
+        a.clock(time.time());memory=next(int(x.split()[1])*1024
+            for x in Path('/proc/meminfo').read_text().splitlines() if x.startswith('MemAvailable:'))
+        samples=(samples+[dict(epoch=time.time(),bytes=memory)])[-3:] if memory>=8*GIB else []
+        if len(samples)==3:
+            exclusive_json(root/('memory-'+name+'.json'),dict(native=name,samples=samples,
+                first_wait_epoch=started,end_epoch=end,no_idle_slot=True))
+            print(json.dumps(dict(status='THREE_MEMORY_SAMPLES_PASS',native=name)));return
+        time.sleep(min(15,max(.01,end-time.time())))
+    exclusive_json(root/'STOP.json',dict(status='STOP_RETAINED',action='memory-'+name,
+        message='HOST_MEMORY_WAIT_EXPIRED_NO_ACTION_POSTED',epoch=time.time()))
+    raise ValueError('HOST_MEMORY_WAIT_EXPIRED_NO_ACTION_POSTED')
+
+
+def run(name):
+    from tools.okx_overnight import f4commission_control as ctl
+    from tools.okx_overnight.f4_host_profile import enforce
+    from tools.okx_overnight.f4prep_closeout_action import own_cpu
+    from tools.okx_overnight.a1_meter import allocation,process_io
+    enforce();root=c.context()['root']
+    f.require(os.environ.get('PRIMUS_HMD_F4_REWINDOW_APPROVED')=='approved','F4REWINDOW_APPROVAL_REQUIRED')
+    with ctl.original_db() as db:a.pending(db,now_ms=ctl.now())
+    posted=post(root,name,now_ms=ctl.now());cpu=own_cpu();io=process_io();started=time.monotonic()
+    status='PASS';error_type=None;message=None
+    try:
+        args=command(name);sys.argv=list(args)
+        try:runpy.run_module('tools.okx_overnight.'+args[0],run_name='__main__')
+        except SystemExit as error:
+            if error.code not in (None,0):raise
+    except BaseException as error:
+        status='STOP_RETAINED';error_type=type(error).__name__;message=str(error)[:2048]
+        raise
+    finally:
+        host_cpu=own_cpu()-cpu;facts=allocation(root)
+        result=dict(status=status,error_type=error_type,message=message,charged_upper=posted['upper'],
+            host_cgroup_cpu_microseconds=host_cpu,host_syscall_rchar_delta=process_io()['rchar']-io['rchar'],
+            elapsed_seconds=time.monotonic()-started,allocated=facts,read_accounting='FULL_POSTED_USER_READ_DECODE_UPPER')
+        physical=sum(allocation(path)['allocated_bytes'] for path in
+            (c.CONTROL/a.OLD_ROOT_NAME,c.CONTROL/a.BASE_ROOT,c.CONTROL/(a.BASE_ROOT+'-corrective')) if path.exists())
+        result['all_retained_prep_allocated_bytes']=physical
+        if host_cpu<0 or host_cpu>posted['upper']['cpu_millis']*1000 or physical>a.PRICING_PREP['output_bytes']:
+            result['status']='STOP_RETAINED';result['accounting_fault']='POSTED_RESOURCE_UPPER_EXCEEDED'
+        exclusive_json(root/('action-'+name+'-result.json'),result)
+        if result['status']!='PASS':exclusive_json(root/'STOP.json',dict(action=name,**result))
+        f.require(result['status']=='PASS','F4REWINDOW_ACTION_STOP_RETAINED')
+
+
+if __name__=='__main__':
+    f.require(len(sys.argv)==2,'F4REWINDOW_ONE_EXPLICIT_COMMAND')
+    if sys.argv[1]=='begin':begin()
+    elif sys.argv[1].startswith('memory-'):memory_screen(sys.argv[1][7:])
+    else:run(sys.argv[1])
