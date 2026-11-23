@@ -99,3 +99,62 @@ three memory samples; it does not hold a slot while sleeping. Slot refusal75
 still starts no action. The whole packet's original30min RAM wait remains
 anchored to the INITIAL memory-wait-first receipt; no clock/resource reset.
 No second correction, GET allowance, hold or worker expansion is granted.
+
+### Actual STOP after the single correction —24Nov00:45VN
+
+Functional corrective commit`1e9887a`;91 generated regression fixtures PASS,
+0skip in3.813s. Before that final run, a generated fixture caught the new
+installer querying its corrective deadline before the witness existed; fixed
+before registration, with rollback preserving the original ledger. A subsequent
+fixture exposed reuse of the INITIAL-context immutable cache in a simulated
+same-connection context switch; the fixture now models a fresh runtime process.
+The runtime immutable-cache/no-auto-repin policy was NOT relaxed.
+
+Actual corrective registration PASS:
+`ONE_TECHNICAL_CORRECTIVE_SAME_THREE_HOLDS`. No new reservation or network quota.
+However freeze106 FAILED before creating its folder/ZIP/container. The common
+native freezer requires `ROOT/host-names-preflight.json` with `absent: true`;
+the new corrective bootstrap omitted that real preflight receipt. This is my
+bootstrap implementation omission, not a source/API/data/OOM failure. The
+91 generated tests did not cover that concrete filesystem join. They are NOT
+evidence that the full remaining pipeline passed.
+
+```text
+initial_authority_receipt_sha256 98d9024bc655e80548d68f7e9a24daa9c2698431775d6cdd76f9d7dc8ce0817d
+initial_STOP_sha256 4d9d7547bae4aa5dddeecba78c2cb19961957c6e76f6accfa73d0f574023b2bb
+corrective_authority_receipt_sha256 77d1ed049ba00ccee9f37ded99f8a0ed4e40615c66efc9d30680a17dfc14d997
+corrective_freeze_intent_sha256 f2a4160c275fea6b044431ce61205d131afc95e9363d6463272407651c394bb4
+corrective_freeze_result_sha256 9a6ef225a1f55b74d69068d577d7965c87c00b716312957f9eecd724eb1d2fe5
+corrective_STOP_sha256 7d64d69b7d12ae91b8a2c1dc274830ef10be476fa787477a1078c5a796722192
+```
+
+Freeze106 parent actual11.540921CPU-s/11.718340wall-s; its FULL posted60CPU
+upper remains charged, as do both full candidate plans and all old/UNKNOWN
+debits. The ONE corrective candidate is consumed; do not overwrite STOP,
+fabricate the missing receipt, patch authority/source, or rerun the action.
+A further execution/source candidate requires new explicit owner authority.
+
+Final read-only verification23Nov17:45:17UTC =24Nov00:45:17VN:
+
+- This packet created/started ONE native container104: actual exited0,
+  noOOM/restart0;105/106/107 NOT_STARTED. Matching0, CREATE0, GET0/response0,
+  market0, publication0, no stage9/new updater installation.
+- Original unrelated historical Created container2f35e9cd remains unstarted.
+  Both packet memory-screen units are inactive/MainPID0, exit0.
+- Finite pending EXACT THREE PREP holds, actualNULL, GET0/response0:
+  5000+3000+8000CPU-s /96+64+128GiBread /4+0+4GiBout. Shared pending0.
+  No reset/refund/settlement disguised as success.
+- Manifest remains`d3dd5a1e1c31271c0d5695b5522ab744e3a9d73e97dd05aee0e6485cc36e6653`;
+  original host STOP remains`5ae76af3ccbf52e6bdd4be80d8cfb5e979fcfae40c220596252095bbaafcd194`.
+- The TWO new packet roots total4,337,664 allocated bytes (~4.14MiB), solely
+  retained qualification/metadata. ALL retained PREP roots829,345,792B,
+  still below8GiB; no payload download/deletion or image build/pull.
+- Actual root free136,224,227,328B (~126.87GiB), volume
+  free1,085,676,982,272B (~1011.11GiB). Host-wide free-space changes are not
+  attributed to this packet's4.14MiB metadata.
+
+F4 remains **NOT COMMISSIONED / STOP_RETAINED**, not DONE. Native104 PASS
+does not qualify corrective source or authorize updater/backfill. Any successor
+must first generate/check the real fresh host-name preflight and exercise the
+exact bootstrap→freeze filesystem contract, then requalify source/profile and
+continue matching→FIT→commissioning only under its new explicit authority.
