@@ -126,3 +126,17 @@ expected_test_ids_sha256 87bc8c45ae181616eea91820ae4d9fa90e2a7b5abba489cb0652e11
 
 Native107 NOT_STARTED at this config-pin commit. One actual1GiB qualification
 must still PASS before either full-density measurement or market admission.
+
+### Actual native pair PASS / finite matching started
+
+Native107 actual6351dcf3952e1bacaa269397b7d8dbf57bab9962b0935a455cad2fc424e4bf0f:
+1345/1345PASS,0fail/error/skip, CPU85.053839s,read-decode1,504,804,605B,
+peakRSS313028KiB. Actual1CPU/1GiB/swap0/PIDs128,exited0/noOOM/restart0.
+Both native units inactive/MainPID0, same ZIP/test IDs. FULL315CPU each
+retained, not refunded to actual CPU. New/old STOPs remain unchanged.
+
+Started ONE finite full-density matching through normal primus-build in
+unit`primus-hmd-f4-night-finite-20261124.service`, 1CPU/2GiB host and
+independent1CPU/2GiB offline container. Original630CPU/16GiB+64MiBread/
+392MiBout upper; no extra reservation, network, canonical write or market.
+Matching NOT_PASS until actual terminal evidence is present; ongoing waits.
