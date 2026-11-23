@@ -107,3 +107,22 @@ expected_tests 1345
 
 Native106 NOT_STARTED at this separate config-pin commit; three fresh RAM
 samples then immediate normal-launcher/in-slot recheck precede the start.
+
+### Actual native106 PASS / freeze107
+
+Native106 actual container401e93c02cf802e381c46fc6af70d7a38005ddffefd976234458e71ef64fe52d:
+1345/1345PASS,0fail/error/skip, CPU85.117793s/wall85.840555s,
+read-decode1,504,808,068B, peakRSS303900KiB. Actual exited0/noOOM/restart0,
+1CPU/2GiB/swap0/PIDs128,lo-only/no-network,readonly root/cap0/no-new-privileges.
+Parent full315CPU upper retained; GET0/market0, not commissioned.
+
+Freeze107 PASS, same489members/1345IDs/ZIP as106. Separate config pin:
+
+```text
+native107_config_sha256 4d300e29ba31cf39a66d6ca3dbfa31ce80eb48d508af864defbf525a65ef3b55
+source_zip_sha256 d29e1902d6c14f654e8d8742ffb9cfa682b04a4b84c46c24e8ebab2e5ad034b5
+expected_test_ids_sha256 87bc8c45ae181616eea91820ae4d9fa90e2a7b5abba489cb0652e116c96b10a6
+```
+
+Native107 NOT_STARTED at this config-pin commit. One actual1GiB qualification
+must still PASS before either full-density measurement or market admission.
