@@ -160,7 +160,8 @@ class DailyAuditTests(unittest.TestCase):
             db.execute('DROP TABLE reservations');fixture_db(db)
         with patch.dict(os.environ,{c.KEY:c.HOLD_JOIN_NAME}),\
                 patch.object(authority,'authority',return_value=({},'b'*64)),\
-                patch.object(finite,'_meta'),patch.object(network,'a',authority):
+                patch.object(finite,'_meta',return_value=(authority.BINDING,finite.policy_sha(),0,None,0,None)),\
+                patch.object(network,'a',authority):
             after=run()
         self.assertEqual(after['current_manifest_sha256'],m.sha(encoded(self.new)))
         with sqlite3.connect(state/'budget.sqlite') as db:

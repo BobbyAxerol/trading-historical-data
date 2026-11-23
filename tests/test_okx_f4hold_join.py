@@ -34,7 +34,7 @@ class HoldJoinTests(unittest.TestCase):
         stack.enter_context(patch.dict(os.environ,{c.KEY:c.HOLD_JOIN_NAME}))
         stack.enter_context(patch.object(network,'a',a))
         stack.enter_context(patch.object(a,'authority',return_value=({},'b'*64)))
-        stack.enter_context(patch.object(f,'_meta',return_value=None))
+        stack.enter_context(patch.object(f,'_meta',return_value=(a.BINDING,f.policy_sha(),0,None,0,None)))
         return db
 
     def check(self,db):return j.finite_prework(db,source_sha='d'*64,now_ms=1795410000000)
