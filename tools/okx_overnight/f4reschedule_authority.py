@@ -116,17 +116,31 @@ def witness(db):
     return raw,pin
 
 
-def authority(db):
+def base_authority(db):
     finite.require(selected(),'F4CLOCK_EXPLICIT_CONTEXT_REQUIRED')
     previous=predecessor(db);raw,pin=witness(db);body=validate(json.loads(raw))
     finite.require(body['parent_authority_sha256']==previous,'F4CLOCK_AUTHENTIC_PREDECESSOR')
     return body,pin
 
 
+def authority(db):
+    body,pin=base_authority(db)
+    from tools.okx_overnight import f4hold_join as join
+    if join.selected():join.authenticate(db,parent_sha256=pin)
+    else:finite.require(not db.execute('SELECT 1 FROM sqlite_master WHERE name=?',
+        (join.TABLE,)).fetchone(),'F4HOLD_OLD_CANDIDATE_CONTEXT_RETIRED')
+    return body,pin
+
+
 def authenticated_deadline(db):
     finite.require(selected(),'F4CLOCK_EXPLICIT_CONTEXT_REQUIRED')
     parent.parent.authenticated_deadline(db)
-    raw,pin=witness(db);stamp=time.monotonic();previous=_DEADLINE_WITNESSES.get(db)
+    raw,pin=witness(db)
+    from tools.okx_overnight import f4hold_join as join
+    if join.selected():join.authenticate(db,parent_sha256=pin)
+    else:finite.require(not db.execute('SELECT 1 FROM sqlite_master WHERE name=?',
+        (join.TABLE,)).fetchone(),'F4HOLD_OLD_CANDIDATE_CONTEXT_RETIRED')
+    stamp=time.monotonic();previous=_DEADLINE_WITNESSES.get(db)
     if previous is not None:
         finite.require(previous[:2]==(raw,pin) and stamp>=previous[2],'F4CLOCK_NO_AUTO_REPIN')
     if previous is None or stamp-previous[2]>=15:

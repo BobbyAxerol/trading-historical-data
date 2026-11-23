@@ -374,8 +374,9 @@ def _daily_audit_transition(cfg,before,actual,*,read_anchor):
         # Keep this read transaction until the handoff is settled: another
         # finite writer cannot commit admission while the pin is advancing.
         finite_db.execute('BEGIN')
-        require(finite_db.execute("SELECT count(*) FROM reservations WHERE state='PENDING'").fetchone()[0]==0,
-            'F4AUDIT_NO_FINITE_WORK_IN_FLIGHT')
+        from tools.okx_overnight.f4hold_join import finite_prework
+        hold=finite_prework(finite_db,source_sha=cfg['source_zip_sha256'],now_ms=now_ms)
+        if hold is not None:evidence['passive_accounting_hold']=hold
         ledger=daily.DailyLedger(path,binding=f4r_stop.SHARED_BINDING,
             policy_digest=f4r_stop.SHARED_POLICY,now_ms=now_ms)
         db=ledger.db

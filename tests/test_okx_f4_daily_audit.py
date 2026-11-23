@@ -151,5 +151,35 @@ class DailyAuditTests(unittest.TestCase):
         with patch.object(root.os,'open',side_effect=readonly_lock):run()
         self.assertEqual(len(seen),1)
 
+    def test_exact_hold_join_paid_handoff_keeps_hold_and_original_rows(self):
+        control,state,cfg,chain,run=self.fixture()
+        from tests.test_okx_f4hold_join import fixture_db
+        from tools.okx_overnight import f4reschedule_authority as authority,f_finish_budget as finite
+        from tools.okx_overnight import f4commission_network as network
+        with sqlite3.connect(state/'budget.sqlite') as db:
+            db.execute('DROP TABLE reservations');fixture_db(db)
+        with patch.dict(os.environ,{c.KEY:c.HOLD_JOIN_NAME}),\
+                patch.object(authority,'authority',return_value=({},'b'*64)),\
+                patch.object(finite,'_meta'),patch.object(network,'a',authority):
+            after=run()
+        self.assertEqual(after['current_manifest_sha256'],m.sha(encoded(self.new)))
+        with sqlite3.connect(state/'budget.sqlite') as db:
+            row=db.execute('SELECT token,state,actual,gets,response FROM reservations').fetchall()
+        self.assertEqual(row,[(authority.OBS_TOKEN,'PENDING',None,0,0)])
+        receipt=control/'metadata'/('audit-day-'+str(self.now//daily.DAY)+'.json')
+        self.assertFalse(json.loads(receipt.read_bytes())['passive_accounting_hold']['provider_authority'])
+
+    def test_finite_writer_cannot_commit_admission_during_locked_handoff(self):
+        control,state,cfg,chain,run=self.fixture();original=root.install_bytes;blocked=[]
+        def competing(path,raw):
+            if path.name=='metadata-transition.pending':
+                with sqlite3.connect(state/'budget.sqlite',timeout=0) as writer:
+                    writer.execute("INSERT INTO reservations VALUES('PENDING')")
+                    with self.assertRaises(sqlite3.OperationalError):writer.commit()
+                    writer.rollback();blocked.append(True)
+            return original(path,raw)
+        with patch.object(root,'install_bytes',side_effect=competing):run()
+        self.assertEqual(blocked,[True])
+
 
 if __name__=='__main__':unittest.main()

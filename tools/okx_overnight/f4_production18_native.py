@@ -154,6 +154,8 @@ if CONTEXT and CONTEXT['name'] in f4r_context.CLOCK_CONTEXTS:
     NEW+=('tests.test_okx_f4clock',)
 if CONTEXT and CONTEXT['name'] in f4r_context.RESCHEDULE_CONTEXTS:
     NEW+=('tests.test_okx_f4reschedule','tests.test_okx_f4_daily_audit')
+if CONTEXT and CONTEXT['name']==f4r_context.HOLD_JOIN_NAME:
+    NEW+=('tests.test_okx_f4hold_join',)
 SOURCE_ROOTS = (MODULE, 'tools/okx_overnight/f4_production18.py',
     'tools/okx_overnight/f4complete_activation.py',
     'tools/okx_overnight/f4complete_preflight.py',
@@ -198,7 +200,8 @@ def call(argv, timeout=20):
 
 
 def folder_for(attempt, memory_gib):
-    numbers=((92,93,94,95) if CONTEXT and CONTEXT['name'] in f4r_context.CLOCK_CONTEXTS else
+    numbers=((96,97) if CONTEXT and CONTEXT['name']==f4r_context.HOLD_JOIN_NAME else
+        (92,93,94,95) if CONTEXT and CONTEXT['name'] in f4r_context.CLOCK_CONTEXTS else
         (90,91) if CONTEXT and CONTEXT['name']==f4r_context.PINJOIN_NAME else
         (88,89) if CONTEXT and CONTEXT['name']==f4r_context.COMMISSION_REQUAL_NAME else
         (86,87) if CONTEXT and CONTEXT['name']==f4r_context.COMMISSION_CORRECTED_NAME else
@@ -376,6 +379,16 @@ def r_prior(attempt,memory_gib):
             from tools.okx_overnight.f4clock_control import retained,corrective_ready
             evidence=retained();appended=json.loads(read(ROOT/'authority.json'))
             assert sha(approved.finite.encoded(evidence))==appended['authority']['retained_sha256']
+            if CONTEXT['name']==f4r_context.HOLD_JOIN_NAME:
+                from tools.okx_overnight import f4hold_join as join
+                receipt=json.loads(read(ROOT/'hold-join-qualification.json'))
+                assert sha(approved.finite.encoded(join.retained(ROOT)))==receipt['authority']['retained_sha256']
+                assert len(starts)==(2 if attempt==96 else 3)
+                if attempt==96:return None
+                assert attempt==97
+                first=folder_for(96,2);value=json.loads(read(first/'result.json'))
+                assert value['status']=='PASS' and value['failure'] is None
+                return first
             first_no=92 if CONTEXT['name'] in f4r_context.CLOCK_INITIAL_CONTEXTS else 94
             if attempt==first_no:
                 if first_no==92:assert not starts
@@ -881,6 +894,14 @@ def freeze(attempt=1, memory_gib=2):
     files = {name:call(['git', 'show', head+':'+name]) for name in sorted(names)}
     raw, members = pack(files,expanded_cap=expansion); pin = sha(raw)
     ids = selector_ids(files, selectors)
+    if CONTEXT and CONTEXT['name']==f4r_context.HOLD_JOIN_NAME:
+        from collections import Counter
+        qualification=json.loads(read(ROOT/'hold-join-qualification.json'))['authority']
+        for name,raw_member in files.items():
+            assert call(['git','show',qualification['source_commit']+':'+name])==raw_member,\
+                'F4HOLD_SAME_COMMITTED_FINAL_SOURCE'
+        retained=json.loads(read(ROOT/'native-94-2g/config.json'))['params']['expected_test_ids']
+        assert len(retained)==1262 and not (Counter(retained)-Counter(ids)),'F4HOLD_RETAIN_ALL1262_IDS'
     if CONTEXT and CONTEXT['name'] in f4r_context.COMMISSION_CONTEXTS:
         from collections import Counter
         retained=json.loads(read(approved.activation.RUN/'f4-whole-union-qualification-20261122-v1/native-80-2g/config.json'))['params']['expected_test_ids']
