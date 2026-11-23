@@ -140,3 +140,73 @@ unit`primus-hmd-f4-night-finite-20261124.service`, 1CPU/2GiB host and
 independent1CPU/2GiB offline container. Original630CPU/16GiB+64MiBread/
 392MiBout upper; no extra reservation, network, canonical write or market.
 Matching NOT_PASS until actual terminal evidence is present; ongoing waits.
+
+### Actual full matching PASS; CREATE resource STOP retained
+
+At23Nov2026 18:58UTC (24Nov01:58VN), both matching actions and actual
+terminals are PASS, on the SAME qualified ZIP above. No provider request,
+canonical mutation, market start or commissioning occurred.
+
+| Measurement | CPU-s | Read/decode bytes | Peak RSS KiB | Actual result |
+| --- | ---: | ---: | ---: | --- |
+| Finite | 216.546462 | 9035181702 | 267948 | exit0/noOOM/restart0 |
+| Ongoing | 344.451895 | 12674018375 | 263516 | exit0/noOOM/restart0 |
+
+Finite full scan covered9752 physical files. FULL posted630/930CPU uppers
+remain charged, not replaced with actual CPU. All four host units
+native106/native107/finite/ongoing are inactive/MainPID0/Resultsuccess/exit0.
+Terminal/source/result/inspect pins:
+
+```text
+finite_container b6c01dd9a8224927666e6e347325b66ea10f7ccdffc2d27ba1d0ec536a8e5847
+finite_result_sha256 c4fdba45a2056b45a5252465c92e358bd7c2a2b0f453dfc7122a3e9197ba82ed
+finite_inspect_sha256 e1a6e5b03a4b6464840e37b9bc4f44735a5108abd1110bb18dbd6dd3349cee8c
+ongoing_container eeb3aaf6e3745d14196af0514ea3b89d0ec0a2ae15e9040fdc2aa2d7f62c4027
+ongoing_result_sha256 1eec46f1c4459e9fe7065a9f22eae05648183f23be2201cd9a0234bb7f68f38b
+ongoing_inspect_sha256 76904963344c9a8d30515a7bd3b96340a022d1135af5674012590966cddaad11
+```
+
+CREATE action started1795459932224ms. Docker CREATE/inspect/validator completed
+but its final resource assertion failed BEFORE terminal.json. The caller
+measured33835692B of rchar INCREASE (32.268MiB), already above the32MiB
+posted action allowance by281260B; the module also checks absolute process
+rchar, whose baseline was not persisted. Do not invent that missing baseline
+or describe it as a measured32.268MiB TOTAL. Parent measured2.358681CPU-s /
+2.998425wall-s. Preserve the original FULL10CPU/32MiB-read/2MiB-output upper,
+the measured excess and missing absolute baseline; this is NOT a PASS or a
+permission to continue the ordered controller.
+
+```text
+created_container 54db05cf83a0e9e67a4b20372a574f2fc708d57c4f55cc2a97f9997ee04bcf77
+create_action_result_sha256 1a691f3e67cd3f0a3488bc646b38687ea13c795044638997f52f6ef79283501e
+root_STOP_sha256 f81ca3ab340ab6f3d1fae0c0055a3df40240943fb4ffc9a65949cb36dcfd026a
+manifest_sha256 d3dd5a1e1c31271c0d5695b5522ab744e3a9d73e97dd05aee0e6485cc36e6653
+```
+
+Independent read-only closeout confirmed the actual container is STILL
+created, PID0, StartedAt/FinishedAt zero, not Running/OOM/restarting,
+restart0; recorded inspect State is identical. terminal.json and stage9 do
+not exist. All three original holds remain actualNULL/GET0/response0.
+Renewal/FIT/canary/scheduled/publication/updater have NOT run. Do not delete
+STOP, synthesize a successful terminal or rerun CREATE/start this container.
+
+This is a host accounting/guard defect, not a data precision failure, provider
+failure or OOM. The original controller now correctly refuses later actions.
+Automatic window extension does not waive the resource STOP defined above.
+Any successor closeout must have explicit owner authority, preserve the
+failed action and qualify its host recovery contract without silently
+repinning the worker ZIP, expanding starts or changing financial caps.
+
+Recommended next decision: authorize ONE bounded host-only recovery of the
+existing CREATE evidence, including correction of its undersized read
+envelope and conservative accounting of the failed action. No second CREATE,
+container START, native/matching replay or new worker ZIP. Proceed to the
+already-approved unstarted renewal/FIT/commissioning steps only if this
+recovery and all unchanged gates PASS. This recommendation is NOT execution
+authority; no new allowance/reservation or recovery terminal has been written.
+
+Physical disk closeout: root available146633891840B (136.56GiB); market-data
+volume available1084996689920B (1010.48GiB). All retained PREP roots occupy
+1509326848B (1.406GiB), including673443840B current-root scratch. These are
+retained test/measurement/failure proofs, NOT new downloaded history. No raw,
+checkpoint, referenced scratch, evidence, container or image was deleted.
