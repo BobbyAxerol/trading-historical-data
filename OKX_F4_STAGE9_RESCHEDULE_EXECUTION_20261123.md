@@ -1,5 +1,24 @@
 # F4 STAGE9 RESCHEDULE23 — execution record
 
+## HOLD-JOIN approved successor —23Nov2026
+
+The separate HOLD-JOIN card is now explicitly owner approved; its append-only
+qualification SHA is740774b91c718dce76ce24823b040e3397a60f3ff863eaa06cf673abf4e408ba.
+Same PREP/financial/clock history, unused93/95 retired. [Current execution](OKX_F4_STAGE9_HOLD_JOIN_EXECUTION_20261123.md).
+Historical STOP/proposal-only notes below describe earlier checkpoints and
+are not overwritten as successful executions.
+
+Native96/2GiB frozen, NOT_RUN at this pin checkpoint:
+
+```text
+source_commit 95ba1bf9aa56dd04237d85b21954d6b7b76ebbf0
+source_zip_sha256 86a588b303ef05f8a729060a9a660d19c01423b856ced0db9b548f113935ccab
+config_sha256 6ef42815b7e209cbac08465682436a82f54a3510d287a0f2ce9377acc6ff985e
+expected_test_ids_sha256 38d4175f284d98c89ed25c452ac8bdd61944185aa41d3264421ae118d089041c
+expected_tests 1278
+members 474
+```
+
 Owner approved the exact card at commit420a39f, SHA256
 399456605aeb0c7f20f8f8c3978325f52c48770d4605b0b06451e396d6fc9808.
 
