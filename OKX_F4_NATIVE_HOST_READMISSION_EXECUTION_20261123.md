@@ -47,7 +47,40 @@ No image build/pull/install, environment change, data/raw deletion, other-user
 or project control, backfill expansion, push/merge. B0 remains
 `pass_with_accepted_waivers`. F4 is OPEN until actual complete receipts/pending0.
 
-## Actual execution
+## Actual execution — bounded STOP, no native action posted
 
-Pending initial host-authority/preflight and memory screen. No claim of native
-PASS, matching, renewal, publication or updater activation at this source pin.
+Initial ordinary-slot1CPU/1GiB bootstrap PASS:
+`HOST_ONLY_AUTHORITY_POSTED_NO_START`. Original financial/shared ACK, exactly
+two pending PREP holds, no traffic, original clock, monitor/volume,483 members,
+native102 absence and unchanged manifest were verified before registration.
+Authority file SHA256:
+`7911c5ae356990f0f34c69986dcdc213948773b10179e8ecfb9953c385338c62`.
+(Bootstrap stdout used the compact semantic encoding, not this file-byte SHA.)
+
+ONE idle screen unit `primus-hmd-f4-host-readmission-memory-20261123-1.service`
+ran23Nov11:45:33–11:53:39UTC. Actual0.25CPU/512MiB/swap0, no build-slot hold;
+CPU0.297367s, observed memory14,860,288B. It could not obtain three consecutive
+15s samples of at least8GiB before the FIXED original900s preparation window.
+Terminal `HOST_MEMORY_WAIT_EXPIRED_NO_ACTION_POSTED`, exit1/MainPID0,
+systemd `failed/exit-code`. This is an admission STOP, NOT native fixture FAIL.
+No source correction or gate reduction was attempted. Other sessions untouched.
+
+New child terminal `STOP.json` SHA256:
+`5ae76af3ccbf52e6bdd4be80d8cfb5e979fcfae40c220596252095bbaafcd194`.
+Old memory-failure intent/result hashes remain unchanged. New memory receipts0,
+new action intents0, new native containers0/2, GET0, market0, stage9 absent.
+No matching/CREATE/renewal/wholeFIT/publication/updater ran. No automatic retry.
+Both original PREP holds remain PENDING/actualNULL/GET0/response0, full caps
+retained; shared pending0/active stop null/historical ACK retained. Complete
+posted plan7940CPU remains conservative, not a refund of unused uppers.
+
+Final read-only audit23Nov11:54:25UTC: all483 frozen bytes/ZIP/IDs still match;
+manifest `d3dd5a1e1c31271c0d5695b5522ab744e3a9d73e97dd05aee0e6485cc36e6653`
+unchanged. Later MemAvailable8,317,333,504B (~7.75GiB) is a snapshot, not a
+reconstruction of every failed sample. Free root145,353,887,744B /
+volume1,085,681,520,640B. Before terminal, this round added12,288 allocated
+metadata bytes; terminal adds one small retained evidence file, no payload.
+
+F4 remains OPEN. A new admission window requires explicit authority AND actual
+stable host memory; more worker CPU does not resolve this gate. Current host
+window will not be restarted, and no other user's process will be stopped.
