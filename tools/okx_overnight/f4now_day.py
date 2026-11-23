@@ -59,6 +59,12 @@ if __import__('os').environ.get(c.KEY) in c.CLOCK_CONTEXTS:
     OBS='f4_stage9_clock_observations_20261122'
     DEFERS='f4_stage9_clock_deferrals_20261122'
 
+if __import__('os').environ.get(c.KEY) in c.RESCHEDULE_CONTEXTS:
+    TABLE='f4_stage9_reschedule_shared_authority_20261123'
+    DONE='f4_stage9_reschedule_commissioning_complete_20261123'
+    OBS='f4_stage9_reschedule_observations_20261123'
+    DEFERS='f4_stage9_reschedule_deferrals_20261123'
+
 def exists(db,name):
     return db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?",(name,)).fetchone() is not None
 

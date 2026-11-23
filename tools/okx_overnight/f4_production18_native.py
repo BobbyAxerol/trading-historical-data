@@ -76,6 +76,8 @@ if CONTEXT:
         DOC='OKX_F4_PIN_JOIN_EXECUTION_20261122.md'
     if CONTEXT['name'] in f4r_context.CLOCK_CONTEXTS:
         DOC='OKX_F4_STAGE9_CLOCK_EXECUTION_20261122.md'
+    if CONTEXT['name'] in f4r_context.RESCHEDULE_CONTEXTS:
+        DOC='OKX_F4_STAGE9_RESCHEDULE_EXECUTION_20261123.md'
 MIB, GIB = 1024**2, 1024**3
 NEW = tuple('tests.test_okx_finish_f4_'+name for name in (
     'worker', 'controller', 'whole_fit', 'operations', 'schedule', 'amendment',
@@ -150,6 +152,8 @@ if CONTEXT and CONTEXT['name'] in f4r_context.SUCCESSOR_CONTEXTS:
         'tests.test_okx_f4_finite_clock')
 if CONTEXT and CONTEXT['name'] in f4r_context.CLOCK_CONTEXTS:
     NEW+=('tests.test_okx_f4clock',)
+if CONTEXT and CONTEXT['name'] in f4r_context.RESCHEDULE_CONTEXTS:
+    NEW+=('tests.test_okx_f4reschedule','tests.test_okx_f4_daily_audit')
 SOURCE_ROOTS = (MODULE, 'tools/okx_overnight/f4_production18.py',
     'tools/okx_overnight/f4complete_activation.py',
     'tools/okx_overnight/f4complete_preflight.py',
@@ -372,7 +376,7 @@ def r_prior(attempt,memory_gib):
             from tools.okx_overnight.f4clock_control import retained,corrective_ready
             evidence=retained();appended=json.loads(read(ROOT/'authority.json'))
             assert sha(approved.finite.encoded(evidence))==appended['authority']['retained_sha256']
-            first_no=92 if CONTEXT['name']==f4r_context.CLOCK_NAME else 94
+            first_no=92 if CONTEXT['name'] in f4r_context.CLOCK_INITIAL_CONTEXTS else 94
             if attempt==first_no:
                 if first_no==92:assert not starts
                 else:corrective_ready(ROOT)

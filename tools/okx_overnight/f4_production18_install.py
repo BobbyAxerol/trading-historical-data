@@ -251,6 +251,9 @@ def _metadata_transition(cfg,before,actual,*,read_anchor):
     from tools.okx_overnight.f_finish_f4_meter import binding,policy
     require(os.getuid()==os.geteuid()==0 and anchor.enabled(),
         'F4FULL_ANCHOR_ONLY_ROOT_SERIALIZED_FOREMAN')
+    from tools.okx_overnight import f4_daily_audit
+    if f4_daily_audit.enabled():
+        return _daily_audit_transition(cfg,before,actual,read_anchor=read_anchor)
     require(not CONTEXT or CONTEXT['name'] not in f4r_context.GAP_CONTEXTS,
         'F4GAP_EXTERNAL_MANIFEST_DRIFT_STOP_NO_AUTOMATIC_READ_REPIN')
     path=STATE/'f4-shared/ledger.sqlite'
@@ -311,6 +314,113 @@ def _metadata_transition(cfg,before,actual,*,read_anchor):
     finally:
         if db is not None:db.close()
         os.close(lock)
+
+
+def _daily_audit_transition(cfg,before,actual,*,read_anchor):
+    """One paid, root-only pre-Work audit handoff on the ORIGINAL day ledger.
+
+    An interrupted handoff keeps its pending reservation/intent and stops.
+    There is no automatic recovery, caller boolean, live-worker re-pin or
+    canonical write. Root/manifest/ledger locks remain independent gates.
+    """
+    from tools.okx_overnight import f4_daily_audit as audit,f4full_anchor as anchor,f4r_stop
+    from tools.okx_overnight.f4_production18_protocol import ROOT_FINALIZATION_RESERVE
+    require(audit.enabled() and os.getuid()==os.geteuid()==0 and _meter is not None,
+        'F4AUDIT_QUALIFIED_ROOT_METER_REQUIRED')
+    path=STATE/'f4-shared/ledger.sqlite';check=_database(path);check.close()
+    cert=doc(ROOT/'certificate.json',ongoing.MAX_CERTIFICATE);node=path.stat()
+    require(cert['ledger_identity']==dict(path=str(path),device=node.st_dev,inode=node.st_ino),
+        'F4AUDIT_ORIGINAL_CERTIFIED_LEDGER')
+    root_fd=os.open(ROOT,os.O_RDONLY|os.O_DIRECTORY);manifest_fd=None;ledger=None;finite_db=None
+    allocated=0;lease=None
+    def put(path,raw):
+        nonlocal allocated
+        if path.exists():
+            protected(path);require(read(path,len(raw))==raw,'F4AUDIT_IMMUTABLE_OBJECT_COLLISION')
+        else:
+            install_bytes(path,raw);allocated+=path.stat().st_blocks*512
+    try:
+        fcntl.flock(root_fd,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        manifest_lock=Path(audit.MANIFEST_LOCK)
+        require(manifest_lock.resolve()==manifest_lock and manifest_lock.is_file()
+            and not manifest_lock.is_symlink(),'F4AUDIT_ORIGINAL_MANIFEST_LOCK')
+        manifest_fd=os.open(manifest_lock,os.O_RDWR|os.O_NOFOLLOW|os.O_NONBLOCK)
+        manifest_node=os.fstat(manifest_fd)
+        require(stat.S_ISREG(manifest_node.st_mode),'F4AUDIT_REGULAR_MANIFEST_LOCK')
+        fcntl.flock(manifest_fd,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        def stable():
+            require((manifest_lock.stat().st_dev,manifest_lock.stat().st_ino)
+                ==(manifest_node.st_dev,manifest_node.st_ino)
+                and doc(ROOT/'frontier.json',65536)==before
+                and read(STORAGE/'_primus_metadata/release_manifest.json')==actual,
+                'F4AUDIT_LOCK_CANONICAL_FRONTIER_CAS_RACE')
+        stable()
+        now_ms=int(time.time()*1000);day=now_ms//daily.DAY
+        intent=ROOT/'metadata-transition.pending';receipt=ROOT/'metadata'/('audit-day-'+str(day)+'.json')
+        require(not intent.exists() and not receipt.exists(),'F4AUDIT_ONCE_UTC_DAY_NO_UNRESOLVED_INTENT')
+        audit_path=Path(audit.AUDIT_PATH)
+        require(audit_path.resolve()==audit_path and not audit_path.is_symlink(),
+            'F4AUDIT_EXACT_PHYSICAL_SOURCE_PATH')
+        source=audit_path.lstat()
+        require(stat.S_ISREG(source.st_mode) and source.st_uid in (0,1000)
+            and not source.st_mode&0o022,'F4AUDIT_PROTECTED_SOURCE_AUDIT')
+        audit_raw=read(audit_path,audit.AUDIT_CAP)
+        evidence=audit.compare(read_anchor(anchor.object_path(ROOT,
+            before['current_manifest_sha256'],'manifest'),anchor.metadata.MAX_BYTES),actual,audit_raw,now_ms=now_ms)
+        finite_path=STATE/'budget.sqlite';finite_db=_database(finite_path)
+        # Keep this read transaction until the handoff is settled: another
+        # finite writer cannot commit admission while the pin is advancing.
+        finite_db.execute('BEGIN')
+        require(finite_db.execute("SELECT count(*) FROM reservations WHERE state='PENDING'").fetchone()[0]==0,
+            'F4AUDIT_NO_FINITE_WORK_IN_FLIGHT')
+        ledger=daily.DailyLedger(path,binding=f4r_stop.SHARED_BINDING,
+            policy_digest=f4r_stop.SHARED_POLICY,now_ms=now_ms)
+        db=ledger.db
+        def clean():
+            meta=db.execute('SELECT * FROM meta WHERE id=1').fetchone()
+            require(not f4r_stop.active_reason(db,meta),'F4AUDIT_NO_ACCOUNTING_STOP')
+            retained=f4r_stop.approved.OLD_SHARED if f4r_stop.acknowledged(db,meta) else ''
+            audit.clean_rows(db.execute('SELECT * FROM reservations WHERE id!=?',(retained,)).fetchall(),
+                own_token=None if lease is None else lease['token'])
+            return True
+        with ledger.transaction():clean()
+        # Same item for every mode/source/pin in this UTC day: no second
+        # reservation can obtain another handoff by changing an input hash.
+        limits=dict(ROOT_FINALIZATION_RESERVE,wall_millis=120000)
+        lease=ledger.reserve(kind='work',cycle=sha(encoded([audit.POLICY,day])),
+            item=sha(audit.POLICY.encode()),limits=limits,now_ms=now_ms)
+        with ledger.transaction():
+            clean();stable()
+            put(intent,encoded(dict(evidence,lease=lease,frontier_before_sha256=sha(encoded(before)))))
+            after=anchor.transition(ROOT,before,cfg,actual,read=read_anchor,put=put,
+                clean=clean,now_ms=now_ms)
+            require(read(audit_path,audit.AUDIT_CAP)==audit_raw,'F4AUDIT_SOURCE_CHANGED_DURING_HANDOFF')
+            stable();guard()
+            require(int(time.time()*1000)<lease['deadline_ms'],'F4AUDIT_METADATA_WALL_DEADLINE')
+            pending=ROOT/'frontier.json.pending'
+            require(not pending.exists(),'F4AUDIT_NO_UNRESOLVED_FRONTIER')
+            put(pending,encoded(after));os.replace(pending,ROOT/'frontier.json');os.fsync(root_fd)
+            put(receipt,encoded(dict(evidence,lease=lease,
+                metadata_anchor_sha256=after['metadata_anchor_sha256'],
+                frontier_after_sha256=sha(encoded(after)),full_upper_charged=True)))
+            complete=ROOT/'metadata'/(after['metadata_anchor_sha256']+'.intent')
+            require(not complete.exists(),'F4AUDIT_IMMUTABLE_COMPLETE_INTENT')
+            os.rename(intent,complete)
+            metadata_fd=os.open(ROOT/'metadata',os.O_RDONLY|os.O_DIRECTORY)
+            try:os.fsync(metadata_fd);os.fsync(root_fd)
+            finally:os.close(metadata_fd)
+        meta=db.execute('SELECT growth_highwater FROM meta WHERE id=1').fetchone()
+        require(allocated<=limits['output_bytes'],'F4AUDIT_OUTPUT_WITHIN_EXISTING_RESERVE')
+        # Conservative full metadata upper charge, never free IO/CPU or a
+        # reset of the market cycle's separate original finalization cost.
+        ledger.settle(lease['token'],actual=limits,growth_bytes=meta[0]+allocated,
+            now_ms=int(time.time()*1000))
+        return after
+    finally:
+        if ledger is not None:ledger.db.close()
+        if finite_db is not None:finite_db.close()
+        if manifest_fd is not None:os.close(manifest_fd)
+        os.close(root_fd)
 
 
 def bobby_command(mode,cfg):

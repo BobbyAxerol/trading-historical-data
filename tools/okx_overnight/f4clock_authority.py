@@ -49,7 +49,7 @@ _DEADLINE_WITNESSES=OrderedDict()
 
 def selected():
     from tools.okx_overnight import f4r_context as c
-    return os.environ.get(c.KEY) in c.CLOCK_CONTEXTS
+    return os.environ.get(c.KEY) in (c.CLOCK_NAME,c.CLOCK_CORRECTED_NAME)
 
 
 def remaining(now,*,native=4,finite_profile=True,ongoing=True,prep=False):
