@@ -1,0 +1,53 @@
+# F4 NATIVE HOST-READMISSION — execution record
+
+Owner approval: **Duyệt F4 NATIVE HOST-READMISSION đúng card**.
+Card commit `0d8e727`, SHA256
+`b66f4f98c52e5228578a93d9b8e9b418b54f51692ae784e7d5156779a0caefa4`.
+Host-only source/test commit `59aee5c`; no frozen worker member changed.
+First host preparation23Nov11:38:40UTC;900s source/admission window remains
+fixed, not restarted. Original PREP15:00UTC23Nov / whole07:00UTC24Nov unchanged.
+
+## Source qualification, NOT native commissioning
+
+94 tiny stdlib/generated regressions PASS,0fail/error/skip in3.371s:
+host readmission14 + original producer/cached/closeout/lifetime/hold/day/
+reschedule80. Exact commands are fixed original frozen entrypoints only.
+Checks cover additive uppers, exact receipts/absence/collision, source/config
+mismatch, live stop/extra hold, clock boundary, three fresh15s memory samples,
+in-slot8GiB recheck BEFORE intent, immutable old STOP and no action retry.
+
+Actual read-only comparison: all483 ZIP/current working-tree/committed HEAD
+members match;1326 ordered test IDs retained. New host helper/tests are OUTSIDE
+the frozen closure. Native102 Docker name absent before handoff. These are not
+actual native/kernel/matching or market proofs.
+
+```text
+native102_config_sha256 1750b8038245bd8a8c9318cfb6000f1a8a8f0236db6fe1fa856df5fac5bb3be0
+source_zip_sha256 10126c83f818f265027ea28c2384db07546e01d0134a94a9c43009eb266ac792
+expected_test_ids_sha256 b815b712d20e38b447654449466c935641991203e47f0b26e46aea34addae1e2
+```
+
+## Financial / transition boundary
+
+Full old plan7550CPU-s/133613748224readB/3519021056outputB retained.
+Host source/tests/admission75CPU/512MiBread/16MiBout plus ONE pre-start
+native102 action315CPU/2.5GiBread/128MiBout posted conservatively.
+Complete7940CPU/136834973696readB/3670016000outputB fits existing TWO
+8000CPU/160GiBread/4GiBoutput PREP holds; no reserve/refund/row editing.
+No new GET quota. Old native102 STOP remains unchanged and fully debited.
+
+New immutable metadata belongs only to original ROOT/producer-host-readmission.
+Normal Bobby build slot; source/bootstrap1CPU1GiB, native parent1CPU2GiB,
+idle screen0.25CPU512MiB/no slot; worker profiles unchanged. Three spaced
+samples >=8GiB followed by fresh in-slot check before posting native102.
+Any posted action failure STOPS, no retry. Unused internal steps auto-transition
+only on actual PASS, exact pins and original whole-pipeline/calendar gates.
+
+No image build/pull/install, environment change, data/raw deletion, other-user
+or project control, backfill expansion, push/merge. B0 remains
+`pass_with_accepted_waivers`. F4 is OPEN until actual complete receipts/pending0.
+
+## Actual execution
+
+Pending initial host-authority/preflight and memory screen. No claim of native
+PASS, matching, renewal, publication or updater activation at this source pin.
