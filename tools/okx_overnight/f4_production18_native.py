@@ -86,6 +86,8 @@ if CONTEXT:
         DOC='OKX_F4_PRODUCER_CONTRACT_RECOVERY_EXECUTION_20261123.md'
     if CONTEXT['name'] in f4r_context.REWINDOW_CONTEXTS:
         DOC='OKX_F4_REWINDOW_COMPLETE_EXECUTION_20261124.md'
+    if CONTEXT['name']==f4r_context.BOOTSTRAP_NIGHT_NAME:
+        DOC='OKX_F4_BOOTSTRAP_NIGHT_20261124.md'
 MIB, GIB = 1024**2, 1024**3
 NEW = tuple('tests.test_okx_finish_f4_'+name for name in (
     'worker', 'controller', 'whole_fit', 'operations', 'schedule', 'amendment',
@@ -172,6 +174,8 @@ if CONTEXT and CONTEXT['name'] in (f4r_context.PRODUCER_NAME,*f4r_context.REWIND
     NEW+=('tests.test_okx_f4producer_contract',)
 if CONTEXT and CONTEXT['name'] in f4r_context.REWINDOW_CONTEXTS:
     NEW+=('tests.test_okx_f4rewindow',)
+if CONTEXT and CONTEXT['name']==f4r_context.BOOTSTRAP_NIGHT_NAME:
+    NEW+=('tests.test_okx_f4bootstrap_night',)
 SOURCE_ROOTS = (MODULE, 'tools/okx_overnight/f4_production18.py',
     'tools/okx_overnight/f4complete_activation.py',
     'tools/okx_overnight/f4complete_preflight.py',
@@ -217,7 +221,7 @@ def call(argv, timeout=20):
 
 def folder_for(attempt, memory_gib):
     numbers=((104,105) if CONTEXT and CONTEXT['name']==f4r_context.REWINDOW_NAME else
-        (106,107) if CONTEXT and CONTEXT['name']==f4r_context.REWINDOW_CORRECTED_NAME else
+        (106,107) if CONTEXT and CONTEXT['name'] in (f4r_context.REWINDOW_CORRECTED_NAME,f4r_context.BOOTSTRAP_NIGHT_NAME) else
         (102,103) if CONTEXT and CONTEXT['name']==f4r_context.PRODUCER_NAME else
         (100,101) if CONTEXT and CONTEXT['name']==f4r_context.CACHED_NAME else
         (98,99) if CONTEXT and CONTEXT['name']==f4r_context.CLOSEOUT_NAME else

@@ -30,6 +30,8 @@ if c.context() and c.context()['name'] in c.COMMISSION_CONTEXTS:
             CONFIG='configs/okx_f4_stage9_reschedule_renewal_20261123.json'
         if c.context()['name'] in c.REWINDOW_CONTEXTS:
             CONFIG='configs/okx_f4_rewindow_renewal_20261124'+('_corrective' if c.context()['name']==c.REWINDOW_CORRECTED_NAME else '')+'.json'
+        if c.context()['name']==c.BOOTSTRAP_NIGHT_NAME:
+            CONFIG='configs/okx_f4_bootstrap_night_renewal_20261124.json'
 def items():
     return [dict(variant='latest',kind=k,instrument=asdict(Instrument(b+'-USDT-SWAP','SWAP',b,'USDT')),
         path=METRIC_ROUTES[k],params=dict(instId=b+'-USDT-SWAP',period='5m',limit='100'))

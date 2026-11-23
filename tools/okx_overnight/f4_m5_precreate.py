@@ -24,6 +24,7 @@ if c.context() and c.context()['name'] in c.NOW_CONTEXTS:
 
 def candidate_name():
     """Explicit fresh producer name; production names and validator unchanged."""
+    if c.context()['name']==c.BOOTSTRAP_NIGHT_NAME:return 'primus-hmd-okx-f4-bootstrap-night-precreate'
     if c.context()['name'] in c.REWINDOW_CONTEXTS:
         return 'primus-hmd-okx-f4-rewindow-'+('corrective-' if c.context()['name']==c.REWINDOW_CORRECTED_NAME else '')+'precreate'
     if c.context()['name']==c.PRODUCER_NAME:

@@ -14,6 +14,8 @@ import time
 import zipfile
 from tools.okx_overnight import f4rewindow as a,f4r_context as c,f_finish_budget as f
 from tools.okx_overnight.authority import exclusive_bytes,exclusive_json
+if os.environ.get(c.KEY)==c.BOOTSTRAP_NIGHT_NAME:
+    from tools.okx_overnight import f4bootstrap_night as a
 
 MIB,GIB=1024**2,1024**3
 MODULE='tools/okx_overnight/f4rewindow_control.py'
@@ -125,7 +127,8 @@ def post(root,name,*,now_ms):
     f.require(not (root/'STOP.json').exists() and not (root/('action-'+name+'-intent.json')).exists(),
         'F4REWINDOW_NO_RETRY_STOP_OR_REUSED_INTENT')
     candidate=1 if os.environ[c.KEY]==c.REWINDOW_NAME else 2
-    upper=a.plan()['actions']['rewindow%d_%s'%(candidate,name)]
+    key=a.action_key(name) if os.environ.get(c.KEY)==c.BOOTSTRAP_NIGHT_NAME else 'rewindow%d_%s'%(candidate,name)
+    upper=a.plan()['actions'][key]
     f.require(now_ms+upper['wall_seconds']*1000<a.PREP_END*1000,'F4REWINDOW_ACTION_FIXED_CLOCK')
     if name.startswith('native_'):
         memory=next(int(x.split()[1])*1024 for x in Path('/proc/meminfo').read_text().splitlines() if x.startswith('MemAvailable:'))
@@ -214,7 +217,8 @@ def memory_screen(name,*,handoff=False):
     # Keep a 29s soft CPU stop while idle; exec needs its pre-authorized hard
     # ceiling because an unprivileged child cannot raise a hard limit later.
     resource.setrlimit(resource.RLIMIT_CPU,(29,630 if handoff else 30));signal.alarm(1800)
-    root=c.context()['root'];first=c.CONTROL/a.BASE_ROOT/'memory-wait-first.json'
+    root=c.context()['root'];first=(a.memory_first(root) if os.environ.get(c.KEY)==c.BOOTSTRAP_NIGHT_NAME
+        else c.CONTROL/a.BASE_ROOT/'memory-wait-first.json')
     if first.exists():started=doc(first)['epoch']
     else:started=time.time();exclusive_json(first,dict(epoch=started,total_wait_wall_cap=1800))
     end=min(started+1800,a.PREP_END-a.remaining(0)-1);samples=[]
@@ -257,8 +261,9 @@ def run(name):
         result=dict(status=status,error_type=error_type,message=message,charged_upper=posted['upper'],
             host_cgroup_cpu_microseconds=host_cpu,host_syscall_rchar_delta=process_io()['rchar']-io['rchar'],
             elapsed_seconds=time.monotonic()-started,allocated=facts,read_accounting='FULL_POSTED_USER_READ_DECODE_UPPER')
-        physical=sum(allocation(path)['allocated_bytes'] for path in
-            (c.CONTROL/a.OLD_ROOT_NAME,c.CONTROL/a.BASE_ROOT,c.CONTROL/(a.BASE_ROOT+'-corrective')) if path.exists())
+        roots=(a.prep_roots() if os.environ.get(c.KEY)==c.BOOTSTRAP_NIGHT_NAME else
+            (c.CONTROL/a.OLD_ROOT_NAME,c.CONTROL/a.BASE_ROOT,c.CONTROL/(a.BASE_ROOT+'-corrective')))
+        physical=sum(allocation(path)['allocated_bytes'] for path in roots if path.exists())
         result['all_retained_prep_allocated_bytes']=physical
         if host_cpu<0 or host_cpu>posted['upper']['cpu_millis']*1000 or physical>a.PRICING_PREP['output_bytes']:
             result['status']='STOP_RETAINED';result['accounting_fault']='POSTED_RESOURCE_UPPER_EXCEEDED'
@@ -267,9 +272,72 @@ def run(name):
         f.require(result['status']=='PASS','F4REWINDOW_ACTION_STOP_RETAINED')
 
 
+def bootstrap_contract(root):
+    """Use the actual freezer's bounded physical-file reader, not a mock flag."""
+    from tools.okx_overnight.f4_production18_native import read as freezer_read
+    from tools.okx_overnight.f4full_measure import available_names,container_name
+    root=Path(root)
+    names=json.loads(freezer_read(root/'host-names-preflight.json'))
+    expected=available_names([container_name(v,packet_root=root) for v in ('finite','ongoing')],[])
+    f.require(names==expected and doc(root/'action-plan.json')==a.plan(),
+        'F4NIGHT_ACTUAL_FREEZER_BOOTSTRAP_CONTRACT')
+    return names
+
+
+def night_begin():
+    from tools.okx_overnight import f4commission_control as ctl,f4full_measure,f4r_stop,n04_budget as daily
+    from tools.okx_overnight.f4_host_profile import enforce
+    enforce(memory_bytes=GIB);resource.setrlimit(resource.RLIMIT_CPU,(95,100));signal.alarm(180)
+    f.require(os.environ.get(c.KEY)==c.BOOTSTRAP_NIGHT_NAME
+        and os.environ.get('PRIMUS_HMD_F4_REWINDOW_APPROVED')=='approved','F4NIGHT_OWNER')
+    a.clock(time.time(),initial=True)
+    root=c.context()['root'];repo=ctl.activation.REPO
+    f.require(not root.exists() and not c.context()['stage'].exists(),'F4NIGHT_NEW_ROOT_STAGE_ABSENT')
+    facts=retained();old=c.CONTROL/a.BASE_ROOT;failed=c.CONTROL/(a.BASE_ROOT+'-corrective')
+    pins={old/'STOP.json':'4d9d7547bae4aa5dddeecba78c2cb19961957c6e76f6accfa73d0f574023b2bb',
+        failed/'STOP.json':'7d64d69b7d12ae91b8a2c1dc274830ef10be476fa787477a1078c5a796722192',
+        failed/'action-freeze_a-result.json':'9a6ef225a1f55b74d69068d577d7965c87c00b716312957f9eecd724eb1d2fe5'}
+    for path,pin in pins.items():
+        f.require(sha(read(path))==pin,'F4NIGHT_EXACT_FAILED_PREDECESSOR');facts[str(path)]=pin
+    f.require(not (old/'action-native_b-intent.json').exists() and not (failed/'native-106-2g').exists()
+        and not list(failed.glob('native-*-*g/native-start-intent.json'))
+        and not list(failed.glob('full-density-*/*/intent.json')),'F4NIGHT_ONLY_UNSTARTED_WORK')
+    initial=doc(old/'native-104-2g/inspect.json')
+    actual=json.loads(call(['sudo','-n','docker','inspect',initial['Id']]))[0]
+    f.require(actual['State']['Status']=='exited' and actual['State']['Pid']==actual['State']['ExitCode']==0
+        and not actual['State']['OOMKilled'] and actual['RestartCount']==0,'F4NIGHT_NATIVE104_TERMINAL')
+    source=read(repo/MODULE);card=read(repo/a.DOC);commit=call(['git','rev-parse','HEAD']).decode().strip()
+    f.require(call(['git','show',commit+':'+MODULE])==source and call(['git','show',commit+':'+a.DOC])==card,
+        'F4NIGHT_COMMITTED_SOURCE_CARD')
+    f.require(sha(read(ctl.activation.PHYSICAL/'storage/_primus_metadata/release_manifest.json'))==a.MANIFEST,
+        'F4NIGHT_NO_MANIFEST_REPIN')
+    host=ctl.activation.host();health=a.health();names=f4full_measure.preflight_names()
+    with ctl.original_db() as db,daily.DailyLedger(ctl.SHARED/'ledger.sqlite',binding=f4r_stop.SHARED_BINDING,
+            policy_digest=f4r_stop.SHARED_POLICY,now_ms=ctl.now()) as shared:
+        before=shared.report(now_ms=ctl.now());a.hold_rows(db)
+        f.require(before['pending_reservations']==0 and before['stop_reason'] is None
+            and before['historical_stop_acknowledged'],'F4NIGHT_SHARED_QUIESCENT_ACK')
+        root.mkdir(mode=0o700)
+        exclusive_bytes(root/'approved-card.md',card);exclusive_json(root/'action-plan.json',a.plan())
+        exclusive_json(root/'host-names-preflight.json',names)
+        bootstrap_contract(root)
+        exclusive_json(root/'activation-intent.json',dict(first_preparation_epoch=a.PREPARATION_FIRST,
+            retained=facts,host=host,health=health,shared=before,provider_requests=0))
+        receipt=a.install(db,card_sha256=sha(card),source_commit=commit,source_sha256=sha(source),
+            retained_sha256=sha(f.encoded(facts)),now_ms=ctl.now())
+        exclusive_json(root/'authority.json',receipt);a.pending(db,now_ms=ctl.now())
+        after=shared.report(now_ms=ctl.now())
+        f.require(after['charged']==before['charged'] and after['pending_reservations']==0,
+            'F4NIGHT_NO_NEW_SHARED_GRANT')
+        exclusive_json(root/'activation-result.json',dict(status='BOOTSTRAP_FREEZER_CONTRACT_PASS_SAME_THREE_HOLDS',
+            new_reservations=0,full_plan=a.plan()['full_upper_total'],provider_requests=0))
+    signal.alarm(0);print(json.dumps(dict(status='BOOTSTRAP_FREEZER_CONTRACT_PASS_SAME_THREE_HOLDS',root=str(root))))
+
+
 if __name__=='__main__':
     f.require(len(sys.argv)==2,'F4REWINDOW_ONE_EXPLICIT_COMMAND')
     if sys.argv[1]=='begin':begin()
+    elif sys.argv[1]=='night_begin':night_begin()
     elif sys.argv[1]=='corrective_begin':corrective_begin()
     elif sys.argv[1].startswith('memory-run-'):memory_handoff(sys.argv[1][11:])
     elif sys.argv[1].startswith('memory-'):memory_screen(sys.argv[1][7:])
