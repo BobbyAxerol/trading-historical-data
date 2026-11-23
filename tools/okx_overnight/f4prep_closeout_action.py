@@ -19,6 +19,11 @@ COMMANDS={
     'native98':('f4_production18_native','run','98','2'),
     'freeze99':('f4_production18_native','freeze','99','1'),
     'native99':('f4_production18_native','run','99','1'),
+    'freeze100':('f4_production18_native','freeze','100','2'),
+    'native100':('f4_production18_native','run','100','2'),
+    'freeze101':('f4_production18_native','freeze','101','1'),
+    'native101':('f4_production18_native','run','101','1'),
+    'finite_cached':('f4full_measure','finite'),
     'finite':('f4full_measure','finite'),
     'ongoing':('f4full_measure','ongoing'),
     'create':('f4_m5_precreate',),
@@ -46,14 +51,22 @@ def own_cpu():
 def post(root,name,*,now_ms):
     f.require(name in COMMANDS and a.selected(),'F4CLOSEOUT_EXACT_ACTION_CONTEXT')
     validate_plan(json.loads((root/'action-plan.json').read_bytes()))
+    cached=os.environ.get(c.KEY)==c.CACHED_NAME
+    if cached:
+        from tools.okx_overnight import f4cached_witness as qualification
+        qualification.amended_plan(root);qualification.failed_proof(root)
+        f.require(name in set(qualification.EXTRA)|{'ongoing','create','renewal','whole_fit_prepare'},
+            'F4CACHE_ONLY_ADDITIVE_OR_UNUSED_ACTION')
+    else:f.require(name in control.ACTIONS,'F4CLOSEOUT_NO_UNAPPROVED_CACHE_ACTION')
     before=list(root.glob('action-*-intent.json'))
     for path in before:
         old=json.loads(path.read_bytes())
         f.require(old['name']!=name and (root/('action-'+old['name']+'-result.json')).is_file(),
             'F4CLOSEOUT_NO_RETRY_OR_UNRESOLVED_ACTION')
         result=json.loads((root/('action-'+old['name']+'-result.json')).read_bytes())
-        f.require(result['status']=='PASS','F4CLOSEOUT_PRIOR_FAILED_ACTION_STOPS')
-    upper=control.ACTIONS[name]
+        retained_failure=cached and old['name']=='finite' and path.name=='action-finite-intent.json'
+        f.require(result['status']=='PASS' or retained_failure,'F4CLOSEOUT_PRIOR_FAILED_ACTION_STOPS')
+    upper=(qualification.EXTRA[name] if cached and name in qualification.EXTRA else control.ACTIONS[name])
     f.require(now_ms+upper['wall_seconds']*1000<a.PREP_END*1000,
         'F4CLOSEOUT_ACTION_FIXED_CLOCK')
     value=dict(name=name,upper=upper,started_ms=now_ms,command=list(COMMANDS[name]),

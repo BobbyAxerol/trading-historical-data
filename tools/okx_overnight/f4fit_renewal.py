@@ -94,7 +94,7 @@ def run():
     if c.context()['name'] in c.SUCCESSOR_CONTEXTS:
         # Exact old evidence is retained; this successor is conditional on
         # the UNCHANGED freshness gate, not a discretionary extra20GET.
-        if c.context()['name']==c.CLOSEOUT_NAME:
+        if c.context()['name'] in c.CLOSEOUT_CONTEXTS:
             from tools.okx_overnight import f4reschedule_authority as historical
             old_root=historical.parent.OLD_ROOT_NAME
         else:old_root=(a.parent.OLD_ROOT_NAME if c.context()['name'] in c.CLOCK_CONTEXTS else a.OLD_ROOT_NAME)

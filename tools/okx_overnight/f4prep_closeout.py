@@ -7,6 +7,8 @@ Importing this module performs no IO, activation or context substitution.
 import hashlib
 import json
 import os
+import time
+from collections import OrderedDict
 from tools.okx_overnight import f_finish_budget as finite, f4r_context as c
 from tools.okx_overnight import f4reschedule_authority as original
 
@@ -41,9 +43,10 @@ ENFORCE_NEW_NETWORK=True
 OLD_BOUND,MATCHING,PROFILES,INDEX=original.OLD_BOUND,original.MATCHING,original.PROFILES,original.INDEX
 DAY_CAPS,DATED_CAPS,OLD_HISTORY=original.DAY_CAPS,original.DATED_CAPS,original.OLD_HISTORY
 LEGACY_LINK_SHA=original.LEGACY_LINK_SHA
+_DEADLINE_WITNESSES=OrderedDict()
 
 
-def selected():return os.environ.get(c.KEY)==c.CLOSEOUT_NAME
+def selected():return os.environ.get(c.KEY) in c.CLOSEOUT_CONTEXTS
 def health():return original.health()
 def remaining(now,*,native=2,finite_profile=True,ongoing=True,prep=False):
     return original.remaining(now,native=native,finite_profile=finite_profile,ongoing=ongoing,prep=prep)
@@ -87,7 +90,7 @@ def predecessor(db):
     return reschedule,hold
 
 
-def witness(db):
+def base_witness(db):
     finite.require(selected(),'F4CLOSEOUT_EXPLICIT_CONTEXT_ONLY')
     rows=db.execute('SELECT body,sha256 FROM '+TABLE).fetchall()
     finite.require(len(rows)==1,'F4CLOSEOUT_ONE_IMMUTABLE_WITNESS')
@@ -97,6 +100,14 @@ def witness(db):
     finite.require((body['reschedule_sha256'],body['hold_join_sha256'])==(reschedule,hold),
         'F4CLOSEOUT_ORIGINAL_HISTORY_AUTHENTIC')
     return body,pin
+
+
+def witness(db):
+    value=base_witness(db)
+    from tools.okx_overnight import f4cached_witness as qualification
+    if qualification.selected():qualification.authenticate(db,parent_sha256=value[1])
+    else:finite.require(not qualification.exists(db),'F4CACHE_OLD_CANDIDATE_RETIRED')
+    return value
 
 
 def closed_prep(db):
@@ -115,7 +126,30 @@ def authority(db):
 def authenticated_deadline(db):
     # Settlement may authenticate this immutable clock before closing the old
     # PREP. Operational authority additionally requires closed_prep + pending.
-    witness(db);return DEADLINE
+    if os.environ.get(c.KEY)!=c.CACHED_NAME:
+        witness(db);return DEADLINE
+    from tools.okx_overnight import f4cached_witness as qualification
+    # ONLY immutable proof is cached. _meta still reads binding/policy/clock/
+    # stop on EVERY call; no budget, pending, network or health value is cached.
+    records=[]
+    for table in (TABLE,qualification.TABLE):
+        rows=db.execute('SELECT body,sha256 FROM '+table).fetchall()
+        finite.require(len(rows)==1,'F4CACHE_ONE_IMMUTABLE_RECORD')
+        raw,pin=rows[0]
+        finite.require(type(raw) is str and len(raw.encode())<=65536
+            and hashlib.sha256(raw.encode()).hexdigest()==pin,'F4CACHE_RECORD_HASH')
+        records.append((raw,pin))
+    records=tuple(records);stamp=time.monotonic();previous=_DEADLINE_WITNESSES.get(db)
+    if previous is not None:
+        finite.require(previous[0]==records and stamp>=previous[2],'F4CACHE_NO_REPIN_OR_BACKWARD_CLOCK')
+    if previous is None or stamp-previous[1]>=15:
+        witness(db)
+        if previous is None and len(_DEADLINE_WITNESSES)>=4:_DEADLINE_WITNESSES.popitem(last=False)
+        authenticated=stamp
+    else:authenticated=previous[1]
+    _DEADLINE_WITNESSES[db]=(records,authenticated,stamp)
+    _DEADLINE_WITNESSES.move_to_end(db)
+    return DEADLINE
 
 
 def install(db,*,proposal_raw,source_commit,source_sha256,retained_sha256,now_ms):

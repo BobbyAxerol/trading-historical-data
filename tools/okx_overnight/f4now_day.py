@@ -80,7 +80,7 @@ def authenticated(db):
     a.finite.require(set(value)=={'authority','finite_authority_sha256'},'F4NOW_SHARED_AMENDMENT_FIELDS')
     # The closeout adds no shared-day quota or witness: authenticate the
     # original immutable RESCHEDULE authority, never rewrite its body.
-    if __import__('os').environ.get(c.KEY)==c.CLOSEOUT_NAME:
+    if __import__('os').environ.get(c.KEY) in c.CLOSEOUT_CONTEXTS:
         from tools.okx_overnight import f4reschedule_authority as historical
         historical.validate(value['authority'])
         a.finite.require(a.DATED_CAPS==historical.DATED_CAPS and a.DAY_CAPS==historical.DAY_CAPS,

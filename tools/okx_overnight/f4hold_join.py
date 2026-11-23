@@ -65,12 +65,12 @@ def historical(db,*,parent_sha256):
 def finite_prework(db,*,source_sha,now_ms):
     """Caller holds the original finite read transaction until final settlement."""
     f.require(db.in_transaction,'F4HOLD_LOCKED_ORIGINAL_FINITE_SNAPSHOT')
-    closeout=os.environ.get(c.KEY)==c.CLOSEOUT_NAME
+    closeout=os.environ.get(c.KEY) in c.CLOSEOUT_CONTEXTS
     if not selected() and not closeout:
         f.require(db.execute("SELECT count(*) FROM reservations WHERE state='PENDING'").fetchone()[0]==0,
             'F4AUDIT_NO_FINITE_WORK_IN_FLIGHT')
         return None
-    policy=c.authority_module(c.CLOSEOUT_NAME) if closeout else a
+    policy=c.authority_module(os.environ[c.KEY]) if closeout else a
     f.digest(source_sha);policy.authority(db)
     # Installed root provenance is independently authenticated by the caller.
     # A settled finite ledger is historical provenance, not ongoing authority.
