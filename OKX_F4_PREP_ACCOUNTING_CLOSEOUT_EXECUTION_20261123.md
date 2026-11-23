@@ -9,6 +9,7 @@ one new PREP pending; no provider/market start. Freeze 98 completed once:
 source_commit e6fe403584f4ea89f472d9a8c078d4d39e1f6faa
 source_zip_sha256 fbd06620cb14e7caae32bc51cba63f9fc6ed10f5fb09e7c430455bea73a2fd82
 native98_config_sha256 0088c0c57748fa561f77fc51d197806b4467ea4db1f6a36c9fdf7878a8daafa8
+native99_config_sha256 adda8e9d35ae48ed1dfcdb5e58a7daf095ca3e3d77ba759de5f84a0131cb6168
 expected_test_ids_sha256 32ced51b241a2e255a92e8f0a7f32299e96454a328bb4c7f8a0330a14a56ed14
 expected_tests 1298
 members 479
@@ -16,6 +17,14 @@ members 479
 
 All earlier 1,278 IDs retained as a multiset; 20 additional executions.
 Freeze is not qualification PASS; native 98/99 must run against these pins.
+
+Native 98 actually PASS: 1,298 executions, errors/failures/skips 0;
+CID `a985a3e774decc3490245835d517350bf5ec8aa79b1d5ec67b23cf72bc5f42b8`,
+CPU 83.768662 s, worker wall 84.627243 s, read/decode 1,478,743,691 B,
+RSS peak 310,452 KiB. Actual exit 0 / PID 0 / OOM false / restart 0,
+kernel 1 CPU / 2 GiB / swap 0 / PIDs 128 / no network / read-only root.
+Kernel memory.peak is unavailable, not invented from RSS.
+Native 99 frozen with SAME ZIP, all 479 members and 1,298 ordered IDs.
 
 ## Authority and boundaries
 
