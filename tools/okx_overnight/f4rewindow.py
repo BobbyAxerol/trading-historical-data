@@ -254,3 +254,26 @@ def correction(db,*,parent_sha256):
     f.require(type(body['source_commit']) is str and len(body['source_commit'])==40
         and all(x in '0123456789abcdef' for x in body['source_commit']),'F4REWINDOW_CORRECTIVE_COMMIT')
     return body,pin
+
+
+def install_correction(db,*,source_commit,source_sha256,failed_sha256,now_ms):
+    """One pre-network technical candidate, same holds/caps/fixed clocks."""
+    from tools.okx_overnight.f4r_authority import immutable_record
+    clock(now_ms/1000)
+    f.require(os.environ.get(c.KEY)==c.REWINDOW_CORRECTED_NAME,
+        'F4REWINDOW_EXPLICIT_CORRECTIVE_CONTEXT')
+    with f.transaction(db):
+        _,pin=authenticate(db,parent_sha256=producer_witness(db))
+        f.require(not db.execute('SELECT 1 FROM sqlite_master WHERE name=?',(CORRECTION_TABLE,)).fetchone(),
+            'F4REWINDOW_ONLY_ONE_CORRECTION')
+        rows=hold_rows(db)
+        f.require(all(v[4:7]==(None,0,0) for v in rows),'F4REWINDOW_NO_CORRECTION_AFTER_NETWORK')
+        before=db.execute('SELECT * FROM reservations ORDER BY rowid').fetchall()
+        body=dict(schema='HMD_F4_REWINDOW_CORRECTIVE_V1',parent_sha256=pin,
+            source_commit=source_commit,source_sha256=source_sha256,failed_sha256=failed_sha256)
+        result=immutable_record(db,CORRECTION_TABLE,body)
+        correction(db,parent_sha256=pin)
+        f._meta(db,parent.BINDING,now_ms)
+        f.require(db.execute('SELECT * FROM reservations ORDER BY rowid').fetchall()==before,
+            'F4REWINDOW_CORRECTION_NO_FINANCIAL_ROW_EDITS')
+    return dict(authority=body,sha256=result)

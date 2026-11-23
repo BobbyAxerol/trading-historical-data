@@ -82,3 +82,20 @@ expected_test_ids_sha256 ee3066d50003c6b01bbed566b2de42d1df444ad15c2deb59385adc7
 
 Native105 NOT_RUN at this config-pin commit. New memory screen then actual
 1GiB profile must PASS; old104 proof does not replace105 or full matching.
+
+### One pre-network corrective candidate: atomic memory handoff
+
+The initial memory screen105 completed, but its one-shot receipt became older
+than the controller's60s limit during the conversational handoff. No105 action
+intent/container/GET/market was posted. This is a controller handoff-design
+defect, not permission to overwrite the receipt or waive memory admission.
+Initial104/config105 and all posted uppers remain retained unchanged.
+
+Use the card's ONE technical correction before any network/market: a separate
+corrective context/root and immutable corrective witness on the SAME three
+holds. Fresh106/107 qualify the new closure, then matching/CREATE must pass.
+The bounded idle unit now execs the normal launcher immediately after the
+three memory samples; it does not hold a slot while sleeping. Slot refusal75
+still starts no action. The whole packet's original30min RAM wait remains
+anchored to the INITIAL memory-wait-first receipt; no clock/resource reset.
+No second correction, GET allowance, hold or worker expansion is granted.

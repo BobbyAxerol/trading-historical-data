@@ -139,7 +139,69 @@ def post(root,name,*,now_ms):
     exclusive_json(root/('action-'+name+'-intent.json'),value);return value
 
 
-def memory_screen(name):
+def corrective_begin():
+    """Retain a handoff-design failure; never manufacture a failed container."""
+    from tools.okx_overnight import f4commission_control as ctl
+    from tools.okx_overnight.f4_host_profile import enforce
+    enforce(memory_bytes=GIB);resource.setrlimit(resource.RLIMIT_CPU,(95,100));signal.alarm(180)
+    f.require(os.environ.get(c.KEY)==c.REWINDOW_CORRECTED_NAME
+        and os.environ.get('PRIMUS_HMD_F4_REWINDOW_APPROVED')=='approved',
+        'F4REWINDOW_CORRECTIVE_OWNER')
+    a.clock(time.time());old=c.CONTROL/a.BASE_ROOT;root=c.context()['root']
+    f.require(not root.exists() and not c.context()['stage'].exists()
+        and not (old/'STOP.json').exists() and not (old/'action-native_b-intent.json').exists()
+        and not list(old.glob('full-density-*/*/intent.json')),
+        'F4REWINDOW_HANDOFF_NO_ACTION_NETWORK_OR_MARKET')
+    f.require(doc(old/'action-native_a-result.json')['status']=='PASS'
+        and doc(old/'action-freeze_b-result.json')['status']=='PASS',
+        'F4REWINDOW_RETAIN_INITIAL_QUALIFICATION')
+    memory=doc(old/'memory-native_b.json')
+    f.require(time.time()-memory['samples'][-1]['epoch']>60,
+        'F4REWINDOW_ACTUAL_STALE_HANDOFF')
+    # This is not recovery from a memory refusal: available RAM must still fit.
+    available=next(int(x.split()[1])*1024 for x in Path('/proc/meminfo').read_text().splitlines()
+        if x.startswith('MemAvailable:'))
+    f.require(available>=8*GIB,'F4REWINDOW_NO_RESOURCE_CORRECTION')
+    inspect=doc(old/'native-104-2g/inspect.json')
+    actual=json.loads(call(['sudo','-n','docker','inspect',inspect['Id']]))[0]
+    f.require(actual['State']['Status']=='exited' and actual['State']['Pid']==actual['State']['ExitCode']==0
+        and not actual['State']['OOMKilled'] and actual['RestartCount']==0,
+        'F4REWINDOW_INITIAL_WORKER_ACTUALLY_TERMINAL')
+    source=read(ctl.activation.REPO/MODULE);commit=call(['git','rev-parse','HEAD']).decode().strip()
+    f.require(call(['git','show',commit+':'+MODULE])==source,'F4REWINDOW_COMMITTED_CORRECTIVE_SOURCE')
+    f.require(sha(read(ctl.activation.PHYSICAL/'storage/_primus_metadata/release_manifest.json'))==a.MANIFEST,
+        'F4REWINDOW_MANIFEST_UNCHANGED')
+    retained()
+    failed=dict(status='STOP_RETAINED',message='TECHNICAL_MEMORY_HANDOFF_STALE_NO_ACTION',
+        native105_started=False,provider_requests=0,market_starts=0,
+        memory_receipt_sha256=sha(read(old/'memory-native_b.json')),
+        native104_result_sha256=sha(read(old/'native-104-2g/result.json')),
+        native105_config_sha256=sha(read(old/'native-105-1g/config.json')),
+        original_wait_sha256=sha(read(old/'memory-wait-first.json')),epoch=time.time())
+    with ctl.original_db() as db:
+        a.hold_rows(db)
+        exclusive_json(old/'STOP.json',failed)
+        receipt=a.install_correction(db,source_commit=commit,source_sha256=sha(source),
+            failed_sha256=sha(read(old/'STOP.json')),now_ms=ctl.now())
+        root.mkdir(mode=0o700)
+        exclusive_json(root/'authority.json',receipt)
+        exclusive_json(root/'action-plan.json',a.plan())
+        exclusive_json(root/'activation-result.json',dict(status='ONE_TECHNICAL_CORRECTIVE_SAME_THREE_HOLDS',
+            retained_failure=failed,no_new_reservation=True,provider_requests=0))
+        a.pending(db,now_ms=ctl.now())
+    signal.alarm(0);print(json.dumps(dict(status='ONE_TECHNICAL_CORRECTIVE_SAME_THREE_HOLDS',root=str(root))))
+
+
+def memory_handoff(name):
+    """No conversational gap between fresh samples and the ordinary launcher."""
+    memory_screen(name,handoff=True)
+    signal.alarm(0)
+    resource.setrlimit(resource.RLIMIT_CPU,(600,630))
+    os.execv('/usr/local/bin/primus-build',['/usr/local/bin/primus-build','--',
+        '/usr/bin/python3','-B','-m','tools.okx_overnight.f4rewindow_control',name])
+
+
+def memory_screen(name,*,handoff=False):
     """A bounded IDLE unit; never acquires or holds the normal build slot."""
     from tools.okx_overnight.a1_meter import own_cgroup
     f.require(name in ('native_a','native_b') and a.selected()
@@ -149,8 +211,10 @@ def memory_screen(name):
     f.require('primus-build-' not in str(cg) and (cg/'cpu.max').read_text().strip()=='25000 100000'
         and (cg/'memory.max').read_text().strip()==str(512*MIB)
         and (cg/'memory.swap.max').read_text().strip()=='0','F4REWINDOW_REAL_IDLE_PROFILE')
-    resource.setrlimit(resource.RLIMIT_CPU,(29,30));signal.alarm(1800)
-    root=c.context()['root'];first=root/'memory-wait-first.json'
+    # Keep a 29s soft CPU stop while idle; exec needs its pre-authorized hard
+    # ceiling because an unprivileged child cannot raise a hard limit later.
+    resource.setrlimit(resource.RLIMIT_CPU,(29,630 if handoff else 30));signal.alarm(1800)
+    root=c.context()['root'];first=c.CONTROL/a.BASE_ROOT/'memory-wait-first.json'
     if first.exists():started=doc(first)['epoch']
     else:started=time.time();exclusive_json(first,dict(epoch=started,total_wait_wall_cap=1800))
     end=min(started+1800,a.PREP_END-a.remaining(0)-1);samples=[]
@@ -206,5 +270,7 @@ def run(name):
 if __name__=='__main__':
     f.require(len(sys.argv)==2,'F4REWINDOW_ONE_EXPLICIT_COMMAND')
     if sys.argv[1]=='begin':begin()
+    elif sys.argv[1]=='corrective_begin':corrective_begin()
+    elif sys.argv[1].startswith('memory-run-'):memory_handoff(sys.argv[1][11:])
     elif sys.argv[1].startswith('memory-'):memory_screen(sys.argv[1][7:])
     else:run(sys.argv[1])

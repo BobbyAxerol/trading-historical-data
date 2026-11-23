@@ -121,5 +121,45 @@ assert w.a.DEADLINE==1795561200
             env=dict(os.environ,**{c.KEY:c.REWINDOW_NAME,'PYTHONDONTWRITEBYTECODE':'1'}),
             stdout=subprocess.PIPE,stderr=subprocess.PIPE)
 
+    def test_corrective_same_holds_one_time_and_initial_context_retired(self):
+        db=self.fixture();initial=self.install(db)
+        with patch.object(a,'PROPOSAL',initial['authority']['proposal_sha256']),\
+                patch.object(f,'effective_caps',return_value=a.FINITE_CAPS),\
+                patch.object(f,'effective_stages',return_value=dict(f.STAGES,F4=a.STAGE_CAP)):
+            f.reserve(db,binding=a.BINDING,token=a.EXTRA_TOKEN,stage='F4',kind='PREP',source_sha='b'*64,
+                budget=a.EXTRA,now_ms=a.PREPARATION_FIRST*1000+2)
+            before=db.execute('SELECT * FROM reservations ORDER BY rowid').fetchall()
+            args=dict(source_commit='d'*40,source_sha256='e'*64,failed_sha256='f'*64,
+                now_ms=a.PREPARATION_FIRST*1000+3)
+            # Runtime correction is a fresh process/connection. Do not present
+            # the fixture's initial-context cache as if it could auto-repin.
+            a._DEADLINE_WITNESSES.clear()
+            with patch.dict(os.environ,{c.KEY:c.REWINDOW_CORRECTED_NAME}):
+                receipt=a.install_correction(db,**args)
+                self.assertEqual(a.authority(db)[1],initial['sha256'])
+                self.assertEqual(a.correction(db,parent_sha256=initial['sha256'])[1],receipt['sha256'])
+                self.assertEqual(db.execute('SELECT * FROM reservations ORDER BY rowid').fetchall(),before)
+                with self.assertRaisesRegex(Exception,'ONLY_ONE_CORRECTION'):a.install_correction(db,**args)
+            with self.assertRaisesRegex(Exception,'INITIAL_CONTEXT_RETIRED'):a.authority(db)
+
+    def test_corrective_refuses_network_and_handoff_uses_normal_launcher(self):
+        db=self.fixture();initial=self.install(db)
+        with patch.object(a,'PROPOSAL',initial['authority']['proposal_sha256']),\
+                patch.object(f,'effective_caps',return_value=a.FINITE_CAPS),\
+                patch.object(f,'effective_stages',return_value=dict(f.STAGES,F4=a.STAGE_CAP)):
+            f.reserve(db,binding=a.BINDING,token=a.EXTRA_TOKEN,stage='F4',kind='PREP',source_sha='b'*64,
+                budget=a.EXTRA,now_ms=a.PREPARATION_FIRST*1000+2)
+            db.execute('UPDATE reservations SET gets=1 WHERE token=?',(a.TOKEN,))
+            with patch.dict(os.environ,{c.KEY:c.REWINDOW_CORRECTED_NAME}):
+                with self.assertRaisesRegex(Exception,'AFTER_NETWORK'):
+                    a.install_correction(db,source_commit='a'*40,source_sha256='b'*64,
+                        failed_sha256='c'*64,now_ms=a.PREPARATION_FIRST*1000+3)
+        with patch.object(control,'memory_screen') as screen,patch.object(control.signal,'alarm'),\
+                patch.object(control.resource,'setrlimit'),patch.object(control.os,'execv') as execute:
+            control.memory_handoff('native_b')
+            screen.assert_called_once_with('native_b',handoff=True)
+            self.assertEqual(execute.call_args.args[0],'/usr/local/bin/primus-build')
+            self.assertEqual(execute.call_args.args[1][-1],'native_b')
+
 
 if __name__=='__main__':unittest.main()
