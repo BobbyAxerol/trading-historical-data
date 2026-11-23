@@ -21,6 +21,27 @@ deadline_epoch 1795503600
 This separately committed pin is not permission for another source/start,
 nor a claim that native or full matching has passed.
 
+## Actual native 100 PASS / native 101 frozen
+
+Native100 **1,313 PASS / 0 errors / 0 failures / 0 skips**; CID
+`1a77901729158696d8a5da16663fa56d8c793a7a25afec45273e5119dec2272b`.
+CPU 81.764664 s / worker wall 82.721181 s / read-decode 1,482,717,605 B /
+RSS peak 311,604 KiB. Actual exit0/PID0/noOOM/restart0, 1 CPU/2 GiB/swap0/
+PIDs128/networknone/read-only root. Memory.peak unavailable, not invented.
+No market/GET/publication/updater; native fixtures are not full matching.
+
+```text
+attempt 101 / 1 GiB / 1 CPU / network none
+config_sha256 a95306c98a464c40ab91e63f79b01126ba26e7e3a00b20d830d067b4dcd07194
+source_zip_sha256 a09c4ead857fbdd2f16bfca8810fa45c8e5bcda5ca8a37999cc6e7990bca047a
+expected_test_ids_sha256 1f7ca47aa5823e797414aceca025e9cd818181d6684b1af6e70f3fedda33d083
+expected_tests 1313 / 481 members / identical ZIP and IDs to native100
+source_commit 9219e5a1c00ae49ded069153d9b8c2f2b6784868
+deadline_epoch 1795503600
+```
+
+101 is only frozen/pinned at this update, not native PASS yet.
+
 ## Approval / unchanged authority
 
 Bobby explicitly approved **Duyệt F4 CACHED-WITNESS QUALIFICATION đúng card**.
