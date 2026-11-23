@@ -42,6 +42,18 @@ deadline_epoch 1795503600
 
 101 is only frozen/pinned at this update, not native PASS yet.
 
+## Actual native 101 PASS — same frozen source
+
+Native101 **1,313 PASS / 0 errors / 0 failures / 0 skips**; CID
+`31548e154a1aeeebc9c004c59293818a4df21446485558e7b347b3e3e1446f67`.
+CPU 88.729540 s / worker wall 89.612657 s / read-decode 1,482,718,492 B /
+RSS peak 310,824 KiB. Actual exit0/PID0/noOOM/restart0, 1 CPU/1 GiB/swap0/
+PIDs128/networknone/read-only root. Same ZIP/IDs as native100.
+Both native profiles are now qualified, not full matching/commissioning.
+
+Next approved action is ONE fresh `finite_cached`, preserving the failed
+old finite ZIP/receipts/full debit; no ongoing action before actual PASS.
+
 ## Approval / unchanged authority
 
 Bobby explicitly approved **Duyệt F4 CACHED-WITNESS QUALIFICATION đúng card**.
