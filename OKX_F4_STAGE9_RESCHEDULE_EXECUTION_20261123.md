@@ -19,6 +19,18 @@ expected_tests 1278
 members 474
 ```
 
+Native96 actually PASS:1278executions/errors0/failures0/skips0,
+CPU81.724055s/wall82.627445s/read1474595570B/peakRSS311532KiB,
+actual exit0/PID0/noOOM/restart0; zeroGET. Retain92/94 unchanged.
+Native97/1GiB frozen with the SAME ZIP/474members/1278ordered IDs above,
+NOT_RUN at this pin checkpoint:
+
+```text
+config_sha256 0d006aa02eab131c4c79ae8b4748daa64ab67090f0237b75d4df6d3be6588e83
+source_zip_sha256 86a588b303ef05f8a729060a9a660d19c01423b856ced0db9b548f113935ccab
+expected_test_ids_sha256 38d4175f284d98c89ed25c452ac8bdd61944185aa41d3264421ae118d089041c
+```
+
 Owner approved the exact card at commit420a39f, SHA256
 399456605aeb0c7f20f8f8c3978325f52c48770d4605b0b06451e396d6fc9808.
 
