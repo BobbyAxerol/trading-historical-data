@@ -56,3 +56,21 @@ Native111/1GiB config SHA256:
 Same495-member ZIP and exact1374 IDs as110, source commit
 `7e958e4e8f6b55313053418cebcf0a01df9ab913`. Separate configuration pin;
 not a claim of native111 PASS or market commissioning.
+
+## Actual verification progress24Nov, before provider work
+
+Native111 PASS1374/1374,0failures/0errors/0skips,85.881323CPU-s,
+1521081573read/decodeB,86.522919wall-s,312272KiB peak RSS. Container
+`324fa7857ce4e4cc15912fad19337981a0805179be2b35be70fbefb953fad426`;
+exit0/noOOM/restart0. Both profiles authenticate the same source/ordered suite.
+
+Finite full matching PASS:9752physical parts,1412234859referenced bytes,
+full SHA scan;222.774628CPU-s/9028955795read/decodeB/255.160405wall-s,
+270648KiB peak RSS. Container
+`1b441b1fda6f16ac3280b41f40d12201e530d7bba2f758eafc8b4ef2b314a458`;
+actual exit0/noOOM. This proves matching density, NOT market acceptance.
+Independent ongoing matching is next; old full630CPU finite debit retained.
+
+Measured free space: vda1 149945434112B, data volume1084990820352B.
+No original raw, Parquet, checkpoint, image or old evidence has been deleted.
+No new GET or market start as of this progress checkpoint.
