@@ -94,3 +94,21 @@ Retained-price read-only forecast at22:43:33VN passed financial/calendar/
 source-lifetime screens with all ordinary/dated caps unchanged. Worst-case
 complete packing finishes26Nov10:32VN, within hard11:00. This is NOT fresh
 source qualification, actual worker/renewal, publication or commissioning.
+
+## Actual activation and native116 frozen pins
+
+Ordinary launcher first refused75 before command, then the bounded queue
+acquired the normal slot. `binding_control begin` returned
+SAME_FIVE_HOLDS_ONE_PIN_SUCCESSOR. Authority now exists; no new reservation,
+GET or market start. Source commit eca70ccf7a0463f92c0c648aeba86305210354fb.
+
+Native116/2GiB frozen only, not yet executed:
+
+-508 committed source members;1460 execution IDs, retaining all1439 old IDs.
+-source_zip_sha256:360d12eba8c2dfd872f60ea065cf1482927435eac244b5a8dee97ac93c97195e
+-config_sha256:3e75ea04795017a3979eda7a0acfe3a994cb652b560b4471f6dfa611bee9358b
+-expected_test_ids_sha256:dc3883bf76d4b31d1859721fd6f9a97a1c6efc6cfc7a02a9a6bd85b657616bcb
+-deadline_epoch:1795665600
+
+This separate pin commit precedes actual native116 start. No PASS claim from
+freeze/discovery; native117, matching, renewal and commissioning remain gated.
