@@ -162,3 +162,71 @@ failed qualification, replace its immutable source pin, or reuse a native
 start. Offline source candidate is fixed, but actual successor qualification
 needs explicit source-pin/replacement-pair authority. No automatic new card
 or operational retry is issued. Existing consumer data/endpoints unchanged.
+
+## Replacement pair approved; read-only clock screen —25Nov00:38VN
+
+Owner `Duyệt nhé` explicitly approved the preceding request to replace the
+source pin after the fixture correction and run one replacement2GiB/1GiB
+qualification pair, preserving the just-fixed quota/calendar. This is real
+pair/source-pin permission; it is NOT another request for that permission.
+It does not extend either end or permit overwriting the consumed authority,
+frozen ZIP/config, native116 failure, STOP, reservations or historical costs.
+
+Before any activation, read-only reconciliation at25Nov00:38:08VN found:
+
+- Existing PREP end25Nov02:00VN leaves4912s; the unchanged full remaining
+  post-planning bound is7560s, already2648s longer than the available window.
+  Source preparation/slot wait would add elapsed time, not remove this gap.
+- Existing whole hard end remains26Nov11:00VN. The authenticated retained
+  OLD-price calendar packs only when supplied the insufficient PREP interval.
+  Supplying the required7560s instead returns FORECAST_NO_COMPLETE_PACKING.
+  The former result must NOT be used as admission or new-source qualification.
+- All5exact holds remain PENDING/actualNULL; new renewalGET0, retainedGET40.
+  Shared pending0, active stop null, backoff false; historical stop/ACK kept.
+- The installed binding authority remains
+  2d04147edba65f70ea08b09020d3d3eef4cd5a83c002e85c245c12f1ceebc9d6,
+  source commit eca70ccf7a0463f92c0c648aeba86305210354fb. Authority/STOP/
+  action/native-result hashes still match the previous section exactly.
+- Actual Docker inspect confirms native116 exited1/Pid0/noOOM/restart0.
+  The memory/control unit is failed/MainPID0/NRestarts0. No F4 container is
+  running and stage9 is absent; no replacement native or matching was started.
+- Manifest remains
+  394e6077f14d1ab7ddba88cc346d256c2b7f8b6fa518c74d4d7e90219fcaa55e.
+  Read-only host checks showed9750MiB available RAM, about1010GiB free on
+  the data volume and139GiB on root; resource shortage is NOT this refusal.
+
+Disposition: REPLACEMENT_APPROVED_BUT_CURRENT_CLOCK_NOT_FIT. No runtime
+authority, root, source/config pin, ledger, counter, GET, container or timer
+was changed by this screen. Fixture fix remains committed f7be38d; previous
+47/137fixture results are retained evidence, NOT a new full-native PASS.
+
+### Proposed complete clock adjustment —not yet approved or installed
+
+The only additional decision requested is a fixed whole-chain calendar:
+PREP25Nov04:00VN (1795554000), hard end27Nov11:00VN (1795752000).
+Keep FIRST, all retained costs/holds, aggregate CPU/read/output, actual start
+ceilings, one-unused20GET renewal, ordinary/dated caps, RAM/CPU profiles,
+normal slot, all qualification/admission/user/CAS/operations gates and scope.
+No date-grant rollover, market retry, raw deletion, image build or backfill.
+
+Pure read-only packing at25Nov00:39:49VN with those proposed ends and the
+same authenticated OLD prices returns FORECAST_PACKABLE_NOT_ADMISSION:
+
+| Step | Conservative start VN | Conservative end VN |
+| --- | --- | --- |
+| Canary |25Nov04:00|25Nov06:05:16|
+| Scheduled |25Nov07:00|25Nov09:05:16|
+| Natural venue |26Nov07:00|26Nov08:38:23|
+| Natural ETH REST |27Nov07:00|27Nov08:38:07|
+| Natural archive |27Nov10:00|27Nov10:12|
+| Finalization |27Nov10:12|27Nov10:32|
+
+The later dates follow unchanged64GiB/day and4h/day ceilings, not slow
+downloading or a grant to run continuously. This is a conservative forecast,
+not a completion promise. No prices, margins or fresh qualification checks
+are waived. Both the replacement plan's complete retained accounting/start
+counts and fresh same-ZIP prices/calendar must still pass before execution;
+this diagnostic does not claim that an unimplemented successor is qualified.
+
+Suggested decision: approve only PREP25Nov04:00VN and hard end27Nov11:00VN,
+keeping the replacement-pair approval and every other limit unchanged.
