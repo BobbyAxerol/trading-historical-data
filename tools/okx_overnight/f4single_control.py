@@ -9,6 +9,7 @@ import time
 from tools.okx_overnight import f4single_successor as a,f4r_context as c,f_finish_budget as f
 from tools.okx_overnight import f4rewindow_control as common
 from tools.okx_overnight.authority import exclusive_bytes,exclusive_json
+if os.environ.get(c.KEY)==c.BINDING_NAME:a=c.authority_module(c.BINDING_NAME)
 
 MODULE='tools/okx_overnight/f4single_control.py'
 PINS={
@@ -159,7 +160,10 @@ def renew_admit_canary():
         receipt_sha256=common.sha(common.read(runtime.STAGE/'canary/host-cycle-result.json'))))
 
 if __name__=='__main__':
-    if sys.argv[1:]==['begin']:begin()
+    if sys.argv[1:]==['binding-begin']:
+        from tools.okx_overnight.f4binding_control import begin as binding_begin
+        binding_begin()
+    elif sys.argv[1:]==['begin']:begin()
     elif sys.argv[1:]==['corrective-begin']:corrective_begin()
     elif sys.argv[1:]==['calendar']:calendar()
     elif sys.argv[1:]==['renew-admit-canary']:renew_admit_canary()

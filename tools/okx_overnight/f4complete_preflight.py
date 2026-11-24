@@ -14,7 +14,7 @@ def calendar_fit(prices,*,now_ms,charged,prep_wall_millis,policy=a):
     report=fit.screen(finite_cycles=prices['finite_price'],modes=prices['modes'],
         prep=prices['prep_debit'],finalization=prices['finalization'],now_ms=now_ms,authority=policy)
     fit.require_fit(report,authority=policy)
-    single=policy.__name__.endswith('.f4single_successor')
+    single=policy.__name__.endswith(('.f4single_successor','.f4binding_repair'))
     packed=calendar.pack(finite=six(prices['finite_price']),
         modes={k:six(v['transaction']) for k,v in prices['modes'].items()},
         finalization=six(prices['finalization']),now_ms=now_ms,

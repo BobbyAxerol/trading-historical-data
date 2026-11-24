@@ -19,7 +19,7 @@ if os.environ.get(c.KEY)==c.BOOTSTRAP_NIGHT_NAME:
 if os.environ.get(c.KEY) in c.WINDOW_CONTEXTS:
     from tools.okx_overnight import f4calendar_window as a
 if os.environ.get(c.KEY) in c.SINGLE_CONTEXTS:
-    from tools.okx_overnight import f4single_successor as a
+    a=c.authority_module(os.environ[c.KEY])
 
 MIB,GIB=1024**2,1024**3
 MODULE='tools/okx_overnight/f4rewindow_control.py'
@@ -51,7 +51,7 @@ def command(name):
     f.require(name in COMMANDS and a.selected(),'F4REWINDOW_EXACT_ARGV')
     args=COMMANDS[name]
     if name in ('freeze_a','native_a','freeze_b','native_b'):
-        first=(112 if os.environ[c.KEY]==c.SINGLE_NAME else 114 if os.environ[c.KEY]==c.SINGLE_CORRECTED_NAME
+        first=(116 if os.environ[c.KEY]==c.BINDING_NAME else 112 if os.environ[c.KEY]==c.SINGLE_NAME else 114 if os.environ[c.KEY]==c.SINGLE_CORRECTED_NAME
             else 108 if os.environ[c.KEY]==c.WINDOW_NAME else 110 if os.environ[c.KEY]==c.WINDOW_CORRECTED_NAME
             else 104 if os.environ[c.KEY]==c.REWINDOW_NAME else 106)
         second=name.endswith('_b')

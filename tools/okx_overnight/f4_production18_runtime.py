@@ -115,8 +115,8 @@ def approved_config():
     value=doc(ROOT/'production-config.json')
     receipt=doc(ROOT/'authority.json')
     if CONTEXT and CONTEXT['name'] in f4r_context.SINGLE_CONTEXTS:
-        from tools.okx_overnight import f4single_successor
-        with original_db() as db:binding=f4single_successor.runtime_binding(db,receipt)
+        policy=f4r_context.authority_module(CONTEXT['name'])
+        with original_db() as db:binding=policy.runtime_binding(db,receipt)
     else:binding=receipt['authority']['binding'] if CONTEXT else receipt['binding']
     require(value['schema']=='HMD_F4_PRODUCTION_CONFIG_20261118_V1'
         and value['deadline_epoch']==DEADLINE

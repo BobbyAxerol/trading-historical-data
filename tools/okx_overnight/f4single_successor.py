@@ -37,7 +37,7 @@ DATED_CAPS={k:dict(v) for k,v in parent.DATED_CAPS.items()}
 _WITNESSES=OrderedDict()
 
 def __getattr__(name):return getattr(parent,name)
-def selected():return os.environ.get(c.KEY) in c.SINGLE_CONTEXTS
+def selected():return os.environ.get(c.KEY) in (c.SINGLE_NAME,c.SINGLE_CORRECTED_NAME)
 def shared_day_policy(historical):
     # Authenticate the SAME dated grant; the ordinary default is deliberately
     # smaller, per the card. It must never inherit the old broad default.
