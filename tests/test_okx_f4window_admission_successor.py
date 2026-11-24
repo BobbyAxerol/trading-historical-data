@@ -75,6 +75,23 @@ class HostAdmissionTests(unittest.TestCase):
         lease,receipt,_=self.fixture()
         with self.assertRaises(QualificationError):host.checked_settlement(lease,receipt,None)
 
+    def test_conservative_ledger_wall_kept_not_refunded(self):
+        lease,receipt,row=self.fixture();charged=json.loads(row['actual'])
+        charged['wall_millis']+=2;row['actual']=json.dumps(charged)
+        before=copy.deepcopy((lease,receipt,row))
+        host.checked_settlement(lease,receipt,row)
+        self.assertEqual((lease,receipt,row),before)
+
+    def test_ledger_wall_cannot_be_less_than_report(self):
+        lease,receipt,row=self.fixture();charged=json.loads(row['actual'])
+        charged['wall_millis']-=1;row['actual']=json.dumps(charged)
+        with self.assertRaises(QualificationError):host.checked_settlement(lease,receipt,row)
+
+    def test_conservative_ledger_wall_cannot_exceed_original_cap(self):
+        lease,receipt,row=self.fixture();charged=json.loads(row['actual'])
+        charged['wall_millis']=300001;row['actual']=json.dumps(charged)
+        with self.assertRaises(QualificationError):host.checked_settlement(lease,receipt,row)
+
     def test_pending_or_failed_work_cannot_be_settled_again(self):
         for state in ('PENDING','FAILED','RESERVED'):
             lease,receipt,row=self.fixture();row['state']=state

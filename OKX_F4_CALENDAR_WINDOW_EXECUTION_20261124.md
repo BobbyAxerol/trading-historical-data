@@ -242,3 +242,32 @@ Expected outcome is STOP before admission on the expired original window.
 The approved market successor remains unstarted; a fresh source window would
 require a separately scoped successor/renewal authority, not reuse of this
 zero-GET approval or resetting the consumed20GET counter.
+
+### Actual readonly preflight and retained-state verification
+
+Committed source `d991966` preflight exited78 with
+`STOP_BEFORE_ADMISSION_NO_NEW_GET` /
+`F4WINDOW_SLOT_WAIT_MUST_NOT_EVICT_FIXED_GRID`. This is the expected stale
+gate, not a failed admission attempt. No successor directory/intent exists,
+no stage9 exists and the original WORKER reservation count remains0.
+
+Readonly real-state verification additionally found the original ledger
+charged22098ms wall while its caller report retains22096ms. This is exactly
+the existing `DailyLedger.settle` conservative elapsed-clock rule, NOT a
+refund opportunity or reason to rewrite either record. The first strict
+equality recovery check correctly refused; its host-only validator now
+authenticates the exact complete settled work row SHA256
+`2825df9a09b7ce8c02d608cf14f02cfd7f3abf1f4a9a06d976fb09904d104671`,
+preserves both wall values and verifies every non-wall full charge unchanged.
+Three regression cases cover conservative extra wall, a reduced wall and
+original-cap overrun. No operational start was used for this correction.
+
+Final37 stdlib fixture executions PASS (25 admission +12 calendar),0 skips.
+Actual pinned settled-work check now READONLY PASS; immutable partial-cost
+bytes/hash READONLY PASS (not a claim of independently re-priced full FIT).
+All495 qualified physical source members remain byte-identical. Four PREP
+holds remain pending with old20/99325B, new20/99425B and two0/0; shared pending0.
+Canonical manifest remains394e6077..., no deployment/venv/data deletion.
+This turn used0GET,0native/container/market starts,0publication and no updater.
+The approved admission start is UNUSED, but the old freshness gate is still
+expired: do not activate it, reset counters or relabel the prior failure.

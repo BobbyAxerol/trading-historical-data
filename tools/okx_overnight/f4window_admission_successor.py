@@ -191,6 +191,7 @@ def prepare():
 MODULE = 'tools/okx_overnight/f4window_admission_successor.py'
 TEST = 'tests/test_okx_f4window_admission_successor.py'
 FROZEN_PREPARE = 'f9337e35e9613fcc0c8c045f91d935bb33d3342306166b2ff133615b7cfc883a'
+SETTLED_WORK_ROW_SHA = '2825df9a09b7ce8c02d608cf14f02cfd7f3abf1f4a9a06d976fb09904d104671'
 PINS = {
     'host-calendar-closeout/STOP.json':'9142540de6c97b28b6a85dacee9c7d480eca7768fc84e7f36d475b6a15a4ce6c',
     'host-calendar-closeout/action-whole_fit_prepare-result.json':'6a9820c96060ebd1dbfcfc716bf28a8b0f6e87c727649636b08c243de7a6abff',
@@ -216,16 +217,20 @@ def checked_settlement(lease, receipt, row):
                   output_bytes=32*1024**2,wall_millis=300000,requests=0,response_bytes=0)
     require(lease['limits']==expected and row is not None
             and row['state']=='SETTLED' and json.loads(row['reserved'])==expected
-            and json.loads(row['actual'])==receipt['actual']
             and receipt['offline_prep_excluded'] is True
             and receipt['network_separately_charged'] is True
             and receipt['result']['status']=='SETTLED_ORIGINAL_DAY_NO_CARRY_CREDIT'
             and receipt['result']['day']==lease['day'],
             'F4ADMIT_EXACT_ALREADY_SETTLED_RENEWAL_WORK')
-    actual=receipt['actual']
-    require(set(actual)==set(expected)
+    actual=receipt['actual'];charged=json.loads(row['actual'])
+    # DailyLedger.settle conservatively raises the caller's elapsed wall to
+    # its own later clock. Preserve that charged amount, never refund it or
+    # demand that the earlier report be rewritten to match it.
+    require(set(actual)==set(charged)==set(expected)
             and all(type(v) is int and 0<=v<=expected[k] for k,v in actual.items())
-            and all(actual[k]==expected[k] for k in expected if k!='wall_millis'),
+            and all(type(v) is int and 0<=v<=expected[k] for k,v in charged.items())
+            and actual['wall_millis']<=charged['wall_millis']
+            and all(actual[k]==charged[k]==expected[k] for k in expected if k!='wall_millis'),
             'F4ADMIT_NO_REFUND_OR_SECOND_NETWORK_SETTLEMENT')
 
 
@@ -233,8 +238,13 @@ def authenticate_retained_settlement(shared):
     verify_retained(ROOT)
     value=common.doc(ROOT/'renewal-shared-work.json')
     receipt=common.doc(ROOT/'renewal-shared-settlement.json')
-    row=shared.db.execute('SELECT state,reserved,actual FROM reservations WHERE id=?',
+    row=shared.db.execute('SELECT * FROM reservations WHERE id=?',
                           (value['lease']['token'],)).fetchone()
+    require(row is not None and row['kind']=='work' and row['id']==value['lease']['token']
+            and row['started_ms']==value['started_ms'] and row['day']==value['lease']['day']
+            and row['deadline_ms']==value['lease']['deadline_ms']
+            and hashlib.sha256(finite.encoded(dict(row))).hexdigest()==SETTLED_WORK_ROW_SHA,
+            'F4ADMIT_EXACT_ORIGINAL_SETTLED_WORK_IDENTITY')
     checked_settlement(value['lease'],receipt,row)
 
 
