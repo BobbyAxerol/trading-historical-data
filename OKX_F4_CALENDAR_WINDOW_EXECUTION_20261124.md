@@ -127,3 +127,21 @@ Thereafter the original already-approved canary/scheduled/users/CAS/operations
 chain remains conditional on every gate and the unchanged25Nov11:00VN end.
 No extra native/matching/CREATE or worker-source change is needed for this
 proposed host-only fix. It is NOT activated by this report.
+
+### Owner-approved host-only closeout —24Nov2026
+
+Owner response: `Duyệt chốt nhé`. The preceding narrow exception is approved,
+not a second worker-source qualification. Separate adapter
+`tools/okx_overnight/f4window_host_closeout.py` and its stdlib fixtures are
+outside the frozen495-member closure. Calendar AST admits only the one
+`ctl.now()`→`ctl.now_ms()` correction. It authenticates exact immutable STOP,
+both actual native and matching terminals and CREATE/noSTART before use.
+
+The unused original closeout300CPU/2GiB-read/64MiB-output/900s is posted in a
+distinct exclusive successor directory inside the same6000CPU PREP hold.
+No old result or STOP is overwritten. Subsequent host actions require that
+specific successor PASS, committed pins, new exclusive intents and the
+original ordered per-action uppers; no native/matching/CREATE replay exists.
+The sole renewal is immediately followed by whole admission in the same
+normal build slot. All old debits and24Nov18:00VN PREP/25Nov11:00VN finish
+clocks remain unchanged. No new quota or market retry is granted.
