@@ -44,3 +44,15 @@ Exact1374 ordered test IDs SHA256:
 
 All1345 prior IDs retained, plus29 additional executions. This separate pin
 commit is permission to run the already approved offline fixture, NOT PASS.
+
+Native110 actual PASS:1374 tests,0failures/0errors/0skips,91.926541CPU-s,
+1521088538read/decodeB,92.756323wall-s,310384KiB peak RSS; container
+`65f2b35add8fd999c8d4afcf2ca959b9fd816d22fa8c42fdd962216ca4173cf1`.
+Exit0, noOOM, restart0; full315CPU envelope remains charged, not refunded.
+
+Native111/1GiB config SHA256:
+`2ebcd390a4f3cfc4acb8e43ca759f054b96ffff6ff63c1de295a3c80ae661ea4`
+
+Same495-member ZIP and exact1374 IDs as110, source commit
+`7e958e4e8f6b55313053418cebcf0a01df9ab913`. Separate configuration pin;
+not a claim of native111 PASS or market commissioning.
