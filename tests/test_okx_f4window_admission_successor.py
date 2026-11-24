@@ -126,11 +126,16 @@ class HostAdmissionTests(unittest.TestCase):
         with self.assertRaises(QualificationError):host.checked_costs(raw,{'fixture':2},pin=pin)
 
     def freshness(self,stamp):
-        from tools.okx_overnight import f4_m4_day
+        from tools.okx_overnight import f4_m4_day,f4window_control
         def doc(path):
             return ({'bootstrap_end_ms':1795498200000} if path.name=='source-proof.json'
                     else {'finite_price':{}})
-        with patch.object(host.common,'doc',side_effect=doc),patch.object(f4_m4_day,
+        # Frozen native fixtures intentionally have no operational context.
+        # Supply only a generated metadata root, not a real authority/ledger;
+        # execute the unchanged production freshness predicate at its boundary.
+        with patch.object(f4window_control.c,'context',return_value={
+                'root':Path('/generated-freshness-fixture')}),\
+                patch.object(host.common,'doc',side_effect=doc),patch.object(f4_m4_day,
                 'cycle_price',return_value={'wall_millis':7516195}):
             host.require_fresh_source_window(stamp)
 

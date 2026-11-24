@@ -112,3 +112,53 @@ Native116/2GiB frozen only, not yet executed:
 
 This separate pin commit precedes actual native116 start. No PASS claim from
 freeze/discovery; native117, matching, renewal and commissioning remain gated.
+
+## Actual native116 STOP and offline fixture correction
+
+Container3697a78717b56f0678bb55619224cf0b6d7fcb995c2aae08f9bd3801e661c5d8
+started24Nov15:52:11UTC, exited1 at15:53:39UTC, actual Pid0/noOOM/restart0.
+Its memory guard/control is terminal MainPID0/ExecMainStatus1. No native117,
+matching, CREATE, renewal, canary, stage9, publication or updater was started.
+
+All1460 tests executed:1456PASS,1FAIL,3ERROR,0skip. Actual86.90495CPU-s,
+87.5969report-wall-s,1521885013read/decodeB,312796KiB peakRSS. FULL315CPU
+native action upper remains posted; no measured-fast refund or hold reset.
+
+Failures are fixture defects, not OOM/data loss:
+
+1. Three freshness boundary fixtures omitted the generated context/root;
+   unlike the host selection, frozen native has no operational environment.
+   The real guard therefore raised TypeError before its strict boundary check.
+2. One historical commissioning fixture expected1800/2400s matching walls
+   for EVERY later context, despite the explicitly approved SINGLE-family
+   bounds870/1170s. CPU/read limits themselves remain unchanged.
+
+Only tests were corrected after the actual worker exited. Freshness still
+executes the unchanged production predicate against a generated root, with
+inside/exact-boundary/stale checks retained. Matching checks both historical
+and explicitly shorter context-specific walls without loosening a limit.
+Two historical network fixtures now explicitly isolate their original
+authority instead of inheriting a successor selected by the host environment.
+
+Offline stdlib verification:47tests PASS/0skip with context absent,137tests
+PASS/0skip under the binding context. This is NOT a rerun/PASS of1460 native
+tests or qualification of the changed candidate. The frozen ZIP/config,
+authority/source pin, native116 result and STOP are unchanged; no117 reuse,
+new source successor, retry or correction was activated.
+
+At24Nov22:56:18VN, all5PREP holds remain PENDING, newGET0/retainedGET40,
+stage9 absent. Manifest remains
+394e6077f14d1ab7ddba88cc346d256c2b7f8b6fa518c74d4d7e90219fcaa55e.
+New binding runtime root occupies2359296allocatedB (~2.25MiB), retained as
+evidence; no new image, payload rewrite/copy, or persistent temp data.
+
+Authority receipt file SHA:d829a0bd223d6968251c40e169ce6287df1b9b5cf09cbdca030b839be5236f83.
+Native result SHA:b47ea605f36bc49ec7d37a1cef538c6134722777b9406d63c042d252a8bb0aa8.
+STOP SHA:5c48e39907e6cf13139399593a82302d7665fc0807e1c8ac2b1dd8f941b1c384.
+
+Disposition: STOP_RETAINED_NATIVE_FIXTURE_FAILURE. This card has zero further
+correction/market retries. Clock amendment was not permission to overwrite
+failed qualification, replace its immutable source pin, or reuse a native
+start. Offline source candidate is fixed, but actual successor qualification
+needs explicit source-pin/replacement-pair authority. No automatic new card
+or operational retry is issued. Existing consumer data/endpoints unchanged.

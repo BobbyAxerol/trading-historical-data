@@ -183,8 +183,10 @@ class CommissioningTests(unittest.TestCase):
     def test_matching_and_old_bounds_are_explicit_and_unchanged_elsewhere(self):
         from tools.okx_overnight import f4full_measure as matching,f4_production18_phase as phase
         for name in c.COMMISSION_CONTEXTS:
-            self.assertEqual(matching.measurement_limits('finite',context_name=name),a.MATCHING['finite'])
-            self.assertEqual(matching.measurement_limits('ongoing',context_name=name),a.MATCHING['ongoing'])
+            for profile,wall in (('finite',870),('ongoing',1170)):
+                expected=dict(a.MATCHING[profile])
+                if name in c.SINGLE_CONTEXTS:expected['wall']=wall
+                self.assertEqual(matching.measurement_limits(profile,context_name=name),expected)
             self.assertEqual(phase.bounds('worker_old',context_name=name),a.OLD_BOUND)
             self.assertEqual(phase.bounds('daily_finalizer',context_name=name),phase.CAPS['daily_finalizer'])
         self.assertEqual(phase.bounds('worker_old'),phase.CAPS['worker_old'])
@@ -271,9 +273,11 @@ class CommissioningTests(unittest.TestCase):
         return old,hashlib.sha256(finite.encoded(sorted(values))).hexdigest()
 
     def test_exact_historical_links_retained_no_reset_or_market_claim(self):
+        from tools.okx_overnight import f4commission_network as network
         from tools.okx_overnight.f4commission_network import retained_links
         old,pin=self.link_fixture()
-        with patch.object(a,'LEGACY_LINK_SHA',pin):
+        with patch.object(network,'a',a),patch.dict(os.environ,{c.KEY:c.COMMISSION_NAME}),\
+                patch.object(a,'LEGACY_LINK_SHA',pin):
             retained_links(old,require_renewal=False)
             with self.assertRaises(Exception):retained_links(old[:-1],require_renewal=False)
             wrong=deepcopy(old);wrong[0]['response_bytes']+=1
@@ -289,8 +293,9 @@ class CommissioningTests(unittest.TestCase):
     def test_network_reserve_is_not_another_market_worker_or_free_budget(self):
         self.assertEqual(a.OBS_NETWORK,finite.costs(requests=410,response_bytes=512*1024**2))
         self.assertEqual(len({a.TOKEN,a.WORKER_TOKEN,a.OBS_TOKEN,a.market.WORKER_TOKEN}),4)
+        from tools.okx_overnight import f4commission_network as network
         from tools.okx_overnight.f4commission_network import pending_observations
-        with sqlite3.connect(':memory:') as db:
+        with sqlite3.connect(':memory:') as db,patch.object(network,'a',a):
             db.execute('CREATE TABLE reservations(token,stage,kind,state,source_sha,reserved,actual,gets,response)')
             self.assertFalse(pending_observations(db,source_sha='a'*64))
             with self.assertRaises(Exception):pending_observations(db,source_sha='a'*64,required=True)
