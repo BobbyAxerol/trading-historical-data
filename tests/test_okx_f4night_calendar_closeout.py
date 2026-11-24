@@ -36,5 +36,13 @@ class NightCalendarCloseoutTests(unittest.TestCase):
         self.assertNotEqual(names[2:5],list(calendar.MODES))
         self.assertFalse(hypothetical['may_start_work'])
 
+    def test_current_clock_with_four_hour_proposed_prep_still_needs_later_end(self):
+        args=self.args();args.update(now_ms=1795492893903,prep_wall_millis=4*60*60*1000)
+        for end in (1795561200000,1795575600000):
+            self.assertIsNone(calendar.pack(**args,deadline_ms=end)['plan'])
+        report=calendar.pack(**args,deadline_ms=1795579200000)
+        self.assertEqual(report['plan']['finish_ms'],1795577520000)
+        self.assertFalse(report['may_start_work'])
+
 
 if __name__=='__main__':unittest.main()

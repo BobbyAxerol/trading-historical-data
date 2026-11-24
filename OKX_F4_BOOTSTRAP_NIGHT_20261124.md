@@ -335,3 +335,67 @@ and a free permutation cannot replace the actual runtime order. An initial
 calendar fixture omitted dated day-caps and was corrected; its failed2.085s
 test run remains inside FULL200CPU host supplement. No native/container or
 runtime action was retried by these fixture corrections.
+
+### Continuation inspection —24Nov2026 11:01VN; no runtime restart
+
+Latest owner: “duyệt hết, bạn làm tiếp”. Continue in-scope diagnosis and
+generated fixtures without asking again for already-approved actions. Retain
+FULL120CPU/128MiB-read/8MiB-output for this read-only closeout within the
+remaining160CPU PREP margin: cumulative15960CPU/259979739136readB/
+6811549696outputB, still below the SAME16000CPU/288GiB/8GiB holds. This is
+not another runtime attempt, renewal of an expired correction, or a new hold.
+
+Actual inspection24Nov03:56UTC: both matching containers still exited0,
+noOOM/restart0; existing CREATE still CREATED/PID0/never started; waiter
+not-found/inactive; stage9/admission absent. All three original holds remain
+PENDING/actualNULL; only original20GET/99325B consumed. Original failure,
+successor calendar STOP and qualified worker ZIP are not changed.
+
+Shared ledger's raw historical stop string is STILL present. The actual
+read-only status API authenticates its exact old ACK: active stop null,
+historical_stop_acknowledged true, pending0, no new overrun/backoff. Do not
+misreport the raw string as a new failure or clear it. Current UTC day20781
+has no shared market spend. Physical free space: root149984886784B
+(139.68GiB), volume1084995461120B (1010.48GiB). No cleanup/deletion performed.
+
+Canonical manifest changed externally at24Nov01:12:43UTC, fromd3dd5a1e…6653
+to394e6077f14d1ab7ddba88cc346d256c2b7f8b6fa518c74d4d7e90219fcaa55e.
+Read-only FULL19-entry/type-sensitive comparison proves EXACTLY two changed
+leaves: updated_at and datasets[5].audit_sha256. All SIX OKX entries identical,
+six-entry SHA c6330256630f59a97109d656e3d8ba8532b1335af9047c3fde7ea49a86d3c89c.
+Independently read Binance daily audit4393B/statuspass/SHA
+8f4aab39fa8825f370f8eb2875ab559031548e8e602b65c0d89ea4eb5689584a.
+Old preimage was explicitly reconstructed from those two known old leaves and
+matched the exact old hash; do not claim an original saved preimage was found.
+This is the already-defined metadata-only handoff, NOT OKX data/schema drift.
+No canonical write, automatic runtime pin update or authority registration.
+
+Fresh fixed-order forecast at24Nov11:01:33VN again refuses BOTH existing ends.
+A hypothetical25Nov11:00VN end packs archive10:00–10:12VN and closeout until
+10:32VN. The same forecast still packs with a conservative FOUR-hour source/
+qualification preparation allowance. All are forecasts, never admission.
+
+Additional source-lifetime issue found BEFORE any market start: the retained
+renewal window is23Nov13:10–19:10UTC, while inspection is24Nov03:56UTC.
+The real runtime does NOT silently move that six-hour grid: its20 in-transaction
+latest requests must prove the SAME72 timestamps AND a fresh watermark. A
+regular100x5m latest page can cover that old72-bar grid only through28new bars
+(140minutes); a genuinely fresh watermark alone cannot restore evicted rows.
+Generated regression calls the REAL f4gap_revalidation.check, not a rewritten
+predicate:28steps PASS,29steps/8hours FAIL; faking local observed_ms also FAIL.
+This is not a new API observation or permission to shift the old proof.
+
+Required scheduling correction: full calendar/resource preflight FIRST;
+native/full matching and all permitted technical corrections BEFORE one
+separately admitted just-in-time source renewal; final FIT then canary
+immediately. Keep source/native/matching/data/user/CAS checks and old proofs.
+The old renewal remains consumed; any additional20GET needs explicit new
+packet allocation, even if it fits remaining inclusive GET headroom.
+
+35generated/stdlib tests PASS/0skip in1.745s before the last calendar fixture;
+final combined36tests PASS/0skip in1.652s. All four edited/new paths are outside
+the frozen489-member closure; retained ZIP stilld29e1902…ad034b5. No native rerun,
+new provider request, new data, publication, installed timer or background job.
+Completing F4 needs a real clock/start-budget successor, not another retry of
+the consumed failed host action. See the unactivated consolidated proposal:
+[one remaining boundary change](OKX_F4_CALENDAR_AND_WINDOW_COMPLETION_20261124.md).
