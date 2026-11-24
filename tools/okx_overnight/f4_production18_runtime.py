@@ -113,12 +113,16 @@ def original_db():
 
 def approved_config():
     value=doc(ROOT/'production-config.json')
+    receipt=doc(ROOT/'authority.json')
+    if CONTEXT and CONTEXT['name'] in f4r_context.SINGLE_CONTEXTS:
+        from tools.okx_overnight import f4single_successor
+        with original_db() as db:binding=f4single_successor.runtime_binding(db,receipt)
+    else:binding=receipt['authority']['binding'] if CONTEXT else receipt['binding']
     require(value['schema']=='HMD_F4_PRODUCTION_CONFIG_20261118_V1'
         and value['deadline_epoch']==DEADLINE
         and value['first_preparation_epoch']==FIRST
         and value['finite_token']==WORKER_TOKEN
-        and value['activation_binding']==(doc(ROOT/'authority.json')['authority']['binding'] if CONTEXT
-            else doc(ROOT/'authority.json')['binding']),
+        and value['activation_binding']==binding,
         'F4_PRODUCTION_EXACT_FROZEN_CONFIGURATION')
     source=Path(value['source_path'])
     require(source==STAGE/'source.zip' and sha(read(source))==value['source_zip_sha256'],

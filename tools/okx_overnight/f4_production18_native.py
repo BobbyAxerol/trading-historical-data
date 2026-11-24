@@ -186,7 +186,8 @@ if CONTEXT and CONTEXT['name'] in f4r_context.WINDOW_CONTEXTS:
 if CONTEXT and CONTEXT['name'] in f4r_context.SINGLE_CONTEXTS:
     NEW+=('tests.test_okx_f4calendar_window','tests.test_okx_f4night_calendar_closeout',
         'tests.test_okx_f4night_window_lifetime','tests.test_okx_f4window_host_closeout',
-        'tests.test_okx_f4window_admission_successor','tests.test_okx_f4single_successor')
+        'tests.test_okx_f4window_admission_successor','tests.test_okx_f4single_successor',
+        'tests.test_okx_f4single_binding')
 SOURCE_ROOTS = (MODULE, 'tools/okx_overnight/f4_production18.py',
     'tools/okx_overnight/f4complete_activation.py',
     'tools/okx_overnight/f4complete_preflight.py',

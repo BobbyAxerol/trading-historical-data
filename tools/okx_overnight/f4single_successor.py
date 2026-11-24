@@ -111,6 +111,18 @@ def authority(db):
         'F4SINGLE_INITIAL_RETIRED')
     return body,pin
 
+def runtime_binding(db,receipt):
+    """Correction receipt is a witness, not a second complete authority body.
+
+    Join its EXACT immutable row to the authenticated original authority;
+    never add fields to, rewrite, or trust a projected local receipt.
+    """
+    body,_=authority(db)
+    table=CORRECTION_TABLE if os.environ.get(c.KEY)==c.SINGLE_CORRECTED_NAME else TABLE
+    witness,pin=parent._record(db,table)
+    f.require(receipt==dict(authority=witness,sha256=pin),'F4SINGLE_RUNTIME_EXACT_WITNESS')
+    return body['binding']
+
 def authenticated_deadline(db):
     tables=(parent.TABLE,parent.CORRECTION_TABLE,TABLE)+(
         (CORRECTION_TABLE,) if os.environ.get(c.KEY)==c.SINGLE_CORRECTED_NAME else ())

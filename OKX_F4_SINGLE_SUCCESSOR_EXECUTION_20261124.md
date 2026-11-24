@@ -68,3 +68,32 @@ Native114/2GiB config SHA
 `7f8e38384f2d59c3aba0b93ad398822ba6ebddbf201b6b3ca5fa1feb7bd2f40c`.
 Freeze success is NOT native or commissioning PASS. Separate config/evidence
 commit precedes each actual start; no source change after this freeze.
+
+## Actual pre-native contract STOP —24Nov2026
+
+During the bounded RAM wait, a readonly review found an independent concrete
+runtime error: the correction witness has no `binding`, but `approved_config`
+indexed `authority.json[authority][binding]`. Exact receipt file SHA
+`c056610bc989f68042f10fe59398ec1ab5c9b0a08c46aea5f3d6ae4457eaef13`.
+The correction receipt is valid as a witness; it is not a complete authority.
+This is an implementation defect, not lack of data or an owner approval error.
+
+Stopped ONLY `primus-hmd-okx-f4-single-memory-a-20261124.service`, observed
+inactive/MainPID0. No native114 start intent/container exists. Preserve the
+immutable504-member ZIP, frozen config, both roots, witness and full debits.
+Corrected-root STOP records the defect. No second correction is activated.
+
+Runtime source now joins the EXACT immutable correction row to authenticated
+base authority rather than rewriting/projecting the receipt or trusting a
+local binding. Four generated SQLite/file fixtures exercise the REAL runtime
+`approved_config` function, missing/tampered witnesses and wrong binding.
+Combined98 stdlib tests PASS/zero skip; these are NOT native qualification.
+All1439 old IDs plus the four new fixture IDs must remain in the NEXT frozen
+closure. The old ZIP does not certify this source change and must not start.
+
+At last runtime reconciliation: five PREP holds, newGET0, retainedGET40;
+shared pending0/active-stop null/backoff false; stage9 absent; canonical
+manifest SHA unchanged. Qualification/publication/updater are NOT complete.
+
+Further execution requires a separately approved append-only source-pin
+successor; no pin overwrite or implicit third correction under this card.
