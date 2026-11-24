@@ -129,6 +129,12 @@ assert ctl.command('whole_fit_prepare')==('f4window_prepare',)
                     if isinstance(child,ast.Attribute) and child.attr=='PRICING_PREP':child.attr='PREP'
         self.assertEqual(ast.dump(first,include_attributes=False),ast.dump(second,include_attributes=False))
 
+    def test_adapter_does_not_break_real_static_oracle_with_wildcard(self):
+        from tools.okx_overnight import f4window_prepare as adapter
+        tree=ast.parse(Path(adapter.__file__).read_text())
+        self.assertFalse(any(isinstance(n,ast.ImportFrom) and any(a.name=='*' for a in n.names)
+            for n in ast.walk(tree)))
+
     def test_rolling_page_gate_before_spending_new_get(self):
         from tools.okx_overnight.f4window_control import lifetime
         from tools.okx_overnight import n04_budget as d
