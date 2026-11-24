@@ -178,7 +178,7 @@ if CONTEXT and CONTEXT['name'] in (f4r_context.PRODUCER_NAME,*f4r_context.REWIND
     NEW+=('tests.test_okx_f4producer_contract',)
 if CONTEXT and CONTEXT['name'] in f4r_context.REWINDOW_CONTEXTS:
     NEW+=('tests.test_okx_f4rewindow',)
-if CONTEXT and CONTEXT['name'] in (f4r_context.BOOTSTRAP_NIGHT_NAME,*f4r_context.WINDOW_CONTEXTS):
+if CONTEXT and CONTEXT['name'] in (f4r_context.BOOTSTRAP_NIGHT_NAME,*f4r_context.WINDOW_CONTEXTS,*f4r_context.SINGLE_CONTEXTS):
     NEW+=('tests.test_okx_f4bootstrap_night',)
 if CONTEXT and CONTEXT['name'] in f4r_context.WINDOW_CONTEXTS:
     NEW+=('tests.test_okx_f4calendar_window','tests.test_okx_f4night_calendar_closeout',

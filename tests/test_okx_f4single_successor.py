@@ -32,6 +32,13 @@ class SingleSuccessorTests(unittest.TestCase):
     def test_native_numbers_and_starts(self):
         b=a.expected();self.assertEqual(b['native_numbers'],[112,113,114,115])
         self.assertEqual((b['max_native'],b['max_matching'],b['max_create'],b['max_containers']),(27,22,10,62))
+    def test_actual_selector_keeps_bootstrap_and_three_window_suites(self):
+        from tools.okx_overnight import f4_production18_native as native
+        # Native fixtures are run with this explicit context; retain every
+        # historical module, not merely tests imported by another test file.
+        if os.environ.get(c.KEY) in c.SINGLE_CONTEXTS:
+            for name in ('bootstrap_night','calendar_window','night_calendar_closeout','night_window_lifetime'):
+                self.assertIn('tests.test_okx_f4'+name,native.NEW)
     def test_fixed_owner_clock_amendment(self):
         a.clock(1795527315);a.clock(a.PREP_END-.1)
         for stamp in (a.PREPARATION_FIRST-1,a.PREP_END,a.DEADLINE):

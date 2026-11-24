@@ -48,3 +48,11 @@ new context now checks EXACT old dated grants and EXACT ordinary base caps;
 all other contexts retain the old validator. This pre-activation diagnostic
 and correction are included in the full600CPU planning allowance, not a new
 bootstrap reservation, clock or qualification envelope.
+
+Candidate11 static freeze STOPPED before any container: the full1374-ID
+multiset guard detected a missing explicit bootstrap-night selector. The
+guard was NOT weakened: the historical selector is restored and a regression
+checks all four ancestor suites. Original STOP/intent/full freeze upper are
+retained. Candidate12 is the ONE pre-GET corrective envelope already priced
+in the card; the fifth hold, FIRST, PREP end, caps and network counters do not
+reset. No new GET, native/matching/CREATE start or stage9 exists yet.
