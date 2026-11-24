@@ -145,3 +145,17 @@ original ordered per-action uppers; no native/matching/CREATE replay exists.
 The sole renewal is immediately followed by whole admission in the same
 normal build slot. All old debits and24Nov18:00VN PREP/25Nov11:00VN finish
 clocks remain unchanged. No new quota or market retry is granted.
+
+Actual host-only successor PASS, committed adapter `2ef98fa`:
+5.548786CPU-s,65811013rchar-deltaB,5.801175wall-s; retained full300CPU
+closeout upper. All original STOP/failed-action pins and495 member bytes are
+unchanged. Full forecast and source-page lifetime PASS: prepare+canary bound
+7696195ms <8400000ms. Inclusive price31624.564CPU/638923953716readB/
+19832766464outputB/3150GET fits every unchanged whole-pipeline ceiling.
+Calendar packs actual-mode order venue→rest→archive, forecast finish
+25Nov10:32VN, not a claim that any timer has run.
+
+Renewal-config host action PASS:2.084868CPU-s/23041059rchar-deltaB.
+Exact20-request config is committed separately before its sole capture;
+no GET or market start has occurred at this checkpoint. Original full60CPU
+config upper stays charged. No new native/matching/CREATE start was used.
