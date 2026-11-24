@@ -250,12 +250,15 @@ def reserve(db, *, binding, token, stage, kind, source_sha, budget, now_ms,
             from tools.okx_overnight import f4gap_authority as gap
             from tools.okx_overnight import f4producer_contract as producer
             from tools.okx_overnight import f4rewindow as rewindow
+            from tools.okx_overnight import f4calendar_window as window
             require(m3.permits_extra_hold(db,token=token,stage=stage,kind=kind,budget=budget,
                 source_sha=source_sha,now_ms=now_ms) or gap.permits_probe_hold(db,
                     token=token,stage=stage,kind=kind,budget=budget,source_sha=source_sha,now_ms=now_ms)
                 or producer.permits_extra_hold(db,token=token,stage=stage,kind=kind,budget=budget,
                     source_sha=source_sha,now_ms=now_ms)
                 or rewindow.permits_extra_hold(db,token=token,stage=stage,kind=kind,budget=budget,
+                    source_sha=source_sha,now_ms=now_ms)
+                or window.permits_extra_hold(db,token=token,stage=stage,kind=kind,budget=budget,
                     source_sha=source_sha,now_ms=now_ms),
                 'F_PENDING_RESERVATION_NOT_SETTLED')
         require(not db.execute('SELECT 1 FROM reservations WHERE token=?', (token,)).fetchone(),

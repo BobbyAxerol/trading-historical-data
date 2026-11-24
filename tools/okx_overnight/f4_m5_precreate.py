@@ -24,6 +24,8 @@ if c.context() and c.context()['name'] in c.NOW_CONTEXTS:
 
 def candidate_name():
     """Explicit fresh producer name; production names and validator unchanged."""
+    if c.context()['name'] in c.WINDOW_CONTEXTS:
+        return 'primus-hmd-okx-f4-window-'+('corrected-' if c.context()['name']==c.WINDOW_CORRECTED_NAME else '')+'precreate'
     if c.context()['name']==c.BOOTSTRAP_NIGHT_NAME:return 'primus-hmd-okx-f4-bootstrap-night-precreate'
     if c.context()['name'] in c.REWINDOW_CONTEXTS:
         return 'primus-hmd-okx-f4-rewindow-'+('corrective-' if c.context()['name']==c.REWINDOW_CORRECTED_NAME else '')+'precreate'
@@ -64,7 +66,9 @@ def checked(value,*,argv,source,pin):
 
 def run():
     from tools.okx_overnight.f4_host_profile import enforce
-    enforce();resource.setrlimit(resource.RLIMIT_CPU,(9,10));signal.alarm(60)
+    window=c.context()['name'] in c.WINDOW_CONTEXTS
+    cpu_cap,read_cap,output_cap=(20,128*1024**2,4*1024**2) if window else (10,32*1024**2,2*1024**2)
+    enforce();resource.setrlimit(resource.RLIMIT_CPU,(cpu_cap-1,cpu_cap));signal.alarm(60)
     assert c.context()['name'] in (*c.M5_CONTEXTS,*c.NOW_CONTEXTS) and time.time()<c.context()['prep_end']-70
     assert not FOLDER.exists() and not r.STAGE.exists()
     cfg=ctl.qualified_source()
@@ -97,10 +101,12 @@ def run():
     result=checked(value,argv=argv,source=source,pin=cfg['source_zip_sha256'])
     from tools.okx_overnight.a1_meter import allocation,process_io
     usage=resource.getrusage(resource.RUSAGE_SELF);cost=allocation(FOLDER)
-    assert usage.ru_utime+usage.ru_stime<10 and process_io()['rchar']<=32*1024**2
-    assert cost['output_bytes']+16384<=2*1024**2
+    absolute_read=process_io()['rchar']
+    assert usage.ru_utime+usage.ru_stime<cpu_cap and absolute_read<=read_cap
+    assert cost['output_bytes']+16384<=output_cap
     exclusive_json(FOLDER/'terminal.json',dict(result,argv_sha256=r.sha(r.finite.encoded(argv)),
-        actual_cpu_seconds=usage.ru_utime+usage.ru_stime,retained_output_bytes=cost['output_bytes']))
+        actual_cpu_seconds=usage.ru_utime+usage.ru_stime,retained_output_bytes=cost['output_bytes'],
+        **(dict(absolute_process_read_bytes=absolute_read,absolute_read_cap_bytes=read_cap) if window else {})))
     print(json.dumps(result))
 
 def require_pass(pin):

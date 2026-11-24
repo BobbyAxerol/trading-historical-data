@@ -93,6 +93,9 @@ def admitted_canary():
         print(json.dumps(dict(status='WAITING_PRE_WORK_ADMISSION_NO_WORK_STARTED',
             provider_requests=0,updater_cycle_complete=False)),flush=True)
         return
+    if c.context()['name'] in c.WINDOW_CONTEXTS:
+        from tools.okx_overnight.f4window_control import ensure_live_window
+        ensure_live_window(r.approved_config(),now_ms=r.now_ms())
     r.run_cycle('canary')
 
 class Waiter:

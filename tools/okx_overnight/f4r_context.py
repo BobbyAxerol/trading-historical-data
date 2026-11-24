@@ -65,7 +65,10 @@ PRODUCER_NAME='F4_PRODUCER_CONTRACT_RECOVERY_20261123'
 REWINDOW_NAME='F4_REWINDOW_COMPLETE_20261124'
 REWINDOW_CORRECTED_NAME=REWINDOW_NAME+'_CORRECTIVE'
 BOOTSTRAP_NIGHT_NAME='F4_BOOTSTRAP_NIGHT_20261124'
-REWINDOW_CONTEXTS=(REWINDOW_NAME,REWINDOW_CORRECTED_NAME,BOOTSTRAP_NIGHT_NAME)
+WINDOW_NAME='F4_CALENDAR_WINDOW_COMPLETE_20261124'
+WINDOW_CORRECTED_NAME=WINDOW_NAME+'_CORRECTED'
+WINDOW_CONTEXTS=(WINDOW_NAME,WINDOW_CORRECTED_NAME)
+REWINDOW_CONTEXTS=(REWINDOW_NAME,REWINDOW_CORRECTED_NAME,BOOTSTRAP_NIGHT_NAME,*WINDOW_CONTEXTS)
 CLOSEOUT_CONTEXTS=(CLOSEOUT_NAME,CACHED_NAME,PRODUCER_NAME,*REWINDOW_CONTEXTS)
 RESCHEDULE_CONTEXTS=(RESCHEDULE_NAME,RESCHEDULE_CORRECTED_NAME,HOLD_JOIN_NAME,*CLOSEOUT_CONTEXTS)
 CLOCK_INITIAL_CONTEXTS=(CLOCK_NAME,RESCHEDULE_NAME)
@@ -92,7 +95,9 @@ def selected(value=None):
 
 
 def authority_module(name):
-    if name==BOOTSTRAP_NIGHT_NAME:
+    if name in WINDOW_CONTEXTS:
+        from tools.okx_overnight import f4calendar_window as authority
+    elif name==BOOTSTRAP_NIGHT_NAME:
         from tools.okx_overnight import f4bootstrap_night as authority
     elif name in REWINDOW_CONTEXTS:
         from tools.okx_overnight import f4rewindow as authority
@@ -170,7 +175,9 @@ def context():
             prep_end=(f4commission_requal.PREP_END if name==COMMISSION_REQUAL_NAME else authority.PREP_END),
             token=authority.TOKEN,worker_token=authority.WORKER_TOKEN,
             manifest=authority.MANIFEST,origin=CONTROL/'f4-shared/canonical-origin-stage9.json',
-            native_pair=(('native-104-2g','native-105-1g') if name==REWINDOW_NAME else
+            native_pair=(('native-108-2g','native-109-1g') if name==WINDOW_NAME else
+                ('native-110-2g','native-111-1g') if name==WINDOW_CORRECTED_NAME else
+                ('native-104-2g','native-105-1g') if name==REWINDOW_NAME else
                 ('native-106-2g','native-107-1g') if name in (REWINDOW_CORRECTED_NAME,BOOTSTRAP_NIGHT_NAME) else
                 ('native-102-2g','native-103-1g') if name==PRODUCER_NAME else
                 ('native-100-2g','native-101-1g') if name==CACHED_NAME else

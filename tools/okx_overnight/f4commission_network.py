@@ -38,6 +38,15 @@ def retained_links(rows,*,require_renewal):
                 '91dbb4c5e5c3a6a58e64cd3b006c73f71c89c3d117e18cb872a51e14a43420bb',
             'F4PINJOIN_ALL_TWENTY_OLD_RENEWAL_LINKS_IMMUTABLE')
         retained_tokens.add(original.TOKEN)
+    if os.environ.get(c.KEY) in c.WINDOW_CONTEXTS:
+        # The consumed night renewal remains a separate immutable link set.
+        prior=[tuple(r[k] for k in ('token','finite_token','before_gets','state','response_before','response_bytes'))
+            for r in rows if r['finite_token']==a.parent.TOKEN]
+        f.require(len(prior)==20 and sum(r[-1] for r in prior)==99325
+            and hashlib.sha256(f.encoded(sorted(prior))).hexdigest()==
+                'fb56ee9915eb332d3cb008760b47580aad06ab3cacda75386995330142db60c5',
+            'F4WINDOW_CONSUMED_NIGHT_RENEWAL_LINKS_UNCHANGED')
+        retained_tokens.add(a.parent.TOKEN)
     renewed=[r for r in rows if r['finite_token']==a.TOKEN]
     f.require((not renewed and not require_renewal) or (len(renewed)==20
         and sorted(r['before_gets'] for r in renewed)==list(range(20))

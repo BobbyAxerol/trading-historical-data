@@ -16,6 +16,8 @@ from tools.okx_overnight import f4rewindow as a,f4r_context as c,f_finish_budget
 from tools.okx_overnight.authority import exclusive_bytes,exclusive_json
 if os.environ.get(c.KEY)==c.BOOTSTRAP_NIGHT_NAME:
     from tools.okx_overnight import f4bootstrap_night as a
+if os.environ.get(c.KEY) in c.WINDOW_CONTEXTS:
+    from tools.okx_overnight import f4calendar_window as a
 
 MIB,GIB=1024**2,1024**3
 MODULE='tools/okx_overnight/f4rewindow_control.py'
@@ -27,6 +29,10 @@ COMMANDS={'freeze_a':('f4_production18_native','freeze'),
     'create':('f4_m5_precreate',),'renewal_config':('f4fit_renewal','print-config'),
     'renewal':('f4fit_renewal','run'),'whole_fit_prepare':('f4_production18_control','prepare')}
 ORDER=tuple(COMMANDS)
+if os.environ.get(c.KEY) in c.WINDOW_CONTEXTS:
+    COMMANDS=dict(COMMANDS,calendar=('f4window_control','calendar'))
+    COMMANDS['whole_fit_prepare']=('f4window_prepare',)
+    ORDER=(*ORDER[:7],'calendar',*ORDER[7:])
 
 
 def read(path,cap=8*MIB):
@@ -39,7 +45,8 @@ def command(name):
     f.require(name in COMMANDS and a.selected(),'F4REWINDOW_EXACT_ARGV')
     args=COMMANDS[name]
     if name in ('freeze_a','native_a','freeze_b','native_b'):
-        first=104 if os.environ[c.KEY]==c.REWINDOW_NAME else 106
+        first=(108 if os.environ[c.KEY]==c.WINDOW_NAME else 110 if os.environ[c.KEY]==c.WINDOW_CORRECTED_NAME
+            else 104 if os.environ[c.KEY]==c.REWINDOW_NAME else 106)
         second=name.endswith('_b')
         args+= (str(first+int(second)), '1' if second else '2')
     return args
@@ -127,7 +134,7 @@ def post(root,name,*,now_ms):
     f.require(not (root/'STOP.json').exists() and not (root/('action-'+name+'-intent.json')).exists(),
         'F4REWINDOW_NO_RETRY_STOP_OR_REUSED_INTENT')
     candidate=1 if os.environ[c.KEY]==c.REWINDOW_NAME else 2
-    key=a.action_key(name) if os.environ.get(c.KEY)==c.BOOTSTRAP_NIGHT_NAME else 'rewindow%d_%s'%(candidate,name)
+    key=a.action_key(name) if os.environ.get(c.KEY) in (c.BOOTSTRAP_NIGHT_NAME,*c.WINDOW_CONTEXTS) else 'rewindow%d_%s'%(candidate,name)
     upper=a.plan()['actions'][key]
     f.require(now_ms+upper['wall_seconds']*1000<a.PREP_END*1000,'F4REWINDOW_ACTION_FIXED_CLOCK')
     if name.startswith('native_'):
@@ -217,7 +224,7 @@ def memory_screen(name,*,handoff=False):
     # Keep a 29s soft CPU stop while idle; exec needs its pre-authorized hard
     # ceiling because an unprivileged child cannot raise a hard limit later.
     resource.setrlimit(resource.RLIMIT_CPU,(29,630 if handoff else 30));signal.alarm(1800)
-    root=c.context()['root'];first=(a.memory_first(root) if os.environ.get(c.KEY)==c.BOOTSTRAP_NIGHT_NAME
+    root=c.context()['root'];first=(a.memory_first(root) if os.environ.get(c.KEY) in (c.BOOTSTRAP_NIGHT_NAME,*c.WINDOW_CONTEXTS)
         else c.CONTROL/a.BASE_ROOT/'memory-wait-first.json')
     if first.exists():started=doc(first)['epoch']
     else:started=time.time();exclusive_json(first,dict(epoch=started,total_wait_wall_cap=1800))
@@ -261,7 +268,7 @@ def run(name):
         result=dict(status=status,error_type=error_type,message=message,charged_upper=posted['upper'],
             host_cgroup_cpu_microseconds=host_cpu,host_syscall_rchar_delta=process_io()['rchar']-io['rchar'],
             elapsed_seconds=time.monotonic()-started,allocated=facts,read_accounting='FULL_POSTED_USER_READ_DECODE_UPPER')
-        roots=(a.prep_roots() if os.environ.get(c.KEY)==c.BOOTSTRAP_NIGHT_NAME else
+        roots=(a.prep_roots() if os.environ.get(c.KEY) in (c.BOOTSTRAP_NIGHT_NAME,*c.WINDOW_CONTEXTS) else
             (c.CONTROL/a.OLD_ROOT_NAME,c.CONTROL/a.BASE_ROOT,c.CONTROL/(a.BASE_ROOT+'-corrective')))
         physical=sum(allocation(path)['allocated_bytes'] for path in roots if path.exists())
         result['all_retained_prep_allocated_bytes']=physical

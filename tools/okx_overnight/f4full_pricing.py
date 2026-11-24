@@ -8,8 +8,8 @@ MIB,GIB=1024**2,1024**3
 
 
 def recovery_policies():
-    from tools.okx_overnight import f4rewindow,f4bootstrap_night
-    return (f4rewindow,f4bootstrap_night)
+    from tools.okx_overnight import f4rewindow,f4bootstrap_night,f4calendar_window
+    return (f4rewindow,f4bootstrap_night,f4calendar_window)
 
 
 def build(config,*,policy=authority):
@@ -69,7 +69,7 @@ def build(config,*,policy=authority):
     from tools.okx_overnight.a1_meter import allocation
     if selected in recovery:
         from tools.okx_overnight import f4r_context
-        roots=(selected.prep_roots() if selected is recovery[1] else
+        roots=(selected.prep_roots() if selected in recovery[1:] else
             (f4r_context.CONTROL/selected.OLD_ROOT_NAME,f4r_context.CONTROL/selected.BASE_ROOT,
                 f4r_context.CONTROL/(selected.BASE_ROOT+'-corrective')))
         retained_output=sum(allocation(root)['output_bytes'] for root in roots if root.exists())
