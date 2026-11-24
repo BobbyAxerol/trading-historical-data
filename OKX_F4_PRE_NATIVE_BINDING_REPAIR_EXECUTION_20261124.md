@@ -49,3 +49,27 @@ The ordinary full-fixture launcher initially returned75 (slot busy), with
 NO command/container started. A bounded ordinary queue is being used; no
 bypass or interference with another project's job. Slot wait eats fixed
 wall time and is never an excuse to extend PREP or reset planning.
+
+## Actual closeout — blocked before activation
+
+Source/test implementation committed `8c8c258`. Both bounded ordinary
+full-fixture queues (180s, then600s) expired124 before executing the fixture
+command;113 lightweight fixtures above are the ONLY new executed tests.
+The final ordinary activation queue300s also expired124 before its command.
+No slot bypass, exceptional test unit, native/container or GET was used.
+
+At24Nov22:06:20VN (1795532780), read-only reconciliation confirmed:
+
+- All five original PREP holds still PENDING, newGET0, retainedGET40.
+- New authority table/root absent; stage9 absent; no F4 Docker worker running.
+- Manifest SHA remains394e6077f14d1ab7ddba88cc346d256c2b7f8b6fa518c74d4d7e90219fcaa55e.
+- Ordinary slot still held by Portal Git PID3247228 under scope
+  `primus-build-3247223-120948403.scope`, active since24Nov21:09:32VN.
+  Only process/resource metadata was inspected; that job was not changed.
+
+Disposition: BLOCKED_UNSTARTED_SHARED_SLOT. The fixed1800s source preparation
+bound ends24Nov22:06:28VN; no automatic extension/retry/proposal is issued.
+PREP25Nov00:30VN and whole hard end25Nov11:00VN are NOT changed. Full native
+qualification/matching/CREATE, renewal, admission and commissioning remain
+NOT_RUN for this successor. Existing data, reader and all prior evidence are
+retained. No new background HMD controller/worker/updater was left running.
