@@ -24,7 +24,9 @@ class BindingRepairTests(unittest.TestCase):
             self.assertEqual(getattr(a,k),getattr(a.parent,k))
     def test_full_posted_plus_remaining_fits_without_refund(self):
         p=a.plan()
-        self.assertEqual(p['full_upper_total']['cpu_millis'],4590000)
+        self.assertEqual(p['full_upper_total']['cpu_millis'],5220000)
+        self.assertEqual(p['full_upper_total']['read_bytes'],72142028800)
+        self.assertEqual(p['full_upper_total']['output_bytes'],1908408320)
         self.assertEqual(p['full_wall_upper_seconds'],9360)
         self.assertEqual(p['retained_posted']['stopped_memory_wait']['cpu_millis'],30000)
         self.assertTrue(all(v<=a.PREP[k] for k,v in p['full_upper_total'].items()))
@@ -34,7 +36,21 @@ class BindingRepairTests(unittest.TestCase):
         self.assertFalse(a.permits_extra_hold())
     def test_old_first_and_fixed_ends(self):
         self.assertEqual(a.FIRST,1795331851);self.assertEqual(a.PREPARATION_FIRST,1795527315)
-        self.assertEqual((a.PREP_END,a.DEADLINE),(1795541400,1795579200))
+        self.assertEqual((a.PREP_END,a.DEADLINE),(1795546800,1795665600))
+        self.assertEqual((a.parent.PREP_END,a.parent.DEADLINE),(1795541400,1795579200))
+        self.assertEqual(a.REPAIR_FIRST,1795530988)
+    def test_clock_amendment_has_fixed_source_window_and_owner(self):
+        self.assertEqual(a.SOURCE_PREP_END,1795536641)
+        self.assertEqual(a.SOURCE_PREP_END-a.CLOCK_WORK_FIRST,1800)
+        self.assertEqual(a.expected()['clock_owner'],'Làm luôn di')
+        self.assertEqual(a.expected()['clock_amendment_sha256'],a.CLOCK_SHA256)
+        a.clock(a.parent.PREP_END+1)
+        with self.assertRaises(f.Refused):a.clock(a.PREP_END)
+    def test_old_binding_planning_and_slot_wait_are_not_refunded(self):
+        retained=a.plan()['retained_posted']
+        self.assertEqual(retained['binding_planning']['cpu_millis'],600000)
+        self.assertEqual(retained['binding_slot_wait']['cpu_millis'],30000)
+        self.assertEqual(a.PREP['cpu_millis']-a.plan()['full_upper_total']['cpu_millis'],780000)
     def test_remaining_includes_full_pair_and_controls(self):
         self.assertEqual(a.remaining(0),7560)
         self.assertEqual(a.remaining(0,native=1),6900)

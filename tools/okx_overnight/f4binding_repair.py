@@ -14,7 +14,14 @@ TABLE='f4_pre_native_binding_repair_20261124'
 ROOT_NAME='f4-pre-native-binding-repair-20261124-v1'
 PREPARATION_FIRST=parent.PREPARATION_FIRST
 REPAIR_FIRST=1795530988
-SOURCE_PREP_END=REPAIR_FIRST+1800
+CLOCK_DOC='OKX_F4_BINDING_CLOCK_AMENDMENT_20261124.md'
+CLOCK_COMMIT='a29f0e2'
+CLOCK_SHA256='b7e7077c6a942a0c45028b5e049d5e1741da26e44b626f0518369fc33857258a'
+CLOCK_OWNER='Làm luôn di'
+CLOCK_WORK_FIRST=1795534841
+SOURCE_PREP_END=CLOCK_WORK_FIRST+1800
+PREP_END,DEADLINE=1795546800,1795665600
+AUTO_END=DEADLINE
 CORRECTED_ROOT=parent.BASE_ROOT+'-corrected'
 CORRECTED_RECEIPT='c056610bc989f68042f10fe59398ec1ab5c9b0a08c46aea5f3d6ae4457eaef13'
 FORFEITED_ZIP='cbc3a22e27e357a4f49ea3afeea5c848e0aa3af045f1155729ac6a40815122d3'
@@ -24,7 +31,9 @@ _WITNESSES=OrderedDict()
 def __getattr__(name):return getattr(parent,name)
 def selected():return os.environ.get(c.KEY)==c.BINDING_NAME
 def exists(db):return bool(db.execute('SELECT 1 FROM sqlite_master WHERE name=?',(TABLE,)).fetchone())
-def clock(now,*,initial=False):parent.clock(now)
+def clock(now,*,initial=False):
+    f.require(type(now) in (int,float) and PREPARATION_FIRST<=now<PREP_END,
+        'F4BIND_OWNER_AMENDED_FIXED_PREP_CLOCK')
 
 def plan():
     """FULL posted upper, including failed preparations; never measured refunds."""
@@ -32,7 +41,8 @@ def plan():
     old=parent.plan()['actions'];g,m=f.GIB,1024**2
     retained=dict(planning=dict(old['planning']),initial_bootstrap=dict(old['bootstrap']),
         corrective_bootstrap=dict(old['bootstrap']),initial_freeze=dict(old['window1_freeze_a']),
-        corrective_freeze=dict(old['window2_freeze_a']),stopped_memory_wait=dict(old['host_wait']))
+        corrective_freeze=dict(old['window2_freeze_a']),stopped_memory_wait=dict(old['host_wait']),
+        binding_planning=dict(old['planning']),binding_slot_wait=dict(old['host_wait']))
     actions={k:dict(old[k]) for k in ('planning','bootstrap','renewal_config','renewal',
         'whole_fit_prepare','calendar','host_wait','closeout')}
     for name in ('freeze_a','freeze_b','native_a','native_b','finite','ongoing','create'):
@@ -44,7 +54,8 @@ def plan():
         full_wall_upper_seconds=sum(v['wall_seconds'] for v in actions.values()),
         original_first_epoch=parent.FIRST,first_preparation_epoch=PREPARATION_FIRST,
         repair_first_epoch=REPAIR_FIRST,source_prep_end_epoch=SOURCE_PREP_END,
-        prep_end_epoch=parent.PREP_END,deadline_epoch=parent.DEADLINE,
+        clock_work_first_epoch=CLOCK_WORK_FIRST,clock_amendment_sha256=CLOCK_SHA256,
+        prep_end_epoch=PREP_END,deadline_epoch=DEADLINE,
         same_five_holds=True,new_holds=0,old_costs_reset=False)
 
 def remaining(now,*,native=2,finite_profile=True,ongoing=True,prep=False):
@@ -67,7 +78,9 @@ def expected():
     return dict(schema='HMD_F4_PRE_NATIVE_BINDING_REPAIR_V1',proposal_sha256=PROPOSAL,
         owner_approval=OWNER,binding=parent.BINDING,first_epoch=parent.FIRST,
         first_preparation_epoch=PREPARATION_FIRST,repair_first_epoch=REPAIR_FIRST,
-        prep_end_epoch=parent.PREP_END,deadline_epoch=parent.DEADLINE,manifest_sha256=parent.MANIFEST,
+        clock_owner=CLOCK_OWNER,clock_amendment_sha256=CLOCK_SHA256,
+        clock_work_first_epoch=CLOCK_WORK_FIRST,source_prep_end_epoch=SOURCE_PREP_END,
+        prep_end_epoch=PREP_END,deadline_epoch=DEADLINE,manifest_sha256=parent.MANIFEST,
         token=parent.TOKEN,prep_cap=parent.PREP,composite_prep=parent.PRICING_PREP,
         inclusive_caps=parent.INCLUSIVE,finite_caps=parent.FINITE_CAPS,whole_caps=parent.WHOLE_CAPS,
         stage_caps=list(parent.STAGE_CAP),native_numbers=[116,117],forfeited_native_numbers=[114,115],
@@ -105,7 +118,7 @@ def authenticated_deadline(db):
         checked=stamp
     else:checked=old[1]
     _WITNESSES[db]=(records,checked,stamp);_WITNESSES.move_to_end(db)
-    return parent.DEADLINE
+    return DEADLINE
 def install(db,*,source_commit,source_sha256,retained_sha256,now_ms):
     from tools.okx_overnight.f4r_authority import immutable_record
     clock(now_ms/1000)

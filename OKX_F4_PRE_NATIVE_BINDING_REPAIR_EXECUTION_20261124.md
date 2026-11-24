@@ -73,3 +73,24 @@ PREP25Nov00:30VN and whole hard end25Nov11:00VN are NOT changed. Full native
 qualification/matching/CREATE, renewal, admission and commissioning remain
 NOT_RUN for this successor. Existing data, reader and all prior evidence are
 retained. No new background HMD controller/worker/updater was left running.
+
+## Owner-approved clock continuation —24Nov22:40:41VN
+
+Owner `Làm luôn di` approved adjusting the entire remaining schedule while
+retaining quota/scope. Exact amendment committed `a29f0e2`, SHA
+b7e7077c6a942a0c45028b5e049d5e1741da26e44b626f0518369fc33857258a.
+Previous closeout above remains factual; no old authority or evidence changed.
+The binding root/table and stage9 were still absent, no new GET/native start.
+Slot now free; host read-only observation showed9.3GiB available RAM.
+
+Fixed source-work interval22:40:41–23:10:41VN24Nov; PREP02:00VN25Nov and
+whole hard end11:00VN26Nov. These are explicit amended clocks, not a reset of
+FIRST or historical costs. Keep both old binding planning600CPU and expired
+slot-wait30CPU FULL posted bounds. Revised inclusive preparation upper
+5220CPU/72142028800B-read/1908408320B-output fits the existing6000CPU/128GiB/
+4GiB; no additional hold/start/cap/GET.115generated/stdlib tests PASS,0skip.
+
+Retained-price read-only forecast at22:43:33VN passed financial/calendar/
+source-lifetime screens with all ordinary/dated caps unchanged. Worst-case
+complete packing finishes26Nov10:32VN, within hard11:00. This is NOT fresh
+source qualification, actual worker/renewal, publication or commissioning.

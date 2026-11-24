@@ -52,6 +52,10 @@ def begin():
     commit=common.call(['git','rev-parse','HEAD']).decode().strip()
     f.require(common.sha(card)==a.PROPOSAL and common.call(['git','show',a.CARD_COMMIT+':'+a.DOC])==card
         and common.call(['git','show',commit+':'+MODULE])==source,'F4BIND_COMMITTED_EXACT_CARD_SOURCE')
+    amendment=common.read(repo/a.CLOCK_DOC)
+    f.require(common.sha(amendment)==a.CLOCK_SHA256
+        and common.call(['git','show',a.CLOCK_COMMIT+':'+a.CLOCK_DOC])==amendment,
+        'F4BIND_EXACT_OWNER_CLOCK_AMENDMENT')
     accounting=retained_accounting();ancestors=retained()
     # Reuse only stopped ancestor receipts as a FORECAST, never certify new ZIP.
     prices=common.doc(c.CONTROL/a.PREDECESSOR_ROOT/'pre-renewal-qualified-prices.json')
@@ -65,6 +69,7 @@ def begin():
         packed=forecast(prices,shared,now_ms=ctl.now(),prep_wall_millis=a.PREP_END*1000-ctl.now())
         root.mkdir(mode=0o700)
         exclusive_bytes(root/'approved-card.md',card)
+        exclusive_bytes(root/'approved-clock-amendment.md',amendment)
         exclusive_json(root/'complete-retained-accounting.json',accounting)
         exclusive_json(root/'action-plan.json',a.plan())
         exclusive_json(root/'planning-posted.json',dict(upper=a.plan()['actions']['planning'],

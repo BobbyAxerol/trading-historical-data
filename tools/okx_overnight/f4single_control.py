@@ -29,8 +29,16 @@ def forecast(prices,shared,*,now_ms,prep_wall_millis):
     result=calendar_fit(dict(prices,prep_debit=a.PRICING_PREP),now_ms=now_ms,
         charged=shared['charged'],prep_wall_millis=prep_wall_millis,policy=a)
     steps=result['calendar']['plan']['steps']
-    f.require(next(s for s in steps if s['name']=='venue')['end_ms']<=20782*86400000,
-        'F4SINGLE_VENUE_MUST_FINISH_24NOV_UTC')
+    if a.__name__.endswith('.f4binding_repair'):
+        # The owner amended the complete calendar, NOT the dated grant.
+        # calendar_fit has packed every transaction under its actual UTC-day
+        # cap; later days retain ordinary caps and need no synthetic rollover.
+        f.require(a.CLOCK_OWNER=='Làm luôn di' and a.DAY_CAPS==a.parent.DAY_CAPS
+            and a.DATED_CAPS==a.parent.DATED_CAPS,
+            'F4BIND_CLOCK_ONLY_NO_DATED_GRANT_EXTENSION')
+    else:
+        f.require(next(s for s in steps if s['name']=='venue')['end_ms']<=20782*86400000,
+            'F4SINGLE_VENUE_MUST_FINISH_24NOV_UTC')
     return dict(result,lifetime=lifetime(prices))
 
 def retained():
