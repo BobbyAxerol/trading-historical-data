@@ -23,7 +23,9 @@ def metadata_handoff(storage,*,now_ms):
     raw=json.dumps(previous,indent=2,sort_keys=True).encode()
     candidates=[v for v in (raw,raw+b'\n') if sha(v)==a.parent.MANIFEST]
     f.require(len(candidates)==1,'F4WINDOW_EXACT_RECONSTRUCTED_OLD_BYTES')
-    report=audit.compare(candidates[0],current,common.read(storage.parent/audit.AUDIT_RELATIVE),now_ms=now_ms)
+    # Storage is on the volume; private operational audits remain at the
+    # established runtime path, not a sibling of the payload mount.
+    report=audit.compare(candidates[0],current,common.read(audit.AUDIT_PATH),now_ms=now_ms)
     return dict(report,preimage_reconstructed=True,canonical_manifest_written=False)
 
 def lifetime(prices,*,prepare_ms=180000):

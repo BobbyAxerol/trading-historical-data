@@ -147,4 +147,13 @@ assert ctl.command('whole_fit_prepare')==('f4window_prepare',)
         self.assertEqual(value['plan']['finish_ms'],1795577520000)
         self.assertFalse(value['may_start_work'])
 
+    def test_source_audit_uses_private_runtime_path_not_payload_sibling(self):
+        from tools.okx_overnight import f4window_control as ctl,f4_daily_audit as audit
+        tree=ast.parse(Path(ctl.__file__).read_text())
+        function=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=='metadata_handoff')
+        reads=[ast.unparse(n.args[0]) for n in ast.walk(function) if isinstance(n,ast.Call)
+            and isinstance(n.func,ast.Attribute) and ast.unparse(n.func)=='common.read']
+        self.assertIn('audit.AUDIT_PATH',reads)
+        self.assertFalse(any('storage.parent' in value for value in reads))
+
 if __name__=='__main__':unittest.main()
