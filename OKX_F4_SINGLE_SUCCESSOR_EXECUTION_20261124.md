@@ -39,3 +39,12 @@ including all37 retained host cases. The first context-free invocation had
 three fixture-context errors, retained in session output; it opened no
 operational ledger and used no container/provider start. Native matching
 qualification remains required; these fixtures are not commissioning proof.
+
+Pre-activation screen initially stopped at `F4CLOSEOUT_NO_NEW_SHARED_DAY_GRANT`:
+the historical validator incorrectly required the old high ordinary default,
+whereas this card explicitly requires the unchanged dated grant plus ordinary
+base caps. No root, authority, hold, stage, GET or container was created. The
+new context now checks EXACT old dated grants and EXACT ordinary base caps;
+all other contexts retain the old validator. This pre-activation diagnostic
+and correction are included in the full600CPU planning allowance, not a new
+bootstrap reservation, clock or qualification envelope.

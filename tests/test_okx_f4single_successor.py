@@ -42,6 +42,17 @@ class SingleSuccessorTests(unittest.TestCase):
     def test_ordinary_next_day_caps_not_dated_grant(self):
         self.assertEqual(a.DAY_CAPS,daily.CAPS)
         self.assertNotIn(20782,a.DATED_CAPS)
+    def test_exact_old_dated_grant_with_smaller_ordinary_default(self):
+        from tools.okx_overnight import f4reschedule_authority as historical
+        a.shared_day_policy(historical)
+        changed=copy.deepcopy(a.DATED_CAPS);changed[20782]=dict(a.DAY_CAPS)
+        with patch.object(a,'DATED_CAPS',changed):
+            with self.assertRaises(f.Refused):a.shared_day_policy(historical)
+    def test_ordinary_cap_cannot_be_raised(self):
+        from tools.okx_overnight import f4reschedule_authority as historical
+        changed=dict(a.DAY_CAPS,cpu_millis=a.DAY_CAPS['cpu_millis']+1)
+        with patch.object(a,'DAY_CAPS',changed):
+            with self.assertRaises(f.Refused):a.shared_day_policy(historical)
     def test_network_total_not_increased(self):
         self.assertEqual(a.NEW['requests'],a.parent.NEW['requests'])
         self.assertEqual(a.NEW['response_bytes'],a.parent.NEW['response_bytes'])

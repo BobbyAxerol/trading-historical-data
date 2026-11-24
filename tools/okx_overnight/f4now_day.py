@@ -83,8 +83,9 @@ def authenticated(db):
     if __import__('os').environ.get(c.KEY) in c.CLOSEOUT_CONTEXTS:
         from tools.okx_overnight import f4reschedule_authority as historical
         historical.validate(value['authority'])
-        a.finite.require(a.DATED_CAPS==historical.DATED_CAPS and a.DAY_CAPS==historical.DAY_CAPS,
-            'F4CLOSEOUT_NO_NEW_SHARED_DAY_GRANT')
+        if __import__('os').environ.get(c.KEY) in c.SINGLE_CONTEXTS:a.shared_day_policy(historical)
+        else:a.finite.require(a.DATED_CAPS==historical.DATED_CAPS and a.DAY_CAPS==historical.DAY_CAPS,
+                'F4CLOSEOUT_NO_NEW_SHARED_DAY_GRANT')
     else:a.validate(value['authority'])
     a.finite.digest(value['finite_authority_sha256'])
     a.finite.require(hashlib.sha256(a.finite.encoded(value['authority'])).hexdigest()

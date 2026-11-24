@@ -38,6 +38,11 @@ _WITNESSES=OrderedDict()
 
 def __getattr__(name):return getattr(parent,name)
 def selected():return os.environ.get(c.KEY) in c.SINGLE_CONTEXTS
+def shared_day_policy(historical):
+    # Authenticate the SAME dated grant; the ordinary default is deliberately
+    # smaller, per the card. It must never inherit the old broad default.
+    f.require(DATED_CAPS==historical.DATED_CAPS and DAY_CAPS==daily.CAPS,
+        'F4SINGLE_SAME_DATED_GRANT_ORDINARY_DEFAULT')
 def exists(db):return bool(db.execute('SELECT 1 FROM sqlite_master WHERE name=?',(TABLE,)).fetchone())
 def clock(now,*,initial=False):
     f.require(type(now) in (int,float) and PREPARATION_FIRST<=now<PREP_END,'F4SINGLE_FIXED_PREP_CLOCK')
