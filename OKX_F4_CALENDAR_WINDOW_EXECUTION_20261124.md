@@ -74,3 +74,56 @@ Independent ongoing matching is next; old full630CPU finite debit retained.
 Measured free space: vda1 149945434112B, data volume1084990820352B.
 No original raw, Parquet, checkpoint, image or old evidence has been deleted.
 No new GET or market start as of this progress checkpoint.
+
+## Terminal gate24Nov2026 — retained, NOT commissioning complete
+
+Ongoing full matching PASS:354.507918CPU-s,12663398938read/decodeB,
+376.515365wall-s,267040KiB peak RSS; actual1CPU/1GiB container
+`da2683d814cf75941f6baeceb902402542fe78f98242da22ec1ad24e4a5be5d7`
+exit0/noOOM/restart0. Both independent matching profiles are now PASS.
+
+CREATE/inspect/noSTART PASS, container
+`fb2b0589c054d08ea626aacf4601d00218968af3b5529b5aa82349397c0e1ec9`.
+Absolute process read39367195B <134217728B, CPU0.971723s,
+retained output1830912B. Still created/PID0/never started.
+
+The pre-renewal calendar wrapper then stopped due to an implementation typo:
+`f4_production18_control.now()` does not exist; its API is `now_ms()`.
+This is OUR host-entrypoint error, not data corruption or provider failure.
+New STOP SHA256:
+`bb7834b747fc82a10ade56a6db401db1518d3d064d178f63e040fc24fbbe0282`
+
+Full60CPU/1GiB-read/32MiB-output calendar upper remains posted, not refunded.
+Actual parent3.408845CPU-s/41973237rchar deltaB/3.515854wall-s.
+Both native PASS and matching/CREATE receipts remain valid historical proof.
+No frozen module was changed to relabel them. All495 qualified files and
+ZIP `b03bf1b632a5c6bd6c5051847bb32c5b395e3fada2a680accdd19e91272a10ef`
+remain unchanged. No additional renewal was consumed: fourth hold GET0/B0.
+All four financial holds remain pending, no stage9 market admission exists.
+No new background worker/controller or updater remains running from this card.
+Existing safe services are untouched. Retained PREP allocation2189889536B
+includes private scratch; no original evidence/data has been removed.
+
+### Minimal continuation requiring owner direction
+
+The card's ONE technical correction has been consumed; do not silently add a
+second correction, retry the failed intent, modify/delete STOP, or restart
+qualification. Proposed narrow exception: **one host-only calendar closeout**,
+using the existing unused closeout300CPU-s/2GiB-read/64MiB-output/900s
+allowance inside the SAME6000CPU/128GiB/4GiB hold and PREP18:00VN end.
+No financial, network, container/native-start, memory or clock increase.
+
+Prepare a separately committed host adapter, OUTSIDE the495-file qualified
+worker closure. Its calendar function must be AST-equivalent to the qualified
+one except `ctl.now()`→`ctl.now_ms()`; regression the actual API before use.
+Authenticate exact STOP + both native + both matching + actual CREATE first,
+then append a separate bounded successor receipt and full calendar/lifetime
+FIT. Never write a synthetic successful result over the failed action.
+
+Only a PASS successor can authorize the three as-yet-unstarted host actions
+renewal-config → the ONE20GET renewal → whole FIT/admission, with exact pins,
+original per-action uppers, new exclusive intents and no failed-intent replay.
+Thereafter the original already-approved canary/scheduled/users/CAS/operations
+chain remains conditional on every gate and the unchanged25Nov11:00VN end.
+No extra native/matching/CREATE or worker-source change is needed for this
+proposed host-only fix. It is NOT activated by this report.
