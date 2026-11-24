@@ -159,3 +159,53 @@ Renewal-config host action PASS:2.084868CPU-s/23041059rchar-deltaB.
 Exact20-request config is committed separately before its sole capture;
 no GET or market start has occurred at this checkpoint. Original full60CPU
 config upper stays charged. No new native/matching/CREATE start was used.
+
+## Actual renewal PASS; admission STOP —24Nov2026
+
+The only approved renewal completed20/20GET,99425responseB, no faults;
+actual5.732807CPU-s/52669765rchar-deltaB/24.189384wall-s. Its full100CPU
+upper stays posted. Completion SHA256:
+`eaf61470aea42c89ba84e16808692517f802d75e31949436f8a822545660330c`.
+Network work was settled once in the original shared ledger; pending0.
+
+Whole admission then stopped BEFORE any stage9/config/WORKER reservation at
+`f4window_prepare.py:69`: missing global `time`. A complete stdlib symtable
+audit of that adapter finds THREE missing globals: `time`, `json`, `NATIVE`.
+These are our explicit-import adapter defects; the calendar-only fixtures
+did not detect them. Native/matching receipts prove their recorded tests,
+not a successful live admission. All qualified495 files remain unchanged.
+
+Actual failed admission3.488815CPU-s/38268001rchar-deltaB/3.562574wall-s;
+full60CPU upper retained. Distinct successor STOP SHA256:
+`9142540de6c97b28b6a85dacee9c7d480eca7768fc84e7f36d475b6a15a4ce6c`.
+Original STOP remains `bb7834b7...`; neither STOP nor failed intent/result
+is overwritten. Partial `whole-cost-observation-pair700.json` is retained.
+No full FIT report, production-config, stage9, canary, manifest mutation or
+timer installation exists. No F4 background controller was launched.
+
+Readonly reconciliation: all four PREP holds remain pending, exact network
+counters old20/99325B and new20/99425B, other two0/0. Shared pending0.
+Manifest remains394e6077..., all retained PREP allocation2190356480B.
+No provider retry, another renewal, native/matching/CREATE or deletion ran.
+
+### Proposed admission-only successor — NOT approved or activated
+
+Completion needs a distinct host-only admission successor, not a replay of
+the failed intent or an edit of the qualified495-file source. It must fix
+ALL three missing bindings, authenticate/reuse the already-settled renewal
+work without settling it again, verify/reuse the immutable partial cost
+observation and perform fresh full FIT before any original WORKER reserve.
+Fixture gates must include complete unresolved-global detection, retained
+partial-output/settlement recovery, negative freshness and no-retry tests.
+
+Suggested allocation: reassign ONLY the unused candidate1 native_b envelope
+315CPU/2.5GiB-read/128MiB-output/660s to preparation/tests plus one host-only
+admission. No native start is added, no spent upper refunded, no change to
+the full6000CPU financial hold, whole/shared ceilings or fixed clocks.
+All current failed debits remain retained. Requires explicit owner direction.
+
+Zero new GET/renewal is included. Existing source window ends05:30UTC;
+with retained7516195ms canary bound, latest slot-admitted canary must be
+STRICTLY before05:44:43.805UTC (12:44:43.805VN)24Nov. If that expires or
+fresh FIT fails, STOP before market work; this proposal cannot shift the
+window, refresh it, assume a faster cycle or bypass the source-page gate.
