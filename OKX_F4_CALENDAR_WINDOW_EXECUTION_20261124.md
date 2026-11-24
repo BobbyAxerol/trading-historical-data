@@ -209,3 +209,36 @@ with retained7516195ms canary bound, latest slot-admitted canary must be
 STRICTLY before05:44:43.805UTC (12:44:43.805VN)24Nov. If that expires or
 fresh FIT fails, STOP before market work; this proposal cannot shift the
 window, refresh it, assume a faster cycle or bypass the source-page gate.
+
+## Admission-only owner approval and preparation24Nov2026
+
+Owner response `Duyệt` approves the preceding exact315CPU/2.5GiB/128MiB/
+660s reallocation, no new GET/native/clock. First actual clock check on this
+turn was05:59:43UTC (12:59:43VN), already AFTER the fixed05:44:43.805UTC
+source-page admission boundary. This is a pre-existing expiry, not a new
+runtime failure or permission to fetch another renewal. No admission intent
+or worker can be posted using that stale window.
+
+Prepared separate host adapter
+`tools/okx_overnight/f4window_admission_successor.py`, outside495 members.
+All THREE bindings `time`, `json`, `NATIVE` now resolve. Function AST is
+unchanged from qualified prepare except an entry gate and two authorized
+recovery joins: authenticate already-settled renewal work instead of settling
+again; verify identical retained partial costs instead of overwriting them.
+No monkeypatch, worker-source edit, shifted source window or altered pricing.
+
+34 stdlib fixture executions PASS (22 admission +12 calendar): complete
+global-name inventory, exact AST diff, retained-settlement no-write checks,
+no refund/cross-day credit, immutable partial-cost matching, negative replay
+shape and actual frozen freshness guard on both sides of its strict boundary.
+An initial fixture pass exposed only wrong expected exception classes in ten
+negative assertions; corrected fixtures then PASS. No operational start was
+used by either fixture pass. Preparation stays inside the approved envelope;
+no spent original debit is refunded or financial/shared ledger changed.
+
+Next is a committed-source READ-ONLY preflight. It cannot call prepare,
+reserve/settle, create an intent, GET, start a container or install timers.
+Expected outcome is STOP before admission on the expired original window.
+The approved market successor remains unstarted; a fresh source window would
+require a separately scoped successor/renewal authority, not reuse of this
+zero-GET approval or resetting the consumed20GET counter.
