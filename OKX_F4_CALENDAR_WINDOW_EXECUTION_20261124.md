@@ -23,3 +23,24 @@ Archive03UTC25Nov is idle guard, NOT long historical backfill.
 
 Progress and actual measured receipts are appended separately; this document
 is not evidence that native, publication or commissioning has completed.
+
+## Candidate10 — corrected explicit-import source
+
+Initial candidate9 stopped in static freeze before any container because the
+oracle correctly rejects wildcard imports. STOP and full posted60CPU retained.
+The ONE approved pre-market technical correction uses the SAME fourth hold,
+not another activation/budget/window. Static closure/oracle and57 small
+regressions PASS before freezing; no provider request or market start.
+
+Native110/2GiB config SHA256:
+`d1c56d863548652fc618db198bd788d2e5c1faeb4fcd3994c4ed2da26020eeed`
+
+Source commit `33fb3ef7cc514a2c864c2b535f274e549fa644c1`.
+Frozen495-member ZIP SHA256:
+`b03bf1b632a5c6bd6c5051847bb32c5b395e3fada2a680accdd19e91272a10ef`
+
+Exact1374 ordered test IDs SHA256:
+`316647db458d8ee9c5919114e5e3daa99db27db64a84b225cdede8748eed2d32`
+
+All1345 prior IDs retained, plus29 additional executions. This separate pin
+commit is permission to run the already approved offline fixture, NOT PASS.
