@@ -56,3 +56,15 @@ checks all four ancestor suites. Original STOP/intent/full freeze upper are
 retained. Candidate12 is the ONE pre-GET corrective envelope already priced
 in the card; the fifth hold, FIRST, PREP end, caps and network counters do not
 reset. No new GET, native/matching/CREATE start or stage9 exists yet.
+
+## Candidate12 immutable qualification pins
+
+Source commit `111a2d3cbee99ea40f3168f5a3a2f76fe47295c3`.
+ZIP `cbc3a22e27e357a4f49ea3afeea5c848e0aa3af045f1155729ac6a40815122d3`;
+504 members;1439 exact ordered tests, retaining the full1374 multiset plus
+37 host fixtures and28 new tests; zero test removal.
+IDs SHA `971b5f5c83193ad1d9b8e80ec2bbaafa6b178ea95d22c520b1a659391f4ebbed`.
+Native114/2GiB config SHA
+`7f8e38384f2d59c3aba0b93ad398822ba6ebddbf201b6b3ca5fa1feb7bd2f40c`.
+Freeze success is NOT native or commissioning PASS. Separate config/evidence
+commit precedes each actual start; no source change after this freeze.
