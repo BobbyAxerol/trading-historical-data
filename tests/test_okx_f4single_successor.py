@@ -113,5 +113,9 @@ class SingleSuccessorTests(unittest.TestCase):
     def test_arbitrary_cpu_cap_rejected(self):
         with patch.dict(os.environ,{c.KEY:c.SINGLE_NAME}):
             with self.assertRaises(f.Refused):chain.limit(200)
+    def test_chain_does_not_extend_card_wall_bounds(self):
+        raw=self.raw('f4single_control.py')
+        self.assertIn(b"chain.action('renewal',100,300,common.run)",raw)
+        self.assertIn(b"chain.action('whole_fit_prepare',60,180,common.run)",raw)
 
 if __name__=='__main__':unittest.main()

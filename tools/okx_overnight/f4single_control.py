@@ -148,8 +148,8 @@ def renew_admit_canary():
     normal_slot()
     from tools.okx_overnight import f4single_chain as chain
     with chain.sequence():
-        chain.action('renewal',100,330,common.run)
-        chain.action('whole_fit_prepare',60,210,common.run)
+        chain.action('renewal',100,300,common.run)
+        chain.action('whole_fit_prepare',60,180,common.run)
         cfg=runtime.approved_config();ensure_live_window(cfg,now_ms=runtime.now_ms())
         runtime.run_cycle('canary')
     receipt=common.doc(runtime.STAGE/'canary/host-cycle-result.json')

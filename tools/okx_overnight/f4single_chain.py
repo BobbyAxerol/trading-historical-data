@@ -49,7 +49,7 @@ def sequence():
 def action(name,seconds,wall,call):
     require_context()
     f.require(_PID==os.getpid() and (name,seconds,wall) in
-        (('renewal',100,330),('whole_fit_prepare',60,210)), 'F4SINGLE_CHAIN_EXACT_ACTION')
+        (('renewal',100,300),('whole_fit_prepare',60,180)), 'F4SINGLE_CHAIN_EXACT_ACTION')
     before=cpu();started=time.monotonic();limit(seconds);signal.alarm(wall)
     try:return call(name)
     finally:
