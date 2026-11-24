@@ -8,8 +8,8 @@ MIB,GIB=1024**2,1024**3
 
 
 def recovery_policies():
-    from tools.okx_overnight import f4rewindow,f4bootstrap_night,f4calendar_window
-    return (f4rewindow,f4bootstrap_night,f4calendar_window)
+    from tools.okx_overnight import f4rewindow,f4bootstrap_night,f4calendar_window,f4single_successor
+    return (f4rewindow,f4bootstrap_night,f4calendar_window,f4single_successor)
 
 
 def build(config,*,policy=authority):

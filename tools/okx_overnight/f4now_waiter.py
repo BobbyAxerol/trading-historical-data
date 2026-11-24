@@ -93,7 +93,7 @@ def admitted_canary():
         print(json.dumps(dict(status='WAITING_PRE_WORK_ADMISSION_NO_WORK_STARTED',
             provider_requests=0,updater_cycle_complete=False)),flush=True)
         return
-    if c.context()['name'] in c.WINDOW_CONTEXTS:
+    if c.context()['name'] in (*c.WINDOW_CONTEXTS,*c.SINGLE_CONTEXTS):
         from tools.okx_overnight.f4window_control import ensure_live_window
         ensure_live_window(r.approved_config(),now_ms=r.now_ms())
     r.run_cycle('canary')
@@ -176,6 +176,15 @@ class Waiter:
 
     def run(self):
         canary=scheduled=installed=False;scheduled_queued=False
+        if c.context()['name'] in c.SINGLE_CONTEXTS:
+            # The slot-held renewal/admission command already ran exactly ONE
+            # canary. Authenticate its real receipt; never run a second one.
+            receipt=read(r.STAGE/'canary/host-cycle-result.json')
+            marker=read(r.ROOT/'slot-held-canary-completion.json')
+            assert receipt['same_finite_worker_pending'] is True and marker['status']==\
+                'ACTUAL_CANARY_EXIT0_SAME_SLOT_NOT_SECOND_MARKET_START'
+            assert marker['receipt_sha256']==r.sha(r.read(r.STAGE/'canary/host-cycle-result.json'))
+            canary=True
         while True:
             self.guard()
             step=next_step(now=time.time(),canary=canary,scheduled=scheduled,

@@ -34,6 +34,8 @@ if c.context() and c.context()['name'] in c.COMMISSION_CONTEXTS:
             CONFIG='configs/okx_f4_bootstrap_night_renewal_20261124.json'
         if c.context()['name'] in c.WINDOW_CONTEXTS:
             CONFIG='configs/okx_f4_calendar_window_renewal_20261124'+('_corrected' if c.context()['name']==c.WINDOW_CORRECTED_NAME else '')+'.json'
+        if c.context()['name'] in c.SINGLE_CONTEXTS:
+            CONFIG='configs/okx_f4_single_successor_renewal_20261124'+('_corrected' if c.context()['name']==c.SINGLE_CORRECTED_NAME else '')+'.json'
 def items():
     return [dict(variant='latest',kind=k,instrument=asdict(Instrument(b+'-USDT-SWAP','SWAP',b,'USDT')),
         path=METRIC_ROUTES[k],params=dict(instId=b+'-USDT-SWAP',period='5m',limit='100'))
@@ -82,7 +84,11 @@ def run():
     from tools.okx_overnight.f4_production18_control import qualified_source
     from tools.okx_overnight.f4full_measure import require_pair
     from tools.okx_overnight.f4_m5_precreate import require_pass
-    enforce(memory_bytes=1024**3);resource.setrlimit(resource.RLIMIT_CPU,(95,100))
+    enforce(memory_bytes=1024**3)
+    if c.context()['name'] in c.SINGLE_CONTEXTS:
+        from tools.okx_overnight.f4single_chain import limit
+        limit(100)
+    else:resource.setrlimit(resource.RLIMIT_CPU,(95,100))
     assert ((c.context()['name'] in c.COMMISSION_CONTEXTS
         and os.environ.get('PRIMUS_HMD_F4_COMMISSIONING_APPROVED')=='approved')
         or (c.context()['name']==c.FIT_NAME

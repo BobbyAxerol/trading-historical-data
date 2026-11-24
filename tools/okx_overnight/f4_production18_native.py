@@ -90,6 +90,8 @@ if CONTEXT:
         DOC='OKX_F4_BOOTSTRAP_NIGHT_20261124.md'
     if CONTEXT['name'] in f4r_context.WINDOW_CONTEXTS:
         DOC='OKX_F4_CALENDAR_WINDOW_EXECUTION_20261124.md'
+    if CONTEXT['name'] in f4r_context.SINGLE_CONTEXTS:
+        DOC='OKX_F4_SINGLE_SUCCESSOR_EXECUTION_20261124.md'
 MIB, GIB = 1024**2, 1024**3
 NEW = tuple('tests.test_okx_finish_f4_'+name for name in (
     'worker', 'controller', 'whole_fit', 'operations', 'schedule', 'amendment',
@@ -181,6 +183,10 @@ if CONTEXT and CONTEXT['name'] in (f4r_context.BOOTSTRAP_NIGHT_NAME,*f4r_context
 if CONTEXT and CONTEXT['name'] in f4r_context.WINDOW_CONTEXTS:
     NEW+=('tests.test_okx_f4calendar_window','tests.test_okx_f4night_calendar_closeout',
         'tests.test_okx_f4night_window_lifetime')
+if CONTEXT and CONTEXT['name'] in f4r_context.SINGLE_CONTEXTS:
+    NEW+=('tests.test_okx_f4calendar_window','tests.test_okx_f4night_calendar_closeout',
+        'tests.test_okx_f4night_window_lifetime','tests.test_okx_f4window_host_closeout',
+        'tests.test_okx_f4window_admission_successor','tests.test_okx_f4single_successor')
 SOURCE_ROOTS = (MODULE, 'tools/okx_overnight/f4_production18.py',
     'tools/okx_overnight/f4complete_activation.py',
     'tools/okx_overnight/f4complete_preflight.py',
@@ -209,6 +215,9 @@ SOURCE_ROOTS = (MODULE, 'tools/okx_overnight/f4_production18.py',
 if CONTEXT and CONTEXT['name'] in f4r_context.WINDOW_CONTEXTS:
     SOURCE_ROOTS+=('tools/okx_overnight/f4window_control.py',
         'tools/okx_overnight/f4window_prepare.py')
+if CONTEXT and CONTEXT['name'] in f4r_context.SINGLE_CONTEXTS:
+    SOURCE_ROOTS+=('tools/okx_overnight/f4window_control.py','tools/okx_overnight/f4window_prepare.py',
+        'tools/okx_overnight/f4single_control.py','tools/okx_overnight/f4single_prepare.py')
 
 
 def sha(raw): return hashlib.sha256(raw).hexdigest()
@@ -228,7 +237,9 @@ def call(argv, timeout=20):
 
 
 def folder_for(attempt, memory_gib):
-    numbers=((108,109) if CONTEXT and CONTEXT['name']==f4r_context.WINDOW_NAME else
+    numbers=((112,113) if CONTEXT and CONTEXT['name']==f4r_context.SINGLE_NAME else
+        (114,115) if CONTEXT and CONTEXT['name']==f4r_context.SINGLE_CORRECTED_NAME else
+        (108,109) if CONTEXT and CONTEXT['name']==f4r_context.WINDOW_NAME else
         (110,111) if CONTEXT and CONTEXT['name']==f4r_context.WINDOW_CORRECTED_NAME else
         (104,105) if CONTEXT and CONTEXT['name']==f4r_context.REWINDOW_NAME else
         (106,107) if CONTEXT and CONTEXT['name'] in (f4r_context.REWINDOW_CORRECTED_NAME,f4r_context.BOOTSTRAP_NIGHT_NAME) else
@@ -414,7 +425,9 @@ def r_prior(attempt,memory_gib):
             policy=f4r_context.authority_module(CONTEXT['name'])
             with approved.sqlite3.connect((approved.activation.RUN/'budget.sqlite').as_uri()+'?mode=ro',uri=True) as db:
                 policy.pending(db,now_ms=int(time.time()*1000))
-            first_no=(108 if CONTEXT['name']==f4r_context.WINDOW_NAME else
+            first_no=(112 if CONTEXT['name']==f4r_context.SINGLE_NAME else
+                114 if CONTEXT['name']==f4r_context.SINGLE_CORRECTED_NAME else
+                108 if CONTEXT['name']==f4r_context.WINDOW_NAME else
                 110 if CONTEXT['name']==f4r_context.WINDOW_CORRECTED_NAME else
                 104 if CONTEXT['name']==f4r_context.REWINDOW_NAME else 106)
             assert len(starts)==(0 if attempt==first_no else 1)
@@ -989,6 +1002,9 @@ def freeze(attempt=1, memory_gib=2):
         if CONTEXT['name'] in f4r_context.WINDOW_CONTEXTS:
             retained=json.loads(read(f4r_context.CONTROL/policy.parent.ROOT_NAME/'native-106-2g/config.json'))['params']['expected_test_ids']
             assert len(retained)==1345 and not (Counter(retained)-Counter(ids)),'F4WINDOW_ALL1345_IDS_RETAINED'
+        if CONTEXT['name'] in f4r_context.SINGLE_CONTEXTS:
+            retained=json.loads(read(f4r_context.CONTROL/policy.PREDECESSOR_ROOT/'native-110-2g/config.json'))['params']['expected_test_ids']
+            assert len(retained)==1374 and not (Counter(retained)-Counter(ids)),'F4SINGLE_ALL1374_IDS_RETAINED'
     if CONTEXT and CONTEXT['name']==f4r_context.PRODUCER_NAME:
         from collections import Counter
         qualification=json.loads(read(ROOT/'producer-contract-qualification.json'))['authority']

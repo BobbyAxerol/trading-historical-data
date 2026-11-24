@@ -68,7 +68,10 @@ BOOTSTRAP_NIGHT_NAME='F4_BOOTSTRAP_NIGHT_20261124'
 WINDOW_NAME='F4_CALENDAR_WINDOW_COMPLETE_20261124'
 WINDOW_CORRECTED_NAME=WINDOW_NAME+'_CORRECTED'
 WINDOW_CONTEXTS=(WINDOW_NAME,WINDOW_CORRECTED_NAME)
-REWINDOW_CONTEXTS=(REWINDOW_NAME,REWINDOW_CORRECTED_NAME,BOOTSTRAP_NIGHT_NAME,*WINDOW_CONTEXTS)
+SINGLE_NAME='F4_SINGLE_SUCCESSOR_COMPLETION_20261124'
+SINGLE_CORRECTED_NAME=SINGLE_NAME+'_CORRECTED'
+SINGLE_CONTEXTS=(SINGLE_NAME,SINGLE_CORRECTED_NAME)
+REWINDOW_CONTEXTS=(REWINDOW_NAME,REWINDOW_CORRECTED_NAME,BOOTSTRAP_NIGHT_NAME,*WINDOW_CONTEXTS,*SINGLE_CONTEXTS)
 CLOSEOUT_CONTEXTS=(CLOSEOUT_NAME,CACHED_NAME,PRODUCER_NAME,*REWINDOW_CONTEXTS)
 RESCHEDULE_CONTEXTS=(RESCHEDULE_NAME,RESCHEDULE_CORRECTED_NAME,HOLD_JOIN_NAME,*CLOSEOUT_CONTEXTS)
 CLOCK_INITIAL_CONTEXTS=(CLOCK_NAME,RESCHEDULE_NAME)
@@ -95,7 +98,9 @@ def selected(value=None):
 
 
 def authority_module(name):
-    if name in WINDOW_CONTEXTS:
+    if name in SINGLE_CONTEXTS:
+        from tools.okx_overnight import f4single_successor as authority
+    elif name in WINDOW_CONTEXTS:
         from tools.okx_overnight import f4calendar_window as authority
     elif name==BOOTSTRAP_NIGHT_NAME:
         from tools.okx_overnight import f4bootstrap_night as authority
@@ -175,7 +180,9 @@ def context():
             prep_end=(f4commission_requal.PREP_END if name==COMMISSION_REQUAL_NAME else authority.PREP_END),
             token=authority.TOKEN,worker_token=authority.WORKER_TOKEN,
             manifest=authority.MANIFEST,origin=CONTROL/'f4-shared/canonical-origin-stage9.json',
-            native_pair=(('native-108-2g','native-109-1g') if name==WINDOW_NAME else
+            native_pair=(('native-112-2g','native-113-1g') if name==SINGLE_NAME else
+                ('native-114-2g','native-115-1g') if name==SINGLE_CORRECTED_NAME else
+                ('native-108-2g','native-109-1g') if name==WINDOW_NAME else
                 ('native-110-2g','native-111-1g') if name==WINDOW_CORRECTED_NAME else
                 ('native-104-2g','native-105-1g') if name==REWINDOW_NAME else
                 ('native-106-2g','native-107-1g') if name in (REWINDOW_CORRECTED_NAME,BOOTSTRAP_NIGHT_NAME) else

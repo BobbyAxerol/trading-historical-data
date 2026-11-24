@@ -31,6 +31,10 @@ def measurement_limits(profile,*,context_name=None):
     assert profile in PROFILES
     if context_name is not None:
         assert c.selected(context_name)
+        if context_name in c.SINGLE_CONTEXTS:
+            from tools.okx_overnight.f4union_authority import MATCHING
+            value=dict(MATCHING[profile]);value['wall']=870 if profile=='finite' else 1170
+            return value
         if context_name in c.QUALIFIED_OLD_CONTEXTS:
             from tools.okx_overnight.f4union_authority import MATCHING
             return dict(MATCHING[profile])

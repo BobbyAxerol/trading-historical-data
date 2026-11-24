@@ -24,6 +24,8 @@ if c.context() and c.context()['name'] in c.NOW_CONTEXTS:
 
 def candidate_name():
     """Explicit fresh producer name; production names and validator unchanged."""
+    if c.context()['name'] in c.SINGLE_CONTEXTS:
+        return 'primus-hmd-okx-f4-single-'+('corrected-' if c.context()['name']==c.SINGLE_CORRECTED_NAME else '')+'precreate'
     if c.context()['name'] in c.WINDOW_CONTEXTS:
         return 'primus-hmd-okx-f4-window-'+('corrected-' if c.context()['name']==c.WINDOW_CORRECTED_NAME else '')+'precreate'
     if c.context()['name']==c.BOOTSTRAP_NIGHT_NAME:return 'primus-hmd-okx-f4-bootstrap-night-precreate'
@@ -66,7 +68,7 @@ def checked(value,*,argv,source,pin):
 
 def run():
     from tools.okx_overnight.f4_host_profile import enforce
-    window=c.context()['name'] in c.WINDOW_CONTEXTS
+    window=c.context()['name'] in (*c.WINDOW_CONTEXTS,*c.SINGLE_CONTEXTS)
     cpu_cap,read_cap,output_cap=(20,128*1024**2,4*1024**2) if window else (10,32*1024**2,2*1024**2)
     enforce();resource.setrlimit(resource.RLIMIT_CPU,(cpu_cap-1,cpu_cap));signal.alarm(60)
     assert c.context()['name'] in (*c.M5_CONTEXTS,*c.NOW_CONTEXTS) and time.time()<c.context()['prep_end']-70
