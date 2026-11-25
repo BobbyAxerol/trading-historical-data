@@ -226,3 +226,50 @@ configs/okx_f4_replacement_renewal_20261125.json. It retains historical first,
 original60 proof, source ZIP and exactly20 GET/max16MiB response. The next
 approved action is SAME-PID normal-slot renewal -> full admission -> ONE
 canary. No separate renewal/canary slot gap, implicit retry or extra GET.
+
+## Actual renewal PASS, admission STOP —no market start
+
+The SAME-PID command used the ONE renewal:20/20 GET PASS,99432responseB,
+24.305602746wall. All original60/old renewals/costs remain retained.
+Fresh source common window was1795575600000..1795597200000ms. This result
+is ONE_RENEWAL_PASS_NOT_COMMISSIONING, not permission for another renewal.
+
+The subsequent whole_fit_prepare STOPped in3.912059576wall with
+F4_FIT_COMPLETE_QUALIFIED_TWO_MARGIN_CURRENT_HEADROOM_REQUIRED.
+Immutable ROOT/STOP.json and action-whole_fit_prepare-result.json retain
+the actual failure; no retry, waiver, clock reset or witness edit was made.
+
+Exact failure: whole-fit-before-admission-pair700.json compares BOTH finite
+cycles to ONE shared day, while the earlier qualified calendar packs them
+on separate UTC days. Its exceeded_fields are ONLY shared_day.read_bytes
+and shared_day.wall_millis:
+
+| Dimension | Both-cycle priced upper | One-day cap | One cycle in calendar |
+| --- | ---: | ---: | ---: |
+| Read/decode B |91317995744|68719476736|45658997872|
+| Wall ms |15036512|14400000|7518256|
+
+Read excess22598519008B; wall excess636512ms. Every term is qualified,
+unknown_cost_fields/unqualified_terms are empty. Finite-F4/whole-F CPU/read/
+output/network and scratch/deadline did NOT exceed. The planner/admission
+contract is inconsistent; this is not host RAM/disk exhaustion or source
+quality failure. Do NOT fix it by increasing a day cap, removing2x margin,
+dropping terms, relabeling the report or editing the frozen511 members.
+
+Post-STOP actual checks: finite and ongoing containers both exited0,
+noOOM/restart0. Shared pending0/active stop null/historical STOP acknowledged;
+charged20GET/99432responseB/100000CPU-ms/22528wall-ms/67108864readB/
+33554432outputB. Stage9 and canary marker are absent. Canonical manifest is
+stillf2f41597400a3d4a9d4ef5b9b239ad165d3857229e1910168750aad2ac68cf52.
+No canary, scheduled cycle, CAS, timer/updater or new historical backfill
+was started. All archives/configs/PASS evidence and original five holds stay.
+
+Required follow-up is a separately authorized frozen-source correction that
+joins complete whole-pipeline accounting to authenticated per-transaction
+UTC-day packing, preserving all six day dimensions and actual charged
+headroom. No combined transaction may cross midnight; no aggregate debit
+may be divided without actual phase attribution. Tests must reject a single
+cycle that exceeds any day cap, stale calendar/changed charges and bad
+source lifetime. Reuse data/checkpoints; no blind rerun or another source
+renewal under the consumed right. Re-price the COMPLETE corrective path
+before proposing execution; this closeout grants no successor/retry budget.
