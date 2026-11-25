@@ -43,3 +43,15 @@ and actual observations still must PASS before F4 is called commissioned.
 
 Frozen hashes, actual native/matching results and commissioning state are
 appended below only after observation; no future success is asserted here.
+
+## Native120 freeze — not a PASS receipt
+
+Activation PASS: one sixth PREP added; old rows unchanged; no market work.
+Source commit `ca370e65812a2daa39d95ca4b47c87de4923453a`.
+Frozen ZIP: `5bac18da428243b82658b495c647c9c7bbbe5931d4859ee8fbd0f9035dfba9f6`.
+520 exact source members,1531 exact test IDs, retaining all1473 prior IDs.
+IDs SHA256: `3ab7ab923eb78ef2ac675ce661b2290a29cfa17e75b98b44c3df810b57284860`.
+Native120/2GiB config SHA256:
+`693e8a2703b61db41af9d877407747170c2209409b6b7a736668fae622d726ff`.
+Absolute hard end1795935908; no clock reset. This separate configuration
+commit precedes the native start; qualification remains pending observation.
