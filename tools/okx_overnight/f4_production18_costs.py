@@ -114,7 +114,7 @@ def _native(proofs,config):
         require(actual['Id']==result['container_id'] and report['cpu_seconds']<250
             and report['read_decode_bytes']<2*GIB and report['wall_seconds']<600,
             'F4_COST_NATIVE_PROOF_ACTUAL_TERMINAL_AND_RESOURCE_LIMITS')
-        records.append(dict(result=result,report=report,log=log));pins.append([cfgpin,resultpin,actualpin,sha(log)])
+        records.append(dict(result=result,report=report,log=log,test_ids=list(ids)));pins.append([cfgpin,resultpin,actualpin,sha(log)])
         files=source;inventory=ids
     return records,sha(encoded(pins)),files
 
@@ -289,8 +289,9 @@ def _original_manifest(config,proofs):
     return original_manifest
 
 
-def build(config):
+def build(config,*,include_transactions=False):
     """Return exactly {pins,terms,status}; NEVER writes qualified-costs.json."""
+    require(type(include_transactions) is bool,'F4_COST_EXPLICIT_TRANSACTION_PROTOCOL')
     require(type(config) is dict and config.get('manifest_sha256')==packet.MANIFEST,
         'F4_COST_ORIGINAL_EXPLICIT_MANIFEST_REQUIRED')
     fit.digest(config.get('source_zip_sha256'));proofs=Proofs()
@@ -352,8 +353,23 @@ def build(config):
                     read=fit.OLD_FREEZES*bound['read_bytes'],wall=fit.OLD_FREEZES*bound['wall_millis'],
                     pin=pins['matching_full_density_sha256'])
     unknown=any(not v['qualified'] or any(x is None for x in v['cost'].values()) for v in terms.values())
-    return dict(pins=pins,terms=terms,status='STOP_UNPRICED_OR_UNQUALIFIED' if unknown else
+    result=dict(pins=pins,terms=terms,status='STOP_UNPRICED_OR_UNQUALIFIED' if unknown else
         'QUALIFIED_COSTS_NOT_ADMISSION')
+    if include_transactions:
+        required=('tools/okx_overnight/f4_transaction_costs.py',
+            'tests/test_okx_f4_utc_admission.py',
+            'tests/test_okx_f4_transaction_costs.py')
+        require(all(name in files for name in required),
+            'F4_COST_PHASE_ATTRIBUTION_NEEDS_BOTH_NEW_FROZEN_NATIVE_CLOSURES')
+        require(all(any(test.startswith(prefix) for test in r['test_ids'])
+            for r in records for prefix in ('tests.test_okx_f4_utc_admission.',
+                'tests.test_okx_f4_transaction_costs.')),
+            'F4_COST_PHASE_ATTRIBUTION_REGRESSIONS_MUST_ACTUALLY_RUN_IN_BOTH_PROFILES')
+        from tools.okx_overnight.f4_transaction_costs import build as transactions
+        from tools.okx_overnight import f4r_context
+        result['transactions']=transactions(terms=terms,pins=pins,
+            watermark=bool(packet.CONTEXT and packet.CONTEXT['name'] in f4r_context.GAP_CONTEXTS))
+    return result
 
 
 def authenticate_pins(config,pins):

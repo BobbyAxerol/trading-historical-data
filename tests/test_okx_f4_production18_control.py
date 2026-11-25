@@ -44,6 +44,44 @@ class ControlTests(unittest.TestCase):
             c.work_limits(dict(cpu_millis=4000000,read_bytes=40*c.GIB,
                 output_bytes=2*c.GIB,wall_millis=20000000))
 
+    def test_utc_work_leases_use_named_asymmetric_phase_prices_not_total_divisor(self):
+        from tests.test_okx_f4_utc_admission import UTCAdmission
+        value=UTCAdmission();value.setUp()
+        for mode in ('canary','scheduled'):
+            actual=c.work_limits(value.price,split_utc=True,transactions=value.contract,mode=mode)
+            for key in ('cpu_millis','read_bytes','output_bytes','wall_millis'):
+                self.assertEqual(actual[key],value.contract['cycles'][mode][key])
+            self.assertEqual(actual['requests'],0)  # Wire reserves GET separately.
+        with self.assertRaises(Exception):c.work_limits(value.price,split_utc=True)
+
+    def test_utc_snapshot_uses_actual_charges_once_without_ledger_writes(self):
+        from tests.test_okx_f4_utc_admission import UTCAdmission
+        value=UTCAdmission();value.setUp()
+        state=dict(caps=dict(c.daily.CAPS),charged=value.charged,pending_reservations=0,stop_reason=None)
+        config=dict(activation_binding='a'*64,scope_sha256='b'*64,utc_transaction_contract_version=1)
+        costs=dict(terms=value.terms,pins=value.pins,transactions=value.contract)
+        with patch.object(c,'CONTEXT',dict(name=c.f4r_context.SPLIT_CONTEXTS[-1])),\
+                patch.object(c,'now_ms',return_value=value.clock),\
+                patch.object(c,'DEADLINE',value.deadline//1000),\
+                patch.object(c.daily,'read_status',return_value=state) as read:
+            actual=c.admission_snapshot(costs,config)
+        self.assertEqual(actual['daily_remaining'],value.remaining)
+        self.assertEqual(actual['utc_day_plan']['current_day_charged'],value.charged)
+        self.assertEqual(read.call_count,1)
+
+    def test_pending_work_or_stop_cannot_be_hidden_by_a_preparation_forecast(self):
+        from tests.test_okx_f4_utc_admission import UTCAdmission
+        value=UTCAdmission();value.setUp()
+        for pending,reason in ((1,None),(0,'STOP')):
+            state=dict(caps=c.daily.CAPS,charged=value.charged,
+                pending_reservations=pending,stop_reason=reason)
+            with patch.object(c,'CONTEXT',dict(name=c.f4r_context.SPLIT_CONTEXTS[-1])),\
+                    patch.object(c.daily,'read_status',return_value=state),\
+                    self.assertRaisesRegex(Exception,'QUIESCENT_SHARED_LEDGER'):
+                c.admission_snapshot(dict(terms=value.terms,pins=value.pins,
+                    transactions=value.contract),dict(activation_binding='a'*64,scope_sha256='b'*64,
+                        utc_transaction_contract_version=1))
+
     def test_original_window_request_object_maps_to_exact_venue_series(self):
         from tools.okx_overnight.f_finish_f4_venue import next_window,DAY,MINUTE
         windows=[next_window(frontier(kind),now_ms=frontier().certified_end_ms+DAY+2*MINUTE)

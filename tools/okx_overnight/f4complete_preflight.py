@@ -23,7 +23,8 @@ def calendar_fit(prices,*,now_ms,charged,prep_wall_millis,policy=a):
         caps=getattr(policy,'DAY_CAPS',None),
         dated_caps=({policy.DATED_DAY:dict(policy.DAY_CAPS,read_bytes=policy.DATED_READ)}
             if policy.__name__.endswith('.f4fit_authority') else getattr(policy,'DATED_CAPS',None)),
-        mode_order=(calendar.MODES if single or policy.__name__.endswith(('.f4commission_authority','.f4pinjoin_authority','.f4clock_authority','.f4reschedule_authority','.f4prep_closeout','.f4producer_contract','.f4rewindow','.f4bootstrap_night','.f4calendar_window')) else None))
+        mode_order=(calendar.MODES if single or policy.__name__.endswith(('.f4commission_authority','.f4pinjoin_authority','.f4clock_authority','.f4reschedule_authority','.f4prep_closeout','.f4producer_contract','.f4rewindow','.f4bootstrap_night','.f4calendar_window')) else None),
+        finite_costs=prices.get('transactions'))
     finite.require(packed['status']=='FORECAST_PACKABLE_NOT_ADMISSION','F4COMPLETE_WHOLE_CALENDAR_NOT_FIT')
     return dict(price_fit=report,calendar=packed)
 

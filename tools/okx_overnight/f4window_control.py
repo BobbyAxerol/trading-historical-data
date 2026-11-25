@@ -28,11 +28,20 @@ def metadata_handoff(storage,*,now_ms):
     report=audit.compare(candidates[0],current,common.read(audit.AUDIT_PATH),now_ms=now_ms)
     return dict(report,preimage_reconstructed=True,canonical_manifest_written=False)
 
-def lifetime(prices,*,prepare_ms=180000):
+def canary_bound(prices):
+    """Versioned named phases, or the UNCHANGED historical price predicate."""
+    from tools.okx_overnight.f4_calendar_forecast import finite_transactions,CAPS
     from tools.okx_overnight.f4_m4_day import cycle_price
+    if prices.get('transactions') is None:return cycle_price(prices['finite_price'])
+    return finite_transactions({k:prices['finite_price'][k] for k in CAPS},
+        prices['transactions'])['canary']
+
+
+def lifetime(prices,*,prepare_ms=180000):
     # A scheduled successor uses the newly published native frontier; it must
     # not seed the same empty dataset for a second time.
-    duration=prepare_ms+cycle_price(prices['finite_price'])['wall_millis']
+    bound=canary_bound(prices)
+    duration=prepare_ms+bound['wall_millis']
     f.require(duration<28*300000,'F4WINDOW_ONE_CANARY_MUST_FIT_SOURCE_PAGE_LIFETIME')
     return dict(rolling_rows=100,required_rows=72,retention_headroom_millis=28*300000,
         prepare_and_canary_bound_millis=duration,window_shift_allowed=False,renewals=1)
@@ -131,10 +140,12 @@ def calendar():
 
 def ensure_live_window(config,*,now_ms):
     """After acquiring the real slot, BEFORE a Work/GET, no second renewal."""
-    from tools.okx_overnight.f4_m4_day import cycle_price
     prices=common.doc(c.context()['root']/'pre-renewal-qualified-prices.json')
+    from tools.okx_overnight.f4_production18_runtime import uses_utc_contract
+    f.require(not uses_utc_contract(config) or prices.get('transactions') is not None,
+        'F4WINDOW_UTC_LIFETIME_CANNOT_DOWNGRADE_TO_LEGACY')
     end=config['source_gap_probe_proof']['bootstrap_end_ms']
-    bound=cycle_price(prices['finite_price'])['wall_millis']
+    bound=canary_bound(prices)['wall_millis']
     f.require(type(end) is int and now_ms+bound-end<28*300000,
         'F4WINDOW_SLOT_WAIT_MUST_NOT_EVICT_FIXED_GRID')
 

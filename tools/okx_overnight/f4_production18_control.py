@@ -125,19 +125,48 @@ def headrooms(authority,state):
     return f4,finite.costs(**{k:packet.WHOLE_CAPS[k]-used[k] for k in used})
 
 
-def work_limits(priced,*,shared_caps=None):
+def work_limits(priced,*,shared_caps=None,split_utc=False,transactions=None,mode='canary'):
     """Two disjoint work leases inside the admitted original two-cycle cost."""
     caps=daily.CAPS if shared_caps is None else daily.costs(**shared_caps)
-    require(all(type(priced.get(k)) is int and 0<=priced[k]<=caps[k]
+    require(type(split_utc) is bool,'F4_CONTROL_EXPLICIT_UTC_CONTRACT')
+    require(all(type(priced.get(k)) is int and 0<=priced[k]
+        and (split_utc or priced[k]<=caps[k])
         for k in ('cpu_millis','read_bytes','output_bytes','wall_millis')),
         'F4_CONTROL_ALL_CYCLES_SHARE_ONE_ORIGINAL_DAY')
-    result=daily.costs(**{k:(priced[k]+1)//2 for k in
+    if split_utc:
+        from tools.okx_overnight.f4_calendar_forecast import finite_transactions
+        require(transactions is not None and mode in ('canary','scheduled'),
+            'F4_CONTROL_UTC_REQUIRES_NAMED_PHASE_ATTRIBUTION')
+        bound=finite_transactions({k:priced.get(k,0) for k in daily.CAPS},transactions)[mode]
+    else:bound={k:(priced[k]+1)//2 for k in
+        ('cpu_millis','read_bytes','output_bytes','wall_millis')}
+    result=daily.costs(**{k:bound[k] for k in
         ('cpu_millis','read_bytes','output_bytes','wall_millis')})
     require(result['cpu_millis']>60000 and result['read_bytes']>512*MIB
         and result['output_bytes']>MIB and result['wall_millis']>120000
         and all(result[k]<=caps[k] for k in daily.CAPS),
         'F4_CONTROL_EACH_CYCLE_INSIDE_ORIGINAL_SHARED_DAY')
     return result
+
+
+def admission_snapshot(costs,config):
+    """Fresh read-only day snapshot for the explicitly versioned successor."""
+    clock=now_ms()
+    state=daily.read_status(SHARED/'ledger.sqlite',
+        binding=runtime.dual.binding(config['activation_binding'],config['scope_sha256']),
+        policy_digest=runtime.dual.policy(config['scope_sha256']),now_ms=clock)
+    if runtime.uses_utc_contract(config):
+        require(CONTEXT and CONTEXT['name'] in f4r_context.SPLIT_CONTEXTS,
+            'F4_CONTROL_UTC_ONLY_SEPARATELY_SCHEDULED_CONTEXT')
+        require(state['pending_reservations']==0 and state['stop_reason'] is None,
+            'F4_CONTROL_UTC_PREP_REQUIRES_QUIESCENT_SHARED_LEDGER')
+        return fit.utc_arguments(terms=costs['terms'],pins=costs['pins'],
+            transactions=costs.get('transactions'),caps=state['caps'],
+            remaining={k:state['caps'][k]-state['charged'][k] for k in daily.CAPS},
+            now_ms=clock,deadline_ms=int(DEADLINE*1000))
+    return dict(daily_remaining=daily.costs(**state['caps']),
+        available_wall_millis=max(0,min(int(DEADLINE*1000),
+            (clock//daily.DAY+1)*daily.DAY)-clock-180000))
 
 
 def prepare():
@@ -313,7 +342,7 @@ def queue_scheduled():
         from tools.okx_overnight.f4_host_profile import enforce
         enforce()
     config=runtime.approved_config();db=runtime.original_db()
-    meter=runtime.HostMeter(config['per_cycle_work_limits'],DEADLINE)
+    meter=runtime.HostMeter(runtime.cycle_work_limits(config,'scheduled'),DEADLINE)
     bounds=HostPhases(guard=meter.guard,charge=meter.charge)
     with runtime.shared_open(config) as shared:
       with bounds.phase('scheduled_queue'):
@@ -325,10 +354,13 @@ def queue_scheduled():
             'F4_CONTROL_REAL_CANARY_COMPLETE_BEFORE_TIMER')
         if CONTEXT and CONTEXT['name'] in f4r_context.SPLIT_CONTEXTS:
             from tools.okx_overnight.f4_m4_day import cycle_price,fits
-            priced=doc(ROOT/'whole-fit-before-admission-pair700.json')['priced_subset_with_margin']
+            report=doc(ROOT/'whole-fit-before-admission-pair700.json')
+            priced=report['priced_subset_with_margin']
+            bound=(report['utc_day_plan']['transaction_bounds']['scheduled']
+                if report['schema']==fit.UTC_SCHEMA else cycle_price(priced))
             clock=now_ms();state=shared.report(now_ms=clock)
             remaining={k:state['caps'][k]-state['charged'][k] for k in daily.CAPS}
-            if not fits(cycle_price(priced),remaining,now_ms=clock,
+            if not fits(bound,remaining,now_ms=clock,
                     deadline_ms=int(DEADLINE*1000),delay_ms=600000):
                 require((clock//daily.DAY+1)*daily.DAY+600000<int(DEADLINE*1000),
                     'F4_M4_NO_NEXT_DAY_BEFORE_FIXED_END')
@@ -348,7 +380,7 @@ def queue_scheduled():
             '--property=WorkingDirectory='+str(packet.REPO),'--property=Slice=primus-build.slice',
             '--property=CPUQuota=100%','--property=MemoryMax='+str(2*GIB),
             '--property=MemorySwapMax=0','--property=TasksMax=128','--property=Restart=no',
-            '--property=RuntimeMaxSec='+str(config['per_cycle_work_limits']['wall_millis']//1000),
+            '--property=RuntimeMaxSec='+str(runtime.cycle_work_limits(config,'scheduled')['wall_millis']//1000),
             '--setenv=PRIMUS_HMD_FINISH_F_APPROVED=approved',
             '/usr/local/bin/primus-build','--wait','--',*runtime.host_bootstrap(
                 STAGE/'source.zip',config['source_zip_sha256'],'scheduled')]

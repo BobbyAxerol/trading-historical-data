@@ -61,6 +61,30 @@ def doc(path,cap=4*MIB):return json.loads(read(path,cap))
 def now_ms():return int(time.time()*1000)
 
 
+def uses_utc_contract(config):
+    version=config.get('utc_transaction_contract_version')
+    require(version is None or type(version) is int and version==1,
+        'F4_PRODUCTION_EXACT_UTC_TRANSACTION_PROTOCOL')
+    return version is not None
+
+
+def cycle_work_limits(config,mode,*,expected=None):
+    require(mode in {'canary','scheduled'},'F4_PRODUCTION_EXACT_WORK_MODE')
+    value=config.get('finite_cycle_work_limits')
+    if not uses_utc_contract(config):
+        require(value is None,'F4_PRODUCTION_NO_UNVERSIONED_PHASE_LEASES')
+        return config['per_cycle_work_limits']
+    require(type(value) is dict and set(value)=={'canary','scheduled'},
+        'F4_PRODUCTION_EXACT_ATTRIBUTED_WORK_LEASES')
+    limits=daily.costs(**value[mode])
+    if expected is not None:
+        require(all(limits[k]==expected[k] for k in
+            ('cpu_millis','read_bytes','output_bytes','wall_millis'))
+            and limits['requests']==limits['response_bytes']==0,
+            'F4_PRODUCTION_LEASE_MUST_MATCH_FRESH_PHASE_ATTRIBUTION')
+    return limits
+
+
 def frozen_bootstrap(pin,relative,registration_pin):
     """Only bounded authenticated ZIP bytes become executable worker source."""
     return protocol.frozen_bootstrap(pin,relative,registration_pin)
@@ -369,15 +393,28 @@ def admitted_report(config,db,shared,*,manifest_pin,registration=None):
     from tools.okx_overnight.f4_production18_costs import authenticate_pins
     authenticate_pins(config,pins)
     m4=CONTEXT and CONTEXT['name'] in f4r_context.SPLIT_CONTEXTS
+    utc=uses_utc_contract(config)
+    require(not utc or m4,'F4_PRODUCTION_UTC_REQUIRES_SEPARATE_CYCLE_CONTEXT')
+    day_args=(fit.utc_arguments(terms=terms['terms'],pins=pins,
+        transactions=terms.get('transactions'),caps=today['caps'],remaining=remaining,
+        now_ms=clock,deadline_ms=int(DEADLINE*1000),
+        first_mode=registration['mode'] if registration is not None else 'canary') if utc else
+        dict(daily_remaining=daily.costs(**today['caps']) if m4 else remaining,
+            available_wall_millis=max(0,int((DEADLINE-time.time()-180)*1000))))
     result=fit.screen(terms=terms['terms'],pins=pins,scope=fit.SCOPE,
         f4_remaining=f4,whole_remaining=whole_remaining,
-        daily_remaining=daily.costs(**today['caps']) if m4 else remaining,
-        available_wall_millis=max(0,int((DEADLINE-time.time()-180)*1000)),
-        temp_cap_bytes=4*GIB)
+        **day_args,temp_cap_bytes=4*GIB)
     fit.require_fit(result)
     if m4:
         from tools.okx_overnight.f4_m4_day import cycle_price,fits
-        require(fits(cycle_price(result['priced_subset_with_margin']),remaining,
+        mode=registration['mode'] if registration is not None else 'canary'
+        bound=(result['utc_day_plan']['transaction_bounds'][mode] if utc else
+            cycle_price(result['priced_subset_with_margin']))
+        if utc:
+            limits=cycle_work_limits(config,mode,expected=bound)
+            require(registration is None or registration['work_limits']==limits,
+                'F4_PRODUCTION_REGISTERED_LEASE_MATCHES_ATTRIBUTED_CONFIG')
+        require(fits(bound,remaining,
             now_ms=clock,deadline_ms=int(DEADLINE*1000)),
             'F4_M4_ACTUAL_SINGLE_CYCLE_DAY_HEADROOM_NO_CANARY_CREDIT')
     return result
@@ -491,7 +528,7 @@ def _run_cycle(mode,progress):
             reg=doc(folder/'registration.json');pin=sha(read(folder/'registration.json'))
             limits=reg['work_limits']
         else:
-            limits=config['per_cycle_work_limits']
+            limits=cycle_work_limits(config,mode)
         meter=HostMeter(limits,DEADLINE);progress['meter']=meter;active={}
         def guard():
             meter.guard();lease_guard(config,db,shared)
@@ -578,7 +615,7 @@ def register_cycle(mode,config,db,shared,meter,*,schedule_reference=None):
     ledger=dual.CommissionLedger(shared,db,activation=config['activation_binding'],token=WORKER_TOKEN,
         scope=config['scope_sha256'],now_ms=now_ms())
     work=ledger.reserve(kind='work',cycle=cycle_id,item=config['source_zip_sha256'],
-        limits=config['per_cycle_work_limits'],now_ms=now_ms())
+        limits=cycle_work_limits(config,mode),now_ms=now_ms())
     meter.deadline=min(DEADLINE,work['deadline_ms']/1000+60)
     origins=ORIGIN
     phases=bounds.HostPhases(guard=meter.guard,charge=meter.charge)
@@ -622,7 +659,7 @@ def register_cycle(mode,config,db,shared,meter,*,schedule_reference=None):
         request_plan_sha256=sha(read(folder/'request-plan.json')),
         phase_started_epoch=FIRST,
         deadline_epoch=registration_deadline(work['deadline_ms']),
-        work_limits=config['per_cycle_work_limits'],work_deadline_ms=work['deadline_ms'],
+        work_limits=cycle_work_limits(config,mode),work_deadline_ms=work['deadline_ms'],
         boot_id=Path('/proc/sys/kernel/random/boot_id').read_text().strip(),
         storage_identity=[stamp.st_dev,stamp.st_ino],
         host_namespaces={key:os.readlink('/proc/self/ns/'+key) for key in ('net','pid','ipc')},

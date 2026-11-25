@@ -41,13 +41,19 @@ def build(config,*,policy=authority):
     from tools.okx_overnight.f4r_authority import OLD_MANIFEST
     original,_=old._old(proof,OLD_MANIFEST)
     measurement_pin=density.require_pair(config)
-    finite_cost=old.build(config)
+    from tools.okx_overnight import f4r_context
+    from tools.okx_overnight.f4_production18_runtime import uses_utc_contract
+    split_utc=uses_utc_contract(config)
+    require(not split_utc or packet.CONTEXT and packet.CONTEXT['name'] in f4r_context.SPLIT_CONTEXTS,
+        'F4FULL_UTC_ONLY_QUALIFIED_SEPARATE_CYCLE_CONTEXT')
+    finite_cost=old.build(config,include_transactions=split_utc)
     require(finite_cost['pins']['matching_full_density_sha256']==measurement_pin
         and finite_cost['status']=='QUALIFIED_COSTS_NOT_ADMISSION'
         and len(finite_cost['terms'])==14
         and all(v['qualified'] and all(type(x) is int and x>=0 for x in v['cost'].values())
             for v in finite_cost['terms'].values()),'F4FULL_FRESH_DENSITY_JOINS_ALL_FOURTEEN_TERMS')
     finite_price={k:2*sum(v['cost'][k] for v in finite_cost['terms'].values()) for k in fit.FIELDS}
+    if split_utc:finite_price=dict(finite_cost['transactions']['full_price'])
     modes=pricing.mode_prices(records,pin,original,**(
         dict(old_scan_bound=density.qualified_old_bound(config),context_name=packet.CONTEXT['name']) if selected in (f4union_authority,*commissioning) else {}))
     # FULL PREP is retained even when correction starts remain unused. The
@@ -93,7 +99,9 @@ def build(config,*,policy=authority):
         require(all(installed[k]<=v for k,v in costs(cpu_millis=4900000,read_bytes=100*GIB,
             output_bytes=6*GIB,requests=410,response_bytes=512*MIB).items()),
             'F4COMMISSION_INSTALLED_APPROVED_COMPONENT')
-    return dict(finite_cost=finite_cost,finite_price=finite_price,modes=modes,
+    result=dict(finite_cost=finite_cost,finite_price=finite_price,modes=modes,
         prep_debit=dict(getattr(selected,'PRICING_PREP',selected.PREP)),finalization=finalization,
         measurement_sha256=measurement_pin,measured_prep_plus_reserves=upper,
         measurement_basis='INDEPENDENT_MATCHING_DOCKER_RECEIPTS_FULL_PREP_CONSERVATIVELY_DEBITED')
+    if split_utc:result['transactions']=finite_cost['transactions']
+    return result

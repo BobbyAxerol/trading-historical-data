@@ -112,7 +112,7 @@ def calendar():
     enforce();resource.setrlimit(resource.RLIMIT_CPU,(55,60));signal.alarm(180)
     cfg=ctl.qualified_source()
     prices=pricing.build(dict(manifest_sha256=a.MANIFEST,source_zip_sha256=cfg['source_zip_sha256'],
-        native_profiles=ctl.native_profile_paths(ctl.ROOT)),policy=a)
+        native_profiles=ctl.native_profile_paths(ctl.ROOT),utc_transaction_contract_version=1),policy=a)
     shared=daily.read_status(ctl.SHARED/'ledger.sqlite',binding=f4r_stop.SHARED_BINDING,
         policy_digest=f4r_stop.SHARED_POLICY,now_ms=ctl.now_ms())
     packed=forecast(prices,shared,now_ms=ctl.now_ms(),prep_wall_millis=480000)

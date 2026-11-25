@@ -11,6 +11,7 @@ from decimal import Decimal, ROUND_CEILING
 from tools.okx_overnight.f_finish_budget import costs, digest, require
 
 SCHEMA = 'HMD_OKX_F4_WHOLE_REMAINING_COST_V1'
+UTC_SCHEMA = 'HMD_OKX_F4_WHOLE_REMAINING_COST_UTC_V2'
 FIELDS = ('cpu_millis', 'read_bytes', 'output_bytes', 'requests',
     'response_bytes', 'wall_millis', 'temp_peak_bytes')
 REQUIRED = (
@@ -79,13 +80,41 @@ def _pins(pins):
         digest(value)
 
 
+def utc_arguments(*,terms,pins,transactions,caps,remaining,now_ms,deadline_ms,first_mode='canary'):
+    """Pure snapshot adapter. Caller authenticates ledgers and own-hold credit.
+
+    Today's dated cap stays on TODAY, not silently copied onto future dates.
+    This neither reserves a future day nor authenticates a ledger snapshot.
+    """
+    from tools.okx_overnight import f4_calendar_forecast as calendar
+    calendar.checked(caps);calendar.checked(remaining)
+    require(all(remaining[k]<=caps[k] for k in caps),
+        'F4_FIT_UTC_HEADROOM_WITHOUT_OTHER_HOLD_REFUNDS')
+    require(type(terms) is dict and set(terms)==set(REQUIRED)
+        and all(type(term) is dict and type(term.get('cost')) is dict
+            and set(term['cost'])==set(FIELDS)
+            and all(_integer(v) for v in term['cost'].values())
+            for term in terms.values()),'F4_FIT_UTC_COMPLETE_INTEGER_PRICE')
+    from tools.okx_overnight.f4_transaction_costs import verify
+    verified=verify(transactions,terms=terms,pins=pins,
+        allow_manifest_successor=first_mode=='scheduled')
+    finite={k:verified['full_price'][k] for k in calendar.CAPS}
+    plan=calendar.finite_plan(finite=finite,now_ms=now_ms,deadline_ms=deadline_ms,
+        current_day_charged={k:caps[k]-remaining[k] for k in caps},first_mode=first_mode,
+        dated_caps={str(now_ms//calendar.DAY):caps} if caps!=calendar.CAPS else {},
+        transactions=verified)
+    return dict(daily_remaining=dict(remaining),utc_day_plan=plan,
+        available_wall_millis=max(0,deadline_ms-now_ms-180000))
+
+
 def screen(*, terms, pins, scope, f4_remaining, whole_remaining,
-        daily_remaining, available_wall_millis, temp_cap_bytes):
+        daily_remaining, available_wall_millis, temp_cap_bytes, utc_day_plan=None):
     """All costs include both cycles; retain a fixed 2x uncertainty margin.
 
     Remainings are authenticated disjoint current ledger headrooms AFTER
-    pending prep debits, not original cap snapshots. One UTC-day envelope is
-    required conservatively; rollover is not a new quota for pending work.
+    pending prep debits, not original cap snapshots. Legacy V1 requires one
+    day. V2 requires a recomputable whole-transaction UTC plan, never a quota
+    rollover, pending-lease transfer or discount to the full financial cost.
     Even FIT is arithmetic only, not actual source/profile qualification or
     permission to reserve, launch, CAS, install or enable a timer.
     """
@@ -173,8 +202,36 @@ def screen(*, terms, pins, scope, f4_remaining, whole_remaining,
                 'F4_FIT_ORIGINAL_TWO_CYCLE_READ_COST_CANNOT_SHRINK')
     # Fixed margin applies also to controller/waits/reserves, no CPU-cap divisor.
     priced = {key: 2*value for key, value in totals.items()}
+    original_floor=dict(priced)
+    if utc_day_plan is not None:
+        from tools.okx_overnight.f4_transaction_costs import verify
+        require(type(utc_day_plan) is dict,'F4_FIT_EXPLICIT_UTC_PLAN')
+        verified=verify(utc_day_plan.get('transactions'),terms=terms,pins=pins,
+            allow_manifest_successor=utc_day_plan.get('first_mode')=='scheduled')
+        priced=dict(verified['full_price'])
     exceeded = [name + '.' + key for name, headroom in remaining.items()
+        if utc_day_plan is None or name != 'shared_day'
         for key, cap in headroom.items() if priced[key] > cap]
+    if utc_day_plan is not None:
+        from tools.okx_overnight import f4_calendar_forecast as calendar
+        require(not unknown and not unqualified and type(utc_day_plan) is dict,
+            'F4_FIT_UTC_REQUIRES_COMPLETE_QUALIFIED_COSTS')
+        try:
+            expected=calendar.finite_plan(finite={k:priced[k] for k in calendar.CAPS},
+                now_ms=utc_day_plan['now_ms'],deadline_ms=utc_day_plan['deadline_ms'],
+                current_day_charged=utc_day_plan['current_day_charged'],
+                first_mode=utc_day_plan['first_mode'],dated_caps=utc_day_plan['dated_caps'],
+                transactions=verified)
+            cap=utc_day_plan['dated_caps'].get(str(utc_day_plan['now_ms']//calendar.DAY),calendar.CAPS)
+            require(all(daily_remaining[k]==cap[k]-utc_day_plan['current_day_charged'][k]
+                for k in calendar.CAPS),'F4_FIT_UTC_ACTUAL_SHARED_HEADROOM_REQUIRED')
+            require(available_wall_millis<=utc_day_plan['deadline_ms']-utc_day_plan['now_ms'],
+                'F4_FIT_UTC_SAME_FIXED_DEADLINE')
+        except (KeyError,TypeError,ValueError):
+            require(False,'F4_FIT_MALFORMED_UTC_PLAN')
+        require(utc_day_plan==expected,'F4_FIT_RECOMPUTABLE_EXACT_UTC_PLAN')
+        if expected['status']!='FORECAST_PACKABLE_NOT_ADMISSION':
+            exceeded.append('calendar.no_complete_utc_packing')
     if priced['wall_millis'] > available_wall_millis:
         exceeded.append('deadline.wall_millis')
     if priced['temp_peak_bytes'] > temp_cap_bytes:
@@ -182,7 +239,8 @@ def screen(*, terms, pins, scope, f4_remaining, whole_remaining,
     status = ('STOP_PRICED_SUBSET_EXCEEDS_CAP' if exceeded else
         'STOP_UNPRICED_OR_UNQUALIFIED' if unknown or unqualified else
         'ARITHMETIC_FIT_NOT_ADMISSION')
-    return dict(schema=SCHEMA, status=status, pins=dict(pins), scope=deepcopy(scope),
+    result=dict(schema=SCHEMA if utc_day_plan is None else UTC_SCHEMA,
+        status=status, pins=dict(pins), scope=deepcopy(scope),
         terms=deepcopy(terms),
         uncertainty_multiplier=2, priced_subset_with_margin=priced,
         total_cost_known=not unknown, unknown_cost_fields=sorted(unknown),
@@ -191,6 +249,10 @@ def screen(*, terms, pins, scope, f4_remaining, whole_remaining,
         temp_cap_bytes=temp_cap_bytes, old_costs_reset=False,
         inputs_authenticated_by_this_helper=False, worker_admitted=False,
         consumer_released=False, updater_commissioned=False)
+    if utc_day_plan is not None:
+        result['utc_day_plan']=deepcopy(utc_day_plan)
+        result['original_price_floor']=original_floor
+    return result
 
 
 report = screen
@@ -202,15 +264,18 @@ def require_fit(result):
     Caller still authenticates exact frozen pins and refreshes ALL remaining
     ledgers/deadline before invoking report/this helper. No IO is performed.
     """
-    require(type(result) is dict and result.get('schema') == SCHEMA,
+    require(type(result) is dict and result.get('schema') in (SCHEMA,UTC_SCHEMA),
         'F4_FIT_EXACT_ARITHMETIC_REPORT_REQUIRED')
     try:
         remaining = result['remaining']
+        extra={} if result['schema']==SCHEMA else dict(utc_day_plan=result['utc_day_plan'])
+        require(result['schema']!=UTC_SCHEMA or extra['utc_day_plan'] is not None,
+            'F4_FIT_UTC_PLAN_REQUIRED_NO_LEGACY_DOWNGRADE')
         actual = screen(terms=result['terms'], pins=result['pins'],
             scope=result['scope'], f4_remaining=remaining['finite_f4'],
             whole_remaining=remaining['whole_f'], daily_remaining=remaining['shared_day'],
             available_wall_millis=result['available_wall_millis'],
-            temp_cap_bytes=result['temp_cap_bytes'])
+            temp_cap_bytes=result['temp_cap_bytes'],**extra)
     except (KeyError, TypeError):
         require(False, 'F4_FIT_INCOMPLETE_OR_MALFORMED_REPORT')
     require(result == actual and actual['status'] == 'ARITHMETIC_FIT_NOT_ADMISSION',

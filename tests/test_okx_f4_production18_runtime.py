@@ -11,6 +11,23 @@ from tools.okx_overnight import n04_budget as daily
 
 
 class HostMeterTests(unittest.TestCase):
+    def test_phase_attributed_work_limits_select_exact_mode_and_keep_legacy(self):
+        canary=daily.costs(cpu_millis=10,wall_millis=20)
+        scheduled=daily.costs(cpu_millis=30,wall_millis=40)
+        config=dict(per_cycle_work_limits=canary,utc_transaction_contract_version=1,
+            finite_cycle_work_limits=dict(canary=canary,scheduled=scheduled))
+        self.assertEqual(target.cycle_work_limits(config,'canary'),canary)
+        self.assertEqual(target.cycle_work_limits(config,'scheduled'),scheduled)
+        self.assertEqual(target.cycle_work_limits(dict(per_cycle_work_limits=canary),'scheduled'),canary)
+        with self.assertRaises(Exception):target.cycle_work_limits(config,'latest')
+        with self.assertRaises(Exception):target.cycle_work_limits(
+            dict(config,finite_cycle_work_limits=dict(canary=canary)),'scheduled')
+        target.cycle_work_limits(config,'canary',expected=canary)
+        with self.assertRaises(Exception):target.cycle_work_limits(config,'canary',expected=scheduled)
+        for version in (True,0,'1',2):
+            with self.subTest(version=version),self.assertRaises(Exception):
+                target.cycle_work_limits(dict(config,utc_transaction_contract_version=version),'canary')
+
     def meter(self):
         with patch.object(target.time,'time',return_value=100), \
                 patch.object(target.HostMeter,'cpu',return_value=0), \

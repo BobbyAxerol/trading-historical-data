@@ -10,7 +10,7 @@ from tools.okx_overnight.f4_production18_control import (
     require,CONTEXT,f4r_context,normal_slot,resource,packet,qualified_source,
     sha,read,runtime,fit,ongoing,encoded,STAGE,DEADLINE,ROOT,native_profile_paths,
     daily,SHARED,now_ms,headrooms,exclusive_json,exclusive_bytes,finite,MIB,GIB,
-    work_limits,n2_services,recovery)
+    work_limits,n2_services,recovery,admission_snapshot)
 
 
 def prepare():
@@ -59,7 +59,9 @@ def prepare():
     # successful native fixtures alone do not exercise concrete runtime names.
     for mode in ('canary','scheduled'):runtime.precreate_shape(config,mode)
     from tools.okx_overnight import f4_production18_costs as costing
-    costs=costing.build(config)
+    split_utc=bool(CONTEXT and CONTEXT['name'] in f4r_context.SPLIT_CONTEXTS)
+    if split_utc:config['utc_transaction_contract_version']=1
+    costs=costing.build(config,include_transactions=split_utc)
     costing.authenticate_pins(config,costs['pins'])
     # Preserve even a refusal, but never create a new stage/day or market hold
     # to turn unknown terms into executable authority.
@@ -67,12 +69,7 @@ def prepare():
     f4,whole=headrooms(authority,state)
     report=fit.screen(terms=costs['terms'],pins=costs['pins'],scope=fit.SCOPE,
         f4_remaining=f4,whole_remaining=whole,
-        daily_remaining=daily.costs(**daily.read_status(SHARED/'ledger.sqlite',
-            binding=runtime.dual.binding(config['activation_binding'],config['scope_sha256']),
-            policy_digest=runtime.dual.policy(config['scope_sha256']),now_ms=now_ms())['caps']),
-        available_wall_millis=max(0,int((min(DEADLINE,(now_ms()//daily.DAY+1)*daily.DAY/1000)
-            -time.time()-180)*1000)),
-        temp_cap_bytes=4*GIB)
+        **admission_snapshot(costs,config),temp_cap_bytes=4*GIB)
     exclusive_json(ROOT/'whole-fit-before-admission-pair700.json',report);fit.require_fit(report)
     finish_cost=None
     if CONTEXT and CONTEXT['name'] in f4r_context.FULL_CONTEXTS:
@@ -103,8 +100,13 @@ def prepare():
         dated_caps=daily.read_status(SHARED/'ledger.sqlite',binding=runtime.dual.binding(
             config['activation_binding'],config['scope_sha256']),policy_digest=runtime.dual.policy(
             config['scope_sha256']),now_ms=now_ms())['caps']
-    limits=work_limits(report['priced_subset_with_margin'],shared_caps=dated_caps)
+    limits=work_limits(report['priced_subset_with_margin'],shared_caps=dated_caps,
+        split_utc=split_utc,transactions=costs.get('transactions'))
     config['per_cycle_work_limits']=limits
+    if split_utc:
+        config['finite_cycle_work_limits']={mode:work_limits(report['priced_subset_with_margin'],
+            shared_caps=dated_caps,split_utc=True,transactions=costs['transactions'],mode=mode)
+            for mode in ('canary','scheduled')}
     if finish_cost is not None:
         config['ongoing_work_limits']={mode:daily.costs(**{k:record['transaction'][k]
             for k in ('cpu_millis','read_bytes','output_bytes','wall_millis')})

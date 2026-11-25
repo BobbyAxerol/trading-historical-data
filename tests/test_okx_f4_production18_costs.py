@@ -89,6 +89,32 @@ class QualifiedCostTests(unittest.TestCase):
         self.assertEqual(kernel['wall_millis'],2400000)
         self.assertTrue(all(value['qualified'] for value in result['terms'].values()))
 
+    def test_phase_contract_requires_new_source_and_actual_test_ids_in_both_profiles(self):
+        records=generated()
+        files={name:'a'*64 for name in (
+            'tools/okx_overnight/f4_production18_bounds.py','tests/test_okx_f4_production18_bounds.py',
+            'tools/okx_overnight/f4_production18_phase.py','tests/test_okx_f4_production18_phase.py',
+            'tools/okx_overnight/n04_wire.py','tools/okx_overnight/f_finish_f4_venue.py',
+            'tests/test_okx_overnight_n04_wire.py','tools/okx_overnight/f4_production18_wire_wall.py',
+            'tests/test_okx_f4_production18_wire_wall.py')}
+        required=('tools/okx_overnight/f4_transaction_costs.py',
+            'tests/test_okx_f4_utc_admission.py','tests/test_okx_f4_transaction_costs.py')
+        config=dict(manifest_sha256=c.packet.MANIFEST,source_zip_sha256='a'*64)
+        def run():
+            with patch.object(c,'_native',return_value=(records,'a'*64,files)),\
+                    patch.object(c,'_old',return_value=(self.density(),dict(wall_seconds=1))):
+                return c.build(config,include_transactions=True)
+        with self.assertRaisesRegex(Exception,'BOTH_NEW_FROZEN_NATIVE_CLOSURES'):run()
+        files.update({name:'a'*64 for name in required})
+        for record in records:record['test_ids']=['tests.test_okx_f4_utc_admission.Fixture.test_fake']
+        with self.assertRaisesRegex(Exception,'MUST_ACTUALLY_RUN'):run()
+        records[0]['test_ids'].append('tests.test_okx_f4_transaction_costs.Fixture.test_fake')
+        with self.assertRaisesRegex(Exception,'MUST_ACTUALLY_RUN'):run()
+        records[1]['test_ids'].append('tests.test_okx_f4_transaction_costs.Fixture.test_fake')
+        result=run()
+        self.assertEqual(result['transactions']['schema'],'HMD_F4_NAMED_TRANSACTION_COSTS_V1')
+        self.assertFalse(result['transactions']['source_authenticated'])
+
     def test_proof_read_checks_physical_hash_size_and_aggregate_before_allocation(self):
         with tempfile.TemporaryDirectory() as name:
             root=Path(name).resolve();path=root/'receipt';path.write_bytes(b'generated')

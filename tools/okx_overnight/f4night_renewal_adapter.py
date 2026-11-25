@@ -11,7 +11,11 @@ def run():
     from tools.okx_overnight.f4_production18_control import qualified_source
     from tools.okx_overnight.f4full_measure import require_pair
     from tools.okx_overnight.f4night_create_recovery import require_pass
-    enforce(memory_bytes=1024**3);resource.setrlimit(resource.RLIMIT_CPU,(95,100))
+    enforce(memory_bytes=1024**3)
+    if c.context()['name'] in c.SINGLE_CONTEXTS:
+        from tools.okx_overnight.f4single_chain import limit
+        limit(100)
+    else:resource.setrlimit(resource.RLIMIT_CPU,(95,100))
     assert ((c.context()['name'] in c.COMMISSION_CONTEXTS
         and os.environ.get('PRIMUS_HMD_F4_COMMISSIONING_APPROVED')=='approved')
         or (c.context()['name']==c.FIT_NAME

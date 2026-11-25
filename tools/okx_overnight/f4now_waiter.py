@@ -80,8 +80,12 @@ def day_ready(delay=0):
     state=daily.read_status(r.SHARED/'ledger.sqlite',binding=f4r_stop.SHARED_BINDING,
         policy_digest=f4r_stop.SHARED_POLICY,now_ms=stamp)
     assert state['pending_reservations']==0 and state['stop_reason'] is None
-    price=read(r.ROOT/'whole-fit-before-admission-pair700.json')['priced_subset_with_margin']
-    return f4_m4_day.fits(f4_m4_day.cycle_price(price),
+    report=read(r.ROOT/'whole-fit-before-admission-pair700.json')
+    mode='scheduled' if delay else 'canary'
+    price=(report['utc_day_plan']['transaction_bounds'][mode]
+        if report.get('schema')==r.fit.UTC_SCHEMA else
+        f4_m4_day.cycle_price(report['priced_subset_with_margin']))
+    return f4_m4_day.fits(price,
         {k:state['caps'][k]-state['charged'][k] for k in daily.CAPS},
         now_ms=stamp,deadline_ms=a.DEADLINE*1000,delay_ms=delay)
 
