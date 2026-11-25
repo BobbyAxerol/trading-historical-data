@@ -126,3 +126,53 @@ It retains the SAME original unused UTC token20GET/16MiB, original60 proof,
 source commit/ZIP and hard/PREP clocks. Five instruments×four native metrics,
 no new allocation. Next conditional action is renewal→SAMEPID admission/
 canary→frozen background waiter, only on PASS. Updater not commissioned yet.
+
+## Renewal PASS; commissioning refused before worker — retained, no retry
+
+Commissioning unit `primus-hmd-okx-f4-cache-prefreeze-commissioning-20261125.service`
+started25Nov13:13:34UTC and failed13:14:14UTC,exit1/no automatic restart.
+The command incorrectly selected `/usr/bin/python3`3.10 for the entire
+same-PID chain. Renewal itself PASS:20GET/99349responseB, original60 retained.
+`whole_fit_prepare` also PASS and closed all seven PREP rows through the
+original settlement APIs with their FULL posted resource debits; reserved
+the ONE original stage9 WORKER hold. No new hold allocation was invented.
+
+Canary registration then failed at `loaders/okx_venue.py:expected_schema`:
+`ModuleNotFoundError: No module named 'pyarrow'`. This is this agent's wrong
+host-interpreter choice and missing pre-network dependency preflight, not an
+API/Parquet/data failure or missing server installation. The explicitly
+configured runtime is `/home/bobby/pool_alpha/.venv-hmd-reader/bin/python`,
+Python3.12.13, with pyarrow24.0.0/pandas2.3.3/duckdb1.5.5 already installed.
+Verified paths/versions read-only; no environment was changed.
+
+Failure receipt: `f4-stage-9/canary/failure-final-cost.json`, SHA256
+`463daa11b2513af920229339beadd048709f8cacce0436ad158b13330bd79c39`.
+Observed host5025CPU-ms/546577430readB/1712128outputB/8210wall-ms.
+The receipt explicitly retains the FULL reservation absent authenticated
+actual-worker terminal; these observed-small numbers are NOT a refund.
+Finite WORKER row `a2aa2d7b4c4120f22bd3dee78caa6ded4c04fb38594cb600279450b4341d2119`
+remains PENDING with10045468CPU-ms/193555977780readB/8071938048outputB/
+3110GET/1162611750responseB reserved, actual0GET/0response.
+Shared Work `1265fbe7f521884ca2b1d7e5cc4ffad32aa94f672d1506104fbc149101e390f8`
+also remains PENDING; no settlement, adoption, token reset or rerun attempted.
+Independent read-only ACK check: active STOP null, historical STOP still
+authenticated/visible, one pending Work. Do not mislabel the historical
+`N04_WORK_CROSSED_UTC_DAY_ACCOUNTING_STOP` as a new clock failure.
+
+Registration/request-plan/host-cycle-intent/container-launch were NOT reached;
+no canary container was created/started and no canary market GET occurred.
+Frozen waiter was never launched. The CREATE-only probe stays unstarted.
+Manifest SHA256 remains exactly
+`f2f41597400a3d4a9d4ef5b9b239ad165d3857229e1910168750aad2ac68cf52`.
+Native/matching qualification remains genuine PASS, but **F4 is NOT complete
+and the new updater is NOT running**. Original renewal20GET is now consumed;
+do not call the previous commissioning entrypoint again or silently reuse a
+time-sensitive source window. Keep sourceZIP, hashes, failure and all costs.
+
+Further execution needs an explicitly costed pre-start recovery disposition
+for the pending finite/shared holds and renewed freshness, using the already
+installed runtime interpreter and checking dependencies BEFORE network/work.
+Reusing unchanged native/matching proofs is preferable to running them again,
+but it does not itself authorize recovery, a fresh20GET or changed authority.
+No new recovery runtime, publication, timer, historical backfill or deletion
+was performed. These are the final facts for this card, not a completion claim.
