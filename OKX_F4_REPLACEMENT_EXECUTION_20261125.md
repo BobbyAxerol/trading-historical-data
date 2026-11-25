@@ -273,3 +273,22 @@ cycle that exceeds any day cap, stale calendar/changed charges and bad
 source lifetime. Reuse data/checkpoints; no blind rerun or another source
 renewal under the consumed right. Re-price the COMPLETE corrective path
 before proposing execution; this closeout grants no successor/retry budget.
+
+## Source repair after the owner's25Nov follow-up approval
+
+Committed `6a18366`: explicit named phase attribution + versioned UTC whole
+FIT, original full financial floors/2x retained, fresh actual shared headroom,
+mode-specific Work leases/queue/waiter/lifetime. Legacy V1/adapters retain
+their original predicates; old immutable ZIP/config/STOP/witnesses are NOT
+rewritten. The unified source regression suite is283PASS through the normal
+Bobby build slot; this is NOT fresh two-profile native qualification.
+
+There was no new native/market/API start, CAS, timer, updater or payload IO.
+Fresh read-only checks retain shared20GET/99432responseB, pending0, actual
+stop null, historical STOP/ACK, absent stage9 and the samef2f41597 manifest.
+
+The full proposal, with ALL preparation/matching/native/installed-mode/
+finalization costs and an unchanged whole hard end, is
+[F4 UTC-TRANSACTION COMPLETE](OKX_F4_UTC_TRANSACTION_COMPLETION_20261125.md).
+It requires a new explicit execution grant; the consumed20GET and completed
+native pair of this failed root are never reused as new rights.
