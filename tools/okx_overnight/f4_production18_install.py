@@ -327,6 +327,12 @@ def _daily_audit_transition(cfg,before,actual,*,read_anchor):
     from tools.okx_overnight.f4_production18_protocol import ROOT_FINALIZATION_RESERVE
     require(audit.enabled() and os.getuid()==os.geteuid()==0 and _meter is not None,
         'F4AUDIT_QUALIFIED_ROOT_METER_REQUIRED')
+    replacement=os.environ.get(f4r_context.KEY)==f4r_context.REPLACEMENT_NAME
+    if replacement:
+        require(CONTEXT and CONTEXT['name']==f4r_context.REPLACEMENT_NAME,
+            'F4REPLACE_EXACT_FROZEN_FOREMAN_CONTEXT')
+        from tools.okx_overnight.a1_meter import process_io
+        replacement_started=(time.monotonic(),time.process_time(),process_io()['rchar'])
     path=STATE/'f4-shared/ledger.sqlite';check=_database(path);check.close()
     cert=doc(ROOT/'certificate.json',ongoing.MAX_CERTIFICATE);node=path.stat()
     require(cert['ledger_identity']==dict(path=str(path),device=node.st_dev,inode=node.st_ino),
@@ -391,6 +397,22 @@ def _daily_audit_transition(cfg,before,actual,*,read_anchor):
         # Same item for every mode/source/pin in this UTC day: no second
         # reservation can obtain another handoff by changing an input hash.
         limits=dict(ROOT_FINALIZATION_RESERVE,wall_millis=120000)
+        if replacement:
+            from tools.okx_overnight import f4replacement
+            # The first approved handoff was charged before native118. The
+            # protected per-day receipts below are this SAME source's later
+            # pre-Work anchors, never an extra per-mode allowance.
+            prior=1+len(list((ROOT/'metadata').glob('audit-day-*.json')))
+            limits=f4replacement.metadata_limits(prior_handoffs=prior,now_ms=now_ms)
+            # N04 subtracts its existing 60s settlement reserve from every
+            # Work deadline. Preserve that margin: 70s accounting hold means
+            # exactly 10s processing, NOT permission to execute for 70s.
+            # The reserve is inside the already-priced root closeout; the
+            # actual 2CPU/16MiB/10s check below remains independently strict.
+            limits=dict(limits,wall_millis=limits['wall_millis']+60000)
+            evidence['replacement_handoff_ordinal']=prior+1
+            evidence['replacement_window_deadline_epoch']=f4replacement.DEADLINE
+            put(anchor.object_path(ROOT,sha(audit_raw),'json'),audit_raw)
         lease=ledger.reserve(kind='work',cycle=sha(encoded([audit.POLICY,day])),
             item=sha(audit.POLICY.encode()),limits=limits,now_ms=now_ms)
         with ledger.transaction():
@@ -401,6 +423,11 @@ def _daily_audit_transition(cfg,before,actual,*,read_anchor):
             require(read(audit_path,audit.AUDIT_CAP)==audit_raw,'F4AUDIT_SOURCE_CHANGED_DURING_HANDOFF')
             stable();guard()
             require(int(time.time()*1000)<lease['deadline_ms'],'F4AUDIT_METADATA_WALL_DEADLINE')
+            if replacement:
+                require(time.monotonic()-replacement_started[0]<10
+                    and time.process_time()-replacement_started[1]<2
+                    and process_io()['rchar']-replacement_started[2]<=16*MIB
+                    and allocated<=16*MIB,'F4REPLACE_METADATA_ACTUAL_CPU_READ_OUTPUT_WALL_BOUND')
             pending=ROOT/'frontier.json.pending'
             require(not pending.exists(),'F4AUDIT_NO_UNRESOLVED_FRONTIER')
             put(pending,encoded(after));os.replace(pending,ROOT/'frontier.json');os.fsync(root_fd)

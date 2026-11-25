@@ -71,7 +71,8 @@ WINDOW_CONTEXTS=(WINDOW_NAME,WINDOW_CORRECTED_NAME)
 SINGLE_NAME='F4_SINGLE_SUCCESSOR_COMPLETION_20261124'
 SINGLE_CORRECTED_NAME=SINGLE_NAME+'_CORRECTED'
 BINDING_NAME='F4_PRE_NATIVE_BINDING_REPAIR_20261124'
-SINGLE_CONTEXTS=(SINGLE_NAME,SINGLE_CORRECTED_NAME,BINDING_NAME)
+REPLACEMENT_NAME='F4_REPLACEMENT_WINDOW_METADATA_20261125'
+SINGLE_CONTEXTS=(SINGLE_NAME,SINGLE_CORRECTED_NAME,BINDING_NAME,REPLACEMENT_NAME)
 REWINDOW_CONTEXTS=(REWINDOW_NAME,REWINDOW_CORRECTED_NAME,BOOTSTRAP_NIGHT_NAME,*WINDOW_CONTEXTS,*SINGLE_CONTEXTS)
 CLOSEOUT_CONTEXTS=(CLOSEOUT_NAME,CACHED_NAME,PRODUCER_NAME,*REWINDOW_CONTEXTS)
 RESCHEDULE_CONTEXTS=(RESCHEDULE_NAME,RESCHEDULE_CORRECTED_NAME,HOLD_JOIN_NAME,*CLOSEOUT_CONTEXTS)
@@ -99,7 +100,9 @@ def selected(value=None):
 
 
 def authority_module(name):
-    if name==BINDING_NAME:
+    if name==REPLACEMENT_NAME:
+        from tools.okx_overnight import f4replacement as authority
+    elif name==BINDING_NAME:
         from tools.okx_overnight import f4binding_repair as authority
     elif name in SINGLE_CONTEXTS:
         from tools.okx_overnight import f4single_successor as authority
@@ -183,7 +186,8 @@ def context():
             prep_end=(f4commission_requal.PREP_END if name==COMMISSION_REQUAL_NAME else authority.PREP_END),
             token=authority.TOKEN,worker_token=authority.WORKER_TOKEN,
             manifest=authority.MANIFEST,origin=CONTROL/'f4-shared/canonical-origin-stage9.json',
-            native_pair=(('native-116-2g','native-117-1g') if name==BINDING_NAME else
+            native_pair=(('native-118-2g','native-119-1g') if name==REPLACEMENT_NAME else
+                ('native-116-2g','native-117-1g') if name==BINDING_NAME else
                 ('native-112-2g','native-113-1g') if name==SINGLE_NAME else
                 ('native-114-2g','native-115-1g') if name==SINGLE_CORRECTED_NAME else
                 ('native-108-2g','native-109-1g') if name==WINDOW_NAME else

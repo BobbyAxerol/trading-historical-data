@@ -38,6 +38,8 @@ if c.context() and c.context()['name'] in c.COMMISSION_CONTEXTS:
             CONFIG='configs/okx_f4_single_successor_renewal_20261124'+('_corrected' if c.context()['name']==c.SINGLE_CORRECTED_NAME else '')+'.json'
         if c.context()['name']==c.BINDING_NAME:
             CONFIG='configs/okx_f4_pre_native_binding_renewal_20261124.json'
+        if c.context()['name']==c.REPLACEMENT_NAME:
+            CONFIG='configs/okx_f4_replacement_renewal_20261125.json'
 def items():
     return [dict(variant='latest',kind=k,instrument=asdict(Instrument(b+'-USDT-SWAP','SWAP',b,'USDT')),
         path=METRIC_ROUTES[k],params=dict(instId=b+'-USDT-SWAP',period='5m',limit='100'))
