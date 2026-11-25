@@ -5,7 +5,10 @@ immutable replacement witness, retained failure, new owner card and both DBs.
 """
 import hashlib
 import json
+import math
 import os
+import time
+from collections import OrderedDict
 from tools.okx_overnight import f4replacement as parent, f4r_context as c
 from tools.okx_overnight import f_finish_budget as f, f4_utc_recovery_plan as quote
 
@@ -29,6 +32,7 @@ FINITE_READ_CAP,WHOLE_READ_CAP=FINITE_CAPS['read_bytes'],WHOLE_CAPS['read_bytes'
 FINITE_COMPONENT=dict(quote.FINITE_COMPONENT)
 TOKEN=hashlib.sha256(b'F4-UTC-TRANSACTION-20261125-ONE-SIXTH-PREP').hexdigest()
 MANIFEST=parent.MANIFEST
+_DEADLINE_WITNESSES=OrderedDict()
 
 def __getattr__(name):return getattr(parent,name)
 def selected():return os.environ.get(c.KEY)==c.UTC_NAME
@@ -83,7 +87,38 @@ def authority(db):
     body,pin=_record(db,TABLE);validate(body)
     f.require(body['parent_sha256']==predecessor(db),'F4UTC_NO_ANCESTOR_REPIN')
     return body,pin
-def authenticated_deadline(db):authority(db);return DEADLINE
+def _deadline_records(db):
+    # Same pinned witness set as the replacement adapter, plus this successor.
+    # Full older ancestry is still authenticated initially and every15s.
+    from tools.okx_overnight.f4calendar_window import _record
+    tables=(parent.parent.parent.parent.TABLE,parent.parent.parent.parent.CORRECTION_TABLE,
+        parent.parent.parent.TABLE,parent.parent.parent.CORRECTION_TABLE,
+        parent.parent.TABLE,parent.TABLE,TABLE)
+    return tuple((table,_record(db,table)[1]) for table in tables)
+
+def authenticated_deadline(db):
+    """Cache immutable ancestry validation only; never live admission state.
+
+    Re-read/hash all seven pinned witness rows on EVERY call. Do not call the
+    parent adapter under an impersonated expired context or inherit its cache.
+    _meta and the worker still check live clock/STOP/lease/ACK/resources.
+    """
+    f.require(selected(),'F4UTC_EXPLICIT_CONTEXT')
+    records=_deadline_records(db);stamp=time.monotonic()
+    f.require(type(stamp) in (int,float) and math.isfinite(stamp),'F4UTC_FINITE_MONOTONIC_CLOCK')
+    previous=_DEADLINE_WITNESSES.get(db)
+    if previous is not None:
+        f.require(previous[0]==records and stamp>=previous[2],'F4UTC_NO_REPIN_OR_BACKWARD_CLOCK')
+    if previous is None or stamp-previous[1]>=15:
+        authority(db)
+        f.require(_deadline_records(db)==records,'F4UTC_WITNESSES_CHANGED_DURING_VALIDATION')
+        checked=stamp
+        if previous is None and len(_DEADLINE_WITNESSES)>=4:
+            _DEADLINE_WITNESSES.popitem(last=False)
+    else:checked=previous[1]
+    _DEADLINE_WITNESSES[db]=(records,checked,stamp)
+    _DEADLINE_WITNESSES.move_to_end(db)
+    return DEADLINE
 def runtime_binding(db,receipt):
     body,pin=authority(db)
     f.require(receipt==dict(authority=body,sha256=pin),'F4UTC_EXACT_RUNTIME_WITNESS')
