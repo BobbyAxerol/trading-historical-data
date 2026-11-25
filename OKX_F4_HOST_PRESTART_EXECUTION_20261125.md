@@ -95,3 +95,59 @@ Post-canary host actions keep the pinned host bootstrap and correct reader
 Python, including root actions; worker container ZIP/argv stay unchanged.
 
 Commissioning/updater remain NOT COMPLETE until genuine receipts exist.
+
+## Actual sealed qualification and waiter activation —25Nov14:58UTC
+
+Committed host source/config: d80dff9,071a386,10356df,8915c35. Sealed
+descriptor source commit8915c3598a4f877c3b0e202104bb00d67901cf5d.
+
+- HOST overlay SHA256:
+  `411ae495bb66ea23deea7aa71d6c48b83d67946382febb601a9d50e8a0e07634`.
+- Separate renewal config SHA256:
+  `b67db5a048944d9417100d774265d31df93d991eb4523c451fb12d6de2f4c1bc`.
+- Qualified worker ZIP remains
+  `760d7bcb5cc9e9fe916b3a5bf03771be14209bbf2a49449a4052d29415c07825`;
+  all529 members unchanged. HOST overlay adds only four host modules and
+  four fixture files; no native/matching/CREATE retry or worker generation.
+
+Initial frozen-loader invocation failed BEFORE tests because14 preflight
+fixtures use a physical helper path, which cannot be opened inside ZIP.
+That failure is retained in `host-prestart-recovery/frozen-harness-path-failure.json`.
+No source was resealed and no market action retried. Corrected loader ran
+28 fixtures from the pinned overlay plus14 physical preflight fixtures;
+both fixture/helper bytes were independently checked against sealed hashes.
+Result:42PASS/0failure/0error/0skip with the installed3.12.13 interpreter.
+Receipt:`host-prestart-recovery/frozen-host-tests.json`, status
+`PASS_HOST_ONLY_NOT_NATIVE`. This does not replace or broaden native proof.
+
+Actual metadata waiter started25Nov14:53:06UTC:
+`primus-hmd-okx-f4-host-prestart-20261125.service`, PID1596357.
+Verified ACTIVE/running, exit status0, restart0, CPUQuota25%,
+MemoryMax512MiB, MemorySwapMax0. It sleeps outside the shared build slot.
+Receipt:`host-prestart-recovery/waiter-launched.json`:
+`METADATA_WAIT_NOT_COMMISSIONING`.
+
+The not-before boundary is26Nov00:00UTC =26Nov07:00Vietnam.
+PREP ends26Nov01:00UTC =08:00Vietnam; hard end remains
+29Nov07:05:08UTC =14:05:08Vietnam. Neither clock is start-relative.
+The controller may proceed only through the approved ordinary slot,
+complete fresh admission and genuine PASS gates; no new approval of this
+same packet is required. Any terminal gate failure retains evidence and
+stops; it does not authorize another market attempt.
+
+Read-only post-launch reconciliation:
+
+- Original WORKERa2aa2d7b… remains PENDING,0GET/0response and exact old
+  reservation; new PREPeb33326f… remains PENDING,0GET/0response.
+- Stopped shared Work1265fbe7… is SETTLED at its entire reserved upper,
+  original UTC day20782, including2619070CPU-ms and8134204wall-ms.
+  No refund, backdating or ledger reset.
+- No `commissioning-intent.json` yet:0newGET/0market starts.
+- Manifest SHA256 remains
+  `f2f41597400a3d4a9d4ef5b9b239ad165d3857229e1910168750aad2ac68cf52`.
+- Root filesystem130GiB available; market-data volume1009GiB available
+  (`df -h`, rounded). No raw/payload deletion or storage migration.
+
+F4 and the production updater are still NOT COMPLETE. The active process
+is a bounded metadata waiter, not proof of successful canary, publication,
+installation or natural scheduled observations.
