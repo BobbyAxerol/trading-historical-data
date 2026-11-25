@@ -170,3 +170,83 @@ needs explicit corrective execution authority and fully priced cumulative
 resources. The old card, receipts, holds, charges and fixed clocks stay intact.
 No corrective source or runtime has been activated in this closeout. F4 and
 the broader data goal remain incomplete; no completion claim is made.
+
+## Owner-requested source fix —25Nov2026
+
+Subsequent owner request: `bạn làm tiếp, fix lỗi đó đi nhé`.
+Source/test fix committed separately as `2de8e99`. This is repository repair
+and host-fixture verification only, not activation, renewed start rights,
+new financial allocation or permission to bypass the retained STOP.
+
+### Implemented change
+
+`f4utc_authority.authenticated_deadline()` now uses its OWN bounded cache,
+following the replacement adapter's existing witness-cache pattern:
+
+- Every call first checks the explicit UTC context, then reads/verifies SHA256
+  for the same six replacement-adapter witness rows PLUS this UTC authority.
+  Those seven exact pins cannot change even within the15s cache interval.
+- Full older ancestry validation runs initially and at each15s boundary.
+  Its expensive policy/plan derivations are no longer repeated for every
+  read-chunk guard. Older ancestry is not claimed to be rehashed every call;
+  its deep-validation cadence is the existing15s contract.
+- Re-read the seven records after successful deep validation. A change while
+  validating refuses the result, rather than caching mismatched snapshots.
+- Cache entries bind to the exact SQLite connection, maximum4 in LRU order;
+  reject backward/nonfinite clocks, context drift, hash/pin changes, missing
+  witnesses and failed/closed connections. A failed validation never refreshes
+  the cache. No context impersonation or parent-cache reuse.
+- Live `_meta` STOP/binding/policy/deadline/clock checks and worker
+  lease/ACK/resource checks remain unchanged and are NOT cached. Pending
+  holds and observed GET/response counters still use their original checks.
+  No limit, margin, approved card, authority row or manifest pin changed.
+
+### Actual verification
+
+1. Initial focused run:24tests,23PASS/1ERROR because the older install fixture
+   mocked out ancestry and lacked the now-required witness tables. Fixed the
+   fixture to generate the complete seven-row chain, not by weakening source.
+2. Related authority/controller/replacement/UTC-admission/plan modules:
+   **68tests PASS**,0errors/0failures/0skips,1.494s.
+3. Initial full-host launcher stopped at an assertion before tests: the old
+   frozen list has1531executions but1427unique IDs. It historically contains
+   repeated selectors. The launcher was corrected to retain the exact original
+   multiplicities; no frozen config/list/receipt was edited or deduplicated.
+4. EXISTING reader Python environment, normal Bobby `primus-build`, one-thread
+   numeric libraries and bounded230/240CPU-s/300s host process:
+   **1546test executions PASS**,0errors/0failures/0skips,
+   111.346957584s wall/72.199286880CPU-s. This preserves every original1531
+   execution and adds15new cache regression IDs. The new cases cover all
+   seven pinned rows, bad/valid-rehashed tampering, missing records, TTL,
+   context, backward/nonfinite clocks, cold/warm failures, validation-time
+   mutation, connection isolation/LRU, live STOP/clock/policy/hold/counters.
+
+Generated SQLite density benchmark, SAME fixture/process for before/after:
+
+| Variant | Calls | CPU-s | Wall-s |
+| --- | ---: | ---: | ---: |
+| Old full `authority()` path |100|0.154534629|0.156240352|
+| Fixed `authenticated_deadline()` path |33758|9.488508418|9.593697525|
+
+CPU per call improved **5.497998x** on this fixture, with ONE deep validation
+for33758calls and seven witness reads/hashes each call. Peak process RSS was
+367524KiB across the host suite and benchmark. The fixture substitutes only
+the older calendar predecessor with a generated pin, so its baseline omits
+that real deeper ancestry cost. It is NOT a measurement of real retained
+matching, a claim that474CPU-s becomes9.49CPU-s on production, a resource-price
+discount or qualification for either native container profile.
+
+### Retained boundary and next gate
+
+No Docker container created/started, provider GET, authority/ledger write,
+renewal, publication/CAS, timer/updater, environment install, image build/pull,
+payload copy or raw/checkpoint deletion was performed by this repair.
+The native120/121 source ZIPs and prior failure JSON hashes remain exactly
+as recorded above. Runtime still has the OLD frozen candidate and terminal
+STOP; the new source is not installed or hotpatched into it.
+
+F4 remains blocked at real matching qualification, NOT at the source fix.
+A separately authorized candidate/freeze and fresh native/finite/ongoing
+qualification is still needed before any renewal/admission/canary. Preserve
+all previous charges/holds/start counts/clocks; do not reuse the failed intent
+or infer extra retry/GET rights from host-fixture PASS. No push/merge performed.
