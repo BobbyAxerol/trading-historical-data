@@ -169,3 +169,17 @@ External qualification:8 tiny stdlib/generated-receipt fixtures PASS/0skip.
 Read-only verification found all511 local frozen members byte-identical,
 5459198 bytes total; both new helper/test paths are outside that closure.
 The original proposal prefix hash is unchanged. This is NOT native119 PASS.
+
+## Frozen native119 —separate config pin
+
+Normal-slot freeze_b PASS in13.085149507wall-seconds. Source commit
+999dbbcbe93750d491bf85ad5a0773fc4fe87dae; SAME511members and1473 test IDs.
+No source ZIP replacement or earlier-result reuse as a119 PASS.
+
+- config_sha256:a1c67254b1c1f2c55a3b11591209022043c3e9f94ed68b72d936babc23be3c60
+- source_zip_sha256:83e84c6fc09a611c031fbcccd5e39952616541496a42284f5f59032c65429a23
+- expected_test_ids_sha256:230fdfc932919483683bd227c538cb6bec9ad3238f47e36c6b18563731046eb5
+- memory_gib:1; deadline_epoch:1795935908
+
+Actual119 has NOT started at this pin. Next is the one approved external
+memory handoff, with three real samples and the unchanged normal admission.
