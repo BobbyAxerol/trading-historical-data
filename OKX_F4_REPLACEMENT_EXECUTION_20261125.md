@@ -31,3 +31,22 @@ subtracts60seconds for settlement from every Work deadline, so its durable
 accounting hold reserves70wall-seconds to produce exactly a10second work
 deadline. The reserve remains inside the existing root-closeout envelope;
 no processing-time extension or ledger-policy exception was introduced.
+
+## Actual activation and frozen native118
+
+Source1bbceb3c55cee1e379838c6c57ec884f5dd1e1c1 is committed;162scoped
+stdlib regressions PASS/0skip. Normal-slot activation returned
+REPLACEMENT_SAME_FIVE_HOLDS_NO_MARKET. The new immutable root is
+state/okx_historical/phase_f_finish/20261115-F-v1/f4-replacement-window-20261125-v1.
+No new hold, provider request or market stage was created.
+
+Native118 is FROZEN, not executed or qualified:
+
+-511 committed members,1473 ordered test IDs, retaining all1460 old IDs.
+-source_zip_sha256:83e84c6fc09a611c031fbcccd5e39952616541496a42284f5f59032c65429a23
+-config_sha256:8cbd1e706747d752861b07ad23c3617b88770e46f060a26facd085c110ee0489
+-expected_test_ids_sha256:230fdfc932919483683bd227c538cb6bec9ad3238f47e36c6b18563731046eb5
+-deadline_epoch:1795935908
+
+This is the separate configuration/pin commit required before actual start.
+Both real RAM profiles, matching, CREATE and fresh full FIT remain required.
