@@ -183,3 +183,46 @@ No source ZIP replacement or earlier-result reuse as a119 PASS.
 
 Actual119 has NOT started at this pin. Next is the one approved external
 memory handoff, with three real samples and the unchanged normal admission.
+
+## Actual native119 PASS; matching in progress
+
+External helper/test source commit999dbbc; separate config-pin commite5c3c35.
+The one external unit authenticated the immutable approval/old memory clock,
+all511 members and original FULL6950second remaining FIT. Its append-only
+native119-handoff-continuation.json retains FULL60CPU/64MiBread/8MiBout,
+without adding a hold or changing the expired memory-wait-first.json.
+
+Three real MemAvailable samples15seconds apart were11771752448,
+11573477376 and11714772992 bytes. Same-PID normal-slot admission started
+native119 at25Nov08:45:31.511777433UTC; it finished08:46:59.705521357UTC.
+Actual container4559bd64900287515eb85cc016fa7704a293383290f9ce4c7484b6927d58841a
+exited0/Pid0/noOOM;1473PASS/failures0/errors0/skips0. Worker measured
+86.385258CPU/87.240060545wall/1521974869read-decodeB/311760KiB peakRSS.
+Parent native_b PASS in93.147166686wall; retain FULL posted upper without
+refund. The handoff unit is inactive/dead with ExecMainStatus0.
+
+The approved finite matching was started ONCE through the normal slot after
+this actual PASS. Matching/CREATE/FIT are still required; no API request,
+market cycle, publication or updater commissioning is claimed here.
+
+## Matching, CREATE and pre-renewal calendar PASS
+
+The two actual matching results are PASS_MATCHING_DENSITY_NOT_COMMISSIONING:
+finite parent PASS294.390079639wall, container
+f840c69555ed699fda4aaca7daf1a354bb4cab20b7df684dd581be5377afac5a;
+ongoing parent PASS456.194538487wall, container
+a330a92263239b1364db92a9707e72a8883dd22566bb02b7907a6b0a0f1744ca.
+Both preserve the exact frozen ZIP, all old-cost evidence and FULL posted
+debits. They are real-density offline qualification, NOT market cycles.
+
+CREATE/noSTART PASS3.399153562wall; actual container
+a56e2ef51d755ff152faf0b9b97fbbdf1b26dd4c1ac45861888f277c548796ca
+remains CREATED, not started. Calendar PASS3.748388707wall with no exceeded
+price fields; same-day and whole-chain/lifetime packing fits unchanged caps.
+The pre-renewal forecast is NOT admission or observed timer execution.
+
+The printed renewal candidate is stored exactly as JSON at
+configs/okx_f4_replacement_renewal_20261125.json. It retains historical first,
+original60 proof, source ZIP and exactly20 GET/max16MiB response. The next
+approved action is SAME-PID normal-slot renewal -> full admission -> ONE
+canary. No separate renewal/canary slot gap, implicit retry or extra GET.
