@@ -1,0 +1,68 @@
+# F4 pre-freeze path correction — execution evidence
+
+Owner approved exactly **`Duyệt F4 PRE-FREEZE PATH-CORRECTION trong quota UTC-CACHE cũ`**.
+Approval observed25Nov2026 12:35:54UTC (19:35:54VN).
+Immutable approved card commit `f867bb8`, SHA256
+`12283f23d965206b2ed15c92923baae0712c6b01d51ac4a2cd1f57ca1113e9a7`.
+Historical PROPOSED wording is retained, superseded only by this exact approval.
+
+## Unchanged boundaries
+
+One append-only source witness and separate pre-freeze root, no eighth hold,
+new token, grant, refunded failure, reset cost/clock or old authority edit.
+Keep failed root/STOP/result and its FULL60CPU/256MiB/16MiB/180s price.
+Corrective FULL3240CPU/60397977600readB/1526726656outB fits the existing
+3300CPU/64GiB/2GiB hold. Metadata successor receives its FULL20CPU/
+128MiB/4MiB/60s; source/test/controller work remains in the existing bounds.
+Native1222GiB →1231GiB SAME ZIP, one finite/ongoing matching pair and one
+CREATE/noSTART are the ORIGINAL unused starts, no retry allocation.
+
+PREP end26Nov00:00UTC; hard end29Nov07:05:08UTC unchanged. Full conservative
+prep19370s includes the failed action. No latest/manifest auto-repin, payload
+copy, image build/pull, raw deletion, environment install or push/merge.
+Original UTC renewal remains SAME unused20GET/max16MiB, not a new grant.
+
+## Source qualification in progress
+
+Explicit new context `F4_UTC_CACHE_PREFREEZE_20261125`. Immutable witness
+authenticates the old authority and all nine deadline pins on every call;
+only deep immutable ancestry validation uses the15s cache. Live STOP, lease,
+ACK, clock and resource counters remain outside that cache.
+
+Focused authority/controller/routing regression95PASS/0skip through the
+ordinary build slot. Full retained host suite is running before source commit
+and activation. No new runtime authority, ZIP/config, container or GET yet.
+
+**F4 not complete; new updater not commissioned.** Actual source commit,
+activation, native/matching and downstream receipts must be appended below.
+
+## Source and metadata activation PASS
+
+Source/test commit `c717713` (15 allowlisted files only). Full host suite
+**1579PASS/0fail/0error/0skip**,122.195942s wall/76.604405CPU-s/
+1391912379syscall-readB/366220KiB peak RSS,1CPU/2GiB normal build slot.
+Retains all1531 prior execution multiplicities, every cache/calculator/
+adapter/controller test, plus10 new pre-freeze witness/routing tests.
+FULL600CPU/8GiB/256MiB source reserve still includes prior repair/proposal
+and verification; no fast-test discount or additional source allocation.
+
+Metadata activation returned `APPEND_ONLY_SOURCE_WITNESS_PASS`. Seven holds,
+zero new holds/GET, old STOP/result/authority preserved. New root
+`f4-utc-cache-prefreeze-20261125-v1`, explicit context above; no stage9 yet.
+Native122 freeze is now in progress. Actual config/hash pins follow only if
+that exact ordered action completes PASS.
+
+## Native122 freeze PASS — separate configuration review
+
+Ordered `freeze_a` completed PASS before any container start. Source commit
+`c71771355078e270876dd03a1ccff60f05dc612f`;529 committed source members;
+1579 retained test executions. ZIP SHA256
+`760d7bcb5cc9e9fe916b3a5bf03771be14209bbf2a49449a4052d29415c07825`.
+Native1222GiB config SHA256
+`faa47a267f4d9b41f01f050a4e4bfe6dcd4fef38b79cbd9e8bdfee28c321c6dc`.
+Expected execution-ID SHA256
+`d8425b5bd989aa08fdefb4a200f241c056c1ef2e56910b40b7d00ad28e1c8bc3`.
+Deadline1795935908 remains the original hard end. This document-only review
+commit changes no ZIP member, manifest, runtime authority or allocation.
+Native122 will require three actual >=8GiB memory samples,15s apart,
+followed immediately by the normal slot launcher; no native retry allowed.
