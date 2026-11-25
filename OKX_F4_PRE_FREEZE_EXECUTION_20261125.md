@@ -66,3 +66,18 @@ Deadline1795935908 remains the original hard end. This document-only review
 commit changes no ZIP member, manifest, runtime authority or allocation.
 Native122 will require three actual >=8GiB memory samples,15s apart,
 followed immediately by the normal slot launcher; no native retry allowed.
+
+## Native122 actual PASS; native123 separate configuration review
+
+Native122 container `1196a2ae2adf` exited0/noOOM/restart0. All1579 tests
+PASS/0skip;96.096030CPU-s/97.223959wall-s/1533320742read-decodeB/
+313612KiB peak RSS; no canonical mount or GET. Ordered `native_a` PASS.
+Actual kernel confirms1CPU/2GiB/noSwap/netnone and immutable read-only root.
+Ordered `freeze_b` then PASS: SAME ZIP and execution-ID hash as above,
+529members/1579 executions,1GiB config SHA256
+`d3de15193c41469440a20040ea2eb7f2e9ce3e80c25b1dfaecdfaa4f57428ab9`.
+Its recorded freeze HEAD is `67161f432586e2a487040c37b446e96d8c53fa1e`
+(documentation-only successor of source `c717713`); every source member and
+the ZIP remain byte-identical. Commit this review separately before actual
+native123, again with fresh memory samples and ordinary launcher handoff.
+No matching, renewal, publication or updater start has occurred yet.
