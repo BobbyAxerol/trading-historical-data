@@ -230,3 +230,37 @@ this diagnostic does not claim that an unimplemented successor is qualified.
 
 Suggested decision: approve only PREP25Nov04:00VN and hard end27Nov11:00VN,
 keeping the replacement-pair approval and every other limit unchanged.
+
+## Continuation inspection —25Nov13:26VN; no runtime resume
+
+Owner `Bạn làm tiếp đi` was received after the proposed PREP25Nov04:00 had
+already expired. No moving-window substitution or operational start was made.
+The existing authority/STOP/five pending holds and retainedGET40/newGET0 are
+unchanged; actual native116 remains exit1/Pid0/noOOM/restart0. Its memory unit
+is terminal, no F4 container is running and stage9 is absent. Shared current
+day20782 has zero spend/pending, active stop null and no network backoff.
+
+New canonical manifest SHA is
+f2f41597400a3d4a9d4ef5b9b239ad165d3857229e1910168750aad2ac68cf52,
+updated25Nov08:12:37VN. Exact old SHA394e6077... was reconstructed IN MEMORY
+from the two known old leaves and verified; it is not a found saved preimage.
+Existing f4full_manifest.compare performed the FULL typed19-entry comparison:
+ONLY top-level updated_at and datasets[5].audit_sha256 differ. All8OKX entries
+are identical; six-eligible hash remainsc6330256630f59a97109d656e3d8ba8532b1335af9047c3fde7ea49a86d3c89c.
+Independent4393B audit statuspass/SHA
+600796b5d0d7f20dc1a0bd3715cdaebb7c631253e97dfbef28c5ce869a75222f
+matches the new field. No read pin/authority/config or canonical file changed.
+
+Under unchanged ordinary day caps, PREP25Nov18:00/hard27Nov11:00 does NOT
+pack the full pipeline; hypothetical hard28Nov11:00 does. To avoid proposing
+another fixed PREP that can expire before the next owner reply, the complete
+unactivated proposal uses one immutable4h/96h window fixed once at first prep,
+not an automatic retry/clock reset. Read-only13:33VN arithmetic gives full
+5935CPU/78534148096readB/2252341248outputB within the SAME6000CPU/128GiB/4GiB;
+old prices pack finalization28Nov10:32VN in that example. None is fresh-source
+qualification, a completion promise or permission to start under this record.
+
+See [single window + metadata proposal](OKX_F4_REPLACEMENT_WINDOW_AND_METADATA_20261125.md).
+Existing replacement-pair approval is retained; only the expired clock and
+strictly bounded metadata handoff need the additional explicit decision.
+Disposition: RETAINED_NOT_RESUMED_EXPIRED_PREP_AND_METADATA_READ_PIN_DRIFT.
