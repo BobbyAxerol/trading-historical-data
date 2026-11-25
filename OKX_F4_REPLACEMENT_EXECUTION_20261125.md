@@ -50,3 +50,122 @@ Native118 is FROZEN, not executed or qualified:
 
 This is the separate configuration/pin commit required before actual start.
 Both real RAM profiles, matching, CREATE and fresh full FIT remain required.
+
+## Actual native118 PASS
+
+The actual container primus-hmd-f4-production18-native-118-2g ran from
+25Nov07:28:05.523951026UTC to07:29:35.425532439UTC. It exited0/Pid0,
+noOOM/restart0. All1473 tests PASS, failures0/errors0/skips0. Measured
+87.933623CPU-seconds,88.923315wall-seconds,1521975768read/decodeB and
+peakRSS312804KiB. The parent action is PASS; its FULL315CPU/2684354560readB/
+134217728outputB/660wall debit remains charged, without refund.
+
+The memory-a handoff unit also stopped cleanly. Native119 must reuse the
+same ZIP and test-ID list, with its own frozen-config pin and fresh actual
+memory samples. The shared memory-wait clock began07:27:30UTC and is NOT
+restarted while waiting for the normal build slot.
+
+## Shared-slot wait exhausted before native119 — retained checkpoint
+
+Read-only closeout at25Nov07:57:58UTC /14:57:58VN verified:
+
+- native118 parent action remains PASS.
+- No action-freeze_b-intent.json, action-native_b-intent.json or
+  native-119-1g directory exists. No119 native right was consumed.
+- Stage9 is absent; no new GET, matching, CREATE, market, publication or
+  updater commissioning was started by this replacement.
+- The canonical manifest is still
+  f2f41597400a3d4a9d4ef5b9b239ad165d3857229e1910168750aad2ac68cf52.
+- The actual normal build slot remains held by PID3599809, cwd
+  /home/bobby/portal-t3-core-20261122. This session did not signal, cap,
+  modify or bypass that other session.
+
+Four bounded queue waits exited124 BEFORE any freeze_b intent; two normal
+nonwaiting checks exited75 with no job started. These are slot refusals,
+not failed native tests or retries. No waiting command is left behind.
+
+The SAME memory-wait first epoch1795591651.68505 plus1800seconds expired at
+1795593451.68505 (25Nov07:57:31.68505UTC). The controller did not reset it,
+manufacture a failed119 result or write a fictional STOP. The immutable
+4h/96h authority, five holds, unused renewal and all previous charges remain
+untouched. Further execution requires the shared slot to become available
+and explicit authority to extend this exhausted memory-wait clock; the
+remaining PREP/whole-chain deadlines are not implicitly changed.
+
+## Proposed one native119 memory handoff — not activated
+
+At25Nov08:30UTC, native118 remains PASS, freeze_b/native119/stage9 are
+absent, and the same Portal PID3599809 still holds the normal slot. Its
+observed process tree is sleeping bash -> bash -> bash -> sudo -> docker;
+this is NOT proof that its Docker workload is idle or safe to terminate.
+No application-private files, argv, environment or secrets were inspected.
+
+The owner approved continuing F4 after the incremental/backfill discussion.
+That instruction is NOT recorded as an invented new clock/quota. The exact
+narrow continuation proposed for a separate decision is:
+
+1. Preserve all511 frozen source members, native118 PASS, old clocks/STOPs,
+   all five holds, prior charges and the SAME unused native119 right. No
+   replacement ZIP, second candidate,118 rerun or native/market retry.
+2. Permit ONE separate external handoff helper and its tiny generated stdlib
+   fixtures, outside the frozen511-member closure. It must authenticate the
+   approved append-only clock receipt, actual118 terminal PASS and frozen119
+   pins; it may not patch, monkeypatch or impersonate the frozen controller.
+   The helper is qualified by its own fixtures/actual kernel receipts, not
+   falsely claimed to have been tested by the earlier1473-case suite.
+3. Allow at most10minutes of new source/fixture preparation, then a bounded
+   normal-slot/memory handoff. All new waiting ends absolutely at
+   25Nov09:00UTC /16:00VN, not30minutes from a later retry. Before an action,
+   authenticate that the FULL unconsumed path still fits the unchanged
+   PREP end25Nov11:05:08UTC /18:05:08VN; hard end remains29Nov14:05:08VN.
+4. The old memory-wait-first.json stays byte-identical. A separate immutable
+   continuation receipt links that expired clock and the new approval. Use
+   three ACTUAL >=8GiB host-memory samples15seconds apart; the last sample
+   must be <=60seconds old at the existing native_b admission. Same-PID
+   normal primus-build handoff, no slot bypass/idle-slot ownership, own idle
+   profile0.25CPU/512MiB/noSwap, existing native profile1CPU/1GiB. A busy slot
+   or refusal must not reset a receipt, clock, native right or reservation.
+5. All new prep/tests/handoff/commit overhead receives a FULL60CPU-second/
+   64MiB-read/8MiB-output debit (30CPU source plus30CPU handoff), including
+   this turn's diagnostics. This specifically authorizes use of60 of the
+   previously ungranted65CPU margin, not a financial-cap increase or refund.
+   Full retained/replacement upper becomes5995CPU/78601256960readB/
+   2260729856outputB, within the SAME6000CPU/128GiBread/4GiBout allocation.
+   No sixth hold and no increase to whole-F/day/growth/start/resource caps.
+6. Freeze/pin119 only through the normal available slot. On valid handoff,
+   run119 ONCE, then the already approved matching/CREATE/FIT/renewal/canary/
+   scheduled/publication/timer/actual-observation chain, ONLY on PASS.
+   No added GET, market start, provider retry, raw deletion, historical fetch,
+   environment/image build, push/merge or intervention in the Portal session.
+7. If this cannot be implemented without modifying a frozen member, a full
+   remaining FIT fails, the slot stays busy past09:00UTC or a real action
+   fails, retain receipts and STOP; no further automatic clock extension.
+
+Suggested exact decision: `Duyet mot handoff119:60CPU/64MiB/8MiB,
+het09:00UTC25Nov;giu ZIP,PREP,hard-end va moi tran khac`.
+The Portal owner must separately finish/release its slot; no permission to
+stop its workload is requested or implied. This section is a PROPOSAL only.
+
+## Native119 handoff approved —25Nov08:37:48UTC
+
+Owner decision: `Duyệt hết nhé`, approving the exact preceding seven-item
+proposal. First action epoch1795595868; new external source/fixture preparation
+ends1795596468 (08:47:48UTC). All new waiting ends1795597200 (09:00UTC/16:00VN),
+never from a later retry. Original PREP1795604708 and hard end1795935908 stay.
+The previous proposal bytes, SHA91129739db79fbc8d2049d53eba33c802a9f165ea0f27f1ac757fd3f55c27192,
+and original expired memory clock remain immutable historical evidence.
+
+The separate external helper/test are NOT members of the frozen511 closure
+and NOT claimed to have passed the earlier1473-suite. They can only qualify
+the memory handoff into the unchanged existing native_b controller. A normal
+slot must first freeze119 and permit a separate config-pin commit. No busy
+slot bypass, Portal intervention, original-clock reset or retry is authorized.
+
+Full60CPU/64MiBread/8MiBout covers this turn's preparation, fixtures, commits,
+diagnostics and handoff; full inclusive price5995CPU/78601256960readB/
+2260729856outB stays inside existing6000CPU/128GiBread/4GiBout. No sixth hold.
+
+External qualification:8 tiny stdlib/generated-receipt fixtures PASS/0skip.
+Read-only verification found all511 local frozen members byte-identical,
+5459198 bytes total; both new helper/test paths are outside that closure.
+The original proposal prefix hash is unchanged. This is NOT native119 PASS.
