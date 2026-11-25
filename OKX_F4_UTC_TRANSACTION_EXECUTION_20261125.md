@@ -70,3 +70,103 @@ Config SHA256: `6f8c1781f0a1637afb32cd8054214d0a7e590e72b10d4df20f165130ff703ff6
 Freeze HEAD `ec22678bd9e3cedb654abce311177b383e9de71a`; all source member
 bytes still match the original candidate. The only intervening commit was
 the separate configuration record. No new source candidate or retry.
+
+## Native121 observed PASS; matching underway
+
+Native121 actual container
+`fe6240d1d79766b20b9fc8d53707c5c8dd86147bb815788a910f8994eb302689`:
+1531tests PASS,0errors/0failures/0skips,90.246398CPU-s,
+90.853937683s wall,1522291136read/decodeB,314740KiB peak RSS.
+Actual1GiB/noSwap/1CPU, exit0/noOOM/restart0, same ZIP and exact suite.
+
+Before matching, actual terminal registry:23native/13matching/4CREATE/
+40containers, below unchanged27/22/10/62 ceilings. The original91 links,
+old stage9 renewal and all three consumed PREP renewal sets were rechecked
+read-only: nine identified token sets including the unused new token;
+current renewal links0. No history or counter was edited.
+
+The single finite matching has started offline from the frozen ZIP.
+Ongoing matching, CREATE/noSTART, fresh COMPLETE price, renewal, canary,
+publication and installed updater observations remain conditional; no
+commissioning result is asserted by this intermediate record.
+
+## Finite matching terminal STOP —25Nov2026 10:54:42UTC
+
+The single authorized finite matching is **STOP_RETAINED_NO_RETRY**.
+Container `64a35bec30f9172ed0cbd8a15b164abbd731cce1d4cab855e63f3a333299465a`
+actually exited1, PID0, noOOM, restart0. It ran offline with canonical
+storage read-only. Parent observation took617.225332447s; the worker recorded
+570.038707CPU-s/604.318996275s wall/4471025686read-decodeB and143576KiB
+peak RSS. The forward CPU fence deliberately stops before the600CPU limit,
+at570CPU (30CPU reserved for safe closeout), and caused the underlying
+`F4_WORKER_CPU_READ_TEMP_OUTPUT_GROWTH_OR_TIME_STOP` QualificationError.
+The parent then rejected the nonzero exit; its empty AssertionError is not
+the root cause and is not a data-quality diagnosis.
+
+### Root cause and responsibility
+
+The new `f4utc_authority.authenticated_deadline()` calls full `authority()`
+on every ledger guard. It did not reuse the bounded immutable-ancestry cache
+already implemented in `f4replacement.authenticated_deadline()`. Observed
+ledger checks:33758calls/474.286325802CPU-s, about83.2% of worker CPU.
+The completed physical-SHA phase alone cost508.291750CPU-s for9752files/
+1412234859referencedB. It checked every physical hash, but this is NOT full
+matching PASS: later reader/placement/whole-pipeline steps were not completed.
+
+This is an implementation performance defect introduced by the new adapter,
+not an OOM, insufficient RAM, provider failure or proven payload corruption.
+Both native test receipts remain genuine PASS for their exact ZIP; they
+did not certify this real-density performance gate.
+
+### Accounting and retained state
+
+- Preserve the FULL finite posted upper:630CPU-s/17246978048readB/
+  411041792outputB, not just measured usage; no refunds or retry rights.
+- Actual retained lineage registry after terminal inspection:
+  23native/14matching/4CREATE/41containers; no new ongoing/CREATE/market start.
+- New PREP has0GET/0response; all six PREP financial holds remain pending
+  and fully reserved. They are accounting holds, not running workers.
+- Shared read-only status:pending0, active stop null, historical stop
+  acknowledged; charged20GET/99432responseB/100000CPU-ms/22528wall-ms/
+  67108864readB/33554432outputB, unchanged from before this card.
+- Stage9 still absent. No renewal/canary/scheduled/CAS/publication, timer,
+  updater, image build/pull, environment change, historical fetch or deletion.
+- Manifest is still
+  `f2f41597400a3d4a9d4ef5b9b239ad165d3857229e1910168750aad2ac68cf52`.
+- This new execution root occupies4923392allocatedB (about4.70MiB), not
+  the313991168B retained-lineage growth baseline reported by the worker.
+  `/dev/sda` volume available1083623059456B at closeout (about1.084TB decimal).
+
+### Immutable failure evidence
+
+Physical root:
+`/mnt/primus_market_data_01/primus/historical-market-data/state/okx_historical/phase_f_finish/20261115-F-v1/f4-utc-transaction-20261125-v1`.
+
+| Relative evidence | SHA256 |
+| --- | --- |
+| `STOP.json` | `87f26489fda42240470e70d35f2a2ae6fb649b809fc75569992574c1a1de6985` |
+| `action-finite-result.json` | `c8d6cc18539b034a814bc2411ca4dee9f8afb64bf51072fa2543fbdf5f9cb4f6` |
+| `full-density-clock-corrected/finite/result.json` | `78792d9b41e4a370c03bf76d7099143ac63759e0939c4f6b2971cf9504cec455` |
+| `full-density-clock-corrected/finite/terminal.json` | `2339f2b3996b74c6bb563261cbd109d8c20fd52c681975a7439000150150919d` |
+| `full-density-clock-corrected/finite/inspect.json` | `3fc5078d89d95b7e664177e574cee2d9cf295525a3956262c8bf0c3a1fa78dc9` |
+
+### Required successor, NOT activated
+
+Do not hotpatch this frozen candidate, clear STOP, reuse an intent, relabel
+the completed hash phase as full PASS or spend the unused downstream starts.
+The approved card expressly stops on actual gate failure and forbids retry.
+
+The narrow corrective design is to reuse the existing bounded ancestry-cache
+pattern: re-read and hash ALL immutable witness rows on every call, pin the
+new authority as well as its ancestors, deep-validate initially and at most
+15s between validations, bind to the same DB connection/context, reject any
+pin change or monotonic-clock reversal, and bound cached connections. Never
+cache mutable lease/STOP/ACK/counters, waive a check or reduce the price margin.
+Add tamper/clock/context/DB-isolation regressions and a guard-density fixture
+before a new freeze; a small-fixture speed result is not real matching PASS.
+
+A new candidate plus its two native profiles and finite/ongoing qualification
+needs explicit corrective execution authority and fully priced cumulative
+resources. The old card, receipts, holds, charges and fixed clocks stay intact.
+No corrective source or runtime has been activated in this closeout. F4 and
+the broader data goal remain incomplete; no completion claim is made.
