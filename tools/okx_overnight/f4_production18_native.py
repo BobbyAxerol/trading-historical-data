@@ -100,6 +100,8 @@ if CONTEXT:
         DOC='OKX_F4_UTC_TRANSACTION_EXECUTION_20261125.md'
     if CONTEXT['name']==f4r_context.CACHE_NAME:
         DOC='OKX_F4_UTC_CACHE_EXECUTION_20261125.md'
+    if CONTEXT['name']==f4r_context.PREFREEZE_NAME:
+        DOC='OKX_F4_PRE_FREEZE_EXECUTION_20261125.md'
 MIB, GIB = 1024**2, 1024**3
 NEW = tuple('tests.test_okx_finish_f4_'+name for name in (
     'worker', 'controller', 'whole_fit', 'operations', 'schedule', 'amendment',
@@ -204,9 +206,11 @@ if CONTEXT and CONTEXT['name'] in f4r_context.UTC_CONTEXTS:
     NEW+=('tests.test_okx_f4_utc_admission','tests.test_okx_f4_transaction_costs',
         'tests.test_okx_f4_utc_recovery_plan','tests.test_okx_f4utc_authority',
         'tests.test_okx_f4utc_control')
-if CONTEXT and CONTEXT['name']==f4r_context.CACHE_NAME:
+if CONTEXT and CONTEXT['name'] in f4r_context.CACHE_CONTEXTS:
     NEW+=('tests.test_okx_f4_utc_cache_requalification_plan',
         'tests.test_okx_f4cache_authority','tests.test_okx_f4cache_control')
+if CONTEXT and CONTEXT['name']==f4r_context.PREFREEZE_NAME:
+    NEW+=('tests.test_okx_f4cache_prefreeze',)
 SOURCE_ROOTS = (MODULE, 'tools/okx_overnight/f4_production18.py',
     'tools/okx_overnight/f4complete_activation.py',
     'tools/okx_overnight/f4complete_preflight.py',
@@ -244,8 +248,10 @@ if CONTEXT and CONTEXT['name']==f4r_context.REPLACEMENT_NAME:
     SOURCE_ROOTS+=('tools/okx_overnight/f4replacement_control.py',)
 if CONTEXT and CONTEXT['name'] in f4r_context.UTC_CONTEXTS:
     SOURCE_ROOTS+=('tools/okx_overnight/f4replacement_control.py','tools/okx_overnight/f4utc_control.py')
-if CONTEXT and CONTEXT['name']==f4r_context.CACHE_NAME:
+if CONTEXT and CONTEXT['name'] in f4r_context.CACHE_CONTEXTS:
     SOURCE_ROOTS+=('tools/okx_overnight/f4cache_control.py',)
+if CONTEXT and CONTEXT['name']==f4r_context.PREFREEZE_NAME:
+    SOURCE_ROOTS+=('tools/okx_overnight/f4cache_prefreeze_control.py',)
 
 
 def sha(raw): return hashlib.sha256(raw).hexdigest()
@@ -265,7 +271,7 @@ def call(argv, timeout=20):
 
 
 def folder_for(attempt, memory_gib):
-    numbers=((122,123) if CONTEXT and CONTEXT['name']==f4r_context.CACHE_NAME else
+    numbers=((122,123) if CONTEXT and CONTEXT['name'] in f4r_context.CACHE_CONTEXTS else
         (120,121) if CONTEXT and CONTEXT['name']==f4r_context.UTC_NAME else
         (118,119) if CONTEXT and CONTEXT['name']==f4r_context.REPLACEMENT_NAME else
         (116,117) if CONTEXT and CONTEXT['name']==f4r_context.BINDING_NAME else
@@ -457,7 +463,7 @@ def r_prior(attempt,memory_gib):
             policy=f4r_context.authority_module(CONTEXT['name'])
             with approved.sqlite3.connect((approved.activation.RUN/'budget.sqlite').as_uri()+'?mode=ro',uri=True) as db:
                 policy.pending(db,now_ms=int(time.time()*1000))
-            first_no=(122 if CONTEXT['name']==f4r_context.CACHE_NAME else
+            first_no=(122 if CONTEXT['name'] in f4r_context.CACHE_CONTEXTS else
                 120 if CONTEXT['name']==f4r_context.UTC_NAME else
                 118 if CONTEXT['name']==f4r_context.REPLACEMENT_NAME else
                 116 if CONTEXT['name']==f4r_context.BINDING_NAME else
@@ -1050,8 +1056,9 @@ def freeze(attempt=1, memory_gib=2):
         if CONTEXT['name']==f4r_context.UTC_NAME:
             retained=json.loads(read(f4r_context.CONTROL/policy.parent.ROOT_NAME/'native-118-2g/config.json'))['params']['expected_test_ids']
             assert len(retained)==1473 and not (Counter(retained)-Counter(ids)),'F4UTC_ALL1473_IDS_RETAINED'
-        if CONTEXT['name']==f4r_context.CACHE_NAME:
-            retained=json.loads(read(f4r_context.CONTROL/policy.parent.ROOT_NAME/'native-120-2g/config.json'))['params']['expected_test_ids']
+        if CONTEXT['name'] in f4r_context.CACHE_CONTEXTS:
+            utc_root=(policy.UTC_ROOT_NAME if CONTEXT['name']==f4r_context.PREFREEZE_NAME else policy.parent.ROOT_NAME)
+            retained=json.loads(read(f4r_context.CONTROL/utc_root/'native-120-2g/config.json'))['params']['expected_test_ids']
             assert len(retained)==1531 and not (Counter(retained)-Counter(ids)),'F4CACHE_ALL1531_EXECUTIONS_RETAINED'
             required=('tests.test_okx_f4utc_authority.UTCDeadlineCacheTests.',
                 'tests.test_okx_f4_utc_cache_requalification_plan.',

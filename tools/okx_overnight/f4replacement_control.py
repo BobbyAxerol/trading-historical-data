@@ -57,11 +57,11 @@ def actual_start_counts():
         family=('native' if match and int(match[1])>=84 else
             'matching' if name.startswith('primus-hmd-f4-full-f4-') and any(v in name for v in
                 ('commissioning-completion','stage9-reschedule','prep-accounting-closeout',
-                 'rewindow','bootstrap-night','calendar-window','single-successor','pre-native-binding','replacement-window','utc-transaction','utc-cache-correction')) else
+                 'rewindow','bootstrap-night','calendar-window','single-successor','pre-native-binding','replacement-window','utc-transaction','utc-cache-correction','utc-cache-prefreeze')) else
             'create' if name in ('primus-hmd-okx-f4-commission-stage9-canary-gap-precreate',
                 'primus-hmd-okx-f4-bootstrap-night-precreate','primus-hmd-okx-f4-window-corrected-precreate',
                 'primus-hmd-okx-f4-replacement25-precreate','primus-hmd-okx-f4-utc25-precreate',
-                'primus-hmd-okx-f4-utc-cache25-precreate') else None)
+                'primus-hmd-okx-f4-utc-cache25-precreate','primus-hmd-okx-f4-cache-prefreeze25-precreate') else None)
         if family:selected.append((short,name,family))
     values=[]
     for short,name,family in selected:

@@ -74,7 +74,9 @@ BINDING_NAME='F4_PRE_NATIVE_BINDING_REPAIR_20261124'
 REPLACEMENT_NAME='F4_REPLACEMENT_WINDOW_METADATA_20261125'
 UTC_NAME='F4_UTC_TRANSACTION_COMPLETE_20261125'
 CACHE_NAME='F4_UTC_CACHE_REQUALIFICATION_20261125'
-UTC_CONTEXTS=(UTC_NAME,CACHE_NAME)
+PREFREEZE_NAME='F4_UTC_CACHE_PREFREEZE_20261125'
+CACHE_CONTEXTS=(CACHE_NAME,PREFREEZE_NAME)
+UTC_CONTEXTS=(UTC_NAME,*CACHE_CONTEXTS)
 SINGLE_CONTEXTS=(SINGLE_NAME,SINGLE_CORRECTED_NAME,BINDING_NAME,REPLACEMENT_NAME,*UTC_CONTEXTS)
 REWINDOW_CONTEXTS=(REWINDOW_NAME,REWINDOW_CORRECTED_NAME,BOOTSTRAP_NIGHT_NAME,*WINDOW_CONTEXTS,*SINGLE_CONTEXTS)
 CLOSEOUT_CONTEXTS=(CLOSEOUT_NAME,CACHED_NAME,PRODUCER_NAME,*REWINDOW_CONTEXTS)
@@ -103,7 +105,9 @@ def selected(value=None):
 
 
 def authority_module(name):
-    if name==CACHE_NAME:
+    if name==PREFREEZE_NAME:
+        from tools.okx_overnight import f4cache_prefreeze as authority
+    elif name==CACHE_NAME:
         from tools.okx_overnight import f4cache_authority as authority
     elif name==UTC_NAME:
         from tools.okx_overnight import f4utc_authority as authority
@@ -193,7 +197,7 @@ def context():
             prep_end=(f4commission_requal.PREP_END if name==COMMISSION_REQUAL_NAME else authority.PREP_END),
             token=authority.TOKEN,worker_token=authority.WORKER_TOKEN,
             manifest=authority.MANIFEST,origin=CONTROL/'f4-shared/canonical-origin-stage9.json',
-            native_pair=(('native-122-2g','native-123-1g') if name==CACHE_NAME else
+            native_pair=(('native-122-2g','native-123-1g') if name in CACHE_CONTEXTS else
                 ('native-120-2g','native-121-1g') if name==UTC_NAME else
                 ('native-118-2g','native-119-1g') if name==REPLACEMENT_NAME else
                 ('native-116-2g','native-117-1g') if name==BINDING_NAME else

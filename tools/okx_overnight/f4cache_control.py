@@ -139,7 +139,9 @@ def commissioning():
     from tools.okx_overnight import f4single_control, f4now_waiter as waiter
     from tools.okx_overnight import f4_production18_runtime as runtime
     import subprocess
-    f.require(a.selected() and os.environ.get('PRIMUS_HMD_F4_CACHE_APPROVED') == 'approved',
+    policy = c.authority_module(os.environ.get(c.KEY))
+    f.require(os.environ.get(c.KEY) in (c.CACHE_NAME, c.PREFREEZE_NAME) and policy.selected()
+              and os.environ.get('PRIMUS_HMD_F4_CACHE_APPROVED') == 'approved',
               'F4CACHE_COMMISSIONING_EXACT_OWNER_CONTEXT')
     f4single_control.renew_admit_canary()
     cfg = runtime.approved_config()
@@ -152,11 +154,11 @@ def commissioning():
         '--property=Slice=primus-build.slice', '--property=CPUQuota=25%',
         '--property=MemoryMax='+str(512*1024**2), '--property=MemorySwapMax=0',
         '--property=TasksMax=128', '--property=Restart=no',
-        '--property=RuntimeMaxSec='+str(max(1, int(a.DEADLINE-time.time()))),
-        '--setenv=PRIMUS_HMD_FINISH_F_APPROVED=approved', '--setenv='+c.KEY+'='+c.CACHE_NAME,
+        '--property=RuntimeMaxSec='+str(max(1, int(policy.DEADLINE-time.time()))),
+        '--setenv=PRIMUS_HMD_FINISH_F_APPROVED=approved', '--setenv='+c.KEY+'='+os.environ[c.KEY],
         '/usr/bin/python3', '-I', '-B', '-c', code]
     exclusive_json(c.context()['root']/'waiter-launch-intent.json', dict(argv=args,
-        source_zip_sha256=pin, deadline_epoch=a.DEADLINE, no_idle_build_slot=True))
+        source_zip_sha256=pin, deadline_epoch=policy.DEADLINE, no_idle_build_slot=True))
     subprocess.run(args, check=True, timeout=20)
     exclusive_json(c.context()['root']/'waiter-launched.json', dict(unit=waiter.UNIT,
         status='CANARY_PASS_FROZEN_WAITER_STARTED_NOT_COMMISSIONED', source_zip_sha256=pin))

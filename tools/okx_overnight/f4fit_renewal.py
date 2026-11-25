@@ -44,6 +44,8 @@ if c.context() and c.context()['name'] in c.COMMISSION_CONTEXTS:
             CONFIG='configs/okx_f4_utc_transaction_renewal_20261125.json'
         if c.context()['name']==c.CACHE_NAME:
             CONFIG='configs/okx_f4_utc_cache_renewal_20261125.json'
+        if c.context()['name']==c.PREFREEZE_NAME:
+            CONFIG='configs/okx_f4_cache_prefreeze_renewal_20261125.json'
 def items():
     return [dict(variant='latest',kind=k,instrument=asdict(Instrument(b+'-USDT-SWAP','SWAP',b,'USDT')),
         path=METRIC_ROUTES[k],params=dict(instId=b+'-USDT-SWAP',period='5m',limit='100'))

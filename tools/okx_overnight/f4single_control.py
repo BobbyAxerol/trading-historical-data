@@ -29,7 +29,7 @@ def forecast(prices,shared,*,now_ms,prep_wall_millis):
     result=calendar_fit(dict(prices,prep_debit=a.PRICING_PREP),now_ms=now_ms,
         charged=shared['charged'],prep_wall_millis=prep_wall_millis,policy=a)
     steps=result['calendar']['plan']['steps']
-    if a.__name__.endswith(('.f4binding_repair','.f4replacement','.f4utc_authority','.f4cache_authority')):
+    if a.__name__.endswith(('.f4binding_repair','.f4replacement','.f4utc_authority','.f4cache_authority','.f4cache_prefreeze')):
         # The owner amended the complete calendar, NOT the dated grant.
         # calendar_fit has packed every transaction under its actual UTC-day
         # cap; later days retain ordinary caps and need no synthetic rollover.

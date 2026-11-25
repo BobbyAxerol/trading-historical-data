@@ -40,6 +40,9 @@ if os.environ.get(c.KEY)==c.UTC_NAME:
 if os.environ.get(c.KEY)==c.CACHE_NAME:
     UNIT_PREFIX='primus-hmd-okx-f4-utc-cache-'
     UNIT=UNIT_PREFIX+'waiter-20261125.service'
+if os.environ.get(c.KEY)==c.PREFREEZE_NAME:
+    UNIT_PREFIX='primus-hmd-okx-f4-cache-prefreeze-'
+    UNIT=UNIT_PREFIX+'waiter-20261125.service'
 
 def read(path):return json.loads(r.read(path,65536))
 
