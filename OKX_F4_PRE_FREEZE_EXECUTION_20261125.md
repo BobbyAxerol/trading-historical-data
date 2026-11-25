@@ -176,3 +176,25 @@ Reusing unchanged native/matching proofs is preferable to running them again,
 but it does not itself authorize recovery, a fresh20GET or changed authority.
 No new recovery runtime, publication, timer, historical backfill or deletion
 was performed. These are the final facts for this card, not a completion claim.
+
+## Owner-requested recovery preparation —25Nov2026
+
+Owner then requested “Làm tiếp nhé, duyệt, đừng để bị nhầm nữa”. Source-only
+runtime preflight committed separately as `e354b2f`:14tiny stdlib fixtures
+PASS/0skip; actual reader Python3.12.13/Arrow24/Pandas2.3.3/DuckDB1.5.5
+PASS with an in-memory exact Decimal Parquet/Zstd/DuckDB round trip.
+Actual system Python refuses BEFORE dependency import. No install needed.
+This is a check-only preparation, not a claim that the old entrypoint is
+fixed or that recovery/admission has run.
+
+Read-only recheck: old commissioning MainPID0/exit1, no stage9 market worker,
+both exact holds still PENDING, consumed20GET unchanged. All529 OLD qualified
+ZIP members still byte-identical, same ZIP hash; manifest still f2f41597…cf52.
+Root filesystem132GiB available; volume1009GiB available. Private stage9
+about1.9MiB; no data downloads, copy, deletion or new image in this round.
+
+The complete numerical/clock amendment is PROPOSED, not installed, in
+`OKX_F4_HOST_PRESTART_RECOVERY_20261125.md`. It retains the failed Work FULL,
+avoids repeating a canary in an exhausted original UTC-day read/output
+envelope, and prices a new source renewal explicitly. No old quota/token,
+authority, intent, stage, ledger clock or manifest was changed during prep.
