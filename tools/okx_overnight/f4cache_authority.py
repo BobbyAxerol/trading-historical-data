@@ -20,7 +20,10 @@ PROPOSAL = '052aa9d852c9d93e57ca22a66c06eabf82ff795018b3d70dc3d30e0165b8689b'
 OWNER = 'Duyệt F4 UTC-CACHE REQUALIFICATION đúng card'
 TABLE = 'f4_utc_cache_requalification_20261125'
 ROOT_NAME = 'f4-utc-cache-correction-20261125-v1'
-OLD_ROOT_NAME = parent.ROOT_NAME
+# OLD_ROOT_NAME is the inherited native102 ancestry, not the immediate UTC
+# failure root. Native freeze must still authenticate that complete lineage.
+OLD_ROOT_NAME = parent.OLD_ROOT_NAME
+RETAINED_ROOT_NAME = parent.ROOT_NAME
 OLD_AUTHORITY = '11c8633dbac7c31736a6c3d7719d58fd1b3086867c304baec7f046c09551d0df'
 TOKEN, PREP = parent.TOKEN, dict(parent.PREP)
 EXTRA_TOKEN = hashlib.sha256(b'F4-UTC-CACHE-20261125-ONE-OFFLINE-SEVENTH-PREP').hexdigest()

@@ -20,7 +20,7 @@ RETAINED = {
 
 
 def retained():
-    root = c.CONTROL/a.OLD_ROOT_NAME
+    root = c.CONTROL/a.RETAINED_ROOT_NAME
     facts = {}
     for name, pin in RETAINED.items():
         f.require(common.sha(common.read(root/name)) == pin, 'F4CACHE_KEEP_EXACT_FAILURE_EVIDENCE')
@@ -85,7 +85,7 @@ def begin():
     from tools.okx_overnight.f4_utc_cache_requalification_plan import projected_starts
     projected = projected_starts(counts['counts'])
     names, host, health = f4full_measure.preflight_names(), ctl.activation.host(), a.health()
-    old = c.CONTROL/a.OLD_ROOT_NAME
+    old = c.CONTROL/a.RETAINED_ROOT_NAME
     # The failed UTC matching produced no qualified prices. Retain the prior
     # authenticated forecast, clearly not qualification for the cache fix.
     prices = common.doc(c.CONTROL/a.parent.parent.ROOT_NAME/'pre-renewal-qualified-prices.json')

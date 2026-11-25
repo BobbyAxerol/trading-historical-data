@@ -37,6 +37,14 @@ class CacheControlTests(unittest.TestCase):
         self.assertIn('full-density-clock-corrected/finite/terminal.json', control.RETAINED)
         self.assertIn('action-finite-result.json', control.RETAINED)
 
+    def test_immediate_failure_root_does_not_shadow_native102_ancestry(self):
+        self.assertEqual(a.OLD_ROOT_NAME, a.parent.OLD_ROOT_NAME)
+        self.assertEqual(a.RETAINED_ROOT_NAME, a.parent.ROOT_NAME)
+        self.assertNotEqual(a.OLD_ROOT_NAME, a.RETAINED_ROOT_NAME)
+        source = inspect.getsource(control.retained)
+        self.assertIn('c.CONTROL/a.RETAINED_ROOT_NAME', source)
+        self.assertNotIn('c.CONTROL/a.OLD_ROOT_NAME', source)
+
     def test_commissioning_keeps_real_canary_before_idle_waiter(self):
         source = inspect.getsource(control.commissioning)
         self.assertLess(source.index('renew_admit_canary()'), source.index("'waiter-launch-intent.json'"))
