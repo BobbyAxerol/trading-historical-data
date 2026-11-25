@@ -18,6 +18,8 @@ from tools import f4_host_recovery_20261125 as r
 MODULE='tools/f4_host_schedule_20261125.py'
 HOST_FILES=('tools/f4_host_recovery_20261125.py','tools/f4_host_successor_20261125.py',
     MODULE,'tools/check_f4_host_runtime_20261125.py')
+TEST_FILES=('tests/test_f4_host_recovery_20261125.py','tests/test_f4_host_successor_20261125.py',
+    'tests/test_f4_host_schedule_20261125.py','tests/test_f4_host_runtime_preflight_20261125.py')
 PYTHON='/home/bobby/pool_alpha/.venv-hmd-reader/bin/python'
 UNIT='primus-hmd-okx-f4-host-prestart-20261125.service'
 BUNDLE=r.RECOVERY/'host-source.zip'
@@ -57,7 +59,7 @@ def seal():
     r.require(r.sha(worker)==r.ZIP, 'HOST_SCHEDULE_UNCHANGED_WORKER_ZIP')
     commit=r.call(['git','rev-parse','HEAD']).decode().strip()
     files={}
-    for name in HOST_FILES:
+    for name in (*HOST_FILES,*TEST_FILES):
         raw=r.read(r.REPO/name)
         r.require(r.call(['git','show',commit+':'+name])==raw, 'HOST_SCHEDULE_COMMITTED_HOST_SOURCE')
         files[name]=raw
@@ -67,7 +69,7 @@ def seal():
     buffer=io.BytesIO()
     with zipfile.ZipFile(io.BytesIO(worker)) as old,zipfile.ZipFile(buffer,'w',zipfile.ZIP_DEFLATED) as new:
         r.require(len(old.namelist())==len(set(old.namelist()))==529
-            and not set(HOST_FILES)&set(old.namelist()), 'HOST_SCHEDULE_EXPLICIT_HOST_ONLY_ADDITIONS')
+            and not set(files)&set(old.namelist()), 'HOST_SCHEDULE_EXPLICIT_HOST_ONLY_ADDITIONS')
         for name in sorted(old.namelist()):new.writestr(name,old.read(name))
         for name,raw in sorted(files.items()):new.writestr(name,raw)
     payload=buffer.getvalue()
