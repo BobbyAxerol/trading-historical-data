@@ -8,8 +8,8 @@ MIB,GIB=1024**2,1024**3
 
 
 def recovery_policies():
-    from tools.okx_overnight import f4rewindow,f4bootstrap_night,f4calendar_window,f4single_successor,f4binding_repair,f4replacement
-    return (f4rewindow,f4bootstrap_night,f4calendar_window,f4single_successor,f4binding_repair,f4replacement)
+    from tools.okx_overnight import f4rewindow,f4bootstrap_night,f4calendar_window,f4single_successor,f4binding_repair,f4replacement,f4utc_authority
+    return (f4rewindow,f4bootstrap_night,f4calendar_window,f4single_successor,f4binding_repair,f4replacement,f4utc_authority)
 
 
 def build(config,*,policy=authority):
@@ -92,8 +92,10 @@ def build(config,*,policy=authority):
         require(all(installed[k]<=v for k,v in costs(cpu_millis=6000000,read_bytes=160*GIB,
             output_bytes=6*GIB,requests=410,response_bytes=512*MIB).items()),'F4FIT_INSTALLED_REALLOCATION_CAP')
     if selected in commissioning:
-        require(all(finite_price[k]<=v for k,v in costs(cpu_millis=5000000,
-            read_bytes=88*GIB,output_bytes=7*GIB//2,requests=2700,response_bytes=GIB).items()),
+        from tools.okx_overnight import f4utc_authority
+        component=(f4utc_authority.FINITE_COMPONENT if selected is f4utc_authority else
+            costs(cpu_millis=5000000,read_bytes=88*GIB,output_bytes=7*GIB//2,requests=2700,response_bytes=GIB))
+        require(all(finite_price[k]<=v for k,v in component.items()),
             'F4COMMISSION_FINITE_APPROVED_COMPONENT')
         installed={k:finalization[k]+sum(v['transaction'][k] for v in modes.values()) for k in costs()}
         require(all(installed[k]<=v for k,v in costs(cpu_millis=4900000,read_bytes=100*GIB,

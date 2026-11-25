@@ -9,7 +9,7 @@ import time
 from tools.okx_overnight import f4single_successor as a,f4r_context as c,f_finish_budget as f
 from tools.okx_overnight import f4rewindow_control as common
 from tools.okx_overnight.authority import exclusive_bytes,exclusive_json
-if os.environ.get(c.KEY) in (c.BINDING_NAME,c.REPLACEMENT_NAME):a=c.authority_module(os.environ[c.KEY])
+if os.environ.get(c.KEY) in (c.BINDING_NAME,c.REPLACEMENT_NAME,c.UTC_NAME):a=c.authority_module(os.environ[c.KEY])
 
 MODULE='tools/okx_overnight/f4single_control.py'
 PINS={
@@ -29,7 +29,7 @@ def forecast(prices,shared,*,now_ms,prep_wall_millis):
     result=calendar_fit(dict(prices,prep_debit=a.PRICING_PREP),now_ms=now_ms,
         charged=shared['charged'],prep_wall_millis=prep_wall_millis,policy=a)
     steps=result['calendar']['plan']['steps']
-    if a.__name__.endswith(('.f4binding_repair','.f4replacement')):
+    if a.__name__.endswith(('.f4binding_repair','.f4replacement','.f4utc_authority')):
         # The owner amended the complete calendar, NOT the dated grant.
         # calendar_fit has packed every transaction under its actual UTC-day
         # cap; later days retain ordinary caps and need no synthetic rollover.

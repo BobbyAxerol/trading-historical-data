@@ -149,7 +149,8 @@ def prepare():
                     else:
                         from tools.okx_overnight.f4fit_control import actual_prep
                     prep_budget=actual_prep(db)
-                    require(prep_budget['requests']==60 and 0<prep_budget['response_bytes']<=prep.PRICING_PREP['response_bytes'],
+                    require((prep_budget['requests']==80 if CONTEXT['name']==f4r_context.UTC_NAME else prep_budget['requests']==60)
+                        and 0<prep_budget['response_bytes']<=prep.PRICING_PREP['response_bytes'],
                         'F4FIT_ACTUAL_RENEWAL_GETS_NO_SECOND_SETTLEMENT')
         else:
             recovery.pending(db,now_ms=now_ms())

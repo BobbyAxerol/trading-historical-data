@@ -327,9 +327,9 @@ def _daily_audit_transition(cfg,before,actual,*,read_anchor):
     from tools.okx_overnight.f4_production18_protocol import ROOT_FINALIZATION_RESERVE
     require(audit.enabled() and os.getuid()==os.geteuid()==0 and _meter is not None,
         'F4AUDIT_QUALIFIED_ROOT_METER_REQUIRED')
-    replacement=os.environ.get(f4r_context.KEY)==f4r_context.REPLACEMENT_NAME
+    replacement=os.environ.get(f4r_context.KEY) in (f4r_context.REPLACEMENT_NAME,f4r_context.UTC_NAME)
     if replacement:
-        require(CONTEXT and CONTEXT['name']==f4r_context.REPLACEMENT_NAME,
+        require(CONTEXT and CONTEXT['name'] in (f4r_context.REPLACEMENT_NAME,f4r_context.UTC_NAME),
             'F4REPLACE_EXACT_FROZEN_FOREMAN_CONTEXT')
         from tools.okx_overnight.a1_meter import process_io
         replacement_started=(time.monotonic(),time.process_time(),process_io()['rchar'])
@@ -398,7 +398,7 @@ def _daily_audit_transition(cfg,before,actual,*,read_anchor):
         # reservation can obtain another handoff by changing an input hash.
         limits=dict(ROOT_FINALIZATION_RESERVE,wall_millis=120000)
         if replacement:
-            from tools.okx_overnight import f4replacement
+            f4replacement=f4r_context.authority_module(CONTEXT['name'])
             # The first approved handoff was charged before native118. The
             # protected per-day receipts below are this SAME source's later
             # pre-Work anchors, never an extra per-mode allowance.

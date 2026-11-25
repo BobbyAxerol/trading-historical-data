@@ -47,6 +47,22 @@ def retained_links(rows,*,require_renewal):
                 'fb56ee9915eb332d3cb008760b47580aad06ab3cacda75386995330142db60c5',
             'F4WINDOW_CONSUMED_NIGHT_RENEWAL_LINKS_UNCHANGED')
         retained_tokens.add(a.parent.TOKEN)
+    if os.environ.get(c.KEY)==c.UTC_NAME:
+        # Three consumed PREP renewals survive the new sixth hold unchanged.
+        # Their exact link sets are ancestry, not current network authority.
+        for token,total,pin in (
+                ('0a57333c12912b3aac5d5e5d8ff266a86cb185ec762d9065b54e34d3ab4d994f',99325,
+                 'fb56ee9915eb332d3cb008760b47580aad06ab3cacda75386995330142db60c5'),
+                ('da35448f2eb7669aaaef52b0d4ef4054a80763d269ed03b585727eddbd979d61',99425,
+                 'f138524eebe41a401a7e7abf1380c207a28d2dc19d25c8d443223a899184cf65'),
+                ('0e2a4c36541cd14cbd20c14c5757c7dc12f7e72caa6b7c47ce16807ba6396b53',99432,
+                 'a6683b0cfe9b9f7bd412950114645600a62c521bf95a9ff63c52aac8f6970f92')):
+            prior=[tuple(r[k] for k in ('token','finite_token','before_gets','state','response_before','response_bytes'))
+                for r in rows if r['finite_token']==token]
+            f.require(len(prior)==20 and sum(r[-1] for r in prior)==total
+                and hashlib.sha256(f.encoded(sorted(prior))).hexdigest()==pin,
+                'F4UTC_ALL_THREE_CONSUMED_LINK_SETS_IMMUTABLE')
+            retained_tokens.add(token)
     renewed=[r for r in rows if r['finite_token']==a.TOKEN]
     f.require((not renewed and not require_renewal) or (len(renewed)==20
         and sorted(r['before_gets'] for r in renewed)==list(range(20))

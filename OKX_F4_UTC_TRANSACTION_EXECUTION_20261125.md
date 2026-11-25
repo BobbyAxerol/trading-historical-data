@@ -1,0 +1,45 @@
+# F4 UTC-TRANSACTION — execution evidence
+
+Owner approved the complete [card](OKX_F4_UTC_TRANSACTION_COMPLETION_20261125.md)
+with `Duyệt hết nhé` on25Nov2026. This execution record does not amend it.
+
+## Fixed scope and accounting
+
+One new append-only authority and sixth PREP hold:3800CPU-s/64GiB-read/
+2GiB-output/20GET/max16MiB response. All five prior holds and consumed
+renewals are retained, with no refunds. Ordinary UTC-day limits unchanged.
+PREP ends26Nov00:00UTC; hard end remains29Nov07:05:08UTC.
+
+One source candidate: native1202GiB →1211GiB, same ZIP and exact suite;
+one finite matching, one ongoing matching, one CREATE/noSTART. Each start
+requires actual predecessor PASS. Source/config commits are separate.
+No retry, image build/pull, environment change, historical extension or raw
+deletion. A failing actual gate stops with immutable evidence.
+
+After fresh COMPLETE pricing/calendar/lifetime PASS: one renewal → admission
+→ canary in the SAME PID/normal build slot. Only real canary PASS launches
+the frozen idle waiter, which releases the slot while waiting for day gates
+and NATURAL installed executions. Scheduled cycle, three-environment reader
+and user ACL checks, CAS/publication, heartbeat/alert, six-unit installation
+and actual observations still must PASS before F4 is called commissioned.
+
+## Preparation observations
+
+- New authority/controller regression:52PASS (before adding the waiter fixture).
+- An initial host-suite invocation used system Python without pyarrow and
+  failed:1528tests,232errors and1literal-legacy regression failure. It is NOT
+  qualification. The legacy predicate was retained explicitly; no native
+  start or market call was consumed. The full source-preparation debit
+  includes this failed invocation, never refunded.
+- Read-only runtime checks: old replacement root STOP retained; five old
+  PREPs pending; shared pending0; stage9 absent; manifest remains
+  `f2f41597400a3d4a9d4ef5b9b239ad165d3857229e1910168750aad2ac68cf52`.
+- Pure forecast using old qualified prices + conservative new phase model
+  remains packable; it is not fresh qualification or permission to start.
+- Full retained selectors plus UTC regressions using the EXISTING reader
+  Python3.12/pyarrow environment: **1530 tests PASS,112.823s**. Own normal
+  build scope was limited to1CPU/2GiB. No environment was installed/changed;
+  no provider call or native container start was made by that host test.
+
+Frozen hashes, actual native/matching results and commissioning state are
+appended below only after observation; no future success is asserted here.
