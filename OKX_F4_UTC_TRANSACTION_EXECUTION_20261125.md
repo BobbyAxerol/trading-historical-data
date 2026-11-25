@@ -55,3 +55,18 @@ Native120/2GiB config SHA256:
 `693e8a2703b61db41af9d877407747170c2209409b6b7a736668fae622d726ff`.
 Absolute hard end1795935908; no clock reset. This separate configuration
 commit precedes the native start; qualification remains pending observation.
+
+## Native120 observed PASS; native121 freeze
+
+Native120 actual container
+`2df6c1a7cf5ecdab6dcf6093b2f22ecc8f32288088df1200dc1ea7707d6bcddc`:
+1531tests PASS,0errors/0failures/0skips,106.191975CPU-s,
+107.179203060s wall,1522302442read/decodeB,312728KiB peak RSS.
+Actual container exit0/noOOM/restart0; no provider/network or canonical mount.
+This qualifies only the2GiB profile, not commissioning.
+
+Native121/1GiB freeze retains the SAME520 members,1531IDs/hash and ZIP above.
+Config SHA256: `6f8c1781f0a1637afb32cd8054214d0a7e590e72b10d4df20f165130ff703ff6`.
+Freeze HEAD `ec22678bd9e3cedb654abce311177b383e9de71a`; all source member
+bytes still match the original candidate. The only intervening commit was
+the separate configuration record. No new source candidate or retry.
