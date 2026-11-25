@@ -95,3 +95,34 @@ are next, conditional on PASS; this is not yet commissioning/publication.
 At this check root filesystem has132GiB available and data volume1010GiB;
 new pre-freeze root holds about4.65MB logical metadata/ZIP/proof only.
 No new image, payload copy, raw deletion or extra allocation was made.
+
+## Fresh real-density pair, CREATE and pre-renewal calendar PASS
+
+Both matching containers exited0/noOOM/restart0, no provider requests.
+Finite:305.726901CPU-s/338.759736wall-s/9045423293read-decodeB/
+269844KiB peak RSS. Ongoing:526.031713CPU-s/551.139644wall-s/
+12693007262read-decodeB/267432KiB peak RSS. Full physical hash scan
+verified9752 files/1412234859 referenced bytes. The original1361637 events,
+all original payload paths and IDs were retained; no original Parquet rewrite.
+These are actual private qualification results, not consumer acceptance.
+Finite `worker_old` phase239.174210CPU-s remains below its240CPU source
+bound, but with limited CPU headroom; do not silently increase that bound.
+Ongoing venue/ETH-REST phases196.738938/213.464093CPU-s respectively.
+
+CREATE/noSTART returned `ACTUAL_CREATE_INSPECT_NO_START_NOT_KERNEL_OR_MARKET_PROOF`,
+container `06630d86098ce543b8256e577d1c7c7592aa5f7a32868afc9241cae5cb169a69`.
+Fresh COMPLETE calendar/lifetime/price gates PASS before GET. Forecast
+remains `FIT_NOT_ADMISSION`/`FORECAST_PACKABLE_NOT_ADMISSION`; the real
+same-PID admission still has to recheck current ledger/day/manifest/health.
+No unknown/unpriced terms or exceeded fields. Inclusive new upper
+45145468CPU-ms/915110483508readB/29546774528outputB/3190GET remains within
+unchanged46600000CPU-ms/927712935936readB/32212254720outputB/3200GET caps.
+This includes retained failed work and FULL posted PREP, not actual-fast refunds.
+
+Ordered `renewal_config` PASS. Exact printed config is separately committed
+at `configs/okx_f4_cache_prefreeze_renewal_20261125.json`, SHA256
+`145678150b77362755d871aa6415e7c3ec28901ec86bc7e7019e43aef37fc791`.
+It retains the SAME original unused UTC token20GET/16MiB, original60 proof,
+source commit/ZIP and hard/PREP clocks. Five instruments×four native metrics,
+no new allocation. Next conditional action is renewal→SAMEPID admission/
+canary→frozen background waiter, only on PASS. Updater not commissioned yet.
