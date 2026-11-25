@@ -81,3 +81,17 @@ Its recorded freeze HEAD is `67161f432586e2a487040c37b446e96d8c53fa1e`
 the ZIP remain byte-identical. Commit this review separately before actual
 native123, again with fresh memory samples and ordinary launcher handoff.
 No matching, renewal, publication or updater start has occurred yet.
+
+## Native123 actual PASS — both frozen profiles qualified
+
+Native123 actual exit0/noOOM/restart0,1579PASS/0skip;
+91.311521CPU-s/91.783804wall-s/1533317326read-decodeB/
+315452KiB peak RSS. Kernel1CPU/1GiB/noSwap/netnone.
+Identical ZIP `760d7bcb5cc9e9fe916b3a5bf03771be14209bbf2a49449a4052d29415c07825`
+and identical execution-ID hash in both actual container receipts.
+The old failed STOP/result hashes remain unchanged. No new STOP in the
+pre-freeze root. Matching finite→ongoing, CREATE and fresh COMPLETE calendar
+are next, conditional on PASS; this is not yet commissioning/publication.
+At this check root filesystem has132GiB available and data volume1010GiB;
+new pre-freeze root holds about4.65MB logical metadata/ZIP/proof only.
+No new image, payload copy, raw deletion or extra allocation was made.
