@@ -327,9 +327,9 @@ def _daily_audit_transition(cfg,before,actual,*,read_anchor):
     from tools.okx_overnight.f4_production18_protocol import ROOT_FINALIZATION_RESERVE
     require(audit.enabled() and os.getuid()==os.geteuid()==0 and _meter is not None,
         'F4AUDIT_QUALIFIED_ROOT_METER_REQUIRED')
-    replacement=os.environ.get(f4r_context.KEY) in (f4r_context.REPLACEMENT_NAME,f4r_context.UTC_NAME)
+    replacement=os.environ.get(f4r_context.KEY) in (f4r_context.REPLACEMENT_NAME,*f4r_context.UTC_CONTEXTS)
     if replacement:
-        require(CONTEXT and CONTEXT['name'] in (f4r_context.REPLACEMENT_NAME,f4r_context.UTC_NAME),
+        require(CONTEXT and CONTEXT['name'] in (f4r_context.REPLACEMENT_NAME,*f4r_context.UTC_CONTEXTS),
             'F4REPLACE_EXACT_FROZEN_FOREMAN_CONTEXT')
         from tools.okx_overnight.a1_meter import process_io
         replacement_started=(time.monotonic(),time.process_time(),process_io()['rchar'])

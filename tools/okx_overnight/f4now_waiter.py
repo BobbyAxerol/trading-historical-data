@@ -37,6 +37,9 @@ if os.environ.get(c.KEY) in c.COMMISSION_CONTEXTS:
 if os.environ.get(c.KEY)==c.UTC_NAME:
     UNIT_PREFIX='primus-hmd-okx-f4-utc-'
     UNIT=UNIT_PREFIX+'waiter-20261125.service'
+if os.environ.get(c.KEY)==c.CACHE_NAME:
+    UNIT_PREFIX='primus-hmd-okx-f4-utc-cache-'
+    UNIT=UNIT_PREFIX+'waiter-20261125.service'
 
 def read(path):return json.loads(r.read(path,65536))
 

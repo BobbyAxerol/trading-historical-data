@@ -47,7 +47,7 @@ def retained_links(rows,*,require_renewal):
                 'fb56ee9915eb332d3cb008760b47580aad06ab3cacda75386995330142db60c5',
             'F4WINDOW_CONSUMED_NIGHT_RENEWAL_LINKS_UNCHANGED')
         retained_tokens.add(a.parent.TOKEN)
-    if os.environ.get(c.KEY)==c.UTC_NAME:
+    if os.environ.get(c.KEY) in c.UTC_CONTEXTS:
         # Three consumed PREP renewals survive the new sixth hold unchanged.
         # Their exact link sets are ancestry, not current network authority.
         for token,total,pin in (
