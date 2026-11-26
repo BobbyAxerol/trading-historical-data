@@ -180,6 +180,7 @@ def settle_cpu(db,*,now_ms):
 def prep_roots():return (*parent.prep_roots(),c.CONTROL/ROOT_NAME)
 def plan():return parent.plan()
 def whole_plan():
-    # Two complete profile/matching pairs, plus source/guards/activation/closeout.
+    # Global cap, including source/guards/closeout. A correction is conditional:
+    # failed+remaining FULL actions must fit this same cap before any launch.
     return dict(cpu_millis=5000000,read_bytes=80*f.GIB,output_bytes=2*f.GIB,wall_seconds=10800)
 def remaining(now,**kwargs):return 10800
