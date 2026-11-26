@@ -215,3 +215,18 @@ the ordinary launcher, original plan/order/clock/accounting and unused
 starts. A committed pin precheck precedes any native intent or memory wait;
 the native's full frozen-source verification remains unchanged. These
 neutral metadata boundaries release the slot and do not authorize a retry.
+
+Final focused regression54tests PASS0skip (0.765s); source commit78164e4.
+At11:34:33UTC monitor PASS/zero blocked checks and all15 exact registered
+containers remain Running/noOOM; lifecycle NRestarts0. Independent Docker
+inspection confirms IDs/images/Config unchanged and registry SHA unchanged.
+
+New idle readmission unit
+`primus-hmd-okx-f4-cpu-contract-readmission-prepare-20261126.service` is
+active, waiting for the ordinary shared slot at `begin`. The existing slot
+belongs to a Portal verification in `/home/bobby/portal-v16-work`; no other
+session was interrupted or messaged. No financial/root activation, native,
+CREATE, renewal GET, market or updater start occurred in this waiting phase.
+The queued handshake retains the fixed13UTC latest-admission gate and all
+old wait/debits. If admitted it stops neutrally after the first freeze for
+the mandatory separate committed pin; it cannot silently skip that gate.
