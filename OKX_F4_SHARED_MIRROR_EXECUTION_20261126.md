@@ -109,6 +109,25 @@ Remaining at most1268s under same3600s total; no refund.
 Full finite matching started only after both real PASS profiles. Ongoing,
 CREATE, renewal, canary, publication and updater are not claimed PASS here.
 
+## Actual full matching pair PASS
+
+Both containers exited0/noOOM/restart0; same corrected ZIP/native IDs and
+manifest pin. Each independently verified ALL9752 physical files/SHA.
+
+| Profile | Actual CPU-s | Wall-s | Read/decode bytes | Old-phase CPU-s, cap240 |
+| --- | ---: | ---: | ---: | --- |
+| finite2GiB |274.542332|307.805309|9,974,281,431|222.028106|
+| ongoing1GiB |498.434066|524.840037|14,288,392,184|177.762871 /209.542291|
+
+Retain original old-phase240s fences; no skipped SHA, altered input, provider
+GET, payload rewriting, manifest publication or native/matching retry.
+Actual finite RSS272964KiB; ongoing268292KiB. Full reservation/action uppers
+remain charged, not refunded to these actual measurements.
+
+First CREATE admission returned75 (busy ordinary slot), BEFORE command entry;
+no CREATE intent/container/market was started. Await only inside remaining
+shared wait budget, never bypass or stop another project's active session.
+
 ## Retained source-only harness failure
 
 A pre-native HOST fixture attempt mistakenly inherited the operational
