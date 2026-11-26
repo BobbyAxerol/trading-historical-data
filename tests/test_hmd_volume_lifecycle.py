@@ -1,5 +1,6 @@
 import copy
 import importlib.util
+import json
 from pathlib import Path
 import unittest
 from unittest.mock import patch
@@ -66,6 +67,38 @@ class LifecycleTests(unittest.TestCase):
         source=Path(l.__file__).read_text()
         self.assertIn("'--signal','SIGINT','--timeout','-1'",source)
         self.assertNotIn("'--force'",source)
+
+    def vn_entry(self):
+        return dict(id=l.VN_M1_ID,image=l.VN_M1_IMAGE,patches=dict(l.VN_M1_ORIGINAL))
+
+    def test_original_patch_still_passes_without_successor_helper(self):
+        entry=self.vn_entry();before=copy.deepcopy(entry)
+        with patch.object(l,'docker',return_value=json.dumps(l.VN_M1_ORIGINAL)) as docker:
+            l.verify_patch(l.VN_M1_NAME,entry)
+            self.assertEqual(docker.call_count,1)
+        self.assertEqual(entry,before)
+
+    def test_exact_approved_vn_m1_patch_checks_helper_without_registry_repin(self):
+        entry=self.vn_entry();before=copy.deepcopy(entry)
+        first={key:l.VN_M1_PATCH[key] for key in l.VN_M1_ORIGINAL}
+        with patch.object(l,'docker',side_effect=[json.dumps(first),json.dumps(l.VN_M1_PATCH)]) as docker:
+            l.verify_patch(l.VN_M1_NAME,entry)
+            self.assertEqual(docker.call_count,2)
+            self.assertIn('collectors/vn_maintenance_recovery.py',docker.call_args.args[-1])
+        self.assertEqual(entry,before)
+
+    def test_successor_never_accepts_other_identity_lineage_or_module(self):
+        first={key:l.VN_M1_PATCH[key] for key in l.VN_M1_ORIGINAL}
+        for change in ({'id':'different'},{'image':'different'},
+                {'patches':dict(l.VN_M1_ORIGINAL,extra='unknown')}):
+            with self.subTest(change=change),patch.object(l,'docker',return_value=json.dumps(first)):
+                with self.assertRaises(RuntimeError):l.verify_patch(l.VN_M1_NAME,dict(self.vn_entry(),**change))
+        with patch.object(l,'docker',return_value=json.dumps(first)):
+            with self.assertRaises(RuntimeError):l.verify_patch('other-container',self.vn_entry())
+        for key in l.VN_M1_PATCH:
+            wrong=dict(l.VN_M1_PATCH);wrong[key]='f'*64
+            with self.subTest(key=key),patch.object(l,'docker',side_effect=[json.dumps(first),json.dumps(wrong)]):
+                with self.assertRaises(RuntimeError):l.verify_patch(l.VN_M1_NAME,self.vn_entry())
 
 
 if __name__=='__main__':unittest.main()

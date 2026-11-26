@@ -23,6 +23,18 @@ SERVICES=('vn30f1m-vndirect-1m-1','binance-futures-metrics-5m-ethusdt-1',
     'binance-usdm-quarterly-next-1m-1','crypto-1m-core-live-1','binance-spot-1m-1',
     'crypto-1m-live-1','binance-usdm-quarterly-1m-1','vn30f1m-vndirect-1','vn-daily-1')
 NAMES=tuple(PREFIX+n for n in SERVICES)
+VN_M1_NAME=PREFIX+'maintenance-vn-daily-live-1'
+VN_M1_ID='826e8560c1aa9fd4b06c466a81ab5cad27a49ad15300e6ec40ce7e96e585c4f6'
+VN_M1_IMAGE='sha256:6c969586f48e36050f83f9f844accb8587fae7cda51e1cd0be42a87fccf51ca8'
+VN_M1_ORIGINAL={
+    'collectors/common/locks.py':'85b3e90838b4060ea29c88d36e192910b6fc763506d245366df91718a71eaf64',
+    'collectors/data_health_maintenance.py':'bac3e0c0558c48d378d5a193f29ff125f44eec8147e844b59ae15d811f208818'}
+# Owner-approved VN-M1-R1, independently recorded21Nov in the recovery guide.
+# These are exact deployed bytes, NOT current-worktree or mutable-latest pins.
+VN_M1_PATCH={
+    'collectors/common/locks.py':VN_M1_ORIGINAL['collectors/common/locks.py'],
+    'collectors/data_health_maintenance.py':'cfdc226d0d074db9d240d7b8caf33bece8d6dc43935094f623ef5a6d80929b86',
+    'collectors/vn_maintenance_recovery.py':'9e7c3f91a1e3f8a82c3d42da52a6d1e3ca381a60e3c869c060df12c6df029688'}
 
 
 def digest(doc):
@@ -73,10 +85,20 @@ def validate(info,entry,allow_original=False):
 def verify_patch(name,entry):
     expected=entry.get('patches')
     if not expected:return
-    program=("import hashlib,json,pathlib;print(json.dumps({n:hashlib.sha256("
-        "pathlib.Path('/app',n).read_bytes()).hexdigest() for n in "+repr(list(expected))+"},sort_keys=True))")
-    actual=json.loads(docker('exec',name,'python','-I','-B','-c',program))
-    if actual!=expected:raise RuntimeError('container-preserved heartbeat patch changed: '+name)
+    def hashes(paths):
+        program=("import hashlib,json,pathlib;print(json.dumps({n:hashlib.sha256("
+            "pathlib.Path('/app',n).read_bytes()).hexdigest() for n in "+repr(list(paths))+"},sort_keys=True))")
+        return json.loads(docker('exec',name,'python','-I','-B','-c',program))
+    actual=hashes(expected)
+    if actual==expected:return
+    # Preserve the immutable15-container registry and all original validation.
+    # ONLY this exact container/base-image/original-patch lineage can accept
+    # the previously approved successor, including its additional helper.
+    if (name==VN_M1_NAME and entry.get('id')==VN_M1_ID
+            and entry.get('image')==VN_M1_IMAGE and expected==VN_M1_ORIGINAL
+            and actual=={key:VN_M1_PATCH[key] for key in expected}
+            and hashes(VN_M1_PATCH)==VN_M1_PATCH):return
+    raise RuntimeError('container-preserved heartbeat patch changed: '+name)
 
 
 def snapshot():

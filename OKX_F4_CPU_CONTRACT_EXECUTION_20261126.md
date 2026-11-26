@@ -132,3 +132,40 @@ STOP and the original fixed clocks. Additional cleanup outside unused
 build cache older than24h needs its own resolved targets and owner authority.
 If root headroom does not recover before the card's latest admission,
 retain the STOP; this cleanup approval does not extend that clock.
+
+## Root guard recovered; approved fifteen-service restoration —26Nov11UTC
+
+Owner subsequently approved unused-image cleanup. Before deleting anything,
+fresh root availability recovered to120,215,109,632B (about111.96GiB) and
+the unchanged guard returned `ACTIVE_BINDINGS_VERIFIED`. This improvement
+was observed BEFORE any image deletion and is NOT credited to this session.
+No image was deleted; reclaiming more was no longer necessary for admission.
+
+A different gate then failed: `F4COST_FRESH_MONITOR_BEFORE_START`. The15
+registered live/monitor containers repeatedly started and exited130/noOOM.
+Read-only lifecycle journal identifies the actual cause: its Nov10 heartbeat
+patch check rejects the already owner-approved Nov21 VN-M1-R1 maintenance
+module, then its existing finally-block stops all15. The service had164
+restarts by the bounded diagnostic; this is not a new F4 worker failure.
+
+Owner explicitly replied “Cho khôi phục đúng15container live/monitor”:
+same containers/image/config/checkpoints, no build/recreate/one-shot replay.
+Stopped only the project lifecycle's restart loop, cleanly. Source review
+confirmed the EXACT approved Nov21 deployed maintenance/helper hashes from
+`VN_DAILY_RETRY_RECOVERY_20261121.md`; source in the containers was NOT
+overwritten or reverted. The other maintenance container's patch is intact.
+
+The additive lifecycle correction accepts only the exact VN-M1-R1 container,
+base-image and original-patch lineage plus ALL three approved module hashes.
+Unknown modules/identities/helper drift still fail closed. Original registry,
+Config/HostConfig/mount/UUID checks and every other service stay unchanged.
+No VN recovery grant, request quota or expired one-use cycle is renewed.
+
+Before deployment:26 tiny lifecycle/volume-guard stdlib fixtures PASS0skip;
+all15 actual IDs/images/Config/HostConfig hashes PASS against the original
+root-protected registry. Registry SHA256 remains
+`ba92871dbf54d128ff2736e93729cb10bd710020c39549714453f0806be3aac4`.
+The actual added VN helper is independently SHA-checked from its stopped
+container against the approved hash, without running it or opening secrets.
+This source/preflight result is NOT yet actual service restoration or F4
+qualification; those gates require fresh observations after deployment.
