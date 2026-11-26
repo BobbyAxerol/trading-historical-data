@@ -70,6 +70,17 @@ push or merge. Old A1 remains BLOCKED_RETAINED, outside this repair.
 Not frozen or activated at this source commit. Actual config/ZIP/IDs will
 be appended in separate pin-only commits after successful freeze.
 
+Activation PASS: exact append-only authority
+`11e5aafa4cf94bb61da5e32b1d8388997b1ca7c2c9c71edf19f90fa8458b767a`,
+source `ba6a9ea7362d9b8378583cc80533af02f73d26af`; all existing rows unchanged.
+Freeze130 PASS,555members/1675 executions, preserving all1665 previous IDs:
+
+- ZIP `14bfbb66bb80fdf301d520eec173d4a3f4599c079a0c43aa55dbcfd421599dc7`.
+- Config130 `ed70a85299db8d64e14d92afde65b5b84d8416a93155e7f15e6ae060f1f97249`.
+- IDs `e32d81bd5409fc92cb0369f8ead3ae274e4cfbe72324e6a257e9a651ac73ffd4`.
+
+These are freeze/source pins, NOT native PASS or commissioning evidence.
+
 ## Retained source-only harness failure
 
 A pre-native HOST fixture attempt mistakenly inherited the operational
