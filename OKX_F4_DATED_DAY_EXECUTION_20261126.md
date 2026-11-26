@@ -185,6 +185,28 @@ container, GET or financial join has been created after STOP. The original
 card prohibits runtime retries; see the separate
 `OKX_F4_DATED_QUALIFICATION_RECOVERY_20261126.md` proposal. It is NOT active
 until specifically approved. F4 is NOT complete and updater is NOT on.
+## Bootstrap routing explicitly approved —26Nov2026
+
+Owner approved `Duyệt F4 DATED BOOTSTRAP ROUTING đúng card`, committed card
+`9f6a24d`, SHA`cd28e18ee9b749b82fa8b8d01217a9c6b3e69b6776435742081008470c7d007d`.
+Source routes ONLY unregistered recovery to its exact authenticated existing
+DATED parent; a present/new invalid witness cannot fall back. Other context
+selection, policy digest, clocks, financial rows and limits stay unchanged.
+The not-yet-installed correction body additionally binds this approval and
+retains failed bootstrap100CPU/128MiB-read/16MiB-output. Whole posted upper
+3565CPU/55.5GiB-read/1536MiB-output, within original3600CPU/64GiB/2GiB.
+
+103generated/stdlib fixtures PASS/zero skips. READ-ONLY original budget DBs
+356352+442368bytes were copied only into memory; old pending→install new
+correction in memory→new pending/deadline and same shared witness PASS.
+Original DB writes/witness installs/provider requests all0; full original
+rows SHA still6fb2225bcf5ef9547a671d1e58b7ed966cdae89fdc097cf65a3b865d45ba961a.
+First diagnostic incorrectly applied a full finite-ancestry validator to the
+shared subset and refused on its deliberately absent older finite table;
+corrected harness uses production's shared-record comparison. Both diagnostic
+costs remain within source PREP; neither was a runtime bootstrap/native start.
+The one additional actual begin and native126/127 remain NOT_RUN here.
+
 ## DATED qualification recovery bootstrap STOP —26Nov06:06:54UTC
 
 Actual source commit `6b5c20b` retains every1615old test ID; prospective closure

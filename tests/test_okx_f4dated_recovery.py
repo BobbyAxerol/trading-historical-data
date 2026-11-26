@@ -41,9 +41,9 @@ class Recovery(unittest.TestCase):
 
     def test_full_posted_old_and_new_costs_fit_without_refund(self):
         value=a.whole_plan()
-        self.assertEqual(value['cpu_millis'],3465000)
-        self.assertEqual(value['read_bytes'],int(55.375*1024**3))
-        self.assertEqual(value['output_bytes'],1520*1024**2)
+        self.assertEqual(value['cpu_millis'],3565000)
+        self.assertEqual(value['read_bytes'],int(55.5*1024**3))
+        self.assertEqual(value['output_bytes'],1536*1024**2)
         for key in ('cpu_millis','read_bytes','output_bytes'):self.assertLessEqual(value[key],a.PREP[key])
         self.assertEqual(sum(v['cpu_millis'] for v in a.plan()['actions'].values()),2320000)
         self.assertFalse(a.permits_extra_hold(None))
@@ -87,6 +87,44 @@ class Recovery(unittest.TestCase):
             self.assertEqual(a.parent.financial_source(None,token=a.WORKER_TOKEN,executable_sha256='e'*64),
                 a.parent.terms.ORIGINAL_ZIP)
             checked.assert_called_once_with(None,token=a.WORKER_TOKEN,executable_sha256='e'*64)
+
+    def test_bootstrap_deadline_uses_exact_authenticated_existing_parent(self):
+        from tools.okx_overnight import f_finish_budget as f
+        with patch.dict(os.environ,{c.KEY:c.DATED_RECOVERY_NAME}),patch.object(a,'exists',return_value=False),\
+                patch.object(a.parent,'exists',return_value=True),\
+                patch.object(a.parent,'authority',return_value=(fixture_body(),a.OLD_AUTHORITY)) as auth,\
+                patch.object(a.parent,'authenticated_deadline',return_value=a.DEADLINE) as deadline:
+            self.assertEqual(f.effective_deadline(None),a.DEADLINE)
+            auth.assert_called_once_with(None);deadline.assert_called_once_with(None)
+
+    def test_bootstrap_does_not_accept_missing_or_changed_parent(self):
+        from tools.okx_overnight import f_finish_budget as f,f4commission_authority as commission
+        with patch.dict(os.environ,{c.KEY:c.DATED_RECOVERY_NAME}),patch.object(a,'exists',return_value=False),\
+                patch.object(a.parent,'exists',return_value=True),\
+                patch.object(a.parent,'authority',return_value=(fixture_body(),'d'*64)),\
+                patch.object(a.parent,'authenticated_deadline') as deadline:
+            with self.assertRaises(f.Refused):f.effective_deadline(None)
+            deadline.assert_not_called()
+        with patch.dict(os.environ,{c.KEY:c.DATED_RECOVERY_NAME}),patch.object(a,'exists',return_value=False),\
+                patch.object(a.parent,'exists',return_value=False),patch.object(commission,'exists',return_value=False):
+            self.assertEqual(f.effective_deadline(None),f.DEADLINE)
+
+    def test_registered_correction_cannot_fall_back_to_parent(self):
+        from tools.okx_overnight import f_finish_budget as f
+        with patch.dict(os.environ,{c.KEY:c.DATED_RECOVERY_NAME}),patch.object(a,'exists',return_value=True),\
+                patch.object(a,'authenticated_deadline',side_effect=ValueError('changed witness')),\
+                patch.object(a.parent,'authority') as parent:
+            with self.assertRaisesRegex(ValueError,'changed witness'):f.effective_deadline(None)
+            parent.assert_not_called()
+
+    def test_bootstrap_route_leaves_old_context_selection_unchanged(self):
+        from tools.okx_overnight import f_finish_budget as f
+        for ctx,authority in ((c.DATED_NAME,a.parent),(c.PREFREEZE_NAME,a.parent.parent)):
+            with self.subTest(ctx=ctx),patch.dict(os.environ,{c.KEY:ctx}),\
+                    patch.object(authority,'exists',return_value=True),\
+                    patch.object(authority,'authenticated_deadline',return_value=123) as deadline:
+                self.assertEqual(f.effective_deadline(None),123)
+                deadline.assert_called_once_with(None)
 
 
 if __name__=='__main__':unittest.main()

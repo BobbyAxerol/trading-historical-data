@@ -16,7 +16,8 @@ def begin():
     from tools.okx_overnight.f4_host_profile import enforce
     from tools.okx_overnight.f4r_authority import immutable_record
     f.require(a.selected() and os.getuid()==os.geteuid()==1000
-        and os.environ.get('PRIMUS_HMD_F4_DATED_RECOVERY_APPROVED')=='approved',
+        and os.environ.get('PRIMUS_HMD_F4_DATED_RECOVERY_APPROVED')=='approved'
+        and os.environ.get('PRIMUS_HMD_F4_DATED_BOOTSTRAP_ROUTING_APPROVED')=='approved',
         'F4DATED_RECOVERY_EXACT_APPROVED_OWNER')
     enforce(memory_bytes=f.GIB);resource.setrlimit(resource.RLIMIT_CPU,(95,100));signal.alarm(180)
     a.clock(time.time(),initial=True);root=c.context()['root'];prior=c.CONTROL/a.parent.ROOT_NAME
@@ -25,6 +26,10 @@ def begin():
     commit=old.call(['git','rev-parse','HEAD']).decode().strip()
     f.require(old.sha(card)==a.PROPOSAL and old.call(['git','show',a.CARD_COMMIT+':'+a.DOC])==card
         and old.call(['git','show',commit+':'+MODULE])==source,'F4DATED_RECOVERY_COMMITTED_CARD_SOURCE')
+    routing=old.read(old.REPO/a.ROUTING_DOC)
+    f.require(old.sha(routing)==a.ROUTING_PROPOSAL
+        and old.call(['git','show',a.ROUTING_COMMIT+':'+a.ROUTING_DOC])==routing,
+        'F4DATED_RECOVERY_SEPARATE_BOOTSTRAP_ROUTING_APPROVAL')
     for name,pin in a.FAILURES.items():
         f.require(old.sha(old.read(prior/name))==pin,'F4DATED_RECOVERY_KEEP_FAILED124_EXACT')
     result=json.loads(old.read(prior/'native-124-2g/result.json'))
@@ -52,6 +57,10 @@ def begin():
             and a.whole_plan()['read_bytes']<=a.PREP['read_bytes']
             and a.whole_plan()['output_bytes']<=a.PREP['output_bytes'],'F4DATED_RECOVERY_FULL_RETAINED_PLAN_FIT')
         root.mkdir(mode=0o700);exclusive_bytes(root/'approved-card.md',card)
+        exclusive_bytes(root/'approved-bootstrap-routing.md',routing)
+        exclusive_json(root/'retained-bootstrap-failure.json',dict(status='STOP_RETAINED',
+            source_commit='6b5c20b',message='F_FIXED_DEADLINE',witness_registered=False,
+            native_starts=0,provider_requests=0,full_upper=a.expected()['retained_failed_bootstrap_upper']))
         facts=dict(failed_evidence=a.FAILURES,actual_container=actual['Id'],health=health,
             financial_rows_sha256=old.sha(f.encoded(before)),provider_requests=0,new_reservations=0)
         exclusive_json(root/'activation-intent.json',facts)

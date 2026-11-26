@@ -15,6 +15,10 @@ EXECUTION_DOC='OKX_F4_DATED_DAY_EXECUTION_20261126.md'
 CARD_COMMIT='0661263'
 PROPOSAL='d7d927fd9f7480238c3e572541182a11e70230e1741c7ec49b8bd72969f6c54c'
 OWNER='Duyệt F4 DATED QUALIFICATION RECOVERY đúng card'
+ROUTING_DOC='OKX_F4_DATED_BOOTSTRAP_ROUTING_PROPOSAL_20261126.md'
+ROUTING_COMMIT='9f6a24d'
+ROUTING_PROPOSAL='cd28e18ee9b749b82fa8b8d01217a9c6b3e69b6776435742081008470c7d007d'
+ROUTING_OWNER='Duyệt F4 DATED BOOTSTRAP ROUTING đúng card'
 TABLE='f4_dated_qualification_correction_20261126'
 JOIN_TABLE='f4_dated_qualification_join_witness_20261126'
 ROOT_NAME='f4-dated-qualification-recovery-20261126-v1'
@@ -33,7 +37,10 @@ def expected():
     return dict(parent.expected(),schema='HMD_F4_DATED_QUALIFICATION_CORRECTION_V1',
         proposal_sha256=PROPOSAL,owner_approval=OWNER,native_numbers=[126,127],
         parent_dated_authority_sha256=OLD_AUTHORITY,failed_evidence_sha256=FAILURES,
-        root_name=ROOT_NAME,new_prep_reservations=0,unused125_barred=True)
+        root_name=ROOT_NAME,new_prep_reservations=0,unused125_barred=True,
+        bootstrap_routing_proposal_sha256=ROUTING_PROPOSAL,bootstrap_routing_owner=ROUTING_OWNER,
+        retained_failed_bootstrap_upper=dict(cpu_millis=100000,read_bytes=128*1024**2,
+            output_bytes=16*1024**2),bootstrap_retry_starts=1)
 
 
 def validate(body):
@@ -142,6 +149,7 @@ def financial_source(db, *, token,executable_sha256):
 
 def whole_plan():
     # Full upper includes retained bootstrap/begin/freeze/native124, not only
-    # this directory. The remaining135s is NOT permission to retry.
-    return dict(cpu_millis=3465000,read_bytes=55*1024**3+3*1024**3//8,
-                output_bytes=1520*1024**2,wall_seconds=8400)
+    # this directory. Add the full failed recovery bootstrap; the remaining
+    # 35s is NOT permission to retry. Limits/clocks/financial holds unchanged.
+    return dict(cpu_millis=3565000,read_bytes=55*1024**3+1024**3//2,
+                output_bytes=1536*1024**2,wall_seconds=8400)

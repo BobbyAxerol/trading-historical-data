@@ -139,6 +139,14 @@ def effective_deadline(db):
         if os.environ.get(context.KEY) in context.SUCCESSOR_CONTEXTS:
             candidate=context.authority_module(os.environ[context.KEY])
             if candidate.exists(db):commission=candidate
+            elif os.environ.get(context.KEY)==context.DATED_RECOVERY_NAME and candidate.parent.exists(db):
+                # BEFORE correction registration, authenticate the exact
+                # existing dated ancestor, not an expired generic fallback.
+                # A present correction must validate itself: never fall back
+                # after its validation fails or infer a clock from context.
+                _,pin=candidate.parent.authority(db)
+                require(pin==candidate.OLD_AUTHORITY,'F_DATED_RECOVERY_EXACT_BOOTSTRAP_ANCESTOR')
+                commission=candidate.parent
         if commission.exists(db):
             return commission.authenticated_deadline(db)
     return DEADLINE
