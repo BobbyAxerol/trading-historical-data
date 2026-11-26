@@ -49,3 +49,29 @@ checks against BOTH original DBs authenticate the corrected financial→mirror
 protocol and exact7fa81966… authority; RAM-attempt intent is still absent.
 The one approved additional RAM admission has not begun. Failed bootstrap
 unit/CPU0.615652s are explicitly retained in the proposed append-only record.
+
+08:39:11UTC: the corrected controller also stopped BEFORE supplement witness
+or RAM-attempt activation, exit1/CPU1.250135s. Actual `shared.report()` now
+reproduces the same financial-only ancestor lookup INSIDE frozen
+`f4fastpath.shared_caps()`, via n04_budget.status→f4now_day.caps. This cannot
+be repaired by a HOST-only adapter while preserving the exact approved ZIP.
+Both bootstrap costs/failed units stay retained; no further runtime retry.
+No PENDING reservation row, frozen source/config, payload or manifest changed;
+all native/matching/CREATE/market/GET counts remain0 for the current chain.
+
+Added a tiny in-memory reproducer documenting this frozen fail-closed bug;
+passing that reproducer is NOT repaired runtime acceptance. Source repair/
+replacement qualification needs the separate explicit proposal
+`OKX_F4_SHARED_MIRROR_SOURCE_REPAIR_PROPOSAL_20261126.md`; not activated.
+
+08:44UTC final read-only reconciliation: all112original reservation rows
+byte-exact against activation, SHA
+`6fb2225bcf5ef9547a671d1e58b7ed966cdae89fdc097cf65a3b865d45ba961a`.
+113rows total/four pending/0GET/0response; no supplement table in either DB,
+no RAM-attempt intent, native/matching0 and no stage10. Exact frozen pins and
+read manifestfa7db6b2… unchanged. Both units are FAILED/exit1/MainPID0/restart0;
+actual combined bootstrap CPU1.865787s stays charged, not refunded. Full
+evidence retained at original root/resource-wait-bootstrap-retained.json.
+Final17tiny fixtures PASS/0skip in0.328s includes the known-failure reproducer;
+two intermediate incomplete mirror-fixture preparations remain charged.
+This does NOT certify repaired shared-budget admission or F4 commissioning.

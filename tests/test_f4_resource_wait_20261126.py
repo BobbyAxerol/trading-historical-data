@@ -135,5 +135,20 @@ class ResourceWaitTests(unittest.TestCase):
             with patch.object(w, 'AUTHORITY', pin), self.assertRaises(Refused):
                 w.paired_authority(a, 'primary', shared, now_ms=1)
 
+    def test_frozen_shared_budget_reproducer_stays_fail_closed(self):
+        # A reproducer, NOT a repaired production acceptance. The approved
+        # wait-only card forbids editing the already-frozen worker source.
+        import os
+        from tools.okx_overnight import f4fastpath as a, f4r_context as c
+        from tools.okx_overnight.f4r_authority import immutable_record
+        from tests.test_okx_f4fastpath import body
+        from tests.test_okx_f4dated_authority import fixture_body, read_receipt
+        with sqlite3.connect(':memory:') as db, patch.dict(os.environ, {c.KEY: c.FASTPATH_NAME}):
+            immutable_record(db, a.parent.read_pin.TABLE, read_receipt())
+            immutable_record(db, a.parent.TABLE, fixture_body())
+            immutable_record(db, a.TABLE, body())
+            with self.assertRaisesRegex(sqlite3.OperationalError, 'f4_cache_prefreeze_path_correction_20261125'):
+                a.shared_caps(db, now_ms=a.SOURCE_PREP_FIRST*1000, base={}, complete=False)
+
 
 if __name__ == '__main__': unittest.main()
