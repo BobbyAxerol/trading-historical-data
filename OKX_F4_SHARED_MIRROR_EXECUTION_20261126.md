@@ -150,3 +150,25 @@ Second actual-original RAM clone proof also used the real
 validators: five corrupted real mirrored records refused; expiry/completion
 reverted correctly; STOP/backoff/growth/binding/policy/clock remained enforced.
 All113/207 reservation rows stayed exact; originals opened read-only only.
+
+## Admission terminal — 26 November09:53:36UTC /16:53:36VN
+
+The unchanged3,600s cumulative wait cap is exhausted. This is a RESOURCE
+ADMISSION terminal, not a failed CREATE/native/matching/market action.
+Normal `primus-build` repeatedly returned75 BEFORE command entry. Other
+Portal jobs held the ordinary slot; none was interrupted or modified.
+
+- Both native actions and both full matching actions retain actual PASS.
+- CREATE intent/result absent; no candidate container was created or started.
+- Commission intent absent; no renewal GET/canary/publication/updater start.
+- All old1,792s and subsequent wait uppers retained; remaining wait0s.
+- Immutable `resource-admission-terminal.json` SHA256
+  `28d79aee37a12e621cbebc013e7aaa353ce0373a48d4b9866f2ebfa0979469c5`.
+- Canonical manifest re-read after stop, still
+  `fa7db6b2793b30458d78245560b00002a1c11f9e8da9ab71cd153cc6dfdab41c`.
+- Root STOP absent: no qualification/action failure is fabricated. No
+  automatic continuation past the wait cap; original action rights remain
+  unused but require an authorized admission window before proceeding.
+
+Next narrow proposal: `OKX_F4_SLOT_WAIT_COMPLETION_PROPOSAL_20261126.md`.
+F4 is NOT complete; no claim of updater commissioning or new data acceptance.
