@@ -440,3 +440,19 @@ the new PREP. Original112rows and the approved read pinfa7db6b2… are exact;
 new context/stage10/native128/native129 remain unused. AST-only closure
 retains all1641old execution IDs. These source/metadata proofs are not new
 native, full-density, FIT or commissioning acceptance.
+
+08:11UTC: actual activation PASS, authority
+`7fa8196676aab7cef0771ff4d303441c8a04fe21d2afa959c460513060891749`;
+same exact witness in both original ledgers. All112old reservation rows
+remain unchanged; ONE new offline PREP makes four pending holds. No new
+financial WORKER, provider request, manifest write or container start.
+
+08:15UTC: action freeze_a PASS, committed source
+`cdcaa3e6a8b935aab23941157001d80d5971d0cc`; native128config
+`0cdbb9063cbfe7bf1a56b8ee9c0e86fcef15f24da3e5aa3f2755195f6af20ca6`;
+source ZIP
+`9a241c4adcbab3d03f5549ffc4089b120261d1df5b6f9b2b3c27763d65a35c3f`;
+552members/1665test IDs; IDs SHA
+`e92a8c118521e846157779cb37a796ac03cbd4a43060903ca26f4b003d694814`.
+Every1641previous ID is retained. This is a separately committed config
+pin, NOT an actual native PASS. Source/config bytes must remain exact.
