@@ -94,6 +94,21 @@ HOST renewal config separately committed `1436e41`, SHA256
 `6e10389619441bc06aecfe301f0a464e0ac6c59392034a45a91409db77c43060`;
 same20GET/16MiB/original financial token, not captured yet.
 
+Native131 actual PASS:1675/1675,zero failure/error/skip;exit0/noOOM/restart0,
+98.643877CPU-s,99.338s wall,1,533,922,359 read/decodeB,316648KiB process RSS.
+Exact same ZIP/IDs,actual1CPU/1GiB/no-swap kernel profile verified.
+Exactly two actual replacement native starts used; old128/129 remain barred.
+
+The one supplementary RAM attempt is immutable,1795684195.484479 →
+1795685095.484479 epoch, shared across both profiles; old first-memory receipt
+copied byte-exact, never reset. Both actual three-sample admissions passed.
+Conservative wait upper2332s includes retained1792s +120s prep-admission +
+360s remaining-launcher/coordination reserve +60s actual sample waiting.
+Remaining at most1268s under same3600s total; no refund.
+
+Full finite matching started only after both real PASS profiles. Ongoing,
+CREATE, renewal, canary, publication and updater are not claimed PASS here.
+
 ## Retained source-only harness failure
 
 A pre-native HOST fixture attempt mistakenly inherited the operational
