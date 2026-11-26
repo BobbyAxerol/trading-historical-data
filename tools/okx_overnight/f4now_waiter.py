@@ -55,6 +55,9 @@ if os.environ.get(c.KEY)==c.FASTPATH_NAME:
 if os.environ.get(c.KEY)==c.MIRROR_NAME:
     UNIT_PREFIX='primus-hmd-okx-f4-shared-mirror-'
     UNIT=UNIT_PREFIX+'waiter-20261126.service'
+if os.environ.get(c.KEY) in c.CPU_CONTEXTS:
+    UNIT_PREFIX='primus-hmd-okx-f4-cpu-contract-'
+    UNIT=UNIT_PREFIX+'waiter-20261126.service'
 
 def read(path):return json.loads(r.read(path,65536))
 

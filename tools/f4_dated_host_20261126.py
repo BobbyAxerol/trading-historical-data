@@ -20,6 +20,7 @@ REPO=Path('/srv/primus/src/historical-market-data')
 UNIT='primus-hmd-okx-f4-dated-recovery-waiter-20261126.service'
 if os.environ.get(c.KEY)==c.FASTPATH_NAME:UNIT='primus-hmd-okx-f4-fastpath-waiter-20261126.service'
 if os.environ.get(c.KEY)==c.MIRROR_NAME:UNIT='primus-hmd-okx-f4-shared-mirror-waiter-20261126.service'
+if os.environ.get(c.KEY) in c.CPU_CONTEXTS:UNIT='primus-hmd-okx-f4-cpu-contract-waiter-20261126.service'
 
 
 def read(path,cap=4*1024**2):return finance.read(path,cap)
@@ -59,8 +60,9 @@ def full_admission(config,db,shared, *, fresh):
         and packed['plan']['steps'][0]['name']=='canary' and packed['plan']['steps'][0]['day']==now()//86400000,
         'F4DATED_HOST_FULL_REMAINDER_FITS_CURRENT_UTC_DAY')
     window.lifetime(prices)
+    worker_limit=a.worker_limit(db) if os.environ.get(c.KEY) in c.CPU_CONTEXTS else finance.WORKER_LIMIT
     f.require(all(prices['finite_price'][k]+prices['finalization'][k]+sum(v['transaction'][k]
-        for v in prices['modes'].values())<=finance.WORKER_LIMIT[k] for k in finance.WORKER_LIMIT),
+        for v in prices['modes'].values())<=worker_limit[k] for k in worker_limit),
         'F4DATED_HOST_COMPLETE_INSIDE_UNCHANGED_WORKER_HOLD')
     if fresh:window.ensure_live_window(config,now_ms=now())
     else:exclusive_json(r.ROOT/'pre-renewal-qualified-prices.json',prices)
@@ -134,7 +136,8 @@ def commission():
         exclusive_json(r.ROOT/'production-config.json',config)
         exclusive_json(r.ROOT/'market-admission.json',dict(status='SAME_UNUSED_ORIGINAL_FINANCIAL_WORKER',
             token=a.WORKER_TOKEN,financial_source_zip_sha256=a.parent.terms.ORIGINAL_ZIP,
-            executable_source_zip_sha256=pin,budget=finance.WORKER_LIMIT))
+            executable_source_zip_sha256=pin,budget=(a.worker_limit(db)
+                if os.environ.get(c.KEY) in c.CPU_CONTEXTS else finance.WORKER_LIMIT)))
         r.run_cycle('canary')
     receipt=doc(r.STAGE/'canary/host-cycle-result.json')
     f.require(receipt['same_finite_worker_pending'] is True,'F4DATED_HOST_REAL_CANARY_REQUIRED')

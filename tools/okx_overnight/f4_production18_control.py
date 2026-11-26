@@ -549,6 +549,9 @@ def complete():
         if CONTEXT and CONTEXT['name'] in f4r_context.COMMISSION_CONTEXTS:
             from tools.okx_overnight.f4commission_network import closed_actual
             actual=closed_actual(actual,row[1],row[2])
+        if CONTEXT and CONTEXT['name'] in f4r_context.CPU_CONTEXTS:
+            from tools.okx_overnight import f4cpu
+            f4cpu.settle_cpu(db,now_ms=now_ms())
         finite.settle(db,binding=config['activation_binding'],token=config['finite_token'],
             actual=actual,outcome='PASS',now_ms=now_ms())
     final=installer.verify_commissioning(config)

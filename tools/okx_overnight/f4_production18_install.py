@@ -692,6 +692,10 @@ def verify_commissioning(config,*,allow_pending_finite=False):
             (config['finite_token'],)).fetchone()
         expected='PENDING' if allow_pending_finite else 'PASS'
         pending_allowed=[config['finite_token']]
+        if CONTEXT and CONTEXT['name'] in f4r_context.CPU_CONTEXTS:
+            from tools.okx_overnight import f4cpu
+            f4cpu.worker_limit(finite,settled=not allow_pending_finite)
+            if allow_pending_finite:pending_allowed.append(f4cpu.CPU_TOKEN)
         if CONTEXT and CONTEXT['name'] in f4r_context.COMMISSION_CONTEXTS:
             from tools.okx_overnight.f4commission_network import pending_observations
             if pending_observations(finite,source_sha=config['source_zip_sha256']):

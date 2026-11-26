@@ -51,7 +51,7 @@ def command(name):
     f.require(name in COMMANDS and a.selected(),'F4REWINDOW_EXACT_ARGV')
     args=COMMANDS[name]
     if name in ('freeze_a','native_a','freeze_b','native_b'):
-        first=(130 if os.environ[c.KEY]==c.MIRROR_NAME else 128 if os.environ[c.KEY]==c.FASTPATH_NAME else 126 if os.environ[c.KEY]==c.DATED_RECOVERY_NAME else 124 if os.environ[c.KEY]==c.DATED_NAME else 122 if os.environ[c.KEY] in c.CACHE_CONTEXTS else 120 if os.environ[c.KEY]==c.UTC_NAME else 118 if os.environ[c.KEY]==c.REPLACEMENT_NAME else 116 if os.environ[c.KEY]==c.BINDING_NAME else 112 if os.environ[c.KEY]==c.SINGLE_NAME else 114 if os.environ[c.KEY]==c.SINGLE_CORRECTED_NAME
+        first=(132 if os.environ[c.KEY] in c.CPU_CONTEXTS else 130 if os.environ[c.KEY]==c.MIRROR_NAME else 128 if os.environ[c.KEY]==c.FASTPATH_NAME else 126 if os.environ[c.KEY]==c.DATED_RECOVERY_NAME else 124 if os.environ[c.KEY]==c.DATED_NAME else 122 if os.environ[c.KEY] in c.CACHE_CONTEXTS else 120 if os.environ[c.KEY]==c.UTC_NAME else 118 if os.environ[c.KEY]==c.REPLACEMENT_NAME else 116 if os.environ[c.KEY]==c.BINDING_NAME else 112 if os.environ[c.KEY]==c.SINGLE_NAME else 114 if os.environ[c.KEY]==c.SINGLE_CORRECTED_NAME
             else 108 if os.environ[c.KEY]==c.WINDOW_NAME else 110 if os.environ[c.KEY]==c.WINDOW_CORRECTED_NAME
             else 104 if os.environ[c.KEY]==c.REWINDOW_NAME else 106)
         second=name.endswith('_b')
@@ -147,7 +147,7 @@ def post(root,name,*,now_ms):
     if name.startswith('native_'):
         memory=next(int(x.split()[1])*1024 for x in Path('/proc/meminfo').read_text().splitlines() if x.startswith('MemAvailable:'))
         receipt=doc(root/('memory-'+name+'.json'))
-        if os.environ.get(c.KEY)==c.MIRROR_NAME:
+        if os.environ.get(c.KEY) in (c.MIRROR_NAME,*c.CPU_CONTEXTS):
             attempt=doc(root/'resource-admission-attempt.json')
             a.ram_clock(attempt['epoch'],attempt['end_epoch'],now_ms/1000)
             f.require(receipt['end_epoch']==attempt['end_epoch']

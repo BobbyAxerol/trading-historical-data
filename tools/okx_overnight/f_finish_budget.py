@@ -139,6 +139,9 @@ def effective_deadline(db):
         if os.environ.get(context.KEY) in context.SUCCESSOR_CONTEXTS:
             candidate=context.authority_module(os.environ[context.KEY])
             if candidate.exists(db):commission=candidate
+            elif os.environ.get(context.KEY) in context.CPU_CONTEXTS and candidate.parent.exists(db):
+                candidate.parent.authority(db)
+                commission=candidate.parent
             elif os.environ.get(context.KEY)==context.MIRROR_NAME and candidate.parent.exists(db):
                 candidate.parent.authority(db)
                 commission=candidate.parent
@@ -253,12 +256,17 @@ def reserve(db, *, binding, token, stage, kind, source_sha, budget, now_ms,
             temp_peak_bytes=0):
     """Reserve BEFORE IO/start. One unresolved lease blocks every successor."""
     digest(token); digest(source_sha); budget = costs(**budget)
-    require(stage in STAGES and kind in {'PREP', 'WORKER', 'PROBE'}, 'F_KNOWN_NEW_STAGE_KIND')
+    from tools.okx_overnight import f4cpu
+    require(stage in STAGES and (kind in {'PREP', 'WORKER', 'PROBE'} or
+        kind=='CPU_SUPPLEMENT' and f4cpu.selected()), 'F_KNOWN_NEW_STAGE_KIND')
     require(not (stage == 'F0' and kind == 'WORKER'), 'F_CONTROL_NEVER_FULL_A1')
     require(type(temp_peak_bytes) is int and 0 <= temp_peak_bytes <= TEMP_CAP,
             'F_TEMP_RESERVATION_CAP')
     with transaction(db):
         _meta(db, binding, now_ms)
+        if kind=='CPU_SUPPLEMENT':
+            require(f4cpu.permits_extra_hold(db,token=token,stage=stage,kind=kind,budget=budget,
+                source_sha=source_sha,now_ms=now_ms),'F_CPU_SUPPLEMENT_ONLY_AUTHENTICATED_LINK')
         if db.execute("SELECT 1 FROM reservations WHERE state='PENDING'").fetchone():
             from tools.okx_overnight import f4complete_m3_authority as m3
             from tools.okx_overnight import f4gap_authority as gap
@@ -269,7 +277,8 @@ def reserve(db, *, binding, token, stage, kind, source_sha, budget, now_ms,
             from tools.okx_overnight import f4utc_authority as utc
             from tools.okx_overnight import f4cache_authority as cache
             from tools.okx_overnight import f4dated_authority as dated
-            require(dated.permits_extra_hold(db,token=token,stage=stage,kind=kind,budget=budget,
+            require(f4cpu.permits_extra_hold(db,token=token,stage=stage,kind=kind,budget=budget,
+                source_sha=source_sha,now_ms=now_ms) or dated.permits_extra_hold(db,token=token,stage=stage,kind=kind,budget=budget,
                 source_sha=source_sha,now_ms=now_ms) or m3.permits_extra_hold(db,token=token,stage=stage,kind=kind,budget=budget,
                 source_sha=source_sha,now_ms=now_ms) or gap.permits_probe_hold(db,
                     token=token,stage=stage,kind=kind,budget=budget,source_sha=source_sha,now_ms=now_ms)

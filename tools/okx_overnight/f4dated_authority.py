@@ -192,6 +192,9 @@ def action_key(name): return name
 def financial_source(db, *, token, executable_sha256):
     """Return the old financial source only for ONE authenticated new ZIP."""
     if not selected(): return executable_sha256
+    if os.environ.get(c.KEY) in c.CPU_CONTEXTS:
+        return c.authority_module(os.environ[c.KEY]).financial_source(db,token=token,
+            executable_sha256=executable_sha256)
     if os.environ.get(c.KEY)==c.MIRROR_NAME:
         return c.authority_module(c.MIRROR_NAME).financial_source(db,token=token,
             executable_sha256=executable_sha256)
@@ -226,8 +229,8 @@ def install_executable_join(db, shared_db, *, executable_sha256, now_ms,qualific
     from tools.okx_overnight.f4r_authority import immutable_record
     if qualification_policy is None:body,pin=pending(db,now_ms=now_ms)
     else:
-        from tools.okx_overnight import f4fastpath
-        f.require(qualification_policy is f4fastpath and f4fastpath.selected(),
+        from tools.okx_overnight import f4fastpath,f4cpu
+        f.require(qualification_policy in (f4fastpath,f4cpu) and qualification_policy.selected(),
             'F4DATED_ONLY_EXACT_APPROVED_ADDITIVE_QUALIFICATION')
         qualification_policy.pending(db,now_ms=now_ms)
         body,pin=authority(db)

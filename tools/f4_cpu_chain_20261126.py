@@ -1,0 +1,168 @@
+"""Finite ordinary-slot coordinator. No idle build-slot ownership or retry.
+
+READY/GO prevents an expired queued command from starting. Only this own
+queued child may be terminated before GO; admitted actions keep their own
+original fences. No other job/session is inspected for cancellation.
+"""
+import json
+import math
+import os
+from pathlib import Path
+import resource
+import select
+import signal
+import subprocess
+import sys
+import time
+from tools.okx_overnight import f4cpu as a,f4r_context as c,f_finish_budget as f
+from tools.okx_overnight.authority import exclusive_json
+
+REPO=Path('/srv/primus/src/historical-market-data')
+ROOT=c.CONTROL/a.ROOT_NAME
+FOLDER=c.CONTROL/'f4-cpu-contract-controller-20261126-v1'
+PYTHON='/home/bobby/pool_alpha/.venv-hmd-reader/bin/python'
+MODULE='tools/f4_cpu_chain_20261126.py'
+ACTIONS=('begin','freeze_a','native_a','freeze_b','native_b','finite','ongoing','create','commission')
+
+def read(path):
+    with Path(path).open('rb') as stream:raw=stream.read(4194305)
+    f.require(len(raw)<=4194304,'F4CPU_COORDINATOR_BOUNDED_METADATA');return raw
+def sha(raw):return __import__('hashlib').sha256(raw).hexdigest()
+def doc(path):return json.loads(read(path))
+def put(path,value):exclusive_json(path,value)
+def wait_remaining(charges):
+    f.require(type(charges) is list and all(type(v) is int and v>=0 for v in charges)
+        and a.RETAINED_WAIT+sum(charges)<=a.WAIT_CAP,'F4CPU_CUMULATIVE_WAIT_NO_RESET')
+    return a.WAIT_CAP-a.RETAINED_WAIT-sum(charges)
+def clock(now):a.clock(now,initial=True)
+def owner():
+    f.require(a.selected() and os.getuid()==os.geteuid()==1000 and
+        os.environ.get('PRIMUS_HMD_F4_CPU_APPROVED')=='approved','F4CPU_COORDINATOR_EXACT_OWNER')
+def charges():return [doc(p)['wait_seconds_upper'] for p in FOLDER.glob('*-wait-debit.json')]
+def authenticated():
+    owner();clock(time.time());value=doc(FOLDER/'authority.json')
+    f.require(not (FOLDER/'STOP.json').exists() and value['proposal_sha256']==a.PROPOSAL
+        and value['source_sha256']==sha(read(REPO/MODULE))
+        and value['retained_wait_seconds']==4277 and value['fixed_wait_end_epoch']==a.WAIT_END,
+        'F4CPU_COORDINATOR_PINNED_SOURCE_AND_OLD_WAIT')
+    wait_remaining(charges());return value
+def activate():
+    owner();clock(time.time())
+    f.require(not FOLDER.exists() and sha(read(REPO/a.DOC))==a.PROPOSAL,'F4CPU_ONE_UNUSED_COORDINATOR')
+    head=subprocess.check_output(['git','rev-parse','HEAD'],cwd=REPO,timeout=10).decode().strip()
+    f.require(subprocess.check_output(['git','show',head+':'+MODULE],cwd=REPO,timeout=10)==read(REPO/MODULE),
+        'F4CPU_COMMITTED_COORDINATOR')
+    FOLDER.mkdir(mode=0o700)
+    put(FOLDER/'authority.json',dict(source_commit=head,source_sha256=sha(read(REPO/MODULE)),
+        proposal_sha256=a.PROPOSAL,retained_wait_seconds=4277,total_wait_cap_seconds=a.WAIT_CAP,
+        fixed_wait_end_epoch=a.WAIT_END,first_epoch=time.time(),new_market_starts=0))
+def memory(action):
+    """Exactly one shared900s RAM window for both native profiles."""
+    authenticated();now=time.time();attempt=ROOT/'resource-admission-attempt.json'
+    if not attempt.exists():put(attempt,dict(epoch=now,end_epoch=min(now+900,a.WAIT_END)))
+    window=doc(attempt);a.ram_clock(window['epoch'],window['end_epoch'],now)
+    samples=[];started=time.time()
+    while True:
+        authenticated();a.ram_clock(window['epoch'],window['end_epoch'],time.time())
+        available=next(int(v.split()[1])*1024 for v in Path('/proc/meminfo').read_text().splitlines()
+            if v.startswith('MemAvailable:'))
+        samples=(samples+[dict(epoch=time.time(),bytes=available)])[-3:] if available>=8*f.GIB else []
+        if len(samples)==3:break
+        time.sleep(min(15,max(.01,window['end_epoch']-time.time())))
+    upper=math.ceil(time.time()-started);wait_remaining(charges()+[upper])
+    put(FOLDER/(action+'-memory-wait-debit.json'),dict(wait_seconds_upper=upper,epoch=time.time()))
+    put(ROOT/('memory-'+action+'.json'),dict(native=action,samples=samples,
+        first_wait_epoch=doc(ROOT/'memory-wait-first.json')['epoch'],end_epoch=window['end_epoch'],no_idle_slot=True))
+def full_fit(action):
+    """Fresh original ledgers/source/full pricing before CREATE or network."""
+    from tools.okx_overnight import f4commission_control as ctl,f4r_stop,n04_budget as daily
+    from tools.okx_overnight import f4_production18_control as control,f4full_pricing as pricing
+    from tools.okx_overnight import f4finish_fit as fit,f4_calendar_forecast as cal,f4window_control as window,f4cache_prefreeze
+    from tools import f4_dated_host_20261126 as host
+    clock(time.time());a.health()
+    f.require(sha(read(ctl.activation.PHYSICAL/'storage/_primus_metadata/release_manifest.json'))==a.MANIFEST,
+        'F4CPU_QUEUE_UNCHANGED_MANIFEST')
+    qualified=control.qualified_source()
+    with ctl.original_db() as db,daily.DailyLedger(ctl.SHARED/'ledger.sqlite',binding=f4r_stop.SHARED_BINDING,
+        policy_digest=f4r_stop.SHARED_POLICY,now_ms=host.now()) as shared:
+        a.pending(db,now_ms=host.now());state=shared.report(now_ms=host.now())
+        f.require(state['pending_reservations']==0 and state['stop_reason'] is None,'F4CPU_QUEUE_SHARED_CLEAN')
+        config=host.config_for(qualified,doc(c.CONTROL/f4cache_prefreeze.ROOT_NAME/'production-config.json'))
+        prices=pricing.build(config,policy=a)
+        complete=fit.screen(finite_cycles=prices['finite_price'],modes=prices['modes'],prep=prices['prep_debit'],
+            finalization=prices['finalization'],now_ms=host.now(),authority=a);fit.require_fit(complete,authority=a)
+        six=lambda v:{k:v[k] for k in cal.CAPS}
+        packed=cal.pack(finite=six(prices['finite_price']),modes={k:six(v['transaction']) for k,v in prices['modes'].items()},
+            finalization=six(prices['finalization']),now_ms=host.now(),prep_wall_millis=480000,
+            deadline_ms=a.DEADLINE*1000,current_day_charged=state['charged'],split_finite=True,
+            caps=a.DAY_CAPS,dated_caps=a.DATED_CAPS,mode_order=cal.MODES,finite_costs=prices['transactions'])
+        f.require(packed['status']=='FORECAST_PACKABLE_NOT_ADMISSION' and packed['plan']['steps'][0]['name']=='canary'
+            and packed['plan']['steps'][0]['day']==host.now()//86400000,'F4CPU_QUEUE_FULL_CALENDAR')
+        window.lifetime(prices);limit=a.worker_limit(db)
+        f.require(all(prices['finite_price'][k]+prices['finalization'][k]+sum(v['transaction'][k]
+            for v in prices['modes'].values())<=limit[k] for k in limit),'F4CPU_FULL_PRICE_WITHIN_LINKED12000')
+        put(FOLDER/(action+'-fresh-fit.json'),dict(prices=prices,complete=complete,calendar=packed,shared=state,worker_limit=limit))
+def entry(action,ready_fd,go_fd):
+    authenticated();f.require(action in ACTIONS,'F4CPU_EXACT_QUEUED_ACTION')
+    from tools.okx_overnight.f4_host_profile import enforce
+    enforce();os.write(ready_fd,b'R');os.close(ready_fd)
+    ready,_,_=select.select([go_fd],[],[],10)
+    f.require(ready and os.read(go_fd,1)==b'G','F4CPU_PARENT_GO_BEFORE_ACTION');os.close(go_fd)
+    authenticated();put(FOLDER/(action+'-entry.json'),dict(epoch=time.time()))
+    if action in ('create','commission'):
+        used=resource.getrusage(resource.RUSAGE_SELF)
+        resource.setrlimit(resource.RLIMIT_CPU,(math.ceil(used.ru_utime+used.ru_stime)+60,6000));signal.alarm(180)
+        full_fit(action);signal.alarm(0);resource.setrlimit(resource.RLIMIT_CPU,(6000,6000))
+    if action=='commission':
+        from tools.f4_dated_host_20261126 import bootstrap
+        pin=doc(ROOT/c.context()['native_pair'][0]/'config.json')['source_zip_sha256']
+        os.execv(PYTHON,[PYTHON,'-I','-B','-c',bootstrap(pin,'commission')])
+    os.execv('/usr/bin/python3',['/usr/bin/python3','-B','-m','tools.okx_overnight.f4cpu_control',action])
+def queue(action):
+    authenticated();f.require(action in ACTIONS and not (FOLDER/(action+'-queue-intent.json')).exists(),'F4CPU_ONE_ACTION_NO_RETRY')
+    if action.startswith('native_'):memory(action)
+    rr,rw=os.pipe();gr,gw=os.pipe();sent=False;started=time.time()
+    argv=['/usr/local/bin/primus-build','--wait','--',PYTHON,'-B','-m','tools.f4_cpu_chain_20261126','entry',action,str(rw),str(gr)]
+    put(FOLDER/(action+'-queue-intent.json'),dict(argv=argv,epoch=started))
+    child=subprocess.Popen(argv,pass_fds=(rw,gr),cwd=REPO);os.close(rw);os.close(gr)
+    try:
+        while child.poll() is None:
+            left=min(a.WAIT_END-time.time(),wait_remaining(charges())-(time.time()-started))
+            f.require(left>0,'F4CPU_WAIT_END_OR_CUMULATIVE_CAP')
+            ready,_,_=select.select([rr],[],[],min(45,left))
+            if not ready:
+                print(json.dumps(dict(status='WAITING_ORDINARY_SLOT',action=action,remaining_seconds=math.floor(left))),flush=True);continue
+            f.require(os.read(rr,1)==b'R','F4CPU_READY_OR_LAUNCHER_REFUSAL');authenticated()
+            upper=math.ceil(time.time()-started);wait_remaining(charges()+[upper])
+            put(FOLDER/(action+'-slot-wait-debit.json'),dict(wait_seconds_upper=upper,epoch=time.time()))
+            os.write(gw,b'G');sent=True;os.close(gw);gw=-1
+            code=child.wait();put(FOLDER/(action+'-queue-result.json'),dict(exit_code=code,action_started=True))
+            f.require(code==0,'F4CPU_ACTION_FAILED_RETAINED_NO_RETRY');return
+        raise ValueError('F4CPU_LAUNCHER_EXITED_BEFORE_ACTION')
+    finally:
+        if not sent and child.poll() is None:
+            child.terminate()
+            try:child.wait(timeout=10)
+            except subprocess.TimeoutExpired:child.kill();child.wait(timeout=10)
+        os.close(rr)
+        if gw>=0:os.close(gw)
+def main():
+    args=sys.argv[1:]
+    if len(args)==4 and args[0]=='entry':return entry(args[1],int(args[2]),int(args[3]))
+    if args==['qualify']:
+        activate();actions=ACTIONS[:7]
+    elif args==['publish']:
+        authenticated();f.require(doc(FOLDER/'ongoing-queue-result.json')['exit_code']==0,'F4CPU_REAL_QUALIFICATION_FIRST')
+        actions=ACTIONS[7:]
+    else:raise ValueError('F4CPU_EXACT_COORDINATOR_COMMAND')
+    resource.setrlimit(resource.RLIMIT_CPU,(29,6000))
+    try:
+        for action in actions:queue(action)
+    except BaseException as error:
+        put(FOLDER/'STOP.json',dict(status='STOP_RETAINED_NO_RETRY',message=str(error)[:2048],epoch=time.time()));raise
+    if args==['publish']:
+        from tools.f4_dated_host_20261126 import launch_follow
+        pin=doc(ROOT/c.context()['native_pair'][0]/'config.json')['source_zip_sha256'];launch_follow(pin)
+    print(json.dumps(dict(status='QUALIFICATION_COMPLETE' if args==['qualify'] else 'ACTUAL_CANARY_COMPLETE_FOLLOW_LAUNCHED')),flush=True)
+
+if __name__=='__main__':main()

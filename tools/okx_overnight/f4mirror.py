@@ -18,7 +18,7 @@ OLD_AUTHORITY='7fa8196676aab7cef0771ff4d303441c8a04fe21d2afa959c460513060891749'
 _CACHE=OrderedDict()
 
 def __getattr__(name):return getattr(parent,name)
-def selected():return os.environ.get(c.KEY)==c.MIRROR_NAME
+def selected():return os.environ.get(c.KEY) in (c.MIRROR_NAME,*c.CPU_CONTEXTS)
 def exists(db):return bool(db.execute('SELECT 1 FROM sqlite_master WHERE name=?',(TABLE,)).fetchone())
 def clock(now,*,initial=False):
     parent.clock(now)

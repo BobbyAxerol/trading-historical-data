@@ -57,6 +57,7 @@ class Host(unittest.TestCase):
         shared=Mock();shared.report.return_value={'charged':zero};config={'fixture':True}
         packed=dict(status='FORECAST_PACKABLE_NOT_ADMISSION',plan={'steps':[dict(name='canary',day=0)]})
         with ExitStack() as stack:
+            stack.enter_context(patch.dict(os.environ,{c.KEY:c.DATED_RECOVERY_NAME}))
             build=stack.enter_context(patch.object(pricing,'build',return_value=price))
             screen=stack.enter_context(patch.object(fit,'screen',return_value={'fixture':'fit'}))
             require=stack.enter_context(patch.object(fit,'require_fit'))

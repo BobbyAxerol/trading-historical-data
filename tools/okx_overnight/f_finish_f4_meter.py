@@ -51,7 +51,10 @@ class CommissionLedger:
             (self.token,)).fetchone()
         require(row is not None and row[:3]==('F4','WORKER','PENDING'),
             'F4_ACTUAL_RESERVED_FINITE_WORKER_REQUIRED')
-        return dict(gets=row[3],response=row[4],limits=json.loads(row[5]))
+        limits=json.loads(row[5])
+        from tools.okx_overnight import f4cpu
+        if f4cpu.selected() and self.token==f4cpu.WORKER_TOKEN:limits=f4cpu.worker_limit(self.fdb)
+        return dict(gets=row[3],response=row[4],limits=limits)
 
     def _link(self,token):
         daily.identifier(token)

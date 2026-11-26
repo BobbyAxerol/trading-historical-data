@@ -367,6 +367,9 @@ def admitted_report(config,db,shared,*,manifest_pin,registration=None):
     require(reserved is None or tuple(reserved[:4])==('F4','WORKER','PENDING',financial_source),
         'F4_PRODUCTION_ONLY_OWN_PENDING_ORIGINAL_ENVELOPE')
     own=finite.costs() if reserved is None else finite.costs(**json.loads(reserved[4]))
+    if CONTEXT and CONTEXT['name'] in f4r_context.CPU_CONTEXTS:
+        from tools.okx_overnight import f4cpu
+        own=f4cpu.worker_limit(db)
     # Own pending WORKER is already charged; do not double-subtract its hold
     # when rechecking that same original envelope. Other holds stay charged.
     stage=current['per_stage']['F4'];cap=current['effective_stage_caps']['F4']
