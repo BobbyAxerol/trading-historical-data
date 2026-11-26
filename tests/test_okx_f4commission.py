@@ -27,12 +27,18 @@ class CommissioningTests(unittest.TestCase):
         self.assertEqual(len(a.OLD_HISTORY),8)
         self.assertEqual(a.OLD_HISTORY[-1],('FAILED','OLD_FREEZE_CPU_STOP_BEFORE_PROVIDER_RETAINED'))
         for name in c.COMMISSION_CONTEXTS:
-            with patch.dict(os.environ,{c.KEY:name}):
+            with self.subTest(context=name),patch.dict(os.environ,{c.KEY:name}):
                 value=c.context()
-                self.assertEqual(value['stage_name'],'f4-stage-9')
+                # The dated successor has a new stage10; every historical
+                # commissioning context must still remain on stage9.
+                stage='f4-stage-10' if name==c.DATED_NAME else 'f4-stage-9'
+                pattern='f4-stage-(?:[1-9]|10)' if name==c.DATED_NAME else 'f4-stage-[1-9]'
+                self.assertEqual(value['stage_name'],stage)
+                self.assertEqual(value['stage'],c.CONTROL/stage)
                 self.assertEqual(value['worker_token'],a.WORKER_TOKEN)
-                self.assertEqual(c.stage_pattern(),'f4-stage-[1-9]')
-                self.assertEqual(c.allocation_stages()[-1],'f4-stage-9')
+                self.assertEqual(c.stage_pattern(),pattern)
+                self.assertEqual(c.allocation_stages()[-1],stage)
+                self.assertEqual(c.live_stage_names()[-1],stage)
                 self.assertNotIn(name,c.OFFLINE_CONTEXTS)
                 self.assertIn(name,c.QUALIFICATION_CONTEXTS)
 

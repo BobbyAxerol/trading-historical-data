@@ -127,3 +127,61 @@ Source freeze124 completed from functional commit
 Native124 is the single2GiB/1CPU/offline/noSwap qualification; native125
 may run only after124actuallyPASS and must reuse the identicalZIP/test IDs.
 This separately committed configuration pin is NOT a native PASS claim.
+
+## Actual native124 STOP —26Nov05:00:27UTC; no retry
+
+Container`9149919332e90c8da0553b59ba5f28629a573dcf218561827e9f68e54f313510`
+started04:58:09UTC and exited1 at05:00:26.998UTC:1615tests run,
+1614PASS/1FAIL/0ERROR/0SKIP. OOMKilled=false, restart0. The host metadata
+unit is terminal failed/MainPID0/restart0; no worker remains to interrupt.
+
+The inherited`tests.test_okx_f4commission.CommissioningTests.test_new_stage9_not_stage8_retry`
+iterated all commissioning contexts but hard-coded stage9 for all of them.
+The approved dated context correctly uses stage10. This is our fixture
+omission, not insufficient host CPU/RAM, a provider failure or a data defect.
+Do NOT change production back to stage9 or waive the failing test.
+
+Actual container CPU133.840357s, wall135.680972s, read/decode1533566578bytes,
+peakRSS314372KiB (~307MiB). Cgroup peak is unavailable, not invented. The
+FULL posted315CPU-s/2GiB-read/136MiB-output/660s-wall remains retained;
+actual lower consumption is NOT a refund. Earlier100CPU bootstrap debit
+and60CPU freeze debit also remain. Native125 was NOT started.
+
+Immutable evidence under
+`/mnt/primus_market_data_01/primus/historical-market-data/state/okx_historical/phase_f_finish/20261115-F-v1/f4-dated-day-source-20261126-v1`:
+
+- `STOP.json` SHA`b4e7486f8a9b4b111b5f8ffd7bccdedfd868a5d7bc8b6e2b9ee3473f9f520b3a`.
+- `native-124-2g/result.json` SHA`b8635ce80274e3fcece3a4ae1fb138c71444892f8c286e026932867e733eb7d4`.
+- Keep source ZIP/config,1615-ID inventory, output, launch/inspect/result,
+  action intents and full posted charges; no overwrite or in-place patch.
+
+Read-only recheck: ALL original financial reservation rows hash-identical
+to activation; exactly the same3pending holds, each0GET/0response. Shared
+pending0, stage10 absent, native125 absent, read manifest still`fa7db6b2…`.
+No finite/ongoing matching, CREATE, renewal, canary, scheduled/publication
+or updater start followed the failure. No payload was copied/deleted.
+Current packet root allocated2572288bytes (~2.45MiB), not market-data growth.
+Available disk at the check: root129643307008B (~120.74GiB), volume
+1082932604928B (~1008.56GiB). No cleanup or image build/pull was performed.
+
+## Correction prepared only; frozen failed source unchanged
+
+The fixture now asserts stage10 ONLY for the dated context, retains exact
+stage9 expectations for EVERY historical context, and checks stage path,
+pattern and last live/allocation stage. Test ID is retained.49affected
+generated regressions PASS/0skip in0.747s.
+
+A separately prepared HOST-only renewal adapter preserves the original
+HOST PREP token and original financial WORKER/ZIP while naming the new
+executable/read snapshot separately. It reuses the existing dual-debit wire
+meter, authenticates journal prefixes/native bytes, rejects a STOP root,
+consumed renewal, dirty config and expired clock before network admission.
+57combined tiny/generated tests PASS/0skip in0.848s, including8new adapter
+fixtures. This does NOT qualify the adapter for real market execution;
+controller/config integration, full matching and all real gates remain.
+
+These are source preparation only. No new frozen ZIP, runtime authority,
+container, GET or financial join has been created after STOP. The original
+card prohibits runtime retries; see the separate
+`OKX_F4_DATED_QUALIFICATION_RECOVERY_20261126.md` proposal. It is NOT active
+until specifically approved. F4 is NOT complete and updater is NOT on.
