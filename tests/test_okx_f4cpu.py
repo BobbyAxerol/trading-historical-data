@@ -155,8 +155,8 @@ class CPU(unittest.TestCase):
         self.assertEqual(chain.wait_remaining([100,200]),9823)
         for values in ([10124],[True],[-1]):
             with self.assertRaises(f.Refused):chain.wait_remaining(values)
-        chain.clock(a.WAIT_END-1)
-        with self.assertRaises(f.Refused):chain.clock(a.WAIT_END)
+        chain.clock(chain.a.WAIT_END-1)
+        with self.assertRaises(f.Refused):chain.clock(chain.a.WAIT_END)
 
     def test_readmission_uses_new_folder_and_retains_every_old_pin(self):
         from tools import f4_cpu_chain_20261126 as chain
@@ -201,14 +201,14 @@ class CPU(unittest.TestCase):
             result=folder/'freeze_a-queue-result.json'
             result.write_text(json.dumps(dict(exit_code=0,action_started=True)))
             card=(' '.join((chain.sha(raw),'b'*64,'c'*64))).encode()
-            (base/a.EXECUTION_DOC).write_bytes(card)
+            (base/chain.a.EXECUTION_DOC).write_bytes(card)
             def git(argv,**kwargs):return card if argv[1]=='show' else b'd'*40+b'\n'
             with patch.object(chain,'ROOT',root),patch.object(chain,'FOLDER',folder),\
                     patch.object(chain,'REPO',base),patch.object(chain.subprocess,'check_output',side_effect=git):
                 chain.native_pin('native_a')
-                (base/a.EXECUTION_DOC).write_bytes(b'uncommitted')
+                (base/chain.a.EXECUTION_DOC).write_bytes(b'uncommitted')
                 with self.assertRaises(f.Refused):chain.native_pin('native_a')
-                (base/a.EXECUTION_DOC).write_bytes(card)
+                (base/chain.a.EXECUTION_DOC).write_bytes(card)
                 result.write_text(json.dumps(dict(exit_code=1,action_started=True)))
                 with self.assertRaises(f.Refused):chain.native_pin('native_a')
 

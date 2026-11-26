@@ -108,6 +108,8 @@ if CONTEXT:
         DOC='OKX_F4_SHARED_MIRROR_EXECUTION_20261126.md'
     if CONTEXT['name'] in f4r_context.CPU_CONTEXTS:
         DOC='OKX_F4_CPU_CONTRACT_EXECUTION_20261126.md'
+    if CONTEXT['name']==f4r_context.CPU_CLOCK_NAME:
+        DOC='OKX_F4_CPU_CLOCK_EXECUTION_20261127.md'
 MIB, GIB = 1024**2, 1024**3
 NEW = tuple('tests.test_okx_finish_f4_'+name for name in (
     'worker', 'controller', 'whole_fit', 'operations', 'schedule', 'amendment',
@@ -229,6 +231,8 @@ if CONTEXT and CONTEXT['name'] in (f4r_context.MIRROR_NAME,*f4r_context.CPU_CONT
     NEW+=('tests.test_okx_f4mirror',)
 if CONTEXT and CONTEXT['name'] in f4r_context.CPU_CONTEXTS:
     NEW+=('tests.test_okx_f4cpu',)
+if CONTEXT and CONTEXT['name']==f4r_context.CPU_CLOCK_NAME:
+    NEW+=('tests.test_okx_f4cpuclock',)
 SOURCE_ROOTS = (MODULE, 'tools/okx_overnight/f4_production18.py',
     'tools/okx_overnight/f4complete_activation.py',
     'tools/okx_overnight/f4complete_preflight.py',
@@ -282,6 +286,8 @@ if CONTEXT and CONTEXT['name'] in (f4r_context.MIRROR_NAME,*f4r_context.CPU_CONT
     SOURCE_ROOTS+=('tools/okx_overnight/f4mirror_control.py',)
 if CONTEXT and CONTEXT['name'] in f4r_context.CPU_CONTEXTS:
     SOURCE_ROOTS+=('tools/okx_overnight/f4cpu_control.py',)
+if CONTEXT and CONTEXT['name']==f4r_context.CPU_CLOCK_NAME:
+    SOURCE_ROOTS+=('tools/okx_overnight/f4cpuclock_control.py',)
 
 
 def sha(raw): return hashlib.sha256(raw).hexdigest()
@@ -1117,6 +1123,10 @@ def freeze(attempt=1, memory_gib=2):
             from tools.okx_overnight import f4mirror as retained_policy
             retained=json.loads(read(f4r_context.CONTROL/retained_policy.ROOT_NAME/'native-130-2g/config.json'))['params']['expected_test_ids']
             assert len(retained)==1675 and not (Counter(retained)-Counter(ids)), 'F4CPU_ALL1675_IDS_RETAINED'
+        if CONTEXT['name']==f4r_context.CPU_CLOCK_NAME:
+            from tools.okx_overnight import f4cpu as retained_policy
+            retained=json.loads(read(f4r_context.CONTROL/retained_policy.ROOT_NAME/'native-132-2g/config.json'))['params']['expected_test_ids']
+            assert len(retained)==1692 and not (Counter(retained)-Counter(ids)), 'F4CPUCLOCK_ALL1692_IDS_RETAINED'
     if CONTEXT and CONTEXT['name']==f4r_context.PRODUCER_NAME:
         from collections import Counter
         qualification=json.loads(read(ROOT/'producer-contract-qualification.json'))['authority']

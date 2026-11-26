@@ -16,11 +16,16 @@ import sys
 import time
 from tools.okx_overnight import f4cpu as a,f4r_context as c,f_finish_budget as f
 from tools.okx_overnight.authority import exclusive_json
+ORIGINAL=a
+if os.environ.get(c.KEY)==c.CPU_CLOCK_NAME:
+    from tools.okx_overnight import f4cpuclock as a
 
 REPO=Path('/srv/primus/src/historical-market-data')
 ROOT=c.CONTROL/a.ROOT_NAME
 RETAINED_FOLDER=c.CONTROL/'f4-cpu-contract-controller-20261126-v1'
 FOLDER=c.CONTROL/'f4-cpu-contract-controller-20261126-readmission-v1'
+if os.environ.get(c.KEY)==c.CPU_CLOCK_NAME:
+    FOLDER=c.CONTROL/'f4-cpu-clock-controller-20261127-v1'
 RETAINED_PINS={
     'STOP.json':'61e07784cb93ed1af0d715147fc1e42cbe2ba254f164e3609b377c09851c63a3',
     'authority.json':'d5ddc0e79781b104807f03838e2b6daa6e7a822332abd7c91d2612bf72ab0e97',
@@ -48,6 +53,8 @@ def owner():
         os.environ.get('PRIMUS_HMD_F4_CPU_APPROVED')=='approved' and
         os.environ.get('PRIMUS_HMD_F4_CPU_READMISSION_APPROVED')=='approved',
         'F4CPU_COORDINATOR_EXACT_OWNER_AND_READMISSION')
+    if a is not ORIGINAL:
+        f.require(os.environ.get('PRIMUS_HMD_F4_CPU_CLOCK_APPROVED')=='approved','F4CPUCLOCK_COORDINATOR_OWNER')
 def predecessor_witness():
     """Retain the exact pre-activation disk STOP; never retry its coordinator."""
     f.require({p.name for p in RETAINED_FOLDER.iterdir()}==set(RETAINED_PINS),
@@ -56,11 +63,14 @@ def predecessor_witness():
         'F4CPU_RETAINED_STOP_AUTHORITY_AND_WAIT_PINS')
     prior=doc(RETAINED_FOLDER/'authority.json')
     debit=doc(RETAINED_FOLDER/'begin-slot-wait-debit.json')['wait_seconds_upper']
-    f.require(prior['proposal_sha256']==a.PROPOSAL and prior['retained_wait_seconds']==a.RETAINED_WAIT
-        and prior['fixed_wait_end_epoch']==a.WAIT_END and prior['total_wait_cap_seconds']==a.WAIT_CAP
+    f.require(prior['proposal_sha256']==ORIGINAL.PROPOSAL and prior['retained_wait_seconds']==ORIGINAL.RETAINED_WAIT
+        and prior['fixed_wait_end_epoch']==ORIGINAL.WAIT_END and prior['total_wait_cap_seconds']==ORIGINAL.WAIT_CAP
         and type(debit) is int and debit==1
         and doc(RETAINED_FOLDER/'begin-queue-result.json')==dict(action_started=True,exit_code=1),
         'F4CPU_READMISSION_NO_CLOCK_QUOTA_WAIT_OR_START_RESET')
+    if a is not ORIGINAL:
+        from tools.okx_overnight.f4cpuclock_control import retained
+        return dict(files_sha256=dict(RETAINED_PINS),**retained())
     return dict(files_sha256=dict(RETAINED_PINS),additional_wait_seconds=debit)
 def charges():
     return [predecessor_witness()['additional_wait_seconds']]+[
@@ -69,7 +79,8 @@ def authenticated():
     owner();clock(time.time());value=doc(FOLDER/'authority.json')
     f.require(not (FOLDER/'STOP.json').exists() and value['proposal_sha256']==a.PROPOSAL
         and value['source_sha256']==sha(read(REPO/MODULE))
-        and value['retained_wait_seconds']==4278 and value['fixed_wait_end_epoch']==a.WAIT_END
+        and value['retained_wait_seconds']==a.RETAINED_WAIT+predecessor_witness()['additional_wait_seconds']
+        and value['fixed_wait_end_epoch']==a.WAIT_END
         and value['retained_predecessor']==predecessor_witness(),
         'F4CPU_COORDINATOR_PINNED_SOURCE_AND_OLD_WAIT')
     wait_remaining(charges());return value
@@ -147,7 +158,8 @@ def entry(action,ready_fd,go_fd):
         from tools.f4_dated_host_20261126 import bootstrap
         pin=doc(ROOT/c.context()['native_pair'][0]/'config.json')['source_zip_sha256']
         os.execv(PYTHON,[PYTHON,'-I','-B','-c',bootstrap(pin,'commission')])
-    os.execv('/usr/bin/python3',['/usr/bin/python3','-B','-m','tools.okx_overnight.f4cpu_control',action])
+    module='tools.okx_overnight.f4cpuclock_control' if a is not ORIGINAL else 'tools.okx_overnight.f4cpu_control'
+    os.execv('/usr/bin/python3',['/usr/bin/python3','-B','-m',module,action])
 def native_pin(action):
     """A committed pin boundary, not permission to start or retry a native."""
     f.require(action in ('native_a','native_b'),'F4CPU_EXACT_NATIVE_PIN')
