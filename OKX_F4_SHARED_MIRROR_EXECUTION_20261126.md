@@ -81,6 +81,19 @@ Freeze130 PASS,555members/1675 executions, preserving all1665 previous IDs:
 
 These are freeze/source pins, NOT native PASS or commissioning evidence.
 
+Native130 actual PASS:1675/1675,zero failure/error/skip;exit0/noOOM/restart0,
+93.910950CPU-s,94.932s wall,1,533,929,905 read/decodeB,315088KiB process RSS.
+Original read-only/no-network1CPU/2GiB kernel profile verified. No payload
+mount, GET or market start; this is NOT commissioning PASS.
+
+Freeze131 PASS: SAME555members/1675IDs/ZIP,1GiB config
+`01ad19211430328863d36df70c79f3befded4cfd6e1706209f6a12b322344d00`.
+Freeze commit `1436e4173c506de056c222c2364b705733f2983b`; all executable
+bytes still match source authority `ba6a9ea7362d9b8378583cc80533af02f73d26af`.
+HOST renewal config separately committed `1436e41`, SHA256
+`6e10389619441bc06aecfe301f0a464e0ac6c59392034a45a91409db77c43060`;
+same20GET/16MiB/original financial token, not captured yet.
+
 ## Retained source-only harness failure
 
 A pre-native HOST fixture attempt mistakenly inherited the operational
