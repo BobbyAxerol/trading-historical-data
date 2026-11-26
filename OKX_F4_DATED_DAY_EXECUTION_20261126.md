@@ -185,6 +185,24 @@ container, GET or financial join has been created after STOP. The original
 card prohibits runtime retries; see the separate
 `OKX_F4_DATED_QUALIFICATION_RECOVERY_20261126.md` proposal. It is NOT active
 until specifically approved. F4 is NOT complete and updater is NOT on.
+## Actual corrected bootstrap/freeze PASS —26Nov06:14UTC
+
+The ONE additional begin under routing approval returned
+`CORRECTION_WITNESS_NO_NEW_HOLDS_OR_GET`, normal Bobby launcher, source
+`e4fc8d16487977411b9a7e30e72a124a7abb317b`. Both correction witnesses were
+appended, original financial rows unchanged, no new hold/GET/stage10.
+Failed124 and failed first recovery-bootstrap receipts/costs remain retained.
+
+Freeze126 actual PASS; source547members/1641test IDs (all original1615retained):
+
+- ZIP:`59e000dea564caea0db227a97f86c0a2ba491e9085f4bf5a1f202f59a6b39a60`.
+- Config126:`1c8627a66da3955ff83c314d62b1cc5458f5eb7457ec3e53e024924d07d20758`.
+- Exact IDs:`90001991bc0e229775721015b59bbba82f387a1a63c487080726ab5a1455866a`.
+
+This is the separately committed source/config pin, NOT native PASS or
+commissioning.126/127 remain one each,127 only after actual126PASS and SAME
+ZIP/IDs. Preserve fixed clocks/all posted costs; no new market work yet.
+
 ## Bootstrap routing explicitly approved —26Nov2026
 
 Owner approved `Duyệt F4 DATED BOOTSTRAP ROUTING đúng card`, committed card
