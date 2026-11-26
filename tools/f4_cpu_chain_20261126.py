@@ -148,9 +148,23 @@ def entry(action,ready_fd,go_fd):
         pin=doc(ROOT/c.context()['native_pair'][0]/'config.json')['source_zip_sha256']
         os.execv(PYTHON,[PYTHON,'-I','-B','-c',bootstrap(pin,'commission')])
     os.execv('/usr/bin/python3',['/usr/bin/python3','-B','-m','tools.okx_overnight.f4cpu_control',action])
+def native_pin(action):
+    """A committed pin boundary, not permission to start or retry a native."""
+    f.require(action in ('native_a','native_b'),'F4CPU_EXACT_NATIVE_PIN')
+    freeze='freeze_a' if action=='native_a' else 'freeze_b'
+    f.require(doc(FOLDER/(freeze+'-queue-result.json'))==dict(exit_code=0,action_started=True),
+        'F4CPU_REAL_FREEZE_BEFORE_PIN')
+    folder=ROOT/c.context()['native_pair'][0 if action=='native_a' else 1]
+    raw=read(folder/'config.json');config=json.loads(raw)
+    card=subprocess.check_output(['git','show','HEAD:'+a.EXECUTION_DOC],cwd=REPO,timeout=10)
+    head=subprocess.check_output(['git','rev-parse','HEAD'],cwd=REPO,timeout=10).decode().strip()
+    f.require(card==read(REPO/a.EXECUTION_DOC) and head!=config['source_commit']
+        and sha(raw).encode() in card and config['source_zip_sha256'].encode() in card
+        and config['params']['expected_test_ids_sha256'].encode() in card,
+        'F4CPU_SEPARATE_COMMITTED_NATIVE_PINS_BEFORE_INTENT')
 def queue(action):
     authenticated();f.require(action in ACTIONS and not (FOLDER/(action+'-queue-intent.json')).exists(),'F4CPU_ONE_ACTION_NO_RETRY')
-    if action.startswith('native_'):memory(action)
+    if action.startswith('native_'):native_pin(action);memory(action)
     rr,rw=os.pipe();gr,gw=os.pipe();sent=False;started=time.time()
     argv=['/usr/local/bin/primus-build','--wait','--',PYTHON,'-B','-m','tools.f4_cpu_chain_20261126','entry',action,str(rw),str(gr)]
     put(FOLDER/(action+'-queue-intent.json'),dict(argv=argv,epoch=started))
@@ -176,15 +190,26 @@ def queue(action):
             except subprocess.TimeoutExpired:child.kill();child.wait(timeout=10)
         os.close(rr)
         if gw>=0:os.close(gw)
+def phase(command):
+    # Freeze output needs a reviewed, separate Git pin commit. Returning here
+    # releases the slot; it is neither a failed attempt nor a new grant.
+    if command=='qualify':
+        activate();return ACTIONS[:2],'NATIVE_A_PIN_COMMIT_REQUIRED'
+    if command=='continue_a':
+        authenticated();native_pin('native_a')
+        return ACTIONS[2:4],'NATIVE_B_PIN_COMMIT_REQUIRED'
+    if command=='continue_b':
+        authenticated();native_pin('native_b')
+        return ACTIONS[4:7],'QUALIFICATION_COMPLETE'
+    if command=='publish':
+        authenticated();f.require(doc(FOLDER/'ongoing-queue-result.json')['exit_code']==0,'F4CPU_REAL_QUALIFICATION_FIRST')
+        return ACTIONS[7:],'ACTUAL_CANARY_COMPLETE_FOLLOW_LAUNCHED'
+    raise ValueError('F4CPU_EXACT_COORDINATOR_COMMAND')
 def main():
     args=sys.argv[1:]
     if len(args)==4 and args[0]=='entry':return entry(args[1],int(args[2]),int(args[3]))
-    if args==['qualify']:
-        activate();actions=ACTIONS[:7]
-    elif args==['publish']:
-        authenticated();f.require(doc(FOLDER/'ongoing-queue-result.json')['exit_code']==0,'F4CPU_REAL_QUALIFICATION_FIRST')
-        actions=ACTIONS[7:]
-    else:raise ValueError('F4CPU_EXACT_COORDINATOR_COMMAND')
+    f.require(len(args)==1,'F4CPU_EXACT_COORDINATOR_COMMAND')
+    actions,status=phase(args[0])
     resource.setrlimit(resource.RLIMIT_CPU,(29,6000))
     try:
         for action in actions:queue(action)
@@ -193,6 +218,6 @@ def main():
     if args==['publish']:
         from tools.f4_dated_host_20261126 import launch_follow
         pin=doc(ROOT/c.context()['native_pair'][0]/'config.json')['source_zip_sha256'];launch_follow(pin)
-    print(json.dumps(dict(status='QUALIFICATION_COMPLETE' if args==['qualify'] else 'ACTUAL_CANARY_COMPLETE_FOLLOW_LAUNCHED')),flush=True)
+    print(json.dumps(dict(status=status)),flush=True)
 
 if __name__=='__main__':main()

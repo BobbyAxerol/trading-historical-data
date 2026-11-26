@@ -200,3 +200,18 @@ mode=ro RAM-clone preflight again PASS:113financial/207shared original rows,
 full old-row SHA `bde0f5b1f845c8b609f628e155cb28c8da9e434057cbc36f8682ca778986b193`,
 unchanged inclusive accounting, exact6holds/linked12,000CPU-s on RAM only.
 Runtime qualification/publication are NOT implied by these preflight tests.
+
+26Nov11:29UTC actual restoration acceptance:15/15 live/monitor containers
+Running, lifecycle active/running/NRestarts0; the real monitor is now PASS,
+zero blocked checks, operational status `pass_with_accepted_waivers`.
+The delayed daily heartbeats arrived from their actual processes; no manual
+heartbeat write, freshness waiver or one-shot replay was used.
+
+Readmission coordination retains a required source-freeze/pin boundary:
+`qualify` ends after begin/freeze132, then a separate reviewed checksum Git
+commit; `continue_a` runs132 and freezes133, then another separate pin
+commit; `continue_b` runs133/full finite/ongoing. Every action still uses
+the ordinary launcher, original plan/order/clock/accounting and unused
+starts. A committed pin precheck precedes any native intent or memory wait;
+the native's full frozen-source verification remains unchanged. These
+neutral metadata boundaries release the slot and do not authorize a retry.

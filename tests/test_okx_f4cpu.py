@@ -178,4 +178,38 @@ class CPU(unittest.TestCase):
             for name in chain.RETAINED_PINS:Path(folder,name).write_bytes(b'changed')
             with self.assertRaises(f.Refused):chain.predecessor_witness()
 
+    def test_coordinator_releases_slot_at_each_separate_pin_boundary(self):
+        from tools import f4_cpu_chain_20261126 as chain
+        with patch.object(chain,'activate') as activate,patch.object(chain,'authenticated'),\
+                patch.object(chain,'native_pin') as pinned:
+            self.assertEqual(chain.phase('qualify'),(('begin','freeze_a'),'NATIVE_A_PIN_COMMIT_REQUIRED'))
+            activate.assert_called_once_with();pinned.assert_not_called()
+            self.assertEqual(chain.phase('continue_a'),(('native_a','freeze_b'),'NATIVE_B_PIN_COMMIT_REQUIRED'))
+            pinned.assert_called_once_with('native_a')
+            self.assertEqual(chain.phase('continue_b'),(('native_b','finite','ongoing'),'QUALIFICATION_COMPLETE'))
+            self.assertEqual(pinned.call_args.args,('native_b',))
+            with self.assertRaises(ValueError):chain.phase('retry')
+
+    def test_native_pin_requires_actual_freeze_and_separate_committed_hashes(self):
+        from tools import f4_cpu_chain_20261126 as chain
+        with TemporaryDirectory() as directory,patch.dict(os.environ,{c.KEY:c.CPU_NAME}):
+            base=Path(directory);root=base/'root';folder=base/'controller';folder.mkdir()
+            native=root/'native-132-2g';native.mkdir(parents=True)
+            config=dict(source_commit='a'*40,source_zip_sha256='b'*64,
+                params=dict(expected_test_ids_sha256='c'*64))
+            raw=json.dumps(config).encode();(native/'config.json').write_bytes(raw)
+            result=folder/'freeze_a-queue-result.json'
+            result.write_text(json.dumps(dict(exit_code=0,action_started=True)))
+            card=(' '.join((chain.sha(raw),'b'*64,'c'*64))).encode()
+            (base/a.EXECUTION_DOC).write_bytes(card)
+            def git(argv,**kwargs):return card if argv[1]=='show' else b'd'*40+b'\n'
+            with patch.object(chain,'ROOT',root),patch.object(chain,'FOLDER',folder),\
+                    patch.object(chain,'REPO',base),patch.object(chain.subprocess,'check_output',side_effect=git):
+                chain.native_pin('native_a')
+                (base/a.EXECUTION_DOC).write_bytes(b'uncommitted')
+                with self.assertRaises(f.Refused):chain.native_pin('native_a')
+                (base/a.EXECUTION_DOC).write_bytes(card)
+                result.write_text(json.dumps(dict(exit_code=1,action_started=True)))
+                with self.assertRaises(f.Refused):chain.native_pin('native_a')
+
 if __name__=='__main__':unittest.main()
