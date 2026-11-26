@@ -230,3 +230,47 @@ CREATE, renewal GET, market or updater start occurred in this waiting phase.
 The queued handshake retains the fixed13UTC latest-admission gate and all
 old wait/debits. If admitted it stops neutrally after the first freeze for
 the mandatory separate committed pin; it cannot silently skip that gate.
+
+## Actual begin/freeze PASS; expired clock, no native start
+
+Read-only closeout26Nov23:56VN:the ordinary slot admitted begin at19:33:49VN
+and freeze132 at19:34:43VN. Both queue results are actual exit0; coordinator
+terminated successfully at `NATIVE_A_PIN_COMMIT_REQUIRED`, not FAILED and
+not OOM. No action retry, worker restart or market work occurred.
+
+Financial activation appended exactly the approved PREP/CPU_SUPPLEMENT:
+6pending holds, all original rows unchanged, shared ledger0pending/0newGET.
+Inclusive finite274,790.367CPU-s, F4200,344.812CPU-s, whole432,101.473CPU-s
+remain inside the exact approved aggregate caps. These totals INCLUDE full
+pending holds; they are not measured CPU consumption or refundable credit.
+
+Cumulative wait is8,034seconds =4,277retained+1oldfailed+3,706begin+50freeze;
+6,366seconds remain under14,400, but the fixed clock is independently expired.
+The source-only freeze posts60CPU-s/128MiBread/16MiBout; actual own-cgroup
+CPU15.578966s, wall15.939862s. All other preparation/control/source costs
+remain covered by the same full5,000CPU-s PREP, never an additional grant.
+
+Separate factual pin record for the preserved132freeze:
+
+| Field | Observed value |
+| --- | --- |
+| source commit | `b325de67dfd8c3e0d74c9357b32a2b7c4d25a853` |
+| source ZIP SHA256 | `72b727644a57f4bc62ac52b197cb6ba0628b78b0ada785741490288d02749630` |
+| config SHA256 | `7204bfd6bab6a88d862f90a945fa823b78eb19b72e6c092df095620f1e01ce14` |
+| expected test-ID SHA256 | `b530d5370c3ce8eeb7e7b325d01a290c2ef4acc0f474acf946284ff48f5fa3ce` |
+| source members |559, exact ZIP membership and EVERY member SHA verified |
+| discovered tests |1692, NOT executed in this freeze |
+| native/real matching starts |0/0 |
+
+The preserved ZIP/config/authority are NOT edited or replaced by this pin
+record. Atcloseout native132has no start intent; no matching/CREATE/
+commission intent exists. READmanifest stays
+`fa7db6b2793b30458d78245560b00002a1c11f9e8da9ab71cd153cc6dfdab41c`.
+All15registered live/monitor containers remain Running, lifecycleNRestarts0,
+monitorPASS/zero blocked checks and active-volume guardPASS.
+
+Current latest admission20:00VN and PREP end23:00VN26Nov are both expired.
+No resume/native/test/provider/publication/updater is started after expiry.
+Recording this closeout/pin is NOT clock renewal or fresh qualification.
+Any clock continuation must be explicitly approved, append-only, retain
+this freeze and every debit, and still pass whole remaining FIT.
