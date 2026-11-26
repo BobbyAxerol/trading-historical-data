@@ -31,8 +31,8 @@ class CommissioningTests(unittest.TestCase):
                 value=c.context()
                 # The dated successor has a new stage10; every historical
                 # commissioning context must still remain on stage9.
-                stage='f4-stage-10' if name==c.DATED_NAME else 'f4-stage-9'
-                pattern='f4-stage-(?:[1-9]|10)' if name==c.DATED_NAME else 'f4-stage-[1-9]'
+                stage='f4-stage-10' if name in c.DATED_CONTEXTS else 'f4-stage-9'
+                pattern='f4-stage-(?:[1-9]|10)' if name in c.DATED_CONTEXTS else 'f4-stage-[1-9]'
                 self.assertEqual(value['stage_name'],stage)
                 self.assertEqual(value['stage'],c.CONTROL/stage)
                 self.assertEqual(value['worker_token'],a.WORKER_TOKEN)

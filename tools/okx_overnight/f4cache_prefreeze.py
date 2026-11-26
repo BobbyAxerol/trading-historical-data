@@ -24,7 +24,7 @@ _DEADLINE_WITNESSES = OrderedDict()
 
 
 def __getattr__(name): return getattr(parent, name)
-def selected(): return os.environ.get(c.KEY) in (c.PREFREEZE_NAME, c.DATED_NAME)
+def selected(): return os.environ.get(c.KEY) in (c.PREFREEZE_NAME, *c.DATED_CONTEXTS)
 def exists(db): return bool(db.execute('SELECT 1 FROM sqlite_master WHERE name=?', (TABLE,)).fetchone())
 def prep_roots(): return (*parent.prep_roots(), c.CONTROL/ROOT_NAME)
 

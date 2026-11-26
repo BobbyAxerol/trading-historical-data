@@ -24,6 +24,7 @@ if c.context() and c.context()['name'] in c.NOW_CONTEXTS:
 
 def candidate_name():
     """Explicit fresh producer name; production names and validator unchanged."""
+    if c.context()['name']==c.DATED_RECOVERY_NAME:return 'primus-hmd-okx-f4-dated26-recovery-precreate'
     if c.context()['name']==c.DATED_NAME:return 'primus-hmd-okx-f4-dated26-precreate'
     if c.context()['name']==c.PREFREEZE_NAME:return 'primus-hmd-okx-f4-cache-prefreeze25-precreate'
     if c.context()['name']==c.CACHE_NAME:return 'primus-hmd-okx-f4-utc-cache25-precreate'

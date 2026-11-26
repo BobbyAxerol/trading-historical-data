@@ -185,3 +185,17 @@ container, GET or financial join has been created after STOP. The original
 card prohibits runtime retries; see the separate
 `OKX_F4_DATED_QUALIFICATION_RECOVERY_20261126.md` proposal. It is NOT active
 until specifically approved. F4 is NOT complete and updater is NOT on.
+## Approved qualification correction — source preparation 26Nov2026
+
+Owner explicitly approved `Duyệt F4 DATED QUALIFICATION RECOVERY đúng card`,
+immutable card `0661263` / SHA
+`d7d927fd9f7480238c3e572541182a11e70230e1741c7ec49b8bd72969f6c54c`.
+Correction has its own context/root and native126/127, with append-only
+witnesses and the SAME original three financial holds. Native124 remains
+FAILED and125 unused/barred. Original clocks, limits and all costs stay.
+HOST plumbing reuses original pricing/calendar/live-window, dual-meter renewal,
+canary/scheduled/user/CAS/operations code; no provider or reader algorithm edit.
+81 generated/stdlib fixtures PASS/zero skips, including final HOST contracts;
+static closure547modules/1637test IDs retains every original1615ID unchanged.
+this is NOT native qualification, market work or commissioning. New native,
+matching and CREATE remain NOT_RUN at this source-preparation point.

@@ -52,7 +52,7 @@ _CACHE = OrderedDict()
 
 
 def __getattr__(name): return getattr(parent, name)
-def selected(): return os.environ.get(c.KEY) == c.DATED_NAME
+def selected(): return os.environ.get(c.KEY) in c.DATED_CONTEXTS
 def exists(db): return bool(db.execute('SELECT 1 FROM sqlite_master WHERE name=?', (TABLE,)).fetchone())
 def _record(db, table):
     from tools.okx_overnight.f4calendar_window import _record as read_record
@@ -138,6 +138,7 @@ def pending(db, *, now_ms):
 
 
 def permits_extra_hold(db, *, token, stage, kind, budget, source_sha, now_ms):
+    if os.environ.get(c.KEY)==c.DATED_RECOVERY_NAME:return False
     if not selected() or not exists(db) or (token, stage, kind) != (TOKEN, 'F4', 'PREP'): return False
     body, _ = authority(db); clock(now_ms/1000)
     f.require(budget == PREP and source_sha == body['source_sha256'] and
@@ -187,6 +188,13 @@ def action_key(name): return name
 def financial_source(db, *, token, executable_sha256):
     """Return the old financial source only for ONE authenticated new ZIP."""
     if not selected(): return executable_sha256
+    if os.environ.get(c.KEY)==c.DATED_RECOVERY_NAME:
+        from tools.okx_overnight import f4dated_recovery as recovery
+        return recovery.financial_source(db,token=token,executable_sha256=executable_sha256)
+    return _financial_source(db,token=token,executable_sha256=executable_sha256)
+
+
+def _financial_source(db, *, token, executable_sha256):
     body, pin = authority(db)
     join, _ = _record(db, JOIN_TABLE)
     f.require(join == dict(schema='HMD_F4_DATED_EXECUTABLE_JOIN_V1', authority_sha256=pin,

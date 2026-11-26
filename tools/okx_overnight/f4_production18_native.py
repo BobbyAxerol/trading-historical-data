@@ -102,7 +102,7 @@ if CONTEXT:
         DOC='OKX_F4_UTC_CACHE_EXECUTION_20261125.md'
     if CONTEXT['name']==f4r_context.PREFREEZE_NAME:
         DOC='OKX_F4_PRE_FREEZE_EXECUTION_20261125.md'
-    if CONTEXT['name']==f4r_context.DATED_NAME:
+    if CONTEXT['name'] in f4r_context.DATED_CONTEXTS:
         DOC='OKX_F4_DATED_DAY_EXECUTION_20261126.md'
 MIB, GIB = 1024**2, 1024**3
 NEW = tuple('tests.test_okx_finish_f4_'+name for name in (
@@ -211,11 +211,14 @@ if CONTEXT and CONTEXT['name'] in f4r_context.UTC_CONTEXTS:
 if CONTEXT and CONTEXT['name'] in f4r_context.CACHE_CONTEXTS:
     NEW+=('tests.test_okx_f4_utc_cache_requalification_plan',
         'tests.test_okx_f4cache_authority','tests.test_okx_f4cache_control')
-if CONTEXT and CONTEXT['name'] in (f4r_context.PREFREEZE_NAME, f4r_context.DATED_NAME):
+if CONTEXT and CONTEXT['name'] in (f4r_context.PREFREEZE_NAME, *f4r_context.DATED_CONTEXTS):
     NEW+=('tests.test_okx_f4cache_prefreeze',)
-if CONTEXT and CONTEXT['name']==f4r_context.DATED_NAME:
+if CONTEXT and CONTEXT['name'] in f4r_context.DATED_CONTEXTS:
     NEW+=('tests.test_f4_dated_day_policy_20261126','tests.test_okx_f4dated_authority',
         'tests.test_okx_f4dated_manifest')
+if CONTEXT and CONTEXT['name']==f4r_context.DATED_RECOVERY_NAME:
+    NEW+=('tests.test_okx_f4dated_recovery','tests.test_f4_dated_renewal_20261126',
+          'tests.test_f4_dated_host_20261126')
 SOURCE_ROOTS = (MODULE, 'tools/okx_overnight/f4_production18.py',
     'tools/okx_overnight/f4complete_activation.py',
     'tools/okx_overnight/f4complete_preflight.py',
@@ -257,9 +260,12 @@ if CONTEXT and CONTEXT['name'] in f4r_context.CACHE_CONTEXTS:
     SOURCE_ROOTS+=('tools/okx_overnight/f4cache_control.py',)
 if CONTEXT and CONTEXT['name']==f4r_context.PREFREEZE_NAME:
     SOURCE_ROOTS+=('tools/okx_overnight/f4cache_prefreeze_control.py',)
-if CONTEXT and CONTEXT['name']==f4r_context.DATED_NAME:
+if CONTEXT and CONTEXT['name'] in f4r_context.DATED_CONTEXTS:
     SOURCE_ROOTS+=('tools/okx_overnight/f4dated_control.py','tools/okx_overnight/f4dated_handoff.py',
         'tests/test_okx_f4dated_manifest.py')
+if CONTEXT and CONTEXT['name']==f4r_context.DATED_RECOVERY_NAME:
+    SOURCE_ROOTS+=('tools/okx_overnight/f4dated_recovery_control.py',
+                  'tools/f4_dated_host_20261126.py')
 
 
 def sha(raw): return hashlib.sha256(raw).hexdigest()
@@ -279,7 +285,8 @@ def call(argv, timeout=20):
 
 
 def folder_for(attempt, memory_gib):
-    numbers=((124,125) if CONTEXT and CONTEXT['name']==f4r_context.DATED_NAME else
+    numbers=((126,127) if CONTEXT and CONTEXT['name']==f4r_context.DATED_RECOVERY_NAME else
+        (124,125) if CONTEXT and CONTEXT['name']==f4r_context.DATED_NAME else
         (122,123) if CONTEXT and CONTEXT['name'] in f4r_context.CACHE_CONTEXTS else
         (120,121) if CONTEXT and CONTEXT['name']==f4r_context.UTC_NAME else
         (118,119) if CONTEXT and CONTEXT['name']==f4r_context.REPLACEMENT_NAME else
@@ -472,7 +479,8 @@ def r_prior(attempt,memory_gib):
             policy=f4r_context.authority_module(CONTEXT['name'])
             with approved.sqlite3.connect((approved.activation.RUN/'budget.sqlite').as_uri()+'?mode=ro',uri=True) as db:
                 policy.pending(db,now_ms=int(time.time()*1000))
-            first_no=(124 if CONTEXT['name']==f4r_context.DATED_NAME else
+            first_no=(126 if CONTEXT['name']==f4r_context.DATED_RECOVERY_NAME else
+                124 if CONTEXT['name']==f4r_context.DATED_NAME else
                 122 if CONTEXT['name'] in f4r_context.CACHE_CONTEXTS else
                 120 if CONTEXT['name']==f4r_context.UTC_NAME else
                 118 if CONTEXT['name']==f4r_context.REPLACEMENT_NAME else
@@ -1068,7 +1076,7 @@ def freeze(attempt=1, memory_gib=2):
             assert len(retained)==1473 and not (Counter(retained)-Counter(ids)),'F4UTC_ALL1473_IDS_RETAINED'
         if CONTEXT['name'] in f4r_context.CACHE_CONTEXTS:
             utc_root=(policy.UTC_ROOT_NAME if CONTEXT['name'] in (f4r_context.PREFREEZE_NAME,
-                f4r_context.DATED_NAME) else policy.parent.ROOT_NAME)
+                *f4r_context.DATED_CONTEXTS) else policy.parent.ROOT_NAME)
             retained=json.loads(read(f4r_context.CONTROL/utc_root/'native-120-2g/config.json'))['params']['expected_test_ids']
             assert len(retained)==1531 and not (Counter(retained)-Counter(ids)),'F4CACHE_ALL1531_EXECUTIONS_RETAINED'
             required=('tests.test_okx_f4utc_authority.UTCDeadlineCacheTests.',

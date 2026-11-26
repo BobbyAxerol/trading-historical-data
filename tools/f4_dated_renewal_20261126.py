@@ -12,6 +12,7 @@ from tools import f4_host_recovery_20261125 as old
 from tools import f4_host_successor_20261125 as previous
 from tools.okx_overnight import f4dated_authority as a, f4r_context as c
 from tools.okx_overnight import f_finish_budget as f
+if c.selected():a=c.authority_module(__import__('os').environ[c.KEY]) if __import__('os').environ[c.KEY] in c.DATED_CONTEXTS else a
 
 CONFIG='configs/okx_f4_dated_host_renewal_20261126.json'
 ROOT=c.CONTROL/a.ROOT_NAME/'host-commissioning'
@@ -111,6 +112,7 @@ def execute(db,shared,executable_sha256):
     state=shared.report(now_ms=now())
     f.require(state['pending_reservations']==0 and state['stop_reason'] is None,
               'DATED_HOST_SHARED_CLEAN_BEFORE_NETWORK')
+    ROOT.mkdir(mode=0o700)
     folder=ROOT/'renewal';folder.mkdir(mode=0o700)
     (folder/'wire').mkdir(mode=0o700);(folder/'links').mkdir(mode=0o700)
     exclusive_bytes(folder/'config.json',raw);started=now()

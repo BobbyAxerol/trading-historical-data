@@ -95,9 +95,9 @@ def authenticated(db):
 def caps(db,*,now_ms,base):
     if not selected() or not exists(db,TABLE):return dict(base)
     authenticated(db)
-    if __import__('os').environ.get(c.KEY)==c.DATED_NAME:
-        from tools.okx_overnight import f4dated_authority
-        return f4dated_authority.shared_caps(db,now_ms=now_ms,base=base,complete=exists(db,DONE))
+    if __import__('os').environ.get(c.KEY) in c.DATED_CONTEXTS:
+        policy=c.authority_module(__import__('os').environ[c.KEY])
+        return policy.shared_caps(db,now_ms=now_ms,base=base,complete=exists(db,DONE))
     if a.FIRST*1000<=now_ms<a.DEADLINE*1000 and not exists(db,DONE):
         if __import__('os').environ.get(c.KEY) in c.COMMISSION_CONTEXTS:
             return dict(a.DATED_CAPS.get(now_ms//86400000,base))
