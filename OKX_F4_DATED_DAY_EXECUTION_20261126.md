@@ -39,3 +39,45 @@ both native profiles followed by one finite/ongoing matching pair and one
 CREATE/noSTART audit. Then fresh whole/global/day/lifetime/freshness admission
 before the original unused renewal/canary/scheduled chain. A failure retains
 evidence and stops; this card grants no runtime retries.
+
+## Actual preflight stop — 26Nov04:41UTC, before authority/reservation
+
+Source commit `35b7afb` contains the successor's core authority/context/day/
+financial-source hooks, offline qualification routing and handoff fixtures.
+72 tiny/generated regressions PASS/0skip in1.675seconds, using the installed
+reader Python. This is NOT native qualification or completed commissioning.
+
+The single preparation invocation used the ordinary `primus-build` launcher
+and narrowed its OWN scope to1CPU/1GiB/noSwap. It stopped at
+`F4DATED_NO_MANIFEST_REPIN`, BEFORE creating the new private root, additive
+SQL witnesses or PREP reservation. Preserve a conservative FULL100CPU-second
+bootstrap debit inside the approved3600CPU-second PREP, not a refund/reset.
+No container start, provider GET, market admission, retry or payload IO ran.
+No further execution after this failed gate is claimed or scheduled.
+
+Read-only reconciliation at04:42:52UTC:
+
+- Original financial WORKER and HOST PREP remain PENDING with0GET/0response.
+- Shared pending reservations0; no new finite/shared authority table and no
+  new PREP row; new private root absent. Old unit/intent/error retained.
+- Approved read manifest remains privately retained at
+  `f4-utc-cache-prefreeze-20261125-v1/read-manifest.json`, hash
+  `f2f41597400a3d4a9d4ef5b9b239ad165d3857229e1910168750aad2ac68cf52`.
+- Actual global manifest hash is
+  `fa7db6b2793b30458d78245560b00002a1c11f9e8da9ab71cd153cc6dfdab41c`,
+  mtime26Nov01:12:32UTC. Both documents contain19datasets. Exact semantic
+  diff is ONLY `datasets/binance_daily_matrix/audit_sha256` from
+  `600796b5d0d7f20dc1a0bd3715cdaebb7c631253e97dfbef28c5ce869a75222f`
+  to `3b0602bbf1a0bdc3bb87aa6e1d44d5c3c300b0e2b3b670840953c0ab81be4b4b`,
+  plus global `updated_at`25Nov01:12:37→26Nov01:12:32UTC.
+- Every OKX dataset entry is semantically identical. The new audit hash also
+  matches `/srv/primus/historical-market-data/state/audits/binance_daily_matrix_phase_e.json`
+  (4393bytes). `collectors/data_health_maintenance.py:publish_references`
+  updates exactly these fields for the normal `binance_daily` maintenance job.
+  This supports a routine maintenance change; it is NOT an OKX data failure.
+- Actual available disk: root129651769344bytes (~120.75GiB), data volume
+  1082935209984bytes (~1008.56GiB). No deletion, migration or image build.
+
+The approved card explicitly excludes manifest repinning, so unchanged OKX
+entries alone do NOT authorize changing the read pin or ignoring this stop.
+See the narrowly scoped reconciliation proposal below; NOT activated.
