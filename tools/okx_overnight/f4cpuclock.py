@@ -20,7 +20,7 @@ RETAINED_TOTAL_WAIT=8034
 _CACHE=OrderedDict()
 
 def __getattr__(name):return getattr(parent,name)
-def selected():return os.environ.get(c.KEY)==c.CPU_CLOCK_NAME
+def selected():return os.environ.get(c.KEY) in c.CPU_CLOCK_CONTEXTS
 def exists(db):return bool(db.execute('SELECT 1 FROM sqlite_master WHERE name=?',(TABLE,)).fetchone())
 def clock(now,*,initial=False):
     f.require(type(now) in (int,float) and math.isfinite(now) and parent.FIRST<=now<PREP_END,
@@ -101,7 +101,7 @@ def shared_caps(db,*,now_ms,base,complete):
 def runtime_binding(db,receipt):
     f.require(authority(db)==(receipt['authority'],receipt['sha256']),'F4CPUCLOCK_EXACT_RUNTIME_WITNESS')
     return parent.BINDING
-def install_executable_join(db,shared_db,*,executable_sha256,now_ms):
+def install_executable_join(db,shared_db,*,executable_sha256,now_ms,qualification_policy=None):
     from tools.okx_overnight import f4dated_authority as dated
     from tools.okx_overnight.f4r_authority import immutable_record
     body,pin=pending(db,now_ms=now_ms)
@@ -111,7 +111,7 @@ def install_executable_join(db,shared_db,*,executable_sha256,now_ms):
             f.require(not target.execute('SELECT 1 FROM sqlite_master WHERE name=?',(table,)).fetchone(),
                 'F4CPUCLOCK_ONE_UNUSED_QUALIFIED_JOIN')
     result=dated.install_executable_join(db,shared_db,executable_sha256=executable_sha256,
-        now_ms=now_ms,qualification_policy=__import__(__name__,fromlist=['pending']))
+        now_ms=now_ms,qualification_policy=qualification_policy or __import__(__name__,fromlist=['pending']))
     cpu=dict(schema='HMD_F4_CPU_EXECUTABLE_JOIN_V1',authority_sha256=parent.authority(db)[1],
         financial_join_sha256=result['sha256'],executable_source_zip_sha256=executable_sha256,
         financial_worker_token=parent.WORKER_TOKEN,cpu_supplement_token=parent.CPU_TOKEN)

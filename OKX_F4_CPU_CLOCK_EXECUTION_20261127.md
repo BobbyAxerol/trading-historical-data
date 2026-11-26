@@ -53,3 +53,44 @@ Freeze actual14.997800CPU-s/15.272wall-s; charge its FULL posted60CPU-s/
 after begin/freeze9,448seconds, under14,400; no clock or wait reset.
 Next allowed step is the same unused native132 under its real2GiB profile,
 then separately freeze/pin133 before the real1GiB run.
+
+## One approved pre-market technical correction
+
+Initial132 was queued, but another project acquired the ordinary slot after
+the three RAM samples. Their age reached374.285s while actual available RAM
+was10,599,227,392bytes. This is a sample/slot handoff defect, not low RAM,
+failed market data, a native/container start or a clock-extension request.
+
+The own F4 queue was fenced with an append-only STOP before GO, then its own
+main was interrupted. Actual terminal26Nov17:47:01UTC/MainPID0/restarts0;
+no action entry, native intent, container or GET. The old STOP remains exact;
+the error handler's subsequent FileExistsError is retained, not a new attempt.
+The installed systemd uses --kill-who=main; an earlier --kill-whom invocation
+was rejected without sending a signal. No other project's job was stopped.
+Cancellation wait was fully debited390s plus5s conservative terminal rounding;
+cumulative9,874s remains charged, leaving4,526s under the same14,400s cap.
+
+Use ONLY the card's one conditional corrected-source pair134/135. Source132,
+its ZIP/config/authority, all19 root files and16 controller files remain
+immutable; aggregates respectively
+`bc31fcf9989a8b5311287c2e4caae3efccd351111b993a8385c6319dc494a650`
+and`b948f34431d60bf9c6e25dc05d133266b26b9d056fa0b1a6f2cb8e0ec1d46b8f`.
+The correction appends a witness only, creates no financial reservation,
+preserves all1701 previous test IDs and still requires fresh native/matching.
+
+Corrected coordinator observes RAM every15s while waiting WITHOUT holding
+the ordinary slot. It writes a new final witness only when READY has three
+fresh samples, before GO. RAM dips clear the witness; stale/gapped/future
+samples,900s source-pair window and all original clock/slot guards still stop.
+No receipt is overwritten. The inherited original card explicitly allows
+one900s RAM admission PER SOURCE PAIR, never a global-wait reset.
+
+74 focused generated tests PASS0skip (0.845s). Read-only original RAM-clone
+audit still verifies115financial/207shared rows byte-exact, six holds and
+12,000CPU-s linked WORKER, zero GET. Failed+full remaining POSTED preparation
+upper:3,765CPU-s/58,787,364,864read bytes/1,568,669,696output bytes, inside
+the SAME5,000s/80GiB/2GiB; includes1,000CPU-s/8GiB/256MiB for ALL old and
+remaining source/test/begin/queue/guard/closeout work, both retained freezes,
+even the cancelled native's full bound, and every remaining action bound.
+These are conservative allocation bounds, not actual resource consumption,
+qualification, market permission or an increase/reset of any quota/clock.

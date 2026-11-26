@@ -8,6 +8,8 @@ import time
 from contextlib import closing
 from tools.okx_overnight import f4cpuclock as a,f4r_context as c,f_finish_budget as f,f4dated_control as old
 from tools.okx_overnight.authority import exclusive_bytes,exclusive_json
+if os.environ.get(c.KEY)==c.CPU_CLOCK_REPAIR_NAME:
+    from tools.okx_overnight import f4cpuclock_repair as a
 
 MODULE='tools/okx_overnight/f4cpuclock_control.py'
 RETAINED_FOLDER=c.CONTROL/'f4-cpu-contract-controller-20261126-readmission-v1'
@@ -29,8 +31,8 @@ ROOT_PINS={
  'native-132-2g/source.zip':'72b727644a57f4bc62ac52b197cb6ba0628b78b0ada785741490288d02749630'}
 
 def now():return int(time.time()*1000)
-def retained():
-    root=c.CONTROL/a.parent.ROOT_NAME
+def retained_initial_clock():
+    root=c.CONTROL/'f4-worker-cpu-completion-20261126-v1'
     f.require({p.name for p in RETAINED_FOLDER.iterdir()}==set(PINS)
         and all(old.sha(old.read(RETAINED_FOLDER/k))==v for k,v in PINS.items())
         and all(old.sha(old.read(root/k))==v for k,v in ROOT_PINS.items()),
@@ -41,6 +43,9 @@ def retained():
         'F4CPUCLOCK_ALL_INITIAL_STARTS_AND_ONE_RAM_WINDOW_UNUSED')
     return dict(controller_files_sha256=dict(PINS),root_files_sha256=dict(ROOT_PINS),
         additional_wait_seconds=3757,retained_total_wait_seconds=8034)
+def retained():
+    if os.environ.get(c.KEY)==c.CPU_CLOCK_REPAIR_NAME:return a.retained()
+    return retained_initial_clock()
 def grant(db,shared,*,source_commit,source_sha256,retained_sha256,now_ms):
     from tools.okx_overnight.f4r_authority import immutable_record
     receipt=a.install(db,source_commit=source_commit,source_sha256=source_sha256,
@@ -78,6 +83,7 @@ def begin():
     f.require(a.selected() and os.getuid()==os.geteuid()==1000 and
         os.environ.get('PRIMUS_HMD_F4_CPU_CLOCK_APPROVED')=='approved','F4CPUCLOCK_EXPLICIT_OWNER')
     a.clock(time.time(),initial=True);chain.authenticated();facts=retained()
+    if os.environ.get(c.KEY)==c.CPU_CLOCK_REPAIR_NAME:facts=dict(facts,correction_fit=a.correction_fit())
     root=c.context()['root'];prior=c.CONTROL/a.parent.ROOT_NAME
     f.require(not root.exists() and not c.context()['stage'].exists(),'F4CPUCLOCK_UNUSED_SUCCESSOR_NO_MARKET')
     card,source=old.read(old.REPO/a.DOC),old.read(old.REPO/MODULE)

@@ -81,7 +81,9 @@ FASTPATH_NAME='F4_WITNESS_FASTPATH_COMPLETE_20261126'
 MIRROR_NAME='F4_SHARED_MIRROR_SOURCE_REPAIR_20261126'
 CPU_NAME='F4_CPU_CONTRACT_COMPLETION_20261126'
 CPU_CLOCK_NAME='F4_CPU_CLOCK_CONTINUATION_20261127'
-CPU_CONTEXTS=(CPU_NAME,CPU_CLOCK_NAME)
+CPU_CLOCK_REPAIR_NAME='F4_CPU_CLOCK_TECHNICAL_CORRECTION_20261127'
+CPU_CLOCK_CONTEXTS=(CPU_CLOCK_NAME,CPU_CLOCK_REPAIR_NAME)
+CPU_CONTEXTS=(CPU_NAME,*CPU_CLOCK_CONTEXTS)
 FASTPATH_CONTEXTS=(FASTPATH_NAME,MIRROR_NAME,*CPU_CONTEXTS)
 DATED_CONTEXTS=(DATED_NAME,DATED_RECOVERY_NAME,*FASTPATH_CONTEXTS)
 CACHE_CONTEXTS=(CACHE_NAME,PREFREEZE_NAME,*DATED_CONTEXTS)
@@ -114,6 +116,9 @@ def selected(value=None):
 
 
 def authority_module(name):
+    if name==CPU_CLOCK_REPAIR_NAME:
+        from tools.okx_overnight import f4cpuclock_repair as authority
+        return authority
     if name==CPU_CLOCK_NAME:
         from tools.okx_overnight import f4cpuclock as authority
         return authority
@@ -224,7 +229,8 @@ def context():
             token=authority.TOKEN,worker_token=authority.WORKER_TOKEN,
             manifest=authority.MANIFEST,origin=CONTROL/('f4-shared/canonical-origin-stage10.json'
                 if name in DATED_CONTEXTS else 'f4-shared/canonical-origin-stage9.json'),
-            native_pair=(('native-132-2g','native-133-1g') if name in CPU_CONTEXTS else
+            native_pair=(('native-134-2g','native-135-1g') if name==CPU_CLOCK_REPAIR_NAME else
+                ('native-132-2g','native-133-1g') if name in CPU_CONTEXTS else
                 ('native-130-2g','native-131-1g') if name==MIRROR_NAME else
                 ('native-128-2g','native-129-1g') if name==FASTPATH_NAME else
                 ('native-126-2g','native-127-1g') if name==DATED_RECOVERY_NAME else

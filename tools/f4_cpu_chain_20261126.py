@@ -19,6 +19,8 @@ from tools.okx_overnight.authority import exclusive_json
 ORIGINAL=a
 if os.environ.get(c.KEY)==c.CPU_CLOCK_NAME:
     from tools.okx_overnight import f4cpuclock as a
+if os.environ.get(c.KEY)==c.CPU_CLOCK_REPAIR_NAME:
+    from tools.okx_overnight import f4cpuclock_repair as a
 
 REPO=Path('/srv/primus/src/historical-market-data')
 ROOT=c.CONTROL/a.ROOT_NAME
@@ -26,6 +28,8 @@ RETAINED_FOLDER=c.CONTROL/'f4-cpu-contract-controller-20261126-v1'
 FOLDER=c.CONTROL/'f4-cpu-contract-controller-20261126-readmission-v1'
 if os.environ.get(c.KEY)==c.CPU_CLOCK_NAME:
     FOLDER=c.CONTROL/'f4-cpu-clock-controller-20261127-v1'
+if os.environ.get(c.KEY)==c.CPU_CLOCK_REPAIR_NAME:
+    FOLDER=c.CONTROL/'f4-cpu-clock-controller-20261127-correction-v1'
 RETAINED_PINS={
     'STOP.json':'61e07784cb93ed1af0d715147fc1e42cbe2ba254f164e3609b377c09851c63a3',
     'authority.json':'d5ddc0e79781b104807f03838e2b6daa6e7a822332abd7c91d2612bf72ab0e97',
@@ -112,7 +116,8 @@ def memory(action):
         time.sleep(min(15,max(.01,window['end_epoch']-time.time())))
     upper=math.ceil(time.time()-started);wait_remaining(charges()+[upper])
     put(FOLDER/(action+'-memory-wait-debit.json'),dict(wait_seconds_upper=upper,epoch=time.time()))
-    put(ROOT/('memory-'+action+'.json'),dict(native=action,samples=samples,
+    suffix='-initial.json' if os.environ.get(c.KEY)==c.CPU_CLOCK_REPAIR_NAME else '.json'
+    put(ROOT/('memory-'+action+suffix),dict(native=action,samples=samples,
         first_wait_epoch=doc(ROOT/'memory-wait-first.json')['epoch'],end_epoch=window['end_epoch'],no_idle_slot=True))
 def full_fit(action):
     """Fresh original ledgers/source/full pricing before CREATE or network."""
@@ -177,6 +182,11 @@ def native_pin(action):
 def queue(action):
     authenticated();f.require(action in ACTIONS and not (FOLDER/(action+'-queue-intent.json')).exists(),'F4CPU_ONE_ACTION_NO_RETRY')
     if action.startswith('native_'):native_pin(action);memory(action)
+    rolling=action.startswith('native_') and os.environ.get(c.KEY)==c.CPU_CLOCK_REPAIR_NAME
+    if rolling:
+        from tools.okx_overnight import f4_ram_samples as ram
+        initial=doc(ROOT/('memory-'+action+'-initial.json'));samples=initial['samples']
+        window=doc(ROOT/'resource-admission-attempt.json')
     rr,rw=os.pipe();gr,gw=os.pipe();sent=False;started=time.time()
     argv=['/usr/local/bin/primus-build','--wait','--',PYTHON,'-B','-m','tools.f4_cpu_chain_20261126','entry',action,str(rw),str(gr)]
     put(FOLDER/(action+'-queue-intent.json'),dict(argv=argv,epoch=started))
@@ -184,11 +194,26 @@ def queue(action):
     try:
         while child.poll() is None:
             left=min(a.WAIT_END-time.time(),wait_remaining(charges())-(time.time()-started))
+            if rolling:
+                a.ram_clock(window['epoch'],window['end_epoch'],time.time())
+                left=min(left,window['end_epoch']-time.time())
+                available=next(int(v.split()[1])*1024 for v in Path('/proc/meminfo').read_text().splitlines()
+                    if v.startswith('MemAvailable:'))
+                samples=ram.sample(samples,epoch=time.time(),available_bytes=available,floor_bytes=8*f.GIB)
             f.require(left>0,'F4CPU_WAIT_END_OR_CUMULATIVE_CAP')
-            ready,_,_=select.select([rr],[],[],min(45,left))
+            ready,_,_=select.select([rr],[],[],min(15 if rolling else 45,left))
             if not ready:
                 print(json.dumps(dict(status='WAITING_ORDINARY_SLOT',action=action,remaining_seconds=math.floor(left))),flush=True);continue
             f.require(os.read(rr,1)==b'R','F4CPU_READY_OR_LAUNCHER_REFUSAL');authenticated()
+            if rolling:
+                a.ram_clock(window['epoch'],window['end_epoch'],time.time())
+                available=next(int(v.split()[1])*1024 for v in Path('/proc/meminfo').read_text().splitlines()
+                    if v.startswith('MemAvailable:'))
+                samples=ram.sample(samples,epoch=time.time(),available_bytes=available,floor_bytes=8*f.GIB)
+                f.require(available>=8*f.GIB and ram.ready(samples,now=time.time(),floor_bytes=8*f.GIB),
+                    'F4CPU_FRESH_THREE_ROLLING_SAMPLES_BEFORE_GO')
+                put(ROOT/('memory-'+action+'.json'),dict(initial,samples=samples,ready_epoch=time.time(),
+                    initial_receipt_sha256=sha(read(ROOT/('memory-'+action+'-initial.json')))))
             upper=math.ceil(time.time()-started);wait_remaining(charges()+[upper])
             put(FOLDER/(action+'-slot-wait-debit.json'),dict(wait_seconds_upper=upper,epoch=time.time()))
             os.write(gw,b'G');sent=True;os.close(gw);gw=-1
@@ -226,7 +251,8 @@ def main():
     try:
         for action in actions:queue(action)
     except BaseException as error:
-        put(FOLDER/'STOP.json',dict(status='STOP_RETAINED_NO_RETRY',message=str(error)[:2048],epoch=time.time()));raise
+        target=FOLDER/('coordinator-error.json' if (FOLDER/'STOP.json').exists() else 'STOP.json')
+        put(target,dict(status='STOP_RETAINED_NO_RETRY',message=str(error)[:2048],epoch=time.time()));raise
     if args==['publish']:
         from tools.f4_dated_host_20261126 import launch_follow
         pin=doc(ROOT/c.context()['native_pair'][0]/'config.json')['source_zip_sha256'];launch_follow(pin)
