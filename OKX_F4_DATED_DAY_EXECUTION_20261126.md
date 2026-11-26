@@ -185,6 +185,40 @@ container, GET or financial join has been created after STOP. The original
 card prohibits runtime retries; see the separate
 `OKX_F4_DATED_QUALIFICATION_RECOVERY_20261126.md` proposal. It is NOT active
 until specifically approved. F4 is NOT complete and updater is NOT on.
+## DATED qualification recovery bootstrap STOP —26Nov06:06:54UTC
+
+Actual source commit `6b5c20b` retains every1615old test ID; prospective closure
+547members/1637IDs and81tiny/generated tests PASS/0skip. Via the NORMAL Bobby
+`primus-build --wait` slot, exactly one approved recovery `begin` was attempted.
+It exited1 at `f4dated_recovery_control.begin`, line47, BEFORE root creation,
+authority/witness installation, native/matching/CREATE, provider GET or market.
+Reason: `F_FIXED_DEADLINE` in `f_finish_budget._meta`.
+
+Read-only diagnosis at26Nov06:07:45UTC proves selected recovery has no new
+witness yet, so `effective_deadline` falls back to the older commissioning
+authority epoch1795417200. The EXACT authenticated existing DATED parent
+instead returns1795935908, equal to the approved hard end. This is a source
+bootstrap routing defect, NOT expiry of the owner's current card or an OOM.
+
+Both correction witnesses absent; new qualification root and stage10 absent;
+three original financial holds remain PENDING with0GET/0response. All older
+financial rows match the original activation snapshot. Full current rows SHA:
+`6fb2225bcf5ef9547a671d1e58b7ed966cdae89fdc097cf65a3b865d45ba961a`.
+Native124 remains FAILED, old STOP SHA
+`b4e7486f8a9b4b111b5f8ffd7bccdedfd868a5d7bc8b6e2b9ee3473f9f520b3a`;
+125barred;126/127 both NOT_RUN. No manifest/environment/service/data change.
+
+The card says ANY new failed gate stops/no retry. Therefore no second begin,
+native, source freeze, renewal or market launch is authorized by this run.
+Auto-review also refused the proposed source correction AFTER this failure;
+that patch and its new fixtures were NOT applied. Existing81fixture result
+does not certify the missing bootstrap route. No bypass/workaround was used.
+Retain a FULL100CPU-s/128MiB-read/16MiB-output bootstrap upper, not zero cost
+because no container started. A proposed narrow successor must preserve that
+cost, the original holds/caps/clocks and all failed receipts. See
+`OKX_F4_DATED_BOOTSTRAP_ROUTING_PROPOSAL_20261126.md`. F4 remains INCOMPLETE;
+no new updater has been enabled by this correction.
+
 ## Approved qualification correction — source preparation 26Nov2026
 
 Owner explicitly approved `Duyệt F4 DATED QUALIFICATION RECOVERY đúng card`,
