@@ -77,7 +77,8 @@ CACHE_NAME='F4_UTC_CACHE_REQUALIFICATION_20261125'
 PREFREEZE_NAME='F4_UTC_CACHE_PREFREEZE_20261125'
 DATED_NAME='F4_DATED_DAY_SOURCE_COMPLETION_20261126'
 DATED_RECOVERY_NAME='F4_DATED_QUALIFICATION_RECOVERY_20261126'
-DATED_CONTEXTS=(DATED_NAME,DATED_RECOVERY_NAME)
+FASTPATH_NAME='F4_WITNESS_FASTPATH_COMPLETE_20261126'
+DATED_CONTEXTS=(DATED_NAME,DATED_RECOVERY_NAME,FASTPATH_NAME)
 CACHE_CONTEXTS=(CACHE_NAME,PREFREEZE_NAME,*DATED_CONTEXTS)
 UTC_CONTEXTS=(UTC_NAME,*CACHE_CONTEXTS)
 SINGLE_CONTEXTS=(SINGLE_NAME,SINGLE_CORRECTED_NAME,BINDING_NAME,REPLACEMENT_NAME,*UTC_CONTEXTS)
@@ -108,6 +109,9 @@ def selected(value=None):
 
 
 def authority_module(name):
+    if name==FASTPATH_NAME:
+        from tools.okx_overnight import f4fastpath as authority
+        return authority
     if name==DATED_RECOVERY_NAME:
         from tools.okx_overnight import f4dated_recovery as authority
     elif name==DATED_NAME:
@@ -206,7 +210,8 @@ def context():
             token=authority.TOKEN,worker_token=authority.WORKER_TOKEN,
             manifest=authority.MANIFEST,origin=CONTROL/('f4-shared/canonical-origin-stage10.json'
                 if name in DATED_CONTEXTS else 'f4-shared/canonical-origin-stage9.json'),
-            native_pair=(('native-126-2g','native-127-1g') if name==DATED_RECOVERY_NAME else
+            native_pair=(('native-128-2g','native-129-1g') if name==FASTPATH_NAME else
+                ('native-126-2g','native-127-1g') if name==DATED_RECOVERY_NAME else
                 ('native-124-2g','native-125-1g') if name==DATED_NAME else
                 ('native-122-2g','native-123-1g') if name in CACHE_CONTEXTS else
                 ('native-120-2g','native-121-1g') if name==UTC_NAME else

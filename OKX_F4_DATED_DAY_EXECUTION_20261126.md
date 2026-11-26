@@ -408,3 +408,35 @@ and refused before any freeze; corrected harness uses production's longest
 existing module-prefix resolution. Both preparation costs remain included.
 Old ZIP still exactly59e000dea564caea0db227a97f86c0a2ba491e9085f4bf5a1f202f59a6b39a60.
 No new native/container or financial/runtime activation occurred.
+# WITNESS-FASTPATH approval and preparation — 26Nov2026
+
+Bobby explicitly approved the entire immutable card `79eb1e0` with
+“Duyệt F4 WITNESS-FASTPATH COMPLETE đúng card”. Card SHA
+`fd53d2fc23af5e0adbf609cbdb52aae899c69516c7b7574b36a696dfa1c59ec2`.
+Actual approval processing began07:35:45UTC; source PREP is bounded to1800s,
+with the full new5000CPU/64GiB/4GiB allowance and all old costs retained.
+The old failed630CPU matching debit and old3600CPU PREP are not refunded.
+The card's PREP ends16:00UTC; hard end29Nov07:05:08UTC is unchanged.
+
+New additive authority/controller source is being qualified. A read-only
+copy of the original metadata ledger into RAM successfully authenticated
+all predecessor witnesses and added exactly ONE new offline PREP in RAM:
+112old rows unchanged, four exact pending holds, zero original writes/GET.
+This is not runtime activation, native PASS, matching PASS or publication.
+The normal source regression launcher initially returned75 (busy slot;
+no command started); its bounded `--wait` successor remains pending. No
+heavy test bypass or interruption of another project's holder is permitted.
+
+07:58UTC: normal-slot successor actually completed181source regressions,
+all PASS/0skip in5.102s, with post-launcher1CPU/2GiB/noSwap/128PID profile.
+Initial wait is conservatively charged736seconds (07:45:45–07:58:01,
+including the small actual fixture runtime); at most1064seconds ordinary
+slot wait remain, not a renewed1800s allowance. Source/runtime preparation
+and idle slot wait are separate components inside the same9000s fixed-end
+qualification upper; idle wait is not a launch-relative PREP clock reset.
+
+Read-only original headroom check PASS for finite/F4/whole ceilings plus
+the new PREP. Original112rows and the approved read pinfa7db6b2… are exact;
+new context/stage10/native128/native129 remain unused. AST-only closure
+retains all1641old execution IDs. These source/metadata proofs are not new
+native, full-density, FIT or commissioning acceptance.

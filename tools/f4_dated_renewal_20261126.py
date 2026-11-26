@@ -15,6 +15,8 @@ from tools.okx_overnight import f_finish_budget as f
 if c.selected():a=c.authority_module(__import__('os').environ[c.KEY]) if __import__('os').environ[c.KEY] in c.DATED_CONTEXTS else a
 
 CONFIG='configs/okx_f4_dated_host_renewal_20261126.json'
+if __import__('os').environ.get(c.KEY)==c.FASTPATH_NAME:
+    CONFIG='configs/okx_f4_fastpath_host_renewal_20261126.json'
 ROOT=c.CONTROL/a.ROOT_NAME/'host-commissioning'
 MIB,GIB=1024**2,1024**3
 

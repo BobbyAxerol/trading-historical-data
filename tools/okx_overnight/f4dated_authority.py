@@ -138,6 +138,10 @@ def pending(db, *, now_ms):
 
 
 def permits_extra_hold(db, *, token, stage, kind, budget, source_sha, now_ms):
+    if os.environ.get(c.KEY)==c.FASTPATH_NAME:
+        from tools.okx_overnight import f4fastpath
+        return f4fastpath.permits_extra_hold(db,token=token,stage=stage,kind=kind,
+            budget=budget,source_sha=source_sha,now_ms=now_ms)
     if os.environ.get(c.KEY)==c.DATED_RECOVERY_NAME:return False
     if not selected() or not exists(db) or (token, stage, kind) != (TOKEN, 'F4', 'PREP'): return False
     body, _ = authority(db); clock(now_ms/1000)
@@ -188,6 +192,9 @@ def action_key(name): return name
 def financial_source(db, *, token, executable_sha256):
     """Return the old financial source only for ONE authenticated new ZIP."""
     if not selected(): return executable_sha256
+    if os.environ.get(c.KEY)==c.FASTPATH_NAME:
+        from tools.okx_overnight import f4fastpath
+        return f4fastpath.financial_source(db,token=token,executable_sha256=executable_sha256)
     if os.environ.get(c.KEY)==c.DATED_RECOVERY_NAME:
         from tools.okx_overnight import f4dated_recovery as recovery
         return recovery.financial_source(db,token=token,executable_sha256=executable_sha256)
@@ -209,12 +216,18 @@ def prep_roots():
     return (*parent.prep_roots(), c.CONTROL/parent.ROOT_NAME/'host-prestart-recovery', c.CONTROL/ROOT_NAME)
 
 
-def install_executable_join(db, shared_db, *, executable_sha256, now_ms):
+def install_executable_join(db, shared_db, *, executable_sha256, now_ms,qualification_policy=None):
     """Add one exact qualified ZIP join; never alter the old reservation."""
     from tools.okx_overnight import f4_production18_control as ctl
     from tools.okx_overnight import f4full_measure, f4_m5_precreate
     from tools.okx_overnight.f4r_authority import immutable_record
-    body, pin = pending(db, now_ms=now_ms)
+    if qualification_policy is None:body,pin=pending(db,now_ms=now_ms)
+    else:
+        from tools.okx_overnight import f4fastpath
+        f.require(qualification_policy is f4fastpath and f4fastpath.selected(),
+            'F4DATED_ONLY_EXACT_APPROVED_ADDITIVE_QUALIFICATION')
+        qualification_policy.pending(db,now_ms=now_ms)
+        body,pin=authority(db)
     shared_body, shared_pin = _record(shared_db, TABLE)
     f.require(shared_body == body and shared_pin == pin, 'F4DATED_BOTH_LEDGERS_SAME_AUTHORITY')
     qualified = ctl.qualified_source()

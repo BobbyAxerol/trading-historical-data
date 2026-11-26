@@ -139,6 +139,9 @@ def effective_deadline(db):
         if os.environ.get(context.KEY) in context.SUCCESSOR_CONTEXTS:
             candidate=context.authority_module(os.environ[context.KEY])
             if candidate.exists(db):commission=candidate
+            elif os.environ.get(context.KEY)==context.FASTPATH_NAME and candidate.parent.exists(db):
+                candidate.predecessor(db)
+                commission=candidate.parent
             elif os.environ.get(context.KEY)==context.DATED_RECOVERY_NAME and candidate.parent.exists(db):
                 # BEFORE correction registration, authenticate the exact
                 # existing dated ancestor, not an expired generic fallback.

@@ -49,6 +49,9 @@ if os.environ.get(c.KEY)==c.DATED_NAME:
 if os.environ.get(c.KEY)==c.DATED_RECOVERY_NAME:
     UNIT_PREFIX='primus-hmd-okx-f4-dated-recovery-'
     UNIT=UNIT_PREFIX+'waiter-20261126.service'
+if os.environ.get(c.KEY)==c.FASTPATH_NAME:
+    UNIT_PREFIX='primus-hmd-okx-f4-fastpath-'
+    UNIT=UNIT_PREFIX+'waiter-20261126.service'
 
 def read(path):return json.loads(r.read(path,65536))
 
@@ -87,7 +90,7 @@ def argv(name,code,*,root=False,wall=600):
         '--property=RuntimeMaxSec='+str(wall),
         '--setenv=PRIMUS_HMD_FINISH_F_APPROVED=approved']
     return base+([] if root else ['/usr/local/bin/primus-build','--wait','--'])+[
-        ('/usr/bin/python3' if root and os.environ.get(c.KEY)!=c.DATED_RECOVERY_NAME else r.PYTHON),
+        ('/usr/bin/python3' if root and os.environ.get(c.KEY) not in (c.DATED_RECOVERY_NAME,c.FASTPATH_NAME) else r.PYTHON),
         '-I','-B','-c',code]
 
 def day_ready(delay=0):

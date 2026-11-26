@@ -13,10 +13,12 @@ import time
 from tools.okx_overnight import f4dated_recovery as a,f4r_context as c,f_finish_budget as f
 from tools.okx_overnight.authority import exclusive_bytes,exclusive_json
 from tools import f4_host_recovery_20261125 as finance
+if os.environ.get(c.KEY)==c.FASTPATH_NAME:a=c.authority_module(c.FASTPATH_NAME)
 
 PYTHON='/home/bobby/pool_alpha/.venv-hmd-reader/bin/python'
 REPO=Path('/srv/primus/src/historical-market-data')
 UNIT='primus-hmd-okx-f4-dated-recovery-waiter-20261126.service'
+if os.environ.get(c.KEY)==c.FASTPATH_NAME:UNIT='primus-hmd-okx-f4-fastpath-waiter-20261126.service'
 
 
 def read(path,cap=4*1024**2):return finance.read(path,cap)
@@ -27,7 +29,7 @@ def doc(path):return json.loads(read(path))
 
 def bootstrap(pin,action):
     f.digest(pin);f.require(action in ('commission','follow'),'F4DATED_HOST_EXACT_ACTION')
-    path=c.context()['root']/'native-126-2g/source.zip'
+    path=c.context()['root']/c.context()['native_pair'][0]/'source.zip'
     return c.prefix()+'import hashlib,sys;from pathlib import Path;'+\
         f'p=Path({str(path)!r});raw=p.read_bytes();assert len(raw)<=4194304 and hashlib.sha256(raw).hexdigest()=={pin!r};'+\
         'sys.path.insert(0,str(p));from tools.f4_dated_host_20261126 import dispatch;'+f'dispatch({action!r})'
@@ -107,7 +109,9 @@ def commission():
         signal.alarm(0);pre=chain.cpu()-started
         f.require(pre<=60,'F4DATED_HOST_PRE_GET_FIT_CPU')
         resource.setrlimit(resource.RLIMIT_CPU,(6000,6000))
-        f.settle(db,binding=a.BINDING,token=a.TOKEN,actual=a.PREP,outcome='PASS',now_ms=now())
+        if os.environ.get(c.KEY)==c.FASTPATH_NAME:
+            a.settle_preparation(db,now_ms=now())
+        else:f.settle(db,binding=a.BINDING,token=a.TOKEN,actual=a.PREP,outcome='PASS',now_ms=now())
         exclusive_json(r.ROOT/'preparation-settlement.json',dict(actual=a.PREP,
             full_failed124_debit_retained=True,basis='FULL_POSTED_PREP_NO_REFUND'))
         chain.limit(100);signal.alarm(300);started=chain.cpu()

@@ -8,8 +8,9 @@ MIB,GIB=1024**2,1024**3
 
 
 def recovery_policies():
+    from tools.okx_overnight import f4fastpath
     from tools.okx_overnight import f4rewindow,f4bootstrap_night,f4calendar_window,f4single_successor,f4binding_repair,f4replacement,f4utc_authority,f4cache_authority,f4cache_prefreeze,f4dated_authority,f4dated_recovery
-    return (f4rewindow,f4bootstrap_night,f4calendar_window,f4single_successor,f4binding_repair,f4replacement,f4utc_authority,f4cache_authority,f4cache_prefreeze,f4dated_authority,f4dated_recovery)
+    return (f4rewindow,f4bootstrap_night,f4calendar_window,f4single_successor,f4binding_repair,f4replacement,f4utc_authority,f4cache_authority,f4cache_prefreeze,f4dated_authority,f4dated_recovery,f4fastpath)
 
 
 def build(config,*,policy=authority):
@@ -93,7 +94,7 @@ def build(config,*,policy=authority):
             output_bytes=6*GIB,requests=410,response_bytes=512*MIB).items()),'F4FIT_INSTALLED_REALLOCATION_CAP')
     if selected in commissioning:
         from tools.okx_overnight import f4utc_authority,f4cache_authority,f4cache_prefreeze,f4dated_authority,f4dated_recovery
-        component=(selected.FINITE_COMPONENT if selected in (f4utc_authority,f4cache_authority,f4cache_prefreeze,f4dated_authority,f4dated_recovery) else
+        component=(selected.FINITE_COMPONENT if selected in (f4utc_authority,f4cache_authority,f4cache_prefreeze,f4dated_authority,f4dated_recovery,recovery[-1]) else
             costs(cpu_millis=5000000,read_bytes=88*GIB,output_bytes=7*GIB//2,requests=2700,response_bytes=GIB))
         require(all(finite_price[k]<=v for k,v in component.items()),
             'F4COMMISSION_FINITE_APPROVED_COMPONENT')
