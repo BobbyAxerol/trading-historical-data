@@ -311,3 +311,52 @@ same original financial PREP/WORKER tokens and financial ZIP, new qualified
 executable ZIP and already-approved read snapshot. Candidate generation and
 comparison sent0GET. Committing this pin is NOT renewal execution or a FIT
 waiver; matching/CREATE and full fresh pipeline admission must PASS first.
+
+## Actual finite matching STOP —26Nov06:32:41UTC; no retry
+
+Native126/127 PASS remains valid for its exact frozen source. The ONE finite
+matching container `c2ffb906c7f7032e19f76a52916425e6db5c059859aa7f532831b02362f9396a`
+started06:26:25.930UTC and exited1 at06:32:41.276UTC. Actual terminal
+Pid0/OOMKilled=false/restart0. No ongoing, CREATE, renewal or market followed.
+
+The independent SHA stage completed9752physical files,1412234859referenced
+bytes, with full hashes checked. The subsequent cumulative `worker_old`
+phase stopped at240.060532CPU-s against its unchanged240CPU-s limit;
+phase reads3125774933bytes were below6442450944. Primary retained location:
+`f_finish_f4_liquidity_union.union_locators`, event-copy guard, then
+`f4_production18_phase.SourcePhase.check` line80. Cleanup retained the same
+failed-phase condition; it must not replace the primary CPU-stop diagnosis.
+
+Whole worker actual331.112573CPU-s/373.960725wall/8535155666read-decode bytes,
+peakRSS186032KiB. This is not OOM, a provider response failure or an observed
+canonical data defect. Guard diagnostics recorded105177quick checks:
+quick173.095343CPU-s INCLUDING ledger_meta110.134393CPU-s. These nested
+numbers must NOT be added. They identify a substantial measured hot path;
+the exact corrective optimization still needs source review/qualification.
+Do not raise the240phase cap, skip mutable ACK/stop/budget checks, cache a
+failed PASS, or claim reduced overhead without a new matching measurement.
+
+The outer action correctly retained STOP and the FULL630CPU-s/16GiB-read/
+376MiB-output/900s-wall posted upper, no refund for the lower actual use.
+Both action and inner terminal evidence are preserved, including their
+different conservative output-accounting envelopes. Immutable hashes:
+
+- `STOP.json`: `91ae7db16e8033b923c58b3059b395c9cddc1e6fc82b5076eb7e6486aa2e0b20`.
+- `full-density-clock-corrected/finite/result.json`:
+  `a1cce4e67dc5af6e428dc9e0096cf049c530241cf2032c1b2901b00b6a551cb3`.
+- `full-density-clock-corrected/finite/terminal.json`:
+  `d02c6b85b0dba6b59d863fce93dc95fb7811a3aa78765d1a3f1e619cbd065e38`.
+
+Read-only post-stop reconciliation: SAME three original financial holds are
+PENDING/0GET/0response; shared pending0 and historical OVERRUN_STOP retained,
+not relabeled or reset. Stage10, ongoing intent and commission intent absent.
+Manifest remains exactly`fa7db6b2…`; old failed124 STOP remains`b4e7486f…`.
+No source patch, new test/container/matching retry, GET, publication, updater,
+payload cleanup or environment change follows this new failed gate. The
+current approved card requires STOP; any corrective runtime needs a new
+explicitly bounded grant with every full old cost retained.
+
+Actual available space after stop: vda1122342768640bytes (~113.94GiB), data
+volume1082788483072bytes (~1008.43GiB). No disk reclamation is authorized by
+this card; retained evidence/scratch is not disposable download duplication.
+F4 is still INCOMPLETE and no new updater has been commissioned by this run.
