@@ -134,7 +134,12 @@ def authority():
             finite.require(row is not None and tuple(row[:3])==('PENDING','F4','PREP')
                 and json.loads(row[3])==(recovery.parent.PREP if CONTEXT['name']==f4r_context.COMPLETE_M3_NAME
                     else recovery.PREP),'F4R_SAME_ORIGINAL_PENDING_PREP')
-            state=finite.status(db,binding=value['binding'],now_ms=int(time.time()*1000))
+            # CPU witnesses may be sparse append-only records. Resolve their
+            # original binding through the existing exact receipt validator;
+            # do not invent a field or rewrite an immutable authority record.
+            binding=(recovery.runtime_binding(db,dict(authority=value,sha256=pin))
+                if CONTEXT['name'] in f4r_context.CPU_CONTEXTS else value['binding'])
+            state=finite.status(db,binding=binding,now_ms=int(time.time()*1000))
         prior=document(activation.RUN/'f4-production-completion-20261118-v1/authority.json')
         return dict(prior,first_preparation_epoch=recovery.FIRST,deadline_epoch=recovery.DEADLINE,
             token=TOKEN,budget=recovery.PREP,f4r_authority_sha256=pin),state

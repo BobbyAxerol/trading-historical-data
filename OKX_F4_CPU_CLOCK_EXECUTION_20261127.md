@@ -94,3 +94,58 @@ remaining source/test/begin/queue/guard/closeout work, both retained freezes,
 even the cancelled native's full bound, and every remaining action bound.
 These are conservative allocation bounds, not actual resource consumption,
 qualification, market permission or an increase/reset of any quota/clock.
+
+## Actual pre-native correction STOP and source fix
+
+The ordinary slot admitted the correction at26Nov18:54:57UTC. Begin PASS:
+append-only correction authority
+`e5ee1baf7bacfe6101b7ca7da1688570e0528d004ad9d0507ae46080ec37aef4`,
+same six original holds, no new reservation/GET/market start. The following
+freeze134 action failed BEFORE a native folder, source ZIP or container:
+`KeyError: 'binding'` in `f4_production18.authority`, line137 at that source.
+That consumer assumed the correction witness duplicated the original binding
+field. The correction deliberately authenticates its sparse append-only
+record and exposes the existing `runtime_binding` API instead.
+
+Actual coordinator terminal26Nov18:55:08UTC/MainPID0/exit1/NRestarts0,
+Result=exit-code; no native, matching, CREATE, renewal, publication or updater.
+Freeze actual0.497567CPU-s/0.506734wall-s; its FULL60CPU-s/128MiBread/
+16MiBout/120wall-s remains posted, not refunded. The coordinator separately
+used3.792115CPU-s within the retained all-control reserve, not a total-job CPU
+measurement. Waiting3,449s for begin plus3s for freeze is fully charged:
+13,326s cumulative, ONLY1,074s remain under unchanged14,400s.
+
+Retain the16-file failed root, aggregate SHA256
+`d32e3df40308685dcca33445a4142076f5b8d107416018b053431cfd70ee0c8d`.
+Failed result SHA256
+`934230a7345af072b17b8cc44f57c4ef59c073841f88506c08a50f750aad271e`;
+STOP SHA256
+`4248793607c5788987eff9f13ba89c446b6a76a8ae69bbc3ffed7dd724e13443`.
+An append-only controller terminal observation records the real systemd
+state and wait debit. No STOP/authority/receipt was cleared or rewritten.
+
+Post-terminal source fix uses the existing CPU-policy `runtime_binding`
+validator before budget status, rather than inventing a field, weakening
+ancestry or mutating either original ledger. Two generated fixtures reproduce
+the exact original KeyError before the fix and verify both the successful
+binding path and refusal-before-status afterwards. Initial fixture setup
+signature/transaction errors were corrected; none was a native attempt.
+76focused tests PASS0skip under BOTH correction and original CPU contexts
+(0.754s/0.705s). One mistyped context command was refused by the explicit
+context guard before tests; it is not a PASS or a runtime attempt.
+
+A separate bounded, read-only call of the ACTUAL original-ledger authority
+path now PASS:115rows, six pending, same correction authority. Reservation
+rows before/after still SHA256
+`8713c7ae50f2bb9184c89ec29b080d6cae4b49e64c07ce0c19a420aca5ca2e15`.
+This is NOT a freeze/native qualification or permission to retry the failed
+action. READ manifest stays
+`fa7db6b2793b30458d78245560b00002a1c11f9e8da9ab71cd153cc6dfdab41c`.
+Measured root/volume free116,540,989,440/1,082,101,313,536bytes, above the
+unchanged105GiB root reserve. No payload was downloaded, moved or deleted.
+
+The card's conditional technical correction has now stopped at its own
+no-retry gate. Source repair is prepared only; a further pre-native attempt
+requires an explicit exception, with ALL existing costs and fixed clocks
+retained. See the separate PRE-NATIVE BINDING RECOVERY proposal; no successor
+activation or new grant is inferred from this source fix.

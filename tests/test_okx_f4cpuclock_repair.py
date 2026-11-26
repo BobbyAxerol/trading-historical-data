@@ -1,5 +1,6 @@
 """Generated RAM/clock/correction fixtures; no original DB/native/provider IO."""
 import hashlib
+import json
 import os
 import sqlite3
 import unittest
@@ -106,5 +107,45 @@ class OneTechnicalCorrection(unittest.TestCase):
                 with patch.dict(os.environ,{c.KEY:c.CPU_CLOCK_REPAIR_NAME}),\
                         patch.object(parent,'shared_caps',return_value={'original':True}):
                     self.assertEqual(a.shared_caps(db,now_ms=123,base={},complete=False),{'original':True})
+
+class NativeAuthorityBinding(unittest.TestCase):
+    def exercise(self, *, reject_binding=False):
+        from tools.okx_overnight import f4_production18 as production
+        with sqlite3.connect(':memory:') as db:
+            db.execute('CREATE TABLE reservations(token TEXT,state TEXT,stage TEXT,kind TEXT,reserved TEXT)')
+            db.execute('INSERT INTO reservations VALUES(?,?,?,?,?)',
+                (a.TOKEN,'PENDING','F4','PREP',json.dumps(a.PREP)))
+            original_rows=db.execute('SELECT * FROM reservations').fetchall()
+            value=body();self.assertNotIn('binding',value)
+            value['reservation_rows_sha256']=hashlib.sha256(f.encoded(original_rows)).hexdigest()
+            immutable_record(db,a.TABLE,value)
+            db.commit() # Fixture setup is not part of the read-only call.
+            def connect(target, **kwargs):
+                self.assertTrue(target.endswith('?mode=ro'));self.assertEqual(kwargs,{'uri':True})
+                return db
+            with patch.dict(os.environ,{c.KEY:c.CPU_CLOCK_REPAIR_NAME}),\
+                    patch.object(production,'CONTEXT',{'name':c.CPU_CLOCK_REPAIR_NAME}),\
+                    patch.object(parent,'authority',return_value=({},a.OLD_AUTHORITY)),\
+                    patch.object(parent,'pending'),\
+                    patch.object(production.sqlite3,'connect',side_effect=connect),\
+                    patch.object(production.time,'time',return_value=a.FIRST+1),\
+                    patch.object(production,'document',return_value={'binding':a.BINDING}),\
+                    patch.object(production.finite,'status',return_value={'pending':6}) as status:
+                if reject_binding:
+                    with patch.object(a,'runtime_binding',side_effect=f.Refused('fixture rejected witness')):
+                        with self.assertRaisesRegex(f.Refused,'fixture rejected witness'):production.authority()
+                    status.assert_not_called()
+                else:
+                    receipt,state=production.authority()
+                    self.assertEqual(state,{'pending':6});self.assertEqual(receipt['token'],a.TOKEN)
+                    self.assertEqual(receipt['f4r_authority_sha256'],a.authority(db)[1])
+                    status.assert_called_once_with(db,binding=a.BINDING,now_ms=int((a.FIRST+1)*1000))
+            self.assertEqual(db.execute('SELECT * FROM reservations').fetchall(),original_rows)
+
+    def test_actual_freeze_authority_uses_authenticated_binding_for_sparse_correction(self):
+        self.exercise()
+
+    def test_rejected_binding_cannot_reach_budget_status(self):
+        self.exercise(reject_binding=True)
 
 if __name__=='__main__':unittest.main()
