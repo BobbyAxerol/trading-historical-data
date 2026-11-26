@@ -110,3 +110,20 @@ receipts and leaves every financial reservation row unchanged. No new native,
 matching, market or provider start is claimed at this source-preparation point.
 The100CPU-second failed-preflight debit remains inside the original3600PREP;
 all other bounds and clocks remain unchanged.
+
+## Activated preparation and separately pinned native124 configuration
+
+26Nov04:55UTC: ordinary-launcher begin returned
+`DATED_SOURCE_PREP_RESERVED_NO_MARKET`. The additive authority/read witness
+is recorded in both ledgers; original financial rows stayed unchanged.
+
+Source freeze124 completed from functional commit
+`479fd622dbfd8f3136ee5dad8271ebc180569edf`;539members,1615tests:
+
+- Source ZIP:`98b5d03441f99f4ad57bcbd896cda88b73269c4a8dd9c745e2ce90d282883f10`.
+- Config124:`d6e8da35b8288afc3f1bc21767fbf39ae19176e67fd6c63e983227cc69663f48`.
+- Exact test-ID inventory:`7a188af06fc969c76062ad1af361a196718291593fc23a495f80f19f733d99f0`.
+
+Native124 is the single2GiB/1CPU/offline/noSwap qualification; native125
+may run only after124actuallyPASS and must reuse the identicalZIP/test IDs.
+This separately committed configuration pin is NOT a native PASS claim.
