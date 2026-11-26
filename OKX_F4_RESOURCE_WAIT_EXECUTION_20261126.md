@@ -28,3 +28,24 @@ unchanged. The host keeps a29s soft CPU stop but passes the original6000s
 hard ceiling through exec so approved children can install their own limits;
 it never raises a child workload cap. Ready tickets are immutable per ordinary
 launcher attempt; only actual slot admission creates the final RAM receipt.
+
+08:36:53UTC: the controller bootstrap exited1, CPU0.615652s, before creating
+the supplement directory/witness or RAM-attempt intent. It incorrectly called
+financial ancestry authentication against the shared mirror, whose schema
+intentionally does not contain the financial prefreeze predecessor. This is
+an adapter implementation error, not evidence of changed original authority.
+Failed unit `primus-hmd-f4-resource-wait-20261126.service` is retained unchanged;
+no financial row, source ZIP, native/market/GET or RAM-attempt right was used.
+Correction uses the original protocol: authenticate all ancestry/holds in the
+financial DB, then authenticate and compare the exact mirrored record bytes
+and SHA in the shared DB. It does not invent/copy missing predecessor tables.
+Added in-memory regression for the intentionally sparse mirror and corruption.
+All preparation/failed-bootstrap costs remain inside the original PREP.
+
+Corrected16fixtures PASS/0skip in0.153s. One intervening fixture expected a
+ValueError but the real hash validator correctly raised Refused; that source
+test failure/preparation cost is retained, not a native attempt. Read-only
+checks against BOTH original DBs authenticate the corrected financial→mirror
+protocol and exact7fa81966… authority; RAM-attempt intent is still absent.
+The one approved additional RAM admission has not begun. Failed bootstrap
+unit/CPU0.615652s are explicitly retained in the proposed append-only record.

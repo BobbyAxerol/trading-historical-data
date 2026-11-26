@@ -123,6 +123,16 @@ def unchanged_rows(db):
     return sha(encoded(db.execute('SELECT * FROM reservations ORDER BY rowid').fetchall()))
 
 
+def paired_authority(a, primary, shared, *, now_ms):
+    # Financial ancestry is authenticated ONLY in its original financial DB.
+    # The shared ledger intentionally mirrors the exact fastpath record, not
+    # every financial predecessor table (same contract as fastpath.begin).
+    body, pin = a.pending(primary, now_ms=now_ms)
+    require(pin == AUTHORITY and a.parent._record(shared, a.TABLE) == (body, pin),
+            'WAIT_SAME_BOTH_AUTHORITIES')
+    return body, pin
+
+
 def activate():
     from tools.okx_overnight import f_finish_budget as f
     from tools.okx_overnight.f4r_authority import immutable_record
@@ -138,8 +148,7 @@ def activate():
     first_raw = read(root/'memory-wait-first.json')
     first = json.loads(first_raw)
     with records() as (db, shared):
-        body, pin = a.pending(db, now_ms=int(time.time()*1000))
-        require(pin == AUTHORITY and a.authority(shared.db) == (body, pin), 'WAIT_SAME_BOTH_AUTHORITIES')
+        body, pin = paired_authority(a, db, shared.db, now_ms=int(time.time()*1000))
         shared_state = shared.report(now_ms=int(time.time()*1000))
         require(shared_state['pending_reservations'] == 0 and shared_state['stop_reason'] is None,
                 'WAIT_SHARED_QUIESCENT')
@@ -153,6 +162,9 @@ def activate():
             remaining_wait_upper_seconds=remaining([]), qualification_wall_upper_seconds=WALL,
             one_idle_ram_attempt_wall_seconds=RAM_WALL, prep_end_epoch=PREP_END,
             original_hard_end_epoch=a.DEADLINE, new_work_grants=0, reservation_rows_sha256=before,
+            retained_pre_activation_bootstrap_unit='primus-hmd-f4-resource-wait-20261126.service',
+            retained_pre_activation_bootstrap_cpu_nanoseconds=615652000,
+            prior_supplementary_ram_attempts=0,
             activated_epoch=time.time())
         folder.mkdir(mode=0o700)
         exclusive_json(folder/'activation-intent.json', value)

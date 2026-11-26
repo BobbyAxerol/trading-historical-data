@@ -1,7 +1,9 @@
 """Tiny stdlib-only HOST adapter fixtures: no real ledger, network or worker."""
 import math
 from pathlib import Path
+import sqlite3
 import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch, Mock
 from tools import f4_resource_wait_20261126 as w
@@ -105,6 +107,33 @@ class ResourceWaitTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, 'LAUNCHER_ADMISSION_UPPER_FITS'):
                     w.run_action('finite', waiter, [])
                 start.assert_not_called()
+
+    def test_shared_mirror_never_needs_financial_ancestor_tables(self):
+        from tools.okx_overnight.f4calendar_window import _record
+        from tools.okx_overnight.f_finish_budget import encoded
+        body = dict(schema='verified-primary-fixture')
+        pin = w.sha(encoded(body)); pending = Mock(return_value=(body, pin))
+        a = SimpleNamespace(TABLE='fixture_fastpath', pending=pending,
+                            parent=SimpleNamespace(_record=_record))
+        with sqlite3.connect(':memory:') as shared:
+            shared.execute('CREATE TABLE fixture_fastpath(body TEXT,sha256 TEXT)')
+            shared.execute('INSERT INTO fixture_fastpath VALUES(?,?)', (encoded(body).decode(), pin))
+            with patch.object(w, 'AUTHORITY', pin):
+                self.assertEqual(w.paired_authority(a, 'primary', shared, now_ms=1), (body, pin))
+            pending.assert_called_once_with('primary', now_ms=1)
+            self.assertEqual(shared.execute('SELECT COUNT(*) FROM sqlite_master WHERE type="table"').fetchone()[0], 1)
+
+    def test_mirrored_hash_mutation_stops_before_any_activation(self):
+        from tools.okx_overnight.f4calendar_window import _record
+        from tools.okx_overnight.f_finish_budget import encoded, Refused
+        body = dict(schema='verified-primary-fixture'); pin = w.sha(encoded(body))
+        a = SimpleNamespace(TABLE='fixture_fastpath', pending=Mock(return_value=(body, pin)),
+                            parent=SimpleNamespace(_record=_record))
+        with sqlite3.connect(':memory:') as shared:
+            shared.execute('CREATE TABLE fixture_fastpath(body TEXT,sha256 TEXT)')
+            shared.execute('INSERT INTO fixture_fastpath VALUES(?,?)', ('{}', pin))
+            with patch.object(w, 'AUTHORITY', pin), self.assertRaises(Refused):
+                w.paired_authority(a, 'primary', shared, now_ms=1)
 
 
 if __name__ == '__main__': unittest.main()
