@@ -310,7 +310,10 @@ class Session:
             self.fdb=sqlite3.connect((ROOT/'budget.sqlite').as_uri()+'?mode=rw',uri=True,timeout=0,isolation_level=None)
             row=self.fdb.execute('SELECT stage,kind,state,source_sha FROM reservations WHERE token=?',
                 (self.reg['finite_token'],)).fetchone()
-            require(row==('F4','WORKER','PENDING',self.reg['source_zip_sha256']),
+            from tools.okx_overnight import f4dated_authority as dated
+            financial_source=dated.financial_source(self.fdb,token=self.reg['finite_token'],
+                executable_sha256=self.reg['source_zip_sha256'])
+            require(row==('F4','WORKER','PENDING',financial_source),
                 'F4_WORKER_SAME_PENDING_FINITE_SOURCE_LEASE')
             self.fdb.execute('PRAGMA synchronous=FULL')
             self.shared=DailyLedger(DAILY,binding=dual.binding(self.reg['activation_binding'],self.reg['scope_sha256']),

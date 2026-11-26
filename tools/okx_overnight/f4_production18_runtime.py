@@ -346,8 +346,10 @@ def paid_canary_credit(config,db,shared,registration,*,manifest_pin,clock):
         for key in credit:credit[key]+=cost[key]
     original=db.execute('SELECT stage,kind,state,source_sha,gets,response FROM reservations '
         'WHERE token=?',(WORKER_TOKEN,)).fetchone()
+    from tools.okx_overnight import f4dated_authority as dated
+    financial_source=dated.financial_source(db,token=WORKER_TOKEN,executable_sha256=config['source_zip_sha256'])
     require(original is not None and tuple(original[:4])==('F4','WORKER','PENDING',
-            config['source_zip_sha256']) and original[4]>=count and original[5]>=response,
+            financial_source) and original[4]>=count and original[5]>=response,
         'F4_PRODUCTION_PAID_GET_COUNTERS_STILL_CHARGED_IN_ORIGINAL_WORKER')
     # Prior UTC days are not charged to today's report: no carry or credit.
     return credit if work['day']==clock//daily.DAY else zero
@@ -359,7 +361,9 @@ def admitted_report(config,db,shared,*,manifest_pin,registration=None):
     current=finite.status(db,binding=config['activation_binding'],now_ms=now_ms())
     reserved=db.execute('SELECT stage,kind,state,source_sha,reserved FROM reservations WHERE token=?',
         (WORKER_TOKEN,)).fetchone()
-    require(reserved is None or tuple(reserved[:4])==('F4','WORKER','PENDING',config['source_zip_sha256']),
+    from tools.okx_overnight import f4dated_authority as dated
+    financial_source=dated.financial_source(db,token=WORKER_TOKEN,executable_sha256=config['source_zip_sha256'])
+    require(reserved is None or tuple(reserved[:4])==('F4','WORKER','PENDING',financial_source),
         'F4_PRODUCTION_ONLY_OWN_PENDING_ORIGINAL_ENVELOPE')
     own=finite.costs() if reserved is None else finite.costs(**json.loads(reserved[4]))
     # Own pending WORKER is already charged; do not double-subtract its hold

@@ -254,7 +254,9 @@ def reserve(db, *, binding, token, stage, kind, source_sha, budget, now_ms,
             from tools.okx_overnight import f4single_successor as single
             from tools.okx_overnight import f4utc_authority as utc
             from tools.okx_overnight import f4cache_authority as cache
-            require(m3.permits_extra_hold(db,token=token,stage=stage,kind=kind,budget=budget,
+            from tools.okx_overnight import f4dated_authority as dated
+            require(dated.permits_extra_hold(db,token=token,stage=stage,kind=kind,budget=budget,
+                source_sha=source_sha,now_ms=now_ms) or m3.permits_extra_hold(db,token=token,stage=stage,kind=kind,budget=budget,
                 source_sha=source_sha,now_ms=now_ms) or gap.permits_probe_hold(db,
                     token=token,stage=stage,kind=kind,budget=budget,source_sha=source_sha,now_ms=now_ms)
                 or producer.permits_extra_hold(db,token=token,stage=stage,kind=kind,budget=budget,

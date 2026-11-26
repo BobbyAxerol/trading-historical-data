@@ -75,7 +75,8 @@ REPLACEMENT_NAME='F4_REPLACEMENT_WINDOW_METADATA_20261125'
 UTC_NAME='F4_UTC_TRANSACTION_COMPLETE_20261125'
 CACHE_NAME='F4_UTC_CACHE_REQUALIFICATION_20261125'
 PREFREEZE_NAME='F4_UTC_CACHE_PREFREEZE_20261125'
-CACHE_CONTEXTS=(CACHE_NAME,PREFREEZE_NAME)
+DATED_NAME='F4_DATED_DAY_SOURCE_COMPLETION_20261126'
+CACHE_CONTEXTS=(CACHE_NAME,PREFREEZE_NAME,DATED_NAME)
 UTC_CONTEXTS=(UTC_NAME,*CACHE_CONTEXTS)
 SINGLE_CONTEXTS=(SINGLE_NAME,SINGLE_CORRECTED_NAME,BINDING_NAME,REPLACEMENT_NAME,*UTC_CONTEXTS)
 REWINDOW_CONTEXTS=(REWINDOW_NAME,REWINDOW_CORRECTED_NAME,BOOTSTRAP_NIGHT_NAME,*WINDOW_CONTEXTS,*SINGLE_CONTEXTS)
@@ -105,7 +106,9 @@ def selected(value=None):
 
 
 def authority_module(name):
-    if name==PREFREEZE_NAME:
+    if name==DATED_NAME:
+        from tools.okx_overnight import f4dated_authority as authority
+    elif name==PREFREEZE_NAME:
         from tools.okx_overnight import f4cache_prefreeze as authority
     elif name==CACHE_NAME:
         from tools.okx_overnight import f4cache_authority as authority
@@ -192,12 +195,15 @@ def context():
     if os.environ.get(KEY) in COMMISSION_CONTEXTS:
         name=os.environ[KEY];authority=authority_module(name)
         from tools.okx_overnight import f4commission_requal
-        return dict(name=name,root=CONTROL/authority.ROOT_NAME,stage=CONTROL/'f4-stage-9',
-            stage_name='f4-stage-9',first=authority.FIRST,deadline=authority.DEADLINE,
+        stage_name='f4-stage-10' if name==DATED_NAME else 'f4-stage-9'
+        return dict(name=name,root=CONTROL/authority.ROOT_NAME,stage=CONTROL/stage_name,
+            stage_name=stage_name,first=authority.FIRST,deadline=authority.DEADLINE,
             prep_end=(f4commission_requal.PREP_END if name==COMMISSION_REQUAL_NAME else authority.PREP_END),
             token=authority.TOKEN,worker_token=authority.WORKER_TOKEN,
-            manifest=authority.MANIFEST,origin=CONTROL/'f4-shared/canonical-origin-stage9.json',
-            native_pair=(('native-122-2g','native-123-1g') if name in CACHE_CONTEXTS else
+            manifest=authority.MANIFEST,origin=CONTROL/('f4-shared/canonical-origin-stage10.json'
+                if name==DATED_NAME else 'f4-shared/canonical-origin-stage9.json'),
+            native_pair=(('native-124-2g','native-125-1g') if name==DATED_NAME else
+                ('native-122-2g','native-123-1g') if name in CACHE_CONTEXTS else
                 ('native-120-2g','native-121-1g') if name==UTC_NAME else
                 ('native-118-2g','native-119-1g') if name==REPLACEMENT_NAME else
                 ('native-116-2g','native-117-1g') if name==BINDING_NAME else
@@ -328,6 +334,7 @@ def prefix():
     return f'import os;os.environ[{KEY!r}]={os.environ[KEY]!r};' if selected() else ''
 
 def stage_pattern():
+    if os.environ.get(KEY)==DATED_NAME:return 'f4-stage-(?:[1-9]|10)'
     if os.environ.get(KEY) in COMMISSION_CONTEXTS:return 'f4-stage-[1-9]'
     if os.environ.get(KEY) in GAP_CONTEXTS:return 'f4-stage-[1-8]'
     if os.environ.get(KEY) in UNIVERSE_CONTEXTS:return 'f4-stage-[1-7]'
@@ -351,13 +358,13 @@ def finite_clock_limit():
 def live_stage_names():
     """Content-only path gate; the actual host still authenticates both DBs."""
     return tuple('f4-stage-'+str(n) for n in range(1,
-        10 if os.environ.get(KEY) in COMMISSION_CONTEXTS else 4))
+        11 if os.environ.get(KEY)==DATED_NAME else 10 if os.environ.get(KEY) in COMMISSION_CONTEXTS else 4))
 
 def expanded_cap(name=None):
     return (6 if (os.environ.get(KEY) if name is None else name) in (*NOW_CONTEXTS,*OFFLINE_CONTEXTS) else 4)*1024**2
 
 def allocation_stages():
     return tuple('f4-stage-'+str(n) for n in range(1,
-        10 if os.environ.get(KEY) in COMMISSION_CONTEXTS else
+        11 if os.environ.get(KEY)==DATED_NAME else 10 if os.environ.get(KEY) in COMMISSION_CONTEXTS else
         9 if os.environ.get(KEY) in (*GAP_CONTEXTS,*OFFLINE_CONTEXTS) else 8 if os.environ.get(KEY) in UNIVERSE_CONTEXTS else
         7 if os.environ.get(KEY) in JOURNAL_CONTEXTS else 6))

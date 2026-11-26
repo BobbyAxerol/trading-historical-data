@@ -697,7 +697,10 @@ def verify_commissioning(config,*,allow_pending_finite=False):
             if pending_observations(finite,source_sha=config['source_zip_sha256']):
                 from tools.okx_overnight.f4commission_authority import OBS_TOKEN
                 pending_allowed.append(OBS_TOKEN)
-        require(row is not None and tuple(row[:4])==('F4','WORKER',config['source_zip_sha256'],expected)
+        from tools.okx_overnight import f4dated_authority as dated
+        financial_source=dated.financial_source(finite,token=config['finite_token'],
+            executable_sha256=config['source_zip_sha256'])
+        require(row is not None and tuple(row[:4])==('F4','WORKER',financial_source,expected)
             and (allow_pending_finite or row[4] is not None)
             and finite.execute("SELECT count(*) FROM reservations WHERE state='PENDING' AND token NOT IN ("+
                 ','.join('?' for _ in pending_allowed)+')',pending_allowed).fetchone()[0]==0,
