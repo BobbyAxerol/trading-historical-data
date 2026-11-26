@@ -218,7 +218,7 @@ if CONTEXT and CONTEXT['name'] in f4r_context.DATED_CONTEXTS:
         'tests.test_okx_f4dated_manifest')
 if CONTEXT and CONTEXT['name']==f4r_context.DATED_RECOVERY_NAME:
     NEW+=('tests.test_okx_f4dated_recovery','tests.test_f4_dated_renewal_20261126',
-          'tests.test_f4_dated_host_20261126')
+          'tests.test_f4_dated_host_20261126','tests.test_okx_f4_witness_snapshot')
 SOURCE_ROOTS = (MODULE, 'tools/okx_overnight/f4_production18.py',
     'tools/okx_overnight/f4complete_activation.py',
     'tools/okx_overnight/f4complete_preflight.py',

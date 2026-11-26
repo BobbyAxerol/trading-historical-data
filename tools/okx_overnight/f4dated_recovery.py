@@ -80,17 +80,10 @@ def effective_stages(db,previous):
 
 def _deadline_records(db):return (*parent._deadline_records(db),(TABLE,parent._record(db,TABLE)[1]))
 def authenticated_deadline(db):
-    records,stamp=_deadline_records(db),time.monotonic()
-    f.require(type(stamp) in (int,float) and math.isfinite(stamp),'F4DATED_RECOVERY_FINITE_CLOCK')
-    prior=_CACHE.get(db)
-    if prior is not None:f.require(records==prior[0] and stamp>=prior[2],'F4DATED_RECOVERY_NO_REPIN_OR_REWIND')
-    if prior is None or stamp-prior[1]>=15:
-        authority(db);f.require(_deadline_records(db)==records,'F4DATED_RECOVERY_STABLE_WITNESS')
-        checked=stamp
-        if prior is None and len(_CACHE)>=4:_CACHE.popitem(last=False)
-    else:checked=prior[1]
-    _CACHE[db]=(records,checked,stamp);_CACHE.move_to_end(db)
-    return parent.DEADLINE
+    from tools.okx_overnight.f4_witness_snapshot import deadline
+    f.require(selected(),'F4DATED_RECOVERY_EXPLICIT_CONTEXT')
+    return deadline(db,cache=_CACHE,read_records=_deadline_records,validate=authority,
+        now=time.monotonic,deadline_epoch=parent.DEADLINE)
 
 
 def shared_caps(db, *, now_ms,base,complete):

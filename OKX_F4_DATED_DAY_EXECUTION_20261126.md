@@ -360,3 +360,51 @@ Actual available space after stop: vda1122342768640bytes (~113.94GiB), data
 volume1082788483072bytes (~1008.43GiB). No disk reclamation is authorized by
 this card; retained evidence/scratch is not disposable download duplication.
 F4 is still INCOMPLETE and no new updater has been commissioned by this run.
+
+## Owner-approved guard source repair —26Nov2026; no new runtime
+
+Following owner “Duyệt, bạn làm tiếp nhé”, prepared exact-byte witness fence
+for the failed ledger hot path. Every call reads all11original body/hash rows
+in ONE bounded SQLite statement and refuses any changed bytes/row count;
+only repeated JSON/hash work on unchanged authenticated bytes is avoided.
+Full original validator still runs initially/every15s with before/after
+snapshots. Live STOP/clock/lease/ACK/resources and240s phase cap unchanged.
+The old failed source/ZIP/STOPs and both126/127PASS receipts stay exact.
+
+154generated/stdlib regressions PASS/0skip in7.587seconds. Includes12new
+tests: raw/rehash mutation, missing/duplicate/drop, oversize/BLOB/NULL,
+mutation during full validation, failed validation, clock rewind/nonfinite,
+TTL, four-connection isolation and mutable meta STOP/clock/policy. An earlier
+selection used nonexistent `tests.test_f_finish_budget`:80real tests PASS
+plus one import error; corrected name `tests.test_okx_finish_f_budget` yields
+the full result above. Both source-prep attempts stay charged, not a native
+qualification failure or an excuse to skip a test.
+
+READ-ONLY original finite metadata368640bytes copied ONLY into memory;
+1000identical `_meta` calls per implementation: old0.969425931CPU-s,
+candidate0.170467783CPU-s. Median200-call ratio5.8604514866x. Initial cProfile
+500calls recorded5500JSON raw decodes,5500witness hash calls and7000SQLite
+execute calls, explaining the old measured ledger cost. No original write,
+GET, payload DB access, native/container start, source freeze or publication.
+This is a bounded hot-path measurement, NOT proof full density now fits.
+
+The old3600CPU PREP and one-use matching cannot be silently reused/reset for
+another full source/native/matching chain. The whole numerical successor,
+retaining every full old charge, is PROPOSED separately in
+`OKX_F4_WITNESS_FASTPATH_COMPLETION_PROPOSAL_20261126.md`. Nothing in this
+source commit activates its proposed5000CPU/read/output/clock amendments.
+
+Final helper adds explicit SQL ORDER BY ordinal, avoiding reliance on compound
+query row order. Helper SHA
+`49863722138270afdcd0cc0e7fb0ca3af66a83c786ca11ab1e1d8daff0f3fdfd`.
+Final154fixtures PASS/0skip in6.447s. Repeated SAME1000-call measurement on
+this exact helper: old0.820354502CPU-s/new0.203680939CPU-s; median200-call
+ratio4.3993723811x. Keep the earlier5.86x prototype evidence as historical,
+not the final-code timing. No full-density speedup is claimed.
+
+Static closure549members/1653test IDs retains every1641old ID plus12new.
+The first ad-hoc inventory harness treated class selectors as module paths
+and refused before any freeze; corrected harness uses production's longest
+existing module-prefix resolution. Both preparation costs remain included.
+Old ZIP still exactly59e000dea564caea0db227a97f86c0a2ba491e9085f4bf5a1f202f59a6b39a60.
+No new native/container or financial/runtime activation occurred.
