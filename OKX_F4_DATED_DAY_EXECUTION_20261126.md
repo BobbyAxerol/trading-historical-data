@@ -287,3 +287,27 @@ canary/scheduled/user/CAS/operations code; no provider or reader algorithm edit.
 static closure547modules/1637test IDs retains every original1615ID unchanged.
 this is NOT native qualification, market work or commissioning. New native,
 matching and CREATE remain NOT_RUN at this source-preparation point.
+
+## Actual native126 and127 PASS; renewal config separately reviewed
+
+26Nov06:25UTC: both actual containers are terminal exit0/PID0, OOMKilled=false,
+restart0; both metadata units inactive/MainPID0. Each ran1641tests, with
+zero failures/errors/skips, from the SAME547-member source ZIP
+`59e000dea564caea0db227a97f86c0a2ba491e9085f4bf5a1f202f59a6b39a60`.
+Native126 used119.448038CPU-s/312156KiB peakRSS; native127 used107.211299CPU-s/
+314792KiB peakRSS. Full posted315CPU-s per action remains charged, no refund.
+Native127 container1923f5f03b1b finished26Nov06:23:28.377UTC. This is actual
+offline qualification, NOT commissioning. Old failed124/125bar remain intact.
+
+One finite matching action has now entered the normal Bobby build slot;
+no matching result is claimed yet. Ongoing and CREATE remain gated behind it.
+No provider GET, market admission, publication or updater start has run.
+
+Separately reviewed HOST renewal config
+`configs/okx_f4_dated_host_renewal_20261126.json` is10291bytes, SHA
+`786632ad2dc7df4d808c7978ca7a8ecdd98b2384101a5ebfc245089ca46f1004`.
+Its full JSON equals the frozen adapter's generated candidate: exactly20GET,
+same original financial PREP/WORKER tokens and financial ZIP, new qualified
+executable ZIP and already-approved read snapshot. Candidate generation and
+comparison sent0GET. Committing this pin is NOT renewal execution or a FIT
+waiver; matching/CREATE and full fresh pipeline admission must PASS first.
