@@ -72,3 +72,63 @@ Read-only Docker inventory: rootful DockerRootDir `/var/lib/docker` is on
 reclaim estimate. No image/container/volume/cache has been deleted. A narrow
 unused build-cache cleanup would affect future cache hits, not accepted data,
 but may affect other projects and therefore needs separate owner approval.
+
+## Owner-approved cache cleanup —26Nov10:56–10:59UTC
+
+Owner replied “Duyệt hết nhé” to the explicit unused Docker build-cache
+cleanup older than24hours, followed by guard/readmission within the SAME
+card clocks and quotas. This supersedes the cleanup-not-authorized status
+above ONLY for that exact cache scope; it does not permit image, container,
+volume, raw/evidence deletion, another-project change or reserve reduction.
+
+Executed on the verified rootful Docker builder:
+
+```sh
+sudo -n docker builder prune --force --filter until=24h
+sudo -n docker builder prune --all --force --filter until=24h
+```
+
+Docker reported319.8MB and62.46MB reclaimed respectively, approximately
+382.26MB total at Docker's displayed precision. The second command includes
+unused internal/frontend BUILD CACHE, not Docker image/tag deletion. No
+image/container/volume/data was deleted; cache is regenerable by later
+builds, although the removed cache entries have no retained backup.
+
+The former1.165GB reclaimable estimate was NOT an older-than24h physical
+reclamation guarantee. After cleanup Docker reports2.344GB build cache,
+845.7MB reclaimable overall; this does not prove that any further bytes
+meet the approved age/reference filters. Do not prune younger cache or
+images to force the reserve gate.
+
+Actual10:59:24UTC filesystem observation:
+
+| Filesystem | Available bytes | Available GiB |
+| --- | ---: | ---: |
+| `/dev/vda1` |110,824,435,712|103.2133|
+| `/dev/sda` market-data volume |1,082,106,822,656|1,007.7914|
+
+The unchanged active-volume guard still returns `BLOCKED` / filesystem
+free bytes/inodes below reserve. Root free bytes remain1,918,455,808B
+(1.7867GiB) below105GiB. Other host activity changed root utilization
+between observations; the filesystem delta MUST NOT be described as the
+cache command's reclaimed size or attributed to an unverified project.
+
+Original F4 coordinator is still terminal:MainPID0/exit1/NRestarts0.
+No stopped coordinator was restarted; no new qualification, CREATE,
+provider call, publication or updater was started in this cleanup round.
+Old STOP,4,278s cumulative observed wait, costs and unused starts remain
+retained. No deadline or budget was refreshed. No tests were rerun because
+this round changed only cache and this evidence document, not source code.
+
+Read-only scoped image inventory finds five tagged HMD images. Four have
+container references; only `phase-g-7bc78fe53718` has no matching reference
+in that snapshot. Its displayed892MB size is neither sufficient to cover
+the current deficit nor proof of unique reclaimable bytes. NO image was
+removed or selected for deletion.
+
+Next allowed gate: recover root headroom WITHOUT lowering the105GiB floor,
+then fresh guard and an explicit append-only readmission retaining this
+STOP and the original fixed clocks. Additional cleanup outside unused
+build cache older than24h needs its own resolved targets and owner authority.
+If root headroom does not recover before the card's latest admission,
+retain the STOP; this cleanup approval does not extend that clock.
