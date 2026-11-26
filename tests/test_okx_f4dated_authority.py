@@ -11,9 +11,25 @@ from tools.okx_overnight import f4dated_authority as a, f4dated_handoff as h, f4
 from tools.okx_overnight.f4r_authority import immutable_record
 
 
+def read_receipt():
+    bridge = a.read_pin
+    return dict(schema='HMD_F4_DATED_READ_RECONCILIATION_V1',
+        financial_manifest_sha256=bridge.OLD, read_manifest_sha256=bridge.READ,
+        report=dict(source_audit_sha256=bridge.AUDIT, source_audit_status='pass',
+            verified_ms=terms.START_MS, work_started=False,
+            diff=dict(schema='HMD_F4FULL_EXACT_METADATA_DIFF_V1', old_sha256=bridge.OLD,
+                new_sha256=bridge.READ, changed_paths=[['datasets',5,'audit_sha256'],['updated_at']],
+                six_entries_sha256='7'*64, initial_approved_transition=False,
+                full_json_compared=True, canonical_manifest_written=False)),
+        canonical_manifest_written=False, financial_reservations_updated=False,
+        native_starts=0, provider_requests=0)
+
+
 def fixture_body():
     return dict(a.expected(), parent_sha256='1'*64, host_authority_sha256='2'*64,
-        source_commit='a'*40, source_sha256='3'*64, retained_sha256='4'*64, financial_row_sha256='5'*64)
+        source_commit='a'*40, source_sha256='3'*64, retained_sha256='4'*64,
+        financial_row_sha256='5'*64,
+        read_reconciliation_sha256=hashlib.sha256(a.f.encoded(read_receipt())).hexdigest())
 
 
 class DatedAuthorityTests(unittest.TestCase):
@@ -49,6 +65,7 @@ class DatedAuthorityTests(unittest.TestCase):
     def test_shared_caps_exact_utc_window_and_reversion(self):
         with sqlite3.connect(':memory:',isolation_level=None) as db,patch.dict(os.environ,{c.KEY:c.DATED_NAME}):
             immutable_record(db,a.TABLE,fixture_body())
+            immutable_record(db,a.read_pin.TABLE,read_receipt())
             for now,complete,want in ((terms.START_MS,False,terms.EXCEPTION),
                 (terms.END_MS-1,False,terms.EXCEPTION),(terms.END_MS,False,terms.ORDINARY),
                 (terms.START_MS,True,terms.ORDINARY)):
@@ -59,6 +76,20 @@ class DatedAuthorityTests(unittest.TestCase):
             immutable_record(db,a.TABLE,fixture_body())
             for statement in ('DELETE FROM '+a.TABLE,'UPDATE '+a.TABLE+" SET body='{}'"):
                 with self.assertRaises(sqlite3.IntegrityError):db.execute(statement)
+
+    def test_read_pin_does_not_rebind_financial_terms(self):
+        body=fixture_body()
+        self.assertEqual(a.MANIFEST,a.read_pin.READ)
+        self.assertEqual(body['manifest_sha256'],terms.MANIFEST)
+        self.assertEqual(body['read_manifest_sha256'],a.read_pin.READ)
+        self.assertNotEqual(body['manifest_sha256'],body['read_manifest_sha256'])
+        self.assertEqual(body['retained_preflight_cpu_millis'],100000)
+
+    def test_shared_caps_require_read_witness(self):
+        with sqlite3.connect(':memory:',isolation_level=None) as db,patch.dict(os.environ,{c.KEY:c.DATED_NAME}):
+            immutable_record(db,a.TABLE,fixture_body())
+            with self.assertRaises(Exception):
+                a.shared_caps(db,now_ms=terms.START_MS,base=terms.ORDINARY,complete=False)
 
     def test_source_join_requires_exact_one_new_zip(self):
         body=fixture_body();pin=hashlib.sha256(a.f.encoded(body)).hexdigest()

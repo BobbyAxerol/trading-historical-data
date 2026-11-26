@@ -214,7 +214,8 @@ if CONTEXT and CONTEXT['name'] in f4r_context.CACHE_CONTEXTS:
 if CONTEXT and CONTEXT['name'] in (f4r_context.PREFREEZE_NAME, f4r_context.DATED_NAME):
     NEW+=('tests.test_okx_f4cache_prefreeze',)
 if CONTEXT and CONTEXT['name']==f4r_context.DATED_NAME:
-    NEW+=('tests.test_f4_dated_day_policy_20261126','tests.test_okx_f4dated_authority')
+    NEW+=('tests.test_f4_dated_day_policy_20261126','tests.test_okx_f4dated_authority',
+        'tests.test_okx_f4dated_manifest')
 SOURCE_ROOTS = (MODULE, 'tools/okx_overnight/f4_production18.py',
     'tools/okx_overnight/f4complete_activation.py',
     'tools/okx_overnight/f4complete_preflight.py',
@@ -257,7 +258,8 @@ if CONTEXT and CONTEXT['name'] in f4r_context.CACHE_CONTEXTS:
 if CONTEXT and CONTEXT['name']==f4r_context.PREFREEZE_NAME:
     SOURCE_ROOTS+=('tools/okx_overnight/f4cache_prefreeze_control.py',)
 if CONTEXT and CONTEXT['name']==f4r_context.DATED_NAME:
-    SOURCE_ROOTS+=('tools/okx_overnight/f4dated_control.py','tools/okx_overnight/f4dated_handoff.py')
+    SOURCE_ROOTS+=('tools/okx_overnight/f4dated_control.py','tools/okx_overnight/f4dated_handoff.py',
+        'tests/test_okx_f4dated_manifest.py')
 
 
 def sha(raw): return hashlib.sha256(raw).hexdigest()

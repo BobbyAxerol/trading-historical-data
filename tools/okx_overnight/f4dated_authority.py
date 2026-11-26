@@ -12,6 +12,7 @@ from collections import OrderedDict
 from tools import f4_dated_day_policy_20261126 as terms
 from tools.okx_overnight import f4cache_prefreeze as parent, f4r_context as c
 from tools.okx_overnight import f_finish_budget as f
+from tools.okx_overnight import f4dated_manifest as read_pin
 
 DOC = 'OKX_F4_DATED_DAY_SOURCE_COMPLETION_20261126.md'
 EXECUTION_DOC = 'OKX_F4_DATED_DAY_EXECUTION_20261126.md'
@@ -21,6 +22,7 @@ OWNER = 'Duyệt F4 DATED-DAY SOURCE COMPLETION đúng card'
 TABLE = 'f4_dated_day_source_authority_20261126'
 JOIN_TABLE = 'f4_dated_day_executable_join_20261126'
 ROOT_NAME = 'f4-dated-day-source-20261126-v1'
+MANIFEST = read_pin.READ  # Read snapshot only; expected()/terms keep the financial pin.
 TOKEN = hashlib.sha256(b'F4-DATED-DAY-SOURCE-20261126-ONE-PREP').hexdigest()
 PREP = f.costs(cpu_millis=3600000, read_bytes=64*1024**3, output_bytes=2*1024**3)
 HOST_TOKEN = hashlib.sha256(b'F4-HOST-PRESTART-RECOVERY-20261125-ONE-PREP').hexdigest()
@@ -68,6 +70,8 @@ def expected():
         prep_end_epoch=PREP_END, deadline_epoch=DEADLINE, token=TOKEN, prep_cap=PREP,
         financial_token=terms.WORKER, financial_source_zip_sha256=terms.ORIGINAL_ZIP,
         manifest_sha256=terms.MANIFEST, dated_terms=terms.approved_terms(),
+        read_manifest_sha256=MANIFEST, read_pin_proposal_sha256=read_pin.PROPOSAL,
+        retained_preflight_cpu_millis=100000,
         finite_caps=FINITE_CAPS, whole_caps=WHOLE_CAPS, stage_cap=list(STAGE_CAP),
         new_caps=NEW, inclusive_caps=INCLUSIVE, cumulative_caps=CAPS,
         native_numbers=[124, 125], matching_starts=2, create_no_start=1,
@@ -77,7 +81,8 @@ def expected():
 def validate(body):
     want = expected()
     extra = {'parent_sha256', 'host_authority_sha256', 'source_commit',
-             'source_sha256', 'retained_sha256', 'financial_row_sha256'}
+             'source_sha256', 'retained_sha256', 'financial_row_sha256',
+             'read_reconciliation_sha256'}
     f.require(type(body) is dict and set(body) == set(want)|extra and
         f.encoded({k: body[k] for k in want}) == f.encoded(want), 'F4DATED_EXACT_APPROVED_CARD')
     for key in extra-{'source_commit'}: f.digest(body[key])
@@ -90,6 +95,10 @@ def validate(body):
 def authority(db):
     f.require(selected(), 'F4DATED_EXPLICIT_CONTEXT')
     body, pin = _record(db, TABLE); validate(body)
+    read_body, read_sha = _record(db, read_pin.TABLE)
+    read_pin.validate(read_body)
+    f.require(body['read_reconciliation_sha256'] == read_sha,
+              'F4DATED_IMMUTABLE_READ_AND_FINANCIAL_PINS_SEPARATE')
     from tools import f4_host_recovery_20261125 as host
     f.require(body['parent_sha256'] == parent.authority(db)[1] and
               body['host_authority_sha256'] == host.authority(db)[1], 'F4DATED_KEEP_BOTH_ANCESTRIES')
@@ -156,6 +165,10 @@ def shared_caps(db, *, now_ms, base, complete):
     # No implicit activation merely because the source is present on disk.
     if not selected() or not exists(db): return dict(base)
     body, _ = _record(db, TABLE); validate(body)
+    read_body, read_sha = _record(db, read_pin.TABLE)
+    read_pin.validate(read_body)
+    f.require(body['read_reconciliation_sha256'] == read_sha,
+              'F4DATED_SHARED_EXACT_READ_RECONCILIATION')
     return terms.select_caps(base=base, now_ms=now_ms, terms=body['dated_terms'],
         finite_worker_token=body['financial_token'],
         financial_source_zip_sha256=body['financial_source_zip_sha256'],
@@ -188,7 +201,44 @@ def prep_roots():
     return (*parent.prep_roots(), c.CONTROL/parent.ROOT_NAME/'host-prestart-recovery', c.CONTROL/ROOT_NAME)
 
 
-def install(db, *, source_commit, source_sha256, retained_sha256, now_ms):
+def install_executable_join(db, shared_db, *, executable_sha256, now_ms):
+    """Add one exact qualified ZIP join; never alter the old reservation."""
+    from tools.okx_overnight import f4_production18_control as ctl
+    from tools.okx_overnight import f4full_measure, f4_m5_precreate
+    from tools.okx_overnight.f4r_authority import immutable_record
+    body, pin = pending(db, now_ms=now_ms)
+    shared_body, shared_pin = _record(shared_db, TABLE)
+    f.require(shared_body == body and shared_pin == pin, 'F4DATED_BOTH_LEDGERS_SAME_AUTHORITY')
+    qualified = ctl.qualified_source()
+    f.require(qualified['source_zip_sha256'] == executable_sha256,
+              'F4DATED_EXACT_NEW_QUALIFIED_ZIP_BEFORE_FINANCIAL_JOIN')
+    config = dict(source_zip_sha256=executable_sha256,
+                  native_profiles=ctl.native_profile_paths(c.context()['root']))
+    f4full_measure.require_pair(config)
+    f4_m5_precreate.require_pass(executable_sha256)
+    for target in (db,shared_db):
+        f.require(not target.execute('SELECT 1 FROM sqlite_master WHERE name=?',(JOIN_TABLE,)).fetchone(),
+                  'F4DATED_ONE_UNUSED_EXECUTABLE_JOIN_NO_RETRY')
+    row = db.execute('SELECT stage,kind,source_sha,state,reserved,actual,gets,response,fault '
+                     'FROM reservations WHERE token=?',(terms.WORKER,)).fetchone()
+    f.require(hashlib.sha256(f.encoded(row)).hexdigest() == body['financial_row_sha256'],
+              'F4DATED_FINANCIAL_ROW_STILL_EXACTLY_UNUSED')
+    join = dict(schema='HMD_F4_DATED_EXECUTABLE_JOIN_V1', authority_sha256=pin,
+        finite_worker_token=terms.WORKER, financial_source_zip_sha256=terms.ORIGINAL_ZIP,
+        financial_row_sha256=body['financial_row_sha256'],
+        executable_source_zip_sha256=executable_sha256)
+    before = db.execute('SELECT * FROM reservations ORDER BY rowid').fetchall()
+    with f.transaction(db): join_pin = immutable_record(db,JOIN_TABLE,join)
+    with f.transaction(shared_db):
+        f.require(immutable_record(shared_db,JOIN_TABLE,join)==join_pin,
+                  'F4DATED_IDENTICAL_SHARED_EXECUTABLE_JOIN')
+    f.require(before == db.execute('SELECT * FROM reservations ORDER BY rowid').fetchall(),
+              'F4DATED_JOIN_NEVER_MUTATES_FINANCIAL_RESERVATIONS')
+    return dict(join=join,sha256=join_pin)
+
+
+def install(db, *, source_commit, source_sha256, retained_sha256,
+            read_reconciliation, now_ms):
     from tools import f4_host_recovery_20261125 as host
     from tools.okx_overnight.f4r_authority import immutable_record
     clock(now_ms/1000, initial=True)
@@ -205,14 +255,31 @@ def install(db, *, source_commit, source_sha256, retained_sha256, now_ms):
             == ('PENDING', 0, 0), 'F4DATED_UNUSED_ORIGINAL_FINANCIAL_AND_RENEWAL_ALLOCATION')
         f.require({r[0] for r in db.execute("SELECT token FROM reservations WHERE state='PENDING'")}
                   == {terms.WORKER, HOST_TOKEN}, 'F4DATED_NO_FOREIGN_PENDING_BEFORE_ADDITION')
+        read_pin.validate(read_reconciliation)
+        read_sha = immutable_record(db, read_pin.TABLE, read_reconciliation)
         body = validate(dict(expected(), parent_sha256=parent_pin, host_authority_sha256=host_pin,
             source_commit=source_commit, source_sha256=source_sha256, retained_sha256=retained_sha256,
-            financial_row_sha256=host_body['worker_row_sha256']))
+            financial_row_sha256=host_body['worker_row_sha256'], read_reconciliation_sha256=read_sha))
         pin = immutable_record(db, TABLE, body)
         f._meta(db, parent.BINDING, now_ms)
         f.require(before == db.execute('SELECT * FROM reservations ORDER BY rowid').fetchall(),
                   'F4DATED_NO_OLD_RESERVATION_EDITS')
     return dict(authority=body, sha256=pin)
+
+
+def bridge(old_raw, new_raw):
+    """Authenticate the old transitive bridge before the exact new read diff."""
+    from tools.okx_overnight import f4full_manifest as metadata
+    value = metadata.strict(new_raw)
+    # This is a hash-verified reconstruction, never claimed to be old bytes
+    # found on disk. The independently retained preimage is checked at begin.
+    value['updated_at'] = '2026-11-25T01:12:37+00:00'
+    value['datasets'][5]['audit_sha256'] = '600796b5d0d7f20dc1a0bd3715cdaebb7c631253e97dfbef28c5ce869a75222f'
+    financial = (json.dumps(value, indent=2, sort_keys=True)+'\n').encode()
+    f.require(metadata.sha(financial) == read_pin.OLD and metadata.sha(new_raw) == MANIFEST,
+              'F4DATED_EXACT_READ_PREIMAGE_AND_SUCCESSOR')
+    parent.bridge(old_raw, financial)
+    return metadata.compare(financial, new_raw, old_pin=read_pin.OLD, new_pin=MANIFEST)
 
 
 def plan():

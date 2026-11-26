@@ -33,9 +33,10 @@ def owner():
 
 def begin():
     from tools.okx_overnight.f4_host_profile import enforce
-    from tools.okx_overnight import f4commission_control as ctl, f4r_stop, n04_budget as daily
+    from tools.okx_overnight import f4commission_control as ctl, f4r_stop, n04_budget as daily, f4full_measure
     from tools.okx_overnight.f4r_authority import immutable_record
     from tools import f4_host_recovery_20261125 as host
+    from tools.okx_overnight import f4dated_manifest as bridge, f4_daily_audit as audit
     owner(); enforce(memory_bytes=f.GIB)
     resource.setrlimit(resource.RLIMIT_CPU,(95,100));signal.alarm(180)
     a.clock(time.time(),initial=True)
@@ -53,8 +54,16 @@ def begin():
     f.require(b'F4SINGLE_CHAIN_INITIAL_HARD_FIT' in failure, 'F4DATED_AUTHENTICATED_PRETRANSPORT_HANDOFF_FAILURE')
     active=call(['sudo','-n','docker','ps','--filter','name=primus-hmd-okx-f4-','--format','{{.ID}}'])
     f.require(not active.strip(), 'F4DATED_NO_ACTUAL_F4_WORKER_TO_INTERRUPT')
-    f.require(sha(read(ctl.activation.PHYSICAL/'storage/_primus_metadata/release_manifest.json'))==a.MANIFEST,
-        'F4DATED_NO_MANIFEST_REPIN')
+    bridge_card = read(REPO/bridge.DOC)
+    f.require(sha(bridge_card) == bridge.PROPOSAL and
+        call(['git','show',bridge.CARD_COMMIT+':'+bridge.DOC]) == bridge_card,
+        'F4DATED_APPROVED_READ_PIN_AMENDMENT_COMMITTED')
+    manifest_path = ctl.activation.PHYSICAL/'storage/_primus_metadata/release_manifest.json'
+    previous = read(old/'read-manifest.json')
+    current, source_audit = read(manifest_path), read(audit.AUDIT_PATH)
+    reconciliation = bridge.compare(previous,current,source_audit,now_ms=ctl.now())
+    bridge.validate(reconciliation)
+    names = f4full_measure.preflight_names()
     ctl.activation.host();health=a.health()
     with ctl.original_db() as db,daily.DailyLedger(ctl.SHARED/'ledger.sqlite',binding=f4r_stop.SHARED_BINDING,
             policy_digest=f4r_stop.SHARED_POLICY,now_ms=ctl.now()) as shared:
@@ -71,21 +80,33 @@ def begin():
             original_zip_sha256=sha(read(host.STAGE/'source.zip')),
             old_commissioning_intent_sha256=sha(read(host.RECOVERY/'commissioning-intent.json')))
         f.require(facts['original_zip_sha256']==host.ZIP, 'F4DATED_KEEP_ORIGINAL_FINANCIAL_ZIP')
+        f.require(read(manifest_path)==current and read(audit.AUDIT_PATH)==source_audit,
+            'F4DATED_READ_SNAPSHOT_STABLE_BEFORE_ANY_AUTHORITY_WRITE')
         root.mkdir(mode=0o700)
         exclusive_bytes(root/'approved-card.md',card)
+        exclusive_bytes(root/'approved-read-pin-amendment.md',bridge_card)
+        exclusive_bytes(root/'financial-read-manifest.json',previous)
+        exclusive_bytes(root/'read-manifest.json',current)
+        exclusive_bytes(root/'source-audit.json',source_audit)
+        exclusive_json(root/'read-pin-reconciliation.json',reconciliation)
         exclusive_json(root/'activation-intent.json',dict(facts=facts,source_commit=head,prep=a.PREP,
             old_costs_reset=False,provider_requests=0,new_market_starts=0))
         receipt=a.install(db,source_commit=head,source_sha256=sha(source),
-            retained_sha256=sha(f.encoded(facts)),now_ms=ctl.now())
+            retained_sha256=sha(f.encoded(facts)),read_reconciliation=reconciliation,now_ms=ctl.now())
         exclusive_json(root/'authority.json',receipt)
         # Exact same additive witness in both original ledgers. Neither old
         # policy hash nor old shared authority is changed.
-        with f.transaction(shared.db):immutable_record(shared.db,a.TABLE,receipt['authority'])
+        with f.transaction(shared.db):
+            immutable_record(shared.db,bridge.TABLE,reconciliation)
+            immutable_record(shared.db,a.TABLE,receipt['authority'])
         f.reserve(db,binding=a.BINDING,token=a.TOKEN,stage='F4',kind='PREP',
             source_sha=sha(source),budget=a.PREP,now_ms=ctl.now(),temp_peak_bytes=2*f.GIB)
         a.pending(db,now_ms=ctl.now())
         exclusive_json(root/'action-plan.json',a.plan())
-        for name in ('previous-read-manifest.json','read-manifest.json','source-audit.json',
+        exclusive_json(root/'host-names-preflight.json',names)
+        from tools.okx_overnight.f4rewindow_control import bootstrap_contract
+        bootstrap_contract(root)
+        for name in ('previous-read-manifest.json',
                      'metadata-handoff-1.json','retained-metadata-handoff.json'):
             exclusive_bytes(root/name,read(old/name))
         exclusive_json(root/'clock.json',dict(first_epoch=a.FIRST,prep_end_epoch=a.PREP_END,

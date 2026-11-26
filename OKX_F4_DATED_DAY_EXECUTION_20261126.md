@@ -81,3 +81,32 @@ Read-only reconciliation at04:42:52UTC:
 The approved card explicitly excludes manifest repinning, so unchanged OKX
 entries alone do NOT authorize changing the read pin or ignoring this stop.
 See the narrowly scoped reconciliation proposal below; NOT activated.
+
+## Read reconciliation approved and independently checked —26Nov2026
+
+The owner subsequently approved the narrow reconciliation card with
+“duyệt hết nhé”. Keep the card at`2bf84bf` immutable; this entry records the
+approval, not an alteration of its historical proposed wording.
+
+Actual full19-dataset JSON comparison and independent4393-byte audit hash
+PASS for the exact f2f41597→fa7db6b2 transition. The6OKX entries are unchanged.
+The successor now names financial_manifest and read_manifest separately;
+dated terms still bind the ORIGINAL financial manifest/token/ZIP. No original
+reservation or manifest has been updated. New witnesses are append-only.
+
+124tiny/generated and prior host contract regressions PASS/0skip in1.849s.
+An initial fixture assertion used ValueError instead of the system's Refused;
+it was corrected before runtime activation, without changing a gate.
+An additional read-only diagnostic copied the348160-byte original finite DB
+to an IN-MEMORY SQLite clone: full additive-authority/reserve/pending admission
+PASS with exactly3clone holds. Original reservation rows stayed identical;
+this is not claimed as actual runtime admission or qualification.
+
+Bootstrap now checks matching container names and includes the existing
+physical-file bootstrap contract. Stage10 has distinct container/precreate/
+waiter names and origin selection, avoiding historical stage9 collisions.
+The financial executable join requires ACTUAL native, matching and CREATE
+receipts and leaves every financial reservation row unchanged. No new native,
+matching, market or provider start is claimed at this source-preparation point.
+The100CPU-second failed-preflight debit remains inside the original3600PREP;
+all other bounds and clocks remain unchanged.

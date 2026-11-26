@@ -90,7 +90,8 @@ def initial_origin(frozen,measured):
     require(reg['mode']=='canary' and reg['source_zip_sha256']==body['source_sha256']
         and reg['scope_sha256']==body['scope_sha256'] and reg['activation_binding']==body['activation'],
         'F4_ONGOING_HOST_ORIGINAL_CANARY_PROVENANCE_NOT_NEW_AUTHORITY')
-    origin=('canonical-origin-stage9.json' if result_path.is_relative_to(ROOT/'f4-stage-9') else
+    origin=('canonical-origin-stage10.json' if result_path.is_relative_to(ROOT/'f4-stage-10') else
+        'canonical-origin-stage9.json' if result_path.is_relative_to(ROOT/'f4-stage-9') else
         'canonical-origin-stage8.json' if result_path.is_relative_to(ROOT/'f4-stage-8') else
         'canonical-origin-stage7.json' if result_path.is_relative_to(ROOT/'f4-stage-7') else
         'canonical-origin-stage6.json' if result_path.is_relative_to(ROOT/'f4-stage-6') else
