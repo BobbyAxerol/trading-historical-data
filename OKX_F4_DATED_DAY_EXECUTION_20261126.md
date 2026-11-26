@@ -456,3 +456,22 @@ source ZIP
 `e92a8c118521e846157779cb37a796ac03cbd4a43060903ca26f4b003d694814`.
 Every1641previous ID is retained. This is a separately committed config
 pin, NOT an actual native PASS. Source/config bytes must remain exact.
+
+08:23UTC closeout: the ONE idle memory unit
+`primus-hmd-f4-fastpath-memory128-20261126.service` actually timed out after
+80.056seconds before three qualifying samples, CPU0.367355s/TERM15/MainPID0/
+restart0. There is no native start intent or memory PASS receipt, no matching
+intent/stage10/provider request. All four exact holds remain pending/0GET,
+with full old/new financial costs retained and no settlement/refund.
+Runtime `resource-admission-retained.json` records STOP_RETAINED resource
+admission (not a failed native/data audit). No automatic worker retry exists.
+
+Conservative cumulative normal-slot+memory wait1792/1800seconds, remaining8.
+Fixed PREP and whole hard end remain unchanged. Original native128/129,
+matching/CREATE/renewal/market rights are still unused, not consumed again.
+HOST config exact candidate PASS/0GET at commit44839f3, SHA
+`11b12f499091cac351aef5839c1695f89fa0197ae4fdee263d7ec8a02ca1e304`.
+Only further resource-wait time and one metadata-admission attempt require
+supplementary approval; proposal `OKX_F4_RESOURCE_WAIT_SUPPLEMENT_PROPOSAL_20261126.md`
+is NOT activated. B0 remains pass_with_accepted_waivers; this F4 native gate
+is blocked by shared-slot/memory availability, not certified complete.
