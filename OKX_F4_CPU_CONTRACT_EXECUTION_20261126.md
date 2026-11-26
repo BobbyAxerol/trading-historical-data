@@ -169,3 +169,34 @@ The actual added VN helper is independently SHA-checked from its stopped
 container against the approved hash, without running it or opening secrets.
 This source/preflight result is NOT yet actual service restoration or F4
 qualification; those gates require fresh observations after deployment.
+
+Installed the reviewed lifecycle correction at source commit84494c3.
+Repository and root-owned installed helper SHA256 both
+`0bc0503c8482140219907274399ad3dfb5974bb5a3769fe2f5956da461cf14be`;
+root-protected registry SHA remains unchanged. At11:22UTC all15 existing
+live/monitor containers are Running, the four old one-shots remain exited,
+and the same lifecycle unit is active with no further restart. No container
+code/image/config/checkpoint or consumer environment was changed.
+
+Two old daily-source heartbeats initially remain stale because their exact
+installed sleeping helper publishes every300seconds, not immediately on
+startup. Both actual processes are alive/sleeping; every other expected
+heartbeat passes. Wait for the real collector/monitor cycle, never write a
+fake heartbeat or weaken freshness to admit F4.
+
+## Append-only readmission preparation; same CPU-CONTRACT clock
+
+The owner-approved re-admission uses a NEW controller directory/unit, not
+the stopped coordinator. It authenticates all SIX original pre-admission
+files, including STOP, committed authority, failed result and1second wait.
+Every queued action adds its own wait to the original4,277+1seconds; the
+14,400second cumulative cap,26Nov13UTC latest admission and16UTC PREP end
+remain unchanged. The financial/source root and native132/133 remain unused
+until actual fresh host/health/financial admission. No extra market start,
+GET, CPU/read/output quota or reset is introduced.
+
+Readmission source regression52tests PASS0skip,0.733s. Fresh original-ledger
+mode=ro RAM-clone preflight again PASS:113financial/207shared original rows,
+full old-row SHA `bde0f5b1f845c8b609f628e155cb28c8da9e434057cbc36f8682ca778986b193`,
+unchanged inclusive accounting, exact6holds/linked12,000CPU-s on RAM only.
+Runtime qualification/publication are NOT implied by these preflight tests.

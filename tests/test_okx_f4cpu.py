@@ -4,6 +4,8 @@ import hashlib
 import json
 import os
 import sqlite3
+from tempfile import TemporaryDirectory
+from pathlib import Path
 import unittest
 from unittest.mock import patch
 from tools.okx_overnight import f4cpu as a,f4r_context as c,f_finish_budget as f
@@ -155,5 +157,25 @@ class CPU(unittest.TestCase):
             with self.assertRaises(f.Refused):chain.wait_remaining(values)
         chain.clock(a.WAIT_END-1)
         with self.assertRaises(f.Refused):chain.clock(a.WAIT_END)
+
+    def test_readmission_uses_new_folder_and_retains_every_old_pin(self):
+        from tools import f4_cpu_chain_20261126 as chain
+        self.assertNotEqual(chain.FOLDER,chain.RETAINED_FOLDER)
+        self.assertEqual(len(chain.RETAINED_PINS),6)
+        self.assertIn('STOP.json',chain.RETAINED_PINS)
+        with patch.object(chain,'predecessor_witness',return_value={'additional_wait_seconds':1}),\
+                TemporaryDirectory() as folder,patch.object(chain,'FOLDER',Path(folder)):
+            self.assertEqual(chain.charges(),[1])
+            self.assertEqual(chain.wait_remaining(chain.charges()),10122)
+            Path(folder,'begin-slot-wait-debit.json').write_text(json.dumps({'wait_seconds_upper':2}))
+            self.assertEqual(chain.charges(),[1,2])
+            self.assertEqual(chain.wait_remaining(chain.charges()),10120)
+
+    def test_readmission_predecessor_missing_or_mutated_file_fails_closed(self):
+        from tools import f4_cpu_chain_20261126 as chain
+        with TemporaryDirectory() as folder,patch.object(chain,'RETAINED_FOLDER',Path(folder)):
+            with self.assertRaises(f.Refused):chain.predecessor_witness()
+            for name in chain.RETAINED_PINS:Path(folder,name).write_bytes(b'changed')
+            with self.assertRaises(f.Refused):chain.predecessor_witness()
 
 if __name__=='__main__':unittest.main()

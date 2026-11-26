@@ -74,6 +74,7 @@ def clones():
 def begin():
     from tools.okx_overnight import f4commission_control as ctl,n04_budget as daily,f4r_stop,f4full_measure
     from tools.okx_overnight.f4_host_profile import enforce
+    from tools import f4_cpu_chain_20261126 as chain
     f.require(a.selected() and os.getuid()==os.geteuid()==1000 and
         os.environ.get('PRIMUS_HMD_F4_CPU_APPROVED')=='approved','F4CPU_EXPLICIT_OWNER')
     enforce(memory_bytes=f.GIB);resource.setrlimit(resource.RLIMIT_CPU,(95,100));signal.alarm(180)
@@ -89,6 +90,7 @@ def begin():
         and old.sha(old.read(prior/'slot-wait-completion/STOP.json'))==
         '02833fedb73e011433f50aff1592464015cdaaf1fa3c96a2c5bb644c01b06d75',
         'F4CPU_UNCONSUMED_CREATE_AND_RETAINED_PRE_MARKET_STOP')
+    chain.authenticated();retained=chain.predecessor_witness()
     ctl.activation.host();health=a.health();names=f4full_measure.preflight_names()
     f.require(old.sha(old.read(ctl.activation.PHYSICAL/'storage/_primus_metadata/release_manifest.json'))==a.MANIFEST,
         'F4CPU_SAME_APPROVED_READ_MANIFEST')
@@ -100,7 +102,8 @@ def begin():
         rows=db.execute('SELECT * FROM reservations ORDER BY rowid').fetchall()
         root.mkdir(mode=0o700);exclusive_bytes(root/'approved-card.md',card)
         facts=dict(before=before,health=health,ram_clones=clone,old_rows_sha256=old.sha(f.encoded(rows)),
-            retained_wait_seconds=4277,provider_requests=0,new_market_starts=0,
+            retained_wait_seconds=a.RETAINED_WAIT+sum(chain.charges()),
+            retained_pre_admission=retained,provider_requests=0,new_market_starts=0,
             retained_stop_sha256=old.sha(old.read(prior/'slot-wait-completion/STOP.json')))
         exclusive_json(root/'activation-intent.json',facts)
         receipt=grant(db,shared.db,source_commit=head,source_sha256=old.sha(source),

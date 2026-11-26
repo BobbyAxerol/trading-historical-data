@@ -19,7 +19,15 @@ from tools.okx_overnight.authority import exclusive_json
 
 REPO=Path('/srv/primus/src/historical-market-data')
 ROOT=c.CONTROL/a.ROOT_NAME
-FOLDER=c.CONTROL/'f4-cpu-contract-controller-20261126-v1'
+RETAINED_FOLDER=c.CONTROL/'f4-cpu-contract-controller-20261126-v1'
+FOLDER=c.CONTROL/'f4-cpu-contract-controller-20261126-readmission-v1'
+RETAINED_PINS={
+    'STOP.json':'61e07784cb93ed1af0d715147fc1e42cbe2ba254f164e3609b377c09851c63a3',
+    'authority.json':'d5ddc0e79781b104807f03838e2b6daa6e7a822332abd7c91d2612bf72ab0e97',
+    'begin-entry.json':'f416214645544bb952302badd946f8f70c40d3eda19cdc781be34e611008fca1',
+    'begin-queue-intent.json':'0776a29da1d66a5f2584d54f109e91f6fac51673e2d5b5f18c31ff72e9bf2d66',
+    'begin-queue-result.json':'16b0fae4154db2bf41ef3d88a7a2ac7813ffab8a4128f263542e805d447f05f3',
+    'begin-slot-wait-debit.json':'4f6744074d17371681a680cdd0f90ff50a233116ffb172707f51726d36a7663a'}
 PYTHON='/home/bobby/pool_alpha/.venv-hmd-reader/bin/python'
 MODULE='tools/f4_cpu_chain_20261126.py'
 ACTIONS=('begin','freeze_a','native_a','freeze_b','native_b','finite','ongoing','create','commission')
@@ -37,24 +45,46 @@ def wait_remaining(charges):
 def clock(now):a.clock(now,initial=True)
 def owner():
     f.require(a.selected() and os.getuid()==os.geteuid()==1000 and
-        os.environ.get('PRIMUS_HMD_F4_CPU_APPROVED')=='approved','F4CPU_COORDINATOR_EXACT_OWNER')
-def charges():return [doc(p)['wait_seconds_upper'] for p in FOLDER.glob('*-wait-debit.json')]
+        os.environ.get('PRIMUS_HMD_F4_CPU_APPROVED')=='approved' and
+        os.environ.get('PRIMUS_HMD_F4_CPU_READMISSION_APPROVED')=='approved',
+        'F4CPU_COORDINATOR_EXACT_OWNER_AND_READMISSION')
+def predecessor_witness():
+    """Retain the exact pre-activation disk STOP; never retry its coordinator."""
+    f.require({p.name for p in RETAINED_FOLDER.iterdir()}==set(RETAINED_PINS),
+        'F4CPU_EXACT_RETAINED_PRE_ADMISSION_FILES')
+    f.require(all(sha(read(RETAINED_FOLDER/name))==pin for name,pin in RETAINED_PINS.items()),
+        'F4CPU_RETAINED_STOP_AUTHORITY_AND_WAIT_PINS')
+    prior=doc(RETAINED_FOLDER/'authority.json')
+    debit=doc(RETAINED_FOLDER/'begin-slot-wait-debit.json')['wait_seconds_upper']
+    f.require(prior['proposal_sha256']==a.PROPOSAL and prior['retained_wait_seconds']==a.RETAINED_WAIT
+        and prior['fixed_wait_end_epoch']==a.WAIT_END and prior['total_wait_cap_seconds']==a.WAIT_CAP
+        and type(debit) is int and debit==1
+        and doc(RETAINED_FOLDER/'begin-queue-result.json')==dict(action_started=True,exit_code=1),
+        'F4CPU_READMISSION_NO_CLOCK_QUOTA_WAIT_OR_START_RESET')
+    return dict(files_sha256=dict(RETAINED_PINS),additional_wait_seconds=debit)
+def charges():
+    return [predecessor_witness()['additional_wait_seconds']]+[
+        doc(p)['wait_seconds_upper'] for p in FOLDER.glob('*-wait-debit.json')]
 def authenticated():
     owner();clock(time.time());value=doc(FOLDER/'authority.json')
     f.require(not (FOLDER/'STOP.json').exists() and value['proposal_sha256']==a.PROPOSAL
         and value['source_sha256']==sha(read(REPO/MODULE))
-        and value['retained_wait_seconds']==4277 and value['fixed_wait_end_epoch']==a.WAIT_END,
+        and value['retained_wait_seconds']==4278 and value['fixed_wait_end_epoch']==a.WAIT_END
+        and value['retained_predecessor']==predecessor_witness(),
         'F4CPU_COORDINATOR_PINNED_SOURCE_AND_OLD_WAIT')
     wait_remaining(charges());return value
 def activate():
     owner();clock(time.time())
-    f.require(not FOLDER.exists() and sha(read(REPO/a.DOC))==a.PROPOSAL,'F4CPU_ONE_UNUSED_COORDINATOR')
+    f.require(not FOLDER.exists() and not ROOT.exists() and sha(read(REPO/a.DOC))==a.PROPOSAL,
+        'F4CPU_ONE_UNUSED_READMISSION_AND_UNACTIVATED_ROOT')
+    prior=predecessor_witness()
     head=subprocess.check_output(['git','rev-parse','HEAD'],cwd=REPO,timeout=10).decode().strip()
     f.require(subprocess.check_output(['git','show',head+':'+MODULE],cwd=REPO,timeout=10)==read(REPO/MODULE),
         'F4CPU_COMMITTED_COORDINATOR')
     FOLDER.mkdir(mode=0o700)
     put(FOLDER/'authority.json',dict(source_commit=head,source_sha256=sha(read(REPO/MODULE)),
-        proposal_sha256=a.PROPOSAL,retained_wait_seconds=4277,total_wait_cap_seconds=a.WAIT_CAP,
+        proposal_sha256=a.PROPOSAL,retained_wait_seconds=a.RETAINED_WAIT+prior['additional_wait_seconds'],
+        retained_predecessor=prior,total_wait_cap_seconds=a.WAIT_CAP,
         fixed_wait_end_epoch=a.WAIT_END,first_epoch=time.time(),new_market_starts=0))
 def memory(action):
     """Exactly one shared900s RAM window for both native profiles."""
