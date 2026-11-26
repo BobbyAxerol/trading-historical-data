@@ -192,6 +192,9 @@ def action_key(name): return name
 def financial_source(db, *, token, executable_sha256):
     """Return the old financial source only for ONE authenticated new ZIP."""
     if not selected(): return executable_sha256
+    if os.environ.get(c.KEY)==c.MIRROR_NAME:
+        return c.authority_module(c.MIRROR_NAME).financial_source(db,token=token,
+            executable_sha256=executable_sha256)
     if os.environ.get(c.KEY)==c.FASTPATH_NAME:
         from tools.okx_overnight import f4fastpath
         return f4fastpath.financial_source(db,token=token,executable_sha256=executable_sha256)

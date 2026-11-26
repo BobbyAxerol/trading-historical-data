@@ -40,7 +40,7 @@ FINITE_READ_CAP,WHOLE_READ_CAP=FINITE_CAPS['read_bytes'],WHOLE_CAPS['read_bytes'
 _CACHE=OrderedDict()
 
 def __getattr__(name):return getattr(parent,name)
-def selected():return os.environ.get(c.KEY)==c.FASTPATH_NAME
+def selected():return os.environ.get(c.KEY) in c.FASTPATH_CONTEXTS
 def exists(db):return bool(db.execute('SELECT 1 FROM sqlite_master WHERE name=?',(TABLE,)).fetchone())
 def clock(now,*,initial=False):
     f.require(type(now) in (int,float) and math.isfinite(now) and FIRST<=now<PREP_END,
@@ -127,8 +127,15 @@ def effective_stages(db,previous_stages):
     return previous_stages
 def shared_caps(db,*,now_ms,base,complete):
     if not selected() or not exists(db):return dict(base)
-    authority(db)
-    return parent.shared_caps(db,now_ms=now_ms,base=base,complete=complete)
+    # A shared mirror is not the financial database. Authenticate exactly its
+    # immutable record and pinned recovery→dated→read chain, never demand or
+    # invent financial-only ancestry tables in that sparse mirror.
+    body,_=parent._record(db,TABLE);validate(body)
+    old,pin=parent._record(db,previous.TABLE);previous.validate(old)
+    f.require(pin==OLD_AUTHORITY and all(body[k]==old[k] for k in
+        ('parent_sha256','host_authority_sha256','financial_row_sha256','read_reconciliation_sha256')),
+        'F4FASTPATH_SHARED_EXACT_RECOVERY_AND_FINANCIAL_IDENTITIES')
+    return previous.shared_caps(db,now_ms=now_ms,base=base,complete=complete)
 def runtime_binding(db,receipt):
     body,pin=authority(db)
     f.require(receipt==dict(authority=body,sha256=pin),'F4FASTPATH_RUNTIME_WITNESS')

@@ -87,7 +87,8 @@ def authenticated_deadline(db):
 
 
 def shared_caps(db, *, now_ms,base,complete):
-    if not selected() or not exists(db):return dict(base)
+    # Successors authenticate this same sparse chain, not a new day grant.
+    if os.environ.get(c.KEY) not in (c.DATED_RECOVERY_NAME,*c.FASTPATH_CONTEXTS) or not exists(db):return dict(base)
     body,_=parent._record(db,TABLE);validate(body)
     _,pin=parent._record(db,parent.TABLE)
     f.require(pin==OLD_AUTHORITY,'F4DATED_RECOVERY_SHARED_SAME_OLD_AUTHORITY')

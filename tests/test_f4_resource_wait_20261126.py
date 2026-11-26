@@ -135,9 +135,9 @@ class ResourceWaitTests(unittest.TestCase):
             with patch.object(w, 'AUTHORITY', pin), self.assertRaises(Refused):
                 w.paired_authority(a, 'primary', shared, now_ms=1)
 
-    def test_frozen_shared_budget_reproducer_stays_fail_closed(self):
-        # A reproducer, NOT a repaired production acceptance. The approved
-        # wait-only card forbids editing the already-frozen worker source.
+    def test_sparse_mirror_is_never_a_financial_authority(self):
+        # Full financial authentication must STILL reject a sparse mirror.
+        # Only shared_caps may authenticate the separately pinned mirror chain.
         import os
         from tools.okx_overnight import f4fastpath as a, f4r_context as c
         from tools.okx_overnight.f4r_authority import immutable_record
@@ -148,7 +148,7 @@ class ResourceWaitTests(unittest.TestCase):
             immutable_record(db, a.parent.TABLE, fixture_body())
             immutable_record(db, a.TABLE, body())
             with self.assertRaisesRegex(sqlite3.OperationalError, 'f4_cache_prefreeze_path_correction_20261125'):
-                a.shared_caps(db, now_ms=a.SOURCE_PREP_FIRST*1000, base={}, complete=False)
+                a.authority(db)
 
 
 if __name__ == '__main__': unittest.main()

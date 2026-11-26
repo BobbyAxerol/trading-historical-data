@@ -1,0 +1,94 @@
+# F4 shared-mirror source repair — approved execution
+
+Authority: owner “Duyệt hết nhé”, applying the complete immutable proposal
+`OKX_F4_SHARED_MIRROR_SOURCE_REPAIR_PROPOSAL_20261126.md`, commit `ba0aacf`,
+SHA256 `80df1b4af069eb6cecf67e20de3626f63e3cd5badb249ea4ad55ea7b760dc11d`.
+No new financial reservation, quota, GET, market retry or reset is granted.
+
+## Source and pre-native gates
+
+- Full financial ancestry remains mandatory in the original financial DB.
+  Shared caps verify exact immutable mirror bytes/hash and the existing
+  recovery → dated → read reconciliation chain. No financial tables copied.
+- Recovery shared-cap dispatch explicitly recognizes the two authenticated
+  fastpath successors; it does not silently fall back to ordinary day caps.
+- 64 generated stdlib regressions PASS, zero skip, before activation.
+- Read-only originals copied into memory: 113 financial rows and 207 shared
+  rows byte-identical after full financial status, four-hold validation and
+  real shared status dispatch, both before and after RAM-only correction.
+  Exact parent `7fa8196676aab7cef0771ff4d303441c8a04fe21d2afa959c460513060891749`.
+  Original historical stop ACK remains validated; no pending shared work,
+  backoff or new traffic. Current existing dated caps select correctly.
+- Generated tests cover every missing/mutated witness, rehashed wrong
+  financial identity, expiry/completion fallback, STOP, binding/policy,
+  clock rollback, growth and backoff. This is bootstrap-path proof, NOT a
+  substitute for the fresh full-density matching/pricing still required.
+
+## Exact unchanged accounting and clock
+
+Retain original four holds, all old FAILED/UNKNOWN debits, old unused
+native128/129 ZIP/config/receipts and both bootstrap costs 0.615652+1.250135 CPU-s.
+New append-only source witness/root only:
+`f4-fastpath-shared-mirror-repair-20261126-v1`.
+
+Whole retained+remaining PREP bound: 4,500 CPU-s /60 GiB read /2.5 GiB output,
+10,800 wall seconds. This includes the retained original fastpath preparation,
+freeze and bootstrap, new source correction (500 CPU-s /4 GiB /128 MiB),
+activation, two freezes, two native profiles, one matching pair, CREATE and
+closeout/wait margins. It fits unchanged 5,000 CPU-s /64 GiB /4 GiB PREP.
+No refund from low actual costs. Remaining qualification action limits are
+unchanged and posted before execution.
+
+Fixed PREP end **26 November 16:00 UTC /23:00 VN**; full remaining 10,800s
+must fit. Hard end **29 November 07:05:08 UTC**; dated exception ends
+**27 November 00:00 UTC**. No launch-relative clock reset.
+
+Wait: keep old 1,792s under 3,600s total, at most 1,808s remaining. One
+supplementary RAM admission attempt, at most 900s across BOTH profiles; keep
+original first-memory receipt unchanged. Three actual kernel samples at
+least15s apart and >=8 GiB available; fresh at real normal-slot admission.
+No idle build-slot holding or busy-slot bypass. A refused launcher starts no
+action; actual failure consumes the action and stops without retry.
+
+## Ordered transition
+
+1. Committed source → metadata-only activation → freeze130 → separate pin.
+2. Native130 (1 CPU/2 GiB), freeze131 same ZIP/IDs → separate pin →
+   native131 (1 CPU/1 GiB). Exactly two actual starts; old128/129 barred.
+3. One original finite/ongoing full matching pair; old phase240CPU fence
+   unchanged. Actual PASS only → one CREATE, still not market start.
+4. Original full pricing/FIT including all old costs, shared report,
+   calendar and WORKER limits → original renewal → canary → scheduled,
+   reader/two-user/publication → updater/natural heartbeat/alert evidence.
+   Never call preparation PASS or data accepted/updater enabled early.
+
+No build/pull, payload copy, raw deletion, user-env/other-project change,
+push or merge. Old A1 remains BLOCKED_RETAINED, outside this repair.
+
+## Runtime pins
+
+Not frozen or activated at this source commit. Actual config/ZIP/IDs will
+be appended in separate pin-only commits after successful freeze.
+
+## Retained source-only harness failure
+
+A pre-native HOST fixture attempt mistakenly inherited the operational
+MIRROR environment, unlike the actual isolated native bootstrap (empty
+context; each model fixture explicitly selects its own). It ran1674 tests,
+46 failures/92 errors/zero skips;128.089s wall,1,407,689,018 logical read bytes.
+This is NOT a native or data failure and is not relabeled PASS. Its full190s
+CPU ceiling and read cost stay within source PREP. Recheck with the actual
+native fixture context BEFORE runtime; no native/start rights consumed.
+
+Correct native fixture context: **1674/1674 PASS, zero skip**,134.151s wall,
+1,405,452,028 read bytes,1CPU/2GiB/no swap/128PID actual own normal-build scope.
+The additional pure900s gate regression then passes in the65-test small suite.
+Both source fixture attempts retain their full190CPU-s ceilings:380CPU-s,
+plus25CPU-s RAM-clone mutation checks and bounded source/commit reserve,
+inside500CPU-s/4GiB source allocation. No native start was consumed.
+
+Second actual-original RAM clone proof also used the real
+`DailyLedger.report()` method and full financial status/admission, not patched
+validators: five corrupted real mirrored records refused; expiry/completion
+reverted correctly; STOP/backoff/growth/binding/policy/clock remained enforced.
+All113/207 reservation rows stayed exact; originals opened read-only only.

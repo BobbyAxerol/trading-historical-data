@@ -13,12 +13,13 @@ import time
 from tools.okx_overnight import f4dated_recovery as a,f4r_context as c,f_finish_budget as f
 from tools.okx_overnight.authority import exclusive_bytes,exclusive_json
 from tools import f4_host_recovery_20261125 as finance
-if os.environ.get(c.KEY)==c.FASTPATH_NAME:a=c.authority_module(c.FASTPATH_NAME)
+if os.environ.get(c.KEY) in c.FASTPATH_CONTEXTS:a=c.authority_module(os.environ[c.KEY])
 
 PYTHON='/home/bobby/pool_alpha/.venv-hmd-reader/bin/python'
 REPO=Path('/srv/primus/src/historical-market-data')
 UNIT='primus-hmd-okx-f4-dated-recovery-waiter-20261126.service'
 if os.environ.get(c.KEY)==c.FASTPATH_NAME:UNIT='primus-hmd-okx-f4-fastpath-waiter-20261126.service'
+if os.environ.get(c.KEY)==c.MIRROR_NAME:UNIT='primus-hmd-okx-f4-shared-mirror-waiter-20261126.service'
 
 
 def read(path,cap=4*1024**2):return finance.read(path,cap)
@@ -100,7 +101,8 @@ def commission():
     with chain.sequence(),r.original_db() as db,daily.DailyLedger(r.SHARED/'ledger.sqlite',binding=f4r_stop.SHARED_BINDING,
             policy_digest=f4r_stop.SHARED_POLICY,now_ms=now()) as shared:
         a.pending(db,now_ms=now());a.install_executable_join(db,shared.db,executable_sha256=pin,now_ms=now())
-        old=doc(c.CONTROL/a.parent.parent.ROOT_NAME/'production-config.json')
+        from tools.okx_overnight import f4cache_prefreeze
+        old=doc(c.CONTROL/f4cache_prefreeze.ROOT_NAME/'production-config.json')
         config=config_for(qualified,old)
         exclusive_json(r.ROOT/'commission-intent.json',dict(financial_token=a.WORKER_TOKEN,
             executable_source_zip_sha256=pin,new_market_starts=0,new_financial_reservations=0))
@@ -109,7 +111,7 @@ def commission():
         signal.alarm(0);pre=chain.cpu()-started
         f.require(pre<=60,'F4DATED_HOST_PRE_GET_FIT_CPU')
         resource.setrlimit(resource.RLIMIT_CPU,(6000,6000))
-        if os.environ.get(c.KEY)==c.FASTPATH_NAME:
+        if os.environ.get(c.KEY) in c.FASTPATH_CONTEXTS:
             a.settle_preparation(db,now_ms=now())
         else:f.settle(db,binding=a.BINDING,token=a.TOKEN,actual=a.PREP,outcome='PASS',now_ms=now())
         exclusive_json(r.ROOT/'preparation-settlement.json',dict(actual=a.PREP,

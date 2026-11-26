@@ -104,6 +104,8 @@ if CONTEXT:
         DOC='OKX_F4_PRE_FREEZE_EXECUTION_20261125.md'
     if CONTEXT['name'] in f4r_context.DATED_CONTEXTS:
         DOC='OKX_F4_DATED_DAY_EXECUTION_20261126.md'
+    if CONTEXT['name']==f4r_context.MIRROR_NAME:
+        DOC='OKX_F4_SHARED_MIRROR_EXECUTION_20261126.md'
 MIB, GIB = 1024**2, 1024**3
 NEW = tuple('tests.test_okx_finish_f4_'+name for name in (
     'worker', 'controller', 'whole_fit', 'operations', 'schedule', 'amendment',
@@ -216,11 +218,13 @@ if CONTEXT and CONTEXT['name'] in (f4r_context.PREFREEZE_NAME, *f4r_context.DATE
 if CONTEXT and CONTEXT['name'] in f4r_context.DATED_CONTEXTS:
     NEW+=('tests.test_f4_dated_day_policy_20261126','tests.test_okx_f4dated_authority',
         'tests.test_okx_f4dated_manifest')
-if CONTEXT and CONTEXT['name'] in (f4r_context.DATED_RECOVERY_NAME,f4r_context.FASTPATH_NAME):
+if CONTEXT and CONTEXT['name'] in (f4r_context.DATED_RECOVERY_NAME,*f4r_context.FASTPATH_CONTEXTS):
     NEW+=('tests.test_okx_f4dated_recovery','tests.test_f4_dated_renewal_20261126',
           'tests.test_f4_dated_host_20261126','tests.test_okx_f4_witness_snapshot')
-if CONTEXT and CONTEXT['name']==f4r_context.FASTPATH_NAME:
+if CONTEXT and CONTEXT['name'] in f4r_context.FASTPATH_CONTEXTS:
     NEW+=('tests.test_okx_f4fastpath',)
+if CONTEXT and CONTEXT['name']==f4r_context.MIRROR_NAME:
+    NEW+=('tests.test_okx_f4mirror',)
 SOURCE_ROOTS = (MODULE, 'tools/okx_overnight/f4_production18.py',
     'tools/okx_overnight/f4complete_activation.py',
     'tools/okx_overnight/f4complete_preflight.py',
@@ -265,11 +269,13 @@ if CONTEXT and CONTEXT['name']==f4r_context.PREFREEZE_NAME:
 if CONTEXT and CONTEXT['name'] in f4r_context.DATED_CONTEXTS:
     SOURCE_ROOTS+=('tools/okx_overnight/f4dated_control.py','tools/okx_overnight/f4dated_handoff.py',
         'tests/test_okx_f4dated_manifest.py')
-if CONTEXT and CONTEXT['name'] in (f4r_context.DATED_RECOVERY_NAME,f4r_context.FASTPATH_NAME):
+if CONTEXT and CONTEXT['name'] in (f4r_context.DATED_RECOVERY_NAME,*f4r_context.FASTPATH_CONTEXTS):
     SOURCE_ROOTS+=('tools/okx_overnight/f4dated_recovery_control.py',
                   'tools/f4_dated_host_20261126.py')
-if CONTEXT and CONTEXT['name']==f4r_context.FASTPATH_NAME:
+if CONTEXT and CONTEXT['name'] in f4r_context.FASTPATH_CONTEXTS:
     SOURCE_ROOTS+=('tools/okx_overnight/f4fastpath_control.py',)
+if CONTEXT and CONTEXT['name']==f4r_context.MIRROR_NAME:
+    SOURCE_ROOTS+=('tools/okx_overnight/f4mirror_control.py',)
 
 
 def sha(raw): return hashlib.sha256(raw).hexdigest()
@@ -289,7 +295,8 @@ def call(argv, timeout=20):
 
 
 def folder_for(attempt, memory_gib):
-    numbers=((128,129) if CONTEXT and CONTEXT['name']==f4r_context.FASTPATH_NAME else
+    numbers=((130,131) if CONTEXT and CONTEXT['name']==f4r_context.MIRROR_NAME else
+        (128,129) if CONTEXT and CONTEXT['name']==f4r_context.FASTPATH_NAME else
         (126,127) if CONTEXT and CONTEXT['name']==f4r_context.DATED_RECOVERY_NAME else
         (124,125) if CONTEXT and CONTEXT['name']==f4r_context.DATED_NAME else
         (122,123) if CONTEXT and CONTEXT['name'] in f4r_context.CACHE_CONTEXTS else
@@ -484,7 +491,8 @@ def r_prior(attempt,memory_gib):
             policy=f4r_context.authority_module(CONTEXT['name'])
             with approved.sqlite3.connect((approved.activation.RUN/'budget.sqlite').as_uri()+'?mode=ro',uri=True) as db:
                 policy.pending(db,now_ms=int(time.time()*1000))
-            first_no=(128 if CONTEXT['name']==f4r_context.FASTPATH_NAME else
+            first_no=(130 if CONTEXT['name']==f4r_context.MIRROR_NAME else
+                128 if CONTEXT['name']==f4r_context.FASTPATH_NAME else
                 126 if CONTEXT['name']==f4r_context.DATED_RECOVERY_NAME else
                 124 if CONTEXT['name']==f4r_context.DATED_NAME else
                 122 if CONTEXT['name'] in f4r_context.CACHE_CONTEXTS else
@@ -1089,10 +1097,14 @@ def freeze(attempt=1, memory_gib=2):
                 'tests.test_okx_f4_utc_cache_requalification_plan.',
                 'tests.test_okx_f4cache_authority.','tests.test_okx_f4cache_control.')
             assert all(any(v.startswith(prefix) for v in ids) for prefix in required), 'F4CACHE_ALL_NEW_REGRESSIONS_REQUIRED'
-        if CONTEXT['name']==f4r_context.FASTPATH_NAME:
+        if CONTEXT['name'] in f4r_context.FASTPATH_CONTEXTS:
             from tools.okx_overnight import f4dated_recovery as old_qualification
             retained=json.loads(read(f4r_context.CONTROL/old_qualification.ROOT_NAME/'native-126-2g/config.json'))['params']['expected_test_ids']
             assert len(retained)==1641 and not (Counter(retained)-Counter(ids)), 'F4FASTPATH_ALL1641_IDS_RETAINED'
+        if CONTEXT['name']==f4r_context.MIRROR_NAME:
+            from tools.okx_overnight import f4fastpath as retained_policy
+            retained=json.loads(read(f4r_context.CONTROL/retained_policy.ROOT_NAME/'native-128-2g/config.json'))['params']['expected_test_ids']
+            assert len(retained)==1665 and not (Counter(retained)-Counter(ids)), 'F4MIRROR_ALL1665_IDS_RETAINED'
     if CONTEXT and CONTEXT['name']==f4r_context.PRODUCER_NAME:
         from collections import Counter
         qualification=json.loads(read(ROOT/'producer-contract-qualification.json'))['authority']
