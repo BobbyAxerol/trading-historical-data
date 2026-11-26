@@ -185,6 +185,20 @@ container, GET or financial join has been created after STOP. The original
 card prohibits runtime retries; see the separate
 `OKX_F4_DATED_QUALIFICATION_RECOVERY_20261126.md` proposal. It is NOT active
 until specifically approved. F4 is NOT complete and updater is NOT on.
+## Actual native126 PASS; separately pinned127 —26Nov06:20UTC
+
+Actual126 completed1641tests/0fail/0error/0skip, container exit0/noOOM/restart0,
+host unit inactive/MainPID0. Measured119.448038CPU-s, RSS312156KiB. Preserve
+FULL315CPU/2GiB-read/136MiB-output posted upper, never refund lower actuals.
+No provider GET/market/CAS/updater yet. Freeze127 PASS and identical ZIP/IDs:
+
+- Config127:`9266003665b73611f7e805ab969ec89960e1d82371db3374a21563153bc74b2b`.
+- Source ZIP:`59e000dea564caea0db227a97f86c0a2ba491e9085f4bf5a1f202f59a6b39a60`.
+- Exact IDs:`90001991bc0e229775721015b59bbba82f387a1a63c487080726ab5a1455866a`.
+
+127 is the SINGLE1GiB offline profile; its actual result is NOT_RUN at this
+pin commit. Both profiles must PASS before real-density matching/CREATE.
+
 ## Actual corrected bootstrap/freeze PASS —26Nov06:14UTC
 
 The ONE additional begin under routing approval returned
