@@ -67,3 +67,24 @@ Source ZIP SHA256:
 Expected1,747test IDs SHA256:
 `1c25f0a465554ec846730d55487148c283bd6d590c678d343b0e076244ae5949`.
 This separate committed pin is a freeze boundary, NOT native acceptance.
+
+## Native136 actual PASS; separate native137 pin
+
+Actual container
+`4bb8d25b09077f402b723aa19eab6ecbcd8f30e5de20c9de64cbce1a3b3665d0`
+exited0/Pid0/noOOM/restarts0 at27Nov07:04:22UTC: ALL1,747tests PASS,
+0errors/0failures/0skips. Report109.707881CPU-s/111.336295wall-s;
+FULL posted315CPU-s/2GiBread/136MiBout retained. This is NOT commissioning.
+
+Freeze137 actual16.465301cgroupCPU-s/18.950278wall-s; FULL60CPU-s/
+128MiBread/16MiBout retained. Source commit
+`218d99a0c4268d2c53bf6d216f843946bc0cc035`, SAME570members/1,747IDs/ZIP
+as136. Native137 config SHA256:
+`9bb197804beb1ebb0728851b0bdffd21ea4ae0dbec8131fce5dd0d414e2e9b06`.
+Source ZIP SHA256:
+`5a6452eb4f2ee1763d611f8e07d3857449883ee493b401411da1c98a05a39445`.
+Expected1,747test IDs SHA256:
+`1c25f0a465554ec846730d55487148c283bd6d590c678d343b0e076244ae5949`.
+Actual cumulative wait14,319s/14,400s;81s remain and are NOT reset. The
+shared RAM window is likewise not restarted. Native137 has not started at
+this separate pin boundary. Controller exit0/MainPID0/NRestarts0.
