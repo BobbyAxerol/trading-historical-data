@@ -134,3 +134,14 @@ explicit admission decision: preserve/reuse native136's SAME qualified ZIP,
 retain the failed137 posted charge, and price remaining RAM/slot waiting and
 137 plus both matching/whole-FIT/commissioning before restarting anything.
 This report grants no cleanup, threshold reduction, wait/clock reset or run.
+
+## Subsequent owner-approved root-disk inspection
+
+At27Nov07:20:55UTC root had119,395,266,560B free (111.20GiB), above the
+unchanged105GiB floor; market volume had1,077,225,484,288B free. This audit
+deleted/reclaimed0bytes: the increase occurred during other host activity,
+whose cause is not attributed here. No action was retried and the immutable
+STOP remains valid. Native136 is still exit0/noOOM/restarts0; manifest hash
+is unchanged. See [bounded disk inventory and admission boundary](OKX_F4_ROOT_DISK_ADMISSION_AUDIT_20261127.md).
+The40seconds remaining cumulative wait and expired shared RAM window were
+not renewed; a fresh runtime readmission is separate from disk inspection.
