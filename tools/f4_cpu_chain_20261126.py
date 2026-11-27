@@ -87,6 +87,9 @@ def owner():
     if os.environ.get(c.KEY) in c.METADATA_CONTEXTS:
         f.require(os.environ.get('PRIMUS_HMD_F4_SQLITE_EXACT_APPROVED')=='approved'
             and os.environ.get('PRIMUS_HMD_F4_METADATA_PROOF_APPROVED')=='approved','F4META_EXPLICIT_CARD_OWNER')
+        for key in ('PRIMUS_HMD_FINISH_F_APPROVED','PRIMUS_HMD_F4_PRODUCTION_20261118_APPROVED',
+            'PRIMUS_HMD_F4_REWINDOW_APPROVED'):
+            f.require(os.environ.get(key)=='approved','F4META_INHERITED_LAUNCH_CONTRACT_'+key)
 def predecessor_witness():
     """Retain the exact pre-activation disk STOP; never retry its coordinator."""
     f.require({p.name for p in RETAINED_FOLDER.iterdir()}==set(RETAINED_PINS),

@@ -129,4 +129,16 @@ class MetadataQualification(unittest.TestCase):
         self.assertIn('tests.test_okx_f4disk',native.NEW);self.assertIn('tests.test_okx_f4metadata',native.NEW)
         self.assertEqual(native.DOC,a.EXECUTION_DOC)
 
+    def test_inherited_launch_flags_checked_before_any_intent(self):
+        from tools import f4_cpu_chain_20261126 as chain
+        names=('PRIMUS_HMD_F4_CPU_APPROVED','PRIMUS_HMD_F4_CPU_READMISSION_APPROVED',
+            'PRIMUS_HMD_F4_CPU_CLOCK_APPROVED','PRIMUS_HMD_F4_SQLITE_EXACT_APPROVED',
+            'PRIMUS_HMD_F4_METADATA_PROOF_APPROVED','PRIMUS_HMD_FINISH_F_APPROVED',
+            'PRIMUS_HMD_F4_PRODUCTION_20261118_APPROVED','PRIMUS_HMD_F4_REWINDOW_APPROVED')
+        with patch.dict(os.environ,{c.KEY:c.METADATA_NAME,**{key:'approved' for key in names}}),\
+            patch.object(chain,'a',a):
+            chain.owner()
+            for key in names:
+                with patch.dict(os.environ,{key:''}),self.subTest(key=key),self.assertRaises(f.Refused):chain.owner()
+
 if __name__=='__main__':unittest.main()

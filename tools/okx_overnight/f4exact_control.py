@@ -156,6 +156,11 @@ def metadata_correction():
     message=str(stop.get('message','')).upper()
     f.require(not any(word in message for word in ('OOM','MOUNT','HASH_MISMATCH','PROVENANCE','DATA_QUALITY',
         'READ_CAP','OUTPUT_CAP','DEADLINE','DISK_FLOOR','ACCOUNTING')),'F4META_NO_SAFETY_FAILURE_RELABEL')
+    terminal=dict(line.split('=',1) for line in old.call(['sudo','-n','systemctl','show',
+        'primus-hmd-okx-f4-metadata-qualify-20261127.service',
+        '--property=MainPID,ExecMainStatus,NRestarts']).decode().splitlines())
+    f.require(terminal==dict(MainPID='0',ExecMainStatus='1',NRestarts='0'),
+        'F4META_PRIMARY_CONTROLLER_ACTUALLY_TERMINAL')
     f.require(not (prior/'action-create-intent.json').exists() and not (prior/'commission-intent.json').exists(),
         'F4META_CORRECTION_BEFORE_ORIGINAL_MARKET')
     for path in prior.rglob('inspect.json'):

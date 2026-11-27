@@ -42,3 +42,24 @@ hypothetical append. Zero transport authorization, full FAILED-parent charges,
 new full PREP, independent executable/financial joins and live STOP checks PASS.
 Qualification stubs exist only in that explicitly hypothetical RAM test; they
 do not certify actual native/matching/commissioning or alter original ledgers.
+
+## Primary bootstrap failure retained; one approved technical correction
+
+Source `c39a3ab` registered exactly one new6,000CPU/128GiB/8GiB PREP.
+Actual authority SHA256
+`2251710f639956e75e6470bd926f3046a41b9685d3d7a1b5529f8a22ed5ab9e5`.
+Activation PASS; all117 old rows unchanged,9pending holds. No second PREP.
+
+Primary coordinator exited1/MainPID0/restarts0 at09:11:01UTC. Freeze_a
+failed BEFORE posting/freezing/container start, because the launch command
+omitted inherited `PRIMUS_HMD_F4_REWINDOW_APPROVED=approved`. Exact child
+error `F4REWINDOW_APPROVAL_REQUIRED`. This is an orchestration defect, not
+canonical/hash/quality/OOM/resource failure. No native140/141 or matching
+container exists. The consumed queue intent and wait debit remain retained;
+do not rerun primary or reset/refund any reservation.
+
+Correction source adds launch-contract checks BEFORE activation/intent and
+retains explicit terminal-controller checks. It uses the card's one conditional
+group142/143, not a third group or new grant. Shared original RAM window has
+not begun. All preparation/correction is inside the original6,000CPU/128GiB/
+8GiB packet and original fixed clocks. Later actual pins/results follow.
