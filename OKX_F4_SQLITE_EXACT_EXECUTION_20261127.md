@@ -88,3 +88,49 @@ Expected1,747test IDs SHA256:
 Actual cumulative wait14,319s/14,400s;81s remain and are NOT reset. The
 shared RAM window is likewise not restarted. Native137 has not started at
 this separate pin boundary. Controller exit0/MainPID0/NRestarts0.
+
+## Actual native137 pre-container DISK STOP — successor not complete
+
+At27Nov07:06:54UTC the approved continuation stopped before creating
+native137. Root `action-native_b-result.json` and immutable `STOP.json`
+record `QualificationError: N_DISK_INODE_FLOOR`. It is NOT a test failure,
+OOM or corrupted-market-data finding. The original systemPython3.10 metadata
+preflight passed, but no native137 start-intent/launch/container/result exists.
+Keep FULL failed action315CPU-s/2GiBread/136MiBout despite measured host
+4.099286cgroupCPU-s/4.319058wall-s. No refund, retry or correction pair.
+
+Actual coordinator `primus-hmd-okx-f4-sqlite-exact-native-b-matching-20261127.service`
+is MainPID0/exit1/NRestarts0. Its STOP is `F4CPU_ACTION_FAILED_RETAINED_NO_RETRY`.
+Only ONE actual new offline container was created (native136, PASS). Neither
+matching action was posted; no CREATE/renewal/provider/CAS/updater occurred.
+Both frozen ZIPs/configs, native136 PASS and all old data/checkpoints/STOPs
+are retained. New PREP remains PENDING and fully reserved; original WORKER/
+HOST and older reservation rows remain unchanged, not relabeled or refunded.
+
+Actual post-stop measurements, volatile with other shared-host activity:
+
+| Check | Observed | Required |
+| --- | ---: | ---: |
+| Root `/dev/vda1` available bytes |109,417,525,248|112,742,891,520 (105GiB)|
+| Root byte deficit |3,325,366,272 (~3.097GiB)|0|
+| Root free inodes |74,440,805|100,000|
+| Market volume available bytes, earlier immediate post-stop |1,078,211,764,224|327,491,256,320 (305GiB)|
+
+Thus the root BYTE floor failed, not inode or the attached market volume.
+The new private root has4,969,925logical bytes (~4.74MiB), on the market
+volume; action receipt reports5,079,040allocated bytes. No images were built
+or pulled. Do not infer the cause of the concurrent root growth without an
+independent inspection; no other-project resource has been removed/changed.
+
+New exact wait debits: begin24, freeze136440, native136RAM38/slot409,
+freeze1374, native137RAM37/slot4 seconds. Successor total956s plus retained
+13,404s =14,360s/14,400s;40s remain, never reset. The original shared RAM
+window is not renewed. Original manifest remains exactly
+`f551982ef7310a036267cab10b85268dcae21605bef979373d7c8698bc3c908b`.
+
+F4 remains OPEN/STOP_RETAINED. Card explicitly prohibits automatic retries
+after any failed gate. Recovery needs actual root headroom first and a new
+explicit admission decision: preserve/reuse native136's SAME qualified ZIP,
+retain the failed137 posted charge, and price remaining RAM/slot waiting and
+137 plus both matching/whole-FIT/commissioning before restarting anything.
+This report grants no cleanup, threshold reduction, wait/clock reset or run.
