@@ -141,4 +141,15 @@ class MetadataQualification(unittest.TestCase):
             for key in names:
                 with patch.dict(os.environ,{key:''}),self.subTest(key=key),self.assertRaises(f.Refused):chain.owner()
 
+    def test_prefreeze_source_supplement_keeps_original_diagnosis_and_card(self):
+        diagnosis=dict(kind='IMPLEMENTATION',failed_sha256='a'*64,source_commit='b'*40)
+        supplement=dict(schema='HMD_F4_METADATA_PREFREEZE_SOURCE_V1',diagnosis_sha256='c'*64,
+            base_source_commit='b'*40,source_commit='d'*40,proposal_sha256=a.PROPOSAL)
+        result=a.correction_source(diagnosis,supplement,diagnosis_sha256='c'*64,head='d'*40)
+        self.assertEqual(diagnosis['source_commit'],'b'*40);self.assertEqual(result['source_commit'],'d'*40)
+        for key,value in (('base_source_commit','f'*40),('proposal_sha256','f'*64),
+            ('diagnosis_sha256','f'*64),('source_commit','f'*40)):
+            with self.subTest(key=key),self.assertRaises(f.Refused):
+                a.correction_source(diagnosis,dict(supplement,**{key:value}),diagnosis_sha256='c'*64,head='d'*40)
+
 if __name__=='__main__':unittest.main()

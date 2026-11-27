@@ -142,10 +142,15 @@ def metadata_correction():
         os.environ.get('PRIMUS_HMD_F4_METADATA_PROOF_APPROVED')=='approved','F4META_CORRECTIVE_OWNER')
     chain.authenticated();a.clock(time.time(),initial=True)
     base=c.CONTROL/a.ROOT_NAME;prior=base/'primary';root=c.context()['root']
-    failure=old.read(prior/'STOP.json');diagnosis=a.correction_reason(json.loads(old.read(base/'technical-correction.json')))
+    failure=old.read(prior/'STOP.json');diagnosis_raw=old.read(base/'technical-correction.json')
+    diagnosis=a.correction_reason(json.loads(diagnosis_raw))
     f.require(diagnosis['failed_sha256']==old.sha(failure) and not root.exists()
         and not c.context()['stage'].exists(),'F4META_EXACT_TERMINAL_FAILURE_NEW_GROUP')
     head=old.call(['git','rev-parse','HEAD']).decode().strip()
+    supplement=base/'source-correction-supplement.json'
+    if supplement.exists():
+        diagnosis=a.correction_source(diagnosis,json.loads(old.read(supplement)),
+            diagnosis_sha256=old.sha(diagnosis_raw),head=head)
     f.require(head==diagnosis['source_commit'] and head!=json.loads(old.read(prior/'authority.json'))['authority']['source_commit'],
         'F4META_RECOMMITTED_DIAGNOSED_FIX')
     # Canonical, OOM, accounting, mount and global budget failures cannot be

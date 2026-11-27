@@ -1108,6 +1108,8 @@ def freeze(attempt=1, memory_gib=2):
         policy=f4r_context.authority_module(CONTEXT['name'])
         with approved.sqlite3.connect((approved.activation.RUN/'budget.sqlite').as_uri()+'?mode=ro',uri=True) as db:
             qualification,_=policy.authority(db)
+            if CONTEXT['name'] in f4r_context.METADATA_CONTEXTS:
+                qualification,_=policy.executable_qualification(db)
             if CONTEXT['name']==f4r_context.REWINDOW_CORRECTED_NAME:
                 qualification,_=policy.correction(db,parent_sha256=policy.authority(db)[1])
         for name,raw_member in files.items():

@@ -40,6 +40,29 @@ def correction_reason(value):
     f.require(type(value['source_commit']) is str and len(value['source_commit'])==40
         and all(x in '0123456789abcdef' for x in value['source_commit']),'F4META_CORRECTION_COMMITTED_SOURCE')
     return value
+def correction_source(diagnosis,supplement,*,diagnosis_sha256,head):
+    correction_reason(diagnosis);f.digest(diagnosis_sha256)
+    f.require(type(supplement) is dict and supplement==dict(schema='HMD_F4_METADATA_PREFREEZE_SOURCE_V1',
+        diagnosis_sha256=diagnosis_sha256,base_source_commit=diagnosis['source_commit'],source_commit=head,
+        proposal_sha256=PROPOSAL) and head!=diagnosis['source_commit'],'F4META_EXACT_APPEND_ONLY_SOURCE_SUPPLEMENT')
+    return correction_reason(dict(diagnosis,source_commit=head))
+def executable_qualification(db):
+    """Financial witness stays immutable; correction source gets its own pin."""
+    body,pin=authority(db)
+    if os.environ.get(c.KEY)==c.METADATA_CORRECTED_NAME:
+        from tools.okx_overnight import f4dated_control as old
+        base=c.CONTROL/ROOT_NAME;root=c.context()['root']
+        raw=old.read(base/'technical-correction.json');diagnosis=__import__('json').loads(raw)
+        qualified=correction_reason(__import__('json').loads(old.read(root/'technical-correction-witness.json')))
+        f.require(qualified['failed_sha256']==old.sha(old.read(base/'primary/STOP.json')),
+            'F4META_EXACT_FAILED_PRIMARY_BINDING')
+        supplement=base/'source-correction-supplement.json'
+        if supplement.exists():
+            f.require(qualified==correction_source(diagnosis,__import__('json').loads(old.read(supplement)),
+                diagnosis_sha256=old.sha(raw),head=qualified['source_commit']), 'F4META_SOURCE_SUPPLEMENT_JOIN')
+        else:f.require(qualified==diagnosis,'F4META_ORIGINAL_CORRECTION_SOURCE_JOIN')
+        body=dict(body,source_commit=qualified['source_commit'])
+    return body,pin
 def exists(db):return bool(db.execute('SELECT 1 FROM sqlite_master WHERE name=?',(TABLE,)).fetchone())
 def expected():
     return dict(schema='HMD_F4_METADATA_PROOF_QUALIFICATION_V1',proposal_sha256=PROPOSAL,owner_approval=OWNER,

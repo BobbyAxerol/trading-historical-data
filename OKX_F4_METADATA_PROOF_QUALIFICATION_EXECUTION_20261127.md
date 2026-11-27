@@ -63,3 +63,13 @@ retains explicit terminal-controller checks. It uses the card's one conditional
 group142/143, not a third group or new grant. Shared original RAM window has
 not begun. All preparation/correction is inside the original6,000CPU/128GiB/
 8GiB packet and original fixed clocks. Later actual pins/results follow.
+
+While correction was still queued (no begin-entry/GO and no correction root),
+its own coordinator unit was briefly frozen before admission to finish a
+source-binding issue found by inspection. No foreign slot/job touched. The
+financial authority remains the original immutable registration; a separate
+append-only source supplement binds the correction commit and exact original
+diagnosis/card SHA. Freezer must verify that source witness, never infer a
+new financial authority from HEAD/environment or rewrite the old ledger body.
+The same queued action remains, no new intent/start; elapsed frozen/queue time
+continues to consume the unchanged cumulative wait and fixed deadline.
