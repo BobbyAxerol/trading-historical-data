@@ -136,3 +136,36 @@ Both native profiles qualified; finite matching is queued, not yet PASS.
 Posted wait16,258/18,000s before the running finite queue debit. Preserve
 the running wait, all failed-primary evidence and the same original PREP.
 No GET, market start, publication, updater, environment edit or deletion.
+
+## Actual finite matching PASS; ongoing waiting ordinary slot
+
+Finite container
+`b9eb7faec3a22cece7296392e22941c4a52804ff87373ed913ddd264d475041b`
+exited0/noOOM/restarts0. Status `PASS_MATCHING_DENSITY_NOT_COMMISSIONING`,
+same qualified source ZIP/1,786-ID multiset. Result SHA256
+`135da7b76472dc1fa8e168a59294f730bba58257d16fa788c2a98d83f69c4d63`;
+terminal SHA256
+`364b1edbedf996930c58ede3774e2dded94bb46a28b5d0c7a942d61804e5d1f4`.
+
+Whole measurement232.844942CPU-s/271.136828wall-s/9,355,741,991B
+read+decode, peakRSS274,100KiB. Physical SHA verification of all9,752files/
+1,412,234,859 referenced bytes PASS. Real cumulative `worker_old` phase
+161.433434CPU-s/3,705,458,894B/164.827801wall-s, including the512MiB codec
+reserve, freeze, allocation and one complete union; unchanged240CPU-s/6GiB
+fences PASS. Preserve all1,361,637 old events, with one explicitly synthetic
+private metadata event; no consumer release or accepted-provider frontier.
+Full posted630CPU-s/16GiB/376MiB remains charged, not measured usage refunded.
+
+Resource-report caveat: delegated production guard tracks actual allocation;
+legacy wrapper `temp_peak_bytes`/`output_peak_bytes` fields remain0 and are
+NOT evidence of zero scratch/output. Actual retained allocation271,523,840B,
+including271,495,168B scratch and28,672B report output; latest real guard
+observed the same scratch, retained-output highwater2,670,592B. Conservative
+scratch plan and full output postings remain unchanged; do not discount costs
+using those unused wrapper counters or rewrite immutable result JSON.
+
+At27Nov10:06UTC ongoing is queued through the existing controller, not yet
+started/PASS. Original Portal PID2801725 has exited; a later job in the same
+Portal worktree holds the ordinary slot. Do not kill it or bypass the launcher.
+Qualification is not whole financial/calendar/lifetime FIT or commissioning.
+No GET, CREATE, manifest CAS, user-environment change, updater or deletion.
