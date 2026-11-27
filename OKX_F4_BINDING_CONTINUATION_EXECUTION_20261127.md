@@ -62,3 +62,24 @@ Freeze actual32.278401cgroupCPU-s/36.535wall-s; FULL posted60CPU-s/
 128MiBread/16MiBout remains charged. Coordinator1.638CPU-s is separate,
 not a whole-job CPU total. Actual begin/freeze slot waits2+3s are retained:
 13,331s cumulative,1,069s remain under14,400s. No GET or native start yet.
+
+## Native134 actual PASS; separate native135 pin
+
+Actual container `e6ef42497a6f01117c1b5f90d70f3eb0ad8d7ffdfd1f4a14d2ffc0ea5cd9d3f6`
+exited0/Pid0/noOOM/restarts0 at27Nov05:00:11UTC. Native2GiB passed ALL
+1,730tests,0failures/0errors/0skips; full posted315CPU-s/2GiBread/136MiB
+remains charged. This is qualification, NOT commissioning/provider work.
+
+Freeze135 also PASS, actual23.847352cgroupCPU-s/26.606wall-s; retain its FULL
+60CPU-s/128MiBread/16MiBout. Same ZIP, ALL567member hashes and exact1,730ID
+multiset as134. Config source commit `bed7cdc051035e5c4f2560fa24ca2269008c054b`.
+Native135 config SHA256:
+`11db5515af1567e09ed6a2a70a0a6e99c899145d9280d16433e482b5b5de449e`.
+Source ZIP SHA256:
+`b8f883cb51e7a8acdd62f1b284cd3fd3f4c87c5374e91c24d070986d310d7a3c`.
+Expected1,730IDs SHA256:
+`a5b0a3e7ac5bdabf3d4dff6cdc00f76fcb5d80c70e0b22095df47ee5849d037c`.
+
+Coordinator terminal exit0/MainPID0/restarts0 before this pin commit. Actual
+waits total42s in this successor, including32s RAM sampling.13,368s total
+retained,1,032s remain. Original shared900s RAM window is not restarted.
