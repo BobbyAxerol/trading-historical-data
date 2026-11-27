@@ -45,3 +45,25 @@ Source/control/tests/queue/settlement are inside the single500CPU-s/4GiBread/
 activation/config pins, container receipts and gate outcomes are appended
 below. At this source-preparation boundary: NO original registration, new
 container, GET, CREATE, CAS or updater activation yet; F4 remains OPEN.
+
+## Actual activation and freeze136; separate pin boundary
+
+Source commit `3f8c6742c4db10ec01d320ba87263675b880fd96` registered exactly
+ONE new PREP, preserving every115old row. New authority SHA256
+`00aed5c2ef169e6ec80a2ac9db83286477cfcefbb4592b74292b3590806ce09f`.
+Actual health was PASS/B0pass_with_accepted_waivers. No GET/market/CAS.
+
+Ordinary slot was occupied by Portal tsc PID1812841; HMD waited, never
+bypassed or stopped it. Actual new waits24s+440s remain charged:13,868s
+cumulative under14,400s;532s remain. Controller actual terminal exit0/
+MainPID0/NRestarts0 after freeze136; native/matching have NOT started yet.
+
+Freeze136 PASS:16.104522cgroupCPU-s/16.955315wall-s; FULL posted60CPU-s/
+128MiBread/16MiBout remains charged. ALL570ZIPmembers and1,747test IDs,
+including the full1,730retained-ID multiset. Native136 config SHA256:
+`191536150edfd2dd8d845735e61620320d646387061179ecbb39e45b8446cba0`.
+Source ZIP SHA256:
+`5a6452eb4f2ee1763d611f8e07d3857449883ee493b401411da1c98a05a39445`.
+Expected1,747test IDs SHA256:
+`1c25f0a465554ec846730d55487148c283bd6d590c678d343b0e076244ae5949`.
+This separate committed pin is a freeze boundary, NOT native acceptance.
