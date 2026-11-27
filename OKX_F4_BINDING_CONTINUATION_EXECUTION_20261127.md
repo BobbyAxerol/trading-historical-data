@@ -42,3 +42,23 @@ freeze60CPU-s/128MiB/16MiB; no addition/refund.13,326s wait retained and only
 READ transition fa7db6b2…→f551982e… remains only independent PASS Binance
 daily audit and updated_at; original financial pin f2f41597… is unchanged.
 Actual native/market/renewal/CAS/updater results will be appended, not inferred.
+
+## Actual begin/freeze134 PASS; separate pin boundary
+
+Preparation coordinator exited0/NRestarts0/MainPID0 at27Nov04:55:48UTC.
+Same six original holds; append-only authority SHA256
+`9aa4d50d5c79098ba73a9be9e5b347017debf4a080b1e348617a16d6b7e3e3a3`.
+Source commit `626422c3e67932a8fa4ca454d9d4e84fb525d3b8`.
+Native134 config SHA256:
+`17cb03b99d29c785d340ad56e104a0cb6f5d6d72328c81119edc2e0e9bba6910`.
+Source ZIP SHA256:
+`b8f883cb51e7a8acdd62f1b284cd3fd3f4c87c5374e91c24d070986d310d7a3c`.
+Expected1,730 test IDs SHA256:
+`a5b0a3e7ac5bdabf3d4dff6cdc00f76fcb5d80c70e0b22095df47ee5849d037c`.
+ALL567members verified independently; ZIP2,049,876bytes; ALL1,701previous
+test IDs retained as a multiset. This is a freeze, NOT native qualification.
+
+Freeze actual32.278401cgroupCPU-s/36.535wall-s; FULL posted60CPU-s/
+128MiBread/16MiBout remains charged. Coordinator1.638CPU-s is separate,
+not a whole-job CPU total. Actual begin/freeze slot waits2+3s are retained:
+13,331s cumulative,1,069s remain under14,400s. No GET or native start yet.
