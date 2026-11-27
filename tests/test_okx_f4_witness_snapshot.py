@@ -41,7 +41,8 @@ class WitnessSnapshot(unittest.TestCase):
         self.db.set_trace_callback(statements.append)
         for _ in range(100):self.assertEqual(self.call(),1234)
         self.assertEqual(len(statements),100)
-        self.assertTrue(all('UNION ALL' in s and 'LIMIT 2' in s for s in statements))
+        self.assertTrue(all(s.count('LIMIT 2')==len(self.tables)
+            and ' & ' in s and 'ORDER BY' not in s for s in statements))
         self.assertEqual(self.records.call_count,1);self.assertEqual(self.validate.call_count,1)
 
     def test_full_authority_still_validates_each_fifteen_seconds(self):
@@ -50,10 +51,41 @@ class WitnessSnapshot(unittest.TestCase):
 
     def test_exact_live_comparison_returns_only_bounded_flags_not_proof_payloads(self):
         self.call();entry=self.cache[self.db]
-        self.assertEqual(self.db.execute(entry[4]).fetchall(),[(0,1),(1,1)])
+        self.assertEqual(self.db.execute(entry[4]).fetchall(),[(2,1)])
         with patch.object(w,'snapshot',side_effect=AssertionError('NO_PAYLOAD_COPY')):
             self.assertEqual(self.call(),1234)
         self.assertEqual(self.records.call_count,1)
+
+    def test_missing_and_duplicate_rows_cannot_cancel_in_an_aggregate(self):
+        self.call();row=self.db.execute('SELECT * FROM fixture_b').fetchone()
+        self.db.execute('DELETE FROM fixture_a')
+        self.db.execute('INSERT INTO fixture_b VALUES(?,?)',row)
+        with self.assertRaisesRegex(f.Refused,'CHANGED_BYTES'):self.call()
+
+    def test_all_tables_are_read_after_an_earlier_mismatch(self):
+        seen=[]
+        self.db.create_function('witness_read',2,lambda table,body:seen.append(table) or body)
+        self.db.execute('ALTER TABLE fixture_b RENAME TO underlying_b')
+        self.db.execute("CREATE VIEW fixture_b AS SELECT witness_read('b',body) AS body,sha256 FROM underlying_b")
+        self.call();seen.clear()
+        self.db.execute("UPDATE fixture_a SET body='mismatch'")
+        with self.assertRaisesRegex(f.Refused,'CHANGED_BYTES'):self.call()
+        self.assertIn('b',seen)  # Bitwise AND must not short-circuit this read.
+
+    def test_sixteen_tables_need_no_sort_and_keep_the_exact_existing_fence(self):
+        tables=tuple('bounded_'+str(i) for i in range(16))
+        for table in tables:
+            self.db.execute('CREATE TABLE '+table+'(body,sha256)')
+            self.db.execute('INSERT INTO '+table+' VALUES(?,?)',('{"pinned":true}','a'*64))
+        statement=w.exact_query(tables,w.snapshot(self.db,tables))
+        self.assertTrue(w.exact_matches(self.db,statement,16))
+        self.assertFalse(w.exact_matches(self.db,statement,15))
+        plans=self.db.execute('EXPLAIN QUERY PLAN '+statement).fetchall()
+        self.assertFalse(any('TEMP B-TREE' in row[-1] for row in plans))
+        for table in tables:
+            self.db.execute('UPDATE '+table+" SET body='changed'")
+            self.assertFalse(w.exact_matches(self.db,statement,16))
+            self.db.execute('UPDATE '+table+' SET body=?',('{"pinned":true}',))
 
     def test_binary_comparison_keeps_unicode_null_quotes_and_nocase_exact(self):
         self.db.execute('DROP TABLE fixture_a')
@@ -191,6 +223,22 @@ class WitnessSnapshot(unittest.TestCase):
             with self.assertRaisesRegex(f.Refused,'NO_BACKDATED_CLOCK'):f._meta(self.db,binding,stamp)
             self.db.execute("UPDATE meta SET last_ms=?,policy='changed'",(stamp,))
             with self.assertRaisesRegex(f.Refused,'IMMUTABLE_BINDING_AND_POLICY'):f._meta(self.db,binding,stamp)
+
+    def test_selected_authority_presence_is_read_once_per_call_not_cached(self):
+        from types import SimpleNamespace
+        from tools.okx_overnight import f4r_context as context
+        candidate=SimpleNamespace(exists=Mock(return_value=True),
+            authenticated_deadline=Mock(return_value=1234))
+        with patch.dict('os.environ',{context.KEY:context.DISK_NAME}), \
+                patch.object(context,'authority_module',return_value=candidate):
+            self.assertEqual(f.effective_deadline(self.db),1234)
+            self.assertEqual(f.effective_deadline(self.db),1234)
+            self.assertEqual(candidate.exists.call_count,2)
+            self.assertEqual(candidate.authenticated_deadline.call_count,2)
+            candidate.authenticated_deadline.side_effect=sqlite3.OperationalError('table removed after presence check')
+            with self.assertRaisesRegex(sqlite3.OperationalError,'table removed'):
+                f.effective_deadline(self.db)
+            self.assertEqual(candidate.exists.call_count,3)
 
 
 if __name__=='__main__':unittest.main()

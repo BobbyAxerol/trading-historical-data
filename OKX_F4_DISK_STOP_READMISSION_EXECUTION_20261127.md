@@ -103,7 +103,8 @@ smaller measured total. No failed receipt is changed to PASS or refunded.
 Observed performance bottleneck: production guard quick path101,125calls,
 136.013760CPU-s; its nested ledger_meta checks62.673272CPU-s. These are
 aggregate/nested measurements, NOT additive independent charges. The union
-had reached `copy_all_events`; no accepted union/index was produced. Correct
+stopped inside the event-copy loop; its last completed subphase was
+`copy_parts_and_series`, not `copy_all_events`. No accepted union/index was produced. Correct
 next engineering work is a measured hot-path/streaming optimization that
 preserves live STOP/clock/ACK/lease/resource/identity checks, not declaring
 the smaller fixture sufficient. Any changed executable needs qualification
@@ -131,3 +132,7 @@ Pending stages: optimized full finite matching -> full ongoing matching ->
 whole financial/calendar/lifetime FIT -> original unused commissioning ->
 reader/user/CAS -> actual updater/timer/natural observations/heartbeat/alert.
 Do not present this STOP report as F4 completion or authorization to restart.
+
+Source-only continuation/measurements:
+[metadata-proof optimization](OKX_F4_METADATA_PROOF_OPTIMIZATION_20261127.md).
+This link does not amend the consumed runtime approval above.

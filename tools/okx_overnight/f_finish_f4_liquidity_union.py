@@ -14,6 +14,7 @@ All those independent gates, locks, process-rchar/CPU/RSS/deadline accounting,
 new-part linking and release remain the admitted caller's responsibility.
 """
 from contextlib import contextmanager, closing
+from collections import OrderedDict
 from dataclasses import dataclass
 import hashlib
 import json
@@ -43,6 +44,10 @@ PUBLIC_TYPES = {
     'series': ('INTEGER', 'TEXT', 'TEXT', 'TEXT', 'INTEGER', 'INTEGER', 'INTEGER'),
     'events': ('INTEGER', 'INTEGER', 'INTEGER', 'INTEGER', 'INTEGER', 'BLOB'),
 }
+# At most four immutable, fully reconciled public-index summaries. No rows,
+# handles, lease/ACK/STOP, admission result or source acceptance are cached.
+# A hit is usable only AFTER this invocation rehashes the entire pinned FD.
+_METADATA_PROOFS = OrderedDict()
 
 
 def _sha(value):
@@ -68,7 +73,9 @@ class Limits:
     events: int = 10_000_000
     parts: int = 100_000
     series: int = 65_536
-    batch_rows: int = 128
+    # Use the existing <=256 fence, not a larger universe/RAM allowance.
+    # Progress handlers and per-batch live checks remain unchanged.
+    batch_rows: int = 256
 
     def validate(self):
         _require(_integer(self.index_bytes, 4096, 256*MIB)
@@ -227,6 +234,15 @@ def _metadata(db, *, limits, guard):
                 max_series_id=db.execute('SELECT max(id) FROM series').fetchone()[0])
 
 
+def _metadata_proof_key(pin, limits):
+    # Sample validator inputs each time. batch_rows changes fetch granularity,
+    # not valid contents; its unchanged <=256 fence is checked by _locator.
+    return (pin.sha256,pin.bytes,pin.descriptor_sha256,
+        (limits.index_bytes,limits.events,limits.parts,limits.series),
+        (_metadata,_schema,_series,_stream,_relative,_signature,_sha,_integer,_require,
+         I64,MIB,CONTRACT,tuple(sorted(DATASETS)),tuple(PUBLIC_COLUMNS.items()),tuple(PUBLIC_TYPES.items())))
+
+
 @contextmanager
 def _locator(pin, *, limits, guard, charge):
     limits.validate()
@@ -294,15 +310,25 @@ def _locator(pin, *, limits, guard, charge):
         db.execute('PRAGMA temp_store=MEMORY'); db.execute('PRAGMA trusted_schema=OFF')
         progress = SQLiteProgressGuard(check)
         db.set_progress_handler(progress, 10000)
-        metadata = _metadata(db, limits=limits, guard=check)
+        proof_key = _metadata_proof_key(pin,limits)
+        proof = _METADATA_PROOFS.get(proof_key)
+        metadata = (_metadata(db, limits=limits, guard=check) if proof is None else dict(proof))
         progress.rethrow()
         _require(metadata['max_row_id'] <= watermarks[0] and metadata['max_part_id'] <= watermarks[1],
                  'F4_LIQUIDITY_DESCRIPTOR_WATERMARK_BELOW_ACTUAL_INDEX_MAXIMUM')
         metadata['records_watermark'] = watermarks[0]
         check()
+        candidate=tuple(metadata.items())  # Never share the caller's dict.
         yield db, metadata, check
         progress.rethrow()
         check()
+        # A failed full validation/identity/live guard never installs a proof.
+        # Values are immutable scalars; callers receive a separate dictionary.
+        # Every subsequent hit still rehashes all bytes and runs live guards.
+        if proof_key not in _METADATA_PROOFS and len(_METADATA_PROOFS)>=4:
+            _METADATA_PROOFS.popitem(last=False)
+        _METADATA_PROOFS[proof_key]=candidate
+        _METADATA_PROOFS.move_to_end(proof_key)
     except BaseException as error:
         if progress is not None:progress.rethrow(error)
         raise

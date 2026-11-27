@@ -136,9 +136,10 @@ def effective_deadline(db):
     import os
     if os.environ.get(context.KEY) in context.COMMISSION_CONTEXTS:
         from tools.okx_overnight import f4commission_authority as commission
+        present=False
         if os.environ.get(context.KEY) in context.SUCCESSOR_CONTEXTS:
             candidate=context.authority_module(os.environ[context.KEY])
-            if candidate.exists(db):commission=candidate
+            if candidate.exists(db):commission=candidate;present=True
             elif os.environ.get(context.KEY) in context.CPU_CONTEXTS and candidate.parent.exists(db):
                 candidate.parent.authority(db)
                 commission=candidate.parent
@@ -156,7 +157,10 @@ def effective_deadline(db):
                 _,pin=candidate.parent.authority(db)
                 require(pin==candidate.OLD_AUTHORITY,'F_DATED_RECOVERY_EXACT_BOOTSTRAP_ANCESTOR')
                 commission=candidate.parent
-        if commission.exists(db):
+        # Re-read presence on every invocation, not twice on the same happy
+        # path. authenticated_deadline still reads every pinned live row and
+        # fails shut if the selected table disappears after this SELECT.
+        if present or commission.exists(db):
             return commission.authenticated_deadline(db)
     return DEADLINE
 

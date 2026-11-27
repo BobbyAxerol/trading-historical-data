@@ -2,7 +2,10 @@
 
 One bounded SQLite statement re-reads ALL pinned rows on every call. Exact
 BLOB comparisons happen inside SQLite after initial authentication; no full
-proof payload is transferred back to Python on an unchanged call. Full authority
+proof payload is transferred back to Python on an unchanged call. Independent
+LIMIT2 aggregates are combined with bitwise AND, not a sorted UNION or a
+short-circuit boolean AND. Every table is read, including after a mismatch.
+Full authority
 validation still runs initially and every15s, with a second snapshot after it.
 The caller continues its mutable STOP/clock/lease/ACK/resource checks unchanged.
 """
@@ -52,16 +55,19 @@ def exact_query(tables,rows):
             and type(row[2]) is str and len(row[2])==64,
             'F4_WITNESS_EXACT_COMPARISON_PIN_TYPES')
         body,pin=row[1].encode().hex(),row[2].encode().hex()
-        branches.append('SELECT '+str(i)+',matched FROM (SELECT CASE WHEN '
+        branches.append('(SELECT count(*)=1 AND min(matched)=1 FROM (SELECT CASE WHEN '
             "typeof(body)='text' AND CAST(body AS BLOB)=X'"+body+"' AND "
             "typeof(sha256)='text' AND CAST(sha256 AS BLOB)=X'"+pin+"' "
-            'THEN 1 ELSE 0 END AS matched FROM '+table+' LIMIT 2)')
-    return ' UNION ALL '.join(branches)+' ORDER BY 1'
+            'THEN 1 ELSE 0 END AS matched FROM '+table+' LIMIT 2))')
+    # Per-table cardinality matters: one missing row plus one duplicated row
+    # must NOT cancel out in a global count. Bitwise &, unlike boolean AND,
+    # evaluates every scalar subquery; no live witness is skipped on failure.
+    # No ordering, proof-row transfer, wider table fence or admission cache.
+    return 'SELECT '+str(len(tables))+', '+' & '.join(branches)
 
 
 def exact_matches(db,statement,count):
-    return tuple(tuple(row) for row in db.execute(statement).fetchall())==tuple(
-        (i,1) for i in range(count))
+    return tuple(tuple(row) for row in db.execute(statement).fetchall())==((count,1),)
 
 
 def deadline(db,*,cache,read_records,validate,now,deadline_epoch):

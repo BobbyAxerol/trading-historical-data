@@ -245,6 +245,101 @@ class LiquidityUnionTests(unittest.TestCase):
         with sqlite3.connect(self.root/'union.sqlite') as db:
             self.assertEqual(db.execute('SELECT revision FROM events WHERE row_id=10').fetchone(), (b'z'*32,))
 
+    def test_default_256_batch_preserves_every_field_and_reduces_batch_guard_work(self):
+        events=[(i*3,5,i*60000,3,64,bytes([i%256])*32) for i in range(1,514)]
+        old=self.locator('bounded-batch-old',events=events,
+            parts=[(3,'crypto/okx/liquidity/snapshot=batch/part.parquet','b'*64,100,513)],
+            series=[(5,'nitro_candle','ETH-USDT_ETH-USDT-SWAP','1m',513,60000,513*60000)])
+        incoming=self.locator('bounded-batch-new',row_id=2000,event=514*60000)
+        counts=[];outputs=[]
+        for size in (128,u.Limits().batch_rows):
+            u._METADATA_PROOFS.clear()
+            calls=[0]
+            def guard():calls[0]+=1
+            target=self.root/('batch-'+str(size)+'.sqlite')
+            result=self.union(original=old,incoming=incoming,destination=target,base=self.base(old),
+                limits=replace(self.limits,batch_rows=size),guard=guard)
+            self.assertEqual((result['old_events_preserved'],result['incoming_events_retained']),(513,1))
+            with sqlite3.connect(target) as db:
+                outputs.append(tuple(tuple(db.execute('SELECT * FROM '+table+' ORDER BY 1'))
+                    for table in u.PUBLIC_COLUMNS))
+                self.assertEqual(db.execute('PRAGMA integrity_check').fetchone(),('ok',))
+            counts.append(calls[0])
+        self.assertEqual(u.Limits().batch_rows,256)
+        self.assertEqual(outputs[0],outputs[1]);self.assertLess(counts[1],counts[0])
+        self.assertEqual(hashlib.sha256(old.path.read_bytes()).hexdigest(),old.sha256)
+        self.assertEqual(hashlib.sha256(incoming.path.read_bytes()).hexdigest(),incoming.sha256)
+        with self.assertRaisesRegex(ValueError,'FINITE_METADATA_BOUNDS'):
+            replace(self.limits,batch_rows=257).validate()
+
+    def test_reuse_requires_a_new_full_hash_live_guard_and_identical_proof_context(self):
+        u._METADATA_PROOFS.clear();self.addCleanup(u._METADATA_PROOFS.clear)
+        calls=[0]
+        def guard():calls[0]+=1
+        def read():
+            with u._locator(self.old,limits=self.limits,guard=guard,charge=self.charge) as (_,metadata,_):
+                return metadata
+        with patch.object(u,'_metadata',wraps=u._metadata) as validate:
+            first=read();first['events']=999;before=calls[0];charges=len(self.charges)
+            self.assertEqual(read()['events'],1)
+            self.assertEqual(validate.call_count,1);self.assertGreater(calls[0],before)
+            self.assertEqual(self.charges[charges:],[('read_bytes',len(self.old.descriptor_bytes)),
+                ('read_bytes',self.old.bytes)])
+            with patch.object(u,'DATASETS',u.DATASETS-{'nitro_candle'}), \
+                    self.assertRaisesRegex(ValueError,'EXPLICIT_NATIVE_SERIES'):
+                read()
+            self.assertEqual(validate.call_count,2)
+
+    def test_cached_metadata_cannot_hide_mutation_rehash_invalid_limits_or_sidecars(self):
+        u._METADATA_PROOFS.clear();self.addCleanup(u._METADATA_PROOFS.clear)
+        self.base();self.assertEqual(len(u._METADATA_PROOFS),1)
+        sidecar=Path(str(self.old.path)+'-wal');sidecar.symlink_to(self.root/'missing')
+        with self.assertRaisesRegex(ValueError,'REFUSES_ALL_SIDECARS'):self.base()
+        sidecar.unlink()  # Only the generated dangling symlink in this fixture.
+        with sqlite3.connect(self.old.path) as db:db.execute('UPDATE events SET revision=?',(b'z',))
+        with self.assertRaisesRegex(ValueError,'PINNED_INDEX_SHA256'):self.base()
+        changed=self.pin(self.old.path)
+        with self.assertRaisesRegex(ValueError,'ALL_EVENT_TYPES'):self.base(changed)
+        self.assertEqual(len(u._METADATA_PROOFS),1)  # Invalid rehash cannot mint a proof.
+        with self.assertRaisesRegex(ValueError,'EXACT_INPUT_PINS'):
+            u.authenticated_id_base(self.old,guard=self.guard,charge=self.charge,
+                limits=replace(self.limits,index_bytes=4096))
+
+    def test_metadata_proof_cache_is_bounded_and_failed_live_guard_never_installs(self):
+        u._METADATA_PROOFS.clear();self.addCleanup(u._METADATA_PROOFS.clear)
+        def stop():raise RuntimeError('GENERATED_LIVE_STOP')
+        with self.assertRaisesRegex(RuntimeError,'GENERATED_LIVE_STOP'):
+            u.authenticated_id_base(self.old,guard=stop,charge=self.charge,limits=self.limits)
+        self.assertFalse(u._METADATA_PROOFS)
+        for i in range(5):self.base(self.locator('proof-'+str(i),row_id=10+i))
+        self.assertEqual(len(u._METADATA_PROOFS),4)
+
+    def test_metadata_proof_is_not_installed_when_post_validation_guard_fails(self):
+        u._METADATA_PROOFS.clear();self.addCleanup(u._METADATA_PROOFS.clear)
+        validated=[False];original=u._metadata
+        def validate(*args,**kwargs):
+            result=original(*args,**kwargs);validated[0]=True;return result
+        def guard():
+            if validated[0]:raise RuntimeError('GENERATED_AFTER_FULL_VALIDATION_STOP')
+        with patch.object(u,'_metadata',side_effect=validate), \
+                self.assertRaisesRegex(RuntimeError,'AFTER_FULL_VALIDATION_STOP'):
+            u.authenticated_id_base(self.old,guard=guard,charge=self.charge,limits=self.limits)
+        self.assertFalse(u._METADATA_PROOFS)
+
+    def test_metadata_proof_never_caches_a_failed_exit_or_a_callers_dictionary(self):
+        u._METADATA_PROOFS.clear();self.addCleanup(u._METADATA_PROOFS.clear)
+        failed=[False]
+        def guard():
+            if failed[0]:raise RuntimeError('GENERATED_EXIT_STOP')
+        with self.assertRaisesRegex(RuntimeError,'GENERATED_EXIT_STOP'):
+            with u._locator(self.old,limits=self.limits,guard=guard,charge=self.charge) as (_,metadata,_):
+                metadata['events']=999;failed[0]=True
+        self.assertFalse(u._METADATA_PROOFS);failed[0]=False
+        with u._locator(self.old,limits=self.limits,guard=guard,charge=self.charge) as (_,metadata,_):
+            self.assertEqual(metadata['events'],1);metadata['events']=999
+        with u._locator(self.old,limits=self.limits,guard=guard,charge=self.charge) as (_,metadata,_):
+            self.assertEqual(metadata['events'],1)
+
     def test_one_minute_and_utc_daily_native_series_remain_distinct(self):
         incoming = self.locator('daily', row_id=10, event=86400000, bar='1Dutc')
         report = self.union(incoming=incoming)
@@ -325,6 +420,7 @@ class LiquidityUnionTests(unittest.TestCase):
                     self.base(old)
 
     def test_same_bytes_replaced_inode_during_hash_is_not_trusted(self):
+        self.base()  # Also exercise the fully rehashed cached-proof path.
         replacement = self.root/'replacement.sqlite'; replacement.write_bytes(self.old.path.read_bytes())
         calls = 0
         def guard():
