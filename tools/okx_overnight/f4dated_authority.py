@@ -229,8 +229,8 @@ def install_executable_join(db, shared_db, *, executable_sha256, now_ms,qualific
     from tools.okx_overnight.f4r_authority import immutable_record
     if qualification_policy is None:body,pin=pending(db,now_ms=now_ms)
     else:
-        from tools.okx_overnight import f4fastpath,f4cpu,f4cpuclock,f4cpuclock_repair,f4binding_continuation,f4exact,f4disk
-        f.require(qualification_policy in (f4fastpath,f4cpu,f4cpuclock,f4cpuclock_repair,f4binding_continuation,f4exact,f4disk) and qualification_policy.selected(),
+        from tools.okx_overnight import f4fastpath,f4cpu,f4cpuclock,f4cpuclock_repair,f4binding_continuation,f4exact,f4disk,f4metadata
+        f.require(qualification_policy in (f4fastpath,f4cpu,f4cpuclock,f4cpuclock_repair,f4binding_continuation,f4exact,f4disk,f4metadata) and qualification_policy.selected(),
             'F4DATED_ONLY_EXACT_APPROVED_ADDITIVE_QUALIFICATION')
         qualification_policy.pending(db,now_ms=now_ms)
         body,pin=authority(db)

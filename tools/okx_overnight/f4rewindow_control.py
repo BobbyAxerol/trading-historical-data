@@ -51,7 +51,7 @@ def command(name):
     f.require(name in COMMANDS and a.selected(),'F4REWINDOW_EXACT_ARGV')
     args=COMMANDS[name]
     if name in ('freeze_a','native_a','freeze_b','native_b'):
-        first=(138 if os.environ[c.KEY]==c.DISK_NAME else 136 if os.environ[c.KEY]==c.EXACT_NAME else 134 if os.environ[c.KEY] in c.CPU_REPAIR_CONTEXTS else 132 if os.environ[c.KEY] in c.CPU_CONTEXTS else 130 if os.environ[c.KEY]==c.MIRROR_NAME else 128 if os.environ[c.KEY]==c.FASTPATH_NAME else 126 if os.environ[c.KEY]==c.DATED_RECOVERY_NAME else 124 if os.environ[c.KEY]==c.DATED_NAME else 122 if os.environ[c.KEY] in c.CACHE_CONTEXTS else 120 if os.environ[c.KEY]==c.UTC_NAME else 118 if os.environ[c.KEY]==c.REPLACEMENT_NAME else 116 if os.environ[c.KEY]==c.BINDING_NAME else 112 if os.environ[c.KEY]==c.SINGLE_NAME else 114 if os.environ[c.KEY]==c.SINGLE_CORRECTED_NAME
+        first=(140 if os.environ[c.KEY]==c.METADATA_NAME else 142 if os.environ[c.KEY]==c.METADATA_CORRECTED_NAME else 138 if os.environ[c.KEY]==c.DISK_NAME else 136 if os.environ[c.KEY]==c.EXACT_NAME else 134 if os.environ[c.KEY] in c.CPU_REPAIR_CONTEXTS else 132 if os.environ[c.KEY] in c.CPU_CONTEXTS else 130 if os.environ[c.KEY]==c.MIRROR_NAME else 128 if os.environ[c.KEY]==c.FASTPATH_NAME else 126 if os.environ[c.KEY]==c.DATED_RECOVERY_NAME else 124 if os.environ[c.KEY]==c.DATED_NAME else 122 if os.environ[c.KEY] in c.CACHE_CONTEXTS else 120 if os.environ[c.KEY]==c.UTC_NAME else 118 if os.environ[c.KEY]==c.REPLACEMENT_NAME else 116 if os.environ[c.KEY]==c.BINDING_NAME else 112 if os.environ[c.KEY]==c.SINGLE_NAME else 114 if os.environ[c.KEY]==c.SINGLE_CORRECTED_NAME
             else 108 if os.environ[c.KEY]==c.WINDOW_NAME else 110 if os.environ[c.KEY]==c.WINDOW_CORRECTED_NAME
             else 104 if os.environ[c.KEY]==c.REWINDOW_NAME else 106)
         second=name.endswith('_b')
@@ -148,7 +148,7 @@ def post(root,name,*,now_ms):
         memory=next(int(x.split()[1])*1024 for x in Path('/proc/meminfo').read_text().splitlines() if x.startswith('MemAvailable:'))
         receipt=doc(root/('memory-'+name+'.json'))
         if os.environ.get(c.KEY) in (c.MIRROR_NAME,*c.CPU_CONTEXTS):
-            attempt=doc(root/'resource-admission-attempt.json')
+            attempt=doc((c.CONTROL/a.ROOT_NAME if os.environ.get(c.KEY) in c.METADATA_CONTEXTS else root)/'resource-admission-attempt.json')
             a.ram_clock(attempt['epoch'],attempt['end_epoch'],now_ms/1000)
             f.require(receipt['end_epoch']==attempt['end_epoch']
                 and receipt['first_wait_epoch']==doc(root/'memory-wait-first.json')['epoch']
@@ -288,6 +288,10 @@ def run(name):
         result['all_retained_prep_allocated_bytes']=physical
         if os.environ.get(c.KEY) in c.EXACT_CONTEXTS and facts['allocated_bytes']>a.PREP['output_bytes']:
             result['status']='STOP_RETAINED';result['accounting_fault']='EXACT_LOCAL_ALL_OUTPUT_CAP'
+        if os.environ.get(c.KEY) in c.METADATA_CONTEXTS:
+            local=allocation(c.CONTROL/a.ROOT_NAME)['allocated_bytes']
+            if local>a.PREP['output_bytes']:
+                result['status']='STOP_RETAINED';result['accounting_fault']='METADATA_BOTH_GROUPS_ALL_OUTPUT_CAP'
         if host_cpu<0 or host_cpu>posted['upper']['cpu_millis']*1000 or physical>a.PRICING_PREP['output_bytes']:
             result['status']='STOP_RETAINED';result['accounting_fault']='POSTED_RESOURCE_UPPER_EXCEEDED'
         exclusive_json(root/('action-'+name+'-result.json'),result)

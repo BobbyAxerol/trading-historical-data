@@ -8,9 +8,9 @@ MIB,GIB=1024**2,1024**3
 
 
 def recovery_policies():
-    from tools.okx_overnight import f4fastpath,f4mirror,f4cpu,f4cpuclock,f4cpuclock_repair,f4binding_continuation,f4exact,f4disk
+    from tools.okx_overnight import f4fastpath,f4mirror,f4cpu,f4cpuclock,f4cpuclock_repair,f4binding_continuation,f4exact,f4disk,f4metadata
     from tools.okx_overnight import f4rewindow,f4bootstrap_night,f4calendar_window,f4single_successor,f4binding_repair,f4replacement,f4utc_authority,f4cache_authority,f4cache_prefreeze,f4dated_authority,f4dated_recovery
-    return (f4rewindow,f4bootstrap_night,f4calendar_window,f4single_successor,f4binding_repair,f4replacement,f4utc_authority,f4cache_authority,f4cache_prefreeze,f4dated_authority,f4dated_recovery,f4fastpath,f4mirror,f4cpu,f4cpuclock,f4cpuclock_repair,f4binding_continuation,f4exact,f4disk)
+    return (f4rewindow,f4bootstrap_night,f4calendar_window,f4single_successor,f4binding_repair,f4replacement,f4utc_authority,f4cache_authority,f4cache_prefreeze,f4dated_authority,f4dated_recovery,f4fastpath,f4mirror,f4cpu,f4cpuclock,f4cpuclock_repair,f4binding_continuation,f4exact,f4disk,f4metadata)
 
 
 def build(config,*,policy=authority):

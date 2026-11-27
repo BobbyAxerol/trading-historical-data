@@ -8,7 +8,7 @@ import time
 from contextlib import closing
 from tools.okx_overnight import f4exact as a,f4r_context as c,f_finish_budget as f,f4dated_control as old
 from tools.okx_overnight.authority import exclusive_bytes,exclusive_json
-if os.environ.get(c.KEY)==c.DISK_NAME:a=c.authority_module(c.DISK_NAME)
+if os.environ.get(c.KEY) in c.DISK_CONTEXTS:a=c.authority_module(os.environ[c.KEY])
 
 MODULE='tools/okx_overnight/f4exact_control.py'
 def now():return int(time.time()*1000)
@@ -86,6 +86,9 @@ def begin():
         and os.environ.get('PRIMUS_HMD_F4_SQLITE_EXACT_APPROVED')=='approved','F4EXACT_OWNER_APPROVED_CARD')
     if os.environ.get(c.KEY)==c.DISK_NAME:
         f.require(os.environ.get('PRIMUS_HMD_F4_DISK_READMISSION_APPROVED')=='approved','F4DISK_OWNER_APPROVED_CARD')
+    if os.environ.get(c.KEY) in c.METADATA_CONTEXTS:
+        f.require(os.environ.get(c.KEY)==c.METADATA_NAME and
+            os.environ.get('PRIMUS_HMD_F4_METADATA_PROOF_APPROVED')=='approved','F4META_PRIMARY_OWNER_APPROVED_CARD')
     a.clock(time.time(),initial=True);chain.authenticated();retained=a.retained();plan=a.whole_plan()
     root=c.context()['root'];prior=c.CONTROL/a.parent.ROOT_NAME
     f.require(not root.exists() and not c.context()['stage'].exists(),'F4EXACT_ONE_FRESH_ROOT_NO_MARKET')
@@ -107,6 +110,8 @@ def begin():
         mirror=[tuple(v) for v in shared.db.execute('SELECT * FROM reservations ORDER BY rowid')]
         f.require(old.sha(f.encoded(rows))==a.ROWS and old.sha(old.read(manifest))==a.MANIFEST,
             'F4EXACT_ROWS_AND_READ_PIN_STABLE_BEFORE_REGISTRATION')
+        if os.environ.get(c.KEY)==c.METADATA_NAME:
+            f.require(root.parent.is_dir() and not root.parent.is_symlink(),'F4META_VERIFIED_COORDINATOR_PARENT')
         root.mkdir(mode=0o700);exclusive_bytes(root/'approved-card.md',card)
         facts=dict(retained=retained,health=health,ram_clones=clone,before=before,
             retained_wait_seconds=a.RETAINED_WAIT+sum(chain.charges()),new_reservations=1,
@@ -127,10 +132,62 @@ def begin():
             pending_holds=len(a.original_holds())+1,authority_sha256=receipt['sha256'],old_rows_unchanged=True))
     signal.alarm(0);print(json.dumps(dict(status='OLD_HOLDS_ONE_NEW_PREP_ZERO_GET',root=str(root))))
 
+def metadata_correction():
+    """One explicitly diagnosed technical group; no new hold or reused intent."""
+    from tools.okx_overnight import f4commission_control as ctl,f4full_measure
+    from tools import f4_cpu_chain_20261126 as chain
+    from tools.okx_overnight.f4_host_profile import enforce
+    enforce(memory_bytes=f.GIB);resource.setrlimit(resource.RLIMIT_CPU,(95,100));signal.alarm(180)
+    f.require(os.environ.get(c.KEY)==c.METADATA_CORRECTED_NAME and
+        os.environ.get('PRIMUS_HMD_F4_METADATA_PROOF_APPROVED')=='approved','F4META_CORRECTIVE_OWNER')
+    chain.authenticated();a.clock(time.time(),initial=True)
+    base=c.CONTROL/a.ROOT_NAME;prior=base/'primary';root=c.context()['root']
+    failure=old.read(prior/'STOP.json');diagnosis=a.correction_reason(json.loads(old.read(base/'technical-correction.json')))
+    f.require(diagnosis['failed_sha256']==old.sha(failure) and not root.exists()
+        and not c.context()['stage'].exists(),'F4META_EXACT_TERMINAL_FAILURE_NEW_GROUP')
+    head=old.call(['git','rev-parse','HEAD']).decode().strip()
+    f.require(head==diagnosis['source_commit'] and head!=json.loads(old.read(prior/'authority.json'))['authority']['source_commit'],
+        'F4META_RECOMMITTED_DIAGNOSED_FIX')
+    # Canonical, OOM, accounting, mount and global budget failures cannot be
+    # relabelled as technical. Retain all original receipts and inspect states.
+    stop=json.loads(failure)
+    f.require(not stop.get('accounting_fault') and stop.get('error_type') in ('AssertionError','ValueError','Refused'),
+        'F4META_TECHNICAL_FAILURE_NOT_ACCOUNTING')
+    message=str(stop.get('message','')).upper()
+    f.require(not any(word in message for word in ('OOM','MOUNT','HASH_MISMATCH','PROVENANCE','DATA_QUALITY',
+        'READ_CAP','OUTPUT_CAP','DEADLINE','DISK_FLOOR','ACCOUNTING')),'F4META_NO_SAFETY_FAILURE_RELABEL')
+    f.require(not (prior/'action-create-intent.json').exists() and not (prior/'commission-intent.json').exists(),
+        'F4META_CORRECTION_BEFORE_ORIGINAL_MARKET')
+    for path in prior.rglob('inspect.json'):
+        receipt=json.loads(old.read(path));cid=receipt.get('Id')
+        if cid:
+            actual=json.loads(old.call(['sudo','-n','docker','inspect',cid]))[0]
+            f.require(actual['State']['Status']=='exited' and actual['State']['Pid']==0
+                and not actual['State']['OOMKilled'] and actual['RestartCount']==0,'F4META_CORRECTION_ALL_TERMINAL')
+    f.require(not old.call(['sudo','-n','docker','ps','--filter','name=primus-hmd-f4-',
+        '--format','{{.ID}}']).strip(),'F4META_NO_CONCURRENT_QUALIFICATION')
+    ctl.activation.host();a.health()
+    f.require(old.sha(old.read(ctl.activation.PHYSICAL/'storage/_primus_metadata/release_manifest.json'))==a.MANIFEST,
+        'F4META_CORRECTION_UNCHANGED_MANIFEST')
+    with ctl.original_db() as db:a.pending(db,now_ms=now())
+    root.mkdir(mode=0o700)
+    for name in ('approved-card.md','authority.json','action-plan.json','whole-posted-plan.json',
+        'previous-read-manifest.json','read-manifest.json','source-audit.json','metadata-handoff-1.json',
+        'retained-metadata-handoff.json','memory-wait-first.json'):
+        exclusive_bytes(root/name,old.read(prior/name))
+    exclusive_json(root/'host-names-preflight.json',f4full_measure.preflight_names())
+    exclusive_json(root/'technical-correction-witness.json',diagnosis)
+    from tools.okx_overnight.f4rewindow_control import bootstrap_contract
+    bootstrap_contract(root)
+    exclusive_json(root/'activation-result.json',dict(status='ONE_TECHNICAL_CORRECTION_SAME_PREP',new_reservations=0,
+        old_failure_sha256=old.sha(failure),provider_requests=0,new_market_starts=0))
+    signal.alarm(0)
+
 if __name__=='__main__':
     import sys
     if sys.argv[1:]==['clones']:print(json.dumps(clones()))
-    elif sys.argv[1:]==['begin']:begin()
+    elif sys.argv[1:]==['begin']:
+        metadata_correction() if os.environ.get(c.KEY)==c.METADATA_CORRECTED_NAME else begin()
     elif len(sys.argv)==2:
         from tools.okx_overnight.f4rewindow_control import run
         f.require(a.selected() and sys.argv[1] in a.plan()['actions'],'F4EXACT_APPROVED_ACTION');run(sys.argv[1])

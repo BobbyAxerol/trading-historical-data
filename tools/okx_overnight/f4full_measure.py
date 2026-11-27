@@ -54,7 +54,8 @@ def container_name(profile,*,packet_root=None):
         '-cached-witness' if selected and selected['name']==c.CACHED_NAME else
         '-corrected' if selected and selected['name'] in c.CLOCK_CORRECTED_CONTEXTS else
         '-requal' if selected and selected['name']==c.COMMISSION_REQUAL_NAME else '')
-    return 'primus-hmd-f4-full-'+root.name+suffix+'-'+profile
+    identity=(root.parent.name+'-'+root.name if selected and selected['name'] in c.METADATA_CONTEXTS else root.name)
+    return 'primus-hmd-f4-full-'+identity+suffix+'-'+profile
 
 
 def available_names(names,existing):
@@ -69,7 +70,8 @@ def available_names(names,existing):
 def preflight_names(profile=None):
     assert profile is None or profile in PROFILES
     names=[container_name(v) for v in (PROFILES if profile is None else (profile,))]
-    prefix='primus-hmd-f4-full-'+c.context()['root'].name+'-'
+    root=c.context()['root']
+    prefix='primus-hmd-f4-full-'+(root.parent.name+'-'+root.name if c.context()['name'] in c.METADATA_CONTEXTS else root.name)+'-'
     raw=subprocess.check_output(['sudo','-n','docker','ps','-a',
         '--filter','name='+prefix,'--format','{{.Names}}'],timeout=20)
     assert len(raw)<=65536

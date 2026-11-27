@@ -27,6 +27,8 @@ if os.environ.get(c.KEY)==c.EXACT_NAME:
     from tools.okx_overnight import f4exact as a
 if os.environ.get(c.KEY)==c.DISK_NAME:
     from tools.okx_overnight import f4disk as a
+if os.environ.get(c.KEY) in c.METADATA_CONTEXTS:
+    from tools.okx_overnight import f4metadata as a
 
 REPO=Path('/srv/primus/src/historical-market-data')
 ROOT=c.CONTROL/a.ROOT_NAME
@@ -42,6 +44,9 @@ if os.environ.get(c.KEY)==c.EXACT_NAME:
     FOLDER=c.CONTROL/'f4-sqlite-exact-controller-20261127-v1'
 if os.environ.get(c.KEY)==c.DISK_NAME:
     FOLDER=c.CONTROL/'f4-disk-stop-controller-20261127-v1'
+if os.environ.get(c.KEY) in c.METADATA_CONTEXTS:
+    ROOT=c.context()['root']
+    FOLDER=c.CONTROL/a.ROOT_NAME/('primary-controller' if os.environ[c.KEY]==c.METADATA_NAME else 'correction-controller')
 RETAINED_PINS={
     'STOP.json':'61e07784cb93ed1af0d715147fc1e42cbe2ba254f164e3609b377c09851c63a3',
     'authority.json':'d5ddc0e79781b104807f03838e2b6daa6e7a822332abd7c91d2612bf72ab0e97',
@@ -79,6 +84,9 @@ def owner():
     if os.environ.get(c.KEY)==c.DISK_NAME:
         f.require(os.environ.get('PRIMUS_HMD_F4_SQLITE_EXACT_APPROVED')=='approved'
             and os.environ.get('PRIMUS_HMD_F4_DISK_READMISSION_APPROVED')=='approved','F4DISK_EXPLICIT_CARD_OWNER')
+    if os.environ.get(c.KEY) in c.METADATA_CONTEXTS:
+        f.require(os.environ.get('PRIMUS_HMD_F4_SQLITE_EXACT_APPROVED')=='approved'
+            and os.environ.get('PRIMUS_HMD_F4_METADATA_PROOF_APPROVED')=='approved','F4META_EXPLICIT_CARD_OWNER')
 def predecessor_witness():
     """Retain the exact pre-activation disk STOP; never retry its coordinator."""
     f.require({p.name for p in RETAINED_FOLDER.iterdir()}==set(RETAINED_PINS),
@@ -99,8 +107,11 @@ def predecessor_witness():
         return dict(files_sha256=dict(RETAINED_PINS),**retained())
     return dict(files_sha256=dict(RETAINED_PINS),additional_wait_seconds=debit)
 def charges():
+    folders=[FOLDER]
+    if os.environ.get(c.KEY)==c.METADATA_CORRECTED_NAME:
+        folders.append(c.CONTROL/a.ROOT_NAME/'primary-controller')
     return [predecessor_witness()['additional_wait_seconds']]+[
-        doc(p)['wait_seconds_upper'] for p in FOLDER.glob('*-wait-debit.json')]
+        doc(p)['wait_seconds_upper'] for folder in folders for p in folder.glob('*-wait-debit.json')]
 def authenticated():
     owner();clock(time.time());value=doc(FOLDER/'authority.json')
     f.require(not (FOLDER/'STOP.json').exists() and value['proposal_sha256']==a.PROPOSAL
@@ -118,6 +129,11 @@ def activate():
     head=subprocess.check_output(['git','rev-parse','HEAD'],cwd=REPO,timeout=10).decode().strip()
     f.require(subprocess.check_output(['git','show',head+':'+MODULE],cwd=REPO,timeout=10)==read(REPO/MODULE),
         'F4CPU_COMMITTED_COORDINATOR')
+    if os.environ.get(c.KEY)==c.METADATA_NAME:
+        FOLDER.parent.mkdir(mode=0o700)
+    if os.environ.get(c.KEY) in c.METADATA_CONTEXTS:
+        f.require(FOLDER.parent.resolve()==FOLDER.parent and
+            FOLDER.parent.stat().st_mode&0o777==0o700,'F4META_PRIVATE_PHYSICAL_PACKET_PARENT')
     FOLDER.mkdir(mode=0o700)
     put(FOLDER/'authority.json',dict(source_commit=head,source_sha256=sha(read(REPO/MODULE)),
         proposal_sha256=a.PROPOSAL,retained_wait_seconds=a.RETAINED_WAIT+prior['additional_wait_seconds'],
@@ -134,7 +150,8 @@ def resource_ready():
 def memory(action):
     """One bounded window shared by both profiles; no idle slot ownership."""
     authenticated();now=time.time();attempt=ROOT/'resource-admission-attempt.json'
-    seconds=a.RAM_WINDOW_SECONDS if os.environ.get(c.KEY)==c.DISK_NAME else 900
+    seconds=a.RAM_WINDOW_SECONDS if os.environ.get(c.KEY) in c.DISK_CONTEXTS else 900
+    if os.environ.get(c.KEY) in c.METADATA_CONTEXTS:attempt=c.CONTROL/a.ROOT_NAME/'resource-admission-attempt.json'
     if not attempt.exists():put(attempt,dict(epoch=now,end_epoch=min(now+seconds,a.WAIT_END)))
     window=doc(attempt);a.ram_clock(window['epoch'],window['end_epoch'],now)
     samples=[];started=time.time()
@@ -142,7 +159,7 @@ def memory(action):
         while True:
             authenticated();a.ram_clock(window['epoch'],window['end_epoch'],time.time())
             available=available_memory()
-            ready=available>=8*f.GIB and (os.environ.get(c.KEY)!=c.DISK_NAME or resource_ready())
+            ready=available>=8*f.GIB and (os.environ.get(c.KEY) not in c.DISK_CONTEXTS or resource_ready())
             samples=(samples+[dict(epoch=time.time(),bytes=available)])[-3:] if ready else []
             if len(samples)==3:break
             time.sleep(min(15,max(.01,window['end_epoch']-time.time())))
@@ -156,11 +173,12 @@ def memory(action):
 def disk_native_queue(action):
     """Resource refusals may wait BEFORE GO only; admitted actions never retry."""
     from tools.okx_overnight import f4_ram_samples as ram
-    authenticated();f.require(os.environ.get(c.KEY)==c.DISK_NAME and action in ('native_a','native_b')
+    authenticated();f.require(os.environ.get(c.KEY) in c.DISK_CONTEXTS and action in ('native_a','native_b')
         and not (FOLDER/(action+'-queue-intent.json')).exists(),'F4DISK_ONE_NATIVE_QUEUE')
     native_pin(action);memory(action)
     initial=doc(ROOT/('memory-'+action+'-initial.json'));samples=initial['samples']
-    window=doc(ROOT/'resource-admission-attempt.json');started=time.time();sent=False;attempt=0
+    window=doc((c.CONTROL/a.ROOT_NAME if os.environ.get(c.KEY) in c.METADATA_CONTEXTS else ROOT)/'resource-admission-attempt.json')
+    started=time.time();sent=False;attempt=0
     put(FOLDER/(action+'-queue-intent.json'),dict(epoch=started,pre_intent_resource_wait=True))
     def remaining():
         authenticated();now=time.time();a.ram_clock(window['epoch'],window['end_epoch'],now)
@@ -286,7 +304,7 @@ def native_pin(action):
         and config['params']['expected_test_ids_sha256'].encode() in card,
         'F4CPU_SEPARATE_COMMITTED_NATIVE_PINS_BEFORE_INTENT')
 def queue(action):
-    if os.environ.get(c.KEY)==c.DISK_NAME and action.startswith('native_'):
+    if os.environ.get(c.KEY) in c.DISK_CONTEXTS and action.startswith('native_'):
         return disk_native_queue(action)
     authenticated();f.require(action in ACTIONS and not (FOLDER/(action+'-queue-intent.json')).exists(),'F4CPU_ONE_ACTION_NO_RETRY')
     if action.startswith('native_'):native_pin(action);memory(action)

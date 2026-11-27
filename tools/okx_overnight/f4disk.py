@@ -31,7 +31,7 @@ PARENT_FAILURE='F4_DISK_STOP_PREDECESSOR_FULL_PREP_RETAINED'
 _CACHE=OrderedDict()
 
 def __getattr__(name):return getattr(parent,name)
-def selected():return os.environ.get(c.KEY)==c.DISK_NAME
+def selected():return os.environ.get(c.KEY) in c.DISK_CONTEXTS
 def exists(db):return bool(db.execute('SELECT 1 FROM sqlite_master WHERE name=?',(TABLE,)).fetchone())
 def expected():
     return dict(schema='HMD_F4_DISK_STOP_READMISSION_V1',proposal_sha256=PROPOSAL,owner_approval=OWNER,
@@ -104,13 +104,17 @@ def shared_caps(db,*,now_ms,base,complete):
 def runtime_binding(db,receipt):
     f.require(authority(db)==(receipt['authority'],receipt['sha256']),'F4DISK_AUTHENTIC_RUNTIME_BINDING')
     return parent.BINDING
-def install_executable_join(db,shared_db,*,executable_sha256,now_ms):
+def install_executable_join(db,shared_db,*,executable_sha256,now_ms,qualification_policy=None):
     from tools.okx_overnight.f4r_authority import immutable_record
-    body,pin=pending(db,now_ms=now_ms)
+    if qualification_policy is None:qualification_policy=__import__(__name__,fromlist=['pending'])
+    else:
+        from tools.okx_overnight import f4metadata
+        f.require(qualification_policy is f4metadata and f4metadata.selected(),'F4DISK_EXPLICIT_METADATA_QUALIFIER')
+    qualification_policy.pending(db,now_ms=now_ms);body,pin=authority(db)
     f.require(_record(shared_db,TABLE)==(body,pin),'F4DISK_BOTH_LEDGERS_SAME_WITNESS')
     for target in (db,shared_db):f.require(not target.execute('SELECT 1 FROM sqlite_master WHERE name=?',(JOIN_TABLE,)).fetchone(),'F4DISK_ONE_JOIN')
     result=parent.install_executable_join(db,shared_db,executable_sha256=executable_sha256,
-        now_ms=now_ms,qualification_policy=__import__(__name__,fromlist=['pending']))
+        now_ms=now_ms,qualification_policy=qualification_policy)
     value=dict(schema='HMD_F4_DISK_STOP_JOIN_V1',authority_sha256=pin,
         parent_join_sha256=_record(db,parent.JOIN_TABLE)[1],executable_source_zip_sha256=executable_sha256)
     for target in (db,shared_db):
