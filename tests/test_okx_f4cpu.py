@@ -151,9 +151,10 @@ class CPU(unittest.TestCase):
 
     def test_coordinator_wait_debit_never_resets_or_turns_into_new_grant(self):
         from tools import f4_cpu_chain_20261126 as chain
-        self.assertEqual(chain.wait_remaining([]),10123)
-        self.assertEqual(chain.wait_remaining([100,200]),9823)
-        for values in ([10124],[True],[-1]):
+        left=chain.a.WAIT_CAP-chain.a.RETAINED_WAIT
+        self.assertEqual(chain.wait_remaining([]),left)
+        self.assertEqual(chain.wait_remaining([100,200]),left-300)
+        for values in ([left+1],[True],[-1]):
             with self.assertRaises(f.Refused):chain.wait_remaining(values)
         chain.clock(chain.a.WAIT_END-1)
         with self.assertRaises(f.Refused):chain.clock(chain.a.WAIT_END)
@@ -166,10 +167,11 @@ class CPU(unittest.TestCase):
         with patch.object(chain,'predecessor_witness',return_value={'additional_wait_seconds':1}),\
                 TemporaryDirectory() as folder,patch.object(chain,'FOLDER',Path(folder)):
             self.assertEqual(chain.charges(),[1])
-            self.assertEqual(chain.wait_remaining(chain.charges()),10122)
+            left=chain.a.WAIT_CAP-chain.a.RETAINED_WAIT
+            self.assertEqual(chain.wait_remaining(chain.charges()),left-1)
             Path(folder,'begin-slot-wait-debit.json').write_text(json.dumps({'wait_seconds_upper':2}))
             self.assertEqual(chain.charges(),[1,2])
-            self.assertEqual(chain.wait_remaining(chain.charges()),10120)
+            self.assertEqual(chain.wait_remaining(chain.charges()),left-3)
 
     def test_readmission_predecessor_missing_or_mutated_file_fails_closed(self):
         from tools import f4_cpu_chain_20261126 as chain

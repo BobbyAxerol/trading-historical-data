@@ -102,7 +102,7 @@ def maximum():
         a=f4r_context.authority_module(packet.CONTEXT['name'])
         with sqlite3.connect((packet.activation.RUN/'budget.sqlite').as_uri()+'?mode=ro',uri=True) as db:
             a.pending(db,now_ms=int(time.time()*1000))
-        return (135 if packet.CONTEXT['name']==f4r_context.CPU_CLOCK_REPAIR_NAME else
+        return (135 if packet.CONTEXT['name'] in f4r_context.CPU_REPAIR_CONTEXTS else
             133 if packet.CONTEXT['name'] in f4r_context.CPU_CONTEXTS else
             131 if packet.CONTEXT['name']==f4r_context.MIRROR_NAME else
             129 if packet.CONTEXT['name']==f4r_context.FASTPATH_NAME else

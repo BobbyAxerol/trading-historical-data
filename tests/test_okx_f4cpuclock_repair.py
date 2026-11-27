@@ -125,6 +125,7 @@ class NativeAuthorityBinding(unittest.TestCase):
                 return db
             with patch.dict(os.environ,{c.KEY:c.CPU_CLOCK_REPAIR_NAME}),\
                     patch.object(production,'CONTEXT',{'name':c.CPU_CLOCK_REPAIR_NAME}),\
+                    patch.object(production,'TOKEN',a.TOKEN),\
                     patch.object(parent,'authority',return_value=({},a.OLD_AUTHORITY)),\
                     patch.object(parent,'pending'),\
                     patch.object(production.sqlite3,'connect',side_effect=connect),\

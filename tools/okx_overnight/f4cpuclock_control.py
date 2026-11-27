@@ -10,6 +10,8 @@ from tools.okx_overnight import f4cpuclock as a,f4r_context as c,f_finish_budget
 from tools.okx_overnight.authority import exclusive_bytes,exclusive_json
 if os.environ.get(c.KEY)==c.CPU_CLOCK_REPAIR_NAME:
     from tools.okx_overnight import f4cpuclock_repair as a
+if os.environ.get(c.KEY)==c.BINDING_CONTINUATION_NAME:
+    from tools.okx_overnight import f4binding_continuation as a
 
 MODULE='tools/okx_overnight/f4cpuclock_control.py'
 RETAINED_FOLDER=c.CONTROL/'f4-cpu-contract-controller-20261126-readmission-v1'
@@ -44,6 +46,7 @@ def retained_initial_clock():
     return dict(controller_files_sha256=dict(PINS),root_files_sha256=dict(ROOT_PINS),
         additional_wait_seconds=3757,retained_total_wait_seconds=8034)
 def retained():
+    if os.environ.get(c.KEY)==c.BINDING_CONTINUATION_NAME:return a.retained()
     if os.environ.get(c.KEY)==c.CPU_CLOCK_REPAIR_NAME:return a.retained()
     return retained_initial_clock()
 def grant(db,shared,*,source_commit,source_sha256,retained_sha256,now_ms):
@@ -83,7 +86,7 @@ def begin():
     f.require(a.selected() and os.getuid()==os.geteuid()==1000 and
         os.environ.get('PRIMUS_HMD_F4_CPU_CLOCK_APPROVED')=='approved','F4CPUCLOCK_EXPLICIT_OWNER')
     a.clock(time.time(),initial=True);chain.authenticated();facts=retained()
-    if os.environ.get(c.KEY)==c.CPU_CLOCK_REPAIR_NAME:facts=dict(facts,correction_fit=a.correction_fit())
+    if os.environ.get(c.KEY) in c.CPU_REPAIR_CONTEXTS:facts=dict(facts,correction_fit=a.correction_fit())
     root=c.context()['root'];prior=c.CONTROL/a.parent.ROOT_NAME
     f.require(not root.exists() and not c.context()['stage'].exists(),'F4CPUCLOCK_UNUSED_SUCCESSOR_NO_MARKET')
     card,source=old.read(old.REPO/a.DOC),old.read(old.REPO/MODULE)
@@ -95,6 +98,14 @@ def begin():
     ctl.activation.host();health=a.health();names=f4full_measure.preflight_names()
     f.require(old.sha(old.read(ctl.activation.PHYSICAL/'storage/_primus_metadata/release_manifest.json'))==a.MANIFEST,
         'F4CPUCLOCK_UNCHANGED_APPROVED_READ_MANIFEST')
+    read_snapshot=None
+    if os.environ.get(c.KEY)==c.BINDING_CONTINUATION_NAME:
+        from tools.okx_overnight import f4_daily_audit as audit
+        previous=old.read(prior/'read-manifest.json')
+        current=old.read(ctl.activation.PHYSICAL/'storage/_primus_metadata/release_manifest.json')
+        source_audit=old.read(audit.AUDIT_PATH)
+        report=a.reconciliation(previous,current,source_audit,now_ms=now())
+        read_snapshot=(previous,current,source_audit,report)
     clone=clones()
     with ctl.original_db() as db,daily.DailyLedger(ctl.SHARED/'ledger.sqlite',binding=f4r_stop.SHARED_BINDING,
             policy_digest=f4r_stop.SHARED_POLICY,now_ms=now()) as shared:
@@ -102,6 +113,9 @@ def begin():
             and state['stop_reason'] is None,'F4CPUCLOCK_SHARED_CLEAN_BEFORE_AMENDMENT')
         before=db.execute('SELECT * FROM reservations ORDER BY rowid').fetchall()
         shared_before=[tuple(v) for v in shared.db.execute('SELECT * FROM reservations ORDER BY rowid')]
+        if read_snapshot is not None:
+            f.require(old.read(ctl.activation.PHYSICAL/'storage/_primus_metadata/release_manifest.json')==read_snapshot[1]
+                and old.read(audit.AUDIT_PATH)==read_snapshot[2],'F4BIND_READ_AUDIT_STABLE_BEFORE_WRITE')
         root.mkdir(mode=0o700);exclusive_bytes(root/'approved-card.md',card)
         facts=dict(facts,health=health,ram_clones=clone,retained_wait_seconds=a.RETAINED_WAIT+sum(chain.charges()),
             new_reservations=0,provider_requests=0,new_market_starts=0)
@@ -112,7 +126,15 @@ def begin():
         exclusive_json(root/'whole-posted-plan.json',a.whole_plan());exclusive_json(root/'host-names-preflight.json',names)
         for name in ('previous-read-manifest.json','read-manifest.json','source-audit.json',
                 'metadata-handoff-1.json','retained-metadata-handoff.json','memory-wait-first.json'):
+            if os.environ.get(c.KEY)==c.BINDING_CONTINUATION_NAME and name in (
+                    'previous-read-manifest.json','read-manifest.json','source-audit.json'):continue
             exclusive_bytes(root/name,old.read(prior/name))
+        if os.environ.get(c.KEY)==c.BINDING_CONTINUATION_NAME:
+            previous,current,source_audit,report=read_snapshot
+            exclusive_bytes(root/'previous-read-manifest.json',previous)
+            exclusive_bytes(root/'read-manifest.json',current)
+            exclusive_bytes(root/'source-audit.json',source_audit)
+            exclusive_json(root/'read-reconciliation.json',report)
         from tools.okx_overnight.f4rewindow_control import bootstrap_contract
         bootstrap_contract(root)
         f.require(before==db.execute('SELECT * FROM reservations ORDER BY rowid').fetchall()

@@ -13,7 +13,7 @@ RETAINED_TOTAL_WAIT=9874
 _CACHE=OrderedDict()
 
 def __getattr__(name):return getattr(parent,name)
-def selected():return os.environ.get(c.KEY)==c.CPU_CLOCK_REPAIR_NAME
+def selected():return os.environ.get(c.KEY) in c.CPU_REPAIR_CONTEXTS
 def exists(db):return bool(db.execute('SELECT 1 FROM sqlite_master WHERE name=?',(TABLE,)).fetchone())
 def expected():
     return dict(schema='HMD_F4_CPU_CLOCK_ONE_TECHNICAL_CORRECTION_V1',proposal_sha256=parent.PROPOSAL,
