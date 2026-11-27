@@ -121,3 +121,18 @@ Expected1,786-ID SHA256
 `5c22293b75126cd404c72afbeae8b6a50f42d5bccaf2499806fdcf82a3614ed6`.
 This pin is not143/matching PASS. Same pre-native window, no new reservation,
 quota reset, extra qualification group or market authority.
+
+## Native143 actual PASS; matching pending ordinary slot
+
+Actual143 container
+`3d3ff5578ddd5e4bacbcebd98a404a7511679d96d584be59f237adebbd6092f3`
+exited0/noOOM/restarts0. All1,786tests PASS, no failures/errors/skips,
+SAME ZIP/ID multiset as142. Report131.340078CPU-s/133.299599wall-s,
+peakRSS319,920KiB; full315CPU-s/2GiB/136MiB posted cost retained.
+Result SHA256
+`84f9cdd298721e4a35f3a1d101b5ff78009e75424d49d5bbb48b6f3fc41f015d`.
+
+Both native profiles qualified; finite matching is queued, not yet PASS.
+Posted wait16,258/18,000s before the running finite queue debit. Preserve
+the running wait, all failed-primary evidence and the same original PREP.
+No GET, market start, publication, updater, environment edit or deletion.
