@@ -92,3 +92,19 @@ Expected1,786-ID SHA256
 Wait debits primary23s + correction350s =373s; cumulative14,826/18,000s.
 The one shared1,800s pre-native window has not begun. This separate pin
 commit is not native or matching PASS, publication or updater commissioning.
+
+## Native142 actual PASS;143 freeze queued, not completed
+
+Actual142 container
+`2309029569fb18f33fb3c4eb49313d274cbc0f040bec586cef73c0f5d042ce52`
+exited0/noOOM/restarts0. All1,786tests PASS, no failures/errors/skips.
+Report110.958752CPU-s/112.552344wall-s, peakRSS318,580KiB. Full posted
+315CPU-s/2GiB/136MiB remains retained, no refund to measured usage.
+Result SHA256
+`abc3ad0b16b9041808db08101c246cd877f8b34fa55610f77bb0ce825821e4d3`.
+
+Native143 freeze is queued behind another ordinary shared build job. At this
+section it has no config, container or native intent; finite/ongoing matching
+have not started. Native142 PASS is not a substitute for143 or full-density
+matching. Shared pre-native window still ends27Nov09:51:41UTC; no reset.
+No GET, market/CREATE, CAS, user-environment change or updater activation.
