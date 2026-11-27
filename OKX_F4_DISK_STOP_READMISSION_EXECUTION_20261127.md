@@ -75,3 +75,59 @@ Expected1,760 IDs SHA256
 Controller terminal exit0/MainPID0/restarts0 at this pin boundary. New wait
 49s total, cumulative14,409/18,000s; shared1,800s window NOT reset. Native139
 and both matching starts remain unused. No GET, CREATE, CAS or updater yet.
+
+## Native139 PASS; finite matching STOP — F4 remains OPEN
+
+Actual139 container
+`84f30fb6f2ab3f494e515ecf74702aa91ee7bce9caef2015b507c72b86e46cf2`
+exited0/noOOM/restarts0 at08:19:55UTC. ALL1,760 tests PASS, zero failures,
+errors/skips;117.667322CPU-s/120.741197wall-s, peakRSS314,792KiB. Full
+315CPU-s/2GiB/136MiB retained. Both profiles qualify the SAME source only;
+they do not certify full-density matching, publication or commissioning.
+
+Finite matching actual container
+`4d1e5cd96342e3865784041e49d86874d8ffdc60ce6a61c2898166cb7269963d`
+exited1/noOOM/restarts0 at08:26:23UTC. Complete physical SHA scan of ALL
+9,752 referenced files PASS (1,412,234,859 referenced payload bytes), but
+the subsequent original `worker_old` source phase stopped inside liquidity
+locator/index union: **240.053775CPU-s exceeds the unchanged240CPU-s cap**.
+Its read meter3,349,656,357B remains below6GiB. This was not a disk-floor
+failure, OOM, provider fault or discovered payload hash mismatch.
+
+Phase diagnostics retain the FIRST source resource failure and subsequent
+cleanup failures. Whole container measurement316.582802CPU-s/
+369.061879wall-s/8,866,670,123 read-decode bytes is NOT the source-phase
+allowance. Full posted630CPU-s/16GiB/376MiB remains charged despite the
+smaller measured total. No failed receipt is changed to PASS or refunded.
+
+Observed performance bottleneck: production guard quick path101,125calls,
+136.013760CPU-s; its nested ledger_meta checks62.673272CPU-s. These are
+aggregate/nested measurements, NOT additive independent charges. The union
+had reached `copy_all_events`; no accepted union/index was produced. Correct
+next engineering work is a measured hot-path/streaming optimization that
+preserves live STOP/clock/ACK/lease/resource/identity checks, not declaring
+the smaller fixture sufficient. Any changed executable needs qualification
+under an explicitly priced successor; this card forbids an automatic retry.
+
+Root STOP SHA256:
+`7ca24ccf62bfff0d97f4746326c79f615b1b05c5e8d620af7f6f75076066a3f4`.
+Full matching result SHA256:
+`6ead12639c812c91c457a511fe3358c18324a2ef0eb16a111410f37a237b1784`.
+Coordinator is terminal MainPID0/exit1/restarts0. Actual starts2native +
+1finite =3/4; ongoing intent/start0. The unused fourth start is NOT permission
+to retry the failed finite gate. No CREATE/commission intent, GET, CAS or
+updater activation. Preserve all candidate scratch/checkpoints and originals.
+
+Read-only post-STOP reconciliation:117financial rows/8pending; all116old
+rows still digest
+`0cbde3cde09a08ee1c92013490454b6df69cef67ce0b77ac3a63d957140c8faf`.
+New PREP remains fully reserved PENDING/zeroGET/zeroresponse; do not manually
+refund/settle it outside the authorized lineage protocol. Manifest remains
+`f551982ef7310a036267cab10b85268dcae21605bef979373d7c8698bc3c908b`.
+New wait93s; cumulative14,453/18,000s, no reset. Canonical data/reader/user
+environments/old STOPs are unchanged; no deletion or image build occurred.
+
+Pending stages: optimized full finite matching -> full ongoing matching ->
+whole financial/calendar/lifetime FIT -> original unused commissioning ->
+reader/user/CAS -> actual updater/timer/natural observations/heartbeat/alert.
+Do not present this STOP report as F4 completion or authorization to restart.
