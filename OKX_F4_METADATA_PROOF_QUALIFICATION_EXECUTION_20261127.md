@@ -108,3 +108,16 @@ section it has no config, container or native intent; finite/ongoing matching
 have not started. Native142 PASS is not a substitute for143 or full-density
 matching. Shared pre-native window still ends27Nov09:51:41UTC; no reset.
 No GET, market/CREATE, CAS, user-environment change or updater activation.
+
+## Native143 freeze PASS — separate configuration pin
+
+Native-a/freeze-b coordinator terminal MainPID0/exit0. Freeze143 source commit
+`48d4cf45c17f202f3740212da8ca19454021190f`; exact SAME source ZIP and all
+1,786-ID multiset as142. Config SHA256
+`ef0d2671b49f872c6d6111a2524b37234a14f5813f5760a25313d9fdac1411c7`.
+Source ZIP SHA256
+`1c8cb3eb734826eb958caa1d834c52e51b83d864a526d55834a47b2e232568ed`.
+Expected1,786-ID SHA256
+`5c22293b75126cd404c72afbeae8b6a50f42d5bccaf2499806fdcf82a3614ed6`.
+This pin is not143/matching PASS. Same pre-native window, no new reservation,
+quota reset, extra qualification group or market authority.
