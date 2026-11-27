@@ -8,6 +8,7 @@ import time
 from contextlib import closing
 from tools.okx_overnight import f4exact as a,f4r_context as c,f_finish_budget as f,f4dated_control as old
 from tools.okx_overnight.authority import exclusive_bytes,exclusive_json
+if os.environ.get(c.KEY)==c.DISK_NAME:a=c.authority_module(c.DISK_NAME)
 
 MODULE='tools/okx_overnight/f4exact_control.py'
 def now():return int(time.time()*1000)
@@ -38,7 +39,8 @@ def clones():
         receipt=grant(db,shared,source_commit='a'*40,source_sha256='b'*64,retained_sha256='c'*64,now_ms=stamp)
         state=f.status(db,binding=a.BINDING,now_ms=stamp);shared.row_factory=sqlite3.Row
         report=daily.status(shared,binding=f4r_stop.SHARED_BINDING,policy=f4r_stop.SHARED_POLICY,now_ms=stamp)
-        f.require(state['pending']==7 and report['pending_reservations']==0 and report['stop_reason'] is None
+        expected_pending=len(a.original_holds())+1
+        f.require(state['pending']==expected_pending and report['pending_reservations']==0 and report['stop_reason'] is None
             and a.worker_limit(db)['cpu_millis']==12000000,'F4EXACT_SEVEN_HOLDS_UNCHANGED_MARKET_AND_SPARSE_SHARED')
         f.require(rows==a.old_rows(db) and mirror==[tuple(v) for v in shared.execute('SELECT * FROM reservations ORDER BY rowid')],
             'F4EXACT_ORIGINAL_RESERVATIONS_UNCHANGED_IN_RAM')
@@ -60,7 +62,7 @@ def clones():
         else:raise ValueError('F4EXACT_DIFFERENT_EXECUTABLE_MUST_BE_REFUSED')
         a.settle_preparation(db,now_ms=stamp)
         f.require(db.execute('SELECT state,actual,fault FROM reservations WHERE token=?',(a.parent.TOKEN,)).fetchone()
-            ==('FAILED',f.encoded(a.parent.PREP).decode(),'F4_SQLITE_EXACT_PREDECESSOR_CPU_STOP'),
+            ==('FAILED',f.encoded(a.parent.PREP).decode(),a.PARENT_FAILURE),
             'F4EXACT_OLD5000_FULL_FAILED_NO_REFUND')
         a.settle_cpu(db,now_ms=stamp)
         f.require(db.execute('SELECT state,gets,response FROM reservations WHERE token=?',(a.WORKER_TOKEN,)).fetchone()
@@ -70,7 +72,7 @@ def clones():
         except f.Refused:pass
         else:raise ValueError('F4EXACT_MUTABLE_STOP_MUST_REMAIN_LIVE')
         return dict(status='REAL_ORIGINAL_RAM_CLONES_PASS',before=before,original_rows=len(rows),
-            original_shared_rows=len(mirror),rows_sha256=old.sha(f.encoded(rows)),pending_before_settlement=7,
+            original_shared_rows=len(mirror),rows_sha256=old.sha(f.encoded(rows)),pending_before_settlement=expected_pending,
             original_open_mode='ro',old_prep_full_failed=True,new_prep_full_charged=True,
             combined_cpu_millis=12000000,shared_caps=report['caps'],provider_requests=0,
             authority_sha256=receipt['sha256'],independent_joins_ram_only=True,
@@ -82,6 +84,8 @@ def begin():
     enforce(memory_bytes=f.GIB);resource.setrlimit(resource.RLIMIT_CPU,(95,100));signal.alarm(180)
     f.require(a.selected() and os.getuid()==os.geteuid()==1000
         and os.environ.get('PRIMUS_HMD_F4_SQLITE_EXACT_APPROVED')=='approved','F4EXACT_OWNER_APPROVED_CARD')
+    if os.environ.get(c.KEY)==c.DISK_NAME:
+        f.require(os.environ.get('PRIMUS_HMD_F4_DISK_READMISSION_APPROVED')=='approved','F4DISK_OWNER_APPROVED_CARD')
     a.clock(time.time(),initial=True);chain.authenticated();retained=a.retained();plan=a.whole_plan()
     root=c.context()['root'];prior=c.CONTROL/a.parent.ROOT_NAME
     f.require(not root.exists() and not c.context()['stage'].exists(),'F4EXACT_ONE_FRESH_ROOT_NO_MARKET')
@@ -101,7 +105,7 @@ def begin():
         f.require(state['pending_reservations']==0 and state['stop_reason'] is None,'F4EXACT_SHARED_QUIESCENT')
         rows=db.execute('SELECT * FROM reservations ORDER BY rowid').fetchall()
         mirror=[tuple(v) for v in shared.db.execute('SELECT * FROM reservations ORDER BY rowid')]
-        f.require(old.sha(f.encoded(rows))==a.parent.ROWS and old.sha(old.read(manifest))==a.MANIFEST,
+        f.require(old.sha(f.encoded(rows))==a.ROWS and old.sha(old.read(manifest))==a.MANIFEST,
             'F4EXACT_ROWS_AND_READ_PIN_STABLE_BEFORE_REGISTRATION')
         root.mkdir(mode=0o700);exclusive_bytes(root/'approved-card.md',card)
         facts=dict(retained=retained,health=health,ram_clones=clone,before=before,
@@ -119,9 +123,9 @@ def begin():
         bootstrap_contract(root)
         f.require(rows==a.old_rows(db) and mirror==[tuple(v) for v in shared.db.execute('SELECT * FROM reservations ORDER BY rowid')],
             'F4EXACT_APPEND_ONE_PREP_ONLY_OLD_ROWS_IDENTICAL')
-        exclusive_json(root/'activation-result.json',dict(status='SEVEN_HOLDS_ONE_NEW_PREP_ZERO_GET',
-            authority_sha256=receipt['sha256'],old_rows_unchanged=True))
-    signal.alarm(0);print(json.dumps(dict(status='SEVEN_HOLDS_ONE_NEW_PREP_ZERO_GET',root=str(root))))
+        exclusive_json(root/'activation-result.json',dict(status='OLD_HOLDS_ONE_NEW_PREP_ZERO_GET',
+            pending_holds=len(a.original_holds())+1,authority_sha256=receipt['sha256'],old_rows_unchanged=True))
+    signal.alarm(0);print(json.dumps(dict(status='OLD_HOLDS_ONE_NEW_PREP_ZERO_GET',root=str(root))))
 
 if __name__=='__main__':
     import sys

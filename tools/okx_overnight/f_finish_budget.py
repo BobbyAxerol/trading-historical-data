@@ -277,8 +277,9 @@ def reserve(db, *, binding, token, stage, kind, source_sha, budget, now_ms,
             from tools.okx_overnight import f4utc_authority as utc
             from tools.okx_overnight import f4cache_authority as cache
             from tools.okx_overnight import f4dated_authority as dated
-            from tools.okx_overnight import f4exact
-            require(f4exact.permits_extra_hold(db,token=token,stage=stage,kind=kind,budget=budget,
+            from tools.okx_overnight import f4exact,f4disk
+            require(f4disk.permits_extra_hold(db,token=token,stage=stage,kind=kind,budget=budget,
+                source_sha=source_sha,now_ms=now_ms) or f4exact.permits_extra_hold(db,token=token,stage=stage,kind=kind,budget=budget,
                 source_sha=source_sha,now_ms=now_ms) or f4cpu.permits_extra_hold(db,token=token,stage=stage,kind=kind,budget=budget,
                 source_sha=source_sha,now_ms=now_ms) or dated.permits_extra_hold(db,token=token,stage=stage,kind=kind,budget=budget,
                 source_sha=source_sha,now_ms=now_ms) or m3.permits_extra_hold(db,token=token,stage=stage,kind=kind,budget=budget,

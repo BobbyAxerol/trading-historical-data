@@ -162,8 +162,8 @@ def install_executable_join(db,shared_db,*,executable_sha256,now_ms,qualificatio
     if qualification_policy is None:
         qualification_policy=__import__(__name__,fromlist=['pending'])
     else:
-        from tools.okx_overnight import f4exact
-        f.require(qualification_policy is f4exact and f4exact.selected(),'F4BIND_EXACT_SUCCESSOR_QUALIFIER')
+        from tools.okx_overnight import f4exact,f4disk
+        f.require(qualification_policy in (f4exact,f4disk) and qualification_policy.selected(),'F4BIND_EXACT_SUCCESSOR_QUALIFIER')
     qualification_policy.pending(db,now_ms=now_ms)
     body,pin=authority(db)
     f.require(_record(shared_db,TABLE)==(body,pin),'F4BIND_BOTH_LEDGER_WITNESSES')

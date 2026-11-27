@@ -25,10 +25,12 @@ STAGE_CAP=tuple(parent.STAGE_CAP[i]+PREP[k] for i,k in enumerate(('cpu_millis','
 NEW,INCLUSIVE,CAPS=({k:getattr(parent,name)[k]+PREP[k] for k in PREP} for name in ('NEW','INCLUSIVE','CAPS'))
 FINITE_READ_CAP,WHOLE_READ_CAP=FINITE_CAPS['read_bytes'],WHOLE_CAPS['read_bytes']
 RETAINED_WAIT=RETAINED_TOTAL_WAIT=13404
+ROWS=parent.ROWS
+PARENT_FAILURE='F4_SQLITE_EXACT_PREDECESSOR_CPU_STOP'
 _CACHE=OrderedDict()
 
 def __getattr__(name):return getattr(parent,name)
-def selected():return os.environ.get(c.KEY)==c.EXACT_NAME
+def selected():return os.environ.get(c.KEY) in c.EXACT_CONTEXTS
 def exists(db):return bool(db.execute('SELECT 1 FROM sqlite_master WHERE name=?',(TABLE,)).fetchone())
 def expected():
     return dict(schema='HMD_F4_SQLITE_EXACT_SUCCESSOR_V1',proposal_sha256=PROPOSAL,owner_approval=OWNER,
@@ -105,13 +107,17 @@ def shared_caps(db,*,now_ms,base,complete):
 def runtime_binding(db,receipt):
     f.require(authority(db)==(receipt['authority'],receipt['sha256']),'F4EXACT_AUTHENTIC_RUNTIME_BINDING')
     return parent.BINDING
-def install_executable_join(db,shared_db,*,executable_sha256,now_ms):
+def install_executable_join(db,shared_db,*,executable_sha256,now_ms,qualification_policy=None):
     from tools.okx_overnight.f4r_authority import immutable_record
-    body,pin=pending(db,now_ms=now_ms)
+    if qualification_policy is None:qualification_policy=__import__(__name__,fromlist=['pending'])
+    else:
+        from tools.okx_overnight import f4disk
+        f.require(qualification_policy is f4disk and f4disk.selected(),'F4EXACT_EXPLICIT_DISK_QUALIFIER')
+    qualification_policy.pending(db,now_ms=now_ms);body,pin=authority(db)
     f.require(_record(shared_db,TABLE)==(body,pin),'F4EXACT_BOTH_LEDGERS_SAME_WITNESS')
     for target in (db,shared_db):f.require(not target.execute('SELECT 1 FROM sqlite_master WHERE name=?',(JOIN_TABLE,)).fetchone(),'F4EXACT_ONE_JOIN')
     result=parent.install_executable_join(db,shared_db,executable_sha256=executable_sha256,
-        now_ms=now_ms,qualification_policy=__import__(__name__,fromlist=['pending']))
+        now_ms=now_ms,qualification_policy=qualification_policy)
     value=dict(schema='HMD_F4_SQLITE_EXACT_JOIN_V1',authority_sha256=pin,
         parent_join_sha256=_record(db,parent.JOIN_TABLE)[1],executable_source_zip_sha256=executable_sha256)
     for target in (db,shared_db):
