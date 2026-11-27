@@ -4,8 +4,10 @@ import hashlib
 import json
 import math
 import sqlite3
+import tempfile
 import unittest
-from unittest.mock import Mock
+from pathlib import Path
+from unittest.mock import Mock, patch
 from tools.okx_overnight import f4_witness_snapshot as w,f_finish_budget as f
 
 
@@ -45,6 +47,65 @@ class WitnessSnapshot(unittest.TestCase):
     def test_full_authority_still_validates_each_fifteen_seconds(self):
         self.call();self.stamp=114.999;self.call();self.assertEqual(self.validate.call_count,1)
         self.stamp=115;self.call();self.assertEqual(self.validate.call_count,2)
+
+    def test_exact_live_comparison_returns_only_bounded_flags_not_proof_payloads(self):
+        self.call();entry=self.cache[self.db]
+        self.assertEqual(self.db.execute(entry[4]).fetchall(),[(0,1),(1,1)])
+        with patch.object(w,'snapshot',side_effect=AssertionError('NO_PAYLOAD_COPY')):
+            self.assertEqual(self.call(),1234)
+        self.assertEqual(self.records.call_count,1)
+
+    def test_binary_comparison_keeps_unicode_null_quotes_and_nocase_exact(self):
+        self.db.execute('DROP TABLE fixture_a')
+        self.db.execute('CREATE TABLE fixture_a(body TEXT COLLATE NOCASE,sha256 TEXT COLLATE NOCASE)')
+        raw=json.dumps({'literal':"á'\x00é",'case':'A'},ensure_ascii=False)
+        pin=hashlib.sha256(raw.encode()).hexdigest()
+        self.db.execute('INSERT INTO fixture_a VALUES(?,?)',(raw,pin));self.call()
+        self.db.execute('UPDATE fixture_a SET body=?',(raw.replace('A','a'),))
+        with self.assertRaisesRegex(f.Refused,'CHANGED_BYTES'):self.call()
+        self.db.execute('UPDATE fixture_a SET body=?,sha256=?',(raw,pin.upper()))
+        with self.assertRaisesRegex(f.Refused,'CHANGED_BYTES'):self.call()
+        self.db.execute('UPDATE fixture_a SET sha256=?',(pin,));self.assertEqual(self.call(),1234)
+
+    def test_large_live_replacement_and_duplicate_of_correct_row_never_match(self):
+        self.call();old=self.db.execute('SELECT * FROM fixture_a').fetchone()
+        self.db.execute('UPDATE fixture_a SET body=?',('x'*65537,))
+        with self.assertRaisesRegex(f.Refused,'CHANGED_BYTES'):self.call()
+        self.db.execute('UPDATE fixture_a SET body=?,sha256=?',old)
+        self.db.execute('INSERT INTO fixture_a VALUES(?,?)',old)
+        with self.assertRaisesRegex(f.Refused,'CHANGED_BYTES'):self.call()
+
+    def test_full_refresh_mutation_is_detected_after_prior_cached_success(self):
+        self.call();old=self.cache[self.db];self.stamp=115
+        self.validate.side_effect=lambda db:db.execute("UPDATE fixture_a SET body='changed'")
+        with self.assertRaisesRegex(f.Refused,'DURING_VALIDATION'):self.call()
+        self.assertEqual(self.cache[self.db],old)
+
+    def test_compiled_comparison_rereads_external_commits_and_never_repins(self):
+        with tempfile.TemporaryDirectory(prefix='hmd-witness-generated-') as folder:
+            file=Path(folder)/'fixture.sqlite'
+            first=sqlite3.connect(file,isolation_level=None)
+            second=sqlite3.connect(file,isolation_level=None)
+            try:
+                self.db.commit();self.db.backup(first);self.call(first)
+                second.execute('BEGIN');second.execute("UPDATE fixture_a SET body='rolled-back'")
+                second.rollback();self.assertEqual(self.call(first),1234)
+                old=self.cache[first]
+                changed=json.dumps({'witness':'new-valid-digest'})
+                second.execute('UPDATE fixture_a SET body=?,sha256=?',
+                    (changed,hashlib.sha256(changed.encode()).hexdigest()))
+                with self.assertRaisesRegex(f.Refused,'CHANGED_BYTES'):self.call(first)
+                self.assertEqual(self.cache[first],old)
+            finally:
+                first.close();second.close()
+
+    def test_exact_comparison_cannot_expand_table_fence_or_accept_unpinned_types(self):
+        rows=w.snapshot(self.db,self.tables)
+        for tables,values in [(tuple('a'+str(i) for i in range(17)),rows),
+                (self.tables,rows[:1]),(self.tables,((0,b'{}','0'*64),rows[1])),
+                (self.tables,((False,'{}','0'*64),rows[1])),
+                (self.tables,((0,'x'*65537,'0'*64),rows[1]))]:
+            with self.subTest(tables=tables),self.assertRaises(f.Refused):w.exact_query(tables,values)
 
     def test_any_live_body_or_hash_change_refused_even_with_valid_rehash(self):
         for table in self.tables:

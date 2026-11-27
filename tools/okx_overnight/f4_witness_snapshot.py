@@ -1,7 +1,8 @@
 """Exact live witness bytes, not cached admission or a new authority.
 
-One bounded SQLite statement re-reads ALL pinned rows on every call. Only
-unchanged, already authenticated bytes avoid JSON/hash work. Full authority
+One bounded SQLite statement re-reads ALL pinned rows on every call. Exact
+BLOB comparisons happen inside SQLite after initial authentication; no full
+proof payload is transferred back to Python on an unchanged call. Full authority
 validation still runs initially and every15s, with a second snapshot after it.
 The caller continues its mutable STOP/clock/lease/ACK/resource checks unchanged.
 """
@@ -33,6 +34,36 @@ def snapshot(db,tables):
     return rows
 
 
+def exact_query(tables,rows):
+    """Compile only authenticated bytes, never an observed replacement pin.
+
+    Hex literals avoid SQL escaping/collation and repeated large parameter
+    binding. SQLite's prepared statement still reads EVERY live row on each
+    execution. LIMIT2 exposes duplicates; NULL/BLOB/type changes compare false.
+    The existing sixteen-table/64KiB-per-body fence is not enlarged.
+    """
+    query(tables)  # Same bounded identifier validation as the initial read.
+    f.require(type(rows) is tuple and len(rows)==len(tables),
+        'F4_WITNESS_EXACT_COMPARISON_INVENTORY')
+    branches=[]
+    for i,(table,row) in enumerate(zip(tables,rows)):
+        f.require(type(row) is tuple and len(row)==3 and type(row[0]) is int
+            and row[0]==i and type(row[1]) is str and len(row[1].encode())<=65536
+            and type(row[2]) is str and len(row[2])==64,
+            'F4_WITNESS_EXACT_COMPARISON_PIN_TYPES')
+        body,pin=row[1].encode().hex(),row[2].encode().hex()
+        branches.append('SELECT '+str(i)+',matched FROM (SELECT CASE WHEN '
+            "typeof(body)='text' AND CAST(body AS BLOB)=X'"+body+"' AND "
+            "typeof(sha256)='text' AND CAST(sha256 AS BLOB)=X'"+pin+"' "
+            'THEN 1 ELSE 0 END AS matched FROM '+table+' LIMIT 2)')
+    return ' UNION ALL '.join(branches)+' ORDER BY 1'
+
+
+def exact_matches(db,statement,count):
+    return tuple(tuple(row) for row in db.execute(statement).fetchall())==tuple(
+        (i,1) for i in range(count))
+
+
 def deadline(db,*,cache,read_records,validate,now,deadline_epoch):
     """The private cache belongs to ONE explicit authority/context, max4DBs.
 
@@ -46,19 +77,20 @@ def deadline(db,*,cache,read_records,validate,now,deadline_epoch):
         rows=snapshot(db,tables)
         f.require(tuple(row[2] for row in rows)==tuple(pin for _,pin in records)
             and all(type(row[1]) is str for row in rows),'F4_WITNESS_ORIGINAL_HASHED_INVENTORY')
+        statement=exact_query(tables,rows)
     else:
-        tables=previous[3];rows=snapshot(db,tables)
-        f.require(rows==previous[0],'F4_WITNESS_CHANGED_BYTES_NO_REPIN')
+        rows,tables,statement=previous[0],previous[3],previous[4]
+        f.require(exact_matches(db,statement,len(tables)),'F4_WITNESS_CHANGED_BYTES_NO_REPIN')
     stamp=now()
     f.require(type(stamp) in (int,float) and math.isfinite(stamp), 'F4_WITNESS_FINITE_MONOTONIC')
     if previous is not None:
         f.require(stamp>=previous[2],'F4_WITNESS_NO_MONOTONIC_REWIND')
     if previous is None or stamp-previous[1]>=15:
         validate(db)
-        f.require(snapshot(db,tables)==rows,'F4_WITNESS_CHANGED_DURING_VALIDATION')
+        f.require(exact_matches(db,statement,len(tables)),'F4_WITNESS_CHANGED_DURING_VALIDATION')
         checked=stamp
     else:checked=previous[1]
     # No failed check updates or inserts a cached success.
     if previous is None and len(cache)>=4:cache.popitem(last=False)
-    cache[db]=(rows,checked,stamp,tables);cache.move_to_end(db)
+    cache[db]=(rows,checked,stamp,tables,statement);cache.move_to_end(db)
     return deadline_epoch
