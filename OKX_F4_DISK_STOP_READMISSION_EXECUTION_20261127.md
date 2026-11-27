@@ -36,3 +36,22 @@ proof stubs, never asserted to be real native/matching/publication PASS.
 All preparation and queue accounting stays inside the card's500CPU-s/4GiB/
 128MiB control reserve. No refund or new market authority. Actual registration
 and frozen source pins will follow in separate evidence sections.
+
+## Actual activation and native138 freeze — separate pin boundary
+
+Source commit `9769adc2531d955c37a3ec88d049f0946130e147` registered exactly
+one new PREP. Actual authority SHA256
+`47114d8c143283b4e5d82d5a08f86b728ff05312bd6c292a0c62759cbfb2d47c`.
+All116 old rows are unchanged;8pending holds, zero new GET/market. Coordinator
+terminal exit0/MainPID0/restarts0 at the explicit freeze-only boundary.
+
+Freeze138 PASS:15.659120cgroupCPU-s/17.893852wall-s, full60CPU-s/128MiB/
+16MiB remains posted. ALL1,747 retained test IDs plus13 new fixtures =1,760;
+none removed/skipped. Config SHA256
+`83598f8f36bd41f0c67c8278f5a6ede325c70b71c3deaddde2a2e7b4e30769e8`.
+Source ZIP SHA256
+`ae9a38485e03399478439e979ff65332d2b6f876819df95807f1a74fe4c7e643`.
+Expected1,760 IDs SHA256
+`520d51a51fa65e5d24b4d4622fb273e4fc7265baff47f22667fc2bdbd5a907e8`.
+Actual new wait3s begin +3s freeze =6s; cumulative14,366/18,000s retained.
+This pin commit is not native/matching acceptance or commissioning.
