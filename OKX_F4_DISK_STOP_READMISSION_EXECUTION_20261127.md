@@ -55,3 +55,23 @@ Expected1,760 IDs SHA256
 `520d51a51fa65e5d24b4d4622fb273e4fc7265baff47f22667fc2bdbd5a907e8`.
 Actual new wait3s begin +3s freeze =6s; cumulative14,366/18,000s retained.
 This pin commit is not native/matching acceptance or commissioning.
+
+## Native138 actual PASS and native139 separate pin
+
+Actual native138 container
+`763c2349a0f93bc6d7c90807e494a06242de6b8f515e0801196c49bd2be6c927`
+exited0/noOOM/restarts0 at27Nov08:15:26UTC. ALL1,760tests PASS, zero
+failures/errors/skips;111.244250CPU-s/114.791679wall-s, peakRSS315,408KiB.
+Full posted315CPU-s/2GiB/136MiB retained, not refunded to measured usage.
+
+Freeze139 actual16.720256cgroupCPU-s/20.435931wall-s, full60CPU-s retained.
+Source commit `a2de0fc6d7e929e598b8845b72c102639966510b`, SAME source ZIP
+and1,760test-ID multiset. Config SHA256
+`c2f43808d0865863b6e7f3549c43dd0350667c9479024757855d562ffe57a386`.
+Source ZIP SHA256
+`ae9a38485e03399478439e979ff65332d2b6f876819df95807f1a74fe4c7e643`.
+Expected1,760 IDs SHA256
+`520d51a51fa65e5d24b4d4622fb273e4fc7265baff47f22667fc2bdbd5a907e8`.
+Controller terminal exit0/MainPID0/restarts0 at this pin boundary. New wait
+49s total, cumulative14,409/18,000s; shared1,800s window NOT reset. Native139
+and both matching starts remain unused. No GET, CREATE, CAS or updater yet.
