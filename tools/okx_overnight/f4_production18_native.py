@@ -235,10 +235,13 @@ if CONTEXT and CONTEXT['name']==f4r_context.CPU_CLOCK_NAME:
     NEW+=('tests.test_okx_f4cpuclock',)
 if CONTEXT and CONTEXT['name']==f4r_context.CPU_CLOCK_REPAIR_NAME:
     NEW+=('tests.test_okx_f4cpuclock','tests.test_okx_f4cpuclock_repair')
-if CONTEXT and CONTEXT['name']==f4r_context.BINDING_CONTINUATION_NAME:
+if CONTEXT and CONTEXT['name'] in f4r_context.BINDING_CONTEXTS:
     DOC='OKX_F4_BINDING_CONTINUATION_EXECUTION_20261127.md'
     NEW+=('tests.test_okx_f4cpuclock','tests.test_okx_f4cpuclock_repair',
           'tests.test_okx_f4binding_continuation')
+if CONTEXT and CONTEXT['name']==f4r_context.EXACT_NAME:
+    DOC='OKX_F4_SQLITE_EXACT_EXECUTION_20261127.md'
+    NEW+=('tests.test_okx_f4exact',)
 SOURCE_ROOTS = (MODULE, 'tools/okx_overnight/f4_production18.py',
     'tools/okx_overnight/f4complete_activation.py',
     'tools/okx_overnight/f4complete_preflight.py',
@@ -294,6 +297,8 @@ if CONTEXT and CONTEXT['name'] in f4r_context.CPU_CONTEXTS:
     SOURCE_ROOTS+=('tools/okx_overnight/f4cpu_control.py',)
 if CONTEXT and CONTEXT['name'] in f4r_context.CPU_CLOCK_CONTEXTS:
     SOURCE_ROOTS+=('tools/okx_overnight/f4cpuclock_control.py',)
+if CONTEXT and CONTEXT['name']==f4r_context.EXACT_NAME:
+    SOURCE_ROOTS+=('tools/okx_overnight/f4exact_control.py',)
 
 
 def sha(raw): return hashlib.sha256(raw).hexdigest()
@@ -313,7 +318,8 @@ def call(argv, timeout=20):
 
 
 def folder_for(attempt, memory_gib):
-    numbers=((134,135) if CONTEXT and CONTEXT['name'] in f4r_context.CPU_REPAIR_CONTEXTS else
+    numbers=((136,137) if CONTEXT and CONTEXT['name']==f4r_context.EXACT_NAME else
+        (134,135) if CONTEXT and CONTEXT['name'] in f4r_context.CPU_REPAIR_CONTEXTS else
         (132,133) if CONTEXT and CONTEXT['name'] in f4r_context.CPU_CONTEXTS else
         (130,131) if CONTEXT and CONTEXT['name']==f4r_context.MIRROR_NAME else
         (128,129) if CONTEXT and CONTEXT['name']==f4r_context.FASTPATH_NAME else
@@ -511,7 +517,8 @@ def r_prior(attempt,memory_gib):
             policy=f4r_context.authority_module(CONTEXT['name'])
             with approved.sqlite3.connect((approved.activation.RUN/'budget.sqlite').as_uri()+'?mode=ro',uri=True) as db:
                 policy.pending(db,now_ms=int(time.time()*1000))
-            first_no=(134 if CONTEXT['name'] in f4r_context.CPU_REPAIR_CONTEXTS else
+            first_no=(136 if CONTEXT['name']==f4r_context.EXACT_NAME else
+                134 if CONTEXT['name'] in f4r_context.CPU_REPAIR_CONTEXTS else
                 132 if CONTEXT['name'] in f4r_context.CPU_CONTEXTS else
                 130 if CONTEXT['name']==f4r_context.MIRROR_NAME else
                 128 if CONTEXT['name']==f4r_context.FASTPATH_NAME else
@@ -1139,6 +1146,10 @@ def freeze(attempt=1, memory_gib=2):
             from tools.okx_overnight import f4cpuclock as retained_policy
             retained=json.loads(read(f4r_context.CONTROL/retained_policy.ROOT_NAME/'native-132-2g/config.json'))['params']['expected_test_ids']
             assert len(retained)==1701 and not (Counter(retained)-Counter(ids)), 'F4CLOCK_REPAIR_ALL1701_IDS_RETAINED'
+        if CONTEXT['name']==f4r_context.EXACT_NAME:
+            from tools.okx_overnight import f4binding_continuation as retained_policy
+            retained=json.loads(read(f4r_context.CONTROL/retained_policy.ROOT_NAME/'native-134-2g/config.json'))['params']['expected_test_ids']
+            assert len(retained)==1730 and not (Counter(retained)-Counter(ids)), 'F4EXACT_ALL1730_IDS_RETAINED'
     if CONTEXT and CONTEXT['name']==f4r_context.PRODUCER_NAME:
         from collections import Counter
         qualification=json.loads(read(ROOT/'producer-contract-qualification.json'))['authority']

@@ -30,7 +30,7 @@ DATED_CAPS.update({20784:dict(cpu.terms.EXCEPTION),20785:dict(cpu.terms.EXCEPTIO
 _CACHE=OrderedDict()
 
 def __getattr__(name):return getattr(parent,name)
-def selected():return os.environ.get(c.KEY)==c.BINDING_CONTINUATION_NAME
+def selected():return os.environ.get(c.KEY) in c.BINDING_CONTEXTS
 def exists(db):return bool(db.execute('SELECT 1 FROM sqlite_master WHERE name=?',(TABLE,)).fetchone())
 def clock(now,*,initial=False):
     f.require(type(now) in (int,float) and math.isfinite(now) and cpu.FIRST<=now<PREP_END,
@@ -156,17 +156,23 @@ def retained():
         'F4BIND_FAILED_FREEZE_STOP_RETAINED')
     return dict(older=older,failed_root_sha256=old.sha(f.encoded(values)),terminal=terminal,
         additional_wait_seconds=0,retained_total_wait_seconds=RETAINED_WAIT)
-def install_executable_join(db,shared_db,*,executable_sha256,now_ms):
+def install_executable_join(db,shared_db,*,executable_sha256,now_ms,qualification_policy=None):
     from tools.okx_overnight import f4dated_authority as dated,f4cpuclock as clock_policy
     from tools.okx_overnight.f4r_authority import immutable_record
-    body,pin=pending(db,now_ms=now_ms)
+    if qualification_policy is None:
+        qualification_policy=__import__(__name__,fromlist=['pending'])
+    else:
+        from tools.okx_overnight import f4exact
+        f.require(qualification_policy is f4exact and f4exact.selected(),'F4BIND_EXACT_SUCCESSOR_QUALIFIER')
+    qualification_policy.pending(db,now_ms=now_ms)
+    body,pin=authority(db)
     f.require(_record(shared_db,TABLE)==(body,pin),'F4BIND_BOTH_LEDGER_WITNESSES')
     tables=(cpu.JOIN_TABLE,clock_policy.JOIN_TABLE,parent.JOIN_TABLE,JOIN_TABLE)
     for target in (db,shared_db):
         f.require(not any(target.execute('SELECT 1 FROM sqlite_master WHERE name=?',(t,)).fetchone()
             for t in tables),'F4BIND_ONE_UNUSED_EXECUTABLE_JOIN')
     result=dated.install_executable_join(db,shared_db,executable_sha256=executable_sha256,
-        now_ms=now_ms,qualification_policy=__import__(__name__,fromlist=['pending']))
+        now_ms=now_ms,qualification_policy=qualification_policy)
     cpu_join=dict(schema='HMD_F4_CPU_EXECUTABLE_JOIN_V1',authority_sha256=cpu.authority(db)[1],
         financial_join_sha256=result['sha256'],executable_source_zip_sha256=executable_sha256,
         financial_worker_token=cpu.WORKER_TOKEN,cpu_supplement_token=cpu.CPU_TOKEN)

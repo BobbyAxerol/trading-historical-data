@@ -83,7 +83,9 @@ CPU_NAME='F4_CPU_CONTRACT_COMPLETION_20261126'
 CPU_CLOCK_NAME='F4_CPU_CLOCK_CONTINUATION_20261127'
 CPU_CLOCK_REPAIR_NAME='F4_CPU_CLOCK_TECHNICAL_CORRECTION_20261127'
 BINDING_CONTINUATION_NAME='F4_BINDING_CLOCK_DAY_READ_CONTINUATION_20261127'
-CPU_REPAIR_CONTEXTS=(CPU_CLOCK_REPAIR_NAME,BINDING_CONTINUATION_NAME)
+EXACT_NAME='F4_SQLITE_EXACT_SUCCESSOR_20261127'
+BINDING_CONTEXTS=(BINDING_CONTINUATION_NAME,EXACT_NAME)
+CPU_REPAIR_CONTEXTS=(CPU_CLOCK_REPAIR_NAME,*BINDING_CONTEXTS)
 CPU_CLOCK_CONTEXTS=(CPU_CLOCK_NAME,*CPU_REPAIR_CONTEXTS)
 CPU_CONTEXTS=(CPU_NAME,*CPU_CLOCK_CONTEXTS)
 FASTPATH_CONTEXTS=(FASTPATH_NAME,MIRROR_NAME,*CPU_CONTEXTS)
@@ -118,6 +120,9 @@ def selected(value=None):
 
 
 def authority_module(name):
+    if name==EXACT_NAME:
+        from tools.okx_overnight import f4exact as authority
+        return authority
     if name==BINDING_CONTINUATION_NAME:
         from tools.okx_overnight import f4binding_continuation as authority
         return authority
@@ -234,7 +239,8 @@ def context():
             token=authority.TOKEN,worker_token=authority.WORKER_TOKEN,
             manifest=authority.MANIFEST,origin=CONTROL/('f4-shared/canonical-origin-stage10.json'
                 if name in DATED_CONTEXTS else 'f4-shared/canonical-origin-stage9.json'),
-            native_pair=(('native-134-2g','native-135-1g') if name in CPU_REPAIR_CONTEXTS else
+            native_pair=(('native-136-2g','native-137-1g') if name==EXACT_NAME else
+                ('native-134-2g','native-135-1g') if name in CPU_REPAIR_CONTEXTS else
                 ('native-132-2g','native-133-1g') if name in CPU_CONTEXTS else
                 ('native-130-2g','native-131-1g') if name==MIRROR_NAME else
                 ('native-128-2g','native-129-1g') if name==FASTPATH_NAME else

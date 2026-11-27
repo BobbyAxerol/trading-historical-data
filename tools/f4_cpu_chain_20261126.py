@@ -23,6 +23,8 @@ if os.environ.get(c.KEY)==c.CPU_CLOCK_REPAIR_NAME:
     from tools.okx_overnight import f4cpuclock_repair as a
 if os.environ.get(c.KEY)==c.BINDING_CONTINUATION_NAME:
     from tools.okx_overnight import f4binding_continuation as a
+if os.environ.get(c.KEY)==c.EXACT_NAME:
+    from tools.okx_overnight import f4exact as a
 
 REPO=Path('/srv/primus/src/historical-market-data')
 ROOT=c.CONTROL/a.ROOT_NAME
@@ -34,6 +36,8 @@ if os.environ.get(c.KEY)==c.CPU_CLOCK_REPAIR_NAME:
     FOLDER=c.CONTROL/'f4-cpu-clock-controller-20261127-correction-v1'
 if os.environ.get(c.KEY)==c.BINDING_CONTINUATION_NAME:
     FOLDER=c.CONTROL/'f4-binding-continuation-controller-20261127-v1'
+if os.environ.get(c.KEY)==c.EXACT_NAME:
+    FOLDER=c.CONTROL/'f4-sqlite-exact-controller-20261127-v1'
 RETAINED_PINS={
     'STOP.json':'61e07784cb93ed1af0d715147fc1e42cbe2ba254f164e3609b377c09851c63a3',
     'authority.json':'d5ddc0e79781b104807f03838e2b6daa6e7a822332abd7c91d2612bf72ab0e97',
@@ -66,6 +70,8 @@ def owner():
     if os.environ.get(c.KEY)==c.BINDING_CONTINUATION_NAME:
         f.require(os.environ.get('PRIMUS_HMD_F4_BINDING_CONTINUATION_APPROVED')=='approved',
             'F4BIND_EXPLICIT_NEW_CARD_OWNER')
+    if os.environ.get(c.KEY)==c.EXACT_NAME:
+        f.require(os.environ.get('PRIMUS_HMD_F4_SQLITE_EXACT_APPROVED')=='approved','F4EXACT_EXPLICIT_CARD_OWNER')
 def predecessor_witness():
     """Retain the exact pre-activation disk STOP; never retry its coordinator."""
     f.require({p.name for p in RETAINED_FOLDER.iterdir()}==set(RETAINED_PINS),
@@ -80,7 +86,7 @@ def predecessor_witness():
         and doc(RETAINED_FOLDER/'begin-queue-result.json')==dict(action_started=True,exit_code=1),
         'F4CPU_READMISSION_NO_CLOCK_QUOTA_WAIT_OR_START_RESET')
     if a is not ORIGINAL:
-        if os.environ.get(c.KEY)==c.BINDING_CONTINUATION_NAME:
+        if os.environ.get(c.KEY) in c.BINDING_CONTEXTS:
             return dict(files_sha256=dict(RETAINED_PINS),**a.retained())
         from tools.okx_overnight.f4cpuclock_control import retained
         return dict(files_sha256=dict(RETAINED_PINS),**retained())
@@ -172,8 +178,10 @@ def entry(action,ready_fd,go_fd):
         from tools.f4_dated_host_20261126 import bootstrap
         pin=doc(ROOT/c.context()['native_pair'][0]/'config.json')['source_zip_sha256']
         os.execv(PYTHON,[PYTHON,'-I','-B','-c',bootstrap(pin,'commission')])
-    module='tools.okx_overnight.f4cpuclock_control' if a is not ORIGINAL else 'tools.okx_overnight.f4cpu_control'
-    os.execv('/usr/bin/python3',['/usr/bin/python3','-B','-m',module,action])
+    module=('tools.okx_overnight.f4exact_control' if os.environ.get(c.KEY)==c.EXACT_NAME else
+        'tools.okx_overnight.f4cpuclock_control' if a is not ORIGINAL else 'tools.okx_overnight.f4cpu_control')
+    interpreter=PYTHON if os.environ.get(c.KEY)==c.EXACT_NAME else '/usr/bin/python3'
+    os.execv(interpreter,[interpreter,'-B','-m',module,action])
 def native_pin(action):
     """A committed pin boundary, not permission to start or retry a native."""
     f.require(action in ('native_a','native_b'),'F4CPU_EXACT_NATIVE_PIN')
