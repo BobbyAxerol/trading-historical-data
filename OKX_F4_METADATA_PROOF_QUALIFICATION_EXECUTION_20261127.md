@@ -73,3 +73,22 @@ diagnosis/card SHA. Freezer must verify that source witness, never infer a
 new financial authority from HEAD/environment or rewrite the old ledger body.
 The same queued action remains, no new intent/start; elapsed frozen/queue time
 continues to consume the unchanged cumulative wait and fixed deadline.
+
+## Actual correction activation and native142 separate pin
+
+Correction begin/freeze PASS under source commit
+`b6060d92b75c1d53810da1c62d1f3a1b36a36186`; coordinator terminal
+MainPID0/exit0. No new reservation: same immutable PREP/authority,9pending.
+Freeze142 actual16.390824cgroupCPU-s/17.110257wall-s; full60CPU-s remains
+posted. Exact inventory1,786 includes all1,760 retained IDs,10 optimization
+IDs and16 new authority/controller IDs; no removals or skips.
+
+Config SHA256
+`f9590e6bca0e16f4a13a4948127de7607911f700c0c4d8bc44edb47953f670bc`.
+Source ZIP SHA256
+`1c8cb3eb734826eb958caa1d834c52e51b83d864a526d55834a47b2e232568ed`.
+Expected1,786-ID SHA256
+`5c22293b75126cd404c72afbeae8b6a50f42d5bccaf2499806fdcf82a3614ed6`.
+Wait debits primary23s + correction350s =373s; cumulative14,826/18,000s.
+The one shared1,800s pre-native window has not begun. This separate pin
+commit is not native or matching PASS, publication or updater commissioning.
