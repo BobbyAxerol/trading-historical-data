@@ -8,3 +8,10 @@ it adds no reservations or provider requests.
 
 The freeze and its configuration hashes are recorded in separate commits.
 No runtime result below is implied by a source test or a successful freeze.
+
+## Profile 144 — 2 GiB
+
+- Source commit: `88d40d44d41197fdd8742fa23c81e34dd4d7794e`.
+- ZIP (577 members): `7a2051ea1f73e0b85f7ed94f47bc1e04e59ea4e509e3eb058afd2b8d63da33a0`.
+- Config: `0837af57acab0182606a44cd45b96a7329550e4393c44f5a07a1aba4909f1424`.
+- Test IDs (1,792, retaining all 1,786 prior IDs): `de552de6e878caa62388047717ac329311042679c33d6578866d935cd81e71ad`.
