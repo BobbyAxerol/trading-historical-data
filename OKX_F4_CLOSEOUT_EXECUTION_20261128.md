@@ -28,3 +28,36 @@ test process CPU 102.09 seconds and peak process RSS 310 MiB.
 
 The separate renewal config binds this same ZIP to the original unused
 20-request HOST hold and the audited read pin. No transport occurs at freeze.
+
+## Retained PRE-GO stop — 13:00:42 UTC
+
+The controller acquired the ordinary slot for admission and freeze. The
+exact handoff passed under the original manifest lock. Appended authority
+`a4c35232eb8d93f9c8748484ff46e1c5dd7e7abc303b236dadbec658ee69e361`
+left both reservation inventories unchanged. A RAM-only SQLite clone
+independently exercised the join and settlement path; this was not live
+commissioning. The focused source regression was 82/82 PASS.
+
+Native 144 actually exited 0 with zero OOM and zero restart. At 12:57:47 UTC
+the pre-GO resource check for native 145 refused. Host MemAvailable was
+observed at 7.55 GiB after the refusal, below the 8 GiB floor. At 12:59:56
+UTC it recovered to 9.20 GiB. A bounded re-sample retained the first STOP
+byte for byte and charged the elapsed wait; the next sample failed before
+GO at 13:00:42 UTC. At 13:01:06 UTC MemAvailable measured 6.22 GiB and the
+ordinary slot was occupied. Root and volume had 113 GiB and 1,007 GiB free.
+
+- First retained refusal SHA256: `46c595b9f27cd13595b63f50e7e58cafed9f26179f674871eaed1af2a822a38f`.
+- Current STOP SHA256: `33c928c683a7d9368bd21dac4d4ca12892a7216af1391cd843f4cab83434f872`.
+- New posted wait: 228 of 300 seconds; historical 18,001 seconds unchanged.
+- New offline starts: 1 of 4. Native 145 never posted a GO or action intent;
+  no matching, CREATE, HOST renewal or commissioning intent exists.
+- Both original PREP holds and the original WORKER remain pending at zero
+  GET and response bytes. The shared ledger has zero pending and zero
+  booked current-day work. Read manifest remains `61e8a87d…`; no timer
+  was enabled, and there was no publication or historical backfill.
+
+Keep native 144 and both refusal receipts. The next safe continuation
+needs a fresh resource admission window with the ordinary slot and stable
+8 GiB MemAvailable. Resume at native 145 only if the authenticated ZIP,
+source closure, test inventory, ledger and read pin remain acceptable.
+The remaining matching and full live FIT still precede all transport.
