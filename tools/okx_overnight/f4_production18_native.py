@@ -245,9 +245,12 @@ if CONTEXT and CONTEXT['name'] in f4r_context.EXACT_CONTEXTS:
 if CONTEXT and CONTEXT['name'] in f4r_context.DISK_CONTEXTS:
     DOC='OKX_F4_DISK_STOP_READMISSION_EXECUTION_20261127.md'
     NEW+=('tests.test_okx_f4disk',)
-if CONTEXT and CONTEXT['name'] in f4r_context.METADATA_CONTEXTS:
+if CONTEXT and CONTEXT['name'] in f4r_context.METADATA_LINEAGE:
     DOC='OKX_F4_METADATA_PROOF_QUALIFICATION_EXECUTION_20261127.md'
     NEW+=('tests.test_okx_f4metadata',)
+if CONTEXT and CONTEXT['name']==f4r_context.CLOSEOUT_28_NAME:
+    DOC='OKX_F4_CLOSEOUT_EXECUTION_20261128.md'
+    NEW+=('tests.test_okx_f4closeout28',)
 SOURCE_ROOTS = (MODULE, 'tools/okx_overnight/f4_production18.py',
     'tools/okx_overnight/f4complete_activation.py',
     'tools/okx_overnight/f4complete_preflight.py',
@@ -305,6 +308,8 @@ if CONTEXT and CONTEXT['name'] in f4r_context.CPU_CLOCK_CONTEXTS:
     SOURCE_ROOTS+=('tools/okx_overnight/f4cpuclock_control.py',)
 if CONTEXT and CONTEXT['name'] in f4r_context.EXACT_CONTEXTS:
     SOURCE_ROOTS+=('tools/okx_overnight/f4exact_control.py',)
+if CONTEXT and CONTEXT['name']==f4r_context.CLOSEOUT_28_NAME:
+    SOURCE_ROOTS+=('tools/okx_overnight/f4closeout28_control.py',)
 
 
 def sha(raw): return hashlib.sha256(raw).hexdigest()
@@ -326,6 +331,7 @@ def call(argv, timeout=20):
 def folder_for(attempt, memory_gib):
     numbers=((140,141) if CONTEXT and CONTEXT['name']==f4r_context.METADATA_NAME else
         (142,143) if CONTEXT and CONTEXT['name']==f4r_context.METADATA_CORRECTED_NAME else
+        (144,145) if CONTEXT and CONTEXT['name']==f4r_context.CLOSEOUT_28_NAME else
         (138,139) if CONTEXT and CONTEXT['name']==f4r_context.DISK_NAME else
         (136,137) if CONTEXT and CONTEXT['name']==f4r_context.EXACT_NAME else
         (134,135) if CONTEXT and CONTEXT['name'] in f4r_context.CPU_REPAIR_CONTEXTS else
@@ -528,6 +534,7 @@ def r_prior(attempt,memory_gib):
                 policy.pending(db,now_ms=int(time.time()*1000))
             first_no=(140 if CONTEXT['name']==f4r_context.METADATA_NAME else
                 142 if CONTEXT['name']==f4r_context.METADATA_CORRECTED_NAME else
+                144 if CONTEXT['name']==f4r_context.CLOSEOUT_28_NAME else
                 138 if CONTEXT['name']==f4r_context.DISK_NAME else
                 136 if CONTEXT['name']==f4r_context.EXACT_NAME else
                 134 if CONTEXT['name'] in f4r_context.CPU_REPAIR_CONTEXTS else
@@ -1168,10 +1175,13 @@ def freeze(attempt=1, memory_gib=2):
             from tools.okx_overnight import f4exact as retained_policy
             retained=json.loads(read(f4r_context.CONTROL/retained_policy.ROOT_NAME/'native-136-2g/config.json'))['params']['expected_test_ids']
             assert len(retained)==1747 and not (Counter(retained)-Counter(ids)), 'F4DISK_ALL1747_IDS_RETAINED'
-        if CONTEXT['name'] in f4r_context.METADATA_CONTEXTS:
+        if CONTEXT['name'] in f4r_context.METADATA_LINEAGE:
             from tools.okx_overnight import f4disk as retained_policy
             retained=json.loads(read(f4r_context.CONTROL/retained_policy.ROOT_NAME/'native-138-2g/config.json'))['params']['expected_test_ids']
             assert len(retained)==1760 and len(ids)>=1770 and not (Counter(retained)-Counter(ids)), 'F4META_ALL1760_PLUS10_IDS_RETAINED'
+        if CONTEXT['name']==f4r_context.CLOSEOUT_28_NAME:
+            retained=json.loads(read(f4r_context.CONTROL/policy.parent.ROOT_NAME/'correction/native-142-2g/config.json'))['params']['expected_test_ids']
+            assert len(retained)==1786 and not (Counter(retained)-Counter(ids)), 'F4C28_ALL1786_IDS_RETAINED'
     if CONTEXT and CONTEXT['name']==f4r_context.PRODUCER_NAME:
         from collections import Counter
         qualification=json.loads(read(ROOT/'producer-contract-qualification.json'))['authority']

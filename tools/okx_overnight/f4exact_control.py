@@ -197,7 +197,11 @@ if __name__=='__main__':
     import sys
     if sys.argv[1:]==['clones']:print(json.dumps(clones()))
     elif sys.argv[1:]==['begin']:
-        metadata_correction() if os.environ.get(c.KEY)==c.METADATA_CORRECTED_NAME else begin()
+        if os.environ.get(c.KEY)==c.CLOSEOUT_28_NAME:
+            from tools.okx_overnight.f4closeout28_control import begin as closeout_begin
+            closeout_begin()
+        elif os.environ.get(c.KEY)==c.METADATA_CORRECTED_NAME:metadata_correction()
+        else:begin()
     elif len(sys.argv)==2:
         from tools.okx_overnight.f4rewindow_control import run
         f.require(a.selected() and sys.argv[1] in a.plan()['actions'],'F4EXACT_APPROVED_ACTION');run(sys.argv[1])

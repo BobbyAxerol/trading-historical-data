@@ -55,6 +55,7 @@ def command(name):
             else 108 if os.environ[c.KEY]==c.WINDOW_NAME else 110 if os.environ[c.KEY]==c.WINDOW_CORRECTED_NAME
             else 104 if os.environ[c.KEY]==c.REWINDOW_NAME else 106)
         second=name.endswith('_b')
+        if os.environ[c.KEY]==c.CLOSEOUT_28_NAME:first=144
         args+= (str(first+int(second)), '1' if second else '2')
     return args
 
@@ -292,6 +293,10 @@ def run(name):
             local=allocation(c.CONTROL/a.ROOT_NAME)['allocated_bytes']
             if local>a.PREP['output_bytes']:
                 result['status']='STOP_RETAINED';result['accounting_fault']='METADATA_BOTH_GROUPS_ALL_OUTPUT_CAP'
+        if os.environ.get(c.KEY)==c.CLOSEOUT_28_NAME:
+            local=facts['allocated_bytes']+allocation(c.CONTROL/a.parent.ROOT_NAME)['allocated_bytes']
+            if local>a.PREP['output_bytes']:
+                result['status']='STOP_RETAINED';result['accounting_fault']='CLOSEOUT_COMBINED_PREP_OUTPUT_CAP'
         if host_cpu<0 or host_cpu>posted['upper']['cpu_millis']*1000 or physical>a.PRICING_PREP['output_bytes']:
             result['status']='STOP_RETAINED';result['accounting_fault']='POSTED_RESOURCE_UPPER_EXCEEDED'
         exclusive_json(root/('action-'+name+'-result.json'),result)

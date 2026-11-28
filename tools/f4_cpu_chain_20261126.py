@@ -29,6 +29,8 @@ if os.environ.get(c.KEY)==c.DISK_NAME:
     from tools.okx_overnight import f4disk as a
 if os.environ.get(c.KEY) in c.METADATA_CONTEXTS:
     from tools.okx_overnight import f4metadata as a
+if os.environ.get(c.KEY)==c.CLOSEOUT_28_NAME:
+    from tools.okx_overnight import f4closeout28 as a
 
 REPO=Path('/srv/primus/src/historical-market-data')
 ROOT=c.CONTROL/a.ROOT_NAME
@@ -47,6 +49,8 @@ if os.environ.get(c.KEY)==c.DISK_NAME:
 if os.environ.get(c.KEY) in c.METADATA_CONTEXTS:
     ROOT=c.context()['root']
     FOLDER=c.CONTROL/a.ROOT_NAME/('primary-controller' if os.environ[c.KEY]==c.METADATA_NAME else 'correction-controller')
+if os.environ.get(c.KEY)==c.CLOSEOUT_28_NAME:
+    FOLDER=c.CONTROL/(a.ROOT_NAME+'-controller')
 RETAINED_PINS={
     'STOP.json':'61e07784cb93ed1af0d715147fc1e42cbe2ba254f164e3609b377c09851c63a3',
     'authority.json':'d5ddc0e79781b104807f03838e2b6daa6e7a822332abd7c91d2612bf72ab0e97',
@@ -84,14 +88,20 @@ def owner():
     if os.environ.get(c.KEY)==c.DISK_NAME:
         f.require(os.environ.get('PRIMUS_HMD_F4_SQLITE_EXACT_APPROVED')=='approved'
             and os.environ.get('PRIMUS_HMD_F4_DISK_READMISSION_APPROVED')=='approved','F4DISK_EXPLICIT_CARD_OWNER')
-    if os.environ.get(c.KEY) in c.METADATA_CONTEXTS:
+    if os.environ.get(c.KEY) in c.METADATA_LINEAGE:
         f.require(os.environ.get('PRIMUS_HMD_F4_SQLITE_EXACT_APPROVED')=='approved'
             and os.environ.get('PRIMUS_HMD_F4_METADATA_PROOF_APPROVED')=='approved','F4META_EXPLICIT_CARD_OWNER')
         for key in ('PRIMUS_HMD_FINISH_F_APPROVED','PRIMUS_HMD_F4_PRODUCTION_20261118_APPROVED',
             'PRIMUS_HMD_F4_REWINDOW_APPROVED'):
             f.require(os.environ.get(key)=='approved','F4META_INHERITED_LAUNCH_CONTRACT_'+key)
+    if os.environ.get(c.KEY)==c.CLOSEOUT_28_NAME:
+        f.require(os.environ.get(a.APPROVAL)=='approved','F4C28_EXPLICIT_APPROVED_CARD')
 def predecessor_witness():
     """Retain the exact pre-activation disk STOP; never retry its coordinator."""
+    if os.environ.get(c.KEY)==c.CLOSEOUT_28_NAME:
+        from tools.okx_overnight.f4closeout28_control import CONTROLLER
+        f.require(sha(read(CONTROLLER/'STOP.json'))==a.STOP_PIN,'F4C28_OLD_STOP_UNCHANGED')
+        return dict(stop_sha256=a.STOP_PIN,additional_wait_seconds=0)
     f.require({p.name for p in RETAINED_FOLDER.iterdir()}==set(RETAINED_PINS),
         'F4CPU_EXACT_RETAINED_PRE_ADMISSION_FILES')
     f.require(all(sha(read(RETAINED_FOLDER/name))==pin for name,pin in RETAINED_PINS.items()),
@@ -116,7 +126,11 @@ def charges():
     return [predecessor_witness()['additional_wait_seconds']]+[
         doc(p)['wait_seconds_upper'] for folder in folders for p in folder.glob('*-wait-debit.json')]
 def authenticated():
-    owner();clock(time.time());value=doc(FOLDER/'authority.json')
+    owner()
+    if os.environ.get(c.KEY)==c.CLOSEOUT_28_NAME:
+        a.clock(time.time(),initial=not (ROOT/'activation-result.json').exists())
+    else:clock(time.time())
+    value=doc(FOLDER/'authority.json')
     f.require(not (FOLDER/'STOP.json').exists() and value['proposal_sha256']==a.PROPOSAL
         and value['source_sha256']==sha(read(REPO/MODULE))
         and value['retained_wait_seconds']==a.RETAINED_WAIT+predecessor_witness()['additional_wait_seconds']
@@ -250,7 +264,9 @@ def full_fit(action):
     from tools.okx_overnight import f4_production18_control as control,f4full_pricing as pricing
     from tools.okx_overnight import f4finish_fit as fit,f4_calendar_forecast as cal,f4window_control as window,f4cache_prefreeze
     from tools import f4_dated_host_20261126 as host
-    clock(time.time());a.health()
+    if os.environ.get(c.KEY)==c.CLOSEOUT_28_NAME:a.clock(time.time())
+    else:clock(time.time())
+    a.health()
     f.require(sha(read(ctl.activation.PHYSICAL/'storage/_primus_metadata/release_manifest.json'))==a.MANIFEST,
         'F4CPU_QUEUE_UNCHANGED_MANIFEST')
     qualified=control.qualified_source()
@@ -306,6 +322,100 @@ def native_pin(action):
         and sha(raw).encode() in card and config['source_zip_sha256'].encode() in card
         and config['params']['expected_test_ids_sha256'].encode() in card,
         'F4CPU_SEPARATE_COMMITTED_NATIVE_PINS_BEFORE_INTENT')
+
+
+def closeout_queue(action):
+    """One nonwaiting ordinary-slot attempt. A pre-GO refusal is not a start."""
+    authenticated()
+    f.require(action in ACTIONS and not (FOLDER/(action+'-entry.json')).exists()
+        and not (FOLDER/(action+'-queue-result.json')).exists(),'F4C28_NO_ADMITTED_ACTION_RETRY')
+    if action.startswith('native_'):
+        native_pin(action)
+        receipt=ROOT/('memory-'+action+'.json')
+        if not receipt.exists():closeout_memory(action)
+    rr,rw=os.pipe();gr,gw=os.pipe();started=time.monotonic();sent=False;child=None
+    attempt=len(list(FOLDER.glob(action+'-pre-go-*-wait-debit.json')))+1
+    label=action+'-pre-go-'+str(attempt)
+    budget=min(15,wait_remaining(charges()))
+    f.require(budget>0,'F4C28_PRE_GO_WAIT_BUDGET_EXHAUSTED')
+    argv=['/usr/local/bin/primus-build','--',PYTHON,'-B','-m','tools.f4_cpu_chain_20261126',
+        'entry',action,str(rw),str(gr)]
+    try:
+        child=subprocess.Popen(argv,pass_fds=(rw,gr),cwd=REPO)
+        os.close(rw);rw=-1;os.close(gr);gr=-1
+        readable,_,_=select.select([rr],[],[],budget)
+        status=os.read(rr,1) if readable else b''
+        if status==b'R':
+            authenticated()
+            if action.startswith('native_'):
+                values=doc(ROOT/('memory-'+action+'.json'))['samples']
+                f.require(resource_ready() and 0<=time.time()-values[-1]['epoch']<=60,'F4C28_FRESH_NATIVE_RESOURCE')
+            upper=math.ceil(time.monotonic()-started)
+            wait_remaining(charges()+[upper])
+            put(FOLDER/(label+'-wait-debit.json'),dict(wait_seconds_upper=upper,epoch=time.time(),go=True))
+            os.write(gw,b'G');sent=True
+            code=child.wait()
+            put(FOLDER/(action+'-queue-result.json'),dict(exit_code=code,action_started=True))
+            f.require(code==0,'F4C28_ACTION_FAILED_RETAINED_NO_RETRY')
+            return True
+        if readable and child.wait(timeout=2)==75:return False
+        raise ValueError('F4C28_ORDINARY_SLOT_DID_NOT_ADMIT')
+    finally:
+        if not sent:
+            if child is not None and child.poll() is None:
+                # Only close our private GO channel. The child has no action
+                # authority without receiving GO; never terminate foreign work.
+                os.close(gw);gw=-1
+            put(FOLDER/(label+'-wait-debit.json'),dict(wait_seconds_upper=math.ceil(time.monotonic()-started),
+                epoch=time.time(),go=False))
+        for fd in (rr,rw,gr,gw):
+            if fd>=0:os.close(fd)
+
+
+def closeout_memory(action):
+    # Sampling never holds the build slot. Both profiles share the fixed
+    # 1800-second original RAM admission window.
+    path=ROOT/'resource-admission-attempt.json';started=time.time()
+    if not path.exists():put(path,dict(epoch=started,end_epoch=min(started+a.RAM_WINDOW_SECONDS,a.PREP_END)))
+    window=doc(path);samples=[]
+    try:
+        f.require(wait_remaining(charges())>=32,'F4C28_RAM_SAMPLE_WAIT_BUDGET')
+        for i in range(3):
+            if i:time.sleep(15.05)
+            stamp=time.time();a.ram_clock(window['epoch'],window['end_epoch'],stamp)
+            f.require(resource_ready(),'F4C28_MEMORY_DISK_OR_INODE_FLOOR')
+            samples.append(dict(epoch=stamp,bytes=available_memory()))
+        put(ROOT/('memory-'+action+'.json'),dict(native=action,samples=samples,
+            first_wait_epoch=doc(ROOT/'memory-wait-first.json')['epoch'],
+            end_epoch=window['end_epoch'],no_idle_slot=True))
+    finally:
+        put(FOLDER/(action+'-memory-'+str(time.time_ns())+'-wait-debit.json'),
+            dict(wait_seconds_upper=math.ceil(time.time()-started),epoch=time.time()))
+    wait_remaining(charges())
+
+
+def closeout_main(args):
+    f.require(len(args)==2 and args[0]=='closeout' and args[1] in ACTIONS,'F4C28_EXACT_COORDINATOR_ACTION')
+    action=args[1]
+    if action=='begin' and not FOLDER.exists():activate()
+    for prior in ACTIONS[:ACTIONS.index(action)]:
+        f.require(doc(FOLDER/(prior+'-queue-result.json'))==dict(exit_code=0,action_started=True),
+            'F4C28_REAL_PRECEDING_ACTION_REQUIRED')
+    try:
+        if not closeout_queue(action):
+            print(json.dumps(dict(status='SLOT_BUSY_BEFORE_ACTION',action=action)),flush=True)
+            return 75
+        if action=='commission':
+            from tools.f4_dated_host_20261126 import launch_follow
+            pin=doc(ROOT/c.context()['native_pair'][0]/'config.json')['source_zip_sha256']
+            launch_follow(pin)
+    except BaseException as error:
+        put(FOLDER/'STOP.json',dict(status='STOP_RETAINED_NO_RETRY',action=action,
+            message=str(error)[:2048],epoch=time.time()))
+        raise
+    return 0
+
+
 def queue(action):
     if os.environ.get(c.KEY) in c.DISK_CONTEXTS and action.startswith('native_'):
         return disk_native_queue(action)
@@ -374,6 +484,7 @@ def phase(command):
 def main():
     args=sys.argv[1:]
     if len(args)==4 and args[0]=='entry':return entry(args[1],int(args[2]),int(args[3]))
+    if os.environ.get(c.KEY)==c.CLOSEOUT_28_NAME:return closeout_main(args)
     f.require(len(args)==1,'F4CPU_EXACT_COORDINATOR_COMMAND')
     actions,status=phase(args[0])
     resource.setrlimit(resource.RLIMIT_CPU,(29,6000))
@@ -387,4 +498,4 @@ def main():
         pin=doc(ROOT/c.context()['native_pair'][0]/'config.json')['source_zip_sha256'];launch_follow(pin)
     print(json.dumps(dict(status=status)),flush=True)
 
-if __name__=='__main__':main()
+if __name__=='__main__':sys.exit(main())

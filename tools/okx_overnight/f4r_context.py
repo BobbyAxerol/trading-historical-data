@@ -88,7 +88,9 @@ DISK_NAME='F4_DISK_STOP_READMISSION_20261127'
 METADATA_NAME='F4_METADATA_PROOF_QUALIFICATION_20261127'
 METADATA_CORRECTED_NAME=METADATA_NAME+'_CORRECTED'
 METADATA_CONTEXTS=(METADATA_NAME,METADATA_CORRECTED_NAME)
-DISK_CONTEXTS=(DISK_NAME,*METADATA_CONTEXTS)
+CLOSEOUT_28_NAME='F4_CLOSEOUT_20261128'
+METADATA_LINEAGE=(*METADATA_CONTEXTS,CLOSEOUT_28_NAME)
+DISK_CONTEXTS=(DISK_NAME,*METADATA_LINEAGE)
 EXACT_CONTEXTS=(EXACT_NAME,*DISK_CONTEXTS)
 BINDING_CONTEXTS=(BINDING_CONTINUATION_NAME,*EXACT_CONTEXTS)
 CPU_REPAIR_CONTEXTS=(CPU_CLOCK_REPAIR_NAME,*BINDING_CONTEXTS)
@@ -126,6 +128,9 @@ def selected(value=None):
 
 
 def authority_module(name):
+    if name==CLOSEOUT_28_NAME:
+        from tools.okx_overnight import f4closeout28 as authority
+        return authority
     if name in METADATA_CONTEXTS:
         from tools.okx_overnight import f4metadata as authority
         return authority
@@ -255,6 +260,7 @@ def context():
                 if name in DATED_CONTEXTS else 'f4-shared/canonical-origin-stage9.json'),
             native_pair=(('native-140-2g','native-141-1g') if name==METADATA_NAME else
                 ('native-142-2g','native-143-1g') if name==METADATA_CORRECTED_NAME else
+                ('native-144-2g','native-145-1g') if name==CLOSEOUT_28_NAME else
                 ('native-138-2g','native-139-1g') if name==DISK_NAME else
                 ('native-136-2g','native-137-1g') if name==EXACT_NAME else
                 ('native-134-2g','native-135-1g') if name in CPU_REPAIR_CONTEXTS else

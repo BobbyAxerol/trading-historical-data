@@ -109,7 +109,8 @@ class DiskReadmission(unittest.TestCase):
         from tools import f4_cpu_chain_20261126 as chain
         from tools.okx_overnight import f4commission_control as ctl
         for refusal,native_exit,expected_starts in ((75,0,2),(1,0,1),(75,2,2)):
-            now=time.time();samples=[dict(epoch=now-v,bytes=9*f.GIB) for v in (30,15,0)]
+            now=a.WAIT_END-120
+            samples=[dict(epoch=now-v,bytes=9*f.GIB) for v in (30,15,0)]
             initial=dict(samples=samples,end_epoch=now+1800)
             records={};children=[]
             class Child:
@@ -133,6 +134,7 @@ class DiskReadmission(unittest.TestCase):
                     ('charges',[]),('resource_ready',True),('available_memory',9*f.GIB),('read',b'{}')):
                     stack.enter_context(patch.object(chain,name,return_value=value))
                 stack.enter_context(patch.object(chain,'doc',side_effect=document))
+                stack.enter_context(patch.object(chain.time,'time',return_value=now))
                 stack.enter_context(patch.object(chain,'put',side_effect=lambda path,v:records.setdefault(path.name,v)))
                 stack.enter_context(patch.object(chain.subprocess,'Popen',side_effect=Child))
                 stack.enter_context(patch.object(chain.select,'select',side_effect=lambda readers,*args:(readers,[],[])))

@@ -21,6 +21,7 @@ UNIT='primus-hmd-okx-f4-dated-recovery-waiter-20261126.service'
 if os.environ.get(c.KEY)==c.FASTPATH_NAME:UNIT='primus-hmd-okx-f4-fastpath-waiter-20261126.service'
 if os.environ.get(c.KEY)==c.MIRROR_NAME:UNIT='primus-hmd-okx-f4-shared-mirror-waiter-20261126.service'
 if os.environ.get(c.KEY) in c.CPU_CONTEXTS:UNIT='primus-hmd-okx-f4-cpu-contract-waiter-20261126.service'
+if os.environ.get(c.KEY)==c.CLOSEOUT_28_NAME:UNIT='primus-hmd-okx-f4-closeout-waiter-20261128.service'
 
 
 def read(path,cap=4*1024**2):return finance.read(path,cap)

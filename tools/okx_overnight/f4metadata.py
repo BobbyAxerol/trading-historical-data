@@ -28,7 +28,7 @@ PARENT_FAILURE='F4_METADATA_PROOF_PREDECESSOR_FULL_PREP_RETAINED'
 _CACHE=OrderedDict()
 
 def __getattr__(name):return getattr(parent,name)
-def selected():return os.environ.get(c.KEY) in c.METADATA_CONTEXTS
+def selected():return os.environ.get(c.KEY) in c.METADATA_LINEAGE
 def clock(now,*,initial=False):
     parent.clock(now,initial=initial)
     if initial:f.require(now+whole_plan()['wall_seconds']<parent.PREP_END,'F4META_ENTIRE_DOUBLE_GROUP_CLOCK_FIT')
@@ -93,7 +93,10 @@ def old_pending(db):
     f.require({r[0] for r in db.execute("SELECT token FROM reservations WHERE state='PENDING'")}
         -{TOKEN}==original_holds(),'F4META_EIGHT_RETAINED_HOLDS')
 def pending(db,*,now_ms):
-    value=authority(db);f._meta(db,parent.BINDING,now_ms);parent.clock(now_ms/1000);old_pending(db)
+    parent.clock(now_ms/1000)
+    return retained_preparation(db,now_ms=now_ms)
+def retained_preparation(db,*,now_ms):
+    value=authority(db);f._meta(db,parent.BINDING,now_ms);old_pending(db)
     row=db.execute('SELECT stage,kind,source_sha,reserved,actual,state,fault,gets,response FROM reservations WHERE token=?',(TOKEN,)).fetchone()
     f.require(row is not None and row[:3]==('F4','PREP',value[0]['source_sha256'])
         and __import__('json').loads(row[3])==PREP and row[4:]==(None,'PENDING',None,0,0),
@@ -136,13 +139,19 @@ def shared_caps(db,*,now_ms,base,complete):
 def runtime_binding(db,receipt):
     f.require(authority(db)==(receipt['authority'],receipt['sha256']),'F4META_AUTHENTIC_RUNTIME_BINDING')
     return parent.BINDING
-def install_executable_join(db,shared_db,*,executable_sha256,now_ms):
+def install_executable_join(db,shared_db,*,executable_sha256,now_ms,qualification_policy=None):
     from tools.okx_overnight.f4r_authority import immutable_record
-    body,pin=pending(db,now_ms=now_ms)
+    if qualification_policy is None:
+        qualification_policy=__import__(__name__,fromlist=['pending'])
+    else:
+        from tools.okx_overnight import f4closeout28
+        f.require(qualification_policy is f4closeout28 and f4closeout28.selected(),
+            'F4META_EXACT_CLOSEOUT_QUALIFIER')
+    qualification_policy.pending(db,now_ms=now_ms);body,pin=authority(db)
     f.require(_record(shared_db,TABLE)==(body,pin),'F4META_BOTH_LEDGERS_SAME_WITNESS')
     for target in (db,shared_db):f.require(not target.execute('SELECT 1 FROM sqlite_master WHERE name=?',(JOIN_TABLE,)).fetchone(),'F4META_ONE_JOIN')
     result=parent.install_executable_join(db,shared_db,executable_sha256=executable_sha256,
-        now_ms=now_ms,qualification_policy=__import__(__name__,fromlist=['pending']))
+        now_ms=now_ms,qualification_policy=qualification_policy)
     value=dict(schema='HMD_F4_METADATA_PROOF_JOIN_V1',authority_sha256=pin,
         parent_join_sha256=_record(db,parent.JOIN_TABLE)[1],executable_source_zip_sha256=executable_sha256)
     for target in (db,shared_db):
@@ -155,7 +164,10 @@ def financial_source(db,*,token,executable_sha256):
         'F4META_QUALIFIED_FINANCIAL_JOIN')
     return parent.financial_source(db,token=token,executable_sha256=executable_sha256)
 def settle_preparation(db,*,now_ms):
-    pending(db,now_ms=now_ms);cpu=parent.cpu
+    pending(db,now_ms=now_ms)
+    settle_retained_preparation(db,now_ms=now_ms)
+def settle_retained_preparation(db,*,now_ms):
+    cpu=parent.cpu
     rows=((cpu.parent.parent.parent.TOKEN,cpu.parent.parent.parent.PREP,'FAILED','F4_PRIOR_MATCHING_CPU_PHASE_STOP'),
         (cpu.parent.parent.TOKEN,cpu.parent.parent.PREP,'PASS',None),
         (cpu.TOKEN,cpu.PREP,'FAILED','F4_SQLITE_EXACT_PREDECESSOR_CPU_STOP'),
