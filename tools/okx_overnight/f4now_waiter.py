@@ -19,6 +19,7 @@ NOT_BEFORE=a.FIRST  # No mandatory next-day wait; exact retained original clock.
 FOLDER=r.ROOT/'waiter'
 UNIT='primus-hmd-okx-f4-now-waiter-20261119.service'
 UNIT_PREFIX='primus-hmd-okx-f4-now-'
+LIVE=('activating','active','reloading','deactivating')
 if os.environ.get(c.KEY) in c.JOURNAL_CONTEXTS:
     UNIT_PREFIX='primus-hmd-okx-f4-journal-'
     UNIT=UNIT_PREFIX+'waiter-20261119.service'
@@ -90,7 +91,7 @@ def scheduled_complete(folder,facts):
     """A publication receipt is visible before inclusive settlement and exit."""
     assert (facts['LoadState']=='loaded' and facts['Result'] in ('success','')
         and facts['ExecMainStatus']==facts['NRestarts']=='0'), 'F4_SCHEDULED_UNIT_FAILED_OR_LOST'
-    if facts['ActiveState'] in ('activating','active','reloading','deactivating'):
+    if facts['ActiveState'] in LIVE:
         return False
     assert facts['ActiveState']=='inactive', 'F4_SCHEDULED_UNIT_NOT_CLEAN'
     clean(facts)
@@ -210,23 +211,36 @@ class Waiter:
     def observe(self):
         from tools.okx_overnight import n2_services
         folder=r.SHARED/'foreman'
-        paths=list(folder.glob('*/result.json'));assert len(paths)<=1024
-        for path in paths:
+        events=list(folder.iterdir());assert len(events)<=1024
+        for event in events:
+            path=event/'result.json'
             if str(path) in self.cache:continue
-            value=read(path);self.cache.add(str(path))
-            if value['status'] in ('WAITING_NORMAL_SHARED_SLOT_NO_WORK_STARTED','WAITING_PRE_WORK_ADMISSION_NO_WORK_STARTED'):continue
+            mode,sep,invocation=event.name.rpartition('-')
+            assert (sep and mode in n2_services.MODES and len(invocation)==32
+                and all(k in '0123456789abcdef' for k in invocation)), 'F4_ONGOING_FOREMAN_EVENT_ID'
+            facts=show(n2_services.name(mode)+'.service')
+            if facts['ActiveState'] in LIVE:
+                # The root controller creates result.json before its own
+                # observation transaction commits. Neither a file nor the
+                # earlier worker exit proves the root controller is done.
+                continue
+            clean(facts)
+            assert (facts['LoadState']=='loaded' and facts['ActiveState']=='inactive'
+                and int(facts['ExecMainExitTimestampMonotonic'])>0), 'F4_ONGOING_FOREMAN_REAL_TERMINAL'
+            assert path.is_file(), 'F4_ONGOING_FOREMAN_TERMINAL_WITHOUT_RESULT'
+            value=read(path)
+            assert value['mode']==mode, 'F4_ONGOING_FOREMAN_RESULT_MODE'
+            if value['status'] in ('WAITING_NORMAL_SHARED_SLOT_NO_WORK_STARTED','WAITING_PRE_WORK_ADMISSION_NO_WORK_STARTED'):
+                self.cache.add(str(path));continue
             assert value['status']=='F4_ACTUAL_SCHEDULED_ONGOING_CYCLE_SETTLED'
-            mode=value['mode'];report=value['report']
-            assert mode in n2_services.MODES and report['source_zip_sha256']==self.pin
+            report=value['report']
+            assert report['source_zip_sha256']==self.pin
             assert value['scheduled_execution_observed'] is True
             facts=show(value['actual_unit']['Id']);clean(facts)
             self.observed.setdefault(mode,dict(path=str(path),sha256=r.sha(r.read(path,65536)),
                 archive_idle_only=bool(report.get('actual_archive_idle')),
                 bounded_idle=bool(report.get('actual_bounded_idle'))))
-        for path in folder.glob('*/intent.json'):
-            if (path.parent/'result.json').exists():continue
-            mode=read(path)['mode'];facts=show(n2_services.name(mode)+'.service')
-            assert facts['ActiveState'] in ('active','activating')
+            self.cache.add(str(path))
 
     def run(self):
         canary=scheduled=installed=False;scheduled_queued=False

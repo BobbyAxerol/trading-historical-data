@@ -266,6 +266,44 @@ class Context(unittest.TestCase):
             self.assertEqual([c.args[0].name for c in read.call_args_list],
                 ['host-cycle-result.json','inclusive-host-settlement.json'])
 
+    def test_ongoing_ignores_partial_foreman_receipt_until_root_exit(self):
+        from tools.okx_overnight import f4now_waiter as w,n2_services
+        with tempfile.TemporaryDirectory() as folder:
+            shared=Path(folder)
+            event=shared/'foreman'/('venue-'+'a'*32)
+            event.mkdir(parents=True)
+            result=event/'result.json';result.write_text('{')
+            waiter=object.__new__(w.Waiter)
+            waiter.pin='c'*64;waiter.observed={};waiter.cache=set()
+            unit=n2_services.name('venue')+'.service';worker='fixture-worker.service'
+            terminal=dict(LoadState='loaded',Result='success',ExecMainStatus='0',
+                NRestarts='0',MainPID='0',ActiveState='inactive',ExecMainExitTimestampMonotonic='456')
+            with patch.object(w.r,'SHARED',shared),patch.object(w,'show') as show:
+                show.return_value=dict(terminal,ActiveState='activating',MainPID='321')
+                waiter.observe()
+                show.assert_called_once_with(unit)
+                self.assertFalse(waiter.observed)
+                self.assertFalse(waiter.cache)
+                result.write_text(json.dumps(dict(status='F4_ACTUAL_SCHEDULED_ONGOING_CYCLE_SETTLED',
+                    mode='venue',scheduled_execution_observed=True,actual_unit=dict(Id=worker),
+                    report=dict(source_zip_sha256=waiter.pin))))
+                show.reset_mock();show.side_effect=[terminal,terminal]
+                waiter.observe()
+                self.assertEqual([args.args[0] for args in show.call_args_list],[unit,worker])
+                self.assertEqual(waiter.observed['venue']['sha256'],hashlib.sha256(result.read_bytes()).hexdigest())
+                self.assertIn(str(result),waiter.cache)
+
+    def test_ongoing_terminal_without_receipt_is_not_a_wait(self):
+        from tools.okx_overnight import f4now_waiter as w
+        with tempfile.TemporaryDirectory() as folder:
+            shared=Path(folder)
+            (shared/'foreman'/('eth-archive-'+'a'*32)).mkdir(parents=True)
+            waiter=object.__new__(w.Waiter);waiter.cache=set()
+            terminal=dict(LoadState='loaded',Result='success',ExecMainStatus='0',
+                NRestarts='0',MainPID='0',ActiveState='inactive',ExecMainExitTimestampMonotonic='456')
+            with patch.object(w.r,'SHARED',shared),patch.object(w,'show',return_value=terminal):
+                with self.assertRaisesRegex(AssertionError,'TERMINAL_WITHOUT_RESULT'):waiter.observe()
+
     def test_busy_controller_does_not_join_moving_frontier_before_wait(self):
         import inspect
         from tools.okx_overnight import f4_production18_install as p
