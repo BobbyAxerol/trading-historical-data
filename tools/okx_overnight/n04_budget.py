@@ -74,6 +74,15 @@ def policy_sha():
             reasons=sorted(BACKOFF_REASONS),recovery_uses_original_observed_ms=True)))).hexdigest()
 
 
+def day_costs(db, day):
+    from tools.okx_overnight import f4now_day
+    result=costs(**f4now_day.steady_deferral_costs(db,day))
+    for row in db.execute('SELECT reserved,actual FROM reservations WHERE day=?',(day,)):
+        value=json.loads(row['actual'] or row['reserved'])
+        for key in result:result[key]+=value[key]
+    return result
+
+
 def status(db,*,binding,policy,now_ms):
     """Read one consistent SQLite snapshot, including a stopped ledger."""
     require(type(now_ms) is int and now_ms>=0,'N04_EXACT_UTC_CLOCK');identifier(binding)
@@ -82,10 +91,7 @@ def status(db,*,binding,policy,now_ms):
         meta=db.execute('SELECT * FROM meta WHERE id=1').fetchone()
         require(meta['binding']==binding and meta['policy']==policy,'N04_IMMUTABLE_BINDING_AND_CAPS')
         require(now_ms>=meta['last_ms'],'N04_NO_BACKDATED_DAY_OR_CLOCK_RESET')
-        totals=costs()
-        for row in db.execute('SELECT reserved,actual FROM reservations WHERE day=?',(now_ms//DAY,)):
-            value=json.loads(row['actual'] or row['reserved'])
-            for key in totals:totals[key]+=value[key]
+        totals=day_costs(db,now_ms//DAY)
         pending=db.execute('SELECT count(*) FROM reservations WHERE state=?',('PENDING',)).fetchone()[0]
         has_backoff=db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='network_backoff'").fetchone()
         retry=db.execute('SELECT coalesce(max(until_ms),0) FROM network_backoff').fetchone()[0] if has_backoff else None
@@ -175,11 +181,7 @@ class DailyLedger:
         return meta
 
     def totals(self,day):
-        result=costs()
-        for row in self.db.execute('SELECT reserved,actual FROM reservations WHERE day=?',(day,)):
-            value=json.loads(row['actual'] or row['reserved'])
-            for key in result:result[key]+=value[key]
-        return result
+        return day_costs(self.db,day)
 
     def archive_plan(self,frontiers,*,now_ms):
         """Persist one UTC-day assignment BEFORE any catalogue/transfer.

@@ -145,3 +145,46 @@ class F4ReentryTests(unittest.TestCase):
             immutable_record(db, day.DONE, {'test': True})
             self.assertEqual(day.lease_end(db, now_ms=a.DEADLINE*1000, ordinary_end=ordinary_end),
                              ordinary_end)
+
+    def test_steady_deferrals_share_day_budget_and_do_not_reset_commissioning_debits(self):
+        import tempfile
+        from pathlib import Path
+        from tools.okx_overnight import f4now_day as day,n04_budget as daily
+        source='a'*64
+        actual={mode:dict(mode=mode,status='F4_ACTUAL_SCHEDULED_ONGOING_CYCLE_SETTLED',
+            scheduled_execution_observed=True,report=dict(cycle=str(i)*64,source_zip_sha256=source))
+            for i,mode in enumerate(day.ORDER,1)}
+        value=dict(source_zip_sha256=source,provider_requests=0,updater_cycle_complete=False)
+        stamp=(a.DEADLINE+86400)*1000
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ,{c.KEY:c.REENTRY_NAME}),\
+                patch.object(day,'authenticated'),patch.object(day,'observed',return_value=actual),\
+                daily.DailyLedger(Path(tmp)/'state.sqlite',binding='b'*64,now_ms=stamp) as ledger:
+            db=ledger.db
+            day.record_deferral(db,key='commissioning',value=value,cost=day.DEFER_CAP)
+            old=db.execute('SELECT body,sha256 FROM '+day.DEFERS).fetchone()
+            immutable_record(db,day.DONE,dict(status='THREE_REAL_MODES_OBSERVED_STEADY_CAPS_RESTORED',
+                source_zip_sha256=source,observations=actual,epoch=a.DEADLINE-60))
+            cost=dict(cpu_millis=250,read_bytes=4096,output_bytes=32768)
+            with patch.object(day.time,'time',return_value=stamp/1000):
+                with self.assertRaisesRegex(f.Refused,'METADATA_ONLY'):
+                    day.record_deferral(db,key='bad',value=dict(value,provider_requests=1),cost=cost)
+                day.record_deferral(db,key='first-utc-day',value=value,cost=cost)
+                with self.assertRaises(sqlite3.IntegrityError):
+                    day.record_deferral(db,key='first-utc-day',value=value,cost=cost)
+                with self.assertRaisesRegex(f.Refused,'DAY_CAP'):
+                    day.record_deferral(db,key='too-big',value=value,cost=day.DEFER_CAP)
+            state=ledger.report(now_ms=stamp)
+            self.assertEqual(state['charged'],daily.costs(**cost))
+            self.assertEqual(state['caps'],daily.CAPS)
+            self.assertEqual(state['pending_reservations'],0)
+            with self.assertRaises(daily.AdmissionWait):
+                ledger.reserve(kind='work',cycle='d'*64,item='e'*64,now_ms=stamp,
+                    limits=daily.costs(cpu_millis=daily.CAPS['cpu_millis'],wall_millis=120000))
+            with self.assertRaises(sqlite3.IntegrityError):
+                db.execute('DELETE FROM '+day.STEADY_DEFERS)
+            tomorrow=stamp+daily.DAY
+            with patch.object(day.time,'time',return_value=tomorrow/1000):
+                day.record_deferral(db,key='second-utc-day',value=value,cost=cost)
+            self.assertEqual(ledger.report(now_ms=tomorrow)['charged'],daily.costs(**cost))
+            self.assertEqual(db.execute('SELECT count(*) FROM '+day.STEADY_DEFERS).fetchone()[0],2)
+            self.assertEqual(db.execute('SELECT body,sha256 FROM '+day.DEFERS).fetchone(),old)

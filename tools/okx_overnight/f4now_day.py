@@ -1,6 +1,8 @@
 """Scoped commissioning day amendment; no reset, import IO or global CAPS edit."""
 import hashlib
 import json
+import os
+import time
 from tools.okx_overnight import f4now_authority as a
 from tools.okx_overnight import f4r_context as c
 
@@ -10,6 +12,8 @@ OBS='f4_finish_now_observations_20261119'
 ORDER=('venue','eth-rest','eth-archive')
 DEFERS='f4_finish_now_deferrals_20261119'
 DEFER_CAP=dict(cpu_millis=80000,read_bytes=2*1024**3,output_bytes=8*1024**2)
+STEADY_DEFERS='f4_reentry_steady_deferrals_20261201'
+STEADY_DAILY_EVENT_CAP=145  # 96 REST, 48 venue, one archive invocation.
 if __import__('os').environ.get(c.KEY) in c.JOURNAL_CONTEXTS:
     a=c.authority_module(__import__('os').environ[c.KEY])
     TABLE='f4_journal_recovery_shared_authority_20261119'
@@ -165,10 +169,57 @@ def decision(db,*,state,mode,prices,now_ms,other_cycle=False):
         return dict(reason='SHARED_NETWORK_BACKOFF',not_before_ms=state['network_retry_not_before_ms'])
     return None
 
-def record_deferral(db,*,key,value,cost):
-    authenticated(db)
+def _deferral_cost(cost):
     a.finite.require(type(cost) is dict and set(cost)==set(DEFER_CAP)
         and all(type(v) is int and v>=0 for v in cost.values()),'F4NOW_MEASURED_PRE_WORK_METADATA_COST')
+    return cost
+
+def steady_deferral_costs(db,day,*,with_count=False):
+    total=dict.fromkeys(DEFER_CAP,0);count=0
+    if os.environ.get(c.KEY)==c.REENTRY_NAME and exists(db,STEADY_DEFERS):
+        a.finite.require(exists(db,DONE),'F4REENTRY_STEADY_DEFER_REQUIRES_DONE')
+        for raw,pin in db.execute('SELECT body,sha256 FROM '+STEADY_DEFERS+' WHERE utc_day=? LIMIT ?',
+                (day,STEADY_DAILY_EVENT_CAP+1)):
+            count+=1
+            a.finite.require(count<=STEADY_DAILY_EVENT_CAP and len(raw.encode())<=8192
+                and hashlib.sha256(raw.encode()).hexdigest()==pin,'F4REENTRY_BOUNDED_STEADY_DEFERRAL_HASH')
+            row=json.loads(raw)
+            a.finite.require(row['utc_day']==day,'F4REENTRY_EXACT_STEADY_DEFERRAL_UTC_DAY')
+            for k,v in _deferral_cost(row['cost']).items():total[k]+=v
+        a.finite.require(all(total[k]<=DEFER_CAP[k] for k in total),'F4REENTRY_STEADY_DEFERRAL_SUBCAP')
+    return (total,count) if with_count else total
+
+def _steady_deferral(db,*,key,value,cost):
+    from tools.okx_overnight import f4reentry,n04_budget as daily,f4r_stop
+    a.finite.require(value.get('provider_requests')==0 and value.get('updater_cycle_complete') is False,
+        'F4REENTRY_STEADY_DEFERRAL_METADATA_ONLY')
+    with a.finite.transaction(db):
+        stamp=int(time.time()*1000);day=stamp//daily.DAY
+        completion=f4reentry.steady_completion(db,source_sha=value['source_zip_sha256'],now_ms=stamp)
+        meta=db.execute('SELECT * FROM meta WHERE id=1').fetchone()
+        a.finite.require(completion and stamp>=meta['last_ms'] and not f4r_stop.active_reason(db,meta),
+            'F4REENTRY_STEADY_DEFERRAL_ORIGINAL_LIVE_LEDGER')
+        subtotal,n=steady_deferral_costs(db,day,with_count=True)
+        a.finite.require(n<STEADY_DAILY_EVENT_CAP and all(subtotal[k]+cost[k]<=DEFER_CAP[k] for k in subtotal),
+            'F4REENTRY_STEADY_DEFERRAL_DAY_CAP')
+        total=daily.day_costs(db,day)
+        a.finite.require(all(total[k]+cost[k]<=daily.CAPS[k] for k in subtotal),
+            'F4REENTRY_STEADY_DEFERRAL_INSIDE_ORIGINAL_DAY_CAP')
+        raw=a.finite.encoded(dict(utc_day=day,value=value,cost=cost,commissioning_sha256=completion)).decode()
+        a.finite.require(len(raw.encode())<=8192,'F4REENTRY_BOUNDED_STEADY_DEFERRAL')
+        db.execute('CREATE TABLE IF NOT EXISTS '+STEADY_DEFERS+'(utc_day INTEGER NOT NULL,'
+            'id TEXT NOT NULL,body TEXT NOT NULL,sha256 TEXT NOT NULL,PRIMARY KEY(utc_day,id),UNIQUE(id))')
+        for op in ('UPDATE','DELETE'):
+            db.execute('CREATE TRIGGER IF NOT EXISTS '+STEADY_DEFERS+'_'+op.lower()+' BEFORE '+op+' ON '+STEADY_DEFERS+
+                " BEGIN SELECT RAISE(ABORT,'immutable deferral'); END")
+        db.execute('INSERT INTO '+STEADY_DEFERS+' VALUES(?,?,?,?)',
+            (day,key,raw,hashlib.sha256(raw.encode()).hexdigest()))
+
+def record_deferral(db,*,key,value,cost):
+    _deferral_cost(cost)
+    if os.environ.get(c.KEY)==c.REENTRY_NAME and exists(db,DONE):
+        return _steady_deferral(db,key=key,value=value,cost=cost)
+    authenticated(db)
     with a.finite.transaction(db):
         db.execute('CREATE TABLE IF NOT EXISTS '+DEFERS+'(id TEXT PRIMARY KEY,body TEXT NOT NULL,sha256 TEXT NOT NULL)')
         for op in ('UPDATE','DELETE'):
