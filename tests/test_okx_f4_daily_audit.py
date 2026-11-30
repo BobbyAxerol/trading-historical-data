@@ -151,6 +151,41 @@ class DailyAuditTests(unittest.TestCase):
         with patch.object(root.os,'open',side_effect=readonly_lock):run()
         self.assertEqual(len(seen),1)
 
+    def test_steady_reentry_audit_uses_ordinary_ledger_after_commissioning_hard_end(self):
+        from tools.okx_overnight import f4reentry as reentry,f4now_day as day,f4hold_join
+        from tools.okx_overnight.f4r_authority import immutable_record
+        self.now=(reentry.DEADLINE+86400)*1000
+        self.new['updated_at']='2026-12-03T01:12:01+00:00'
+        control,state,cfg,chain,run=self.fixture()
+        source=cfg['source_zip_sha256']
+        actual={mode:dict(mode=mode,status='F4_ACTUAL_SCHEDULED_ONGOING_CYCLE_SETTLED',
+            scheduled_execution_observed=True,report=dict(cycle=str(i)*64,source_zip_sha256=source))
+            for i,mode in enumerate(day.ORDER,1)}
+        db_path=state/'f4-shared/ledger.sqlite'
+        with patch.dict(os.environ,{c.KEY:c.REENTRY_NAME}),\
+                patch.object(root,'CONTEXT',dict(name=c.REENTRY_NAME)),\
+                patch.object(f4hold_join,'finite_prework',return_value=None),\
+                patch.object(day,'authenticated'),patch.object(day,'observed',return_value=actual):
+            with self.assertRaisesRegex(Exception,'ONLY_DEC2_AUDIT'):run()
+            with sqlite3.connect(db_path) as db:
+                self.assertEqual(db.execute('SELECT count(*) FROM reservations').fetchone(),(0,))
+                pin=immutable_record(db,day.DONE,dict(
+                    status='THREE_REAL_MODES_OBSERVED_STEADY_CAPS_RESTORED',
+                    source_zip_sha256=source,observations=actual,epoch=reentry.DEADLINE-60))
+            with patch.object(f4hold_join,'finite_prework',return_value={'passive':True}):
+                with self.assertRaisesRegex(Exception,'NO_OPEN_FINITE_HOLD'):run()
+            after=run()
+            with self.assertRaisesRegex(Exception,'ONCE_UTC_DAY'):
+                root._daily_audit_transition(cfg,after,encoded(self.new),read_anchor=lambda p,cap:p.read_bytes())
+        self.assertEqual(after['current_manifest_sha256'],m.sha(encoded(self.new)))
+        self.assertEqual((control/'metadata'/(chain['current_manifest_sha256']+'.manifest')).read_bytes(),encoded(self.old))
+        receipt=control/'metadata'/('audit-day-'+str(self.now//daily.DAY)+'.json')
+        self.assertEqual(json.loads(receipt.read_bytes())['steady_commissioning_sha256'],pin)
+        with sqlite3.connect(db_path) as db:
+            rows=db.execute('SELECT state,actual FROM reservations').fetchall()
+        self.assertEqual(len(rows),1);self.assertEqual(rows[0][0],'SETTLED')
+        self.assertEqual(json.loads(rows[0][1]),dict(reentry.audit_work_limits(),wall_millis=70000))
+
     def test_exact_hold_join_paid_handoff_keeps_hold_and_original_rows(self):
         control,state,cfg,chain,run=self.fixture()
         from tests.test_okx_f4hold_join import fixture_db

@@ -134,6 +134,9 @@ def wanted(db):
 def lease_end(db,*,now_ms,ordinary_end):
     if not selected() or not exists(db,TABLE) or exists(db,DONE):return ordinary_end
     authenticated(db)
+    if __import__('os').environ.get(c.KEY)==c.REENTRY_NAME:
+        from tools.okx_overnight import f4reentry
+        a.finite.require(now_ms<f4reentry.DEADLINE*1000,'F4REENTRY_INCOMPLETE_COMMISSIONING_EXPIRED')
     return min(ordinary_end,a.DEADLINE*1000) if now_ms<a.DEADLINE*1000 else ordinary_end
 
 def checked_prices(prices,limits):

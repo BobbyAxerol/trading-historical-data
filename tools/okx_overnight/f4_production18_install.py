@@ -399,24 +399,34 @@ def _daily_audit_transition(cfg,before,actual,*,read_anchor):
         limits=dict(ROOT_FINALIZATION_RESERVE,wall_millis=120000)
         if replacement:
             f4replacement=f4r_context.authority_module(CONTEXT['name'])
-            # The first approved handoff was charged before native118. The
-            # protected per-day receipts below are this SAME source's later
-            # pre-Work anchors, never an extra per-mode allowance.
-            prior=1+len(list((ROOT/'metadata').glob('audit-day-*.json')))
-            limits=f4replacement.metadata_limits(prior_handoffs=prior,now_ms=now_ms)
+            steady_pin=None
+            if CONTEXT['name']==f4r_context.REENTRY_NAME:
+                f4replacement.check_audit_day(strict_json(actual)['updated_at'],now_ms=now_ms)
+                steady_pin=f4replacement.steady_completion(db,source_sha=cfg['source_zip_sha256'],now_ms=now_ms)
+            if steady_pin is None:
+                # Retain the original finite handoff count during commissioning.
+                prior=1+sum(1 for _ in (ROOT/'metadata').glob('audit-day-*.json'))
+                limits=f4replacement.metadata_limits(prior_handoffs=prior,now_ms=now_ms)
+                evidence['replacement_handoff_ordinal']=prior+1
+                evidence['replacement_window_deadline_epoch']=f4replacement.DEADLINE
+            else:
+                require(hold is None,'F4REENTRY_STEADY_METADATA_NO_OPEN_FINITE_HOLD')
+                # Same measured, zero-GET cost, paid only on the ordinary day
+                # ledger by the already commissioned recurring updater.
+                limits=f4replacement.audit_work_limits()
+                evidence['steady_commissioning_sha256']=steady_pin
             # N04 subtracts its existing 60s settlement reserve from every
             # Work deadline. Preserve that margin: 70s accounting hold means
             # exactly 10s processing, NOT permission to execute for 70s.
             # The reserve is inside the already-priced root closeout; the
             # actual 2CPU/16MiB/10s check below remains independently strict.
             limits=dict(limits,wall_millis=limits['wall_millis']+60000)
-            evidence['replacement_handoff_ordinal']=prior+1
-            evidence['replacement_window_deadline_epoch']=f4replacement.DEADLINE
-            put(anchor.object_path(ROOT,sha(audit_raw),'json'),audit_raw)
         lease=ledger.reserve(kind='work',cycle=sha(encoded([audit.POLICY,day])),
             item=sha(audit.POLICY.encode()),limits=limits,now_ms=now_ms)
         with ledger.transaction():
             clean();stable()
+            if replacement:
+                put(anchor.object_path(ROOT,sha(audit_raw),'json'),audit_raw)
             put(intent,encoded(dict(evidence,lease=lease,frontier_before_sha256=sha(encoded(before)))))
             after=anchor.transition(ROOT,before,cfg,actual,read=read_anchor,put=put,
                 clean=clean,now_ms=now_ms)

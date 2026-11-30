@@ -213,13 +213,55 @@ def shared_caps(db, *, now_ms, base, complete):
 
 
 def metadata_limits(*, prior_handoffs, now_ms):
-    from tools.okx_overnight import f4replacement, n04_budget
+    from tools.okx_overnight import f4replacement
     f.require(type(prior_handoffs) is int and 1 <= prior_handoffs < f4replacement.MAX_HANDOFFS
               and type(now_ms) is int and PREP_END * 1000 <= now_ms < DEADLINE * 1000
               and now_ms // terms.DAY == DEADLINE * 1000 // terms.DAY,
               'F4REENTRY_ONLY_DEC2_AUDIT_WITHIN_ORIGINAL_HANDOFF_LIMIT')
+    return audit_work_limits()
+
+
+def audit_work_limits():
+    from tools.okx_overnight import n04_budget
     return n04_budget.costs(cpu_millis=2000, read_bytes=16*1024**2,
         output_bytes=16*1024**2, wall_millis=10000)
+
+
+def check_audit_day(updated_at, *, now_ms):
+    from tools.okx_overnight.f4_daily_audit import stamp
+    instant = stamp(updated_at).timestamp() * 1000
+    f.require(type(now_ms) is int and instant <= now_ms and instant // terms.DAY == now_ms // terms.DAY,
+              'F4REENTRY_PHYSICAL_AUDIT_SAME_UTC_DAY')
+
+
+def steady_completion(db, *, source_sha, now_ms):
+    """Authenticate ongoing readiness without reviving any expired market lease."""
+    from tools.okx_overnight import f4now_day as day
+    f.require(selected() and type(now_ms) is int, 'F4REENTRY_EXACT_STEADY_CONTEXT')
+    f.digest(source_sha)
+    if not day.exists(db, day.DONE):
+        return None
+    day.authenticated(db)
+    value, pin = _record(db, day.DONE)
+    epoch = value.get('epoch')
+    stored = value.get('observations')
+    f.require(value.get('status') == 'THREE_REAL_MODES_OBSERVED_STEADY_CAPS_RESTORED' and
+              value.get('source_zip_sha256') == source_sha and
+              type(epoch) in (int, float) and math.isfinite(epoch) and
+              ADMISSION_FIRST <= epoch < DEADLINE and epoch * 1000 <= now_ms and
+              type(stored) is dict and set(stored) == set(day.ORDER) and
+              stored == day.observed(db), 'F4REENTRY_STEADY_REJOINS_THREE_OBSERVATIONS')
+    cycles = set()
+    for mode, record in stored.items():
+        report = record.get('report', {})
+        cycle = report.get('cycle')
+        f.digest(cycle)
+        f.require(record.get('mode') == mode and record.get('scheduled_execution_observed') is True and
+                  record.get('status') == 'F4_ACTUAL_SCHEDULED_ONGOING_CYCLE_SETTLED' and
+                  report.get('source_zip_sha256') == source_sha and cycle not in cycles,
+                  'F4REENTRY_DISTINCT_ACTUAL_STEADY_MODE')
+        cycles.add(cycle)
+    return pin
 
 
 def runtime_binding(db, receipt):

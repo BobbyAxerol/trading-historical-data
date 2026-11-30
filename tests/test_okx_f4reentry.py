@@ -99,3 +99,49 @@ class F4ReentryTests(unittest.TestCase):
         for count, when in ((5, a.DEADLINE-3600), (1, a.PREP_END), (1, a.DEADLINE)):
             with self.assertRaises(f.Refused):
                 a.metadata_limits(prior_handoffs=count, now_ms=when*1000)
+
+    def test_current_utc_audit_and_zero_get_same_metadata_profile(self):
+        stamp = (a.DEADLINE-3600)*1000
+        a.check_audit_day('2026-12-02T01:12:18+00:00', now_ms=stamp)
+        for value in ('2026-12-01T23:59:59+00:00', '2026-12-02T08:00:01+00:00'):
+            with self.assertRaises(f.Refused):
+                a.check_audit_day(value, now_ms=stamp)
+        finite = a.metadata_limits(prior_handoffs=1, now_ms=stamp)
+        self.assertEqual(a.audit_work_limits(), finite)
+        self.assertEqual(finite['requests'], 0)
+        self.assertEqual(finite['response_bytes'], 0)
+
+    def test_steady_state_requires_same_source_three_immutable_natural_modes(self):
+        from tools.okx_overnight import f4now_day as day
+        source = 'a'*64
+        actual = {mode: dict(mode=mode, status='F4_ACTUAL_SCHEDULED_ONGOING_CYCLE_SETTLED',
+            scheduled_execution_observed=True, report=dict(cycle=str(i)*64, source_zip_sha256=source))
+            for i, mode in enumerate(day.ORDER, 1)}
+        done = dict(status='THREE_REAL_MODES_OBSERVED_STEADY_CAPS_RESTORED', observations=actual,
+                    source_zip_sha256=source, epoch=a.DEADLINE-60)
+        with closing(sqlite3.connect(':memory:')) as db, patch.dict(os.environ, {c.KEY: c.REENTRY_NAME}), \
+                patch.object(day, 'authenticated'), patch.object(day, 'observed', return_value=actual):
+            after = (a.DEADLINE+24*3600)*1000
+            self.assertIsNone(a.steady_completion(db, source_sha=source, now_ms=after))
+            pin = immutable_record(db, day.DONE, done)
+            self.assertEqual(a.steady_completion(db, source_sha=source, now_ms=after), pin)
+            with self.assertRaises(f.Refused):
+                a.steady_completion(db, source_sha='b'*64, now_ms=after)
+            with patch.object(day, 'observed', return_value={}), self.assertRaises(f.Refused):
+                a.steady_completion(db, source_sha=source, now_ms=after)
+            with self.assertRaises(f.Refused):
+                a.steady_completion(db, source_sha=source, now_ms=(a.DEADLINE-90)*1000)
+
+    def test_expired_unfinished_updater_cannot_use_ordinary_lease(self):
+        from tools.okx_overnight import f4now_day as day
+        with closing(sqlite3.connect(':memory:')) as db, patch.dict(os.environ, {c.KEY: c.REENTRY_NAME}), \
+                patch.object(day, 'authenticated'), patch.object(day, 'a', a):
+            immutable_record(db, day.TABLE, {'test': True})
+            ordinary_end = (a.DEADLINE+3600)*1000
+            self.assertEqual(day.lease_end(db, now_ms=(a.DEADLINE-60)*1000, ordinary_end=ordinary_end),
+                             a.DEADLINE*1000)
+            with self.assertRaisesRegex(f.Refused, 'INCOMPLETE_COMMISSIONING_EXPIRED'):
+                day.lease_end(db, now_ms=a.DEADLINE*1000, ordinary_end=ordinary_end)
+            immutable_record(db, day.DONE, {'test': True})
+            self.assertEqual(day.lease_end(db, now_ms=a.DEADLINE*1000, ordinary_end=ordinary_end),
+                             ordinary_end)
