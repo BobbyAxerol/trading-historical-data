@@ -53,13 +53,18 @@ class Finalization:
     zero. A preflight checks writes before the first irreversible operation.
     Root install has the same independent envelope, not a larger copy grant.
     """
-    def __init__(self,prior=None,*,own_limits=None):
+    def __init__(self,prior=None,*,own_limits=None,installation=False):
+        self.envelope=FINAL_LIMITS
+        if installation:
+            from tools.okx_overnight.f4_production18_bounds import phase_cap
+            require(prior is None and own_limits is None,'F4_INSTALL_SEPARATE_ONCE_ONLY_PHASE_METER')
+            self.envelope=dict(FINAL_LIMITS,output_bytes=phase_cap('root_install')['output_bytes'])
         self.prior=daily.costs(**(prior or {}))
-        self.own_limits=daily.costs(**(own_limits or FINAL_LIMITS))
-        require(all(0<self.own_limits[k]<=FINAL_LIMITS[k] for k in FINAL_FIELDS),
+        self.own_limits=daily.costs(**(own_limits or self.envelope))
+        require(all(0<self.own_limits[k]<=self.envelope[k] for k in FINAL_FIELDS),
             'F4_ROOT_EXACT_SUBRESERVE_INSIDE_ORIGINAL_FINALIZATION')
         require(self.prior['requests']==self.prior['response_bytes']==0
-            and all(self.prior[k]<=FINAL_LIMITS[k] for k in FINAL_FIELDS),
+            and all(self.prior[k]<=self.envelope[k] for k in FINAL_FIELDS),
             'F4_ROOT_ORIGINAL_FINALIZATION_COST_NOT_RENEWED')
         # Include this root process's bootstrap/imports too. A freshly forked
         # installer/foreman cannot make its initial source reads disappear.
@@ -95,7 +100,7 @@ class Finalization:
             read_bytes=max(self.reads,max(0,self.io()-self.io0)),output_bytes=self.written)
         require(self.prior['requests']==self.prior['response_bytes']==0
             and all(current[k]<=self.own_limits[k]
-                and current[k]+self.prior[k]<=FINAL_LIMITS[k] for k in FINAL_FIELDS),
+                and current[k]+self.prior[k]<=self.envelope[k] for k in FINAL_FIELDS),
             'F4_ROOT_INCLUSIVE_FINALIZATION_RESOURCE_STOP')
         return current
 
@@ -1084,7 +1089,7 @@ def _install():
     global _meter
     require(os.getuid()==os.geteuid()==0 and not ROOT.exists(),
         'F4_INSTALL_ONE_NEW_PROTECTED_CONTROL_ROOT')
-    _meter=Finalization()
+    _meter=Finalization(installation=True)
     protected(ROOT.parent,directory=True)
     config=doc(PACKET/'production-config.json')
     completed=doc(PACKET/'commissioning-completion.json')
@@ -1188,10 +1193,11 @@ def _install():
 
 
 def preflight_output(planned,*,reserve):
+    from tools.okx_overnight.f4_production18_bounds import phase_cap
     require(type(planned) is dict and type(reserve) is int and reserve>=0
         and all(type(raw) is bytes and type(mode) is int for raw,mode in planned.values()),
         'F4_INSTALL_EXACT_BOUNDED_WRITE_PLAN')
-    require(sum(len(raw) for raw,_ in planned.values())+reserve<=FINAL_LIMITS['output_bytes'],
+    require(sum(len(raw) for raw,_ in planned.values())+reserve<=phase_cap('root_install')['output_bytes'],
         'F4_INSTALL_WHOLE_ROOT_OUTPUT_FITS_BEFORE_FIRST_WRITE')
     guard()
 

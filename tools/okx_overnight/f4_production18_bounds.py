@@ -6,6 +6,7 @@ guards reserve the next bounded IO operation; syscall/logical high-water is
 checked again before proceeding. No phase failure retries or refunds work.
 """
 from contextlib import contextmanager
+import os
 import hashlib
 import math
 from pathlib import Path, PurePosixPath
@@ -51,6 +52,17 @@ READ_RESERVE={'canonical_origin':MIB,'canonical_reuse':MIB,'assembly':128*MIB,'p
     'scheduled_alert':MIB,'finalization':MIB,'root_install':MIB}
 OUTPUT_RESERVE=65536
 _ACTIVE=[]
+
+def phase_cap(name):
+    """Reallocate only two MiB within the already priced F4 closeout."""
+    from tools.okx_overnight import f4r_context as c
+    cap=CAPS[name]
+    if os.environ.get(c.KEY)==c.REENTRY_NAME and name in ('finalization','root_install'):
+        # The finalization root meter already enforces 2 MiB. Exchange the
+        # otherwise unusable allowance; the priced sum remains exactly 6 MiB.
+        other='root_install' if name=='finalization' else 'finalization'
+        return dict(cap,output_bytes=CAPS[other]['output_bytes'])
+    return cap
 
 
 def usage():
@@ -195,7 +207,7 @@ def origin_inodes(body,storage,manifest_pin,*,guard):
 class Phase:
     """One cumulative phase, pausable around separately priced real units."""
     def __init__(self,owner,name):
-        self.owner,self.name=owner,name;self.cap=CAPS[name]
+        self.owner,self.name=owner,name;self.cap=phase_cap(name)
         self.total={key:0 for key in self.cap};self.logical={key:0 for key in self.cap}
         self.decode=0;self.active=False;self.failed=False;self.passthrough=False
 

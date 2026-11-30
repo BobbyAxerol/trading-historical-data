@@ -6,6 +6,7 @@ market data, timer, original ledger, installation or publication is run.
 from contextlib import ExitStack
 from copy import deepcopy
 from dataclasses import replace
+import os
 from pathlib import Path
 import sqlite3
 import tempfile
@@ -79,6 +80,32 @@ class InstallSourceTests(unittest.TestCase):
             p.preflight_output({self.root/'file':(b'x'*(2*p.MIB),0o640)},reserve=1)
         self.assertFalse((self.root/'file').exists())
         with self.assertRaises(ValueError):p.preflight_output({self.root/'file':('text',0o640)},reserve=0)
+
+    def test_reentry_install_fits_growing_source_inside_same_closeout_reservation(self):
+        from tools.okx_overnight import f4r_context as c,f4_production18_bounds as bounds
+        paths={self.root/'source.zip':(bytes(2115000),0o640),
+            self.root/'receipt':(bytes(128*1024),0o640)}
+        with patch.dict(os.environ,{c.KEY:''}):
+            with self.assertRaisesRegex(ValueError,'BEFORE_FIRST_WRITE'):
+                p.preflight_output(paths,reserve=65536)
+        phases=('finalization','root_install')
+        before={k:sum(bounds.CAPS[name][k] for name in phases) for k in bounds.CAPS[phases[0]]}
+        with patch.dict(os.environ,{c.KEY:c.REENTRY_NAME}):
+            caps=bounds.HostPhases(guard=lambda:None,charge=lambda *args:None)
+            self.assertEqual([caps.phase(name).cap['output_bytes'] for name in phases],
+                [2*p.MIB,4*p.MIB])
+            self.assertEqual(before,{k:sum(caps.phase(name).cap[k] for name in phases) for k in before})
+            p.preflight_output(paths,reserve=65536)
+            with self.assertRaisesRegex(ValueError,'BEFORE_FIRST_WRITE'):
+                p.preflight_output({self.root/'archive':(bytes(4*p.MIB),0o640)},reserve=1)
+            with patch.object(p.Finalization,'cpu',return_value=0),\
+                    patch.object(p.Finalization,'io',return_value=0),\
+                    patch.object(p.Finalization,'group_cpu',return_value=0):
+                with self.assertRaises(ValueError):p.Finalization().guard(output_bytes=2*p.MIB+1)
+                meter=p.Finalization(installation=True)
+                meter.guard(output_bytes=4*p.MIB)
+                with self.assertRaises(ValueError):meter.guard(output_bytes=1)
+        self.assertFalse(any(path.exists() for path in paths))
 
     def test_root_meter_preserves_coordinator_actual_and_uses_max_same_host_read(self):
         with patch.object(p.Finalization,'cpu',return_value=0),patch.object(p.Finalization,'io',return_value=100),\
