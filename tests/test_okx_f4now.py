@@ -233,6 +233,39 @@ class Context(unittest.TestCase):
                 patch.object(w.r,'run_cycle') as run:
             w.admitted_canary();run.assert_not_called()
 
+    def test_scheduled_receipt_not_ready_until_actual_service_exit(self):
+        from tools.okx_overnight import f4now_waiter as w
+        base=dict(LoadState='loaded',Result='success',ExecMainStatus='0',
+            NRestarts='0',MainPID='0',ActiveState='inactive',ExecMainExitTimestampMonotonic='0')
+        folder=Path('/fixture/scheduled')
+        with patch.object(w,'read') as read:
+            self.assertFalse(w.scheduled_complete(folder,base))  # Loaded, not yet triggered.
+            for phase in ('activating','active','deactivating'):
+                self.assertFalse(w.scheduled_complete(folder,dict(base,ActiveState=phase,MainPID='321')))
+            read.assert_not_called()
+            for bad in (dict(LoadState='not-found'),dict(Result='oom-kill'),
+                    dict(ExecMainStatus='1'),dict(NRestarts='1')):
+                with self.assertRaisesRegex(AssertionError,'FAILED_OR_LOST'):
+                    w.scheduled_complete(folder,dict(base,**bad))
+
+    def test_scheduled_zero_exit_still_needs_both_exact_receipts(self):
+        from tools.okx_overnight import f4now_waiter as w
+        clean=dict(LoadState='loaded',Result='success',ExecMainStatus='0',
+            NRestarts='0',MainPID='0',ActiveState='inactive',ExecMainExitTimestampMonotonic='456')
+        cycle=dict(status='F4_ORIGINAL_CYCLE_USERS_AND_PUBLICATION_COMPLETE_NOT_COMMISSIONED',
+            mode='scheduled',same_finite_worker_pending=True,manifest_sha256='a'*64)
+        debit=dict(original_finite_worker_still_pending=True,manifest_sha256='a'*64)
+        folder=Path('/fixture/scheduled')
+        with patch.object(w,'read',side_effect=[cycle,FileNotFoundError('settlement')]):
+            with self.assertRaises(FileNotFoundError):w.scheduled_complete(folder,clean)
+        with patch.object(w,'read',side_effect=[cycle,dict(debit,manifest_sha256='b'*64)]):
+            with self.assertRaisesRegex(AssertionError,'RECEIPT_SETTLEMENT_JOIN'):
+                w.scheduled_complete(folder,clean)
+        with patch.object(w,'read',side_effect=[cycle,debit]) as read:
+            self.assertTrue(w.scheduled_complete(folder,clean))
+            self.assertEqual([c.args[0].name for c in read.call_args_list],
+                ['host-cycle-result.json','inclusive-host-settlement.json'])
+
     def test_busy_controller_does_not_join_moving_frontier_before_wait(self):
         import inspect
         from tools.okx_overnight import f4_production18_install as p

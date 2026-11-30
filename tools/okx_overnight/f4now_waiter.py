@@ -81,9 +81,28 @@ def next_step(*,now,canary,scheduled,installed,observed):
     return 'COMPLETE' if set(observed)=={'eth-rest','eth-archive','venue'} else 'OBSERVE'
 
 def show(unit):
-    fields=('Result','ExecMainStatus','NRestarts','MainPID','ActiveState','LoadState')
+    fields=('Result','ExecMainStatus','NRestarts','MainPID','ActiveState','LoadState',
+        'ExecMainExitTimestampMonotonic')
     raw=subprocess.check_output(['sudo','-n','systemctl','show',unit,*('-p'+v for v in fields)],timeout=15)
     return dict(line.split('=',1) for line in raw.decode().splitlines())
+
+def scheduled_complete(folder,facts):
+    """A publication receipt is visible before inclusive settlement and exit."""
+    assert (facts['LoadState']=='loaded' and facts['Result'] in ('success','')
+        and facts['ExecMainStatus']==facts['NRestarts']=='0'), 'F4_SCHEDULED_UNIT_FAILED_OR_LOST'
+    if facts['ActiveState'] in ('activating','active','reloading','deactivating'):
+        return False
+    assert facts['ActiveState']=='inactive', 'F4_SCHEDULED_UNIT_NOT_CLEAN'
+    clean(facts)
+    if int(facts['ExecMainExitTimestampMonotonic'])==0:
+        return False  # A scheduled unit is loaded before its timer fires.
+    cycle=read(folder/'host-cycle-result.json')
+    debit=read(folder/'inclusive-host-settlement.json')
+    assert (cycle['status']=='F4_ORIGINAL_CYCLE_USERS_AND_PUBLICATION_COMPLETE_NOT_COMMISSIONED'
+        and cycle['mode']=='scheduled' and cycle['same_finite_worker_pending'] is True
+        and debit['original_finite_worker_still_pending'] is True
+        and cycle['manifest_sha256']==debit['manifest_sha256']), 'F4_SCHEDULED_RECEIPT_SETTLEMENT_JOIN'
+    return True
 
 def bootstrap(pin,statement):
     return c.prefix()+'import hashlib,sys;from pathlib import Path;'+\
@@ -238,9 +257,7 @@ class Waiter:
                     assert (r.ROOT/'scheduled-queue-intent.json').exists();scheduled_queued=True
                 if scheduled_queued:
                     facts=show('primus-hmd-okx-'+c.context()['stage_name']+'-scheduled.service')
-                    if (r.STAGE/'scheduled/host-cycle-result.json').exists():
-                        clean(facts);scheduled=True
-                    else:assert facts['ActiveState'] in ('inactive','active','activating') and facts['Result'] in ('success','')
+                    scheduled=scheduled_complete(r.STAGE/'scheduled',facts)
             elif step=='FINALIZE':
                 self.action('heartbeat','from tools.okx_overnight.f4_production18_control import heartbeat;heartbeat()')
                 for name in ('alert','complete'):
