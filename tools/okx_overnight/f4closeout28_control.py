@@ -73,7 +73,7 @@ def retained():
         combined_prep_upper=combined,three_actual_offline_starts=3)
 
 
-def forecast(*,now_ms,shared,worker_limit):
+def forecast(*,now_ms,shared,worker_limit,policy=a,host_renewal=False):
     """Use actual predecessor native measurements only as a clock forecast."""
     from tools.okx_overnight import f4_production18_costs as old, f4_production18_bounds as bounds
     from tools.okx_overnight import f4finish_pricing as pricing, f4_calendar_forecast as cal
@@ -84,7 +84,7 @@ def forecast(*,now_ms,shared,worker_limit):
         (('finite','native-142-2g'),('ongoing','native-143-1g'))}
     records,pin,_=old._native(old.Proofs(),dict(native_profiles=paths,source_zip_sha256=OLD_ZIP))
     density,shadow=old._old(old.Proofs(),OLD_MANIFEST)
-    pins=dict(source_sha256=OLD_ZIP,manifest_sha256=a.MANIFEST,old_density_sha256=old.OLD_RESULT,
+    pins=dict(source_sha256=OLD_ZIP,manifest_sha256=policy.MANIFEST,old_density_sha256=old.OLD_RESULT,
         old_shadow_sha256=old.SHADOW_RECONCILIATION,maximum_venue_sha256=pin,
         matching_full_density_sha256=FINITE_RESULT)
     terms=old._priced(records,pin,pins,density,shadow)
@@ -101,14 +101,19 @@ def forecast(*,now_ms,shared,worker_limit):
         wall_millis=600000,temp_peak_bytes=128*1024**2))
     finite=transactions['full_price']
     total={k:finite[k]+final[k]+sum(v['transaction'][k] for v in modes.values()) for k in worker_limit}
-    f.require(all(finite[k]<=v for k,v in a.FINITE_COMPONENT.items())
+    f.require(all(finite[k]<=v for k,v in policy.FINITE_COMPONENT.items())
         and all(total[k]<=v for k,v in worker_limit.items()),'F4C28_FORECAST_EXACT_ORIGINAL_WORKER_FIT')
     six=lambda v:{k:v[k] for k in cal.CAPS}
+    charged=dict(shared['charged'])
+    if host_renewal:
+        host_reserve=dict(cpu_millis=100000,read_bytes=64*1024**2,output_bytes=32*1024**2,
+            wall_millis=300000,requests=20,response_bytes=16*1024**2)
+        charged={k:charged[k]+host_reserve[k] for k in cal.CAPS}
     packed=cal.pack(finite=six(finite),modes={k:six(v['transaction']) for k,v in modes.items()},
         finalization=six(final),now_ms=now_ms,
-        prep_wall_millis=a.PREP_END*1000-now_ms+480000,
-        deadline_ms=a.DEADLINE*1000,current_day_charged=shared['charged'],split_finite=True,
-        caps=a.DAY_CAPS,dated_caps=a.DATED_CAPS,mode_order=cal.MODES,finite_costs=transactions)
+        prep_wall_millis=policy.PREP_END*1000-now_ms+480000,
+        deadline_ms=policy.DEADLINE*1000,current_day_charged=charged,split_finite=True,
+        caps=policy.DAY_CAPS,dated_caps=policy.DATED_CAPS,mode_order=cal.MODES,finite_costs=transactions)
     f.require(packed['status']=='FORECAST_PACKABLE_NOT_ADMISSION'
         and packed['plan']['steps'][0]['day']==now_ms//86400000,'F4C28_WHOLE_CALENDAR_BEFORE_FIRST_INTENT')
     return dict(calendar=packed,finite_cpu_millis=finite['cpu_millis'],worker_total=total,
@@ -129,42 +134,44 @@ def locked_transition():
         return previous,current,evidence,a.reconciliation(previous,current,evidence,now_ms=int(time.time()*1000))
 
 
-def begin():
+def begin(*,policy=a,retained_check=retained,transition=locked_transition,module=MODULE):
     from tools import f4_cpu_chain_20261126 as chain
     from tools.okx_overnight import f4commission_control as ctl, f4r_stop, n04_budget as day
     from tools.okx_overnight import f4full_measure as density, f4rewindow_control as actions
     from tools.okx_overnight.f4_host_profile import enforce
     enforce(memory_bytes=f.GIB)
     resource.setrlimit(resource.RLIMIT_CPU,(55,60));signal.alarm(120)
-    chain.authenticated();a.clock(time.time(),initial=True)
+    chain.authenticated();policy.clock(time.time(),initial=True)
     root=c.context()['root'];repo=ctl.activation.REPO
     f.require(not root.exists() and not c.context()['stage'].exists(),'F4C28_FRESH_ROOT_ORIGINAL_STAGE_UNUSED')
-    card=io.read(repo/a.DOC);source=io.read(repo/MODULE)
+    card=io.read(repo/policy.DOC);source=io.read(repo/module)
     head=io.call(['git','rev-parse','HEAD']).decode().strip()
-    f.require(io.sha(card)==a.PROPOSAL and io.call(['git','show',a.CARD_COMMIT+':'+a.DOC])==card
-        and io.call(['git','show',head+':'+MODULE])==source,'F4C28_COMMITTED_CARD_AND_SOURCE')
-    facts=retained()
+    f.require(io.sha(card)==policy.PROPOSAL and io.call(['git','show',policy.CARD_COMMIT+':'+policy.DOC])==card
+        and io.call(['git','show',head+':'+module])==source,'F4C28_COMMITTED_CARD_AND_SOURCE')
+    facts=retained_check()
     f.require(not io.call(['sudo','-n','docker','ps','--filter','name=primus-hmd-okx-f4-',
         '--format','{{.ID}}']).strip(),'F4C28_NO_LIVE_OTHER_F4')
-    host=ctl.activation.host();health=a.health();names=density.preflight_names()
-    previous,current,evidence,handoff=locked_transition()
+    host=ctl.activation.host();health=policy.health();names=density.preflight_names()
+    previous,current,evidence,handoff=transition()
     with closing(ctl.original_db()) as db,day.DailyLedger(ctl.SHARED/'ledger.sqlite',binding=f4r_stop.SHARED_BINDING,
         policy_digest=f4r_stop.SHARED_POLICY,now_ms=ctl.now()) as shared:
-        state=shared.report(now_ms=ctl.now());a.parent.retained_preparation(db,now_ms=ctl.now())
+        state=shared.report(now_ms=ctl.now())
+        a.parent.retained_preparation(db,now_ms=ctl.now(),for_successor_evidence=policy is not a)
         f.require(state['pending_reservations']==0 and state['stop_reason'] is None
             and state['historical_stop_acknowledged'],'F4C28_RETAINED_SHARED_STOP_AND_ZERO_PENDING')
         rows=db.execute('SELECT * FROM reservations ORDER BY rowid').fetchall()
         before=[tuple(v) for v in shared.db.execute('SELECT * FROM reservations ORDER BY rowid')]
-        calendar=forecast(now_ms=ctl.now(),shared=state,worker_limit=a.worker_limit(db))
-        f.require(locked_transition()[1]==current,'F4C28_PIN_STABLE_BEFORE_FIRST_INTENT')
-        a.clock(time.time(),initial=True)
+        calendar=forecast(now_ms=ctl.now(),shared=state,worker_limit=policy.worker_limit(db),
+            policy=policy,host_renewal=policy is not a)
+        f.require(transition()[1]==current,'F4C28_PIN_STABLE_BEFORE_FIRST_INTENT')
+        policy.clock(time.time(),initial=True)
         root.mkdir(mode=0o700)
         new=dict(retained=facts,calendar=calendar,host=host,health=health,manifest=handoff,
             new_holds=0,new_market_starts=0,provider_requests=0)
         exclusive_json(root/'activation-intent.json',new)
-        receipt=a.register(db,shared.db,source_commit=head,source_sha256=io.sha(source),
+        receipt=policy.register(db,shared.db,source_commit=head,source_sha256=io.sha(source),
             retained_sha256=io.sha(f.encoded(new)),now_ms=ctl.now())
-        a.pending(db,now_ms=ctl.now())
+        policy.pending(db,now_ms=ctl.now())
         f.require(rows==db.execute('SELECT * FROM reservations ORDER BY rowid').fetchall()
             and before==[tuple(v) for v in shared.db.execute('SELECT * FROM reservations ORDER BY rowid')],
             'F4C28_APPEND_ONLY_NO_CHANGED_RESERVATION')
@@ -173,8 +180,8 @@ def begin():
             exclusive_bytes(root/name,raw)
         exclusive_json(root/'read-handoff.json',handoff)
         exclusive_json(root/'authority.json',receipt)
-        exclusive_json(root/'action-plan.json',a.plan())
-        exclusive_json(root/'whole-posted-plan.json',a.whole_plan())
+        exclusive_json(root/'action-plan.json',policy.plan())
+        exclusive_json(root/'whole-posted-plan.json',policy.whole_plan())
         exclusive_json(root/'host-names-preflight.json',names)
         exclusive_json(root/'memory-wait-first.json',dict(epoch=time.time()))
         actions.bootstrap_contract(root)

@@ -104,6 +104,7 @@ def maximum():
             a.pending(db,now_ms=int(time.time()*1000))
         return (141 if packet.CONTEXT['name']==f4r_context.METADATA_NAME else
             143 if packet.CONTEXT['name']==f4r_context.METADATA_CORRECTED_NAME else
+            147 if packet.CONTEXT['name']==f4r_context.REENTRY_NAME else
             145 if packet.CONTEXT['name']==f4r_context.CLOSEOUT_28_NAME else
             139 if packet.CONTEXT['name']==f4r_context.DISK_NAME else
             137 if packet.CONTEXT['name']==f4r_context.EXACT_NAME else

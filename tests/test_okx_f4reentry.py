@@ -1,0 +1,101 @@
+import json
+import os
+import sqlite3
+import unittest
+from contextlib import closing
+from unittest.mock import patch
+
+from tests.test_okx_f4full import manifest
+from tools.okx_overnight import f4reentry as a, f4r_context as c, f4full_manifest as m
+from tools.okx_overnight import f_finish_budget as f
+from tools.okx_overnight.f4r_authority import immutable_record
+
+
+def encode(value):
+    return (json.dumps(value, indent=2, sort_keys=True) + '\n').encode()
+
+
+class F4ReentryTests(unittest.TestCase):
+    def test_new_context_does_not_reopen_parent(self):
+        with patch.dict(os.environ, {c.KEY: c.REENTRY_NAME}):
+            self.assertIs(c.authority_module(c.REENTRY_NAME), a)
+            self.assertEqual(c.context()['native_pair'], ('native-146-2g', 'native-147-1g'))
+            self.assertEqual(c.context()['stage_name'], 'f4-stage-10')
+            self.assertNotEqual(c.context()['root'], c.CONTROL/a.parent.ROOT_NAME)
+            with self.assertRaises(f.Refused):
+                a.parent.clock(a.ADMISSION_FIRST)
+
+    def test_admission_keeps_wait_group_and_renewal_buffer(self):
+        a.clock(a.ADMISSION_FIRST, initial=True)
+        for when in (a.ADMISSION_FIRST-1, a.WAIT_END, a.PREP_END, float('inf'), True):
+            with self.subTest(when=when), self.assertRaises(f.Refused):
+                a.clock(when, initial=True)
+        a.clock(a.PREP_END-1)
+        with self.assertRaises(f.Refused):
+            a.clock(a.PREP_END)
+        self.assertEqual(a.WAIT_CAP-a.RETAINED_WAIT, 372)
+
+    def test_only_bound_and_independently_audited_dec1_pin(self):
+        value = manifest()
+        value['updated_at'] = a.BASELINE_UPDATED
+        value['datasets'][5]['audit_sha256'] = a.BASELINE_AUDIT
+        previous = encode(value)
+        audit = b'{"status":"pass","rows":6}'
+        value['updated_at'] = '2026-12-01T01:12:18+00:00'
+        value['datasets'][5]['audit_sha256'] = m.sha(audit)
+        next_raw = encode(value)
+        with patch.multiple(a, BASELINE=m.sha(previous), MANIFEST=m.sha(next_raw), AUDIT=m.sha(audit)):
+            self.assertEqual(a.baseline(next_raw), previous)
+            self.assertFalse(a.read_handoff(previous, next_raw, audit,
+                                           now_ms=a.ADMISSION_FIRST*1000)['work_started'])
+            with self.assertRaises(f.Refused):
+                a.read_handoff(previous, next_raw, b'{"status":"fail"}', now_ms=a.ADMISSION_FIRST*1000)
+            # Even a hash-pinned unexpected dataset change or wrong date refuses.
+            for wrong in (dict(value, updated_at='2026-12-01T00:59:59+00:00'), dict(value, status='draft')):
+                raw = encode(wrong)
+                with patch.object(a, 'MANIFEST', m.sha(raw)), self.assertRaises(f.Refused):
+                    a.read_handoff(previous, raw, audit, now_ms=a.ADMISSION_FIRST*1000)
+
+    def test_missing_bound_pin_and_extra_market_scope_refuse(self):
+        with patch.multiple(a, MANIFEST=None, AUDIT=None), self.assertRaises(f.Refused):
+            a.expected()
+        with patch.multiple(a, MANIFEST='a'*64, AUDIT='b'*64):
+            value = dict(a.expected(), source_commit='c'*40, source_sha256='d'*64, retained_sha256='e'*64)
+            self.assertEqual(a.validate(value), value)
+            self.assertEqual(value['new_holds'], 0)
+            for changes in ({'new_gets': 1}, {'deadline_epoch': a.DEADLINE+1}, {'prep_delta': a.PREP}):
+                with self.assertRaises(f.Refused):
+                    a.validate(dict(value, **changes))
+
+    def test_prep_allocation_is_charged_without_reservation_or_refund(self):
+        with closing(sqlite3.connect(':memory:')) as db, patch.multiple(
+                a, MANIFEST='a'*64, AUDIT='b'*64):
+            f.create(db, binding='c'*64, now_ms=f.ACTIVATED*1000)
+            old_pin = immutable_record(db, a.parent.TABLE, {'retained_test': 'fixture'})
+            with patch.object(a, 'OLD_AUTHORITY', old_pin):
+                value = dict(a.expected(), source_commit='c'*40, source_sha256='d'*64, retained_sha256='e'*64)
+                self.assertEqual(f._totals(db)['cpu_millis'], 0)
+                immutable_record(db, a.TABLE, value)
+                self.assertEqual(f._totals(db)['cpu_millis'], 500000)
+                self.assertEqual(f._totals(db, 'F4')['cpu_millis'], 500000)
+                self.assertEqual(db.execute('SELECT count(*) FROM reservations').fetchone()[0], 0)
+                self.assertEqual(f._totals(db)['requests'], 0)
+
+    def test_only_dec1_installs_shared_exception_and_dec2_has_one_audit(self):
+        with closing(sqlite3.connect(':memory:')) as db, patch.dict(os.environ, {c.KEY: c.REENTRY_NAME}), \
+                patch.multiple(a, MANIFEST='a'*64, AUDIT='b'*64), \
+                patch.object(a.parent, 'shared_caps', side_effect=lambda db, **kw: dict(kw['base'])):
+            old_pin = immutable_record(db, a.parent.TABLE, {'retained_test': 'fixture'})
+            with patch.object(a, 'OLD_AUTHORITY', old_pin):
+                day, base = a.ADMISSION_FIRST//86400, a.DAY_CAPS
+                status = lambda when, done=False: a.shared_caps(db, now_ms=when*1000, base=base, complete=done)
+                self.assertEqual(status(a.ADMISSION_FIRST), base)
+                immutable_record(db, a.TABLE, dict(a.expected(), source_commit='c'*40,
+                    source_sha256='d'*64, retained_sha256='e'*64))
+                self.assertEqual(status(a.ADMISSION_FIRST), a.DATED_CAPS[day])
+                self.assertEqual(status(a.ADMISSION_FIRST, True), base)
+                self.assertEqual(status(a.DEADLINE-1), base)
+        self.assertEqual(a.metadata_limits(prior_handoffs=1, now_ms=(a.DEADLINE-3600)*1000)['requests'], 0)
+        for count, when in ((5, a.DEADLINE-3600), (1, a.PREP_END), (1, a.DEADLINE)):
+            with self.assertRaises(f.Refused):
+                a.metadata_limits(prior_handoffs=count, now_ms=when*1000)

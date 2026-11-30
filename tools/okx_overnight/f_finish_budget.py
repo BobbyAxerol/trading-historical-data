@@ -191,6 +191,9 @@ def _totals(db, stage=None):
         item['response_bytes'] = max(item['response_bytes'], response)
         for key in totals:
             totals[key] += item[key]
+    if stage in (None, 'F4'):
+        from tools.okx_overnight import f4reentry
+        totals['cpu_millis'] += f4reentry.preparation_addon(db)
     return totals
 
 

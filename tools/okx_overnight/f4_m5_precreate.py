@@ -24,6 +24,7 @@ if c.context() and c.context()['name'] in c.NOW_CONTEXTS:
 
 def candidate_name():
     if c.context()['name']==c.CLOSEOUT_28_NAME:return 'primus-hmd-okx-f4-closeout28-precreate'
+    if c.context()['name']==c.REENTRY_NAME:return 'primus-hmd-okx-f4-reentry-precreate'
     if c.context()['name'] in c.CPU_CONTEXTS:return 'primus-hmd-okx-f4-cpu-contract26-precreate'
     if c.context()['name']==c.MIRROR_NAME:return 'primus-hmd-okx-f4-shared-mirror26-precreate'
     if c.context()['name']==c.FASTPATH_NAME:return 'primus-hmd-okx-f4-fastpath26-precreate'

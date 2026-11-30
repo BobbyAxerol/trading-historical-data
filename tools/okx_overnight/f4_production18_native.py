@@ -248,9 +248,12 @@ if CONTEXT and CONTEXT['name'] in f4r_context.DISK_CONTEXTS:
 if CONTEXT and CONTEXT['name'] in f4r_context.METADATA_LINEAGE:
     DOC='OKX_F4_METADATA_PROOF_QUALIFICATION_EXECUTION_20261127.md'
     NEW+=('tests.test_okx_f4metadata',)
-if CONTEXT and CONTEXT['name']==f4r_context.CLOSEOUT_28_NAME:
+if CONTEXT and CONTEXT['name'] in f4r_context.CLOSEOUT_LINEAGE:
     DOC='OKX_F4_CLOSEOUT_EXECUTION_20261128.md'
     NEW+=('tests.test_okx_f4closeout28',)
+if CONTEXT and CONTEXT['name']==f4r_context.REENTRY_NAME:
+    DOC='OKX_F4_FAST_REENTRY_EXECUTION_20261201.md'
+    NEW+=('tests.test_okx_f4reentry',)
 SOURCE_ROOTS = (MODULE, 'tools/okx_overnight/f4_production18.py',
     'tools/okx_overnight/f4complete_activation.py',
     'tools/okx_overnight/f4complete_preflight.py',
@@ -308,8 +311,10 @@ if CONTEXT and CONTEXT['name'] in f4r_context.CPU_CLOCK_CONTEXTS:
     SOURCE_ROOTS+=('tools/okx_overnight/f4cpuclock_control.py',)
 if CONTEXT and CONTEXT['name'] in f4r_context.EXACT_CONTEXTS:
     SOURCE_ROOTS+=('tools/okx_overnight/f4exact_control.py',)
-if CONTEXT and CONTEXT['name']==f4r_context.CLOSEOUT_28_NAME:
+if CONTEXT and CONTEXT['name'] in f4r_context.CLOSEOUT_LINEAGE:
     SOURCE_ROOTS+=('tools/okx_overnight/f4closeout28_control.py',)
+if CONTEXT and CONTEXT['name']==f4r_context.REENTRY_NAME:
+    SOURCE_ROOTS+=('tools/okx_overnight/f4reentry_control.py',)
 
 
 def sha(raw): return hashlib.sha256(raw).hexdigest()
@@ -331,6 +336,7 @@ def call(argv, timeout=20):
 def folder_for(attempt, memory_gib):
     numbers=((140,141) if CONTEXT and CONTEXT['name']==f4r_context.METADATA_NAME else
         (142,143) if CONTEXT and CONTEXT['name']==f4r_context.METADATA_CORRECTED_NAME else
+        (146,147) if CONTEXT and CONTEXT['name']==f4r_context.REENTRY_NAME else
         (144,145) if CONTEXT and CONTEXT['name']==f4r_context.CLOSEOUT_28_NAME else
         (138,139) if CONTEXT and CONTEXT['name']==f4r_context.DISK_NAME else
         (136,137) if CONTEXT and CONTEXT['name']==f4r_context.EXACT_NAME else
@@ -534,6 +540,7 @@ def r_prior(attempt,memory_gib):
                 policy.pending(db,now_ms=int(time.time()*1000))
             first_no=(140 if CONTEXT['name']==f4r_context.METADATA_NAME else
                 142 if CONTEXT['name']==f4r_context.METADATA_CORRECTED_NAME else
+                146 if CONTEXT['name']==f4r_context.REENTRY_NAME else
                 144 if CONTEXT['name']==f4r_context.CLOSEOUT_28_NAME else
                 138 if CONTEXT['name']==f4r_context.DISK_NAME else
                 136 if CONTEXT['name']==f4r_context.EXACT_NAME else
@@ -1179,9 +1186,13 @@ def freeze(attempt=1, memory_gib=2):
             from tools.okx_overnight import f4disk as retained_policy
             retained=json.loads(read(f4r_context.CONTROL/retained_policy.ROOT_NAME/'native-138-2g/config.json'))['params']['expected_test_ids']
             assert len(retained)==1760 and len(ids)>=1770 and not (Counter(retained)-Counter(ids)), 'F4META_ALL1760_PLUS10_IDS_RETAINED'
-        if CONTEXT['name']==f4r_context.CLOSEOUT_28_NAME:
-            retained=json.loads(read(f4r_context.CONTROL/policy.parent.ROOT_NAME/'correction/native-142-2g/config.json'))['params']['expected_test_ids']
+        if CONTEXT['name'] in f4r_context.CLOSEOUT_LINEAGE:
+            from tools.okx_overnight import f4closeout28
+            retained=json.loads(read(f4r_context.CONTROL/f4closeout28.parent.ROOT_NAME/'correction/native-142-2g/config.json'))['params']['expected_test_ids']
             assert len(retained)==1786 and not (Counter(retained)-Counter(ids)), 'F4C28_ALL1786_IDS_RETAINED'
+        if CONTEXT['name']==f4r_context.REENTRY_NAME:
+            retained=json.loads(read(f4r_context.CONTROL/policy.parent.ROOT_NAME/'native-144-2g/config.json'))['params']['expected_test_ids']
+            assert len(retained)==1792 and not (Counter(retained)-Counter(ids)), 'F4REENTRY_ALL1792_IDS_RETAINED'
     if CONTEXT and CONTEXT['name']==f4r_context.PRODUCER_NAME:
         from collections import Counter
         qualification=json.loads(read(ROOT/'producer-contract-qualification.json'))['authority']

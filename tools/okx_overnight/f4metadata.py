@@ -95,8 +95,11 @@ def old_pending(db):
 def pending(db,*,now_ms):
     parent.clock(now_ms/1000)
     return retained_preparation(db,now_ms=now_ms)
-def retained_preparation(db,*,now_ms):
-    value=authority(db);f._meta(db,parent.BINDING,now_ms);old_pending(db)
+def retained_preparation(db,*,now_ms,for_successor_evidence=False):
+    value=authority(db)
+    meta=f._meta(db,parent.BINDING,now_ms,active=not for_successor_evidence)
+    f.require(meta[5] is None,'F4META_RETAINED_LEDGER_NOT_STOPPED')
+    old_pending(db)
     row=db.execute('SELECT stage,kind,source_sha,reserved,actual,state,fault,gets,response FROM reservations WHERE token=?',(TOKEN,)).fetchone()
     f.require(row is not None and row[:3]==('F4','PREP',value[0]['source_sha256'])
         and __import__('json').loads(row[3])==PREP and row[4:]==(None,'PENDING',None,0,0),
@@ -144,8 +147,9 @@ def install_executable_join(db,shared_db,*,executable_sha256,now_ms,qualificatio
     if qualification_policy is None:
         qualification_policy=__import__(__name__,fromlist=['pending'])
     else:
-        from tools.okx_overnight import f4closeout28
-        f.require(qualification_policy is f4closeout28 and f4closeout28.selected(),
+        from tools.okx_overnight import f4closeout28, f4reentry
+        f.require(qualification_policy in (f4closeout28, f4reentry)
+            and c.authority_module(os.environ.get(c.KEY)) is qualification_policy,
             'F4META_EXACT_CLOSEOUT_QUALIFIER')
     qualification_policy.pending(db,now_ms=now_ms);body,pin=authority(db)
     f.require(_record(shared_db,TABLE)==(body,pin),'F4META_BOTH_LEDGERS_SAME_WITNESS')

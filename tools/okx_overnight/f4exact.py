@@ -111,8 +111,8 @@ def install_executable_join(db,shared_db,*,executable_sha256,now_ms,qualificatio
     from tools.okx_overnight.f4r_authority import immutable_record
     if qualification_policy is None:qualification_policy=__import__(__name__,fromlist=['pending'])
     else:
-        from tools.okx_overnight import f4disk,f4metadata,f4closeout28
-        f.require(qualification_policy in (f4disk,f4metadata,f4closeout28) and qualification_policy.selected(),
+        from tools.okx_overnight import f4disk,f4metadata,f4closeout28,f4reentry
+        f.require(qualification_policy in (f4disk,f4metadata,f4closeout28,f4reentry) and qualification_policy.selected(),
             'F4EXACT_EXPLICIT_DISK_QUALIFIER')
     qualification_policy.pending(db,now_ms=now_ms);body,pin=authority(db)
     f.require(_record(shared_db,TABLE)==(body,pin),'F4EXACT_BOTH_LEDGERS_SAME_WITNESS')

@@ -200,6 +200,9 @@ if __name__=='__main__':
         if os.environ.get(c.KEY)==c.CLOSEOUT_28_NAME:
             from tools.okx_overnight.f4closeout28_control import begin as closeout_begin
             closeout_begin()
+        elif os.environ.get(c.KEY)==c.REENTRY_NAME:
+            from tools.okx_overnight.f4reentry_control import begin as reentry_begin
+            reentry_begin()
         elif os.environ.get(c.KEY)==c.METADATA_CORRECTED_NAME:metadata_correction()
         else:begin()
     elif len(sys.argv)==2:

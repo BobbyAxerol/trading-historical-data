@@ -22,6 +22,7 @@ if os.environ.get(c.KEY)==c.FASTPATH_NAME:UNIT='primus-hmd-okx-f4-fastpath-waite
 if os.environ.get(c.KEY)==c.MIRROR_NAME:UNIT='primus-hmd-okx-f4-shared-mirror-waiter-20261126.service'
 if os.environ.get(c.KEY) in c.CPU_CONTEXTS:UNIT='primus-hmd-okx-f4-cpu-contract-waiter-20261126.service'
 if os.environ.get(c.KEY)==c.CLOSEOUT_28_NAME:UNIT='primus-hmd-okx-f4-closeout-waiter-20261128.service'
+if os.environ.get(c.KEY)==c.REENTRY_NAME:UNIT='primus-hmd-okx-f4-reentry-waiter-20261201.service'
 
 
 def read(path,cap=4*1024**2):return finance.read(path,cap)
@@ -40,10 +41,12 @@ def bootstrap(pin,action):
 
 def config_for(qualified,old):
     from tools.okx_overnight import f4_production18_runtime as r,f4_production18_control as ctl
+    old_end=a.parent.DEADLINE if os.environ.get(c.KEY)==c.REENTRY_NAME else a.DEADLINE
     f.require(old['finite_token']==a.WORKER_TOKEN and old['first_preparation_epoch']==a.FIRST
-        and old['deadline_epoch']==a.DEADLINE,'F4DATED_HOST_OLD_FINANCIAL_IDENTITY')
+        and old['deadline_epoch']==old_end,'F4DATED_HOST_OLD_FINANCIAL_IDENTITY')
     return dict(old,source_zip_sha256=qualified['source_zip_sha256'],source_path=str(r.STAGE/'source.zip'),
-        manifest_sha256=a.MANIFEST,native_profiles=ctl.native_profile_paths(c.context()['root']))
+        manifest_sha256=a.MANIFEST,deadline_epoch=a.DEADLINE,
+        native_profiles=ctl.native_profile_paths(c.context()['root']))
 
 
 def full_admission(config,db,shared, *, fresh):

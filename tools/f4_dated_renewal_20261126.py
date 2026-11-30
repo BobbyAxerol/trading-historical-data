@@ -23,6 +23,8 @@ if __import__('os').environ.get(c.KEY) in c.CPU_CONTEXTS:
     CONFIG='configs/okx_f4_cpu_contract_host_renewal_20261126.json'
 if __import__('os').environ.get(c.KEY)==c.CLOSEOUT_28_NAME:
     CONFIG='configs/okx_f4_closeout_host_renewal_20261128.json'
+if __import__('os').environ.get(c.KEY)==c.REENTRY_NAME:
+    CONFIG='configs/okx_f4_fast_reentry_host_renewal_20261201.json'
 ROOT=c.CONTROL/a.ROOT_NAME/'host-commissioning'
 MIB,GIB=1024**2,1024**3
 

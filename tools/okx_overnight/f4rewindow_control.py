@@ -56,6 +56,7 @@ def command(name):
             else 104 if os.environ[c.KEY]==c.REWINDOW_NAME else 106)
         second=name.endswith('_b')
         if os.environ[c.KEY]==c.CLOSEOUT_28_NAME:first=144
+        if os.environ[c.KEY]==c.REENTRY_NAME:first=146
         args+= (str(first+int(second)), '1' if second else '2')
     return args
 
@@ -293,8 +294,11 @@ def run(name):
             local=allocation(c.CONTROL/a.ROOT_NAME)['allocated_bytes']
             if local>a.PREP['output_bytes']:
                 result['status']='STOP_RETAINED';result['accounting_fault']='METADATA_BOTH_GROUPS_ALL_OUTPUT_CAP'
-        if os.environ.get(c.KEY)==c.CLOSEOUT_28_NAME:
-            local=facts['allocated_bytes']+allocation(c.CONTROL/a.parent.ROOT_NAME)['allocated_bytes']
+        if os.environ.get(c.KEY) in c.CLOSEOUT_LINEAGE:
+            from tools.okx_overnight import f4closeout28
+            local=facts['allocated_bytes']+allocation(c.CONTROL/f4closeout28.parent.ROOT_NAME)['allocated_bytes']
+            if os.environ.get(c.KEY)==c.REENTRY_NAME:
+                local+=allocation(c.CONTROL/f4closeout28.ROOT_NAME)['allocated_bytes']
             if local>a.PREP['output_bytes']:
                 result['status']='STOP_RETAINED';result['accounting_fault']='CLOSEOUT_COMBINED_PREP_OUTPUT_CAP'
         if host_cpu<0 or host_cpu>posted['upper']['cpu_millis']*1000 or physical>a.PRICING_PREP['output_bytes']:

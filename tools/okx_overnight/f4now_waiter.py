@@ -61,6 +61,9 @@ if os.environ.get(c.KEY) in c.CPU_CONTEXTS:
 if os.environ.get(c.KEY)==c.CLOSEOUT_28_NAME:
     UNIT_PREFIX='primus-hmd-okx-f4-closeout-'
     UNIT=UNIT_PREFIX+'waiter-20261128.service'
+if os.environ.get(c.KEY)==c.REENTRY_NAME:
+    UNIT_PREFIX='primus-hmd-okx-f4-reentry-'
+    UNIT=UNIT_PREFIX+'waiter-20261201.service'
 
 def read(path):return json.loads(r.read(path,65536))
 

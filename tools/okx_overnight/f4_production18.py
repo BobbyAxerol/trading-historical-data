@@ -133,6 +133,7 @@ def authority():
             row=db.execute('SELECT state,stage,kind,reserved FROM reservations WHERE token=?',(TOKEN,)).fetchone()
             finite.require(row is not None and tuple(row[:3])==('PENDING','F4','PREP')
                 and json.loads(row[3])==(recovery.parent.PREP if CONTEXT['name']==f4r_context.COMPLETE_M3_NAME
+                    else recovery.ORIGINAL_PREP if CONTEXT['name']==f4r_context.REENTRY_NAME
                     else recovery.PREP),'F4R_SAME_ORIGINAL_PENDING_PREP')
             # CPU witnesses may be sparse append-only records. Resolve their
             # original binding through the existing exact receipt validator;

@@ -31,7 +31,7 @@ _CACHE=OrderedDict()
 
 
 def __getattr__(name):return getattr(parent,name)
-def selected():return os.environ.get(c.KEY)==c.CLOSEOUT_28_NAME
+def selected():return os.environ.get(c.KEY) in c.CLOSEOUT_LINEAGE
 
 
 def whole_plan():
