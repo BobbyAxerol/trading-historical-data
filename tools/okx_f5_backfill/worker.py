@@ -221,7 +221,15 @@ def normalize_item(receipt: dict, *, norm_root: Path = NORM_ROOT, container_stor
 
     guard()
     if group.family_kind == 'core30':
-        res = core30.normalize(raw_path, item, work_dir, budget, guard)
+        prev_parse = core30.parse_message
+        prev_evidence = core30.BookEvidence
+        core30.parse_message = derivative_fastpath.parse_message
+        core30.BookEvidence = derivative_fastpath.FastBookEvidence
+        try:
+            res = core30.normalize(raw_path, item, work_dir, budget, guard)
+        finally:
+            core30.parse_message = prev_parse
+            core30.BookEvidence = prev_evidence
         pq_file = Path(res['part']['path'])
         pq_bytes = int(res['part']['bytes'])
         pq_sha = res['part']['sha256']

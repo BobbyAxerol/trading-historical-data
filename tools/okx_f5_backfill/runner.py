@@ -131,7 +131,7 @@ def run_backfill(
                             'SELECT * FROM backfill_items WHERE day=? AND group_name=?',
                             (day, group.name),
                         ).fetchone()
-                        if row['status'] in ('NORMALIZED', 'PUBLISHED'):
+                        if row['status'] in ('NORMALIZED', 'PUBLISHED', 'QUARANTINED'):
                             continue
 
                         try:
@@ -165,7 +165,13 @@ def run_backfill(
                                 cpu_sec=summary['cpu_sec'], peak_rss_kib=summary['peak_rss_kib'],
                             )
                         except Exception as exc:
-                            update_item(conn, day, group.name, status='FAILED', error=f'{type(exc).__name__}:{str(exc)[:400]}')
+                            exc_str = str(exc)
+                            full = f'{type(exc).__name__}:{exc_str}'
+                            msg = f'{type(exc).__name__}:{exc_str[:180]} | {exc_str[-210:]}' if len(exc_str) > 400 else full
+                            if 'ArchiveError:' in full and 'oom=False' in full:
+                                update_item(conn, day, group.name, status='QUARANTINED', error=msg)
+                                continue
+                            update_item(conn, day, group.name, status='FAILED', error=msg)
                             raise
 
                     if stopped_floor:
@@ -201,13 +207,13 @@ def run_backfill(
             return out
 
 
-def install_batch_service(start_date: str, end_date: str) -> dict:
+def install_batch_service(start_date: str, end_date: str, *, service_name: str = 'primus-hmd-okx-f5-backfill') -> dict:
     """Install a clean restart=no oneshot systemd service for bounded unattended multi-day F5 backfill."""
-    name = 'primus-hmd-okx-f5-backfill'
-    dest = Path('/etc/systemd/system') / f'{name}.service'
+    require(service_name.startswith('primus-hmd-okx-f5-'), f'F5_INVALID_SERVICE_NAME:{service_name}')
+    dest = Path('/etc/systemd/system') / f'{service_name}.service'
     body = '\n'.join([
         '[Unit]',
-        f'Description=Primus HMD OKX F5 ETH-2025 backfill ({start_date}..{end_date})',
+        f'Description=Primus HMD OKX F5 ETH backfill ({start_date}..{end_date})',
         'After=docker.service primus-hmd-volume-guard.service network-online.target',
         'Wants=network-online.target',
         'ConditionPathIsMountPoint=/mnt/primus_market_data_01',
@@ -240,10 +246,11 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument('--no-publish-each-day', action='store_true')
     p.add_argument('--skip-probes', action='store_true')
     p.add_argument('--install-service', action='store_true')
+    p.add_argument('--service-name', default='primus-hmd-okx-f5-backfill')
     args = p.parse_args(argv)
     end_d = args.end_date or args.start_date
     if args.install_service:
-        res = install_batch_service(args.start_date, end_d)
+        res = install_batch_service(args.start_date, end_d, service_name=args.service_name)
         print(json.dumps(res, sort_keys=True), flush=True)
         return 0
     out = run_backfill(

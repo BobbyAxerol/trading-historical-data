@@ -57,7 +57,11 @@ class CleanF4Tests(unittest.TestCase):
         for mode in ('venue', 'eth-rest', 'eth-archive'):
             svc = systemd_install.render_service(mode)
             tmr = systemd_install.render_timer(mode)
-            self.assertIn('/usr/local/bin/primus-build --wait --', svc)
+            if mode == 'eth-archive':
+                self.assertNotIn('/usr/local/bin/primus-build --wait --', svc)
+                self.assertIn('TimeoutStartSec=21600', svc)
+            else:
+                self.assertIn('/usr/local/bin/primus-build --wait --', svc)
             self.assertIn(f'--mode {mode}', svc)
             self.assertIn('Restart=no', svc)
             self.assertIn(f'Unit=primus-hmd-okx-f4-{mode}.service', tmr)
@@ -189,6 +193,93 @@ class CleanF4Tests(unittest.TestCase):
         self.assertIsNotNone(req)
         self.assertLessEqual(req.end_ms - req.start_ms, 10 * worker.DAY)
         self.assertGreater(req.end_ms, profile['end_ms'])
+
+    def test_eth_archive_delegates_to_t_minus_1_backfill(self):
+        from contextlib import contextmanager
+        from datetime import datetime, timedelta, timezone
+        from tools.okx_f4_clean import runner
+
+        with tempfile.TemporaryDirectory() as tmp:
+            t = Path(tmp)
+            storage = t / 'storage'
+            (storage / '_primus_metadata').mkdir(parents=True)
+            (storage / '_primus_metadata/release_manifest.json').write_bytes(b'{"schema_version":1}')
+            cert = t / 'cert.json'
+            cert.write_text('{}', encoding='utf-8')
+            arch_state = t / 'archive_state.json'
+            lock_path = t / 'run.lock'
+
+            @contextmanager
+            def fake_ledger(*a, **kw):
+                class Dummy:
+                    def report(self, **kw2):
+                        return {'caps': {'requests': 3000}, 'charged': {'requests': 12, 'response_bytes': 2048}}
+                yield Dummy()
+
+            calls = []
+            def fake_run_backfill(**kw):
+                calls.append(kw)
+                d = kw['start_date']
+                return {
+                    'status': 'PASS',
+                    'items': [{'day': d}],
+                    'stopped_reason': None,
+                    'day_publications': [{'day': d, 'publication': {'core_days': [d], 'deriv_new_days': [d]}}],
+                }
+
+            expected_day = (datetime.now(timezone.utc).date() - timedelta(days=1)).isoformat()
+            with patch.object(runner, 'ensure_state_root', lambda: None), \
+                 patch.object(runner, 'check_host_floors', lambda: {'storage_free_bytes': 1}), \
+                 patch.object(runner, 'STORAGE', storage), \
+                 patch.object(runner, 'CERT_PATH', cert), \
+                 patch.object(runner, 'RUN_LOCK_PATH', lock_path), \
+                 patch.object(runner, 'ARCHIVE_STATE_PATH', arch_state), \
+                 patch.object(runner, 'shared_ledger_session', fake_ledger), \
+                 patch.object(runner, 'write_heartbeat', lambda **kw: {'manifest_sha256': kw['manifest_sha256'], 'phase': kw['phase']}), \
+                 patch('tools.okx_f5_backfill.runner.run_backfill', side_effect=fake_run_backfill):
+                out = runner.run_mode('eth-archive')
+
+            self.assertEqual(len(calls), 1)
+            self.assertEqual(calls[0], {'start_date': expected_day, 'end_date': expected_day, 'publish_each_day': True, 'run_probes': True})
+            self.assertEqual(out['publication']['changed_datasets'], ['okx_orderbook_v1', 'okx_eth_coin_derivatives_v1'])
+            self.assertEqual(json.loads(arch_state.read_text(encoding='utf-8'))['last_day'], expected_day)
+
+    def test_catchup_stops_on_idle_or_low_quota(self):
+        from contextlib import contextmanager
+        from tools.okx_f4_clean import runner
+
+        @contextmanager
+        def ok_ledger(*a, **kw):
+            class Dummy:
+                def report(self, **kw2):
+                    return {'caps': {'requests': 3000}, 'charged': {'requests': 100, 'response_bytes': 0}}
+            yield Dummy()
+
+        @contextmanager
+        def low_ledger(*a, **kw):
+            class Dummy:
+                def report(self, **kw2):
+                    return {'caps': {'requests': 3000}, 'charged': {'requests': 2950, 'response_bytes': 0}}
+            yield Dummy()
+
+        seq = [
+            {'status': 'PASS', 'cycle': 'c1', 'publication': {'status': 'F4_CLEAN_PUBLISHED_AND_READER_VERIFIED', 'cas': {'changed_datasets': ['okx_orderbook_v1']}}, 'heartbeat': {'manifest_sha256': 'a'}},
+            {'status': 'PASS', 'cycle': 'c2', 'publication': {'status': 'IDLE_NO_CHANGES_TO_PUBLISH', 'changed_datasets': []}, 'heartbeat': {'manifest_sha256': 'a'}},
+        ]
+        with patch.object(runner, 'check_host_floors', lambda: {'storage_free_bytes': 1}), \
+             patch.object(runner, 'shared_ledger_session', ok_ledger), \
+             patch.object(runner, 'run_mode', side_effect=seq):
+            res_idle = runner.run_catchup('eth-rest', max_cycles=5, min_headroom_requests=200)
+        self.assertEqual(res_idle['cycles_run'], 2)
+        self.assertEqual(res_idle['catchup_stop_reason'], 'CAUGHT_UP_IDLE')
+        self.assertEqual(res_idle['all_changed'], ['okx_orderbook_v1'])
+
+        with patch.object(runner, 'check_host_floors', lambda: {'storage_free_bytes': 1}), \
+             patch.object(runner, 'shared_ledger_session', low_ledger), \
+             patch.object(runner, 'run_mode', return_value={'status': 'PASS', 'cycle': 'c1', 'publication': {'changed_datasets': ['okx_eth_coin_derivatives_v1']}, 'heartbeat': {'manifest_sha256': 'b'}}):
+            res_low = runner.run_catchup('eth-rest', max_cycles=5, min_headroom_requests=200)
+        self.assertEqual(res_low['cycles_run'], 1)
+        self.assertEqual(res_low['catchup_stop_reason'], 'QUOTA_HEADROOM_LOW:50')
 
 
 if __name__ == '__main__':

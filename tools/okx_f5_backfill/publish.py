@@ -108,7 +108,8 @@ print(json.dumps(out, sort_keys=True))
 """
 
 
-def _contiguous_core_days(conn: sqlite3.Connection) -> list[str]:
+def _contiguous_core_runs(conn: sqlite3.Connection) -> list[list[str]]:
+    """Partition all complete 4-group days ('NORMALIZED' or 'PUBLISHED') into maximal contiguous runs."""
     rows = conn.execute(
         "SELECT day, group_name, norm_dir FROM backfill_items "
         "WHERE dataset_id=? AND status IN ('NORMALIZED','PUBLISHED') ORDER BY day",
@@ -122,16 +123,16 @@ def _contiguous_core_days(conn: sqlite3.Connection) -> list[str]:
     if not complete_days:
         return []
     import datetime as dt
-    contig = [complete_days[0]]
+    runs: list[list[str]] = [[complete_days[0]]]
     prev = dt.date.fromisoformat(complete_days[0])
     for d in complete_days[1:]:
         cur = dt.date.fromisoformat(d)
         if cur == prev + dt.timedelta(days=1):
-            contig.append(d)
-            prev = cur
+            runs[-1].append(d)
         else:
-            break
-    return contig
+            runs.append([d])
+        prev = cur
+    return runs
 
 
 def _load_core_policy_docs(storage: Path) -> tuple[dict, dict]:
@@ -581,34 +582,58 @@ def publish_backfill(
     norm_root: Path = NORM_ROOT,
     run_probes: bool = True,
 ) -> dict:
-    """Publish normalized F5 2025 groups additively under CAS lock and verify 3-env readers."""
+    """Publish normalized F5 groups additively under CAS lock and verify 3-env readers."""
     stamp_id = datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ') + f'-{os.getpid()}'
     snap_id = f'f5-2025-{stamp_id}'
 
-    staged: list[dict] = []
-    core_days = _contiguous_core_days(conn)
-    core_unpublished = conn.execute(
-        "SELECT 1 FROM backfill_items WHERE dataset_id=? AND status='NORMALIZED' LIMIT 1",
-        (CORE_DATASET_ID,),
-    ).fetchone()
-    if core_days and core_unpublished is not None:
-        staged.append(stage_core30_snapshot(core_days, snap_id=snap_id, storage=storage, norm_root=norm_root))
+    unpublished_core_days = {
+        r['day']
+        for r in conn.execute(
+            "SELECT DISTINCT day FROM backfill_items WHERE dataset_id=? AND status='NORMALIZED'",
+            (CORE_DATASET_ID,),
+        ).fetchall()
+    }
+    core_runs = [run for run in _contiguous_core_runs(conn) if any(d in unpublished_core_days for d in run)]
 
     deriv_staged = stage_deriv_snapshot(conn, snap_id=snap_id, storage=storage, norm_root=norm_root)
-    if deriv_staged is not None:
-        staged.append(deriv_staged)
-
-    if not staged:
+    if not core_runs and deriv_staged is None:
         return {'status': 'IDLE_NOTHING_TO_PUBLISH'}
 
-    scratch_root = PUBLISH_ROOT / f'cas-{snap_id}-{int(time.time())}'
-    scratch_root.mkdir(mode=0o700, parents=True, exist_ok=True)
-    iso_stamp = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
-    cas = merge_f5_manifest_cas(storage, staged=staged, scratch_root=scratch_root, stamp=iso_stamp)
+    cas_batches: list[dict] = []
+    published_core_runs: list[tuple[list[str], dict]] = []
+    deriv_item = None
 
-    core_item = next((x for x in cas['published'] if x['dataset_id'] == CORE_DATASET_ID), None)
-    deriv_item = next((x for x in cas['published'] if x['dataset_id'] == DERIV_DATASET_ID), None)
-    core_snap_id = core_item['bundle_ref']['sha256'] if core_item else None
+    first_batch: list[dict] = []
+    if core_runs:
+        r0 = core_runs[0]
+        s0 = f'f5-{r0[0]}-{stamp_id}'
+        st0 = stage_core30_snapshot(r0, snap_id=s0, storage=storage, norm_root=norm_root)
+        first_batch.append(st0)
+        published_core_runs.append((r0, st0))
+    if deriv_staged is not None:
+        first_batch.append(deriv_staged)
+
+    iso_stamp = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
+    scratch_0 = PUBLISH_ROOT / f'cas-{snap_id}-{int(time.time())}'
+    scratch_0.mkdir(mode=0o700, parents=True, exist_ok=True)
+    cas0 = merge_f5_manifest_cas(storage, staged=first_batch, scratch_root=scratch_0, stamp=iso_stamp)
+    cas_batches.append(cas0)
+    deriv_item = next((x for x in cas0['published'] if x['dataset_id'] == DERIV_DATASET_ID), None)
+    core_items = [x for x in cas0['published'] if x['dataset_id'] == CORE_DATASET_ID]
+
+    for idx, run in enumerate(core_runs[1:], start=1):
+        sub_id = f'f5-{run[0]}-{stamp_id}-{idx}'
+        st_sub = stage_core30_snapshot(run, snap_id=sub_id, storage=storage, norm_root=norm_root)
+        published_core_runs.append((run, st_sub))
+        sub_scratch = PUBLISH_ROOT / f'cas-{sub_id}-{int(time.time())}'
+        sub_scratch.mkdir(mode=0o700, parents=True, exist_ok=True)
+        cas_sub = merge_f5_manifest_cas(storage, staged=[st_sub], scratch_root=sub_scratch, stamp=iso_stamp)
+        cas_batches.append(cas_sub)
+        core_items.extend(x for x in cas_sub['published'] if x['dataset_id'] == CORE_DATASET_ID)
+
+    last_core_item = core_items[-1] if core_items else None
+    last_core_run = published_core_runs[-1][0] if published_core_runs else []
+    core_snap_id = last_core_item['bundle_ref']['sha256'] if last_core_item else None
     deriv_snap_id = None if (deriv_item and deriv_item['advance_default']) else (deriv_item['bundle_ref']['sha256'] if deriv_item else None)
 
     deriv_samples = {}
@@ -619,7 +644,7 @@ def publish_backfill(
     probes = (
         run_f5_reader_probes(
             core_snapshot_id=core_snap_id,
-            core_sample_day=core_days[0] if (core_item and core_days) else None,
+            core_sample_day=last_core_run[0] if (last_core_item and last_core_run) else None,
             deriv_snapshot_id=deriv_snap_id,
             deriv_samples=deriv_samples,
             storage=reader_storage,
@@ -628,13 +653,13 @@ def publish_backfill(
         else {}
     )
 
+    published_days = [d for run, _ in published_core_runs for d in run]
     with conn:
-        if core_item:
-            for d in core_days:
-                conn.execute(
-                    "UPDATE backfill_items SET status='PUBLISHED', error=NULL WHERE day=? AND dataset_id=?",
-                    (d, CORE_DATASET_ID),
-                )
+        for d in published_days:
+            conn.execute(
+                "UPDATE backfill_items SET status='PUBLISHED', error=NULL WHERE day=? AND dataset_id=?",
+                (d, CORE_DATASET_ID),
+            )
         if deriv_item and deriv_staged:
             for tag in deriv_staged['new_days']:
                 grp, d = tag.split(':', 1)
@@ -645,8 +670,9 @@ def publish_backfill(
 
     return {
         'status': 'F5_PUBLISHED_AND_VERIFIED',
-        'cas': cas,
-        'core_days': core_days if core_item else [],
+        'cas': cas_batches[-1],
+        'cas_batches': cas_batches,
+        'core_days': published_days,
         'core_snapshot_id': core_snap_id,
         'deriv_new_days': deriv_staged['new_days'] if deriv_staged else [],
         'deriv_snapshot_id': deriv_item['bundle_ref']['sha256'] if deriv_item else None,

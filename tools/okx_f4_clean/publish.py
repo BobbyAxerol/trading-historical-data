@@ -290,6 +290,7 @@ def publish_cycle(result: dict, *, storage: Path = PHYSICAL_STORAGE, reader_stor
     receipt = dict(
         status='F4_CLEAN_PUBLISHED_AND_READER_VERIFIED',
         cycle=cycle_id,
+        changed_datasets=cas['changed_datasets'],
         placed_prefixes=placed,
         cas=cas,
         reader_probes=probes,

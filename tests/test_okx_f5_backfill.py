@@ -226,6 +226,135 @@ class CleanF5BackfillTests(unittest.TestCase):
         finally:
             derivative_batch.BookEvidence = prev_ev
 
+    def test_core30_fastpath_matches_standard_digest(self):
+        import gzip, hashlib, io, tarfile
+        from collectors.okx import core30, numeric_archive as num_mod
+        from tools.okx_f5_backfill import worker
+
+        with tempfile.TemporaryDirectory() as tmp:
+            t = Path(tmp)
+            raw_p = t / 'BETH-ETH-L2orderbook-400lv-2025-01-01.tar.gz'
+            payload = (
+                b'{"instId":"BETH-ETH","action":"snapshot","ts":"1735689605000","bids":[["1.0","2.5","1"]],"asks":[["1.1","3.0","1"]]}\n'
+                b'{"instId":"BETH-ETH","action":"update","ts":"1735689606000","bids":[],"asks":[]}\n'
+                b'{"instId":"BETH-ETH","action":"update","ts":"1735689607000","bids":[["0.9999","4.4e-05","1"]],"asks":[]}'
+            )
+            with gzip.open(raw_p, 'wb') as gz:
+                with tarfile.open(fileobj=gz, mode='w') as tf:
+                    info = tarfile.TarInfo('BETH-ETH-L2orderbook-400lv-2025-01-01.data')
+                    info.size = len(payload)
+                    tf.addfile(info, io.BytesIO(payload))
+            raw_bytes = raw_p.read_bytes()
+            raw_sha = hashlib.sha256(raw_bytes).hexdigest()
+            receipt = {
+                'day': '2025-01-01',
+                'product': 'BETH-ETH',
+                'inst_type': 'SPOT',
+                'raw_path': str(raw_p),
+                'raw_bytes': len(raw_bytes),
+                'raw_sha256': raw_sha,
+            }
+
+            # Standard core30 parse + BookEvidence (with f5_numeric/f5_messages)
+            prev_num, prev_msg, prev_cmsg = num_mod.numeric, num_mod.messages, core30.messages
+            std_dir = t / 'std'
+            try:
+                num_mod.numeric = worker.f5_numeric
+                num_mod.messages = worker.f5_messages
+                core30.messages = worker.f5_messages
+                std_item = worker._item_from_receipt(receipt)
+                std_res = core30.normalize(raw_p, std_item, std_dir, {'expanded': 0, 'expanded_cap': 10 * worker.MIB}, lambda: None)
+            finally:
+                num_mod.numeric, num_mod.messages, core30.messages = prev_num, prev_msg, prev_cmsg
+
+            # Fastpath normalize_item
+            norm_root = t / 'norm'
+            try:
+                with patch('tools.okx_f5_backfill.worker.check_host_floors', lambda **k: None):
+                    summary = worker.normalize_item(receipt, norm_root=norm_root, container_storage=t)
+            finally:
+                num_mod.numeric, num_mod.messages, core30.messages = prev_num, prev_msg, prev_cmsg
+
+            fast_res = json.loads((Path(summary['norm_dir']) / 'result.json').read_text(encoding='utf-8'))
+            self.assertEqual(fast_res['rows'], std_res['rows'])
+            self.assertEqual(fast_res['row_groups'], std_res['row_groups'])
+            self.assertEqual(fast_res['snapshots'], std_res['snapshots'])
+            self.assertEqual(fast_res['diagnostics']['metrics'], std_res['diagnostics']['metrics'])
+
+    def test_contiguous_core_runs_splits_gaps(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            t = Path(tmp)
+            db_path = t / 'cp.sqlite'
+            with state.checkpoint_session(db_path) as conn:
+                state.ensure_day_items(conn, ['2025-01-01', '2025-01-02', '2025-01-04', '2026-11-30'])
+                for day, st in [('2025-01-01', 'PUBLISHED'), ('2025-01-02', 'NORMALIZED'), ('2026-11-30', 'NORMALIZED')]:
+                    for grp in state.CORE_GROUPS:
+                        ndir = t / 'norm' / grp / day
+                        ndir.mkdir(parents=True, exist_ok=True)
+                        (ndir / 'messages.parquet').write_bytes(b'PAR1')
+                        (ndir / 'result.json').write_text('{}', encoding='utf-8')
+                        state.update_item(conn, day, grp, status=st, norm_dir=str(ndir))
+                # Leave 2025-01-04 incomplete (only 3 of 4 core groups normalized)
+                for grp in state.CORE_GROUPS[:3]:
+                    ndir = t / 'norm' / grp / '2025-01-04'
+                    ndir.mkdir(parents=True, exist_ok=True)
+                    (ndir / 'messages.parquet').write_bytes(b'PAR1')
+                    (ndir / 'result.json').write_text('{}', encoding='utf-8')
+                    state.update_item(conn, '2025-01-04', grp, status='NORMALIZED', norm_dir=str(ndir))
+                self.assertEqual(
+                    publish._contiguous_core_runs(conn),
+                    [['2025-01-01', '2025-01-02'], ['2026-11-30']],
+                )
+
+    def test_runner_quarantines_upstream_archive_error_and_continues(self):
+        from collectors.okx.catalog import QualificationError
+        with tempfile.TemporaryDirectory() as tmp:
+            t = Path(tmp)
+            db_path = t / 'cp.sqlite'
+            raw_root = t / 'raw'
+            latest_path = t / 'latest.json'
+            lock_path = t / 'run.lock'
+
+            def fake_fetch(group, day):
+                p = raw_root / group.name / day
+                p.mkdir(parents=True, exist_ok=True)
+                (p / 'raw-receipt.json').write_text('{}', encoding='utf-8')
+                return {'raw_path': str(p / 'raw.tar.gz'), 'raw_bytes': 10, 'raw_sha256': 'a' * 64}
+
+            long_tb = 'Traceback (most recent call last):\n' + ('  File "x.py", line 1, in f\n' * 15) + 'collectors.okx.numeric_archive.ArchiveError: empty archive or missing initial snapshot'
+            norm_calls = []
+            def fake_norm(receipt_path, *, day, group_name):
+                norm_calls.append((day, group_name))
+                if group_name == 'ETH-USDT':
+                    raise QualificationError(f'F5_DOCKER_FAILED:{group_name}:{day}:rc=1,exit=1,oom=False,err={long_tb}')
+                return {
+                    'norm_dir': str(t / 'norm' / group_name / day),
+                    'parquet_bytes': 123,
+                    'rows': 5,
+                    'wall_sec': 1.0,
+                    'cpu_sec': 0.9,
+                    'peak_rss_kib': 1000,
+                }
+
+            with patch.object(runner, 'ensure_state_root', lambda: None), \
+                 patch.object(runner, 'LOCK_PATH', lock_path), \
+                 patch.object(runner, 'RAW_ROOT', raw_root), \
+                 patch.object(runner, 'LATEST_PATH', latest_path), \
+                 patch.object(runner, 'checkpoint_session', lambda: state.checkpoint_session(db_path)), \
+                 patch.object(runner, 'check_host_floors', lambda **kw: {'storage_free_bytes': 500 * state.GIB}), \
+                 patch.object(runner, 'fetch_raw_archive', side_effect=fake_fetch), \
+                 patch.object(runner, 'run_docker_normalize', side_effect=fake_norm), \
+                 patch.object(runner, 'publish_backfill', lambda conn, **kw: {'status': 'PUBLISHED'}):
+                out = runner.run_backfill(start_date='2025-01-03', end_date='2025-01-03', run_probes=False)
+
+            self.assertEqual(out['status'], 'COMPLETE')
+            self.assertEqual(len(norm_calls), len(state.GROUPS))
+            statuses = {i['group_name']: i['status'] for i in out['items']}
+            self.assertEqual(statuses['ETH-USDT'], 'QUARANTINED')
+            for g in state.GROUPS:
+                if g.name != 'ETH-USDT':
+                    self.assertEqual(statuses[g.name], 'NORMALIZED')
+
 
 if __name__ == '__main__':
     unittest.main()

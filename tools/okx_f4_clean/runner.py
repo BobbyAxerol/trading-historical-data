@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import argparse
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import hashlib
 import json
 import os
@@ -16,6 +16,7 @@ from collectors.okx.venue_bars import require
 from tools.okx_f4_clean.alerts import send_alert, write_heartbeat
 from tools.okx_f4_clean.publish import PHYSICAL_STORAGE, publish_cycle
 from tools.okx_f4_clean.state import (
+    ARCHIVE_STATE_PATH,
     CERT_PATH,
     HINTS_PATH,
     LEDGER_PATH,
@@ -92,7 +93,71 @@ def _docker_run(*, mode: str, cycle_id: str, manifest_sha: str, timeout_s: int =
     return strict_json((cycle_dir / 'result.json').read_bytes())
 
 
+def _run_eth_archive(*, send_test_alert: bool = False) -> dict:
+    """Ingest, normalize, CAS-publish, and 3-env verify T-1 OKX 6-group archives via F5 pipeline."""
+    ensure_state_root()
+    floors = check_host_floors()
+    now_dt = datetime.now(timezone.utc)
+    now_ms = int(now_dt.timestamp() * 1000)
+    target_day = (now_dt.date() - timedelta(days=1)).isoformat()
+    cycle_id = hashlib.sha256(f'eth-archive:{target_day}:{now_ms}:{os.getpid()}'.encode()).hexdigest()
+    manifest_sha = hashlib.sha256((STORAGE / '_primus_metadata/release_manifest.json').read_bytes()).hexdigest()
+
+    with exclusive_lock(RUN_LOCK_PATH, blocking=True):
+        with shared_ledger_session(LEDGER_PATH, now_ms=now_ms):
+            require(CERT_PATH.exists(), 'F4_CLEAN_CANARY_CERTIFICATE_REQUIRED_BEFORE_ONGOING')
+        write_heartbeat(mode='eth-archive', phase='STARTING', cycle=cycle_id, manifest_sha256=manifest_sha)
+
+    try:
+        from tools.okx_f5_backfill.runner import run_backfill
+
+        # Do not hold F4 RUN_LOCK_PATH while waiting on F5 backfill lock/Docker so venue & eth-rest keep running.
+        res = run_backfill(start_date=target_day, end_date=target_day, publish_each_day=True, run_probes=True)
+        day_pubs = res.get('day_publications', [])
+        pub = day_pubs[-1]['publication'] if day_pubs else {'status': 'IDLE_NO_CHANGES_TO_PUBLISH', 'changed_datasets': []}
+        new_manifest_sha = hashlib.sha256((STORAGE / '_primus_metadata/release_manifest.json').read_bytes()).hexdigest()
+        changed = []
+        if pub.get('core_days'):
+            changed.append('okx_orderbook_v1')
+        if pub.get('deriv_new_days'):
+            changed.append('okx_eth_coin_derivatives_v1')
+        pub = dict(pub, changed_datasets=changed)
+
+        with exclusive_lock(RUN_LOCK_PATH, blocking=True):
+            done_ms = int(time.time() * 1000)
+            target_day_ms = int(datetime.fromisoformat(target_day).replace(tzinfo=timezone.utc).timestamp() * 1000)
+            atomic_write_json(ARCHIVE_STATE_PATH, dict(last_day=target_day, last_day_ms=target_day_ms, updated_ms=done_ms))
+            with shared_ledger_session(LEDGER_PATH, now_ms=done_ms) as sh:
+                rep = sh.report(now_ms=done_ms)
+            archive_meta = dict(status=res['status'], target_day=target_day, items=len(res.get('items', [])), stopped_reason=res.get('stopped_reason'))
+            beat = write_heartbeat(
+                mode='eth-archive',
+                phase='SCHEDULED_COMPLETE',
+                cycle=cycle_id,
+                manifest_sha256=new_manifest_sha,
+                requests=rep['charged']['requests'],
+                response_bytes=rep['charged']['response_bytes'],
+                paused_series=0,
+                extra=dict(floors=floors, publication=pub, archive=archive_meta),
+            )
+            alert_receipt = (
+                send_alert(beat, reason='COMMISSIONING_TEST', detail=f'archive={target_day},changed={changed}')
+                if send_test_alert else None
+            )
+        return dict(status='PASS', mode='eth-archive', cycle=cycle_id, publication=pub, heartbeat=beat, alert=alert_receipt)
+    except Exception as exc:
+        with exclusive_lock(RUN_LOCK_PATH, blocking=True):
+            err_beat = write_heartbeat(mode='eth-archive', phase='STOPPED_ERROR', cycle=cycle_id, manifest_sha256=manifest_sha)
+            try:
+                send_alert(err_beat, reason='CONTROLLER_FAILURE', detail=f'{type(exc).__name__}:{str(exc)[:300]}')
+            except Exception:
+                pass
+        raise
+
+
 def run_mode(mode: str, *, send_test_alert: bool = False) -> dict:
+    if mode == 'eth-archive':
+        return _run_eth_archive(send_test_alert=send_test_alert)
     ensure_state_root()
     with exclusive_lock(RUN_LOCK_PATH, blocking=True):
         floors = check_host_floors()
@@ -158,7 +223,7 @@ def run_mode(mode: str, *, send_test_alert: bool = False) -> dict:
                 alert_receipt = send_alert(
                     beat,
                     reason='COMMISSIONING_TEST',
-                    detail=f'changed={pub.get("changed_datasets", [])}',
+                    detail=f'changed={_changed_datasets(pub)}',
                 )
             else:
                 alert_receipt = None
@@ -173,14 +238,52 @@ def run_mode(mode: str, *, send_test_alert: bool = False) -> dict:
             raise
 
 
+def _changed_datasets(pub: dict) -> list[str]:
+    """Return changed dataset IDs across both top-level and CAS-nested publication receipts."""
+    return list(pub.get('changed_datasets') or pub.get('cas', {}).get('changed_datasets') or [])
+
+
+def run_catchup(mode: str, *, max_cycles: int = 1, send_test_alert: bool = False, min_headroom_requests: int = 200) -> dict:
+    """Run up to max_cycles sequential bounded cycles while respecting host floors and daily GET quota."""
+    require(isinstance(max_cycles, int) and 1 <= max_cycles <= 20, f'F4_CLEAN_INVALID_CATCHUP_CYCLES:{max_cycles}')
+    require(max_cycles == 1 or mode in ('venue', 'eth-rest'), f'F4_CLEAN_CATCHUP_MODE_UNSUPPORTED:{mode}')
+    outputs: list[dict] = []
+    stop_reason: str | None = None
+    for idx in range(max_cycles):
+        if idx > 0:
+            check_host_floors()
+            now_ms = int(time.time() * 1000)
+            with shared_ledger_session(LEDGER_PATH, now_ms=now_ms) as sh:
+                rep = sh.report(now_ms=now_ms)
+            remaining = rep['caps']['requests'] - rep['charged']['requests']
+            if remaining < min_headroom_requests:
+                stop_reason = f'QUOTA_HEADROOM_LOW:{remaining}'
+                break
+        out = run_mode(mode, send_test_alert=(send_test_alert and idx == 0))
+        outputs.append(out)
+        if not _changed_datasets(out['publication']):
+            stop_reason = 'CAUGHT_UP_IDLE'
+            break
+    last = outputs[-1]
+    return dict(
+        last,
+        cycles_run=len(outputs),
+        catchup_stop_reason=stop_reason,
+        all_changed=[d for o in outputs for d in _changed_datasets(o['publication'])],
+    )
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description='Clean F4 incremental host runner')
     p.add_argument('--mode', required=True, choices=('canary', 'venue', 'eth-rest', 'eth-archive'))
     p.add_argument('--test-alert', action='store_true')
+    p.add_argument('--catchup-cycles', type=int, default=1)
     args = p.parse_args(argv)
-    out = run_mode(args.mode, send_test_alert=args.test_alert)
+    out = run_catchup(args.mode, max_cycles=args.catchup_cycles, send_test_alert=args.test_alert)
     print(json.dumps(dict(status=out['status'], mode=args.mode, cycle=out['cycle'],
-                          changed=out['publication'].get('changed_datasets', []),
+                          cycles_run=out['cycles_run'],
+                          catchup_stop_reason=out['catchup_stop_reason'],
+                          changed=_changed_datasets(out['publication']),
                           manifest_sha256=out['heartbeat']['manifest_sha256']), sort_keys=True), flush=True)
     return 0
 

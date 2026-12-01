@@ -25,6 +25,13 @@ def unit_name(mode: str) -> str:
 
 def render_service(mode: str) -> str:
     name = unit_name(mode)
+    # eth-archive delegates to tools.okx_f5_backfill which wraps each Docker worker in primus-build --wait;
+    # invoking an outer primus-build slot on eth-archive would deadlock against its own child containers.
+    exec_cmd = (
+        f'{PYTHON_READER} -B -m tools.okx_f4_clean.runner --mode {mode}'
+        if mode == 'eth-archive'
+        else f'{PRIMUS_BUILD} --wait -- {PYTHON_READER} -B -m tools.okx_f4_clean.runner --mode {mode}'
+    )
     return '\n'.join([
         '[Unit]',
         f'Description=Primus HMD OKX F4 incremental ({mode})',
@@ -38,10 +45,10 @@ def render_service(mode: str) -> str:
         'Group=bobby',
         f'WorkingDirectory={REPO}',
         'Slice=primus-build.slice',
-        'TimeoutStartSec=3600',
+        f'TimeoutStartSec={"21600" if mode == "eth-archive" else "3600"}',
         'TimeoutStopSec=30',
         'Restart=no',
-        f'ExecStart={PRIMUS_BUILD} --wait -- {PYTHON_READER} -B -m tools.okx_f4_clean.runner --mode {mode}',
+        f'ExecStart={exec_cmd}',
         '',
         '[Install]',
         'WantedBy=multi-user.target',
