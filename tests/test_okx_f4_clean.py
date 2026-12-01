@@ -262,17 +262,43 @@ class CleanF4Tests(unittest.TestCase):
                     return {'caps': {'requests': 3000}, 'charged': {'requests': 2950, 'response_bytes': 0}}
             yield Dummy()
 
-        seq = [
-            {'status': 'PASS', 'cycle': 'c1', 'publication': {'status': 'F4_CLEAN_PUBLISHED_AND_READER_VERIFIED', 'cas': {'changed_datasets': ['okx_orderbook_v1']}}, 'heartbeat': {'manifest_sha256': 'a'}},
+        seq_venue = [
+            {'status': 'PASS', 'cycle': 'c1', 'publication': {'status': 'F4_CLEAN_PUBLISHED_AND_READER_VERIFIED', 'cas': {'changed_datasets': ['okx_ohlcv_1m_v1']}}, 'heartbeat': {'manifest_sha256': 'a'}},
             {'status': 'PASS', 'cycle': 'c2', 'publication': {'status': 'IDLE_NO_CHANGES_TO_PUBLISH', 'changed_datasets': []}, 'heartbeat': {'manifest_sha256': 'a'}},
         ]
+        calls_v = []
+        def fake_venue(*a, **kw):
+            calls_v.append(kw)
+            return seq_venue[len(calls_v) - 1]
+
         with patch.object(runner, 'check_host_floors', lambda: {'storage_free_bytes': 1}), \
              patch.object(runner, 'shared_ledger_session', ok_ledger), \
-             patch.object(runner, 'run_mode', side_effect=seq):
-            res_idle = runner.run_catchup('eth-rest', max_cycles=5, min_headroom_requests=200)
+             patch.object(runner, 'run_mode', side_effect=fake_venue):
+            res_idle = runner.run_catchup('venue', max_cycles=5, min_headroom_requests=200)
         self.assertEqual(res_idle['cycles_run'], 2)
         self.assertEqual(res_idle['catchup_stop_reason'], 'CAUGHT_UP_IDLE')
-        self.assertEqual(res_idle['all_changed'], ['okx_orderbook_v1'])
+        self.assertEqual(res_idle['all_changed'], ['okx_ohlcv_1m_v1'])
+        self.assertTrue(all(c['catchup'] is True for c in calls_v))
+
+        seq_eth = [
+            {'status': 'PASS', 'cycle': 'e1', 'publication': {'status': 'IDLE_NO_CHANGES_TO_PUBLISH', 'changed_datasets': []}, 'heartbeat': {'manifest_sha256': 'a'}},
+            {'status': 'PASS', 'cycle': 'e2', 'publication': {'status': 'F4_CLEAN_PUBLISHED_AND_READER_VERIFIED', 'cas': {'changed_datasets': ['okx_core_history_v1']}}, 'heartbeat': {'manifest_sha256': 'b'}},
+            {'status': 'PASS', 'cycle': 'e3', 'publication': {'status': 'IDLE_NO_CHANGES_TO_PUBLISH', 'changed_datasets': []}, 'heartbeat': {'manifest_sha256': 'b'}},
+            {'status': 'PASS', 'cycle': 'e4', 'publication': {'status': 'IDLE_NO_CHANGES_TO_PUBLISH', 'changed_datasets': []}, 'heartbeat': {'manifest_sha256': 'b'}},
+        ]
+        calls_e = []
+        def fake_eth(*a, **kw):
+            calls_e.append(kw)
+            return seq_eth[len(calls_e) - 1]
+
+        with patch.object(runner, 'check_host_floors', lambda: {'storage_free_bytes': 1}), \
+             patch.object(runner, 'shared_ledger_session', ok_ledger), \
+             patch.object(runner, 'run_mode', side_effect=fake_eth):
+            res_eth = runner.run_catchup('eth-rest', max_cycles=6, min_headroom_requests=200)
+        self.assertEqual(res_eth['cycles_run'], 4)
+        self.assertEqual(res_eth['catchup_stop_reason'], 'CAUGHT_UP_IDLE')
+        self.assertEqual(res_eth['all_changed'], ['okx_core_history_v1'])
+        self.assertTrue(all(c['catchup'] is True for c in calls_e))
 
         with patch.object(runner, 'check_host_floors', lambda: {'storage_free_bytes': 1}), \
              patch.object(runner, 'shared_ledger_session', low_ledger), \
@@ -280,6 +306,38 @@ class CleanF4Tests(unittest.TestCase):
             res_low = runner.run_catchup('eth-rest', max_cycles=5, min_headroom_requests=200)
         self.assertEqual(res_low['cycles_run'], 1)
         self.assertEqual(res_low['catchup_stop_reason'], 'QUOTA_HEADROOM_LOW:50')
+
+    def test_clean_native_windows_rfq_seven_days(self):
+        from tools.okx_f4_clean import worker
+        stamp = 1700000000000
+        now_ms = stamp + 20 * worker.DAY
+        with patch.object(worker.PublicHistory, 'liquidity_tail', return_value={'last_observed_event_ms': stamp, 'physical': True}), \
+             patch.object(worker, 'native_windows', return_value=((), [])):
+            pages, proofs = worker._clean_native_windows(object(), now_ms=now_ms, selected_kinds={'rfq_packages'})
+        self.assertEqual(len(pages), 1)
+        self.assertEqual(pages[0].kind, 'rfq_packages')
+        self.assertEqual(pages[0].start_ms, stamp - 5 * worker.MINUTE)
+        self.assertEqual(pages[0].end_ms, stamp + 7 * worker.DAY)
+        self.assertEqual(proofs[0]['status'], 'ACTIVE')
+
+    def test_catchup_rotation_state_merge_preserves_prior_accepted(self):
+        from tools.okx_overnight import f4rm_rotation
+        now1 = 1700000000000
+        now2 = now1 + 30_000  # 30s later (< 15m cooldown)
+        tasks = [
+            f4rm_rotation.task('core', 'ETH-USD'),
+            f4rm_rotation.task('core', 'ETH-USDT'),
+        ]
+        rot = f4rm_rotation.empty()
+        prop1 = f4rm_rotation.select(tasks, mode='eth-rest', accepted=rot, now_ms=now1)
+        rot = f4rm_rotation.advance(rot, prop1)
+        # Normal select within 30s would mark both not_due; catchup ignores accepted timestamps while rotating cursor
+        base_rot = dict(rot, accepted={})
+        prop2 = f4rm_rotation.select(tasks, mode='eth-rest', accepted=base_rot, now_ms=now2)
+        self.assertEqual(len(prop2['selected']), 2)
+        upd = f4rm_rotation.advance(base_rot, prop2)
+        merged = f4rm_rotation.state(dict(rot, after=upd['after'], accepted={**rot['accepted'], **upd['accepted']}))
+        self.assertTrue(all(v[1] == now2 for v in merged['accepted'].values()))
 
 
 if __name__ == '__main__':

@@ -467,7 +467,35 @@ def _check_archive_day(storage: Path, *, now_ms: int) -> dict:
     )
 
 
-def execute(mode: str, cycle_id: str, manifest_sha: str) -> dict:
+def _clean_native_windows(pub, *, now_ms: int, selected_kinds: set[str] | None = None) -> tuple[tuple, list[dict]]:
+    """Build native liquidity windows with a 7-day RFQ batch cap while keeping Nitro bounds intact."""
+    pages: list = []
+    proofs: list[dict] = []
+    if selected_kinds is None or 'rfq_packages' in selected_kinds:
+        rfq = PublicHistory.liquidity_tail(pub, 'rfq_package', 'ETH_PACKAGE')
+        stamp = rfq['last_observed_event_ms']
+        start = max(1, stamp - 5 * MINUTE)
+        end = min(now_ms - 15 * MINUTE, stamp + 7 * DAY)
+        require(type(now_ms) is int and 0 < stamp <= now_ms, 'F4_CYCLE_RFQ_NATIVE_TAIL_OVERLAP')
+        if end > stamp:
+            require(start <= stamp < end and end - start <= 14 * DAY, 'F4_CYCLE_RFQ_NATIVE_TAIL_OVERLAP')
+            pg = NativePage('rfq_packages', 'ETH', start, end)
+            pg.admit(now_ms=now_ms, spreads=(SPREAD,))
+            pages.append(pg)
+        proofs.append(dict(
+            kind='rfq_packages', last_observed_event_ms=stamp, physical=rfq['physical'],
+            status='ACTIVE' if end > stamp else 'IDLE_NO_NEW_CLOSED_WINDOW',
+            original_sdk_exercised=True, maximum_is_not_complete_through=True,
+        ))
+    other_kinds = (set(selected_kinds) - {'rfq_packages'}) if selected_kinds is not None else {'candles_1m', 'candles_1Dutc'}
+    if other_kinds:
+        n_pages, n_proofs = native_windows(pub, now_ms=now_ms, selected_kinds=other_kinds)
+        pages.extend(n_pages)
+        proofs.extend(n_proofs)
+    return tuple(pages), proofs
+
+
+def execute(mode: str, cycle_id: str, manifest_sha: str, *, catchup: bool = False) -> dict:
     require(mode in {'canary', 'venue', 'eth-rest', 'eth-archive'}, f'F4_CLEAN_INVALID_MODE:{mode}')
     storage = CANONICAL if CANONICAL.is_dir() else Path('/srv/primus/historical-market-data/storage')
     check_host_floors(storage=storage)
@@ -561,7 +589,7 @@ def execute(mode: str, cycle_id: str, manifest_sha: str) -> dict:
                 with PublicHistory(storage, manifest_sha256=manifest_sha, guard=guard, charge=charge) as pub:
                     tails = [v for v in PublicHistory.core_tails(pub) if v['may_extend_latest_interval']]
                     canary_core = [v['profile'] for v in tails if v['profile']['kind'] in {'index', 'funding', 'borrow'}]
-                    pages, _ = native_windows(pub, now_ms=now_ms, selected_kinds={'candles_1m', 'candles_1Dutc', 'rfq_packages'})
+                    pages, _ = _clean_native_windows(pub, now_ms=now_ms, selected_kinds={'candles_1m', 'candles_1Dutc', 'rfq_packages'})
                 core_result = _run_core(
                     storage=storage, cycle_dir=cycle_dir, cycle_id=cycle_id, manifest_sha=manifest_sha,
                     profiles=canary_core[:3], hints=hints, ledger=ledger, shared=shared, pauses=pauses,
@@ -575,7 +603,8 @@ def execute(mode: str, cycle_id: str, manifest_sha: str) -> dict:
             elif mode == 'venue':
                 recs = readiness.venue_inventory(storage, guard=guard, charge=charge, manifest_sha256=manifest_sha)
                 tasks, lookup = f4rm_bounded_plan.venue_tasks(recs, now_ms=now_ms)
-                rotation_proposal = f4rm_rotation.select(tasks, mode='venue', accepted=rotation_state, now_ms=now_ms)
+                select_state = dict(rotation_state, accepted={}) if catchup else rotation_state
+                rotation_proposal = f4rm_rotation.select(tasks, mode='venue', accepted=select_state, now_ms=now_ms)
                 selected_series = [lookup[k] for k in rotation_proposal['selected']]
                 v_plan = readiness.venue_inputs(storage, now_ms=now_ms, guard=guard, charge=charge, emit=emit,
                                                 manifest_sha256=manifest_sha, selected_series=selected_series)
@@ -601,11 +630,12 @@ def execute(mode: str, cycle_id: str, manifest_sha: str) -> dict:
                 with PublicHistory(storage, manifest_sha256=manifest_sha, guard=guard, charge=charge) as pub:
                     all_profiles, _ = PublicHistory.core_profiles(pub)
                     tasks, lookup = f4rm_bounded_plan.core_tasks(all_profiles, now_ms=now_ms)
-                    rotation_proposal = f4rm_rotation.select(tasks, mode='eth-rest', accepted=rotation_state, now_ms=now_ms)
+                    select_state = dict(rotation_state, accepted={}) if catchup else rotation_state
+                    rotation_proposal = f4rm_rotation.select(tasks, mode='eth-rest', accepted=select_state, now_ms=now_ms)
                     roles = {lookup[k] for k in rotation_proposal['selected'] if isinstance(lookup[k], tuple)}
                     kinds = {lookup[k] for k in rotation_proposal['selected'] if isinstance(lookup[k], str)}
                     tails = [v['profile'] for v in PublicHistory.core_tails(pub, selected_roles=roles) if v['may_extend_latest_interval']]
-                    pages, _ = native_windows(pub, now_ms=now_ms, selected_kinds=kinds) if kinds else ((), [])
+                    pages, _ = _clean_native_windows(pub, now_ms=now_ms, selected_kinds=kinds) if kinds else ((), [])
                 if tails:
                     core_result = _run_core(
                         storage=storage, cycle_dir=cycle_dir, cycle_id=cycle_id, manifest_sha=manifest_sha,
@@ -663,8 +693,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument('--mode', required=True, choices=('canary', 'venue', 'eth-rest', 'eth-archive'))
     p.add_argument('--cycle', required=True)
     p.add_argument('--manifest-sha', required=True)
+    p.add_argument('--catchup', action='store_true')
     args = p.parse_args(argv)
-    res = execute(args.mode, args.cycle, args.manifest_sha)
+    res = execute(args.mode, args.cycle, args.manifest_sha, catchup=args.catchup)
     print(json.dumps(dict(status=res['status'], mode=args.mode, cycle=args.cycle,
                           venues=len(res['venue']), core_changes=len(res['core'].get('changes', [])),
                           liq_new_rows=res['liquidity'].get('new_rows', 0), skipped=len(res['skipped'])),

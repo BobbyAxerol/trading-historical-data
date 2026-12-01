@@ -37,7 +37,7 @@ from tools.okx_f4_clean.state import (
 from tools.okx_overnight import f4rm_rotation
 
 
-def _docker_run(*, mode: str, cycle_id: str, manifest_sha: str, timeout_s: int = 3300) -> dict:
+def _docker_run(*, mode: str, cycle_id: str, manifest_sha: str, catchup: bool = False, timeout_s: int = 3300) -> dict:
     cname = f'primus-hmd-okx-f4-clean-{mode}-{cycle_id[:12]}'
     argv = [
         'sudo', '-n', 'docker', 'run',
@@ -75,6 +75,8 @@ def _docker_run(*, mode: str, cycle_id: str, manifest_sha: str, timeout_s: int =
         '--cycle', cycle_id,
         '--manifest-sha', manifest_sha,
     ]
+    if catchup:
+        argv.append('--catchup')
     proc = subprocess.run(argv, capture_output=True, text=True, timeout=timeout_s)
     inspect_raw = subprocess.check_output(['sudo', '-n', 'docker', 'inspect', cname], text=True, timeout=15)
     actual = json.loads(inspect_raw)[0]
@@ -155,7 +157,7 @@ def _run_eth_archive(*, send_test_alert: bool = False) -> dict:
         raise
 
 
-def run_mode(mode: str, *, send_test_alert: bool = False) -> dict:
+def run_mode(mode: str, *, send_test_alert: bool = False, catchup: bool = False) -> dict:
     if mode == 'eth-archive':
         return _run_eth_archive(send_test_alert=send_test_alert)
     ensure_state_root()
@@ -182,7 +184,7 @@ def run_mode(mode: str, *, send_test_alert: bool = False) -> dict:
         hb_mode = 'venue' if mode == 'canary' else mode
         write_heartbeat(mode=hb_mode, phase='STARTING', cycle=cycle_id, manifest_sha256=manifest_sha)
         try:
-            result = _docker_run(mode=mode, cycle_id=cycle_id, manifest_sha=manifest_sha)
+            result = _docker_run(mode=mode, cycle_id=cycle_id, manifest_sha=manifest_sha, catchup=catchup)
             pub = publish_cycle(result)
             new_manifest_sha = pub.get('cas', {}).get('new_manifest_sha256', manifest_sha)
 
@@ -193,7 +195,14 @@ def run_mode(mode: str, *, send_test_alert: bool = False) -> dict:
 
             if result.get('rotation_proposal') is not None:
                 rot_state = strict_json(ROTATION_PATH.read_bytes()) if ROTATION_PATH.exists() else f4rm_rotation.empty()
-                updated_rot = f4rm_rotation.advance(rot_state, result['rotation_proposal'])
+                base_rot = dict(rot_state, accepted={}) if catchup else rot_state
+                updated_rot = f4rm_rotation.advance(base_rot, result['rotation_proposal'])
+                if catchup:
+                    updated_rot = f4rm_rotation.state(dict(
+                        rot_state,
+                        after=updated_rot['after'],
+                        accepted={**rot_state['accepted'], **updated_rot['accepted']},
+                    ))
                 atomic_write_json(ROTATION_PATH, updated_rot)
 
             if result.get('next_hints'):
@@ -249,6 +258,9 @@ def run_catchup(mode: str, *, max_cycles: int = 1, send_test_alert: bool = False
     require(max_cycles == 1 or mode in ('venue', 'eth-rest'), f'F4_CLEAN_CATCHUP_MODE_UNSUPPORTED:{mode}')
     outputs: list[dict] = []
     stop_reason: str | None = None
+    catchup = max_cycles > 1
+    idle_target = 2 if mode == 'eth-rest' else 1
+    consecutive_idle = 0
     for idx in range(max_cycles):
         if idx > 0:
             check_host_floors()
@@ -259,11 +271,15 @@ def run_catchup(mode: str, *, max_cycles: int = 1, send_test_alert: bool = False
             if remaining < min_headroom_requests:
                 stop_reason = f'QUOTA_HEADROOM_LOW:{remaining}'
                 break
-        out = run_mode(mode, send_test_alert=(send_test_alert and idx == 0))
+        out = run_mode(mode, send_test_alert=(send_test_alert and idx == 0), catchup=catchup)
         outputs.append(out)
-        if not _changed_datasets(out['publication']):
-            stop_reason = 'CAUGHT_UP_IDLE'
-            break
+        if _changed_datasets(out['publication']):
+            consecutive_idle = 0
+        else:
+            consecutive_idle += 1
+            if consecutive_idle >= idle_target:
+                stop_reason = 'CAUGHT_UP_IDLE'
+                break
     last = outputs[-1]
     return dict(
         last,
