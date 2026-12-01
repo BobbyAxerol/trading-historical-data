@@ -10,3 +10,11 @@ Read pin: `c309c9e2fb9c6b41741141469db4d2da336a87326942cfdb73325e8b879b47df`; in
 - Test IDs SHA256: `7d5d7f1bc0e7105e00b004abc39a3cd3dc7cfd28207134df4cec4a15ce442d77`.
 - Test inventory: 1808.
 - Freeze is not evidence of an actual container PASS.
+
+## Frozen native-147-1g
+
+- Config SHA256: `14c5faf281b1a04269b260d954a3c3f0636ce7f65573ccd912bf3bd99b24a0a0`.
+- ZIP SHA256: `3524575bfd724de6a7c787dc1f37620267b267d13743a1ccbe4b4dc7ddbbf18c`.
+- Test IDs SHA256: `7d5d7f1bc0e7105e00b004abc39a3cd3dc7cfd28207134df4cec4a15ce442d77`.
+- Test inventory: 1808.
+- Freeze is not evidence of an actual container PASS.
