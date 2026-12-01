@@ -8,11 +8,12 @@ import subprocess
 
 from tools.okx_f4_clean.state import PRIMUS_BUILD, PYTHON_READER, REPO
 
-MODES = ('venue', 'eth-rest', 'eth-archive')
+MODES = ('venue', 'eth-rest', 'eth-archive', 'catchup')
 CALENDARS = {
     'venue': '*-*-* *:00/30:00 UTC',
     'eth-rest': '*-*-* *:00/15:00 UTC',
     'eth-archive': '*-*-* 03:00:00 UTC',
+    'catchup': '*-*-* 00:30:00 UTC',
 }
 SYSTEMD_DIR = Path('/etc/systemd/system')
 
@@ -27,11 +28,16 @@ def render_service(mode: str) -> str:
     name = unit_name(mode)
     # eth-archive delegates to tools.okx_f5_backfill which wraps each Docker worker in primus-build --wait;
     # invoking an outer primus-build slot on eth-archive would deadlock against its own child containers.
-    exec_cmd = (
-        f'{PYTHON_READER} -B -m tools.okx_f4_clean.runner --mode {mode}'
-        if mode == 'eth-archive'
-        else f'{PRIMUS_BUILD} --wait -- {PYTHON_READER} -B -m tools.okx_f4_clean.runner --mode {mode}'
-    )
+    timeouts = {'eth-archive': '21600', 'catchup': '7200'}
+    if mode == 'eth-archive':
+        exec_cmds = [f'{PYTHON_READER} -B -m tools.okx_f4_clean.runner --mode {mode}']
+    elif mode == 'catchup':
+        exec_cmds = [
+            f'{PRIMUS_BUILD} --wait -- {PYTHON_READER} -B -m tools.okx_f4_clean.runner --mode venue --catchup-cycles 8',
+            f'{PRIMUS_BUILD} --wait -- {PYTHON_READER} -B -m tools.okx_f4_clean.runner --mode eth-rest --catchup-cycles 8',
+        ]
+    else:
+        exec_cmds = [f'{PRIMUS_BUILD} --wait -- {PYTHON_READER} -B -m tools.okx_f4_clean.runner --mode {mode}']
     return '\n'.join([
         '[Unit]',
         f'Description=Primus HMD OKX F4 incremental ({mode})',
@@ -45,10 +51,10 @@ def render_service(mode: str) -> str:
         'Group=bobby',
         f'WorkingDirectory={REPO}',
         'Slice=primus-build.slice',
-        f'TimeoutStartSec={"21600" if mode == "eth-archive" else "3600"}',
+        f'TimeoutStartSec={timeouts.get(mode, "3600")}',
         'TimeoutStopSec=30',
         'Restart=no',
-        f'ExecStart={exec_cmd}',
+        *(f'ExecStart={cmd}' for cmd in exec_cmds),
         '',
         '[Install]',
         'WantedBy=multi-user.target',

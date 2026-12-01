@@ -54,15 +54,21 @@ def _sample_manifest(binance_sha: str, okx_sha: str, *, updated_at: str) -> dict
 
 class CleanF4Tests(unittest.TestCase):
     def test_systemd_unit_render(self):
-        for mode in ('venue', 'eth-rest', 'eth-archive'):
+        for mode in ('venue', 'eth-rest', 'eth-archive', 'catchup'):
             svc = systemd_install.render_service(mode)
             tmr = systemd_install.render_timer(mode)
             if mode == 'eth-archive':
                 self.assertNotIn('/usr/local/bin/primus-build --wait --', svc)
                 self.assertIn('TimeoutStartSec=21600', svc)
+                self.assertIn('--mode eth-archive', svc)
+            elif mode == 'catchup':
+                self.assertIn('/usr/local/bin/primus-build --wait --', svc)
+                self.assertIn('TimeoutStartSec=7200', svc)
+                self.assertIn('--mode venue --catchup-cycles 8', svc)
+                self.assertIn('--mode eth-rest --catchup-cycles 8', svc)
             else:
                 self.assertIn('/usr/local/bin/primus-build --wait --', svc)
-            self.assertIn(f'--mode {mode}', svc)
+                self.assertIn(f'--mode {mode}', svc)
             self.assertIn('Restart=no', svc)
             self.assertIn(f'Unit=primus-hmd-okx-f4-{mode}.service', tmr)
 
