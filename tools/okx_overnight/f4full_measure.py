@@ -306,9 +306,9 @@ def _execute(profile):
         time.sleep(10)
     exclusive_json(out/'inspect.json',actual)
     exclusive_bytes(out/'output.log',native.logs(cid))
-    body=json.loads(packet.read(out/'result.json',8*MIB))
     h,s=actual['HostConfig'],actual['State']
-    assert s['ExitCode']==s['Pid']==0 and s['Status']=='exited' and not s['Error']
+    assert s['ExitCode']==s['Pid']==0 and s['Status']=='exited' and not s['Error'], 'F4FULL_ACTUAL_MATCHING_EXIT_NOT_CLEAN'
+    body=json.loads(packet.read(out/'result.json',8*MIB))
     assert actual['Image']==native.IMAGE and h['Memory']==h['MemorySwap']==PROFILES[profile]
     assert h['NanoCpus']==10**9 and h['NetworkMode']=='none' and h['ReadonlyRootfs']
     assert h['PidsLimit']==128 and h['CapDrop']==['ALL'] and h['SecurityOpt']==['no-new-privileges']

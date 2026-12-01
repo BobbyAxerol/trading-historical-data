@@ -29,6 +29,7 @@ STOP_PIN = '33c928c683a7d9368bd21dac4d4ca12892a7216af1391cd843f4cab83434f872'
 BASELINE = '9fafe12beeea89a3cc0d7e5509c64ea070e35648ba4e0944f86881257cf00425'
 BASELINE_AUDIT = '29d058d1338dd293f32a74d49320fd63338275add5c243267c76c8638a781ae6'
 BASELINE_UPDATED = '2026-11-30T01:12:18+00:00'
+PARENT_UPDATED = '2026-11-28T01:12:16+00:00'
 # A separate generated, committed source member binds the independent audit
 # before freeze. Importing unbound source never admits a runtime action.
 try:
@@ -115,6 +116,27 @@ def baseline(raw):
     output = (json.dumps(value, indent=2, sort_keys=True) + '\n').encode()
     f.require(m.sha(output) == BASELINE, 'F4REENTRY_EXACT_BASELINE_BYTES')
     return output
+
+
+def bridge(old_raw, new_raw):
+    """Extend the retained full-manifest proof to the exact Dec 1 read pin."""
+    from tools.okx_overnight import f4full_manifest as m
+
+    f.digest(MANIFEST); f.digest(AUDIT)
+    value = m.strict(new_raw)
+    f.require(m.sha(new_raw) == MANIFEST and value['datasets'][5]['audit_sha256'] == AUDIT,
+              'F4REENTRY_EXACT_BRIDGE_TARGET')
+    previous = baseline(new_raw)
+    value['updated_at'] = PARENT_UPDATED
+    value['datasets'][5]['audit_sha256'] = parent.AUDIT
+    closeout = (json.dumps(value, indent=2, sort_keys=True) + '\n').encode()
+    parent.bridge(old_raw, closeout)
+    for earlier, later, old_pin, new_pin in ((closeout, previous, parent.MANIFEST, BASELINE),
+                                              (previous, new_raw, BASELINE, MANIFEST)):
+        diff = m.compare(earlier, later, old_pin=old_pin, new_pin=new_pin)
+        f.require({tuple(p) for p in diff['changed_paths']} == m.ALLOWED,
+                  'F4REENTRY_BRIDGE_ONLY_FORWARD_BINANCE_AUDIT')
+    return diff
 
 
 def expected():

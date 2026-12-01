@@ -84,6 +84,27 @@ class ScheduleTests(unittest.TestCase):
         self.assertNotIn('.reserve(',source)
         self.assertNotIn('self.baseline=self.allocate()',source)
 
+    def test_reentry_matching_requires_immutable_original_prep_hold(self):
+        import sqlite3
+        from tools.okx_overnight import f4guard_measure, f4reentry
+        with sqlite3.connect(':memory:') as db:
+            db.execute('CREATE TABLE reservations(token,stage,kind,state,reserved,gets,response)')
+            db.execute('INSERT INTO reservations VALUES (?,?,?,?,?,?,?)',
+                (f4reentry.TOKEN,'F4','PREP','PENDING',json.dumps(f4reentry.ORIGINAL_PREP),0,0))
+            check=lambda: f4guard_measure.require_prep_hold(db,policy=f4reentry,context_name=c.REENTRY_NAME)
+            check()
+            for column,value in (('stage','F3'),('kind','MARKET'),('state','FAILED'),
+                    ('reserved',json.dumps(f4reentry.PREP)),('gets',1),('response',1)):
+                with self.subTest(column=column):
+                    db.execute('SAVEPOINT drift')
+                    db.execute(f'UPDATE reservations SET {column}=?',(value,))
+                    with self.assertRaises(AssertionError):check()
+                    db.execute('ROLLBACK TO drift')
+                    db.execute('RELEASE drift')
+            f4guard_measure.require_prep_hold(db,policy=f4reentry.parent,context_name=c.CLOSEOUT_28_NAME)
+            db.execute('DELETE FROM reservations')
+            with self.assertRaises(AssertionError):check()
+
 
 class ProductionSessionTests(unittest.TestCase):
     def test_cpu_limit_is_immediate_inside_allocation_cadence(self):

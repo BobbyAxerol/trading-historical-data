@@ -56,6 +56,37 @@ class F4ReentryTests(unittest.TestCase):
                 with patch.object(a, 'MANIFEST', m.sha(raw)), self.assertRaises(f.Refused):
                     a.read_handoff(previous, raw, audit, now_ms=a.ADMISSION_FIRST*1000)
 
+    def test_worker_bridge_replays_exact_parent_then_both_forward_snapshots(self):
+        value = manifest()
+        value['updated_at'] = a.PARENT_UPDATED
+        value['datasets'][5]['audit_sha256'] = a.parent.AUDIT
+        closeout = encode(value)
+        value['updated_at'] = a.BASELINE_UPDATED
+        value['datasets'][5]['audit_sha256'] = a.BASELINE_AUDIT
+        previous = encode(value)
+        value['updated_at'] = '2026-12-01T01:13:13+00:00'
+        value['datasets'][5]['audit_sha256'] = 'b'*64
+        current = encode(value)
+        old = b'retained pre-closeout origin'
+        with patch.multiple(a, BASELINE=m.sha(previous), MANIFEST=m.sha(current), AUDIT='b'*64), \
+                patch.multiple(a.parent, MANIFEST=m.sha(closeout)), patch.object(a.parent, 'bridge') as parent:
+            result = a.bridge(old, current)
+            parent.assert_called_once_with(old, closeout)
+            self.assertEqual(result['old_sha256'], m.sha(previous))
+            self.assertEqual(result['new_sha256'], m.sha(current))
+            self.assertEqual({tuple(p) for p in result['changed_paths']}, m.ALLOWED)
+            self.assertFalse(result['canonical_manifest_written'])
+            for wrong in (closeout, previous):
+                with self.assertRaisesRegex(f.Refused, 'F4REENTRY_EXACT_BRIDGE_TARGET'):
+                    a.bridge(old, wrong)
+            # Even repinning a modified OKX entry cannot reproduce the exact baseline.
+            value['datasets'][-1]['foreign'] = 1
+            drift = encode(value)
+            with patch.object(a, 'MANIFEST', m.sha(drift)), \
+                    self.assertRaisesRegex(f.Refused, 'F4REENTRY_EXACT_BASELINE_BYTES'):
+                a.bridge(old, drift)
+            parent.assert_called_once()
+
     def test_missing_bound_pin_and_extra_market_scope_refuse(self):
         with patch.multiple(a, MANIFEST=None, AUDIT=None), self.assertRaises(f.Refused):
             a.expected()

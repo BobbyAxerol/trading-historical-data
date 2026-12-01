@@ -2,8 +2,10 @@
 import fcntl
 import json
 import os
+import sqlite3
 import stat
 import time
+from contextlib import closing
 from pathlib import Path
 
 from tools.okx_overnight import f4_daily_audit as audit, f4closeout28_control as closeout
@@ -21,6 +23,19 @@ PINNED = {
 FIRST_STOP = '46c595b9f27cd13595b63f50e7e58cafed9f26179f674871eaed1af2a822a38f'
 
 
+def matching_preflight(current):
+    """Exercise the matching guard's exact two inputs before any offline start."""
+    from tools.okx_overnight.f4guard_measure import require_prep_hold
+
+    previous = io.read(c.CONTROL/'f4-source-gap-recovery-20261120-v1/read-manifest.json')
+    diff = a.bridge(previous, current)
+    ledger = c.CONTROL/'budget.sqlite'
+    with closing(sqlite3.connect(ledger.as_uri()+'?mode=ro', uri=True, timeout=0)) as db:
+        db.execute('PRAGMA query_only=ON')
+        require_prep_hold(db, policy=a, context_name=c.REENTRY_NAME)
+    return diff
+
+
 def locked_transition(*, bound=True):
     from tools.okx_overnight import f_finish_activation as activation
     manifest = activation.PHYSICAL / 'storage/_primus_metadata/release_manifest.json'
@@ -36,6 +51,8 @@ def locked_transition(*, bound=True):
                   'F4REENTRY_PROTECTED_INDEPENDENT_AUDIT')
         raw = io.read(source)
         evidence = a.read_handoff(previous, current, raw, now_ms=int(time.time()*1000), bound=bound)
+        if bound:
+            f.require(matching_preflight(current) == evidence['diff'], 'F4REENTRY_MATCHING_BOOTSTRAP_PRECHECK')
         return previous, current, raw, evidence
 
 

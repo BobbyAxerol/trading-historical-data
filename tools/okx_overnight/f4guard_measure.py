@@ -22,6 +22,14 @@ if c.context() and c.context()['name'] in c.QUALIFICATION_CONTEXTS:
     a=c.authority_module(c.context()['name'])
 
 
+def require_prep_hold(db, *, policy, context_name):
+    row=db.execute('SELECT stage,kind,state,reserved,gets,response FROM reservations WHERE token=?',
+        (policy.TOKEN,)).fetchone()
+    # Re-entry adds a separately authenticated allocation, not a rewritten hold.
+    reserved=policy.ORIGINAL_PREP if context_name==c.REENTRY_NAME else policy.PREP
+    assert row is not None and row[:3]==('F4','PREP','PENDING') and json.loads(row[3])==reserved and row[4:]==(0,0)
+
+
 class Guard:
     def __init__(self,*,out,storage,kernel,params,cgroup,logical):
         self.out=out;self.storage=storage;self.kernel=kernel;self.params=params
@@ -73,8 +81,7 @@ class Guard:
         from tools.okx_overnight import f_finish_budget as budget,f4r_stop
         path._timed(self,'ledger_meta',lambda:budget._meta(self.db,a.BINDING,now))
         assert now<a.DEADLINE*1000
-        row=self.db.execute('SELECT stage,kind,state,reserved,gets,response FROM reservations WHERE token=?',(a.TOKEN,)).fetchone()
-        assert row[:3]==('F4','PREP','PENDING') and json.loads(row[3])==a.PREP and row[4:]==(0,0)
+        require_prep_hold(self.db,policy=a,context_name=c.context()['name'])
         failed=self.db.execute('SELECT state,reserved,gets,response FROM reservations WHERE token=?',(old.WORKER_TOKEN,)).fetchone()
         assert failed[0]=='FAILED' and failed[2:]==(0,0);json.loads(failed[1])
         meta=self.shared.execute('SELECT * FROM meta WHERE id=1').fetchone()
