@@ -377,6 +377,10 @@ class CleanF5BackfillTests(unittest.TestCase):
         s_ms = int(dt.datetime(2025, 1, 9, tzinfo=dt.timezone.utc).timestamp() * 1000)
         self.assertEqual(captured_cfgs[0]['core_sample_ms'], [s_ms + 12 * 3600_000, s_ms + 13 * 3600_000])
 
+    def test_run_docker_normalize_default_has_no_host_queue_timeout(self):
+        import inspect
+        self.assertIsNone(inspect.signature(runner.run_docker_normalize).parameters['timeout_s'].default)
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -47,7 +47,7 @@ def date_range(start_date: str, end_date: str) -> list[str]:
     return days
 
 
-def run_docker_normalize(receipt_path: Path, *, day: str, group_name: str, timeout_s: int = 3300) -> dict:
+def run_docker_normalize(receipt_path: Path, *, day: str, group_name: str, timeout_s: int | None = None) -> dict:
     """Normalize one verified raw archive inside pinned Docker under primus-build slot containment."""
     cname = f'primus-hmd-okx-f5-{group_name.lower()}-{day}-{os.getpid()}'[:63]
     argv = [
