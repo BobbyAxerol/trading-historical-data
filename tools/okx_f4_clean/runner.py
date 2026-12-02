@@ -11,7 +11,7 @@ import subprocess
 import sys
 import time
 
-from collectors.okx.catalog import strict_json
+from collectors.okx.catalog import QualificationError, strict_json
 from collectors.okx.venue_bars import require
 from tools.okx_f4_clean.alerts import send_alert, write_heartbeat
 from tools.okx_f4_clean.publish import PHYSICAL_STORAGE, publish_cycle
@@ -114,24 +114,40 @@ def _run_eth_archive(*, send_test_alert: bool = False) -> dict:
         from tools.okx_f5_backfill.runner import run_backfill
 
         # Do not hold F4 RUN_LOCK_PATH while waiting on F5 backfill lock/Docker so venue & eth-rest keep running.
-        res = run_backfill(start_date=target_day, end_date=target_day, publish_each_day=True, run_probes=True)
-        day_pubs = res.get('day_publications', [])
-        pub = day_pubs[-1]['publication'] if day_pubs else {'status': 'IDLE_NO_CHANGES_TO_PUBLISH', 'changed_datasets': []}
-        new_manifest_sha = hashlib.sha256((STORAGE / '_primus_metadata/release_manifest.json').read_bytes()).hexdigest()
-        changed = []
-        if pub.get('core_days'):
-            changed.append('okx_orderbook_v1')
-        if pub.get('deriv_new_days'):
-            changed.append('okx_eth_coin_derivatives_v1')
-        pub = dict(pub, changed_datasets=changed)
+        not_published_msg = None
+        try:
+            res = run_backfill(start_date=target_day, end_date=target_day, publish_each_day=True, run_probes=True)
+        except QualificationError as exc:
+            msg = str(exc)
+            if 'F5_CATALOG_FILE_COUNT:' in msg and msg.endswith(':0'):
+                res = None
+                not_published_msg = msg
+            else:
+                raise
+
+        if not_published_msg is not None:
+            pub = {'status': 'IDLE_NO_CHANGES_TO_PUBLISH', 'changed_datasets': []}
+            new_manifest_sha = hashlib.sha256((STORAGE / '_primus_metadata/release_manifest.json').read_bytes()).hexdigest()
+            archive_meta = dict(status='ARCHIVE_NOT_PUBLISHED_YET', target_day=target_day, reason=not_published_msg)
+        else:
+            day_pubs = res.get('day_publications', [])
+            pub = day_pubs[-1]['publication'] if day_pubs else {'status': 'IDLE_NO_CHANGES_TO_PUBLISH', 'changed_datasets': []}
+            new_manifest_sha = hashlib.sha256((STORAGE / '_primus_metadata/release_manifest.json').read_bytes()).hexdigest()
+            changed = []
+            if pub.get('core_days'):
+                changed.append('okx_orderbook_v1')
+            if pub.get('deriv_new_days'):
+                changed.append('okx_eth_coin_derivatives_v1')
+            pub = dict(pub, changed_datasets=changed)
+            archive_meta = dict(status=res['status'], target_day=target_day, items=len(res.get('items', [])), stopped_reason=res.get('stopped_reason'))
 
         with exclusive_lock(RUN_LOCK_PATH, blocking=True):
             done_ms = int(time.time() * 1000)
-            target_day_ms = int(datetime.fromisoformat(target_day).replace(tzinfo=timezone.utc).timestamp() * 1000)
-            atomic_write_json(ARCHIVE_STATE_PATH, dict(last_day=target_day, last_day_ms=target_day_ms, updated_ms=done_ms))
+            if not_published_msg is None:
+                target_day_ms = int(datetime.fromisoformat(target_day).replace(tzinfo=timezone.utc).timestamp() * 1000)
+                atomic_write_json(ARCHIVE_STATE_PATH, dict(last_day=target_day, last_day_ms=target_day_ms, updated_ms=done_ms))
             with shared_ledger_session(LEDGER_PATH, now_ms=done_ms) as sh:
                 rep = sh.report(now_ms=done_ms)
-            archive_meta = dict(status=res['status'], target_day=target_day, items=len(res.get('items', [])), stopped_reason=res.get('stopped_reason'))
             beat = write_heartbeat(
                 mode='eth-archive',
                 phase='SCHEDULED_COMPLETE',
@@ -143,10 +159,10 @@ def _run_eth_archive(*, send_test_alert: bool = False) -> dict:
                 extra=dict(floors=floors, publication=pub, archive=archive_meta),
             )
             alert_receipt = (
-                send_alert(beat, reason='COMMISSIONING_TEST', detail=f'archive={target_day},changed={changed}')
+                send_alert(beat, reason='COMMISSIONING_TEST', detail=f'archive={target_day},changed={pub["changed_datasets"]}')
                 if send_test_alert else None
             )
-        return dict(status='PASS', mode='eth-archive', cycle=cycle_id, publication=pub, heartbeat=beat, alert=alert_receipt)
+        return dict(status='PASS', mode='eth-archive', cycle=cycle_id, publication=pub, heartbeat=beat, alert=alert_receipt, archive=archive_meta)
     except Exception as exc:
         with exclusive_lock(RUN_LOCK_PATH, blocking=True):
             err_beat = write_heartbeat(mode='eth-archive', phase='STOPPED_ERROR', cycle=cycle_id, manifest_sha256=manifest_sha)

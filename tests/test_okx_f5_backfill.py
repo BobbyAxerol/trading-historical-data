@@ -355,6 +355,28 @@ class CleanF5BackfillTests(unittest.TestCase):
                 if g.name != 'ETH-USDT':
                     self.assertEqual(statuses[g.name], 'NORMALIZED')
 
+    def test_run_f5_reader_probes_uses_midday_core_window(self):
+        import datetime as dt
+        captured_cfgs = []
+        class FakeProc:
+            returncode = 0
+            stdout = '{"core_2025":{"BETH-ETH":1},"core_2026":{"ETH-USDT":1},"deriv":{}}\n'
+            stderr = ''
+        def fake_run(cmd, **kw):
+            captured_cfgs.append(json.loads(cmd[-2]))
+            return FakeProc()
+
+        with patch('tools.okx_f5_backfill.publish.subprocess.run', side_effect=fake_run):
+            out = publish.run_f5_reader_probes(
+                core_snapshot_id='c' * 64,
+                core_sample_day='2025-01-09',
+                deriv_snapshot_id=None,
+                deriv_samples={},
+            )
+        self.assertEqual(len(out), 3)
+        s_ms = int(dt.datetime(2025, 1, 9, tzinfo=dt.timezone.utc).timestamp() * 1000)
+        self.assertEqual(captured_cfgs[0]['core_sample_ms'], [s_ms + 12 * 3600_000, s_ms + 13 * 3600_000])
+
 
 if __name__ == '__main__':
     unittest.main()

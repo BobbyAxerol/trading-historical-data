@@ -530,7 +530,8 @@ def run_f5_reader_probes(
     if core_sample_day:
         d = dt.date.fromisoformat(core_sample_day)
         s_ms = int(dt.datetime(d.year, d.month, d.day, tzinfo=dt.timezone.utc).timestamp() * 1000)
-        cfg['core_sample_ms'] = [s_ms + 60_000, s_ms + 3600_000]
+        # Probe mid-day (12:00..13:00 UTC) so sparse instruments whose first snapshot arrives after 00:01 UTC still have an accepted prior snapshot.
+        cfg['core_sample_ms'] = [s_ms + 12 * 3600_000, s_ms + 13 * 3600_000]
 
     cfg_json = json.dumps(cfg)
     results = {}

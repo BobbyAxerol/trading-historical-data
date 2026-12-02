@@ -61,6 +61,7 @@ class CleanF4Tests(unittest.TestCase):
                 self.assertNotIn('/usr/local/bin/primus-build --wait --', svc)
                 self.assertIn('TimeoutStartSec=21600', svc)
                 self.assertIn('--mode eth-archive', svc)
+                self.assertIn('12:00:00 UTC', tmr)
             elif mode == 'catchup':
                 self.assertIn('/usr/local/bin/primus-build --wait --', svc)
                 self.assertIn('TimeoutStartSec=7200', svc)
@@ -344,6 +345,44 @@ class CleanF4Tests(unittest.TestCase):
         upd = f4rm_rotation.advance(base_rot, prop2)
         merged = f4rm_rotation.state(dict(rot, after=upd['after'], accepted={**rot['accepted'], **upd['accepted']}))
         self.assertTrue(all(v[1] == now2 for v in merged['accepted'].values()))
+
+    def test_eth_archive_handles_not_published_yet_cleanly(self):
+        from contextlib import contextmanager
+        from collectors.okx.catalog import QualificationError
+        from tools.okx_f4_clean import runner
+
+        with tempfile.TemporaryDirectory() as tmp:
+            t = Path(tmp)
+            storage = t / 'storage'
+            (storage / '_primus_metadata').mkdir(parents=True)
+            (storage / '_primus_metadata/release_manifest.json').write_bytes(b'{"schema_version":1}')
+            cert = t / 'cert.json'
+            cert.write_text('{}', encoding='utf-8')
+            arch_state = t / 'archive_state.json'
+            lock_path = t / 'run.lock'
+
+            @contextmanager
+            def fake_ledger(*a, **kw):
+                class Dummy:
+                    def report(self, **kw2):
+                        return {'caps': {'requests': 3000}, 'charged': {'requests': 12, 'response_bytes': 0}}
+                yield Dummy()
+
+            with patch.object(runner, 'ensure_state_root', lambda: None), \
+                 patch.object(runner, 'check_host_floors', lambda: {'storage_free_bytes': 1}), \
+                 patch.object(runner, 'STORAGE', storage), \
+                 patch.object(runner, 'CERT_PATH', cert), \
+                 patch.object(runner, 'RUN_LOCK_PATH', lock_path), \
+                 patch.object(runner, 'ARCHIVE_STATE_PATH', arch_state), \
+                 patch.object(runner, 'shared_ledger_session', fake_ledger), \
+                 patch.object(runner, 'write_heartbeat', lambda **kw: {'manifest_sha256': kw['manifest_sha256'], 'phase': kw['phase']}), \
+                 patch('tools.okx_f5_backfill.runner.run_backfill', side_effect=QualificationError('F5_CATALOG_FILE_COUNT:BETH-ETH:2026-12-01:0')):
+                out = runner.run_mode('eth-archive')
+
+            self.assertEqual(out['status'], 'PASS')
+            self.assertEqual(out['archive']['status'], 'ARCHIVE_NOT_PUBLISHED_YET')
+            self.assertEqual(out['publication']['changed_datasets'], [])
+            self.assertFalse(arch_state.exists())
 
 
 if __name__ == '__main__':

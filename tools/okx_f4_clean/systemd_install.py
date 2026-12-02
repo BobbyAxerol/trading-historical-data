@@ -12,7 +12,7 @@ MODES = ('venue', 'eth-rest', 'eth-archive', 'catchup')
 CALENDARS = {
     'venue': '*-*-* *:00/30:00 UTC',
     'eth-rest': '*-*-* *:00/15:00 UTC',
-    'eth-archive': '*-*-* 03:00:00 UTC',
+    'eth-archive': '*-*-* 12:00:00 UTC',
     'catchup': '*-*-* 00:30:00 UTC',
 }
 SYSTEMD_DIR = Path('/etc/systemd/system')
