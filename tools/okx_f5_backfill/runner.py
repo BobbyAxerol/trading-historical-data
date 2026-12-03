@@ -142,7 +142,15 @@ def run_backfill(
 
                         receipt_path = RAW_ROOT / group.name / day / 'raw-receipt.json'
                         if row['status'] != 'FETCHED' or not receipt_path.is_file():
-                            rec = fetch_raw_archive(group, day)
+                            try:
+                                rec = fetch_raw_archive(group, day)
+                            except QualificationError as exc:
+                                exc_str = str(exc)
+                                cutoff_day = (dt.datetime.now(dt.timezone.utc).date() - dt.timedelta(days=2)).isoformat()
+                                if 'F5_CATALOG_FILE_COUNT:' in exc_str and exc_str.endswith(':0') and day < cutoff_day:
+                                    update_item(conn, day, group.name, status='QUARANTINED', error=f'{type(exc).__name__}:{exc_str[:400]}')
+                                    continue
+                                raise
                             update_item(
                                 conn, day, group.name, status='FETCHED',
                                 raw_path=rec['raw_path'], raw_bytes=rec['raw_bytes'], raw_sha256=rec['raw_sha256'],

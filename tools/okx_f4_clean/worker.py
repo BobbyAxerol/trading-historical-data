@@ -298,64 +298,72 @@ def _run_core(
         for p in profiles
     ]
     if not any(r is not None for _, r in requests):
-        return dict(status='IDLE_NO_NEW_CLOSED_WINDOW', bundle=None, changes=[], next_trade_sizing_hints={})
+        return dict(status='IDLE_NO_NEW_CLOSED_WINDOW', bundle=None, changes=[], next_trade_sizing_hints={}, skipped=[])
 
     core_reqs = tuple(r for _, r in requests if r is not None and r.kind != 'trades')
     trade_pages = tuple(NativePage('trades', r.identity, r.start_ms, r.end_ms) for _, r in requests if r is not None and r.kind == 'trades')
     results = []
+    core_skipped = []
     with PublicHistory(storage, manifest_sha256=manifest_sha, guard=guard, charge=charge) as public:
         bundle = core_candidate.CoreBundle(public)
         for number, (profile, req) in enumerate(requests):
             if req is None:
                 continue
-            with HistoryJournal(cycle_dir / f'core-{number}', guard=guard, strict_trade_boundary=(req.kind == 'trades')) as journal:
-                if req.kind == 'trades':
-                    box = {}
-                    def wf(page, _box=box):
-                        return VenueWire(
+            try:
+                with HistoryJournal(cycle_dir / f'core-{number}', guard=guard, strict_trade_boundary=(req.kind == 'trades')) as journal:
+                    if req.kind == 'trades':
+                        box = {}
+                        def wf(page, _box=box):
+                            return VenueWire(
+                                venue_windows=(), pauses=pauses, catalogue=(), spreads=(SPREAD,),
+                                native_pages=(page,), native_authenticate=_box['bridge'].authenticate_page,
+                                core_windows=(), ledger=ledger, root=wire_root, cycle=cycle_id,
+                                clock_ms=lambda: int(time.time() * 1000), guard=guard,
+                                growth=lambda: shared.db.execute('SELECT growth_highwater FROM meta WHERE id=1').fetchone()[0],
+                            )
+                        bridge = TradesBridge(journal, req, cycle=cycle_id, wire_factory=wf, guard=guard, charge=charge, max_pages=3)
+                        box['bridge'] = bridge
+                        limits = None
+                        for _ in range(3):
+                            pace()
+                            bridge.step()
+                            if bridge._state()['status'] in {'REQUEST_BOUNDARY_REACHED', 'SOURCE_EMPTY_UNRESOLVED'}:
+                                break
+                        if bridge._state()['status'] != 'REQUEST_BOUNDARY_REACHED':
+                            results.append(dict(
+                                predecessor_profile=profile,
+                                new_rows=0,
+                                skipped_reason=f"TRADES_UNRESOLVED:{bridge._state()['status']}",
+                            ))
+                            continue
+                    else:
+                        wire = VenueWire(
                             venue_windows=(), pauses=pauses, catalogue=(), spreads=(SPREAD,),
-                            native_pages=(page,), native_authenticate=_box['bridge'].authenticate_page,
-                            core_windows=(), ledger=ledger, root=wire_root, cycle=cycle_id,
-                            clock_ms=lambda: int(time.time() * 1000), guard=guard,
+                            native_pages=(), core_windows=(req,), ledger=ledger, root=wire_root,
+                            cycle=cycle_id, clock_ms=lambda: int(time.time() * 1000), guard=guard,
                             growth=lambda: shared.db.execute('SELECT growth_highwater FROM meta WHERE id=1').fetchone()[0],
                         )
-                    bridge = TradesBridge(journal, req, cycle=cycle_id, wire_factory=wf, guard=guard, charge=charge, max_pages=3)
-                    box['bridge'] = bridge
-                    limits = None
-                    for _ in range(3):
-                        pace()
-                        bridge.step()
-                        if bridge._state()['status'] in {'REQUEST_BOUNDARY_REACHED', 'SOURCE_EMPTY_UNRESOLVED'}:
-                            break
-                    if bridge._state()['status'] != 'REQUEST_BOUNDARY_REACHED':
-                        results.append(dict(
-                            predecessor_profile=profile,
-                            new_rows=0,
-                            skipped_reason=f"TRADES_UNRESOLVED:{bridge._state()['status']}",
-                        ))
-                        continue
-                else:
-                    wire = VenueWire(
-                        venue_windows=(), pauses=pauses, catalogue=(), spreads=(SPREAD,),
-                        native_pages=(), core_windows=(req,), ledger=ledger, root=wire_root,
-                        cycle=cycle_id, clock_ms=lambda: int(time.time() * 1000), guard=guard,
-                        growth=lambda: shared.db.execute('SELECT growth_highwater FROM meta WHERE id=1').fetchone()[0],
+                        bridge = CoreBridge(journal, req, wire=wire, cycle=cycle_id, guard=guard, charge=charge)
+                        limits = CycleLimits(3, 6 * MIB, deadline_ms)
+                        n04_cycle.stage(bridge.journal, req, cycle_id=cycle_id, limits=limits, wire=bridge.wire,
+                                        guard=guard, emit=emit, now_ms=lambda: int(time.time() * 1000))
+                    prefix = f'crypto/okx/core_history/version=v1/snapshot=f4-{cycle_id}/tail-{number}'
+                    res = core_candidate.prepare(
+                        bridge, public, profile, cycle_dir / f'core-delta-{number}',
+                        prefix=prefix, guard=guard, charge=charge, limits=limits,
                     )
-                    bridge = CoreBridge(journal, req, wire=wire, cycle=cycle_id, guard=guard, charge=charge)
-                    limits = CycleLimits(3, 6 * MIB, deadline_ms)
-                    n04_cycle.stage(bridge.journal, req, cycle_id=cycle_id, limits=limits, wire=bridge.wire,
-                                    guard=guard, emit=emit, now_ms=lambda: int(time.time() * 1000))
-                prefix = f'crypto/okx/core_history/version=v1/snapshot=f4-{cycle_id}/tail-{number}'
-                res = core_candidate.prepare(
-                    bridge, public, profile, cycle_dir / f'core-delta-{number}',
-                    prefix=prefix, guard=guard, charge=charge, limits=limits,
-                )
-                bundle.append(res)
-                results.append(res)
+                    bundle.append(res)
+                    results.append(res)
+            except Exception as exc:
+                series_id = f"{profile['kind']}:{profile['identity']}"
+                err = f'{type(exc).__name__}:{exc}'
+                core_skipped.append(dict(dataset_id='okx_core_history_v1', instrument=series_id, error=err))
+                results.append(dict(predecessor_profile=profile, new_rows=0, skipped_reason=f'CORE_SERIES_UNRESOLVED:{err}'))
+                emit(dict(dataset='okx_core_history_v1', instrument=series_id, status='SKIPPED_UNRESOLVED', error=str(exc)))
         if not any(r['new_rows'] for r in results):
             next_hints = {r['predecessor_profile']['identity']: r['next_trade_sizing_hint']
                           for r in results if r.get('next_trade_sizing_hint') is not None}
-            return dict(status='IDLE_NO_NEW_ROWS', bundle=None, changes=results, next_trade_sizing_hints=next_hints)
+            return dict(status='IDLE_NO_NEW_ROWS', bundle=None, changes=results, next_trade_sizing_hints=next_hints, skipped=core_skipped)
         final = bundle.finish(
             cycle_dir / 'core-bundle',
             prefix=f'crypto/okx/core_history/version=v1/snapshot=f4-{cycle_id}',
@@ -368,6 +376,7 @@ def _run_core(
         bundle=final,
         changes=results,
         next_trade_sizing_hints=next_hints,
+        skipped=core_skipped,
         private_metadata_path=str(cycle_dir / 'core-bundle'),
     )
 
@@ -595,6 +604,7 @@ def execute(mode: str, cycle_id: str, manifest_sha: str, *, catchup: bool = Fals
                     profiles=canary_core[:3], hints=hints, ledger=ledger, shared=shared, pauses=pauses,
                     deadline_ms=deadline_ms, now_ms=now_ms, guard=guard, charge=charge, emit=emit, pace=pace, wire_root=wire_root,
                 )
+                skipped.extend(core_result.get('skipped', []))
                 liq_result = _run_liquidity(
                     storage=storage, cycle_dir=cycle_dir, cycle_id=cycle_id, manifest_sha=manifest_sha,
                     pages=pages, ledger=ledger, shared=shared, pauses=pauses, guard=guard, charge=charge,
@@ -642,6 +652,7 @@ def execute(mode: str, cycle_id: str, manifest_sha: str, *, catchup: bool = Fals
                         profiles=tails, hints=hints, ledger=ledger, shared=shared, pauses=pauses,
                         deadline_ms=deadline_ms, now_ms=now_ms, guard=guard, charge=charge, emit=emit, pace=pace, wire_root=wire_root,
                     )
+                    skipped.extend(core_result.get('skipped', []))
                     next_hints.update(core_result.get('next_trade_sizing_hints', {}))
                 if pages:
                     liq_result = _run_liquidity(

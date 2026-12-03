@@ -384,6 +384,74 @@ class CleanF4Tests(unittest.TestCase):
             self.assertEqual(out['publication']['changed_datasets'], [])
             self.assertFalse(arch_state.exists())
 
+    def test_run_core_isolates_single_series_audit_gap(self):
+        from contextlib import contextmanager
+        from collectors.okx.catalog import QualificationError
+        from tools.okx_f4_clean import worker
+
+        profiles = [
+            {'kind': 'index', 'identity': 'ETH-USD'},
+            {'kind': 'funding', 'identity': 'ETH-USDT-SWAP'},
+        ]
+
+        @contextmanager
+        def fake_cm(*a, **kw):
+            class Obj:
+                def __init__(self):
+                    self.journal = self
+                    self.wire = self
+            yield Obj()
+
+        class FakeBundle:
+            def __init__(self, pub):
+                self.items = []
+            def append(self, res):
+                self.items.append(res)
+            def finish(self, *a, **kw):
+                return {'status': 'BUNDLED', 'count': len(self.items)}
+
+        def fake_req(p, **kw):
+            class Req:
+                kind = p['kind']
+                identity = p['identity']
+                start_ms = 1000
+                end_ms = 2000
+            return Req()
+
+        def fake_prepare(bridge, public, profile, *a, **kw):
+            if profile['identity'] == 'ETH-USD':
+                raise QualificationError('F4_CORE_AUDIT_EXACT_CLOSED_MINUTE_GRID_NOT_MIN_MAX')
+            return {'predecessor_profile': profile, 'new_rows': 12}
+
+        with tempfile.TemporaryDirectory() as tmp, \
+             patch.object(worker, '_bounded_core_request', side_effect=fake_req), \
+             patch.object(worker, 'PublicHistory', fake_cm), \
+             patch.object(worker, 'HistoryJournal', fake_cm), \
+             patch.object(worker, 'CoreBridge', lambda *a, **kw: fake_cm().__enter__()), \
+             patch.object(worker, 'VenueWire', lambda *a, **kw: object()), \
+             patch.object(worker.core_candidate, 'CoreBundle', FakeBundle), \
+             patch.object(worker.n04_cycle, 'stage', lambda *a, **kw: None), \
+             patch.object(worker.core_candidate, 'prepare', side_effect=fake_prepare):
+            class DummyShared:
+                class DB:
+                    def execute(self, *a):
+                        return self
+                    def fetchone(self):
+                        return [0]
+                db = DB()
+            res = worker._run_core(
+                storage=Path(tmp), cycle_dir=Path(tmp), cycle_id='c' * 64, manifest_sha='m' * 64,
+                profiles=profiles, hints={}, ledger=None, shared=DummyShared(), pauses=None,
+                deadline_ms=9999999999999, now_ms=2000, guard=lambda: None, charge=lambda *a: None,
+                emit=lambda *a: None, pace=lambda: None, wire_root=Path(tmp),
+            )
+
+        self.assertEqual(res['bundle'], {'status': 'BUNDLED', 'count': 1})
+        self.assertEqual(len(res['skipped']), 1)
+        self.assertEqual(res['skipped'][0]['instrument'], 'index:ETH-USD')
+        self.assertIn('F4_CORE_AUDIT_EXACT_CLOSED_MINUTE_GRID_NOT_MIN_MAX', res['skipped'][0]['error'])
+        self.assertEqual([c['new_rows'] for c in res['changes']], [0, 12])
+
 
 if __name__ == '__main__':
     unittest.main()

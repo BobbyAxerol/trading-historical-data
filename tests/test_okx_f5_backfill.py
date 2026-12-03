@@ -381,6 +381,47 @@ class CleanF5BackfillTests(unittest.TestCase):
         import inspect
         self.assertIsNone(inspect.signature(runner.run_docker_normalize).parameters['timeout_s'].default)
 
+    def test_runner_quarantines_missing_historical_catalog_file_and_continues(self):
+        import datetime as dt
+        from collectors.okx.catalog import QualificationError
+        with tempfile.TemporaryDirectory() as tmp:
+            t = Path(tmp)
+            db_path = t / 'cp.sqlite'
+            raw_root = t / 'raw'
+            latest_path = t / 'latest.json'
+            lock_path = t / 'run.lock'
+
+            def fake_fetch(group, day):
+                if group.name == 'ETH-USD-optionchain':
+                    raise QualificationError(f'F5_CATALOG_FILE_COUNT:{group.name}:{day}:0')
+                p = raw_root / group.name / day
+                p.mkdir(parents=True, exist_ok=True)
+                (p / 'raw-receipt.json').write_text('{}', encoding='utf-8')
+                return {'raw_path': str(p / 'raw.tar.gz'), 'raw_bytes': 10, 'raw_sha256': 'a' * 64}
+
+            def fake_norm(receipt_path, *, day, group_name):
+                return {'norm_dir': str(t / 'norm' / group_name / day), 'parquet_bytes': 123, 'rows': 5, 'wall_sec': 1.0, 'cpu_sec': 0.9, 'peak_rss_kib': 1000}
+
+            with patch.object(runner, 'ensure_state_root', lambda: None), \
+                 patch.object(runner, 'LOCK_PATH', lock_path), \
+                 patch.object(runner, 'RAW_ROOT', raw_root), \
+                 patch.object(runner, 'LATEST_PATH', latest_path), \
+                 patch.object(runner, 'checkpoint_session', lambda: state.checkpoint_session(db_path)), \
+                 patch.object(runner, 'check_host_floors', lambda **kw: {'storage_free_bytes': 500 * state.GIB}), \
+                 patch.object(runner, 'fetch_raw_archive', side_effect=fake_fetch), \
+                 patch.object(runner, 'run_docker_normalize', side_effect=fake_norm), \
+                 patch.object(runner, 'publish_backfill', lambda conn, **kw: {'status': 'PUBLISHED'}):
+                out = runner.run_backfill(start_date='2025-01-19', end_date='2025-01-19', run_probes=False)
+                self.assertEqual(out['status'], 'COMPLETE')
+                statuses = {i['group_name']: i['status'] for i in out['items']}
+                self.assertEqual(statuses['ETH-USD-optionchain'], 'QUARANTINED')
+                self.assertEqual(statuses['ETH-USD-futureschain'], 'NORMALIZED')
+
+                # Recent T-1 day must still raise so eth-archive can handle ARCHIVE_NOT_PUBLISHED_YET cleanly.
+                recent_day = (dt.datetime.now(dt.timezone.utc).date() - dt.timedelta(days=1)).isoformat()
+                with self.assertRaisesRegex(QualificationError, 'F5_CATALOG_FILE_COUNT:ETH-USD-optionchain'):
+                    runner.run_backfill(start_date=recent_day, end_date=recent_day, run_probes=False)
+
 
 if __name__ == '__main__':
     unittest.main()
