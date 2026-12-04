@@ -452,6 +452,26 @@ class CleanF4Tests(unittest.TestCase):
         self.assertIn('F4_CORE_AUDIT_EXACT_CLOSED_MINUTE_GRID_NOT_MIN_MAX', res['skipped'][0]['error'])
         self.assertEqual([c['new_rows'] for c in res['changes']], [0, 12])
 
+    def test_bounded_core_request_drops_stale_trade_hint(self):
+        from types import SimpleNamespace
+        from collectors.okx.catalog import QualificationError
+        from tools.okx_f4_clean import worker
+
+        profile = {'kind': 'trades', 'identity': 'ETH-USDT'}
+        calls = []
+        sentinel = SimpleNamespace(kind='trades')
+
+        def fake_core_request(p, *, now_ms, trade_hint=None):
+            calls.append(trade_hint)
+            if trade_hint is not None:
+                raise QualificationError('F4_TRADE_SIZE_HINT_BOUND_TO_EXACT_PUBLIC_PROFILE_NOT_AUTHORITY')
+            return sentinel
+
+        with patch.object(worker, 'core_request', side_effect=fake_core_request):
+            req = worker._bounded_core_request(profile, now_ms=2000, trade_hint={'stale': 1})
+        self.assertEqual(calls, [{'stale': 1}, None])
+        self.assertIs(req, sentinel)
+
 
 if __name__ == '__main__':
     unittest.main()

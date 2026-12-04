@@ -14,7 +14,7 @@ import sys
 import time
 import urllib.parse
 
-from collectors.okx.catalog import strict_json
+from collectors.okx.catalog import QualificationError, strict_json
 from collectors.okx.client import decode_envelope, public_get
 from collectors.okx.core_history import HistoryRequest
 from collectors.okx.history_ingest import HistoryJournal
@@ -266,7 +266,13 @@ def _run_venues(
 
 
 def _bounded_core_request(profile: dict, *, now_ms: int, trade_hint: dict | None):
-    req = core_request(profile, now_ms=now_ms, trade_hint=trade_hint)
+    try:
+        req = core_request(profile, now_ms=now_ms, trade_hint=trade_hint)
+    except QualificationError as exc:
+        if trade_hint is not None and 'F4_TRADE_SIZE_HINT_BOUND_TO_EXACT_PUBLIC_PROFILE_NOT_AUTHORITY' in str(exc):
+            req = core_request(profile, now_ms=now_ms, trade_hint=None)
+        else:
+            raise
     if req is not None and req.kind == 'borrow' and req.end_ms - req.start_ms > 10 * DAY:
         # Hourly borrow series return 1 row/hour; 14 days (336h) exceeds the 3-page (300-row) cap.
         from dataclasses import replace
