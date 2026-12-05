@@ -422,7 +422,7 @@ def _run_liquidity(
                             growth=lambda: shared.db.execute('SELECT growth_highwater FROM meta WHERE id=1').fetchone()[0],
                         )
                     with cls(store, page, base=composed.base, cycle=cycle_id, wire_factory=wf,
-                             guard=guard, charge=charge, max_pages=64 if cls is rfq_mod.Bridge else 3) as bridge:
+                             guard=guard, charge=charge, max_pages=64 if cls is rfq_mod.Bridge else 1) as bridge:
                         box['bridge'] = bridge
                         for _ in range(bridge.max_pages):
                             nxt = bridge.next_page()

@@ -213,7 +213,7 @@ def normalize_item(receipt: dict, *, norm_root: Path = NORM_ROOT, container_stor
     item = _item_from_receipt(receipt)
     budget = {'expanded': 0, 'expanded_cap': 64 * GIB}
     storage_probe = container_storage if container_storage.is_dir() else norm_root
-    deadline = time.monotonic() + 3300
+    deadline = time.monotonic() + 7200
 
     def guard() -> None:
         require(time.monotonic() < deadline, 'F5_WORKER_DEADLINE')
