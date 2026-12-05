@@ -132,6 +132,10 @@ def open_shared_ledger(ledger_path: Path = LEDGER_PATH, *, now_ms: int) -> daily
     binding = dual_binding(ACTIVATION, SCOPE)
     pol = dual_policy(SCOPE)
     shared = daily.DailyLedger(ledger_path, binding=binding, policy_digest=pol, now_ms=now_ms)
+    # Keep the growing multi-day reservations table resident in SQLite's page cache
+    # so repeated Admission._guard() scans do not thrash the 2 MiB default cache
+    # and trip Nitro's 64 MiB process rchar phase fence.
+    shared.db.execute('PRAGMA cache_size=-65536')
     tables = {row[0] for row in shared.db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
     if 'f4_finite_links' not in tables:
         from tools.okx_overnight.f_finish_f4_meter import DDL
