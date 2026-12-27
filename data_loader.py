@@ -18,7 +18,68 @@ from loaders.deribit_options import (
     DeribitOptionTradesLoader,
     DeribitQuantBTAdapter,
 )
+from loaders.deribit_enrichment import (
+    DeribitAuditStatus,
+    DeribitDeliveryPrices,
+    DeribitDvol1h,
+    DeribitEthOptionSnapshots5m,
+    DeribitEthOptionTrades,
+    DeribitFuturesFlow,
+    DeribitFuturesOhlcv1h,
+    DeribitHv1h,
+    DeribitIvSurface5m,
+    DeribitOptionChain5m,
+    DeribitOptionGreeks5m,
+    DeribitPerpFunding1h,
+    DeribitPerpOhlcv5m,
+    DeribitUsdcOptions,
+)
+from loaders.binance_vision import (
+    BinanceVisionBasis1m,
+    BinanceVisionCoinM,
+    BinanceVisionFunding,
+    BinanceVisionMetrics5m,
+    BinanceVisionOrderflow1m,
+)
+from loaders.macro_onchain import (
+    BtcEthNetwork1d,
+    CboeVolatilityDaily,
+    CboeVxTermStructure,
+    CoinMetricsOnchain,
+    DefiLlamaOnchain,
+    YahooCrossAssetDaily,
+)
+from loaders.cross_venue_perps import (
+    BybitPerps,
+    CrossExchangeLiquidations,
+    HyperliquidPerps,
+    LiveOptionChains5m,
+)
+from loaders.okx_extended import (
+    OkxBorrowRatesFull1h,
+    OkxDeliveryFutures1m,
+    OkxRubikMetricsHistory,
+)
+from loaders.okx_arbops import (
+    OkxArbopsOhlcv1m,
+    OkxFundingRatesFull,
+    OkxMarkIndex1m,
+    OkxOptionTradesHistory,
+    OkxPitMetadataRisk,
+    OkxSpreadBookHistory,
+    OkxStakingApyDaily,
+)
 from storage_manifest import assert_loader_compatible
+from loaders.okx_liquidity import HistoricalRfqExecutions, HistoricalNitroHistory
+from loaders.okx_replay import HistoricalDataCoverage, HistoricalOrderBook, historical_data_coverage, historical_orderbook
+from loaders.okx_adapter import OkxIncrementalAdapter
+from loaders.okx_history import (OkxFundingRates, OkxBorrowRates, HistoricalTrades,
+                                OkxMarketHistory, okx_funding_rates, okx_borrow_rates, historical_trades)
+from loaders.okx_nonbook import OkxNonbookHistory
+from loaders.okx_venue import (CryptoOKX1m, CryptoOKXSpot1m, CryptoOKXDelivery1m,
+                               OKXFuturesMetrics5m, OKXDailyMatrix)
+from loaders.okx_options import (HistoricalInstrumentRules, HistoricalOptionChain, HistoricalOptionEvents,
+                                historical_instrument_rules, historical_option_chain, historical_option_events)
 
 # Setup Logger
 logger = logging.getLogger("data_loader")
@@ -230,10 +291,13 @@ def _get_versioned_symbol_files(
     version: str,
     start_ts: pd.Timestamp | None,
     end_ts: pd.Timestamp | None,
+    *,
+    prefer_materialized: bool = False,
 ) -> list[Path]:
     symbol_root = dataset_path / f"symbol={symbol.upper()}"
     source_version_dirs = sorted(path for path in symbol_root.glob(f"source=*/version={version}") if path.is_dir())
-    version_dirs = source_version_dirs or [symbol_root / f"version={version}"]
+    materialized = symbol_root / f"version={version}"
+    version_dirs = [materialized] if prefer_materialized and materialized.is_dir() else source_version_dirs or [materialized]
     version_dirs = [path for path in version_dirs if path.exists()]
     if not version_dirs:
         return []
@@ -855,6 +919,14 @@ class VnDerivativesContinuous1m(VnDerivativesContinuousBase):
     DATASET_NAME = "vn_derivatives_continuous_1m"
     NEW_PATH_PARTS = ("vn", "futures", "continuous", "1m")
     RESAMPLE_SUPPORTED = True
+
+    def _files_for_symbol(self, symbol, start_ts, end_ts):
+        # A verified materialized series has already resolved source overlaps.
+        # Never load it alongside its preserved provider inputs (double volume).
+        return _get_versioned_symbol_files(
+            self._get_new_path(), symbol, self.VERSION, start_ts, end_ts,
+            prefer_materialized=True,
+        )
 
 
 class VnDerivativesContinuousDaily(VnDerivativesContinuousBase):
@@ -1858,9 +1930,31 @@ def load_data(
     version: str = "v1",
     entry_eligible_only: bool = False,
     quantile: float = 0.75,
+    currencies: list[str] | None = None,
+    series_kind: str | None = None,
+    rate_role: str | None = None,
+    native_rate_basis: str | None = None,
+    product_scope: str | None = None,
+    end_exclusive: bool | None = None,
+    snapshot_id: str | None = None,
+    venue: str | None = None,
+    bar: str | None = None,
 ) -> pd.DataFrame:
     """Master routing wrapper to invoke the correct reader subclass."""
     dataset_lower = dataset.lower()
+    if dataset_lower in {'okx_funding_rates', 'okx_borrow_rates', 'historical_trades', 'okx_market_history'}:
+        if timeframe is not None or symbols is not None or limit is not None:
+            raise ValueError('OKX event routes use explicit identities/half-open dates; no implicit resampling or truncation')
+        request = dict(start_date=start_date, end_date=end_date, end_exclusive=end_exclusive,
+                       snapshot_id=snapshot_id, check_val=check_val, columns='full' if columns is None else columns)
+        if dataset_lower == 'okx_funding_rates':
+            return OkxFundingRates().load(instruments=instruments, series_kind=series_kind, **request)
+        if dataset_lower == 'okx_borrow_rates':
+            return OkxBorrowRates().load(currencies=currencies, rate_role=rate_role,
+                native_rate_basis=native_rate_basis, product_scope=product_scope, **request)
+        if dataset_lower == 'historical_trades':
+            return HistoricalTrades().load(venue=venue, instruments=instruments, **request)
+        return OkxMarketHistory().load(instruments=instruments, series_kind=series_kind, bar=bar, **request)
     if timeframe is not None:
         if dataset_lower in ("vn_stock_1m", "vn_equity_1m"):
             return VnStock1m().load_resampled(symbols, timeframe, start_date, end_date, limit, check_val, engine)
@@ -1982,6 +2076,40 @@ def load_data(
         if not feature:
             raise ValueError("Parameter 'feature' is required for vn_daily_matrix.")
         return VNDailyMatrix().load(feature, symbols, start_date, end_date, limit, check_val)
+    elif dataset_lower in ("deribit_eth_option_trades",):
+        return DeribitEthOptionTrades().load(
+            start_date=start_date, end_date=end_date, instruments=instruments,
+            columns=columns, limit=limit, check_val=check_val,
+        )
+    elif dataset_lower in ("deribit_eth_option_snapshots_5m",):
+        return DeribitEthOptionSnapshots5m().load(
+            start_date=start_date, end_date=end_date, instruments=instruments,
+            option_type=option_type, dte_min=dte_min, dte_max=dte_max,
+            entry_eligible_only=entry_eligible_only, columns=columns, limit=limit, check_val=check_val,
+        )
+    elif dataset_lower in ("deribit_option_chain_5m",):
+        return DeribitOptionChain5m().load(
+            currency=currency, start_date=start_date, end_date=end_date,
+            option_type=option_type, dte_min=dte_min, dte_max=dte_max,
+            columns=columns, limit=limit, check_val=check_val,
+        )
+    elif dataset_lower in ("deribit_dvol_1h",):
+        return DeribitDvol1h().load(currency=currency, start_date=start_date, end_date=end_date, limit=limit, check_val=check_val)
+    elif dataset_lower in ("deribit_delivery_prices",):
+        return DeribitDeliveryPrices().load(currency=currency, start_date=start_date, end_date=end_date, limit=limit, check_val=check_val)
+    elif dataset_lower in ("deribit_perp_funding_1h",):
+        return DeribitPerpFunding1h().load(currency=currency, start_date=start_date, end_date=end_date, limit=limit, check_val=check_val)
+    elif dataset_lower in ("deribit_perp_ohlcv_5m",):
+        return DeribitPerpOhlcv5m().load(currency=currency, start_date=start_date, end_date=end_date, limit=limit, check_val=check_val)
+    elif dataset_lower in ("deribit_futures_ohlcv_1h",):
+        return DeribitFuturesOhlcv1h().load(currency=currency, start_date=start_date, end_date=end_date, limit=limit, check_val=check_val)
+    elif dataset_lower in ("deribit_option_greeks_5m",):
+        return DeribitOptionGreeks5m().load(
+            currency=currency, start_date=start_date, end_date=end_date,
+            instruments=instruments, limit=limit, check_val=check_val,
+        )
+    elif dataset_lower in ("deribit_iv_surface_5m",):
+        return DeribitIvSurface5m().load(currency=currency, start_date=start_date, end_date=end_date, limit=limit, check_val=check_val)
     else:
         logger.warning("Unknown dataset: %s", dataset)
         return pd.DataFrame()

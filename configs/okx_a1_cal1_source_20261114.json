@@ -1,0 +1,25 @@
+{
+  "packet": "A1-CAL1-20261114",
+  "source_zip_sha256": "9560fb8cd28372ae293be942181a94d2cf6add24777da145530ce49c0aa549ef",
+  "source_bytes": 353332,
+  "members": 103,
+  "source_code_commit": "655ec82",
+  "manifest_sha256": "dfdf36ca6679109f7f6ebe87bdaeab3d0fb81b8c1d21974dc28a332ca9038ef8",
+  "started_epoch": 1794663870,
+  "deadline_epoch": 1794666570,
+  "caps": {
+    "cpu_seconds": 1200,
+    "output_bytes": 1073741824,
+    "read_bytes": 8589934592,
+    "temp_bytes": 2147483648
+  },
+  "max_starts": 1,
+  "retries": 0,
+  "prior_budgets_reset": false,
+  "retained_receipts": {
+    "completion.json": "ce4ae3a83c5465af3f1bf4ede1dcd8dd89af4afbaf860dcbee455fb89217e6be",
+    "out/prefix-proof.json": "a3897face5522dc4ccf024b049480984eda30c6cc4b62b2f9920da6d69ac9afe",
+    "out/remaining-fit.json": "d16b6e55a6ab6c584fe4f5cd94237c72d3ffd40d485c7f6afce5f7b219b7f6cd",
+    "out/terminal.json": "d1a86e858e8cb1be344e5400c5d96bcfe80ff5d0d95deb1f4796b026aa4782a1"
+  }
+}

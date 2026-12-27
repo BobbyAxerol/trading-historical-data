@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "project": "historical-market-data",
+  "volume_uuid": "d6f27697-65af-4e65-8b24-78f735ccd84e",
+  "device_by_id": "/dev/disk/by-id/scsi-0DO_Volume_primus-market-data-01",
+  "mount_point": "/mnt/primus_market_data_01",
+  "filesystem": "ext4",
+  "project_root": "/mnt/primus_market_data_01/primus/historical-market-data",
+  "runtime_root": "/srv/primus/historical-market-data",
+  "collector_uid": 1000,
+  "collector_gid": 1000,
+  "reader_gid": 996,
+  "volume_min_free_bytes": 327491256320,
+  "local_min_free_bytes": 112742891520,
+  "min_free_inodes": 100000,
+  "bind_paths": ["storage", "state/okx_historical"],
+  "capacity_allocation": {
+    "unit": "GiB",
+    "device_capacity_bytes_at_approval": 1449551462400,
+    "ci_path": "/mnt/primus_market_data_01/ci",
+    "ci_planning_budget_bytes": 214748364800,
+    "ci_additional_free_headroom_bytes": 214748364800,
+    "safety_free_bytes": 112742891520,
+    "mode": "conservative_hmd_free_space_guard_not_ci_quota",
+    "ci_hard_quota_enforced": false,
+    "ci_existing_usage_subtracted_from_headroom": false
+  }
+}

@@ -1,5 +1,49 @@
 # Automate Get Data Implementation
 
+## Current architecture authority — 2026-11-09
+
+The implementation inventory below retains the old-VPS build history; its
+`/root/...` paths are not the deployed runtime. Current source lives at
+`/srv/primus/src/historical-market-data`; runtime storage/state/logs/releases
+are under `/srv/primus/historical-market-data`. Do not import old-VPS state.
+Use [implementation_plan.md](implementation_plan.md) for executable gates,
+the new-VPS runbook for packaging/isolation and
+[CONSUMER_ENDPOINTS.md](CONSUMER_ENDPOINTS.md) for public reader authority.
+Current canonical format is Parquet, not the historical CSV-primary proposal
+below. CSV fallback/build notes are retained history, not current OKX design.
+
+OKX CORE30 follows the same code-only reader wheel/read-only storage pattern,
+not a new database or HTTP service. Native numeric Parquet is preserved by
+instrument/UTC day with immutable receipts and original physical message order;
+reader seeks explicit SHA-pinned files/row groups and streams byte-bounded
+Arrow batches. DuckDB projection/range/count checks remain bounded analytical
+queries, not a substitute for sequential stateful replay. Private operator
+state and ingest checkpoints never grant consumer authority.
+Book records use source file/member/message position for identity; never
+dedupe by `(symbol,time)` or apply OHLCV resampling rules to book updates.
+
+The [OKX replay/coverage SDK](CONSUMER_ENDPOINTS.md#okx-core30--released-native-l100-replay)
+is released in rc7 for the four CORE30 native books after96installed-wheel
+tests,120full-part hashes and real reference/resume acceptance. The canonical
+manifest now declares okx_orderbook_v1; existing rc6 environments need an
+explicit upgrade. No OHLCV/metrics/matrix/Deribit semantics changed.
+The owner-accepted versioned archive mapping separates native replay from
+economic conversion, venue sequence continuity, queue and engine guarantees;
+the latter remain unavailable. Official archive field/time evidence and limits are in
+[H02](OKX_H02_SOURCE_QUALIFICATION.md#14-official-archive-documentation-reviewed--2026-11-09)
+and the detailed [OKX guide§32.3](<QUANTBT_HISTORICAL_DATA_REQUIREMENTS_ARB_EXECUTION_V1_1_OKX_FIRST_VI(1).md#323-public-sdk-implementation-and-official-archive-fieldtime-evidence--2026-11-09>).
+No new fetch, raw deletion, shared environment or other project modification
+follows from an offline test PASS.
+
+H05–H10 data-side continuation uses the same architecture, not a new gateway:
+immutable page Parquet for non-book references/rates, numeric DuckDB checks,
+manifest-pinned byte-bounded readers and run-local consumed ACK/engine/output
+checkpoints. Candidate rc8 remains private, the shared rc7 manifest unchanged.
+The bounded public packet has completed; no repeating collector, next book
+batch, pruning or consumer installation was enabled. See
+[incremental contract](OKX_INCREMENTAL_CONSUMER_CONTRACT.md) and
+[actual coverage/capacity/conformance](OKX_H05_H10_EXECUTION_20261109.md).
+
 ## Muc tieu
 
 Bien cac script lay data dang chay roi rac trong `_get_data` thanh mot cum services Docker doc lap, chay ben bang `restart: unless-stopped`, co storage chung, co state/manifest ro rang, append thong minh, retry/fallback cu the, va co lich update phu hop voi tung loai du lieu.

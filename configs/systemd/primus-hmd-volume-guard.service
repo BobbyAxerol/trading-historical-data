@@ -1,0 +1,24 @@
+[Unit]
+Description=Primus historical-data volume preparation preflight (not cutover)
+RequiresMountsFor=/mnt/primus_market_data_01
+BindsTo=mnt-primus_market_data_01.mount
+After=mnt-primus_market_data_01.mount
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+User=bobby
+Group=bobby
+ExecStart=/usr/bin/python3 -I -B /etc/primus-hmd-volume/guard.py --check
+NoNewPrivileges=yes
+ProtectSystem=full
+ProtectHome=yes
+PrivateTmp=yes
+CapabilityBoundingSet=
+MemoryMax=128M
+CPUQuota=20%
+TasksMax=32
+TimeoutStartSec=30
+
+[Install]
+WantedBy=multi-user.target

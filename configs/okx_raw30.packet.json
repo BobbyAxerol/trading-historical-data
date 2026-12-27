@@ -1,0 +1,32 @@
+{
+  "gate": "OWNER_APPROVED_H09A_RAW30_CAPTURE_ONLY_20261107",
+  "approval": "OK cứ tải 30 ngày trước xem sao rồi quyết định tiếp và tạo 1 con đường để backfill được nhé",
+  "start_day": "2026-10-05",
+  "end_day": "2026-11-03",
+  "catalog_path": "/srv/primus/historical-market-data/state/okx_historical/phase_h02/b3-metadata-20261105T142210421175Z/report.json",
+  "catalog_sha256": "3fda9702fbef8075e62d090e2ea7efc3a34be5ee747a44e8c6f82f69652707dd",
+  "reuse_reports": {
+    "samples-20261105T133627799659Z": "5f7c504cc24f48915948157d958bb9cced56848565ad93bd1deca88ddef5fc53",
+    "b3-samples-20261105T142748040840Z": "56a0c565c6836a3504df935fb467cf06d8ab9822bc06a0a2ab8e717cdfd6c5eb"
+  },
+  "accepted_manifest_sha256": "7227a1b09fb53a0ef6599afe5c9a8f82d643e748491b1b42d87d8b36de330ac1",
+  "http": "GET only; static.okx.com HTTPS exact listed daily archive paths; no credentials/proxy/redirect",
+  "concurrency": 1,
+  "limits": {
+    "http_attempts": 540,
+    "attempts_per_file": 3,
+    "file_bytes": 1073741824,
+    "network_bytes": 42949672960,
+    "reserve_bytes": 112742891520,
+    "wall_seconds": 28800,
+    "address_space_bytes": 536870912,
+    "cpu_seconds": 1800
+  },
+  "raw_policy": {"retain_original_raw": true, "raw_prune_enabled": false},
+  "normalization_allowed": false,
+  "canonical_writes_allowed": false,
+  "consumer_release_allowed": false,
+  "auto_expand_allowed": false,
+  "validation": "Content-Length/range/strong-ETag resume, actual SHA256, gzip magic, durable file and immutable receipt before checkpoint; NOT full gzip CRC or replay qualification",
+  "backfill": "Same capture identities and SHA store; offline --plan for new <=30-day windows. New exact approved packet required to execute any other dates. H09B/C remain deferred."
+}

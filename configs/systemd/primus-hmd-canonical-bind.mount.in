@@ -1,0 +1,16 @@
+[Unit]
+Description=Primus historical-data @RELATIVE@ canonical bind
+Requires=mnt-primus_market_data_01.mount
+After=mnt-primus_market_data_01.mount
+BindsTo=mnt-primus_market_data_01.mount
+Before=primus-hmd-volume-services.service
+
+[Mount]
+What=/mnt/primus_market_data_01/primus/historical-market-data/@RELATIVE@
+Where=/srv/primus/historical-market-data/@RELATIVE@
+Type=none
+Options=bind,rw
+TimeoutSec=30
+
+[Install]
+WantedBy=multi-user.target

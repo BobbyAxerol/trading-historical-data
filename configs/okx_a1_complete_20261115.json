@@ -1,0 +1,56 @@
+{
+  "policy": {
+    "aggregate_caps": {
+      "cpu_seconds": 220000,
+      "output_bytes": 30064771072,
+      "temp_bytes": 206158430208
+    },
+    "budgets_reset": false,
+    "caps": {
+      "cpu_seconds": 140000,
+      "output_bytes": 25769803776,
+      "read_bytes": 2199023255552,
+      "temp_bytes": 137438953472,
+      "wall_seconds": 172800
+    },
+    "controller_cpu": 2400,
+    "deadline_epoch": 1794902769,
+    "evidence_sha256": {
+      "20261114-A1-DR1-v1/out/prefix-proof.json": "a3897face5522dc4ccf024b049480984eda30c6cc4b62b2f9920da6d69ac9afe",
+      "20261114-A1-DR1-v1/out/terminal.json": "d1a86e858e8cb1be344e5400c5d96bcfe80ff5d0d95deb1f4796b026aa4782a1",
+      "20261114-A1-DR2-v1/out/terminal.json": "0eafa481ab0a55c122eb6080ac465dd13496a55579770c5d7b4f1f5aec920a0d",
+      "20261114-A1-DR3-v1/activation.json": "2e9cc5b5706ef9cca2f449ee56baaac95739c50fc79155372298768a327395c0",
+      "20261114-A1-full-v1/bulk/a1/input-inventory.json": "0f10e7aa305e2d098ab99cac12427653c216e918106189fe64c238f2c8aba416",
+      "20261115-A1-FINAL-v1/completion.json": "1ba7525bcabaf9d73f52075bd854e22bd9aaf84316f061edf16f3cbd485ea617",
+      "20261115-A1-M3-r1-v1/control/registration.json": "60b7ea60174ea8047f23367595b067f0c2838f553bc7834cf5739b0f2ca2ad68",
+      "20261115-A1-M3-r1-v1/out/measurements.json": "f053a2de7f67712bf71b8306c44c779a2046364f56567e742db32c31e792338a"
+    },
+    "fixture_cpu": 600,
+    "manifest_sha256": "754bb1421bd7b48b7f0c3a67a688ad4db94cba66fd06659f6296485108cf7284",
+    "max_container_starts": 5,
+    "max_corrective_starts": 2,
+    "max_full_starts": 1,
+    "max_native_probes": 8,
+    "packet": "A1-COMPLETE-RELEASE-20261115",
+    "prefix_proof_sha256": "a3897face5522dc4ccf024b049480984eda30c6cc4b62b2f9920da6d69ac9afe",
+    "prep_cpu": 1200,
+    "prior_costs": {
+      "cpu_seconds": 77644.365589,
+      "new_read_bytes": 80146184804,
+      "older_known_read_lower_bound_bytes": 703834662837,
+      "older_read_tail": "UNKNOWN_RETAINED",
+      "output_bytes": 1112109056,
+      "temp_bytes": 57573617664
+    },
+    "publication_cpu": 7800,
+    "started_epoch": 1794729969,
+    "worker_caps": {
+      "cpu_seconds": 128000,
+      "output_bytes": 24696061952,
+      "read_bytes": 1767647477760,
+      "temp_bytes": 135291469824
+    }
+  },
+  "source_members": 186,
+  "source_zip_sha256": "c7770512eae8e8120425b732bc127450ae4dd94f3ba22864f75ad6be0307088c"
+}

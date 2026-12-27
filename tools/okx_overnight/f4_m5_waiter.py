@@ -1,0 +1,179 @@
+"""One frozen M5 coordinator. Idle sleeps never own the normal build slot.
+
+Each action has an exclusive intent. No replay, market retry, cap renewal or
+adoption of another source/frontier. Installed timers, not this waiter, do
+ongoing work. Observation is not permission to force a timer invocation.
+"""
+import json
+import os
+from pathlib import Path
+import resource
+import subprocess
+import time
+from tools.okx_overnight import f4r_context as c,f4complete_m5_authority as a
+from tools.okx_overnight import f4_production18_runtime as r,n04_budget as daily
+from tools.okx_overnight.authority import exclusive_json
+
+NOT_BEFORE=1795132800  # 20Nov00UTC; never derive a fresh clock from launch.
+FOLDER=r.ROOT/'waiter'
+UNIT='primus-hmd-okx-f4-m5-waiter-20261119.service'
+
+def read(path):return json.loads(r.read(path,65536))
+
+def clean(value):
+    assert value['Result']=='success' and value['ExecMainStatus']==value['NRestarts']=='0'
+    assert value['MainPID']=='0' and value['ActiveState'] not in ('active','activating')
+
+def next_step(*,now,canary,scheduled,installed,observed):
+    """Pure transition choice; every real side effect still has its own gates."""
+    assert now<a.DEADLINE-180
+    if now<NOT_BEFORE:return 'SLEEP'
+    if not canary:return 'CANARY'
+    if not scheduled:return 'SCHEDULED'
+    if not installed:return 'FINALIZE'
+    return 'COMPLETE' if set(observed)=={'eth-rest','eth-archive','venue'} else 'OBSERVE'
+
+def show(unit):
+    fields=('Result','ExecMainStatus','NRestarts','MainPID','ActiveState','LoadState')
+    raw=subprocess.check_output(['sudo','-n','systemctl','show',unit,*('-p'+v for v in fields)],timeout=15)
+    return dict(line.split('=',1) for line in raw.decode().splitlines())
+
+def bootstrap(pin,statement):
+    return c.prefix()+'import hashlib,sys;from pathlib import Path;'+\
+        f'p=Path({str(r.STAGE/"source.zip")!r});b=p.read_bytes();'+\
+        f'assert len(b)<=4194304 and hashlib.sha256(b).hexdigest()=={pin!r};'+\
+        'sys.path.insert(0,str(p));'+statement
+
+def argv(name,code,*,root=False,wall=600):
+    unit='primus-hmd-okx-f4-m5-'+name+'-20261119'
+    assert name in ('canary','queue','heartbeat','alert','complete','install')
+    base=['sudo','-n','systemd-run','--wait','--pipe','--unit='+unit,
+        '--property=User='+('root' if root else 'bobby'),
+        '--property=WorkingDirectory='+str(r.packet.REPO),'--property=Slice=primus-build.slice',
+        '--property=CPUQuota=100%','--property=MemoryMax='+str(2*1024**3),
+        '--property=MemorySwapMax=0','--property=TasksMax=128','--property=Restart=no',
+        '--property=RuntimeMaxSec='+str(wall),
+        '--setenv=PRIMUS_HMD_FINISH_F_APPROVED=approved']
+    return base+([] if root else ['/usr/local/bin/primus-build','--wait','--'])+[
+        '/usr/bin/python3' if root else r.PYTHON,'-I','-B','-c',code]
+
+class Waiter:
+    def __init__(self):
+        assert os.getuid()==os.geteuid()==1000 and c.context()['name'] in c.M5_CONTEXTS
+        assert not FOLDER.exists() and os.environ.get('INVOCATION_ID')
+        # Actual idle unit, not a normal build scope or a requested descriptor.
+        group=Path('/proc/self/cgroup').read_text().strip().split('::')[1]
+        assert group.endswith('/'+UNIT)
+        node=Path('/sys/fs/cgroup'+group)
+        assert (node/'cpu.max').read_text().strip()=='25000 100000'
+        assert (node/'memory.max').read_text().strip()==str(512*1024**2)
+        assert (node/'memory.swap.max').read_text().strip()=='0'
+        resource.setrlimit(resource.RLIMIT_CPU,(39,40))
+        self.cfg=r.approved_config();self.pin=self.cfg['source_zip_sha256'];self.observed={};self.cache=set()
+        FOLDER.mkdir(mode=0o700)
+        exclusive_json(FOLDER/'intent.json',dict(source_zip_sha256=self.pin,deadline=a.DEADLINE,
+            not_before=NOT_BEFORE,unit=UNIT,no_idle_build_slot=True,market_retry=False))
+
+    def guard(self):
+        from tools.okx_overnight.a1_meter import process_io,allocation
+        use=resource.getrusage(resource.RUSAGE_SELF)
+        assert use.ru_utime+use.ru_stime<39 and process_io()['rchar']<640*1024**2
+        assert allocation(FOLDER)['output_bytes']<8*1024**2 and time.time()<a.DEADLINE-180
+
+    def action(self,name,statement,*,root=False,wall=600):
+        self.guard();path=FOLDER/(name+'-intent.json')
+        args=argv(name,bootstrap(self.pin,statement),root=root,wall=wall)
+        exclusive_json(path,dict(argv=args,source_zip_sha256=self.pin,epoch=time.time()))
+        # No PIPE accumulation. Keep bounded own logs and poll with sleep.
+        with (FOLDER/(name+'.out')).open('xb') as out,(FOLDER/(name+'.err')).open('xb') as err:
+            process=subprocess.Popen(args,stdout=out,stderr=err,stdin=subprocess.DEVNULL)
+            end=min(a.DEADLINE-180,time.time()+wall+30)
+            while process.poll() is None:
+                self.guard()
+                assert time.time()<end and out.tell()+err.tell()<65536
+                time.sleep(30)
+            assert process.returncode==0
+        clean(show('primus-hmd-okx-f4-m5-'+name+'-20261119.service'))
+        exclusive_json(FOLDER/(name+'-done.json'),dict(status='ACTUAL_UNIT_EXIT0',epoch=time.time()))
+
+    def day_ready(self,delay=0):
+        from tools.okx_overnight import f4_m4_day,f4r_stop
+        state=daily.read_status(r.SHARED/'ledger.sqlite',binding=f4r_stop.SHARED_BINDING,
+            policy_digest=f4r_stop.SHARED_POLICY,now_ms=r.now_ms())
+        assert state['pending_reservations']==0 and state['stop_reason'] is None
+        price=read(r.ROOT/'whole-fit-before-admission-pair700.json')['priced_subset_with_margin']
+        return f4_m4_day.fits(f4_m4_day.cycle_price(price),
+            {k:daily.CAPS[k]-state['charged'][k] for k in daily.CAPS},
+            now_ms=r.now_ms(),deadline_ms=a.DEADLINE*1000,delay_ms=delay)
+
+    def observe(self):
+        from tools.okx_overnight import n2_services
+        folder=r.SHARED/'foreman'
+        paths=list(folder.glob('*/result.json'));assert len(paths)<=1024
+        for path in paths:
+            if str(path) in self.cache:continue
+            value=read(path);self.cache.add(str(path))
+            if value['status']=='WAITING_NORMAL_SHARED_SLOT_NO_WORK_STARTED':continue
+            assert value['status']=='F4_ACTUAL_SCHEDULED_ONGOING_CYCLE_SETTLED'
+            mode=value['mode'];report=value['report']
+            assert mode in n2_services.MODES and report['source_zip_sha256']==self.pin
+            assert value['scheduled_execution_observed'] is True
+            facts=show(value['actual_unit']['Id']);clean(facts)
+            self.observed.setdefault(mode,dict(path=str(path),sha256=r.sha(r.read(path,65536)),
+                archive_idle_only=bool(report.get('actual_archive_idle')),
+                bounded_idle=bool(report.get('actual_bounded_idle'))))
+        for path in folder.glob('*/intent.json'):
+            if (path.parent/'result.json').exists():continue
+            mode=read(path)['mode'];facts=show(n2_services.name(mode)+'.service')
+            assert facts['ActiveState'] in ('active','activating')
+
+    def run(self):
+        canary=scheduled=installed=False;scheduled_queued=False
+        while True:
+            self.guard()
+            step=next_step(now=time.time(),canary=canary,scheduled=scheduled,
+                installed=installed,observed=self.observed)
+            if step=='CANARY':
+                if self.day_ready():
+                    wall=self.cfg['per_cycle_work_limits']['wall_millis']//1000
+                    self.action('canary','from tools.okx_overnight.f4_production18_runtime import run_cycle;run_cycle("canary")',wall=wall)
+                    assert read(r.STAGE/'canary/host-cycle-result.json')['same_finite_worker_pending'] is True
+                    canary=True
+            elif step=='SCHEDULED':
+                if not scheduled_queued and self.day_ready(600000):
+                    self.action('queue','from tools.okx_overnight.f4_production18_control import queue_scheduled;queue_scheduled()')
+                    assert (r.ROOT/'scheduled-queue-intent.json').exists();scheduled_queued=True
+                if scheduled_queued:
+                    facts=show('primus-hmd-okx-f4-stage-4-scheduled.service')
+                    if (r.STAGE/'scheduled/host-cycle-result.json').exists():
+                        clean(facts);scheduled=True
+                    else:assert facts['ActiveState'] in ('inactive','active','activating') and facts['Result'] in ('success','')
+            elif step=='FINALIZE':
+                self.action('heartbeat','from tools.okx_overnight.f4_production18_control import heartbeat;heartbeat()')
+                for name in ('alert','complete'):
+                    self.action(name,'from tools.okx_overnight.f4_production18_control import '+name+';'+name+'()',root=True)
+                self.action('install','from tools.okx_overnight.f4_production18_install import install;install()',root=True)
+                assert read(r.ROOT/'installation-observed.json')['status']=='INSTALLED_ENABLED_REQUIRES_ACTUAL_SCHEDULED_OBSERVATION'
+                installed=True
+            elif step=='OBSERVE':self.observe()
+            elif step=='COMPLETE':
+                exclusive_json(FOLDER/'terminal.json',dict(status='M5_ACTUAL_INSTALLED_MODES_OBSERVED',
+                    source_zip_sha256=self.pin,observed=self.observed,epoch=time.time(),
+                    archive_idle_is_not_historical_backfill=True));return
+            time.sleep(60)
+
+def main():
+    waiter=Waiter()
+    try:waiter.run()
+    except BaseException as exc:
+        exclusive_json(FOLDER/'terminal.json',dict(status='STOP_RETAINED_NO_RETRY',
+            error_type=type(exc).__name__,reason=str(exc)[:300],epoch=time.time()))
+        # Only timers installed by this exact M5 execution; never kill a
+        # running worker or alter another project's service on failure.
+        if (FOLDER/'install-done.json').exists():
+            from tools.okx_overnight import n2_services
+            subprocess.run(['sudo','-n','systemctl','stop',*(n2_services.name(v)+'.timer'
+                for v in n2_services.MODES)],timeout=20,check=True)
+        raise
+
+if __name__=='__main__':main()

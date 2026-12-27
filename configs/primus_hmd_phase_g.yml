@@ -24,7 +24,7 @@ phase_g_approval:
   staged_live_tails:
     binance-futures-metrics-5m-ethusdt:
       dataset_id: crypto_binance_futures_metrics_5m
-      command: ["python", "-m", "collectors.binance_futures_metrics_5m", "--mode", "live", "--symbols", "ETHUSDT", "--no-legacy", "--no-vision", "--rest-tail-days", "1", "--rest-overlap-hours", "1", "--no-validate", "--sleep", "21600"]
+      command: ["python", "-m", "collectors.binance_futures_metrics_5m", "--mode", "live", "--symbols", "ETHUSDT", "--no-legacy", "--no-vision", "--rest-tail-days", "29", "--rest-overlap-hours", "24", "--no-validate", "--sleep", "300"]
 
 deribit:
   status: disabled_by_owner

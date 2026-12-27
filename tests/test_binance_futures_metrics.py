@@ -8,6 +8,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).parent.parent.resolve()))
 
 import pandas as pd
+from unittest.mock import Mock
 
 from collectors.binance_futures_metrics_5m import (
     _date_from_key,
@@ -20,10 +21,51 @@ from collectors.binance_futures_metrics_5m import (
     effective_start_day,
     missing_coverage_key_days,
     normalize_metrics_frame,
+    coalesce_metric_rows,
+    recent_metrics_quality,
+    sync_rest_tail,
+    build_symbol_meta,
+    _request_futures_data,
 )
+from collectors.common.manifest import Manifest
 
 
 class TestBinanceFuturesMetrics(unittest.TestCase):
+    def test_rest_pagination_bounds_both_ends_and_continues_after_empty_page(self):
+        start=pd.Timestamp("2026-10-01",tz="UTC")
+        end=start+pd.Timedelta(minutes=500*5)
+        final={"timestamp":int(end.timestamp()*1000),"symbol":"ETHUSDT"}
+        with patch("collectors.binance_futures_metrics_5m._request_futures_data",side_effect=[[],[final]]) as request, patch("collectors.binance_futures_metrics_5m.time.sleep"):
+            rows=_fetch_rest_metric("openInterestHist",symbol="ETHUSDT",start=start,end=end)
+        self.assertEqual(len(rows),1)
+        self.assertEqual(request.call_count,2)
+        for call in request.call_args_list:
+            params=call.kwargs["params"]
+            self.assertLessEqual(params["endTime"]-params["startTime"],499*5*60*1000)
+
+    def test_rest_invalid_schema_is_not_confirmed_empty(self):
+        with patch("collectors.binance_futures_metrics_5m._request_json",return_value={"code":-1}):
+            with self.assertRaises(ValueError):_request_futures_data("openInterestHist",params={})
+
+    def test_taker_native_start_label_boundary_is_clipped_without_time_shift(self):
+        start=pd.Timestamp("2026-10-01",tz="UTC")
+        edge={"timestamp":int((start-pd.Timedelta(minutes=5)).timestamp()*1000)}
+        native={"timestamp":int(start.timestamp()*1000)}
+        with patch("collectors.binance_futures_metrics_5m._request_futures_data",return_value=[edge,native]) as request, patch("collectors.binance_futures_metrics_5m.time.sleep"):
+            rows=_fetch_rest_metric("takerlongshortRatio",symbol="BTCUSDT",start=start,end=start)
+        self.assertEqual(rows.timestamp.tolist(),[native["timestamp"]])
+        self.assertEqual(request.call_args.kwargs["params"]["startTime"],native["timestamp"]+5*60*1000)
+
+    def test_explicit_perpetuals_do_not_depend_on_quarterly_discovery(self):
+        with patch("collectors.binance_futures_metrics_5m.discover_active_contracts",side_effect=AssertionError("must not call")):
+            meta=build_symbol_meta({"symbols":["BTCUSDT","ETHUSDT"],"quarterly_pairs":["BTCUSDT"]},requested={"ETHUSDT"})
+        self.assertEqual(list(meta),["ETHUSDT"])
+
+    def test_rest_out_of_window_rows_fail_closed(self):
+        start=pd.Timestamp("2026-10-01",tz="UTC")
+        with patch("collectors.binance_futures_metrics_5m._request_futures_data",return_value=[{"timestamp":0}]):
+            with self.assertRaises(ValueError):_fetch_rest_metric("openInterestHist",symbol="BTCUSDT",start=start,end=start)
+
     def test_usdm_rest_metric_endpoints_use_symbol_not_pair(self):
         start = pd.Timestamp("2026-08-13T00:00:00Z")
         end = pd.Timestamp("2026-08-13T00:05:00Z")
@@ -180,10 +222,61 @@ class TestBinanceFuturesMetricsAudit(unittest.TestCase):
         self.assertEqual(audit["gap_count"], 0)
         self.assertEqual(audit["partial_day_count"], 0)
 
+    def test_partial_ratio_row_is_saved_and_valid_cells_never_overwritten(self):
+        native=self._metrics_frame("2026-10-01",periods=1)
+        native.loc[0,"count_long_short_ratio"]=float("nan")
+        first=append_metrics(self.store,native,"BTCUSDT")
+        self.assertEqual(first["rows_added"],1)
+        later=native.copy()
+        later.loc[0,"count_long_short_ratio"]=2.
+        later.loc[0,"sum_open_interest"]=999.
+        second=append_metrics(self.store,later,"BTCUSDT")
+        self.assertEqual(second["cells_filled"],1)
+        actual=pd.read_parquet(self.store.files({"symbol":"BTCUSDT"})[0])
+        self.assertEqual(actual.sum_open_interest.iloc[0],1.)
+        self.assertEqual(actual.count_long_short_ratio.iloc[0],2.)
+        self.assertEqual(append_metrics(self.store,later,"BTCUSDT")["rows_written"],0)
+
+    def test_new_row_requires_both_oi_fields(self):
+        native=self._metrics_frame("2026-10-01",periods=1)
+        native.loc[0,"sum_open_interest_value"]=float("nan")
+        self.assertEqual(append_metrics(self.store,native,"BTCUSDT")["rows_added"],0)
+        self.assertEqual(self.store.files({"symbol":"BTCUSDT"}),[])
+
+    def test_infinity_and_duplicate_native_keys_are_rejected(self):
+        native=self._metrics_frame("2026-10-01",periods=1)
+        bad=native.copy();bad.loc[0,"sum_open_interest"]=float("inf")
+        with self.assertRaises(ValueError):append_metrics(self.store,bad,"BTCUSDT")
+        with self.assertRaises(ValueError):coalesce_metric_rows(native,pd.concat([native,native]))
+
+    def test_recent_quality_separates_internal_gap_from_pending_frontier(self):
+        native=self._metrics_frame("2026-10-01",periods=3).iloc[[0,2]]
+        append_metrics(self.store,native,"BTCUSDT")
+        a=recent_metrics_quality(self.store,"BTCUSDT",start=pd.Timestamp("2026-10-01",tz="UTC"),end=pd.Timestamp("2026-10-01 00:15",tz="UTC"))
+        self.assertEqual(a["internal_missing_buckets"],1)
+        self.assertEqual(a["pending_tail_buckets"],1)
+
+    def test_reconcile_recovers_gap_older_than_latest_overlap(self):
+        native=self._metrics_frame("2026-10-01",periods=289)
+        gap=native.iloc[[5]].copy()
+        append_metrics(self.store,native.drop(index=5),"BTCUSDT")
+        with patch("collectors.binance_futures_metrics_5m._closed_5m_until",return_value=pd.Timestamp("2026-10-02",tz="UTC")), patch("collectors.binance_futures_metrics_5m.fetch_rest_metrics_tail",return_value=gap) as fetch:
+            sync_rest_tail(symbol="BTCUSDT",contract_type="PERPETUAL",store=self.store,manifest=Manifest("fixture"),rest_tail_days=1,rest_overlap_hours=1,logger=Mock())
+        self.assertEqual(fetch.call_args.kwargs["start"],pd.Timestamp("2026-10-01 00:25",tz="UTC"))
+        a=recent_metrics_quality(self.store,"BTCUSDT",start=pd.Timestamp("2026-10-01",tz="UTC"),end=pd.Timestamp("2026-10-02",tz="UTC"))
+        self.assertEqual(a["internal_missing_buckets"],0)
+
+    def test_empty_rest_response_is_failure_not_success(self):
+        with patch("collectors.binance_futures_metrics_5m.fetch_rest_metrics_tail",return_value=pd.DataFrame()):
+            with self.assertRaises(RuntimeError):
+                sync_rest_tail(symbol="BTCUSDT",contract_type="PERPETUAL",store=self.store,manifest=Manifest("fixture"),rest_tail_days=1,rest_overlap_hours=1,logger=Mock())
+
     def test_streaming_audit_reports_nullable_upstream_metric_values(self):
         frame = self._metrics_frame("2020-01-01 00:00:00")
         frame.loc[0, "sum_open_interest"] = pd.NA
-        append_metrics(self.store, frame, "BTCUSDT")
+        # Seed pre-fix historical data independently: the new native writer
+        # intentionally refuses to create a NEW row without both OI fields.
+        self.store.append(frame,time_col="time",dedupe_cols=["symbol","time"],attrs={"symbol":"BTCUSDT"},lock_name="fixture")
 
         audit = audit_symbol(
             self.store,

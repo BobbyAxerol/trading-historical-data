@@ -1,0 +1,41 @@
+{
+  "book_snapshot_sha256": "30819a5c6fd804f67a12421fa6d0db2b7750693086d7f24c00351c48069ced84",
+  "consumer_changed": false,
+  "counts": {
+    "FUTURES_days": 30,
+    "FUTURES_first_observation_after_UTC_midnight": 145,
+    "FUTURES_maximum_nominal_expiry_tail_ms": 62,
+    "FUTURES_member_days": 181,
+    "FUTURES_rows": 150020715,
+    "OPTION_days": 30,
+    "OPTION_first_observation_after_UTC_midnight": 20988,
+    "OPTION_maximum_nominal_expiry_tail_ms": 16079,
+    "OPTION_member_days": 23910,
+    "OPTION_rows": 1008050524
+  },
+  "cpu_seconds": 5.474923951999999,
+  "database_opened": false,
+  "day_inventory_sha256": "1a1eb894202738f109362cda39fabda099ad4a276aa4708bb10ad382361d06f8",
+  "day_reports": 60,
+  "distinct_instruments": 2649,
+  "executable_ATM_full_chain_verified": false,
+  "failures": [],
+  "held_payload_freshness_verified": false,
+  "historical_factor_vintages_verified": false,
+  "logical_metadata_bytes_read": 275529284,
+  "manifest_sha256": "dfdf36ca6679109f7f6ebe87bdaeab3d0fb81b8c1d21974dc28a332ca9038ef8",
+  "network_requests": 0,
+  "observed_utc": "2026-11-14T12:35:17.352468+00:00",
+  "payload_bytes_read": 0,
+  "peak_rss_kib": 95288,
+  "post_nominal_expiry": {
+    "FUTURES_member_days": 1,
+    "OPTION_member_days": 2002
+  },
+  "raw_deleted": 0,
+  "reference_snapshot_sha256": "fa3b8ad3b99de98fbdeddaac7543848f72a504867daf6596875c5f19631aea3e",
+  "source_rows": 1158071239,
+  "source_writes": 0,
+  "status": "H07_ALL60_PUBLISHED_METADATA_HASH_AND_REFERENCE_INVENTORY_PASS_NOT_PAYLOAD_OR_FACTOR_CERTIFICATE",
+  "wall_seconds": 6.323904194985516
+}

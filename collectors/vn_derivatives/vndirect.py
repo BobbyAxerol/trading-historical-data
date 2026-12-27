@@ -15,6 +15,7 @@ from collectors.common.logging import setup_logging
 from collectors.common.manifest import Heartbeat, JsonState, sleep_with_heartbeat, utc_now_iso
 from collectors.common.storage import PartitionedParquetStore, read_partition_file, release_unused_memory
 from collectors.providers.vndirect_dchart_derivatives import DChartFetchResult, VndirectDChartProvider
+from collectors.vn_derivatives.minute_checkpoint import MinuteCheckpoint
 
 VNDIRECT_SOURCE = "vndirect_dchart"
 VNDIRECT_SYMBOL = "VN30F1M"
@@ -511,7 +512,7 @@ def _minute_attrs(version: str) -> dict[str, str]:
 
 
 def _minute_state() -> JsonState:
-    return JsonState("vn_derivatives/vndirect_dchart_1m.json")
+    return MinuteCheckpoint("vn_derivatives/vndirect_dchart_1m.json")
 
 
 def _previous_vn_derivative_session_close(day: pd.Timestamp) -> pd.Timestamp:

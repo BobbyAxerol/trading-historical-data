@@ -1,0 +1,71 @@
+{
+  "packet_id": "okx_h02_b2_six_book_samples_v1",
+  "approval_status": "OWNER_APPROVED_FULL_H02_A_AND_B",
+  "max_compressed_bytes": 536870912,
+  "http_attempts_max": 12,
+  "max_expanded_bytes_per_archive": 2147483648,
+  "max_expanded_bytes_total": 4294967296,
+  "canonical_writes_allowed": false,
+  "samples": [
+    {
+      "filename": "BETH-ETH-L2orderbook-400lv-2025-01-02.tar.gz",
+      "url": "https://static.okx.com/cdn/okx/match/orderbook/L2/400lv/daily/20250102/BETH-ETH-L2orderbook-400lv-2025-01-02.tar.gz",
+      "day": "2025-01-02",
+      "inst_type": "SPOT",
+      "scope": "BETH-ETH",
+      "catalog_response": "/srv/primus/historical-market-data/state/okx_historical/phase_h02/run-20261105T132940395041Z/responses/a64589ab86e9f9deac96eb2e09eec8691bd0d5983b76308822a0a453aad58711.json",
+      "catalog_response_sha256": "a64589ab86e9f9deac96eb2e09eec8691bd0d5983b76308822a0a453aad58711",
+      "catalog_size_mb_estimate": "0.18"
+    },
+    {
+      "filename": "ETH-USDT-L2orderbook-400lv-2026-11-01.tar.gz",
+      "url": "https://static.okx.com/cdn/okx/match/orderbook/pro/L2/400lv/daily/20261101/ETH-USDT-L2orderbook-400lv-2026-11-01.tar.gz",
+      "day": "2026-11-01",
+      "inst_type": "SPOT",
+      "scope": "ETH-USDT",
+      "catalog_response": "/srv/primus/historical-market-data/state/okx_historical/phase_h02/run-20261105T132940395041Z/responses/97b3786796f761be3fa13882a7d4d20aaba6f637aa10f2c4198d078b09b7ca07.json",
+      "catalog_response_sha256": "97b3786796f761be3fa13882a7d4d20aaba6f637aa10f2c4198d078b09b7ca07",
+      "catalog_size_mb_estimate": "48.01"
+    },
+    {
+      "filename": "ETH-USDT-SWAP-L2orderbook-400lv-2026-11-01.tar.gz",
+      "url": "https://static.okx.com/cdn/okx/match/orderbook/pro/L2/400lv/daily/20261101/ETH-USDT-SWAP-L2orderbook-400lv-2026-11-01.tar.gz",
+      "day": "2026-11-01",
+      "inst_type": "SWAP",
+      "scope": "ETH-USDT",
+      "catalog_response": "/srv/primus/historical-market-data/state/okx_historical/phase_h02/run-20261105T132940395041Z/responses/1356ecf6ba6eccc9f9d79ca5a91877d2fd0365f394896047cc1086939af0e2e7.json",
+      "catalog_response_sha256": "1356ecf6ba6eccc9f9d79ca5a91877d2fd0365f394896047cc1086939af0e2e7",
+      "catalog_size_mb_estimate": "183.76"
+    },
+    {
+      "filename": "ETH-USD-SWAP-L2orderbook-400lv-2026-11-01.tar.gz",
+      "url": "https://static.okx.com/cdn/okx/match/orderbook/pro/L2/400lv/daily/20261101/ETH-USD-SWAP-L2orderbook-400lv-2026-11-01.tar.gz",
+      "day": "2026-11-01",
+      "inst_type": "SWAP",
+      "scope": "ETH-USD",
+      "catalog_response": "/srv/primus/historical-market-data/state/okx_historical/phase_h02/run-20261105T132940395041Z/responses/22255d0dc6ff8d430cc753ad18d165c4d9995fafa4570a90796231757c141c88.json",
+      "catalog_response_sha256": "22255d0dc6ff8d430cc753ad18d165c4d9995fafa4570a90796231757c141c88",
+      "catalog_size_mb_estimate": "38.66"
+    },
+    {
+      "filename": "ETH-USD-futureschain-L2orderbook-400lv-2026-11-01.tar.gz",
+      "url": "https://static.okx.com/cdn/okx/match/orderbook/pro/L2/400lv/daily/20261101/ETH-USD-futureschain-L2orderbook-400lv-2026-11-01.tar.gz",
+      "day": "2026-11-01",
+      "inst_type": "FUTURES",
+      "scope": "ETH-USD",
+      "catalog_response": "/srv/primus/historical-market-data/state/okx_historical/phase_h02/run-20261105T132940395041Z/responses/e1102cc3d4320503f04993e9df6ae2bfbcd45421fa1d0559d9f8af5dec40b09c.json",
+      "catalog_response_sha256": "e1102cc3d4320503f04993e9df6ae2bfbcd45421fa1d0559d9f8af5dec40b09c",
+      "catalog_size_mb_estimate": "50.36"
+    },
+    {
+      "filename": "ETH-USD-optionchain-L2orderbook-400lv-2026-11-01.tar.gz",
+      "url": "https://static.okx.com/cdn/okx/match/orderbook/pro/L2/400lv/daily/20261101/ETH-USD-optionchain-L2orderbook-400lv-2026-11-01.tar.gz",
+      "day": "2026-11-01",
+      "inst_type": "OPTION",
+      "scope": "ETH-USD",
+      "catalog_response": "/srv/primus/historical-market-data/state/okx_historical/phase_h02/run-20261105T132940395041Z/responses/6aca1d6aea8f003f87b358db8f0ea4dbd26a7d366a88478d885465544ffd3c8d.json",
+      "catalog_response_sha256": "6aca1d6aea8f003f87b358db8f0ea4dbd26a7d366a88478d885465544ffd3c8d",
+      "catalog_size_mb_estimate": "94.12"
+    }
+  ]
+}

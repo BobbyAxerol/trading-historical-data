@@ -1,0 +1,48 @@
+{
+  "classification": "REAL_PUBLIC_MARKET_DATA_EXCERPTS_NOT_FULL_REPLAY_PROOF",
+  "capture_utc": "2026-11-05",
+  "records": [
+    {
+      "raw_archive_sha256": "c6a940f1143749f1120aeb4c0e2ee9d07766a4b455cc2883e0253478683871a6",
+      "member": "BETH-ETH-L2orderbook-400lv-2025-01-02.data",
+      "physical_row_ordinal": 2,
+      "exact_line_sha256": "0dfd8292d5116fbaede2a296dbc598169c98e9e8569c8805e71f4c64ef2c7fbf",
+      "exact_utf8_line": "{\"instId\":\"BETH-ETH\",\"action\":\"update\",\"ts\":\"1735776092599\",\"asks\":[[\"1.0015\",\"146.922419\",\"3\"]],\"bids\":[]}\n"
+    },
+    {
+      "raw_archive_sha256": "91e7fbfc62c17ac6a24d29bc2c6ae70bde3c78b76c4fba3935d4348a038019bb",
+      "member": "ETH-USDT-L2orderbook-400lv-2026-11-01.data",
+      "physical_row_ordinal": 1,
+      "exact_line_sha256": "8ab28520982d6ca72d1fc5366b8a53516c24667e193ed141bf88b21f224782a5",
+      "exact_utf8_line": "{\"instId\":\"ETH-USDT\",\"action\":\"update\",\"ts\":\"1793491200017\",\"asks\":[[\"2255.24\",\"0.01\",\"1\"]],\"bids\":[]}\n"
+    },
+    {
+      "raw_archive_sha256": "d31015ef2adaf1016f592bbdea63619cd122175bb8b4a4fdc8f1343ef5c6134d",
+      "member": "ETH-USDT-SWAP-L2orderbook-400lv-2026-11-01.data",
+      "physical_row_ordinal": 1,
+      "exact_line_sha256": "6427a64f0faea78fecac734e31b297378b424aee9cf867a99eb6bd29da1d83ee",
+      "exact_utf8_line": "{\"instId\":\"ETH-USDT-SWAP\",\"action\":\"update\",\"ts\":\"1793491200017\",\"asks\":[[\"2254.45\",\"455.15\",\"8\"],[\"2256.1\",\"224.21\",\"12\"],[\"2256.25\",\"10.99\",\"18\"],[\"2256.28\",\"80.01\",\"2\"],[\"2256.36\",\"458.55\",\"28\"],[\"2257.04\",\"205.53\",\"2\"],[\"2257.05\",\"555.53\",\"4\"]],\"bids\":[[\"2252.57\",\"1.1\",\"1\"],[\"2251.53\",\"0.15\",\"5\"],[\"2251.43\",\"10.45\",\"6\"],[\"2251.13\",\"843.26\",\"7\"],[\"2251.06\",\"135.06\",\"8\"],[\"2250.97\",\"9.49\",\"7\"]]}\n"
+    },
+    {
+      "raw_archive_sha256": "429e6520c51ae541203aeb8c783cc544ffa74478dcc14b4b5b1b2c2d529fd31c",
+      "member": "ETH-USD-SWAP-L2orderbook-400lv-2026-11-01.data",
+      "physical_row_ordinal": 1,
+      "exact_line_sha256": "aa12a45af511b7a8ecd717485231d492135065270dc331802b493301de0a8d42",
+      "exact_utf8_line": "{\"instId\":\"ETH-USD-SWAP\",\"action\":\"update\",\"ts\":\"1793491200012\",\"asks\":[[\"2251.45\",\"199\",\"1\"],[\"2251.48\",\"0\",\"0\"],[\"2252.79\",\"1974\",\"2\"],[\"2253.03\",\"975\",\"1\"],[\"2261.48\",\"0\",\"0\"]],\"bids\":[[\"2250.71\",\"334\",\"1\"],[\"2250.68\",\"199\",\"1\"],[\"2249.63\",\"22\",\"1\"],[\"2249.07\",\"977\",\"2\"],[\"2248.61\",\"4523\",\"1\"],[\"2248.38\",\"974\",\"1\"],[\"2247.76\",\"1\",\"1\"],[\"2241.24\",\"0\",\"0\"],[\"2241.22\",\"0\",\"0\"],[\"2241.18\",\"0\",\"0\"]]}\n"
+    },
+    {
+      "raw_archive_sha256": "4aed8571b213d7680995e3b978a7f025a6db6db032400527808af946f80752aa",
+      "member": "ETH-USD-261127-L2orderbook-400lv-2026-11-01.data",
+      "physical_row_ordinal": 1,
+      "exact_line_sha256": "66fc4ee582208e483a87302d7d1839b6afa243e01563465a04db8eacc60ba13d",
+      "exact_utf8_line": "{\"instId\":\"ETH-USD-261127\",\"action\":\"update\",\"ts\":\"1793491200042\",\"asks\":[],\"bids\":[[\"2252.53\",\"10\",\"1\"],[\"2252.16\",\"2\",\"1\"],[\"2249.15\",\"15\",\"1\"],[\"2248.78\",\"0\",\"0\"]]}\n"
+    },
+    {
+      "raw_archive_sha256": "552caa150da010669b656343def094eaa1e5747404bcd94c754cab79ce2919a6",
+      "member": "ETH-USD-261101-1950-C-L2orderbook-400lv-2026-11-01.data",
+      "physical_row_ordinal": 0,
+      "exact_line_sha256": "b3c8270cec0816841c863f2b5bc0729d158bd93cf8c88d49db1e126801492ed7",
+      "exact_utf8_line": "{\"instId\":\"ETH-USD-261101-1950-C\",\"action\":\"snapshot\",\"ts\":\"1793491200000\",\"asks\":[[\"0.136\",\"2450\",\"1\"]],\"bids\":[[\"0.1335\",\"2450\",\"1\"],[\"0.0055\",\"18\",\"1\"],[\"0.005\",\"10\",\"1\"]]}\n"
+    }
+  ]
+}

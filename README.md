@@ -1,5 +1,14 @@
 # `_get_data` - Market Data Storage & Loader SDK
 
+## N2 native OKX venue release —14Nov2026
+
+**Published rc12:** core5 native SWAP1m, metrics5m and the531-series accepted
+daily subset. Both actual Linux users Bobby/Thanhvuong passed endpoint and
+read-only isolation gates; user venvs/kernels were not upgraded. Binance and
+older OKX releases are unchanged. [Exact wheel, coverage, schema and bounded
+examples](OKX_N2_VENUE_CONSUMER_GUIDE_20261114.md). Non-book248 acceptance still
+FIT_STOP; N2 incremental and2025 pilot are not completed by this publication.
+
 `_get_data` là layer ingest dữ liệu thị trường tập trung cho Pool Alpha. Mục tiêu chính là phục vụ backtest: kéo lịch sử dài nhất có thể, tự resume khi server/container restart, append/dedupe thông minh, audit gap/duplicate, và expose một bộ `data_loader.py` ổn định để các strategy/service khác chỉ cần import rồi gọi.
 
 Hiện storage chính dùng **Parquet**. Sau phase cleanup, `storage/` không còn CSV runtime; CSV chỉ còn được nhắc trong migration docs như legacy/fallback history.
@@ -24,11 +33,46 @@ Hiện storage chính dùng **Parquet**. Sau phase cleanup, `storage/` không c�
 
 ## Historical Source Inventory
 
+Current11Nov2026: native ETH options/delivery R and public RFQ/Nitro L are
+PUBLISHED, with immutable typed Parquet and bounded readers. Consumer wheels
+are published artifacts, not silent upgrades of user environments. See
+[canonical endpoints](CONSUMER_ENDPOINTS.md) and
+[actual completed/remaining gates and six-group disk measurement](OKX_CONTINUATION_STATUS_AND_NEXT_PACKET_20261111.md).
+Older candidate/WAIT_BATCH descriptions below are retained build history,
+not current release status. Auto-ATM/reference and permanent-updater gates
+remain incomplete; no full historical-guide completion is implied.
+
 > The canonical reader contract, current availability, schemas, and examples
 > for other projects are maintained in
 > [CONSUMER_ENDPOINTS.md](CONSUMER_ENDPOINTS.md). The retained inventory below
 > records the project build history; it must not be used to infer that a class
 > or a Docker service is currently consumer-published.
+
+OKX CORE30:120parts/30days are released for
+[bounded native L100 replay](CONSUMER_ENDPOINTS.md#okx-core30--released-native-l100-replay)
+in reader rc7 after96tests and real replay/reference/resume checks. Existing
+rc6 environments require an explicit upgrade. The accepted archive mapping
+does not certify venue continuity, economic conversion, queue or engine H05;
+see [profile decision](OKX_H02_SOURCE_QUALIFICATION.md#16-owner-accepted-native-archive-mapping--2026-11-09).
+
+H05–H10 continuation adds an **unpublished rc8 candidate**: native multi-leg
+pull/ACK-resume, exact-decimal non-book readers and causal option contracts.
+The finite public capture and isolated Parquet/DuckDB/SDK checks do not change
+the shared release or install consumer environments. Full2025 books need a
+new measured capacity/batch review after the volume migration; they are not
+approved by attaching capacity. Historical option shared publication remains
+pending; QuantBT implements the contract independently, not a data-release gate. See the
+[consumer/engine handoff](OKX_INCREMENTAL_CONSUMER_CONTRACT.md) and
+[actual progress/coverage](OKX_H05_H10_EXECUTION_20261109.md).
+
+Historical Data publishes/tests the
+[common producer contract](configs/okx_consumer_contract_v1.json); QuantBT
+implements it independently. External engine deployment is not a data gate.
+Candidate native ETH option/delivery book and derived observed BBO interfaces
+reuse exact Parquet and bounded physical cursors; shared rc7 availability is
+unchanged. See [contract §6](OKX_INCREMENTAL_CONSUMER_CONTRACT.md#6-native-eth-optiondelivery-book-and-observed-bbo-contract).
+H10-A prepares read-only additive delivery/options release plans and focused
+regressions, not shared publication. See [status, tests and next exact R gate](OKX_H10A_RELEASE_PREPARATION_20261110.md).
 
 | Dataset | Độ phân giải | Universe hiện tại | Historical/warmup | Update | Loader endpoint |
 | :--- | :--- | :--- | :--- | :--- | :--- |

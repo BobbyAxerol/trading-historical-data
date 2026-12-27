@@ -55,7 +55,7 @@ class TestPhaseEComposeContract(unittest.TestCase):
                 self.assertEqual(service["environment"][approval_name], f"${{{approval_name}:-}}")
                 self.assertEqual(service["pids_limit"], 128)
                 self.assertEqual(service["cpus"], 0.5)
-                self.assertEqual(service["mem_limit"], "512m")
+                self.assertEqual(service["mem_limit"], "768m" if service_name == "vn30f1m-vndirect-1m" else "512m")
 
     def test_expanded_orderbook_tail_preserves_the_phase_e_history_horizon(self) -> None:
         command = self.compose["services"]["binance-orderbook-expanded-1h"]["command"]

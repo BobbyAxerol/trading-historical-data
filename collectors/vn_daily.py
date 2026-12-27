@@ -5,6 +5,7 @@ import time
 from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
+from zoneinfo import ZoneInfo
 
 import pandas as pd
 
@@ -17,6 +18,7 @@ from collectors.common.retry import SlidingWindowRateLimiter, retry_sync
 from collectors.common.storage import PartitionedParquetStore, read_partition_file, release_unused_memory
 from collectors.vn_daily_matrix import build_matrix
 from collectors.vn_daily_universe import build_universe_report, configured_equity_symbols, configured_external_symbols
+from collectors import vn_daily_schedule as cycle
 
 DATASET = "vn_equity_1d"
 _CONFIRMED_NO_DATA_MESSAGE = "không tìm thấy dữ liệu"
@@ -64,7 +66,9 @@ def default_symbols() -> list[str]:
 
 
 def _effective_end_date() -> str:
-    return (datetime.now() - timedelta(days=1)).strftime("%Y-%m-%d")
+    now = datetime.now(ZoneInfo("Asia/Ho_Chi_Minh"))
+    closed = now if now.hour >= 16 else now - timedelta(days=1)
+    return closed.strftime("%Y-%m-%d")
 
 
 def fetch_symbol(
@@ -73,8 +77,17 @@ def fetch_symbol(
     end: str,
     *,
     limiter: SlidingWindowRateLimiter | None = None,
+    source: str | None = None,
 ) -> pd.DataFrame:
-    from vnstock.explorer.vci import Quote as VCIQuote
+    if source is None:
+        override = JsonState("maintenance/vn_daily_source_overrides.json").read().get(symbol, {})
+        source = override.get("source") if override.get("status") == "approved" else "vnstock_vci"
+    if source == "vnstock_vci":
+        from vnstock.explorer.vci import Quote
+    elif source == "vnstock_kbs":
+        from vnstock.explorer.kbs import Quote
+    else:
+        raise ValueError("unreviewed VN daily source")
 
     def call() -> pd.DataFrame:
         # Retry attempts are provider calls too.  Rate-limit them here rather
@@ -82,11 +95,13 @@ def fetch_symbol(
         # exceed the guest account allowance.
         if limiter is not None:
             limiter.wait()
-        quote = VCIQuote(symbol, show_log=False)
+        quote = Quote(symbol, show_log=False)
         try:
             return quote.history(start=start, end=end, interval="1D", show_log=False)
         except ValueError as exc:
             message = _confirmed_no_data_message(exc)
+            if source == "vnstock_kbs" and str(exc).casefold().startswith("dữ liệu trống cho mã"):
+                message = str(exc)
             if message is not None:
                 raise ConfirmedSourceNoData(message) from exc
             raise
@@ -113,11 +128,12 @@ def fetch_symbol(
         return pd.DataFrame()
     for col in ["open", "high", "low", "close", "volume"]:
         df[col] = pd.to_numeric(df[col], errors="coerce")
-    prices = df[["open", "high", "low", "close"]]
-    df["high"] = prices.max(axis=1, skipna=False)
-    df["low"] = prices.min(axis=1, skipna=False)
+    if source == "vnstock_vci":
+        prices = df[["open", "high", "low", "close"]]
+        df["high"] = prices.max(axis=1, skipna=False)
+        df["low"] = prices.min(axis=1, skipna=False)
     df["symbol"] = symbol
-    df["source"] = "vnstock_vci"
+    df["source"] = source
     df["ingested_at"] = utc_now_iso()
     return df[["time", "symbol", "open", "high", "low", "close", "volume", "source", "ingested_at"]]
 
@@ -189,7 +205,7 @@ def run_symbol(
     except ConfirmedSourceNoData as exc:
         manifest.update_symbol(
             symbol,
-            source="vnstock_vci",
+            source=state.get("source", "vnstock_vci"),
             source_availability="confirmed_no_data",
             source_no_data_at=utc_now_iso(),
             source_no_data_reason=str(exc),
@@ -198,9 +214,9 @@ def run_symbol(
         logger.info("%s daily source confirmed no data: %s", symbol, exc)
         return "source_no_data"
     if df.empty:
-        manifest.update_symbol(symbol, last_error="empty_response", last_success_at=utc_now_iso())
-        logger.warning("%s daily returned no rows", symbol)
-        return "empty_response"
+        raise RuntimeError(f"{symbol} daily empty_response is not a successful source cycle")
+
+    cycle.validate_frame(df, symbol, start, end)
 
     result = store.append(
         df,
@@ -214,7 +230,7 @@ def run_symbol(
         latest_time=str(result["latest_time"]),
         last_success_at=utc_now_iso(),
         rows_written=result["rows_written"],
-        source="vnstock_vci",
+        source=str(df.source.iloc[-1]),
         source_availability="available",
         source_no_data_at=None,
         source_no_data_reason=None,
@@ -283,9 +299,11 @@ def _audit_symbol_files(store: PartitionedParquetStore, symbol: str) -> dict[str
             part_latest = valid_times.max()
             first = part_first if first is None or part_first < first else first
             latest = part_latest if latest is None or part_latest > latest else latest
-        source_mismatch_rows += int((frame["source"].astype(str) != "vnstock_vci").sum())
+        source_mismatch_rows += int((~frame["source"].astype(str).isin({"vnstock_vci", "vnstock_kbs"})).sum())
         del frame, times, numeric
-        release_unused_memory()
+    # Yearly equity pages are small. Full GC after every page repeatedly scans
+    # the entire provider-library heap; reclaim once per bounded symbol instead.
+    release_unused_memory()
     integrity_errors = (
         len(file_errors)
         + duplicate_rows
@@ -314,11 +332,16 @@ def _audit_symbol_files(store: PartitionedParquetStore, symbol: str) -> dict[str
     }
 
 
-def audit_configured_symbols(symbols: list[str]) -> dict[str, Any]:
+def audit_configured_symbols(symbols: list[str], *, progress=None) -> dict[str, Any]:
     """Write Phase E raw-VN evidence without assuming every stock shares one listing date."""
 
     store = PartitionedParquetStore(["vn", "equity", "1d"], partition="year")
-    reports = [_audit_symbol_files(store, symbol.strip().upper()) for symbol in symbols if symbol.strip()]
+    reports = []
+    requested = [symbol.strip().upper() for symbol in symbols if symbol.strip()]
+    for symbol in requested:
+        reports.append(_audit_symbol_files(store, symbol))
+        if progress is not None:
+            progress(symbol, len(reports), len(requested))
     failed = [report["symbol"] for report in reports if report["status"] not in {"pass", "source_no_data"}]
     source_no_data = [report["symbol"] for report in reports if report["status"] == "source_no_data"]
     passing = [report["symbol"] for report in reports if report["status"] == "pass"]
@@ -412,10 +435,13 @@ def main() -> None:
     limiter = SlidingWindowRateLimiter(max_calls=config.get("max_calls_per_minute", 18), period_seconds=60)
     schedule_state = JsonState("vn_daily_schedule.json")
     schedule = schedule_state.read()
+    schedule = cycle.recover_legacy_failure(schedule, heartbeat.state.read())
     last_run_date: str | None = schedule.get("last_run_date")
 
     while True:
-        if args.mode == "once" or should_run(args.schedule, last_run_date):
+        if args.mode == "once" or cycle.due(args.schedule, schedule):
+            schedule = cycle.begin(schedule)
+            schedule_state.write(schedule)
             end = _effective_end_date()
             failures: list[str] = []
             for symbol in symbols:
@@ -429,7 +455,7 @@ def main() -> None:
                         force_history=args.force_history,
                         resume_success_after=resume_success_after,
                     )
-                    heartbeat.beat(symbol=symbol)
+                    heartbeat.beat(status="error" if failures else "ok", symbol=symbol, failed_count=len(failures))
                 except Exception as exc:
                     Manifest(DATASET).update_symbol(symbol, last_error=str(exc), last_failed_at=utc_now_iso())
                     logger.exception("%s daily failed", symbol)
@@ -472,14 +498,15 @@ def main() -> None:
                 )
                 if audit["status"] != "pass":
                     failures.append(f"phase_e_audit={audit['status']}: {audit['failed_symbols'][:20]}")
+            schedule = cycle.finish(schedule, failures, symbols_count=len(symbols))
+            schedule_state.write(schedule)
+            last_run_date = schedule.get("last_run_date")
+            if failures:
+                heartbeat.beat(status="error", error="daily_cycle_failed", failed_count=len(failures))
+            else:
+                heartbeat.beat(status="ok", symbols_count=len(symbols), cycle_complete=True)
             if args.fail_on_symbol_error and failures:
                 raise RuntimeError("; ".join(failures))
-            last_run_date = datetime.now().strftime("%Y-%m-%d")
-            schedule_state.write({
-                "last_run_date": last_run_date,
-                "updated_at": utc_now_iso(),
-                "symbols_count": len(symbols),
-            })
         if args.mode != "live":
             break
         sleep_with_heartbeat(

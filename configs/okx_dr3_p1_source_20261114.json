@@ -1,0 +1,21 @@
+{
+  "schema": "hmd-okx-dr3-p1-source-registration-v1",
+  "packet": "H10-DR3-P1-20261114",
+  "source_zip_sha256": "be9bd2e865110dbcda7bfcb510e5c7b526cc9a03873aca2647c94d427760365c",
+  "source_members": 194,
+  "reader_modules": 25,
+  "read_manifest_sha256": "dfdf36ca6679109f7f6ebe87bdaeab3d0fb81b8c1d21974dc28a332ca9038ef8",
+  "caps": {
+    "wall_seconds": 5400,
+    "cpu_seconds": 3600,
+    "read_bytes": 206158430208,
+    "temp_bytes": 2147483648,
+    "output_bytes": 536870912,
+    "package_starts": 1,
+    "native_user_starts": 4,
+    "child_cpus": 1,
+    "child_memory_bytes": 2147483648,
+    "controller_cpus": 0.25,
+    "controller_memory_bytes": 268435456
+  }
+}

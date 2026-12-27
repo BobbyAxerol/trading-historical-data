@@ -11,6 +11,15 @@ from data_loader import BinanceOptions5m, CryptoDailyMatrix, MarketDataLoaderBas
 from storage_manifest import StorageCompatibilityError, StorageManifestError, write_release_manifest
 
 
+def _write_fixture_manifest():
+    """Fixtures also work with production enforcement ON; never disable it."""
+    doc = TestReaderManifestEnforcement._manifest('pass')
+    entry = doc['datasets'][0]
+    doc['datasets'] += [dict(entry, dataset_id=name) for name in
+                       ('binance_options_5m', 'binance_daily_matrix', 'vn_daily_matrix')]
+    write_release_manifest(data_loader.STORAGE_DIR, doc)
+
+
 class TempParquetLoader(MarketDataLoaderBase):
     DATASET_NAME = "temp_parquet_loader"
     NEW_PATH_PARTS = ("crypto", "test", "1m")
@@ -42,6 +51,7 @@ class TestDataLoaderParquetFirst(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.old_storage_dir = data_loader.STORAGE_DIR
         data_loader.STORAGE_DIR = Path(self.tmp.name) / "storage"
+        _write_fixture_manifest()
         self.part_dir = (
             data_loader.STORAGE_DIR
             / "crypto"
@@ -125,6 +135,7 @@ class TestOhlcvProjectionAndResample(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.old_storage_dir = data_loader.STORAGE_DIR
         data_loader.STORAGE_DIR = Path(self.tmp.name) / "storage"
+        _write_fixture_manifest()
         self.part_dir = (
             data_loader.STORAGE_DIR
             / "crypto"
@@ -195,6 +206,7 @@ class TestCryptoBinanceFuturesDefaultDiscovery(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.old_storage_dir = data_loader.STORAGE_DIR
         data_loader.STORAGE_DIR = Path(self.tmp.name) / "storage"
+        _write_fixture_manifest()
         for symbol in ("BTCUSDT", "BTCUSDT_260925", "BTCUSDT_261225"):
             part_dir = (
                 data_loader.STORAGE_DIR
@@ -253,6 +265,7 @@ class TestDailyPartitionDiscovery(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.old_storage_dir = data_loader.STORAGE_DIR
         data_loader.STORAGE_DIR = Path(self.tmp.name) / "storage"
+        _write_fixture_manifest()
         self.day_dir = (
             data_loader.STORAGE_DIR
             / "options"
@@ -292,6 +305,7 @@ class TestCryptoDailyMatrixParquetFirst(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.old_storage_dir = data_loader.STORAGE_DIR
         data_loader.STORAGE_DIR = Path(self.tmp.name) / "storage"
+        _write_fixture_manifest()
         self.matrix_dir = data_loader.STORAGE_DIR / "crypto" / "binance_daily_matrix"
         self.matrix_dir.mkdir(parents=True, exist_ok=True)
 
@@ -325,6 +339,7 @@ class TestVNDailyMatrixParquetFirst(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.old_storage_dir = data_loader.STORAGE_DIR
         data_loader.STORAGE_DIR = Path(self.tmp.name) / "storage"
+        _write_fixture_manifest()
         self.matrix_dir = data_loader.STORAGE_DIR / "vn" / "equity" / "daily_matrix"
         self.matrix_dir.mkdir(parents=True, exist_ok=True)
 

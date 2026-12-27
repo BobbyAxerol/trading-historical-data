@@ -1,0 +1,20 @@
+{
+  "status": "OWNER_APPROVED_CORE30_RESUME_20261108",
+  "approval_reference": "Owner approved 48000 cumulative CPU-seconds and deadline 2026-11-09 08:00 Asia/Saigon in this session; exact remaining 21 captured ETH-USDT-SWAP files only.",
+  "original_packet_sha256": "d629514627fd774a7cf58f1f830cdbd1d188632f7f21811beafb1ddae93ddd0c",
+  "failure_sha256": "b31130ff8bb864db1398c9a86a6009cae13d11696947fb1533c3f668b9cf0c63",
+  "inventory_sha256": "e11882e63158274407964966ea5e4702e57070887578793897501aba73498120",
+  "manifest_sha256": "7bc7cde13b8d08973770166b7a58bf003f2db490d069659d1d7954a69836ed8e",
+  "cpu_seconds_total": 48000,
+  "deadline_epoch": 1794186000,
+  "unchanged_limits": {
+    "cpus": 2,
+    "memory_gib": 4,
+    "output_gib": 40,
+    "expanded_gib": 240,
+    "free_reserve_gib": 105
+  },
+  "network_requests": 0,
+  "canonical_write": false,
+  "raw_prune": false
+}

@@ -1,0 +1,7 @@
+# Source-only patch of an existing local dependency layer. Never pull/install.
+FROM primus-historical-market-data:maintenance-20261012
+COPY collectors/providers/vndirect_dchart_derivatives.py /app/collectors/providers/vndirect_dchart_derivatives.py
+COPY collectors/vn_derivatives/vndirect.py collectors/vn_derivatives/minute_checkpoint.py /app/collectors/vn_derivatives/
+COPY tests/test_vndirect_dchart_phase1.py tests/test_vndirect_minute_checkpoint.py tests/test_phase_e_compose_contract.py /app/tests/
+COPY docker-compose.yml /app/docker-compose.yml
+COPY configs/primus_hmd_phase_e.yml /app/configs/primus_hmd_phase_e.yml
