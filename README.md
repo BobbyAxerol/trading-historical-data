@@ -48,6 +48,32 @@ remain incomplete; no full historical-guide completion is implied.
 > records the project build history; it must not be used to infer that a class
 > or a Docker service is currently consumer-published.
 
+OKX CORE30:120parts/30days are released for
+[bounded native L100 replay](CONSUMER_ENDPOINTS.md#okx-core30--released-native-l100-replay)
+in reader rc7 after96tests and real replay/reference/resume checks. Existing
+rc6 environments require an explicit upgrade. The accepted archive mapping
+does not certify venue continuity, economic conversion, queue or engine H05;
+see [profile decision](OKX_H02_SOURCE_QUALIFICATION.md#16-owner-accepted-native-archive-mapping--2026-11-09).
+
+H05–H10 continuation adds an **unpublished rc8 candidate**: native multi-leg
+pull/ACK-resume, exact-decimal non-book readers and causal option contracts.
+The finite public capture and isolated Parquet/DuckDB/SDK checks do not change
+the shared release or install consumer environments. Full2025 books need a
+new measured capacity/batch review after the volume migration; they are not
+approved by attaching capacity. Historical option shared publication remains
+pending; QuantBT implements the contract independently, not a data-release gate. See the
+[consumer/engine handoff](OKX_INCREMENTAL_CONSUMER_CONTRACT.md) and
+[actual progress/coverage](OKX_H05_H10_EXECUTION_20261109.md).
+
+Historical Data publishes/tests the
+[common producer contract](configs/okx_consumer_contract_v1.json); QuantBT
+implements it independently. External engine deployment is not a data gate.
+Candidate native ETH option/delivery book and derived observed BBO interfaces
+reuse exact Parquet and bounded physical cursors; shared rc7 availability is
+unchanged. See [contract §6](OKX_INCREMENTAL_CONSUMER_CONTRACT.md#6-native-eth-optiondelivery-book-and-observed-bbo-contract).
+H10-A prepares read-only additive delivery/options release plans and focused
+regressions, not shared publication. See [status, tests and next exact R gate](OKX_H10A_RELEASE_PREPARATION_20261110.md).
+
 | Dataset | Độ phân giải | Universe hiện tại | Historical/warmup | Update | Loader endpoint |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | Binance USD-M Futures perpetual | `1m` | Configured core crypto symbols | Binance Vision + REST tail | Live mỗi phút | `CryptoBinance1m`, `load_data("crypto_1m")` |

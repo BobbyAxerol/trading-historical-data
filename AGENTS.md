@@ -1718,6 +1718,248 @@ user.email = vugioan11022002@gmail.com
 
 ## Operational and data-safety invariants
 
+### Owner-approved CORE30 native profile and reader release — 2026-11-09
+
+- Owner explicitly approved the proposed versioned archive profile and
+  capability separation: "Duyệt, bạn làm ngay đi nhé". This supersedes ONLY
+  the earlier requirement for archive-producer certification before native
+  CORE30 replay. It does not invent documentary proof or venue continuity.
+- Policy: configs/okx_native_profile_20261109.json; source profile
+  okx_archive_l400_absolute_v1. Absolute/delete-zero, snapshot replaces
+  declared source depth, physical source order, preserve full depth then L100.
+  Native unit mapping follows documented OKX product rules with an explicit
+  empirically accepted archive mapping, not a vendor-certified archive rule.
+  No economic conversion, sequence guarantee, queue/latency or H05 claim.
+- Exact finite runner:
+  `PRIMUS_HMD_OKX_NATIVE_RELEASE_APPROVED=approved /usr/bin/python3 -B tools/release_okx_core30.py`.
+  One new evidence/artifact directory, reviewed ZIP/stdin, existing pinned
+  maintenance image only, no build/pull/source bind. Hash-locked reader/build
+  wheel download from the configured public package index is permitted solely
+  for a clean pinned dependency test (300s/512MiB wheelhouse); no market-data
+  network. All source/real-reader checks run networknone, 2CPU/3GiB/128PIDs,
+  1GiB tmpfs,1800wall/1500CPU-s,128MiB reports,105GiB free reserve, same
+  single-heavy locks and healthy monitor. Failure retains inputs/evidence.
+- Reuse the 120 completed exact Parquet parts using same-filesystem hardlinks,
+  never re-encode/copy 19GB or symlink consumers into private state. Publish
+  root-relative immutable receipts/profile evidence/bundle below storage,
+  grant reader-group read on these exact parts only, then atomically add ONLY
+  okx_orderbook_v1 under the existing manifest lock after all tests pass.
+  Preserve all existing dataset/build entries and prior manifest identity.
+- The additive reader wheel may be built from the exact reviewed source ZIP
+  with the pinned backend. Record HEAD, dirty-source fact and every module
+  hash; do not claim an uncommitted tree is a clean tagged release. Existing
+  rc6 wheels/environments are not overwritten or auto-installed elsewhere.
+  No Git commit/push/merge, other-user environment edit, new dates, raw
+  deletion, delivery/options release, economic conversion or H05 integration.
+- Completed via run20261109T060223Z after retaining the first schema-check
+  failure.96tests/pinned clean installed reader,120hashes, real reference/
+  resume checks, actual public smoke and Thanhvuong storage-only ACL passed.
+  Only okx_orderbook_v1 was added; existing11entries/build identities retained.
+  The runner now refuses another publication because this dataset exists;
+  do not remove it or reset authority to make the runner execute again.
+
+### Owner-requested CORE30 SDK/source-documentation continuation — 2026-11-09
+
+- Owner asked to finish the existing30-day reader/endpoint work and research
+  official OKX archive policies without requesting documents from the owner.
+  Additive SDK implementation/offline tests and public-document reads are
+  admitted; do not edit legacy endpoint semantics or other projects/environments.
+- Exact finite no-argument check:
+  `PRIMUS_HMD_OKX_PUBLIC_READER_CHECK_APPROVED=approved /usr/bin/python3 -B tools/check_okx_public_reader.py`.
+  Existing image3ebae593..., zipped reviewed source via stdin, networknone,
+  no source bind/build/pull/install;1CPU/2GiB/128PIDs/128MiB tmpfs,
+  300wall/240CPU-s,64MiB report cap,105GiB free reserve and existing locks.
+  Read-only canonical metadata/monitor/previous acceptance result only;
+  write only a new phase_h04_public_reader check directory. Pin hashes,
+  require fresh passing monitor and unchanged canonical authority.
+- Test synthetic qualified-release fixtures, reader-only imports, old loader
+  regression and actual canonical fail-closed disposition. Synthetic profiles
+  NEVER qualify production. No full rehash/re-encoding of completed CORE30,
+  archive fetch, consumer install, canonical promotion, raw deletion or engine
+  integration is implied. Preserve unproven archive semantics/unit gates.
+- On the owner's subsequent “Làm tiếp” request, the SAME finite check may
+  additionally read only completed pinned CORE30 Parquet: whole30 BETH days
+  and first4096 messages of each other core product on Oct5/Oct20/Nov3.
+  Pin aggregate4c88b9e9...;39 parts,≤8GiB full-part rehash,≤159244 inspected
+  messages; source OKX root RO, only that check directory RW. Same300wall/
+  240CPU/2GiB/64MiB report bounds, no extra capture/decode-to-disk or release.
+  Compare bounded candidate/reference hypotheses and retain exact source
+  witnesses/digests; this is empirical evidence, never an invented qualified
+  production profile or an independent checksum of later snapshots.
+
+### Owner-approved CORE30 offline acceptance continuation — 2026-11-09
+
+- Owner requested continuing the approved H02/H03/H04 work and actual disk
+  reporting after all120 CORE30 conversions completed. Exact no-argument runner:
+  `PRIMUS_HMD_OKX_CORE30_ACCEPTANCE_APPROVED=approved /usr/bin/python3 -B tools/check_okx_core30_acceptance.py`.
+  Pin completed aggregate4c88b9e9... and RAW30 inventorye11882e6...; no extra
+  dates, provider calls, re-encoding, image build/pull, package installation,
+  canonical mutation, shared endpoint, qualified profile invention or pruning.
+- Matching-source offline tests must pass with zero skips BEFORE real checks
+  in the same finite existing image3ebae593... worker. Reviewed zipped source,
+  no source bind/network; read-only existing OKX/monitor/canonical inputs and
+  only a new phase_h04_core30_acceptance run directory RW. Record exact packet,
+  source/image/input/authority hashes, per-file progress, test and host receipts.
+- Rehash all120 referenced full parts, inspect footers/schema/receipt/checkpoint
+  pins, then private native-message cross-day/range/projection/batch/cursor
+  checks and DuckDB counts. This is NOT real qualified L100 replay acceptance;
+  preserve unproven source mutation/completeness/historical-unit blockers and
+  fail-closed stateful/public gates. Raw retirement eligibility remains zero.
+- One heavy job using existing locks;1CPU/2GiB/128PIDs/128MiBtmpfs,
+  1800wall/1500CPU-s,512MiB report output,105GiB free reserve. Healthy fresh
+  monitor and unchanged current canonical authority required throughout.
+  Any failure retains all inputs/evidence. This is separate offline acceptance,
+  never a reset/resume of the completed normalizer's consumed deadline/budget.
+
+### Owner-approved CORE30-first continuation — 2026-11-08
+
+- Owner approved doing BETH-ETH, ETH-USDT, ETH-USD-SWAP and ETH-USDT-SWAP
+  first from the existing UTC2026-10-05..2026-11-03 capture (120 exact inputs).
+  Delivery/options stay pending with raw/evidence retained. No new dates,
+  provider calls, image builds/pulls, old endpoint edits or unrelated changes.
+- Exact runner, from this checkout as Bobby:
+  `PRIMUS_HMD_OKX_CORE30_APPROVED=approved /usr/bin/python3 -B tools/run_okx_core30.py --check`
+  then the same runner with `--run-approved`, only after matching-source tests.
+  A later `--resume-approved` is confined to the SAME packet/input/deadline/
+  expanded/output budgets after a durable graceful failure receipt, rehashes
+  completed results and quarantines (retains) only exact generated partials.
+  Charge prior CPU, no reset; no guessed OOM/kill recovery or extra inputs.
+  Reviewed zipped source is passed in the command to the existing pinned
+  maintenance image3ebae593..., no source bind/network. Check:1CPU/1GiB/120s.
+  Job:2CPU/4GiB/128PIDs,128MiB tmpfs; one heavy job with existing locks.
+  Fixed consumed packet:12h absolute wall/24000CPU-s,240GiB expanded reads,
+  40GiB total new output,105GiB free reserve. No implicit budget reset.
+- Four completed Nov1 pilot files must be rehashed/adopted rather than
+  re-encoded. All other accepted inputs stream gzip/tar directly into one
+  typed i64/Zstd6 part per UTC day,8MiB source chunks/32MiB decoded hard cap.
+  All original native levels/actions/order remain; exact whole CRC and every
+  group logical readback are required. Full part+result fsync precedes the
+  ingest checkpoint. Partial output is retained and never trusted for resume.
+- Bounded book diagnostics may measure candidate absolute/delete-zero state,
+  but must not convert hypotheses into qualified units/profile. Additive
+  private L100 reader requires an accepted profile, pre-roll and pinned exact
+  files; tests may use explicitly synthetic profiles, not production claims.
+  Canonical release and raw retirement still require applicable acceptance
+  evidence and exact lifecycle allowlist/receipts; not implied by this worker.
+
+#### Owner-approved CORE30 guarded recovery — 2026-11-08
+
+- Owner requested diagnosing/fixing the99/120 guarded monitor stop, then
+  explicitly approved48000 cumulative CPU-seconds and absolute deadline
+  2026-11-09T01:00:00Z (08:00Asia/Saigon). No reset of prior18489.4125CPU-s,
+  input identity, expanded/output bytes or other resource/authority gates.
+- Only the evidence-bound configs/okx_core30_resume_20261108.packet.json may
+  grant that extension, once, via the same runner's `--resume-approved
+  --budget-extension-approved` with both approval variables:
+  PRIMUS_HMD_OKX_CORE30_APPROVED=approved and
+  PRIMUS_HMD_OKX_CORE30_RESUME_20261108_APPROVED=approved. Fresh matching-source
+  `--check` must pass first. Keep the original packet/failure/log and99
+  completed results; pin receipts, rehash parts, quarantine the sole partial.
+- A failed monitor sample pauses forward conversion/writes for at most300s,
+  polling10s; never treat stale/blocked/invalid health as accepted. Check hard
+  disk/output/manifest/deadline gates throughout waiting and stop if health
+  does not recover. Persist allowlisted reason/status/checks/age and recovery
+  events; no webhook/secret fields. Do not restart or weaken the monitor.
+- Same existing image,2CPU/4GiB/128PIDs/128MiBtmpfs,networknone,40GiB output,
+  240GiB cumulative expanded,105GiB free reserve and single-heavy locks.
+  Only21 remaining captured ETH-USDT-SWAP files; no new fetch, release,
+  raw deletion or other source/service action is admitted.
+
+### Owner-approved RAW30 qualification/normalization/reader work — 2026-11-07
+
+- Latest owner request approves completing H02, H03/H04 and applicable release
+  gates using the existing180 RAW30 inputs BEFORE another lookback fetch.
+  No new archive dates/network capture, other project, global service restart
+  or new dependency image is implied. Preserve all existing released datasets.
+- First finite offline numeric experiment is admitted only through
+  `PRIMUS_HMD_OKX_NUMERIC30_APPROVED=approved /usr/bin/python3 -B tools/run_okx_numeric30.py --pilot-approved`.
+  Six existing2026-11-01 archives; exact inventory/image/source hashes recorded;
+  int64 scale9 and Decimal128(38,18), Zstd1/3/6, all original native levels and
+  physical cursors retained. Reuse image3ebae593... through reviewed stdin
+  worker; no source bind/build/pull/network. One heavy job, existing locks.
+- Pilot writes only private phase_h03_numeric30 run directories. Limits:
+  2CPU/4GiB/128PIDs,128MiB tmpfs,3600wall/3300CPU-s,16GiB expanded input,
+  10GiB aggregate output,105GiB free floor, fresh healthy monitor. No accepted
+  manifest change, reader installation or raw pruning in this numeric pilot.
+- The real linear-swap archive has an update with404 ask mutations (147zero
+  quantities); L400 state depth is not an update-array size limit. The same
+  pilot runner may resume with shape-only update cap4096/snapshot cap400,
+  preserving all mutations, not trimming or declaring Module5 qualified.
+  Rehash/adopt the five completed exact outputs; do not re-encode them.
+  All prior output/expanded input/wall time and conservatively bounded CPU
+  stay debited against the original10GiB/16GiB/3600s/3300CPU-s budgets.
+- Its small H04 check uses only the exact no-argument
+  `PRIMUS_HMD_OKX_NUMERIC30_APPROVED=approved /usr/bin/python3 -B tools/check_okx_numeric_reader.py`
+  runner: existing image, reviewed zipped source through stdin, no source bind,
+  network, canonical/manifest write or prune; 0.5CPU/768MiB/64PIDs/120seconds,
+  64MiB tmpfs. Tests use synthetic temporary inputs; real queries read only
+  completed validated pilot files and write phase_h04_numeric30 reports.
+  It may also mount completed numeric tuning outputs read-only to verify
+  selected layout hashes and compare the same bounded1-minute analytical
+  query. This does not qualify replay or release a tuning file.
+- Numeric tuning may use the exact no-argument
+  `PRIMUS_HMD_OKX_NUMERIC30_APPROVED=approved /usr/bin/python3 -B tools/tune_okx_numeric_parquet.py`:
+  only completed SHA-verified pilot Parquet, DELTA_BINARY_PACKED versus
+  byte-stream-split/Zstd3/6, all-group exact readback. Existing image/stdin,
+  no network/raw read/prune/release;0.5CPU/768MiB/64PIDs/300seconds,
+  2GiB extra output under phase_h03_numeric30_tuning,105GiB free floor.
+- One follow-up layout comparison may use the same exact tuner with
+  `--layout-approved`: only the two completed ETH-USDT/ETH-USD-SWAP candidates;
+  coalesce at most8MiB per group, compare dictionary/plain/time-column delta
+  with Zstd6. Same0.5CPU/768MiB/300second limits, aggregate2GiB tuning output
+  INCLUDING the first run, no raw read/new dates/release/pruning. This tests
+  actual byte-sized groups rather than assuming a codec choice is sufficient.
+- Owner additionally requested raw removal AFTER validation/migration/release.
+  Register conditional retention, not unconditional deletion: no raw may be
+  removed before exact all-message/all-level readback, relevant source/replay/
+  reader acceptance, release/pin/reference checks and durable prune receipts.
+  Shared H02 inputs, unparsed/quarantined data and pinned evidence stay intact.
+  Unknown units/causal reference/semantics must block affected release/pruning;
+  never fabricate proof to make progress or delete raw to force capacity fit.
+
+### Owner-approved VN30F1M minute OOM remediation — 2026-11-07
+
+- Bobby requested fixing only `vn30f1m-vndirect-1m` exit137/restarts. Admit the
+  no-argument `tools/fix_vndirect_minute_oom.sh` with
+  `PRIMUS_HMD_VNDIRECT_OOM_FIX_APPROVED=approved`: build one source-only patch
+  from the locally verified maintenance-20261012 image (no pull/dependency
+  install), run offline targeted tests, stop only that service, preserve the
+  exact original checkpoint in a SHA-named immutable archive, atomically bound
+  its active window cache, and redeploy only that same service/unchanged argv.
+- Pin the patch image by local image ID. Runtime bounds: 0.5CPU/768MiB/128PIDs;
+  offline checkpoint migration: no network, storage read-only, state RW,
+  1CPU/2GiB/128PIDs. Tests: no network, 1CPU/768MiB, <=120seconds.
+- The existing stale VN heartbeat may be the recorded expected_heartbeats
+  exception during remediation only. Do not remove it from monitoring, weaken
+  gates, restart other services, alter release manifests/loaders/Parquet, or
+  infer permission for OKX normalization/release or another historical batch.
+
+### Owner-approved OKX 30-day raw capture — 2026-11-07
+
+- Owner explicitly requested downloading 30 days first and a future backfill
+  path. Admit **H09A-RAW30 capture only** through the exact Bobby-host command
+  `PRIMUS_HMD_OKX_RAW30_APPROVED=approved /usr/bin/python3 -B tools/run_okx_historical_batch.py --run-approved`
+  from this checkout and the reviewed `configs/okx_raw30.packet.json`.
+- This narrow host-stdlib capture exception follows the H02 host transport
+  precedent; no new image, source bind, generic collector/Compose command or
+  global approval. Six ETH groups, UTC 2026-10-05 through 2026-11-03 inclusive,
+  180 pinned catalog archives; reuse six matching SHA-verified H02 samples.
+- It may write only private raw blobs, partials, SQLite/checkpoint/receipts,
+  progress inventory under `state/okx_historical/phase_h09_raw30` and dedicated
+  `logs/okx_historical` logs; cooperate with H02/pilot/maintenance heavy locks.
+  Its progress JSON is this bounded one-shot's registered operator heartbeat;
+  do not modify the production monitor/active legacy writer registry.
+- Limits: one transfer, 1 request/s, <=3 attempts/file and540 total, <=1GiB/file,
+  <=40GiB cumulative reserved responses and retained output, >=105GiB free,
+  >=100k inodes, absolute8h persisted deadline, <=512MiB address space,
+  2 CPU affinity, 1800CPU-s/process; stop on new health/manifest failures.
+- Capture SHA/range/length/magic checks do not certify gzip EOF/CRC, book state,
+  units, causal index or replay. H02/H03/H04/H06/H07/H08 qualifications remain
+  mandatory before normalization/consumer release; no accepted manifest change,
+  raw pruning, live tail, automatic older history/BTC or other phase approval.
+- Future dates require a new exact packet/registration, not a reset of this
+  job. `--plan START END` is read-only inventory, never execution permission.
+
 - Keep runtime mounts rooted at `PRIMUS_HMD_RUNTIME_ROOT=/srv/primus/historical-market-data`; no writable checkout mounts and no source-code bind mount for runtime services.
 - Keep internal-only services bound to loopback or Unix sockets unless the user explicitly approves another exposure.
 - Preserve reader-only access boundaries: consumers may read canonical storage only; never grant them write access to storage or access to `state`, `logs`, secrets, or host administration.
@@ -1934,6 +2176,479 @@ user.email = vugioan11022002@gmail.com
   background relaunch, permanent updater or automatic failure retry/repin.
 - This supersedes the earlier L draft/non-publishing preparation limits only;
   source integrity, fresh health, active-volume guards and reserve gates remain.
+
+### Owner-approved ETH RFQ/Nitro finite pilot — 2026-11-11
+
+- Bobby approved the concrete proposed pilot, then requested maximum available
+  history with ETH before BTC. This supersedes research-only restrictions ONLY
+  for this named public, finite packet; BTC/private APIs/trading remain excluded.
+- Exact runner: `PRIMUS_HMD_ETH_LIQUIDITY_20261111_APPROVED=approved
+  /usr/bin/python3 -I -B tools/run_okx_liquidity_20261111.py --start-approved`;
+  `--check` is read-only. One-use run phase_eth_liquidity/20261111-v1 under
+  private state/okx_historical, container
+  primus-hmd-eth-liquidity-20261111-v1. No default Compose up or auto-relaunch.
+- Public GET only: RFQ multi-leg executions, ETH spread live/expired metadata,
+  primary then other ETH 1m/UTC daily candles, public Nitro trades. Public
+  business WS sprd-books5 and sprd-public-trades, no login/order operations.
+  Preserve complete mixed-underlying ETH RFQ packages; not a BTC expansion.
+- Aggregate BOTH backfill/live:1CPU/1GiB/swap0/128PIDs; REST+WS upgrade
+  attempts share1GET/s,26000total incl retries (2000 RFQ/20000 candles/4000
+  live+metadata),2GiB received/reserved application bytes,4GiB ALL new output.
+  History deadline8h, live24h, persisted ledger/no resets;200WS connections.
+  This lightweight packet may run beside the existing2CPU/4GiB converter.
+  Do not acquire/repoint its locks, alter its code/R pins/grants/budgets/manifest.
+- Existing pinned maintenance image3ebae593... only; frozen reviewed ZIP,
+  no image build/pull/dependency install/mutable checkout bind. Tiny stdlib
+  regression plus bounded installed-codec startup checks precede provider calls.
+  Heavy local tests/builds still require primus-build; a busy slot is no bypass.
+- Exact active UUID/bind guard at launch; continuous bound-device/identity,
+  volume305GiB/local105GiB/100k inode/fresh passing monitor guards. Finite
+  progress JSON is this packet's registered operator heartbeat; do not change
+  production monitor/legacy heartbeat registry. No indefinite scheduler.
+- Reuse30 qualified current-VPS RFQ pages and22 already-downloaded free
+  Nov1 Nitro L5 samples. Disk before cursor, exact numeric typed Zstd Parquet,
+  revisions/provenance/µs source times retained, byte-bounded private reads.
+  RFQ prints are not firm quotes;15m modeled availability is not observed
+  publication. WS gaps/reconnects and thin/empty sides explicit; no L100,
+  historical reconnect repair, current-metadata-as-historical-rule or fill claim.
+- Private candidate capture only. Shared data_loader/wheels/manifest, packetR,
+  existing CLOB/controller and other projects stay unchanged. No raw/partial
+  pruning, purchase/Tardis signup, consumer install, Git operation or permanent
+  live authority. See OKX_ETH_LIQUIDITY_PILOT_20261111.md and matching plan card.
+- Executed bootstrap corrections are separately frozen/receipted, never an
+  automatic retry: native USD_UM identifier fix before new network; compliant
+  Arrow list child element (exact equality retained); isolate the OPTIONAL
+  Tardis sample's ambiguous duplicate timestamp boundary, not a replay waiver.
+  Current worker suffix-r3 uses the same ledger/start/deadlines/1CPU/1GiB,
+  retaining all15 prior attempts/4361276 charged bytes/12 verified parts.
+  Old three stopped debug containers were retired AFTER host-log retention;
+  all raw/parts/failed partial/source/receipts remain. No future generic retry.
+- The initial SIX-file relocation was BLOCKED_BY_SAFETY_REVIEW and not
+  executed then. Owner subsequently explicitly approved ONLY moving those
+  files into nested liquidity_pilot source/test/config folders and updating
+  pilot launcher/test/docs paths. Executed11Nov09:41UTC; no R/controller/
+  reader source, pin, running worker, checkpoint, quota or manifest change.
+  All108 active-v3 repository pins remain exact; dynamic R inventory96->90,
+  no pilot files included. Two EARLIER selection helpers remain outside this
+  relocation's scope; do not silently alter them or declare zero extras.
+  The frozen pilot ZIP/registration and all five bundled module bytes remain
+  identical.25stdlib/real-public-fixture tests PASS via
+  tests.liquidity_pilot.test_liquidity. This approval grants no runtime
+  relaunch/resume; new capture remains private and finite.
+- Later-r3 exited1/noOOM at11Nov09:43UTC on a retained public RFQ page with
+  one ID above exclusive endId despite99older IDs. Existing guard stopped
+  safely; source-boundary overlap must not be silently accepted as qualified
+  history or EOF. At that incident no r4/general retry authority existed. See detailed pilot
+  guide's actual witness and separately approved finite source-amendment/resume/drain;
+  preserve all charged reservations, pending SQLite/raw rows and deadlines.
+- Owner subsequently explicitly approved the exact ONE-USE r4 overlap
+  correction/resume/drain. Read-only preflight:
+  python3 -I -B tools/run_okx_liquidity_20261111.py --check-rfq-overlap.
+  Only launch command: PRIMUS_HMD_ETH_LIQUIDITY_20261111_APPROVED=approved
+  PRIMUS_HMD_RFQ_OVERLAP_R4_20261111_APPROVED=approved python3 -I -B
+  tools/run_okx_liquidity_20261111.py --resume-rfq-overlap-approved.
+  Require exact exited-r3 ID/source/result/362168320-byte ledger SHA,
+  1415requests/180650records/86verified parts and matching37tiny tests.
+  Replay already-fsynced request1415 WITHOUT another request; retain all
+  source rows/offsets and a separate anomaly in the cursor transaction.
+  Minimum cursor must be strictly older; nonprogress/missing boundary blocks
+  RFQ history, not independent candle/live groups, and never proves EOF.
+  Drain fixed pending-row watermark with exact typed Parquet readback.
+  Freeze new source separately, preserve all r3 artifacts/logs/reservations;
+  one1CPU/1GiB/no-swap/128PIDs, original26000GET/2GiB/4GiB/start/deadlines.
+  No R/manifest/pin edit, image build/pull, raw deletion, shared publication,
+  consumer install or automatic future retry. Only this named source failure
+  is covered; any later failure requires evidence and new recovery authority.
+- r4 EXECUTED at11Nov10:06:16UTC, container2e0d3cc58207...,
+  source436194e1...;37tests and installed codec/watermark acceptancePASS.
+  Saved page adopted WITHOUT another request or budget reset. r4 authority
+  is now consumed; do not repeat its launch command. Existing raw/parts/
+  ledger and r3 sources/logs/results retained; current ledger may evolve
+  through this approved worker only. RFQ reached observed public EOF at
+  Jun2022 with explicit overlap quality, not certified complete history.
+  At11Nov10:17UTC the original82541 pending rows and initial replay watermark
+  are fully drained. Bounded read-only auditPASS:3751parts/243704rows,
+  full SHA/size/schema/footer checks, original86parts unchanged, exact typed
+  samples incl anomaly and chunked DuckDB read. Newly captured candle/L5
+  rows may still be pending; their finite acquisition/materialization continue
+  to ORIGINAL deadlines/guards. This is not a shared endpoint release or
+  complete-history certificate. See detailed guide for snapshot evidence.
+
+### Current owner decision: full chain + selective readers — 2026-11-11
+
+- Bobby explicitly chose completion of the CURRENT full-chain30-day batch
+  unchanged. This supersedes the earlier H07-S pause/index/pilot PROPOSAL for
+  this batch. Keep current controller/worker/conditional packetR, exact source/
+  authority/resource/deadline pins and all release gates; no new launch needed.
+- Store one canonical chain; support strategy-specific reads and a future
+  causal ATM±20% preset with held-leg coverage, bounded group seek/batches/
+  cursor/bootstrap, NOT a duplicate durable ATM lake or eager whole-chain RAM.
+  Explicit-ID rc8 routes remain candidate until R; auto-ATM still needs actual
+  accepted index/rule/reader evidence. Do not claim either is already released.
+- Earlier H07-S finite B packet is WITHDRAWN_FOR_CURRENT_BATCH and NOT_RUN;
+  no converter/R stop, index requests, selected-worker install, raw deletion
+  or budget reset is admitted through it. Keep its offline source/tests as
+  unused future-pilot work. Before multi-year backfill, measure early-filter
+  tradeoffs under a separately approved packet, not silent canonical pruning.
+- Owner requested RFQ/Liquidity Marketplace feasibility research AFTER this
+  batch: read official public documentation and discuss scope then. No private
+  key read, RFQ/quote/trade creation, provider-data capture, new service or
+  replacing/relabeling current CLOB data is authorized by the research request.
+- Current authority/status: implementation_plan.md current owner decision and
+  detailed OKX guide§44. Their latest decision overrides historical§43 wording.
+
+### Owner-requested selection-first options correction — 2026-11-11
+
+- HISTORICAL A evidence; the latest full-chain decision above supersedes the
+  proposed current-batch transition. This paragraph is not runtime authority.
+- Bobby requested filtering ATM±20% BEFORE expensive normalization/storage,
+  not after converting the whole option chain. Additive repository/offline A
+  work is admitted under H07-S in implementation_plan.md and guide§43.
+- Keep native update cadence, both rights/all supported expiries, exact causal
+  reference and past-snapshot/pre-roll semantics. No current-price/day-extreme/
+  future-close selection, outside-band forced close or implicit resampling.
+- This is NOT permission to hotpatch the running pinned worker, fabricate
+  index history, alter its checkpoint meaning, use old R to publish a filtered
+  dataset, reset budgets or prune old data. The finite pause/reference/pilot B
+  packet in the H07-S card is WITHDRAWN_FOR_CURRENT_BATCH; its runner does not exist
+  yet. Preserve old converter/R source pins and evidence during A work.
+- Pure interval tests do not qualify actual source, bootstrap, coverage, replay,
+  holding extensions or release. No runtime selection savings may be claimed
+  before a bounded equivalence/performance pilot on existing source.
+
+### Owner-approved converter optimization — 2026-11-11
+
+- Owner explicitly approved optimizing the existing converter at a clean
+  checkpoint, bounded old/new equivalence/performance tests, and fresh-worker
+  deployment only with measured improvement. Preserve all22completed days,
+  original packet/grants/receipts,96000CPU-s/108000active-wall-s/512GiB reads/
+  32GiB output/deadline12Nov12:00UTC and2CPU/4GiB single-worker envelope.
+- Add versioned frozen source/optimization proof, never overwrite consumed
+  old source. No live hotpatch, gate waiver, fetch/image build/raw deletion,
+  consumer environment edit, other project or Git operation is authorized.
+- Attempt12 settled without converting a new file after300s monitor block.
+  Resume requires exact settled receipt/source/resource proof and now-fresh
+  passing health, not treating this as a scheduled lease or resetting spend.
+- Finite benchmark bounds and deployment/packetR source-amendment requirements
+  are in the owner-approved optimization card at implementation_plan.md.
+  R authority/scope/budgets remain unchanged; retain its old112pins and record
+  exact reviewed source amendment, never refresh a mutable latest pin.
+- Owner subsequently approved the exact packetR prior-manifest pin37e2dcbc...
+  ->a8c8ab8e... on11Nov2026, after verified Binance daily audit_sha256 and
+  top-level updated_at changes ONLY. Preserve old queue/pins/manifests and
+  store protected r-manifest-pin.json with both exact hashes/audit evidence.
+  This is not future latest-pin delegation or a canonical manifest write.
+- Probe76/76 and bounded200k-message exact equivalence passed in the isolated
+  existing image. Missing live supervisor receipt may be attested ONLY from
+  the exact clean exited container/resources/mounts/timestamps/source/logs/
+  reports; record CPU sampling unavailable and debit FULL600CPU-s/600wall-s/
+  256MiB ceiling through the original ledger API, never invent measurements.
+- The new separately pinned root controller/drop-in and cooperative stop helper
+  may reuse the original loop/locks/accounting with frozen source15379ada... .
+  Preserve original source/control and pause-grant identity. The worker waits
+  fail-closed up to660s for transient monitor blocks while hard limits continue;
+  host inspect/logs keep exact volume/deadline checks and bounded retries.
+  New launches still require fresh passing health; no failed-worker retry.
+- During implementation, a14 failed before ledger.begin because the root
+  debit created3mutable metadata files root:root. The exact stopped13/22
+  checkpoint and0.314s/noOOM bootstrap proof were retained; only ledger.json,
+  attempt-result.json and progress.json ownership restored to1000:1000/0640.
+  Failed launch conservatively debited30CPU/30wall/0expanded via original API;
+  r1 controller and explicit settled14resume pin retain original grants/source.
+  This is not generic crashed-RUNNING settlement or automatic error retry.
+  R waiter startup race stopped BEFORE invocation; reattach same pinned queue
+  ONLY after actual a15RUNNING/controller-active/no-activation/all-pins proof.
+
+### Owner-requested shared capacity and post-OOM safety — 2026-11-10
+
+- Owner requested using added350GiB with about200GB for CI, then safe
+  continuation after OOM. Only existing UUID d6f27697-65af-4e65-8b24-78f735ccd84e
+  may grow online1000→1350GiB with resize2fs; no format/partition/fstab/CI or
+  Docker-global changes. Current worker input/time/resource limits unchanged.
+- Preserve original configs/hmd_volume_20261110.json. Shared policy
+  configs/hmd_volume_shared_20261110.json raises only HMD volume free floor
+  to305GiB (200GiB extra CI headroom+105GiB safety), plus explanatory metadata.
+  Local105GiB/ACL/UUID/bind/identity unchanged. Atomically deploy to existing
+  project policy, retain prior bytes/acceptance. CI is NOT hard-quota limited.
+- Post-reboot:never auto-repin changed HostConfig, call staleRUNNING a live
+  worker, reset spent accounting or auto-retry another heavy batch. Failed
+  exact HMD lifecycle retry loop may stop only after registered containers
+  are verified already stopped. Other-project/CI/user-wide stops/caps need
+  separate owner authority. Historical health is not current runtimePASS.
+- See VOLUME_CAPACITY_AND_REBOOT_STATUS_20261110.md for actual acceptance and
+  blocked recovery. No publication/install/raw retirement/Git authority added.
+- Subsequent explicit owner approval covers CPU/RAM control of external build/CI
+  jobs only. Installed shared CI/local build envelopes are each3CPU, memory.high
+  6GiB/max8GiB; narrow Portal CLI observer excludes IDE/SSH/preview/runtime and
+  other users. See /home/bobby/setup/resource_control_20261110/README.md.
+  This does not authorize other-project business/deployment edits, whole-user
+  caps/stops, HMD registry repinning, ledger resets, packet-budget changes or
+  resuming HMD before its existing recovery gates pass. Old allocated memory
+  charges do not migrate merely because a worker moves into a new cgroup.
+- Owner subsequently requested returning to main HMD data work. Post-reboot
+  recovery is executed, not a new phase/fetch/publication approval. Reviewed
+  lifecycle may accept ONLY Dns/DnsOptions/DnsSearch empty-array→null if that
+  reconstructs the EXACT previously pinned full HostConfig hash; registry,
+  actual DNS/resources/security/mounts and IDs remain strictly pinned.
+- Reboot attempt7 was conservatively settled through the unchanged frozen
+  ledger finish(success=False) API after exact lifetime/archive/source/commit
+  proof, including FULL debit of the failed bounded recovery probe. See
+  HMD_POST_REBOOT_RECOVERY_20261110.md and protected reboot-recovery receipts.
+  The one-use settle_hmd_reboot_20261110.py is not general permission to
+  recover another attempt, reset counters or retry an unclean worker.
+  All15 services restored; original controller resumes SAME60 from15/60
+  with original grants/limits/deadline. No running-source hotpatch, raw/partial
+  retirement, image build, consumer install, publication or Git action.
+
+### Owner-approved H10-A native derivative release preparation — 2026-11-10
+
+- Owner approved H10-A only: repository release-preparation code, small offline
+  synthetic regression tests and consumer documentation while the existing
+  derivative30 batch runs unchanged. No extra heavy job or running-worker edit.
+- tools/plan_okx_derivatives30_release.py is READ-ONLY: status/bounded metadata
+  and part stat only; no payload scan, runtime output, link/ACL/publish/install
+  action. A plan is not permission R. No generic prior approval enables it.
+- Preserve CORE30/legacy manifest entries and build identities. Native ETH
+  delivery/options use explicit IDs/CONTRACTS, not automatic ATM selection or
+  economic conversion. Missing index/rule/factor history stays explicit.
+- After settled60/60 and actual acceptance, present exact candidate/source/
+  wheel/prior+proposed manifest hashes and a finite offline shadow/R packet.
+  This approval does not grant shared publication, consumer installs, new
+  capture/lookback/raw pruning, image build/pull, Git or other-project edits.
+
+### Owner-approved H10 packet R — native ETH derivative publication — 2026-11-11
+
+- Owner explicitly approved packetR ("Duyệt để bạn làm luôn nhé") and named
+  native ETH options/delivery release. This supersedes ONLY the prior lack
+  of R authority; no60/60/source/reader/ACL/capacity/health gate is waived.
+- Exact source command from Bobby checkout:
+  PRIMUS_HMD_OKX_DERIVATIVE_RELEASE_APPROVED=approved /usr/bin/python3 -I -B
+  tools/release_okx_derivatives30.py --run-approved. --check is read-only;
+  incomplete even with --run-approved must do0runtime writes/launches.
+- Same60 existing family/day files05Oct–03Nov2026 only. Require settled
+  COMPLETE60/60, actual native candidate acceptance, matching successful
+  final receipt and converter exit0/noOOM; full hash/footer/exact schema,
+  installed pinned wheel/legacy tests, C/P/delivery/cursor/BBO and actual
+  Bobby/Thanhvuong read/deny checks. Native CONTRACTS/ETH option premium/USD
+  delivery only; no automatic ATM±20%, economic conversion or multi-leg claim.
+- Reuse rc8 wheel39ea6762... from the existing083627Z artifact; all18 reader
+  modules match current source. No wheel/image build/pull or network download.
+  Stage same-volume hardlinks, scoped GID996 read-only ACLs and root-relative
+  documents; add ONLY okx_eth_coin_derivatives_v1 by manifest-lock/CAS from
+  exact prior37e2dcbc... . Preserve all12 old entries/git/build identities;
+  any authority/source/wheel drift stops, never auto-repin or rollback.
+- One finite offline R worker:1CPU/2GiB/no swap/128PIDs/1536MiB tmpfs,
+  1500aggregate CPU-s/1800wall-s+5s forced-stop margin,32GiB full-part hash,
+  64GiB native-reader checksums,16GiB upper actual-user checksums,128MiB new
+  metadata/output excluding verified hardlinks. Healthy fresh monitor,
+  exact active-volume guard (305GiB volume/105GiB local/100k inodes) and at
+  least6GiB host MemAvailable; existing single-heavy locks remain required.
+- Conditional continuation is admitted via the separately pinned
+  tools/wait_okx_derivatives30_release_20261111.py and ONLY transient unit
+  primus-hmd-okx-native-r-20261111.service (Bobby UID/GID1000,0.5CPU/1GiB/
+  swap0/128tasks,Restart=no). Root-owned queue controls below private
+  state/okx_historical/phase_h10_r_pending/20261111-r-v1; metadata-only wait
+  until original batch deadline12Nov12:00UTC. Invoke R ONCE after converter
+  exit+acceptance+free locks; no boot enabling, recurring capture, heavy job
+  during conversion or automatic retry after error/pause/unclean exit.
+- R activation is one-use; retain all failure/partial/source evidence. A
+  post-CAS smoke failure requires investigation, not restoring an old manifest.
+  Consumer environments remain unchanged; actual users probe the pinned wheel
+  with their own deps. Installing it into their venv/kernel is an explicit
+  consumer action, not an unannounced user-environment edit by this packet.
+  No raw/partial retirement, new dates/symbols, Git, QuantBT/Portal edits or
+  external-job control is granted. See OKX_H10R_NATIVE_RELEASE_20261111.md.
+
+- Registration11Nov02:00VN failed CLOSED before any R activation: original
+  converter controller failed at01:44VN after Docker inspect30s timeout;
+  attempt10 still running19/60 with its own guards. Keep failed queue/config
+  receipts. No automatic controller restart/live-worker adoption, queue retry
+  or changing these pins is authorized by packetR. A separately reviewed
+  controller recovery must preserve live attempt/source/budget/checkpoints.
+
+### Owner-approved controller recovery — 2026-11-11
+
+- Subsequent explicit owner approval covers the clean50/60 attempt28 lock
+  timeout recovery and offline RFQ/Nitro contract/reader preparation. The VN
+  daily job legitimately held maintenance__single_heavy; do not kill/pause it
+  or unlink/steal the lock. Exact ledger0d3aea2d.../receipt3a700dc2... and
+  clean exited1/noOOM/source15379ada.../2CPU4GiB proof are required.
+- Narrow helper tools/hmd_checkpoint50_recovery_20261111.py may create ONE
+  new optimizer-checkpoint50-20261111.json and project-only zz-checkpoint50
+  drop-in after all9tiny tests/read-only preflight/five-lock probe PASS. It
+  reuses the unchanged root optimizer3c91c0a3...; ONLY activation checkpoint
+  resume_ledger_sha256 differs from retained optimizer-20261111-r1.json.
+  This checkpoint pin change was explicitly explained before execution.
+  No frozen worker/source/R/manifest pin, budget, stop helper or old config
+  is overwritten. Preserve prior logs/checkpoint and protected receipts.
+- Reattach the SAME failed-before-invocation transient R waiter ONLY after
+  actual attempt29RUNNING/controller-active/original resources/124unchanged
+  active-v3 pins/no R activation proof. Queue SHA8474aad4... unchanged.
+  Original96000CPU/108000active-wall/512GiB-read/32GiB-output/deadline
+  12Nov12:00UTC remain. A later source/pin change needs prior owner notice;
+  this gate is not future generic retry/unclean settlement or raw retirement.
+- RFQ/Nitro preparation remains OFFLINE and additive in nested pilot paths;
+  no public wheel/data_loader/manifest/consumer install/permanent updater,
+  new provider requests or modification of source-pinned R files. Its private
+  execution prints and gapped L5 observations are not historical firm quotes
+  or full historical Nitro replay. Publish that scope only after separate
+  release approval and actual acceptance.
+
+- Owner explicitly approved recovering the controller and continuing the
+  same checkpoint/budgets/deadline, without approving R again. Current
+  attempt10 has already settled clean scheduled lease20/60; no live-worker
+  adoption, signal, forced accounting settlement or data retry is needed.
+- Admit only tools/hmd_controller_recovery_20261111.py, deployed separately
+  under /etc/primus-hmd-volume with root-owned config/source/test pins and
+  a narrow drop-in for primus-hmd-derivatives30-volume-20261110.service.
+  Keep original resume.py, frozen ZIP8cf38232..., grants, stop helper, service
+  resource/security envelope and all worker launch arguments unchanged.
+- Matching12stdlib controller/stop tests and actual read-only preflight
+  must PASS. Verify matching scheduled lease receipt, exited1/noOOM bootstrap,
+  exact source/argv/image/user/mount/security/resources and original limits.
+  Only Docker inspect/logs may retry TIMEOUTS:3tries≤30s each,1s/2s backoff,
+  fresh existing volume/health guard each try and original absolute deadline.
+  No retry launch/write, non-timeout errors, unclean/OOM worker or budget reset.
+- Continue only existing60 inputs from20/60 through original clean leases;
+  unchanged2CPU/4GiB/128PIDs/networknone worker,96000TOTAL CPU-s/108000active
+  wall-s/512GiB expanded/32GiB output and12Nov12:00UTC deadline. Controller
+  remains Restart=no. Preserve failed controls/journals and recovery receipts.
+- After controller acceptance, reactivation of the SAME failed-before-invocation
+  finite R continuation is admitted only if all112old source/reader/authority
+  pins remain exact and R activation is absent. This is NOT another R attempt,
+  latest repin, new capture, automatic unclean retry or consumer environment
+  install. R still requires COMPLETE60/60/actual acceptance/clean exit.
+- No Git, raw/partial deletion, other projects/services or global Docker/CI
+  changes. See HMD_CONTROLLER_RECOVERY_20261111.md for executed evidence.
+
+### Owner-requested post-acceptance source-copy retirement — 2026-11-10
+
+- Owner explicitly requested reclaiming /dev/vda1 after accepted migration.
+  This supersedes ONLY the earlier keep-local-originals rule for the exact
+  duplicate trees below state/volume_migration/20261110/retained-local.
+  Require accepted copy/reader receipts, active exact-volume guard, unchanged
+  retained inventory, no live mount/FD/mmap reference to each deleted subtree,
+  and preserved active raw/partials/checkpoints/evidence on the volume.
+- Delete only validated duplicate source subtrees, record exact targets and
+  actual before/after free bytes; no global prune, original canonical volume
+  deletion, active checkpoint reset or unrelated project cleanup. Shared
+  hardlinked source names may be retired independently; account actual
+  remaining links rather than count duplicate logical bytes as reclaimed.
+- The two Portal API containers found with read-only /data still pinned to
+  old storage are OUTSIDE this repository's service authority. Their rebind/
+  restart requires explicit separate owner approval. Owner granted that
+  approval10Nov2026 for ONLY portal-research-preview-portal-api-1 and
+  portal-stable-v1-0-1-portal-api-1: graceful same-container restart one at a
+  time, verify healthy API and actual read-only /data on the volume, preserve
+  image/container/config/artifact volumes, then retire the verified old
+  storage copy after the no-reference gate. No Portal build/redeploy/config
+  change or wider service authority is granted.
+- Every round must review its own temporary/redundant resources and reclaim
+  safe authorized leftovers after validation. Report what was reclaimed and
+  any reference/gate that prevents cleanup; do not retain obsolete copies by
+  default or broaden this into permission to prune active raw/evidence.
+
+### Owner-approved checkpoint-first volume transaction — 2026-11-10
+
+- Owner explicitly approved the complete packet in volume guide§6: isolated
+  clean-stop tests, child-only graceful pause, private bounded migration,
+  checksum/reader/mount acceptance and background resume. This narrowly
+  supersedes the preparation-only prohibition on stop/copy while attempt2
+  runs; no other permissions or source-specific gates are widened.
+- Implement and test a separately hash-pinned controller before ONE SIGINT
+  to the verified derivative worker child; never signal bootstrap PID1,
+  docker stop/kill/pause, force a ledger state or erase spent accounting.
+  Require settled STOPPED/receipt/exit/released locks before copying.
+- Exact bounds,15-service allowlist, copy/test resource ceilings and staged
+  acceptance are in VOLUME_MIGRATION_PREPARATION_20261110.md§6. Preserve all
+  originals/partials and both daily container writable-layer patches. No
+  recreate/rebase, mkfs/fstab/Docker-wide change, new fetch, raw deletion,
+  consumer install, shared publication or Git operation is admitted.
+- Joint storage+privateOKX copy preserves cross-root hardlinks/ACLs; cutover
+  only under quiescence with exact hashes, guarded binds/project lifecycle
+  and actual readers passing. Keep original paths/contracts and local source
+  copies. Original conversion limits/deadline remain unchanged.
+- Future immutable worker may add scoped pause/day-commit leases, with
+  accounted STOPPED yields and existing locks released between leases.
+  Read-pin refresh is delegated ONLY for validated existing Binance matrix
+  audit_sha256 and top-level updated_at; any other authority diff blocks.
+  Preserve consumed grants/source artifacts; no automatic latest pin.
+
+### Owner-approved market-data volume preparation — 2026-11-10
+
+- Owner approved layout, collector/reader ACLs and mount guard on the newly
+  attached volume, followed by migration only after the batch stops safely.
+  Preparation is admitted NOW via tools/prepare_hmd_volume.py --check then
+  root --prepare with PRIMUS_HMD_VOLUME_PREPARE_20261110_APPROVED equal to
+  d6f27697-65af-4e65-8b24-78f735ccd84e. This adds narrow write exceptions for
+  /mnt/primus_market_data_01/primus/historical-market-data (plus its primus
+  parent), /etc/primus-hmd-volume, and the sole project-scoped systemd
+  primus-hmd-volume-guard.service/enabling link. Do not edit fstab, DO's
+  existing mount unit, Docker-wide config, identities or other projects.
+- Keep collector UID/GID1000:1000, existing reader GID996; reader gets only
+  storage read/traverse/default ACL, never private state/staging or writes.
+  Root-owned control/identity files must not be collector-writable. Tiny
+  acceptance probes may test real create/fsync/hardlink/rename/default ACL,
+  Bobby writes and Thanhvuong read/denials, then remove only those probes.
+- Prepare volume storage and state/okx_historical/staging on ONE filesystem;
+  other control state/logs/releases stay local. Keep105GiB reserve and100k
+  inodes on EACH involved filesystem. --check is preparation only; active
+  writer exec must refuse before exact canonical bind identities pass.
+  Installed oneshot is a boot/preflight check, NOT a watchdog or retroactive
+  guard on already-running legacy services. Future cutover must protect
+  underlying canonical mountpoint stubs and interlock all affected writers.
+- While derivative30 attempt2 is RUNNING: no copy, canonical mount/symlink,
+  stop/restart/recreate, manifest/endpoint edit, new fetch or raw deletion.
+  Cutover requires investigated clean batch exit/checkpoint, locked quiescent
+  writers, a fresh metadata/hardlink inventory, joint hardlink-preserving
+  copy of storage + state/okx_historical, SHA/schema/actual-reader acceptance
+  and original sources retained. Do not auto-schedule cutover before those
+  prerequisites exist; report preparation separately from migration.
+
+### Owner-approved derivative30 recovery — 2026-11-10
+
+- Owner approved the proposed repair/resume package and requested immediate
+  execution. Only `tools/fix_maintenance_heartbeat_wait.py --deploy` with
+  `PRIMUS_HMD_HEARTBEAT_RECOVERY_20261110_APPROVED=approved` may update the
+  two existing `maintenance-vn-daily-live`/`maintenance-binance-daily-live`
+  containers. Test the immutable artifacts inside their respective runtimes,
+  preserve their source baselines, container/image/config identities and
+  original modules, then stop/copy ONLY locks.py/data_health_maintenance.py/
+  start one at a time. No image rebase/build/pull, Compose recreate, gate/env
+  mutation, other-service restart or current-source bind mount. Container
+  writable-layer patch persists on restart, not on future recreate: verify
+  artifact hashes before any future redeployment; this is not global authority.
+- Lock waits poll/heartbeat every30s, deadline108000s; explicitly record
+  activity=waiting_for_lock with sleeping (or preserve existing error), never
+  claim data completion. Keep the current monitor freshness/error checks,
+  active registry and single-heavy serialization unchanged.
+- Exact recovery runner `tools/resume_okx_derivatives30_20261110.py --check`,
+  then `--run`, both with
+  `PRIMUS_HMD_DERIVATIVES30_RECOVERY_20261110_APPROVED=approved`. Matching
+  frozen-worker + narrowly amended accounting/progress source tests must pass.
+  Original packet/source/failure/ledger are retained/pinned; separate Nov10
+  grant raises TOTAL limits to96000CPU-s/108000wall-s and absolute deadline
+  2026-11-12T12:00:00Z (19:00Asia/Saigon). Prior4128.431211CPU-s,
+  4492.567400875501wall-s/12431017984expanded bytes remain charged. Preserve
+  5 committed day checkpoints, rehash/reuse them and2Nov1pilot parts; retain
+  the sole incomplete optionOct7 output before reprocessing that file only.
+- Same60captured inputs/2CPU/4GiB/128PIDs/768MiBtmpfs/1worker;32GiB output
+  INCLUDING partials,512GiB cumulative expanded READ,105GiB free floor,
+  same heavy locks and healthy monitor. Zero new provider requests/archive
+  dates/image builds/raw deletions/shared publication/consumer install/Git
+  push or engine changes. Finish at private60/60candidate + bounded reader
+  acceptance; R remains a separate actual-evidence-bound owner review.
+- Owner subsequently explicitly approved ONLY the read-manifest pin change
+  from7e556427... to37e2dcbc... and immediate resume. Require the additional
+  PRIMUS_HMD_MANIFEST_READ_PIN_20261110_APPROVED=approved variable on the same
+  recovery helper. Preserve original packet/budget/source/failed-attempt
+  artifacts; store the exact old/new manifests, narrowly amended source,
+  bootstrap, matching tests and immutable manifest-read-pin-20261110.json
+  receipt separately. Prove only Binance daily audit_sha256/updated_at differ.
+  The effective read packet changes ONLY manifest_sha256; keep exact runtime
+  authority checking, original ledger binding and every approved limit.
+  No shared manifest write/rollback, automatic latest pin, fetch, publication,
+  volume format/mount/migration or source/reader changes are authorized here.
 
 ### Owner-approved data-health maintenance — 2026-10-12
 

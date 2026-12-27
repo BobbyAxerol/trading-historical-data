@@ -449,6 +449,12 @@ inside the Git checkout.
 
 ### B2. Users And ACLs
 
+For the owner-approved10Nov2026 additional market-data volume, preserve these
+logical paths and existing user identities; see the
+[volume preparation and conditional-cutover guide](VOLUME_MIGRATION_PREPARATION_20261110.md).
+Preparation alone does not migrate data or authorize writing through an
+unverified canonical bind. The dedicated volume is not the old VPS.
+
 - A dedicated collector owner may write `storage`, `state`, and `logs`.
 - Create group `primus-market-data-readers` for host consumers.
 - Consumers receive read permission on files and traverse permission on parent
@@ -730,3 +736,25 @@ Decision/next gate:
 - Confirm the recorded Phase 6 final evidence before work. Review Phase 6.5
   separately if a raw-trades endpoint is desired; do not jump directly to
   Phase 7 or start a writer from a reader-release decision.
+
+### 2026-11-09 scoped OKX native-reader acceptance
+
+Owner approved a versioned empirical archive mapping, separating native book
+replay from economic conversion, venue continuity and engine guarantees.
+This is not a generic waiver or another source's release authority. Exact
+profile/scope/runner/resource gate is in AGENTS.md and
+implementation_plan.md#okx-core30-native-profile-release; detailed guide§33.
+
+For this additive rc7 artifact only, the exact reviewed dirty-source ZIP and
+per-module/tree hashes are the reproducible source identity, alongside HEAD;
+no clean committed/tagged build is claimed. Pinned backend/reader lock wheels
+were downloaded once and checked in clean ephemeral existing-image workers.
+No other project/environment or prior wheel was modified.96tests,120full-
+part hashes, real native-reference/resume checks and actual canonical smoke
+passed;11legacy dataset/build identities stayed unchanged. New metadata/wheel
+is consumer-readable under storage; original validated parts use hardlinks,
+not a second19GB copy. Raw retention is unchanged, no new market-data fetch.
+
+Results/limits/pins and consumer instructions:
+OKX_CORE30_FIRST_EXECUTION_20261108.md#native-profile-release--2026-11-09 and
+CONSUMER_ENDPOINTS.md#okx-core30--released-native-l100-replay.
