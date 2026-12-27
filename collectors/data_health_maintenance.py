@@ -24,6 +24,19 @@ JOBS = ("btc_oi", "vn30_stitch", "binance_daily", "vn_daily")
 VN_COLUMNS = ["time", "symbol", "open", "high", "low", "close", "volume", "source", "source_symbol", "quality_flags", "ingested_at"]
 
 
+def maintenance_lock(heartbeat, name: str):
+    """Report liveness while serialized, without declaring data work complete."""
+    def waiting(elapsed):
+        prior = heartbeat.state.read()
+        status = "error" if prior.get("status") == "error" else "sleeping"
+        values = dict(activity="waiting_for_lock", lock_name=name,
+                      waited_seconds=round(elapsed, 3))
+        if status == "error":
+            values["error_type"] = prior.get("error_type", "previous_cycle_error")
+        heartbeat.beat(status=status, **values)
+    return FileLock(name, on_wait=waiting, poll_seconds=30, timeout_seconds=108000)
+
+
 def validate_ohlcv(frame: pd.DataFrame) -> None:
     import numpy as np
     if frame.empty:
@@ -267,9 +280,9 @@ def main() -> None:
             due = now.strftime("%H:%M") >= schedule and evidence.read().get("requested_end") != _effective_end_date()
         if due:
             try:
-                heartbeat.beat(activity="running")
                 lock = "maintenance/vn30_cycle" if args.job == "vn30_stitch" else "maintenance/single_heavy"
-                with FileLock(lock):
+                with maintenance_lock(heartbeat, lock):
+                    heartbeat.beat(activity="running")
                     result = jobs[args.job](logger, heartbeat)
                 result.update(job=args.job, updated_at=utc_now_iso(), run_local_day=now.strftime("%Y-%m-%d"))
                 evidence.write(result)

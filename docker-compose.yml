@@ -604,7 +604,8 @@ services:
     # Starts only after the Phase E source-proven 1m one-shot has passed.
     pids_limit: 128
     cpus: 0.50
-    mem_limit: 512m
+    mem_limit: 768m
+    memswap_limit: 768m
     command: ["python", "-m", "collectors.vn_derivatives", "sync-vndirect", "--resolution", "1m", "--mode", "live", "--overlap-minutes", "10", "--sleep", "60"]
     environment:
       <<: *collector-gate-environment
