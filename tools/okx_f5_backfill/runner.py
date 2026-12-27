@@ -12,14 +12,17 @@ import time
 from collectors.okx.catalog import QualificationError, strict_json
 from collectors.okx.venue_bars import require
 from tools.okx_f5_backfill.fetch import fetch_raw_archive
-from tools.okx_f5_backfill.publish import PHYSICAL_STORAGE, publish_backfill
+from tools.okx_f5_backfill.publish import PHYSICAL_STORAGE, publish_backfill, reclaim_verified_published_raw
 from tools.okx_f5_backfill.state import (
+    DEFAULT_MEM_FLOOR,
+    GIB,
     GROUPS,
     LATEST_PATH,
     LOCK_PATH,
     NORM_ROOT,
     PINNED_IMAGE,
     PRIMUS_BUILD,
+    PRIMUS_BUILD_SLICE,
     PYTHON_READER,
     RAW_ROOT,
     REPO,
@@ -33,6 +36,48 @@ from tools.okx_f5_backfill.state import (
     exclusive_lock,
     update_item,
 )
+
+MEM_RETRY_MIN_BYTES = 6 * GIB
+MEM_RETRY_POLL_SEC = 30.0
+MEM_RETRY_MAX_WAIT_SEC = 1800.0
+MEM_RETRY_MAX_ATTEMPTS = 6
+
+
+def _is_transient_mem_error(text: str) -> bool:
+    if 'oom=True' in text:
+        return False
+    if 'F4_CLEAN_MEM_FLOOR' in text:
+        return True
+    return (
+        'F5_DOCKER_NOT_CREATED' in text
+        and 'rc=75' in text
+        and any(tok in text for tok in ('less than 6 GiB', 'MemAvailable', 'Adopted workers'))
+    )
+
+
+def _wait_for_host_floors(
+    *,
+    storage: Path = STORAGE,
+    min_mem: int = DEFAULT_MEM_FLOOR,
+    recover_mem: int = MEM_RETRY_MIN_BYTES,
+) -> dict:
+    try:
+        return check_host_floors(storage=storage, min_mem=min_mem)
+    except QualificationError as exc:
+        if 'F4_CLEAN_MEM_FLOOR' not in str(exc):
+            raise
+        last_exc = exc
+    deadline = time.monotonic() + MEM_RETRY_MAX_WAIT_SEC
+    target_mem = max(min_mem, recover_mem)
+    while time.monotonic() < deadline:
+        time.sleep(MEM_RETRY_POLL_SEC)
+        try:
+            return check_host_floors(storage=storage, min_mem=target_mem)
+        except QualificationError as exc:
+            if 'F4_CLEAN_MEM_FLOOR' not in str(exc):
+                raise
+            last_exc = exc
+    raise last_exc
 
 
 def date_range(start_date: str, end_date: str) -> list[str]:
@@ -59,13 +104,13 @@ def run_docker_normalize(receipt_path: Path, *, day: str, group_name: str, timeo
         '--read-only',
         '--network', 'none',
         '--ipc', 'private',
-        '--cgroup-parent', 'primus-build.slice',
+        '--cgroup-parent', PRIMUS_BUILD_SLICE,
         '--cap-drop', 'ALL',
         '--security-opt', 'no-new-privileges',
         '--user', '1000:1000',
         '--cpus', '2',
-        '--memory', '4g',
-        '--memory-swap', '4g',
+        '--memory', '3g',
+        '--memory-swap', '3g',
         '--pids-limit', '128',
         '--tmpfs', '/tmp:rw,noexec,nosuid,size=512m',
         '--log-opt', 'max-size=4m',
@@ -86,8 +131,12 @@ def run_docker_normalize(receipt_path: Path, *, day: str, group_name: str, timeo
         '--receipt', str(receipt_path),
     ]
     proc = subprocess.run(argv, capture_output=True, text=True, timeout=timeout_s)
-    inspect_raw = subprocess.check_output(['sudo', '-n', 'docker', 'inspect', cname], text=True, timeout=15)
-    actual = json.loads(inspect_raw)[0]
+    inspect_proc = subprocess.run(['sudo', '-n', 'docker', 'inspect', cname], capture_output=True, text=True, timeout=15)
+    require(
+        inspect_proc.returncode == 0,
+        f'F5_DOCKER_NOT_CREATED:{group_name}:{day}:rc={proc.returncode},err={(proc.stderr or proc.stdout or inspect_proc.stderr)[-500:]}',
+    )
+    actual = json.loads(inspect_proc.stdout)[0]
     st = actual['State']
     subprocess.run(['sudo', '-n', 'docker', 'rm', cname], capture_output=True, timeout=15)
 
@@ -126,6 +175,7 @@ def run_backfill(
 
             if not publish_only:
                 for day in days:
+                    day_normalized = False
                     for group in GROUPS:
                         row = conn.execute(
                             'SELECT * FROM backfill_items WHERE day=? AND group_name=?',
@@ -135,7 +185,7 @@ def run_backfill(
                             continue
 
                         try:
-                            floors = check_host_floors(storage=STORAGE)
+                            floors = _wait_for_host_floors(storage=STORAGE)
                         except QualificationError as exc:
                             stopped_floor = str(exc)
                             break
@@ -159,34 +209,55 @@ def run_backfill(
                             rec = json.loads(receipt_path.read_text(encoding='utf-8'))
 
                         try:
-                            check_host_floors(storage=STORAGE)
+                            _wait_for_host_floors(storage=STORAGE)
                         except QualificationError as exc:
                             stopped_floor = str(exc)
                             break
 
-                        try:
-                            summary = run_docker_normalize(receipt_path, day=day, group_name=group.name)
-                            update_item(
-                                conn, day, group.name, status='NORMALIZED',
-                                norm_dir=summary['norm_dir'], parquet_bytes=summary['parquet_bytes'],
-                                rows=summary['rows'], wall_sec=summary['wall_sec'],
-                                cpu_sec=summary['cpu_sec'], peak_rss_kib=summary['peak_rss_kib'],
-                            )
-                        except Exception as exc:
-                            exc_str = str(exc)
-                            full = f'{type(exc).__name__}:{exc_str}'
-                            msg = f'{type(exc).__name__}:{exc_str[:180]} | {exc_str[-210:]}' if len(exc_str) > 400 else full
-                            if 'ArchiveError:' in full and 'oom=False' in full:
-                                update_item(conn, day, group.name, status='QUARANTINED', error=msg)
-                                continue
-                            update_item(conn, day, group.name, status='FAILED', error=msg)
-                            raise
+                        for attempt in range(1, MEM_RETRY_MAX_ATTEMPTS + 1):
+                            try:
+                                summary = run_docker_normalize(receipt_path, day=day, group_name=group.name)
+                                update_item(
+                                    conn, day, group.name, status='NORMALIZED',
+                                    norm_dir=summary['norm_dir'], parquet_bytes=summary['parquet_bytes'],
+                                    rows=summary['rows'], wall_sec=summary['wall_sec'],
+                                    cpu_sec=summary['cpu_sec'], peak_rss_kib=summary['peak_rss_kib'],
+                                )
+                                day_normalized = True
+                                break
+                            except Exception as exc:
+                                exc_str = str(exc)
+                                full = f'{type(exc).__name__}:{exc_str}'
+                                msg = f'{type(exc).__name__}:{exc_str[:180]} | {exc_str[-210:]}' if len(exc_str) > 400 else full
+                                if _is_transient_mem_error(full) and attempt < MEM_RETRY_MAX_ATTEMPTS:
+                                    try:
+                                        _wait_for_host_floors(storage=STORAGE, min_mem=MEM_RETRY_MIN_BYTES)
+                                    except QualificationError as wait_exc:
+                                        stopped_floor = str(wait_exc)
+                                        break
+                                    continue
+                                if 'ArchiveError:' in full and 'oom=False' in full:
+                                    update_item(conn, day, group.name, status='QUARANTINED', error=msg)
+                                    break
+                                update_item(conn, day, group.name, status='FAILED', error=msg)
+                                raise
+                        if stopped_floor:
+                            break
 
                     if stopped_floor:
                         break
                     if publish_each_day:
-                        pub = publish_backfill(conn, run_probes=run_probes)
-                        processed_days.append({'day': day, 'publication': pub})
+                        day_has_normalized = day_normalized or (
+                            conn.execute(
+                                "SELECT 1 FROM backfill_items WHERE day=? AND status='NORMALIZED' LIMIT 1",
+                                (day,),
+                            ).fetchone()
+                            is not None
+                        )
+                        if day_has_normalized:
+                            pub = publish_backfill(conn, run_probes=run_probes)
+                            if pub.get('status') != 'IDLE_NOTHING_TO_PUBLISH':
+                                processed_days.append({'day': day, 'publication': pub})
 
             final_pub = None
             if not publish_each_day or publish_only:
@@ -248,14 +319,29 @@ def install_batch_service(start_date: str, end_date: str, *, service_name: str =
 
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description='Clean F5 ETH-2025 6-group backfill runner')
-    p.add_argument('--start-date', required=True)
+    p.add_argument('--start-date', default=None)
     p.add_argument('--end-date', default=None)
     p.add_argument('--publish-only', action='store_true')
     p.add_argument('--no-publish-each-day', action='store_true')
     p.add_argument('--skip-probes', action='store_true')
     p.add_argument('--install-service', action='store_true')
     p.add_argument('--service-name', default='primus-hmd-okx-f5-backfill')
+    p.add_argument('--reclaim-published-raw', action='store_true')
+    p.add_argument('--dry-run', action='store_true')
+    p.add_argument('--fast-size-check', action='store_true')
     args = p.parse_args(argv)
+    if args.reclaim_published_raw:
+        ensure_state_root()
+        with exclusive_lock(LOCK_PATH, blocking=True), checkpoint_session() as conn:
+            res = reclaim_verified_published_raw(
+                conn,
+                dry_run=args.dry_run,
+                verify_parquet_sha=not args.fast_size_check,
+            )
+        print(json.dumps(res, sort_keys=True), flush=True)
+        return 0
+    if not args.start_date:
+        p.error('--start-date is required unless --reclaim-published-raw is set')
     end_d = args.end_date or args.start_date
     if args.install_service:
         res = install_batch_service(args.start_date, end_d, service_name=args.service_name)

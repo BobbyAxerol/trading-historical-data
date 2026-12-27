@@ -26,6 +26,7 @@ from collectors.okx.venue_journal import VenueJournal, encoded
 from collectors.okx.venue_native_rest import CORE5, NativeMinuteJournal
 from loaders.okx_venue import DAILY_ID, METRICS_ID, OHLCV_ID
 
+from tools.okx_f4_clean import core_compat, venue_compat
 from tools.okx_f4_clean.state import (
     ACTIVATION,
     ARCHIVE_STATE_PATH,
@@ -128,6 +129,9 @@ def _run_venues(
     entries: dict,
     descriptors: dict,
     windows: list[Window],
+    extra_minute_symbols: list[str] | tuple[str, ...] = (),
+    compat_metrics_symbols: list[str] | tuple[str, ...] = (),
+    compat_daily_symbols: list[str] | tuple[str, ...] = (),
     ledger,
     shared: daily.DailyLedger,
     pauses: Registry,
@@ -140,28 +144,30 @@ def _run_venues(
     pace,
     wire_root: Path,
 ) -> tuple[list[dict], list[dict]]:
-    if not windows:
+    if not windows and not extra_minute_symbols and not compat_metrics_symbols and not compat_daily_symbols:
         return [], []
     groups: OrderedDict[tuple[str, str], list[Window]] = OrderedDict()
     for w in windows:
         groups.setdefault((w.document()['dataset_id'], w.frontier.instrument.inst_id), []).append(w)
 
-    wire = VenueWire(
-        venue_windows=tuple(windows),
-        pauses=pauses,
-        catalogue=(),
-        spreads=(SPREAD,),
-        native_pages=(),
-        ledger=ledger,
-        root=wire_root,
-        cycle=cycle_id,
-        clock_ms=lambda: int(time.time() * 1000),
-        guard=guard,
-        growth=lambda: shared.db.execute('SELECT growth_highwater FROM meta WHERE id=1').fetchone()[0],
-    )
-    if any(w.bootstrap is not None for w in windows):
-        reval = f4gap_revalidation.run(wire, pace=pace)
-        exclusive_json(cycle_dir / 'metrics-bootstrap-revalidation.json', reval)
+    wire = None
+    if windows:
+        wire = VenueWire(
+            venue_windows=tuple(windows),
+            pauses=pauses,
+            catalogue=(),
+            spreads=(SPREAD,),
+            native_pages=(),
+            ledger=ledger,
+            root=wire_root,
+            cycle=cycle_id,
+            clock_ms=lambda: int(time.time() * 1000),
+            guard=guard,
+            growth=lambda: shared.db.execute('SELECT growth_highwater FROM meta WHERE id=1').fetchone()[0],
+        )
+        if any(w.bootstrap is not None for w in windows):
+            reval = f4gap_revalidation.run(wire, pace=pace)
+            exclusive_json(cycle_dir / 'metrics-bootstrap-revalidation.json', reval)
 
     results = []
     skipped = []
@@ -169,26 +175,30 @@ def _run_venues(
         readers = stack.enter_context(CycleReaders(storage, manifest_sha256=manifest_sha, guard=guard, charge=charge))
         indexes: dict[str, TailIndex] = {}
         reports: dict[str, list] = {}
+
+        def ensure_index(dataset: str) -> TailIndex:
+            if dataset not in indexes:
+                family = 'metrics' if dataset == METRICS_ID else 'ohlcv'
+                prefix = f'crypto/okx/{family}/dataset={dataset}/snapshot=f4-{cycle_id}'
+                idx = TailIndex(
+                    storage,
+                    candidate_dir,
+                    dataset_id=dataset,
+                    snapshot_sha256=entries[dataset]['release_index_reference']['sha256'],
+                    index=descriptors[dataset]['index'],
+                    prefix=prefix,
+                    ranking_day_ms=None,
+                    guard=guard,
+                    charge=charge,
+                    rotating_daily=(dataset == DAILY_ID and rotating_daily),
+                )
+                indexes[dataset] = idx
+                stack.callback(idx.close)
+                reports[dataset] = []
+            return indexes[dataset]
+
         for (dataset, _), vals in groups.items():
-            if dataset in indexes:
-                continue
-            family = 'metrics' if dataset == METRICS_ID else 'ohlcv'
-            prefix = f'crypto/okx/{family}/dataset={dataset}/snapshot=f4-{cycle_id}'
-            idx = TailIndex(
-                storage,
-                candidate_dir,
-                dataset_id=dataset,
-                snapshot_sha256=entries[dataset]['release_index_reference']['sha256'],
-                index=descriptors[dataset]['index'],
-                prefix=prefix,
-                ranking_day_ms=None,
-                guard=guard,
-                charge=charge,
-                rotating_daily=(dataset == DAILY_ID and rotating_daily),
-            )
-            indexes[dataset] = idx
-            stack.callback(idx.close)
-            reports[dataset] = []
+            ensure_index(dataset)
 
         for (dataset, identity), vals in groups.items():
             vals_tuple = tuple(vals)
@@ -218,6 +228,73 @@ def _run_venues(
                 # without fabricating zero rows or dropping healthy series.
                 skipped.append(dict(dataset_id=dataset, instrument=identity, error=f'{type(exc).__name__}:{exc}'))
                 emit(dict(dataset=dataset, instrument=identity, status='SKIPPED_UNRESOLVED', error=str(exc)))
+
+        for inst_id in extra_minute_symbols:
+            try:
+                idx = ensure_index(OHLCV_ID)
+                val = venue_compat.extend_extra_minute(
+                    idx,
+                    storage=storage,
+                    manifest_sha=manifest_sha,
+                    readers=readers,
+                    instrument_id=inst_id,
+                    now_ms=now_ms,
+                    pace=pace,
+                    shared=shared,
+                    cycle_id=cycle_id,
+                    guard=guard,
+                    charge=charge,
+                )
+                if val.get('new_rows', 0) > 0:
+                    reports[OHLCV_ID].append(val)
+            except Exception as exc:
+                skipped.append(dict(dataset_id=OHLCV_ID, instrument=inst_id, error=f'{type(exc).__name__}:{exc}'))
+                emit(dict(dataset=OHLCV_ID, instrument=inst_id, status='SKIPPED_UNRESOLVED', error=str(exc)))
+
+        for inst_id in compat_metrics_symbols:
+            try:
+                idx = ensure_index(METRICS_ID)
+                val = venue_compat.extend_metrics_5m(
+                    idx,
+                    storage=storage,
+                    manifest_sha=manifest_sha,
+                    readers=readers,
+                    instrument_id=inst_id,
+                    now_ms=now_ms,
+                    pace=pace,
+                    shared=shared,
+                    cycle_id=cycle_id,
+                    guard=guard,
+                    charge=charge,
+                    max_pages=4,
+                )
+                if val.get('new_rows', 0) > 0:
+                    reports[METRICS_ID].append(val)
+            except Exception as exc:
+                skipped.append(dict(dataset_id=METRICS_ID, instrument=inst_id, error=f'{type(exc).__name__}:{exc}'))
+                emit(dict(dataset=METRICS_ID, instrument=inst_id, status='SKIPPED_UNRESOLVED', error=str(exc)))
+
+        for inst_id in compat_daily_symbols:
+            try:
+                idx = ensure_index(DAILY_ID)
+                val = venue_compat.extend_daily_tail(
+                    idx,
+                    storage=storage,
+                    manifest_sha=manifest_sha,
+                    readers=readers,
+                    instrument_id=inst_id,
+                    now_ms=now_ms,
+                    pace=pace,
+                    shared=shared,
+                    cycle_id=cycle_id,
+                    guard=guard,
+                    charge=charge,
+                )
+                if val.get('new_rows', 0) > 0:
+                    reports[DAILY_ID].append(val)
+            except Exception as exc:
+                skipped.append(dict(dataset_id=DAILY_ID, instrument=inst_id, error=f'{type(exc).__name__}:{exc}'))
+                emit(dict(dataset=DAILY_ID, instrument=inst_id, status='SKIPPED_UNRESOLVED', error=str(exc)))
 
         for dataset, idx in list(indexes.items()):
             if not idx.touched:
@@ -280,6 +357,18 @@ def _bounded_core_request(profile: dict, *, now_ms: int, trade_hint: dict | None
     return req
 
 
+def _build_core_requests(profiles: list[dict], *, hints: dict, now_ms: int) -> list[tuple[dict, object]]:
+    reqs = []
+    for p in profiles:
+        if (p['kind'], p['identity']) in core_compat.EXTRA_CORE5_FUNDING:
+            due = now_ms >= p['last_event_ms'] + core_compat.FUNDING_SETTLE_MS + core_compat.FUNDING_SETTLE_LAG_MS
+            reqs.append((p, 'EXTRA_FUNDING' if due else None))
+        else:
+            th = hints.get(p['identity']) if p['kind'] == 'trades' else None
+            reqs.append((p, _bounded_core_request(p, now_ms=now_ms, trade_hint=th)))
+    return reqs
+
+
 def _run_core(
     *,
     storage: Path,
@@ -299,23 +388,38 @@ def _run_core(
     pace,
     wire_root: Path,
 ) -> dict:
-    requests = [
-        (p, _bounded_core_request(p, now_ms=now_ms, trade_hint=hints.get(p['identity']) if p['kind'] == 'trades' else None))
-        for p in profiles
-    ]
+    requests = _build_core_requests(profiles, hints=hints, now_ms=now_ms)
     if not any(r is not None for _, r in requests):
         return dict(status='IDLE_NO_NEW_CLOSED_WINDOW', bundle=None, changes=[], next_trade_sizing_hints={}, skipped=[])
 
-    core_reqs = tuple(r for _, r in requests if r is not None and r.kind != 'trades')
-    trade_pages = tuple(NativePage('trades', r.identity, r.start_ms, r.end_ms) for _, r in requests if r is not None and r.kind == 'trades')
     results = []
     core_skipped = []
     with PublicHistory(storage, manifest_sha256=manifest_sha, guard=guard, charge=charge) as public:
-        bundle = core_candidate.CoreBundle(public)
+        use_compat = hasattr(public, 'descriptor') and core_compat.has_extra_core5_profiles(
+            public.descriptor(core_compat.CORE_ID)[0].get('series', [])
+        )
+        bundle = core_compat.CompatCoreBundle(public) if use_compat else core_candidate.CoreBundle(public)
         for number, (profile, req) in enumerate(requests):
             if req is None:
                 continue
             try:
+                prefix = f'crypto/okx/core_history/version=v1/snapshot=f4-{cycle_id}/tail-{number}'
+                if req == 'EXTRA_FUNDING':
+                    res = core_compat.prepare_extra_funding(
+                        public,
+                        profile,
+                        cycle_dir / f'core-delta-{number}',
+                        prefix=prefix,
+                        now_ms=now_ms,
+                        pace=pace,
+                        shared=shared,
+                        cycle_id=cycle_id,
+                        guard=guard,
+                    )
+                    bundle.append(res)
+                    results.append(res)
+                    continue
+
                 with HistoryJournal(cycle_dir / f'core-{number}', guard=guard, strict_trade_boundary=(req.kind == 'trades')) as journal:
                     if req.kind == 'trades':
                         box = {}
@@ -353,8 +457,8 @@ def _run_core(
                         limits = CycleLimits(3, 6 * MIB, deadline_ms)
                         n04_cycle.stage(bridge.journal, req, cycle_id=cycle_id, limits=limits, wire=bridge.wire,
                                         guard=guard, emit=emit, now_ms=lambda: int(time.time() * 1000))
-                    prefix = f'crypto/okx/core_history/version=v1/snapshot=f4-{cycle_id}/tail-{number}'
-                    res = core_candidate.prepare(
+                    prep_fn = core_compat.prepare_orig_core if use_compat else core_candidate.prepare
+                    res = prep_fn(
                         bridge, public, profile, cycle_dir / f'core-delta-{number}',
                         prefix=prefix, guard=guard, charge=charge, limits=limits,
                     )
@@ -602,7 +706,11 @@ def execute(mode: str, cycle_id: str, manifest_sha: str, *, catchup: bool = Fals
                 skipped.extend(v_skip)
 
                 with PublicHistory(storage, manifest_sha256=manifest_sha, guard=guard, charge=charge) as pub:
-                    tails = [v for v in PublicHistory.core_tails(pub) if v['may_extend_latest_interval']]
+                    tails = [
+                        v for v in core_compat.compat_core_tails(pub)
+                        if v['may_extend_latest_interval']
+                        and (v['profile']['kind'], v['profile']['identity']) in CORE_SCOPE
+                    ]
                     canary_core = [v['profile'] for v in tails if v['profile']['kind'] in {'index', 'funding', 'borrow'}]
                     pages, _ = _clean_native_windows(pub, now_ms=now_ms, selected_kinds={'candles_1m', 'candles_1Dutc', 'rfq_packages'})
                 core_result = _run_core(
@@ -618,39 +726,59 @@ def execute(mode: str, cycle_id: str, manifest_sha: str, *, catchup: bool = Fals
                 )
             elif mode == 'venue':
                 recs = readiness.venue_inventory(storage, guard=guard, charge=charge, manifest_sha256=manifest_sha)
-                tasks, lookup = f4rm_bounded_plan.venue_tasks(recs, now_ms=now_ms)
+                tasks, lookup = venue_compat.compat_venue_tasks(recs, now_ms=now_ms)
                 select_state = dict(rotation_state, accepted={}) if catchup else rotation_state
                 rotation_proposal = f4rm_rotation.select(tasks, mode='venue', accepted=select_state, now_ms=now_ms)
                 selected_series = [lookup[k] for k in rotation_proposal['selected']]
-                v_plan = readiness.venue_inputs(storage, now_ms=now_ms, guard=guard, charge=charge, emit=emit,
-                                                manifest_sha256=manifest_sha, selected_series=selected_series)
-                m_plans = [p for p in v_plan['native_plans'] if p['frontier']['kind'] == 'open_interest']
-                if m_plans and _metrics_needs_bootstrap(m_plans, now_ms=now_ms):
-                    m_proof = _probe_metrics_bootstrap(shared, pauses, now_ms=now_ms, cycle=cycle_id)
-                    now_ms = max(now_ms, m_proof['observed_ms'], int(time.time() * 1000))
-                    sel_with_core5 = list({tuple(x) for x in selected_series} | {(METRICS_ID, b + '-USDT-SWAP') for b in CORE5})
+                compat_metrics = [s[1] for s in selected_series if s[0] == METRICS_ID]
+                compat_daily = [s[1] for s in selected_series if s[0] == DAILY_ID]
+                extra_minute = [
+                    s[1] for s in selected_series
+                    if s[0] == OHLCV_ID and s[1] in venue_compat.EXTRA_MINUTE_OUTSIDE_ORIG
+                ]
+                orig_selected = [
+                    s for s in selected_series
+                    if s[0] == OHLCV_ID and s[1] not in venue_compat.EXTRA_MINUTE_OUTSIDE_ORIG
+                ]
+                if orig_selected:
                     v_plan = readiness.venue_inputs(storage, now_ms=now_ms, guard=guard, charge=charge, emit=emit,
-                                                    manifest_sha256=manifest_sha,
-                                                    selected_series=[list(x) for x in sel_with_core5],
-                                                    metrics_bootstrap_proof=m_proof)
-                from tools.okx_overnight.f_finish_f4_cycle import window as build_win
-                wins = [build_win(p['window']) for p in v_plan['native_plans'] if p['window'] is not None]
+                                                    manifest_sha256=manifest_sha, selected_series=orig_selected)
+                    m_plans = [p for p in v_plan['native_plans'] if p['frontier']['kind'] == 'open_interest']
+                    if m_plans and _metrics_needs_bootstrap(m_plans, now_ms=now_ms):
+                        m_proof = _probe_metrics_bootstrap(shared, pauses, now_ms=now_ms, cycle=cycle_id)
+                        now_ms = max(now_ms, m_proof['observed_ms'], int(time.time() * 1000))
+                        sel_with_core5 = list({tuple(x) for x in orig_selected} | {(METRICS_ID, b + '-USDT-SWAP') for b in CORE5})
+                        v_plan = readiness.venue_inputs(storage, now_ms=now_ms, guard=guard, charge=charge, emit=emit,
+                                                        manifest_sha256=manifest_sha,
+                                                        selected_series=[list(x) for x in sel_with_core5],
+                                                        metrics_bootstrap_proof=m_proof)
+                    from tools.okx_overnight.f_finish_f4_cycle import window as build_win
+                    wins = [build_win(p['window']) for p in v_plan['native_plans'] if p['window'] is not None]
+                else:
+                    wins = []
                 venue_results, v_skip = _run_venues(
                     storage=storage, cycle_dir=cycle_dir, candidate_dir=candidate_dir, cycle_id=cycle_id,
                     manifest_sha=manifest_sha, entries=entries, descriptors=descriptors, windows=wins,
+                    extra_minute_symbols=extra_minute,
+                    compat_metrics_symbols=compat_metrics,
+                    compat_daily_symbols=compat_daily,
                     ledger=ledger, shared=shared, pauses=pauses, deadline_ms=deadline_ms, now_ms=now_ms,
                     rotating_daily=True, guard=guard, charge=charge, emit=emit, pace=pace, wire_root=wire_root,
                 )
                 skipped.extend(v_skip)
             elif mode == 'eth-rest':
                 with PublicHistory(storage, manifest_sha256=manifest_sha, guard=guard, charge=charge) as pub:
-                    all_profiles, _ = PublicHistory.core_profiles(pub)
-                    tasks, lookup = f4rm_bounded_plan.core_tasks(all_profiles, now_ms=now_ms)
+                    all_profiles, _, _ = core_compat.load_compat_core_profiles(pub)
+                    tasks, lookup = core_compat.compat_core_tasks(all_profiles, now_ms=now_ms)
                     select_state = dict(rotation_state, accepted={}) if catchup else rotation_state
                     rotation_proposal = f4rm_rotation.select(tasks, mode='eth-rest', accepted=select_state, now_ms=now_ms)
                     roles = {lookup[k] for k in rotation_proposal['selected'] if isinstance(lookup[k], tuple)}
                     kinds = {lookup[k] for k in rotation_proposal['selected'] if isinstance(lookup[k], str)}
-                    tails = [v['profile'] for v in PublicHistory.core_tails(pub, selected_roles=roles) if v['may_extend_latest_interval']]
+                    tails = [
+                        v['profile']
+                        for v in core_compat.compat_core_tails(pub, selected_roles=roles, now_ms=now_ms)
+                        if v['may_extend_latest_interval']
+                    ]
                     pages, _ = _clean_native_windows(pub, now_ms=now_ms, selected_kinds=kinds) if kinds else ((), [])
                 if tails:
                     core_result = _run_core(

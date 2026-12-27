@@ -21,6 +21,7 @@ from tools.okx_f4_clean.state import (
     HINTS_PATH,
     LEDGER_PATH,
     PINNED_IMAGE,
+    PRIMUS_BUILD_SLICE,
     REPO,
     ROTATION_PATH,
     RUN_LOCK_PATH,
@@ -47,7 +48,7 @@ def _docker_run(*, mode: str, cycle_id: str, manifest_sha: str, catchup: bool = 
         '--read-only',
         '--network', 'bridge',
         '--ipc', 'private',
-        '--cgroup-parent', 'primus-build.slice',
+        '--cgroup-parent', PRIMUS_BUILD_SLICE,
         '--cap-drop', 'ALL',
         '--security-opt', 'no-new-privileges',
         '--user', '1000:1000',
@@ -106,7 +107,8 @@ def _run_eth_archive(*, send_test_alert: bool = False) -> dict:
     manifest_sha = hashlib.sha256((STORAGE / '_primus_metadata/release_manifest.json').read_bytes()).hexdigest()
 
     with exclusive_lock(RUN_LOCK_PATH, blocking=True):
-        with shared_ledger_session(LEDGER_PATH, now_ms=now_ms):
+        lock_now_ms = int(time.time() * 1000)
+        with shared_ledger_session(LEDGER_PATH, now_ms=lock_now_ms):
             require(CERT_PATH.exists(), 'F4_CLEAN_CANARY_CERTIFICATE_REQUIRED_BEFORE_ONGOING')
         write_heartbeat(mode='eth-archive', phase='STARTING', cycle=cycle_id, manifest_sha256=manifest_sha)
 

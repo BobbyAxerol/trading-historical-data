@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 import subprocess
 
-from tools.okx_f4_clean.state import PRIMUS_BUILD, PYTHON_READER, REPO
+from tools.okx_f4_clean.state import PRIMUS_BUILD, PRIMUS_BUILD_SLICE, PYTHON_READER, REPO
 
 MODES = ('venue', 'eth-rest', 'eth-archive', 'catchup')
 CALENDARS = {
@@ -26,8 +26,8 @@ def unit_name(mode: str) -> str:
 
 def render_service(mode: str) -> str:
     name = unit_name(mode)
-    # eth-archive delegates to tools.okx_f5_backfill which wraps each Docker worker in primus-build --wait;
-    # invoking an outer primus-build slot on eth-archive would deadlock against its own child containers.
+    # eth-archive delegates to tools.okx_f5_backfill which wraps each Docker worker in primus-build2 --wait;
+    # invoking an outer primus-build2 slot on eth-archive would deadlock against its own child containers.
     timeouts = {'eth-archive': '21600', 'catchup': '7200'}
     if mode == 'eth-archive':
         exec_cmds = [f'{PYTHON_READER} -B -m tools.okx_f4_clean.runner --mode {mode}']
@@ -50,7 +50,7 @@ def render_service(mode: str) -> str:
         'User=bobby',
         'Group=bobby',
         f'WorkingDirectory={REPO}',
-        'Slice=primus-build.slice',
+        f'Slice={PRIMUS_BUILD_SLICE}',
         f'TimeoutStartSec={timeouts.get(mode, "3600")}',
         'TimeoutStopSec=30',
         'Restart=no',

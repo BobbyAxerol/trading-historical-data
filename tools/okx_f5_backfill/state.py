@@ -17,6 +17,7 @@ from tools.okx_f4_clean.state import (
     PHYSICAL,
     PINNED_IMAGE,
     PRIMUS_BUILD,
+    PRIMUS_BUILD_SLICE,
     PYTHON_READER,
     REPO,
     ROOT_FREE_FLOOR,

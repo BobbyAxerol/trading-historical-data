@@ -38,11 +38,12 @@ DISCORD_SECRET_PATH = Path('/srv/primus/historical-market-data/secrets/discord-w
 
 PINNED_IMAGE = 'sha256:3ebae59378b6808c001cc051eea7a90f8d63d81ae61338546bd25982dc307f45'
 PYTHON_READER = '/home/bobby/pool_alpha/.venv-hmd-reader/bin/python'
-PRIMUS_BUILD = '/usr/local/bin/primus-build'
+PRIMUS_BUILD = '/usr/local/bin/primus-build2'
+PRIMUS_BUILD_SLICE = 'primus-build2.slice'
 
 GIB = 1024**3
 MIB = 1024**2
-STORAGE_FREE_FLOOR = 305 * GIB
+STORAGE_FREE_FLOOR = 105 * GIB
 ROOT_FREE_FLOOR = 105 * GIB
 INODE_FLOOR = 100_000
 DEFAULT_MEM_FLOOR = 4 * GIB

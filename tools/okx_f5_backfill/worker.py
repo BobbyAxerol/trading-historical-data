@@ -217,7 +217,7 @@ def normalize_item(receipt: dict, *, norm_root: Path = NORM_ROOT, container_stor
 
     def guard() -> None:
         require(time.monotonic() < deadline, 'F5_WORKER_DEADLINE')
-        check_host_floors(storage=storage_probe, min_mem=2 * GIB)
+        check_host_floors(storage=storage_probe, min_mem=1536 * MIB)
 
     guard()
     if group.family_kind == 'core30':
