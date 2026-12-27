@@ -1,0 +1,378 @@
+{
+  "deadline_epoch": 1795935908,
+  "executable_source_zip_sha256": "59e000dea564caea0db227a97f86c0a2ba491e9085f4bf5a1f202f59a6b39a60",
+  "financial_manifest_sha256": "f2f41597400a3d4a9d4ef5b9b239ad165d3857229e1910168750aad2ac68cf52",
+  "financial_prep_token": "eb33326f8f687fb399206a4fada577a57e5a0d68bb827ba6e6ad90f7f678dae2",
+  "financial_source_zip_sha256": "760d7bcb5cc9e9fe916b3a5bf03771be14209bbf2a49449a4052d29415c07825",
+  "financial_worker_token": "a2aa2d7b4c4120f22bd3dee78caa6ded4c04fb38594cb600279450b4341d2119",
+  "first_epoch": 1795331851,
+  "max_gets": 20,
+  "max_response_bytes": 16777216,
+  "original60_proof_sha256": "dab53b75419c0dc45d4bc2f83b79d3673a3aa30612e3a32b5206f67dfa1e5c92",
+  "prep_end_epoch": 1795690800,
+  "proposal_sha256": "d7d927fd9f7480238c3e572541182a11e70230e1741c7ec49b8bd72969f6c54c",
+  "read_manifest_sha256": "fa7db6b2793b30458d78245560b00002a1c11f9e8da9ab71cd153cc6dfdab41c",
+  "requests": [
+    {
+      "instrument": {
+        "base": "BTC",
+        "expiry_ms": null,
+        "inst_id": "BTC-USDT-SWAP",
+        "inst_type": "SWAP",
+        "listed_ms": null,
+        "quote": "USDT"
+      },
+      "kind": "open_interest",
+      "params": {
+        "instId": "BTC-USDT-SWAP",
+        "limit": "100",
+        "period": "5m"
+      },
+      "path": "/api/v5/rubik/stat/contracts/open-interest-history",
+      "variant": "latest"
+    },
+    {
+      "instrument": {
+        "base": "BTC",
+        "expiry_ms": null,
+        "inst_id": "BTC-USDT-SWAP",
+        "inst_type": "SWAP",
+        "listed_ms": null,
+        "quote": "USDT"
+      },
+      "kind": "account_long_short",
+      "params": {
+        "instId": "BTC-USDT-SWAP",
+        "limit": "100",
+        "period": "5m"
+      },
+      "path": "/api/v5/rubik/stat/contracts/long-short-account-ratio-contract",
+      "variant": "latest"
+    },
+    {
+      "instrument": {
+        "base": "BTC",
+        "expiry_ms": null,
+        "inst_id": "BTC-USDT-SWAP",
+        "inst_type": "SWAP",
+        "listed_ms": null,
+        "quote": "USDT"
+      },
+      "kind": "top_account_long_short",
+      "params": {
+        "instId": "BTC-USDT-SWAP",
+        "limit": "100",
+        "period": "5m"
+      },
+      "path": "/api/v5/rubik/stat/contracts/long-short-account-ratio-contract-top-trader",
+      "variant": "latest"
+    },
+    {
+      "instrument": {
+        "base": "BTC",
+        "expiry_ms": null,
+        "inst_id": "BTC-USDT-SWAP",
+        "inst_type": "SWAP",
+        "listed_ms": null,
+        "quote": "USDT"
+      },
+      "kind": "top_position_long_short",
+      "params": {
+        "instId": "BTC-USDT-SWAP",
+        "limit": "100",
+        "period": "5m"
+      },
+      "path": "/api/v5/rubik/stat/contracts/long-short-position-ratio-contract-top-trader",
+      "variant": "latest"
+    },
+    {
+      "instrument": {
+        "base": "ETH",
+        "expiry_ms": null,
+        "inst_id": "ETH-USDT-SWAP",
+        "inst_type": "SWAP",
+        "listed_ms": null,
+        "quote": "USDT"
+      },
+      "kind": "open_interest",
+      "params": {
+        "instId": "ETH-USDT-SWAP",
+        "limit": "100",
+        "period": "5m"
+      },
+      "path": "/api/v5/rubik/stat/contracts/open-interest-history",
+      "variant": "latest"
+    },
+    {
+      "instrument": {
+        "base": "ETH",
+        "expiry_ms": null,
+        "inst_id": "ETH-USDT-SWAP",
+        "inst_type": "SWAP",
+        "listed_ms": null,
+        "quote": "USDT"
+      },
+      "kind": "account_long_short",
+      "params": {
+        "instId": "ETH-USDT-SWAP",
+        "limit": "100",
+        "period": "5m"
+      },
+      "path": "/api/v5/rubik/stat/contracts/long-short-account-ratio-contract",
+      "variant": "latest"
+    },
+    {
+      "instrument": {
+        "base": "ETH",
+        "expiry_ms": null,
+        "inst_id": "ETH-USDT-SWAP",
+        "inst_type": "SWAP",
+        "listed_ms": null,
+        "quote": "USDT"
+      },
+      "kind": "top_account_long_short",
+      "params": {
+        "instId": "ETH-USDT-SWAP",
+        "limit": "100",
+        "period": "5m"
+      },
+      "path": "/api/v5/rubik/stat/contracts/long-short-account-ratio-contract-top-trader",
+      "variant": "latest"
+    },
+    {
+      "instrument": {
+        "base": "ETH",
+        "expiry_ms": null,
+        "inst_id": "ETH-USDT-SWAP",
+        "inst_type": "SWAP",
+        "listed_ms": null,
+        "quote": "USDT"
+      },
+      "kind": "top_position_long_short",
+      "params": {
+        "instId": "ETH-USDT-SWAP",
+        "limit": "100",
+        "period": "5m"
+      },
+      "path": "/api/v5/rubik/stat/contracts/long-short-position-ratio-contract-top-trader",
+      "variant": "latest"
+    },
+    {
+      "instrument": {
+        "base": "SOL",
+        "expiry_ms": null,
+        "inst_id": "SOL-USDT-SWAP",
+        "inst_type": "SWAP",
+        "listed_ms": null,
+        "quote": "USDT"
+      },
+      "kind": "open_interest",
+      "params": {
+        "instId": "SOL-USDT-SWAP",
+        "limit": "100",
+        "period": "5m"
+      },
+      "path": "/api/v5/rubik/stat/contracts/open-interest-history",
+      "variant": "latest"
+    },
+    {
+      "instrument": {
+        "base": "SOL",
+        "expiry_ms": null,
+        "inst_id": "SOL-USDT-SWAP",
+        "inst_type": "SWAP",
+        "listed_ms": null,
+        "quote": "USDT"
+      },
+      "kind": "account_long_short",
+      "params": {
+        "instId": "SOL-USDT-SWAP",
+        "limit": "100",
+        "period": "5m"
+      },
+      "path": "/api/v5/rubik/stat/contracts/long-short-account-ratio-contract",
+      "variant": "latest"
+    },
+    {
+      "instrument": {
+        "base": "SOL",
+        "expiry_ms": null,
+        "inst_id": "SOL-USDT-SWAP",
+        "inst_type": "SWAP",
+        "listed_ms": null,
+        "quote": "USDT"
+      },
+      "kind": "top_account_long_short",
+      "params": {
+        "instId": "SOL-USDT-SWAP",
+        "limit": "100",
+        "period": "5m"
+      },
+      "path": "/api/v5/rubik/stat/contracts/long-short-account-ratio-contract-top-trader",
+      "variant": "latest"
+    },
+    {
+      "instrument": {
+        "base": "SOL",
+        "expiry_ms": null,
+        "inst_id": "SOL-USDT-SWAP",
+        "inst_type": "SWAP",
+        "listed_ms": null,
+        "quote": "USDT"
+      },
+      "kind": "top_position_long_short",
+      "params": {
+        "instId": "SOL-USDT-SWAP",
+        "limit": "100",
+        "period": "5m"
+      },
+      "path": "/api/v5/rubik/stat/contracts/long-short-position-ratio-contract-top-trader",
+      "variant": "latest"
+    },
+    {
+      "instrument": {
+        "base": "BNB",
+        "expiry_ms": null,
+        "inst_id": "BNB-USDT-SWAP",
+        "inst_type": "SWAP",
+        "listed_ms": null,
+        "quote": "USDT"
+      },
+      "kind": "open_interest",
+      "params": {
+        "instId": "BNB-USDT-SWAP",
+        "limit": "100",
+        "period": "5m"
+      },
+      "path": "/api/v5/rubik/stat/contracts/open-interest-history",
+      "variant": "latest"
+    },
+    {
+      "instrument": {
+        "base": "BNB",
+        "expiry_ms": null,
+        "inst_id": "BNB-USDT-SWAP",
+        "inst_type": "SWAP",
+        "listed_ms": null,
+        "quote": "USDT"
+      },
+      "kind": "account_long_short",
+      "params": {
+        "instId": "BNB-USDT-SWAP",
+        "limit": "100",
+        "period": "5m"
+      },
+      "path": "/api/v5/rubik/stat/contracts/long-short-account-ratio-contract",
+      "variant": "latest"
+    },
+    {
+      "instrument": {
+        "base": "BNB",
+        "expiry_ms": null,
+        "inst_id": "BNB-USDT-SWAP",
+        "inst_type": "SWAP",
+        "listed_ms": null,
+        "quote": "USDT"
+      },
+      "kind": "top_account_long_short",
+      "params": {
+        "instId": "BNB-USDT-SWAP",
+        "limit": "100",
+        "period": "5m"
+      },
+      "path": "/api/v5/rubik/stat/contracts/long-short-account-ratio-contract-top-trader",
+      "variant": "latest"
+    },
+    {
+      "instrument": {
+        "base": "BNB",
+        "expiry_ms": null,
+        "inst_id": "BNB-USDT-SWAP",
+        "inst_type": "SWAP",
+        "listed_ms": null,
+        "quote": "USDT"
+      },
+      "kind": "top_position_long_short",
+      "params": {
+        "instId": "BNB-USDT-SWAP",
+        "limit": "100",
+        "period": "5m"
+      },
+      "path": "/api/v5/rubik/stat/contracts/long-short-position-ratio-contract-top-trader",
+      "variant": "latest"
+    },
+    {
+      "instrument": {
+        "base": "DOGE",
+        "expiry_ms": null,
+        "inst_id": "DOGE-USDT-SWAP",
+        "inst_type": "SWAP",
+        "listed_ms": null,
+        "quote": "USDT"
+      },
+      "kind": "open_interest",
+      "params": {
+        "instId": "DOGE-USDT-SWAP",
+        "limit": "100",
+        "period": "5m"
+      },
+      "path": "/api/v5/rubik/stat/contracts/open-interest-history",
+      "variant": "latest"
+    },
+    {
+      "instrument": {
+        "base": "DOGE",
+        "expiry_ms": null,
+        "inst_id": "DOGE-USDT-SWAP",
+        "inst_type": "SWAP",
+        "listed_ms": null,
+        "quote": "USDT"
+      },
+      "kind": "account_long_short",
+      "params": {
+        "instId": "DOGE-USDT-SWAP",
+        "limit": "100",
+        "period": "5m"
+      },
+      "path": "/api/v5/rubik/stat/contracts/long-short-account-ratio-contract",
+      "variant": "latest"
+    },
+    {
+      "instrument": {
+        "base": "DOGE",
+        "expiry_ms": null,
+        "inst_id": "DOGE-USDT-SWAP",
+        "inst_type": "SWAP",
+        "listed_ms": null,
+        "quote": "USDT"
+      },
+      "kind": "top_account_long_short",
+      "params": {
+        "instId": "DOGE-USDT-SWAP",
+        "limit": "100",
+        "period": "5m"
+      },
+      "path": "/api/v5/rubik/stat/contracts/long-short-account-ratio-contract-top-trader",
+      "variant": "latest"
+    },
+    {
+      "instrument": {
+        "base": "DOGE",
+        "expiry_ms": null,
+        "inst_id": "DOGE-USDT-SWAP",
+        "inst_type": "SWAP",
+        "listed_ms": null,
+        "quote": "USDT"
+      },
+      "kind": "top_position_long_short",
+      "params": {
+        "instId": "DOGE-USDT-SWAP",
+        "limit": "100",
+        "period": "5m"
+      },
+      "path": "/api/v5/rubik/stat/contracts/long-short-position-ratio-contract-top-trader",
+      "variant": "latest"
+    }
+  ],
+  "schema": "HMD_F4_DATED_HOST_RENEWAL_V1"
+}

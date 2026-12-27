@@ -1,0 +1,11 @@
+# Reuse the verified operational dependency layer. The current collector lock
+# includes vnai==2.5.6, which the registry no longer serves; maintenance must
+# not silently upgrade a working provider library to work around that outage.
+# Before building, verify this local base resolves to:
+# sha256:74f5bf833593f48aa023109ea4906cd1e1c2747ccb944b4f642b554a28ead375
+FROM primus-historical-market-data:phase-g-7bc78fe53718
+LABEL org.primus.maintenance.base-image-id="sha256:74f5bf833593f48aa023109ea4906cd1e1c2747ccb944b4f642b554a28ead375"
+COPY . /app
+COPY docker/entrypoint.sh /usr/local/bin/primus-hmd-gate
+RUN chmod 0555 /usr/local/bin/primus-hmd-gate
+ENTRYPOINT ["/usr/local/bin/primus-hmd-gate"]

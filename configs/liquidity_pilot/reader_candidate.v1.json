@@ -1,0 +1,51 @@
+{
+  "contract_id": "hmd.okx.liquidity.reader.candidate.v1",
+  "status": "PRIVATE_PREPARATION_NOT_CONSUMER_RELEASE",
+  "collector_schema": "hmd.okx.liquidity.v1",
+  "implementation": "collectors.okx.liquidity_pilot.reader_candidate.PrivateLiquidityParquetReader.page",
+  "public_data_loader_export": false,
+  "network": false,
+  "runtime_writes": false,
+  "index": "existing_private_sqlite_readonly_for_preparation_only",
+  "canonical_release_requires": "immutable_reader_accessible_index_and_separate_additive_manifest_acceptance",
+  "selection": {
+    "required": ["dataset", "instrument", "start_ms", "end_ms"],
+    "range": "[start_ms,end_ms)",
+    "time_unit": "UTC_milliseconds",
+    "candle_bar_required": ["1m", "1Dutc"],
+    "order": ["event_ts_ms", "row_id"],
+    "order_is_historical_availability": false,
+    "revisions": "preserve_all_never_silently_choose_latest"
+  },
+  "pagination": {
+    "kind": "opaque_query_bound_keyset",
+    "snapshot": ["collection_identity", "max_record_id", "max_materialized_part_rowid"],
+    "new_backfill_or_materialization": "excluded_until_new_query",
+    "default_rows": 512,
+    "maximum_rows": 4096,
+    "default_output_bytes": 1048576,
+    "minimum_output_bytes": 262144,
+    "maximum_output_bytes": 8388608,
+    "maximum_part_file_bytes": 33554432,
+    "maximum_part_arrow_bytes": 16777216,
+    "maximum_checksums_per_page_bytes": 134217728,
+    "cooperative_page_seconds": 10,
+    "automatic_retry": false
+  },
+  "financial_types": "Decimal128(38,18); signed_spread_prices; native_product_quantity_units",
+  "integrity": "full_selected_part_SHA256_and_exact_registered_schema_footer_receipt_before_read",
+  "capabilities": {
+    "rfq_package": "PUBLIC_EXECUTION_NOT_FIRM_QUOTE",
+    "rfq_leg": "COMPLETE_PACKAGE_LEGS_INCLUDING_MIXED_UNDERLYING",
+    "rfq_known_time": "MODELED_EVENT_PLUS_15_MINUTES_NOT_OBSERVED_PUBLICATION",
+    "rfq_exact_historical_quote_replay": false,
+    "nitro_candle": "CONFIRMED_NATIVE_SIGNED_SPREAD_OHLCV_NOT_EXECUTABLE_BOOK",
+    "nitro_book_l5": "OBSERVED_NATIVE_SNAPSHOT_UP_TO_FIVE_LEVELS_PER_SIDE_WITH_EXPLICIT_GAPS",
+    "nitro_trade": "NATIVE_OBSERVED_TRADE_ONLY_IF_ACTUALLY_CAPTURED",
+    "nitro_metadata": "CURRENT_CATALOGUE_OBSERVATION_NOT_VINTAGE_RULE_PROOF",
+    "nitro_historical_continuous_book": false,
+    "nitro_sample_book_l5": "EXCLUDED_SOURCE_QUALIFICATION_BLOCKED",
+    "queue_fill_latency_or_economic_conversion": false
+  },
+  "not_authorized": ["public_release", "shared_wheel_or_environment_install", "permanent_incremental_service", "raw_prune", "new_provider_requests", "QuantBT_code_changes"]
+}

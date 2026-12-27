@@ -86,12 +86,12 @@ if [ "${PRIMUS_HMD_STAGED_BINANCE_FUTURES_METRICS_5M_APPROVED:-}" = "approved" ]
   && [ "${8:-}" = "--no-legacy" ] \
   && [ "${9:-}" = "--no-vision" ] \
   && [ "${10:-}" = "--rest-tail-days" ] \
-  && [ "${11:-}" = "1" ] \
+  && [ "${11:-}" = "29" ] \
   && [ "${12:-}" = "--rest-overlap-hours" ] \
-  && [ "${13:-}" = "1" ] \
+  && [ "${13:-}" = "24" ] \
   && [ "${14:-}" = "--no-validate" ] \
   && [ "${15:-}" = "--sleep" ] \
-  && [ "${16:-}" = "21600" ] \
+  && [ "${16:-}" = "300" ] \
   && [ "$#" -eq 16 ]; then
   exec "$@"
 fi
@@ -293,7 +293,7 @@ if [ "${PRIMUS_HMD_PHASE_G_BINANCE_FUTURES_METRICS_5M_ETHUSDT_APPROVED:-}" = "ap
 fi
 
 if [ "${PRIMUS_HMD_STAGED_BINANCE_FUTURES_METRICS_5M_ETHUSDT_APPROVED:-}" = "approved" ] \
-  && [ "$*" = "python -m collectors.binance_futures_metrics_5m --mode live --symbols ETHUSDT --no-legacy --no-vision --rest-tail-days 1 --rest-overlap-hours 1 --no-validate --sleep 21600" ]; then
+  && [ "$*" = "python -m collectors.binance_futures_metrics_5m --mode live --symbols ETHUSDT --no-legacy --no-vision --rest-tail-days 29 --rest-overlap-hours 24 --no-validate --sleep 300" ]; then
   exec "$@"
 fi
 
@@ -362,6 +362,30 @@ if [ "${PRIMUS_HMD_PHASE_10_DERIBIT_OPERATIONS_APPROVED:-}" = "approved" ] \
   && [ "$*" = "python -m collectors.deribit_option_trades storage-report --version v1 --json" ]; then
   exec "$@"
 fi
+
+# Owner-approved 2026-10-12 remediation. Each job/mode checks a separate
+# approval in the module; no arbitrary collector command can use this gate.
+case "$*" in
+  "python -m collectors.data_health_maintenance --job btc_oi --mode once"|\
+  "python -m collectors.data_health_maintenance --job vn30_stitch --mode once"|\
+  "python -m collectors.data_health_maintenance --job vn30_stitch --mode live"|\
+  "python -m collectors.data_health_maintenance --job binance_daily --mode once"|\
+  "python -m collectors.data_health_maintenance --job binance_daily --mode live"|\
+  "python -m collectors.data_health_maintenance --job vn_daily --mode once"|\
+  "python -m collectors.data_health_maintenance --job vn_daily --mode live")
+    exec "$@"
+    ;;
+esac
+
+# Owner-approved native repairs, explicitly excluding Spot and Deribit.
+case "$*" in
+  "python -m collectors.native_gap_repair --job metrics_rest"|\
+  "python -m collectors.native_gap_repair --job binance"|\
+  "python -m collectors.native_gap_repair --job vn_coverage"|\
+  "python -m collectors.native_gap_repair --job vn30_audit")
+    exec "$@"
+    ;;
+esac
 
 # The only pre-B0 writer exception is the owner-approved, one-shot bounded
 # seed.  `tools/run_b0_seed.sh` supplies both values transiently and invokes

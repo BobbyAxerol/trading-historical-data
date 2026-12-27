@@ -1,0 +1,33 @@
+{
+  "status": "PROPOSED_NOT_OWNER_APPROVED",
+  "action": "H07_B_OFFLINE_NATIVE_DERIVATIVES30",
+  "input_root": "/srv/primus/historical-market-data/state/okx_historical",
+  "inventory_relative": "phase_h09_raw30/20261005-20261103/inventory.json",
+  "inventory_sha256": "e11882e63158274407964966ea5e4702e57070887578793897501aba73498120",
+  "manifest_sha256": "7e5564278c5df24a115c5c4d3887a5eaf0f96bd4084e5d81d84949e1c311be63",
+  "qualified_run": "phase_h05_h10/20261109T075201Z",
+  "qualified_result_sha256": "f356752830120a1237b8de911dee58b033eed2ab3a066fceb34ba46722c05e1b",
+  "image": "sha256:3ebae59378b6808c001cc051eea7a90f8d63d81ae61338546bd25982dc307f45",
+  "output_relative": "phase_h07_derivatives30/20261005-20261103-v1",
+  "deadline_utc": "2026-11-10T12:00:00+00:00",
+  "limits": {
+    "cpus": 2,
+    "ram_bytes": 4294967296,
+    "pids": 128,
+    "tmpfs_bytes": 805306368,
+    "setup_wall_seconds": 240,
+    "wall_seconds": 43200,
+    "cpu_seconds": 48000,
+    "expanded_bytes": 549755813888,
+    "output_bytes": 34359738368,
+    "free_floor_bytes": 112742891520,
+    "public_requests": 0,
+    "new_archive_files": 0,
+    "worker_concurrency": 1,
+    "decoded_group_bytes": 8388608
+  },
+  "shared_release": false,
+  "consumer_install": false,
+  "raw_delete": false,
+  "new_image": false
+}

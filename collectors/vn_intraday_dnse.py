@@ -110,11 +110,11 @@ def _parse_ohlc(data: dict[str, Any], symbol: str, *, asset_type: Literal["stock
     df["high"] = pd.to_numeric(df["high"], errors="coerce").astype("float64")
     df["low"] = pd.to_numeric(df["low"], errors="coerce").astype("float64")
     df["close"] = pd.to_numeric(df["close"], errors="coerce").astype("float64")
-    df["volume"] = pd.to_numeric(df["volume"], errors="coerce").fillna(0).astype("int64")
+    df["volume"] = pd.to_numeric(df["volume"], errors="coerce").astype("Int64")
     df["source"] = "dnse"
     df["ingested_at"] = utc_now_iso()
 
-    df = df.dropna(subset=["open", "high", "low", "close"])
+    df = df.dropna(subset=["open", "high", "low", "close", "volume"])
     df = df[df["volume"] >= 0]
 
     cols = ["time", "symbol", "open", "high", "low", "close", "volume", "source", "ingested_at"]

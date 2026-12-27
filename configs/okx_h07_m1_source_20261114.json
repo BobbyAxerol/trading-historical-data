@@ -1,0 +1,35 @@
+{
+  "book_sha256": "30819a5c6fd804f67a12421fa6d0db2b7750693086d7f24c00351c48069ced84",
+  "caps": {
+    "address_space_bytes": 1073741824,
+    "output_bytes": 2097152,
+    "prep_cpu_debit": 120,
+    "prep_read_debit": 134217728,
+    "process_cpu_seconds": 45,
+    "process_read_bytes": 335544320,
+    "process_wall_seconds": 120,
+    "retries": 0,
+    "starts": 1,
+    "tail_cpu_reserve": 15,
+    "tail_read_reserve": 67108864,
+    "total_cpu_seconds": 180,
+    "total_read_bytes": 536870912
+  },
+  "hard_deadline_epoch": 1794688800,
+  "manifest_sha256": "dfdf36ca6679109f7f6ebe87bdaeab3d0fb81b8c1d21974dc28a332ca9038ef8",
+  "prep_started_epoch": 1794684600,
+  "reader_artifact_sha256": "fd95ac1de9b0861254d54f0850854f1600bd4e4953b54c928c3fc579dc280c14",
+  "reference_sha256": "fa3b8ad3b99de98fbdeddaac7543848f72a504867daf6596875c5f19631aea3e",
+  "schema": "hmd-okx-h07-m1-source-v1",
+  "source_commit": "177270cfdba4b9e4e1945bef8d730df44a2e1359",
+  "source_sha256": {
+    "collectors/__init__.py": "0ace00b2923e0691bd9e603e53d778aad7d3b347b032585fbb005d163cf26125",
+    "collectors/okx/__init__.py": "f39f947ad7dddfd3cd9a895f9dba18e86322741e5d39e07c4c8d5498cbb7be2d",
+    "collectors/okx/catalog.py": "2a13642f592c450e9ed1bdef16ae38b26118455c6b020dd3094843ad737ee088",
+    "collectors/okx/core30.py": "39375f12d5e4e7de77920fc11fce1c8f158133b8eb56ebb058a3a294295ab568",
+    "collectors/okx/native_selection_acceptance.py": "eccd186c03e757af352a3c539d1527d7a54e68bcf0a00c66442deae3dbb0e467",
+    "collectors/okx/numeric_archive.py": "3e9f0c45c196091024ea32e5485da8374771d73c9b5f2dff8c8f6a7266bf437e",
+    "collectors/okx/option_prefilter.py": "5c17c67e48e5f64796dbe39b343dda1f4fdbcffbd988b7a9278937c8754252e1",
+    "tools/check_okx_h07_native_policy_20261114.py": "ca6e101fa3acab2fefddfcfa6b538a70033c46662064df942b6ecca27e7f1aeb"
+  }
+}

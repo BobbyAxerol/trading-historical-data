@@ -40,6 +40,14 @@ class FakeResponse:
             raise self._payload
         return self._payload
 
+    def iter_content(self, chunk_size):
+        body = b"invalid-json" if isinstance(self._payload, Exception) else json.dumps(self._payload).encode()
+        for offset in range(0, len(body), chunk_size):
+            yield body[offset:offset + chunk_size]
+
+    def close(self):
+        self.closed = True
+
 
 class EnvCase(unittest.TestCase):
     def setUp(self):

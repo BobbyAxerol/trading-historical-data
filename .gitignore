@@ -24,3 +24,14 @@ __pycache__/
 # Temporary files
 *.corrupt
 *.tmp
+
+# Build artifacts & wheels
+build/
+dist/
+*.egg-info/
+*.whl
+
+# Untracked local status / requirements notes
+HMD_CHECKPOINT50_AND_LIQUIDITY_STATUS_20261111.md
+OKX_RAW30_AND_VN30_OOM_STATUS_20261107.md
+QUANTBT_HISTORICAL_DATA_REQUIREMENTS_ARB_EXECUTION_V1_1_OKX_FIRST_VI(1).md

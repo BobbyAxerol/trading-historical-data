@@ -76,12 +76,12 @@ STAGED_TAIL_COMMANDS = {
         "--no-legacy",
         "--no-vision",
         "--rest-tail-days",
-        "1",
+        "29",
         "--rest-overlap-hours",
-        "1",
+        "24",
         "--no-validate",
         "--sleep",
-        "21600",
+        "300",
     ],
     "PRIMUS_HMD_STAGED_VN_DAILY_APPROVED": [
         "python",
@@ -339,6 +339,20 @@ class TestCollectorEntrypoint(unittest.TestCase):
                 extra_argument = self.run_entrypoint(*command, "--unreviewed", environment=approved)
                 self.assertEqual(extra_argument.returncode, 64)
 
+    def test_metrics_tail_rejects_superseded_bounds_and_cadence(self) -> None:
+        approval = "PRIMUS_HMD_STAGED_BINANCE_FUTURES_METRICS_5M_APPROVED"
+        for flag, superseded in [
+            ("--rest-tail-days", "1"),
+            ("--rest-overlap-hours", "1"),
+            ("--sleep", "21600"),
+        ]:
+            with self.subTest(flag=flag):
+                command = list(STAGED_TAIL_COMMANDS[approval])
+                command[command.index(flag) + 1] = superseded
+                result = self.run_entrypoint(*command, environment={approval: "approved"})
+                self.assertEqual(result.returncode, 64)
+
+    def test_crypto_tail_rejects_missing_symbol_scope(self) -> None:
         approved = {"PRIMUS_HMD_STAGED_CRYPTO_1M_APPROVED": "approved"}
 
         missing_symbol_scope = self.run_entrypoint(

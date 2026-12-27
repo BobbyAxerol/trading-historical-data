@@ -1,0 +1,292 @@
+{
+  "packet_id": "okx_h02_b1_metadata_v1",
+  "approval_status": "OWNER_APPROVED_FULL_H02_A_AND_B",
+  "approval_reference": "Owner: Tôi duyệt hết H02; làm đầy đủ theo phase plan và detailed guide. No H03/bulk/release authority.",
+  "provider_profile": "OKX_GLOBAL_PUBLIC",
+  "base_url": "https://openapi.okx.com",
+  "runtime_root": "/srv/primus/historical-market-data",
+  "write_subtree": "state/okx_historical/phase_h02",
+  "archive_downloads_allowed": false,
+  "canonical_writes_allowed": false,
+  "live_activation_allowed": false,
+  "allow_existing_health_exceptions": [
+    "expected_heartbeats"
+  ],
+  "limits": {
+    "http_attempts": 40,
+    "per_request_attempts": 2,
+    "rate_per_second": 1,
+    "socket_timeout_seconds": 10,
+    "wall_seconds": 600,
+    "response_bytes": 4194304,
+    "total_response_bytes": 67108864,
+    "max_backoff_seconds": 30,
+    "process_address_space_bytes": 4294967296,
+    "cpu_seconds": 120,
+    "cpu_affinity_count": 2,
+    "host_free_reserve_bytes": 107374182400,
+    "host_growth_allowance_bytes": 5368709120
+  },
+  "requests": [
+    {
+      "name": "registry-ETH-USDT",
+      "path": "/api/v5/public/instruments",
+      "params": {
+        "instType": "SPOT",
+        "instId": "ETH-USDT"
+      }
+    },
+    {
+      "name": "registry-BETH-ETH",
+      "path": "/api/v5/public/instruments",
+      "params": {
+        "instType": "SPOT",
+        "instId": "BETH-ETH"
+      }
+    },
+    {
+      "name": "registry-ETH-USDT-SWAP",
+      "path": "/api/v5/public/instruments",
+      "params": {
+        "instType": "SWAP",
+        "instId": "ETH-USDT-SWAP"
+      }
+    },
+    {
+      "name": "registry-ETH-USD-SWAP",
+      "path": "/api/v5/public/instruments",
+      "params": {
+        "instType": "SWAP",
+        "instId": "ETH-USD-SWAP"
+      }
+    },
+    {
+      "name": "registry-FUTURES",
+      "path": "/api/v5/public/instruments",
+      "params": {
+        "instType": "FUTURES",
+        "instFamily": "ETH-USD"
+      }
+    },
+    {
+      "name": "registry-OPTION",
+      "path": "/api/v5/public/instruments",
+      "params": {
+        "instType": "OPTION",
+        "instFamily": "ETH-USD"
+      }
+    },
+    {
+      "name": "book-SPOT-ETH-USDT-2025-01-02",
+      "path": "/api/v5/public/market-data-history",
+      "params": {
+        "module": "4",
+        "instType": "SPOT",
+        "instIdList": "ETH-USDT",
+        "dateAggrType": "daily",
+        "begin": "1735776000000",
+        "end": "1735776000000"
+      }
+    },
+    {
+      "name": "book-SPOT-BETH-ETH-2025-01-02",
+      "path": "/api/v5/public/market-data-history",
+      "params": {
+        "module": "4",
+        "instType": "SPOT",
+        "instIdList": "BETH-ETH",
+        "dateAggrType": "daily",
+        "begin": "1735776000000",
+        "end": "1735776000000"
+      }
+    },
+    {
+      "name": "book-SWAP-ETH-USDT-2025-01-02",
+      "path": "/api/v5/public/market-data-history",
+      "params": {
+        "module": "4",
+        "instType": "SWAP",
+        "instFamilyList": "ETH-USDT",
+        "dateAggrType": "daily",
+        "begin": "1735776000000",
+        "end": "1735776000000"
+      }
+    },
+    {
+      "name": "book-SWAP-ETH-USD-2025-01-02",
+      "path": "/api/v5/public/market-data-history",
+      "params": {
+        "module": "4",
+        "instType": "SWAP",
+        "instFamilyList": "ETH-USD",
+        "dateAggrType": "daily",
+        "begin": "1735776000000",
+        "end": "1735776000000"
+      }
+    },
+    {
+      "name": "book-FUTURES-ETH-USD-2025-01-02",
+      "path": "/api/v5/public/market-data-history",
+      "params": {
+        "module": "4",
+        "instType": "FUTURES",
+        "instFamilyList": "ETH-USD",
+        "dateAggrType": "daily",
+        "begin": "1735776000000",
+        "end": "1735776000000"
+      }
+    },
+    {
+      "name": "book-OPTION-ETH-USD-2025-01-02",
+      "path": "/api/v5/public/market-data-history",
+      "params": {
+        "module": "4",
+        "instType": "OPTION",
+        "instFamilyList": "ETH-USD",
+        "dateAggrType": "daily",
+        "begin": "1735776000000",
+        "end": "1735776000000"
+      }
+    },
+    {
+      "name": "book-SPOT-ETH-USDT-2026-11-01",
+      "path": "/api/v5/public/market-data-history",
+      "params": {
+        "module": "4",
+        "instType": "SPOT",
+        "instIdList": "ETH-USDT",
+        "dateAggrType": "daily",
+        "begin": "1793491200000",
+        "end": "1793491200000"
+      }
+    },
+    {
+      "name": "book-SPOT-BETH-ETH-2026-11-01",
+      "path": "/api/v5/public/market-data-history",
+      "params": {
+        "module": "4",
+        "instType": "SPOT",
+        "instIdList": "BETH-ETH",
+        "dateAggrType": "daily",
+        "begin": "1793491200000",
+        "end": "1793491200000"
+      }
+    },
+    {
+      "name": "book-SWAP-ETH-USDT-2026-11-01",
+      "path": "/api/v5/public/market-data-history",
+      "params": {
+        "module": "4",
+        "instType": "SWAP",
+        "instFamilyList": "ETH-USDT",
+        "dateAggrType": "daily",
+        "begin": "1793491200000",
+        "end": "1793491200000"
+      }
+    },
+    {
+      "name": "book-SWAP-ETH-USD-2026-11-01",
+      "path": "/api/v5/public/market-data-history",
+      "params": {
+        "module": "4",
+        "instType": "SWAP",
+        "instFamilyList": "ETH-USD",
+        "dateAggrType": "daily",
+        "begin": "1793491200000",
+        "end": "1793491200000"
+      }
+    },
+    {
+      "name": "book-FUTURES-ETH-USD-2026-11-01",
+      "path": "/api/v5/public/market-data-history",
+      "params": {
+        "module": "4",
+        "instType": "FUTURES",
+        "instFamilyList": "ETH-USD",
+        "dateAggrType": "daily",
+        "begin": "1793491200000",
+        "end": "1793491200000"
+      }
+    },
+    {
+      "name": "book-OPTION-ETH-USD-2026-11-01",
+      "path": "/api/v5/public/market-data-history",
+      "params": {
+        "module": "4",
+        "instType": "OPTION",
+        "instFamilyList": "ETH-USD",
+        "dateAggrType": "daily",
+        "begin": "1793491200000",
+        "end": "1793491200000"
+      }
+    },
+    {
+      "name": "nonbook-module-1",
+      "path": "/api/v5/public/market-data-history",
+      "params": {
+        "module": "1",
+        "instType": "SPOT",
+        "instIdList": "ETH-USDT",
+        "dateAggrType": "daily",
+        "begin": "1793462400000",
+        "end": "1793462400000"
+      }
+    },
+    {
+      "name": "nonbook-module-2",
+      "path": "/api/v5/public/market-data-history",
+      "params": {
+        "module": "2",
+        "instType": "SPOT",
+        "instIdList": "ETH-USDT",
+        "dateAggrType": "daily",
+        "begin": "1793462400000",
+        "end": "1793462400000"
+      }
+    },
+    {
+      "name": "nonbook-funding-month",
+      "path": "/api/v5/public/market-data-history",
+      "params": {
+        "module": "3",
+        "instType": "SWAP",
+        "instFamilyList": "ETH-USDT",
+        "dateAggrType": "monthly",
+        "begin": "1735660800000",
+        "end": "1735660800000"
+      }
+    },
+    {
+      "name": "nonbook-borrow",
+      "path": "/api/v5/public/market-data-history",
+      "params": {
+        "module": "11",
+        "instType": "SPOT",
+        "instIdList": "ANY",
+        "dateAggrType": "daily",
+        "begin": "1793462400000",
+        "end": "1793462400000"
+      }
+    },
+    {
+      "name": "reference-2025-01-03",
+      "path": "/api/v5/market/history-index-candles",
+      "params": {
+        "instId": "ETH-USD",
+        "bar": "1m",
+        "limit": "100",
+        "after": "1735862400000"
+      }
+    },
+    {
+      "name": "reference-2026-11-02",
+      "path": "/api/v5/market/history-index-candles",
+      "params": {
+        "instId": "ETH-USD",
+        "bar": "1m",
+        "limit": "100",
+        "after": "1793577600000"
+      }
+    }
+  ]
+}

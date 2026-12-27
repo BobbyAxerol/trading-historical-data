@@ -58,6 +58,13 @@ Không tự đổi tên `count_*` thành `account_*` hoặc `sum_*` thành `posi
 
 ## Sync Logic
 
+Current BTC/ETH runtime and repair acceptance are described in
+[METRICS_RUNTIME_RECOVERY_2026-10-12.md](METRICS_RUNTIME_RECOVERY_2026-10-12.md).
+Only BTCUSDT/ETHUSDT are released in the current scope; the wider config
+example is not permission to start other symbols or import legacy data.
+Both scoped tails run every 300 seconds with 24-hour overlap and a 29-day
+native REST horizon, plus six-hour adaptive recent-gap reconciliation.
+
 Collector [`collectors/binance_futures_metrics_5m.py`](collectors/binance_futures_metrics_5m.py) chạy theo thứ tự:
 
 1. Optional legacy seed từ `/root/bobby/pool_alpha/Arbops/binance_basis_arb/data_storage/*_metrics_synced.csv.gz` nếu file tồn tại.
@@ -72,9 +79,16 @@ Collector [`collectors/binance_futures_metrics_5m.py`](collectors/binance_future
 
 Binance Vision metrics daily ZIP thường chứa `00:05` của ngày file tới `00:00` của ngày kế tiếp. Vì vậy coverage repair luôn xét cả file liền trước khi một calendar day bị thiếu bucket `00:00`.
 
-REST tail chỉ là lớp bù đuôi cho perpetual; khi Binance Vision publish file daily, vòng sau vẫn quét coverage và dedupe theo `symbol,time`, nên storage không bị duplicate.
+Runtime BTC/ETH hiện chỉ chạy REST (`--no-legacy --no-vision`), không tự quét
+Vision hay normalize toàn bộ lịch sử mỗi vòng. Repair archive là one-shot
+được duyệt riêng. Cả hai đường ghi dùng chung lock và merge theo `symbol,time`,
+không tạo duplicate hay dùng row partial để ghi đè row đầy đủ.
 
-Một REST response thiếu một hoặc nhiều metric không được phép ghi đè một row Vision hoàn chỉnh. Collector ghi warning, bỏ row REST partial đó và thử lại ở overlap kế tiếp.
+REST partial không được ghi đè giá trị đã có. Row mới chỉ cần cả OI/OI-value
+có thật; ratio có thể nullable trong lúc chờ nguồn publish. Vòng overlap sau
+bù từng ô null tại cùng timestamp, giữ nguyên mọi ô đã có giá trị. Không
+forward-fill hay chuyển giá trị sang timestamp khác. Per-symbol heartbeat
+và audit phân biệt gap nội bộ với đuôi còn chờ publish.
 
 ## Upstream Availability And Phase D Audit
 
@@ -105,7 +119,7 @@ Evidence canonical là
 from data_loader import BinanceFuturesMetrics5m
 
 metrics = BinanceFuturesMetrics5m().load(
-    symbols=["BTCUSDT", "ETHUSDT", "LINKUSDT"],
+    symbols=["BTCUSDT", "ETHUSDT"],
     check_val=True,
 )
 

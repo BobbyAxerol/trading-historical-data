@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import math
 from dataclasses import dataclass
 from typing import Literal
@@ -36,6 +37,8 @@ class DChartFetchResult:
 
 
 class VndirectDChartProvider:
+    MAX_RESPONSE_BYTES = 8 * 1024 * 1024
+    MAX_ROWS = 100_000
     BASE_URL = "https://dchart-api.vndirect.com.vn/dchart/history"
     SYMBOL = "VN30F1M"
     SOURCE = "vndirect_dchart"
@@ -74,20 +77,32 @@ class VndirectDChartProvider:
         }
 
         try:
-            response = self.session.get(self.BASE_URL, params=params, timeout=self.timeout, allow_redirects=True)
+            response = self.session.get(self.BASE_URL, params=params, timeout=self.timeout, allow_redirects=True, stream=True)
         except requests.RequestException as exc:
             return self._failure("network_error", requested_start, requested_end, None, f"{type(exc).__name__}: {exc}")
 
-        if response.status_code == 429:
-            retry_after = response.headers.get("Retry-After")
-            return self._failure("rate_limited", requested_start, requested_end, response.status_code, retry_after)
-        if response.status_code != 200:
-            return self._failure("http_error", requested_start, requested_end, response.status_code, response.text[:500])
-
         try:
-            payload = response.json()
+            if response.status_code == 429:
+                return self._failure("rate_limited", requested_start, requested_end, 429, response.headers.get("Retry-After"))
+            if response.status_code != 200:
+                return self._failure("http_error", requested_start, requested_end, response.status_code, "non-200 provider response")
+            length = response.headers.get("Content-Length")
+            if length is not None and int(length) > self.MAX_RESPONSE_BYTES:
+                raise ValueError("response exceeds byte limit")
+            body = bytearray()
+            for chunk in response.iter_content(chunk_size=64 * 1024):
+                if len(body) + len(chunk) > self.MAX_RESPONSE_BYTES:
+                    raise ValueError("decoded response exceeds byte limit")
+                body.extend(chunk)
+            payload = json.loads(body)
+            if not isinstance(payload, dict):
+                raise ValueError("JSON root must be an object")
+        except requests.RequestException as exc:
+            return self._failure("network_error", requested_start, requested_end, response.status_code, f"{type(exc).__name__}: {exc}")
         except ValueError as exc:
             return self._failure("schema_error", requested_start, requested_end, response.status_code, f"invalid JSON: {exc}")
+        finally:
+            response.close()
 
         if payload.get("s") == "no_data":
             return DChartFetchResult(
@@ -107,6 +122,8 @@ class VndirectDChartProvider:
         missing = [key for key in required if key not in payload]
         if missing:
             return self._failure("schema_error", requested_start, requested_end, response.status_code, f"missing fields: {missing}")
+        if any(not isinstance(payload[key], list) or len(payload[key]) > self.MAX_ROWS for key in required):
+            return self._failure("schema_error", requested_start, requested_end, response.status_code, "invalid arrays or row limit exceeded")
         lengths = {len(payload[key]) for key in required}
         if len(lengths) != 1:
             return self._failure("schema_error", requested_start, requested_end, response.status_code, f"array lengths differ: {sorted(lengths)}")

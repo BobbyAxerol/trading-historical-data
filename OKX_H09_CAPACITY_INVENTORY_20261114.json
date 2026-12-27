@@ -1,0 +1,65 @@
+{
+  "at_utc": "2026-11-14T12:50:44.773676+00:00",
+  "before2025_or_btc": false,
+  "capacity_days_keep_raw_at_mean": 361,
+  "conservative_30day_batch_2x_mean_bytes": 138717818186,
+  "groups": [
+    {
+      "days": 30,
+      "max_raw_plus_parquet_day_bytes": 172955,
+      "parquet_bytes": 961368,
+      "product": "BETH-ETH",
+      "raw_bytes": 1163957
+    },
+    {
+      "days": 30,
+      "max_raw_plus_parquet_day_bytes": 313377623,
+      "parquet_bytes": 2993209494,
+      "product": "ETH-USD-SWAP",
+      "raw_bytes": 2826556948
+    },
+    {
+      "days": 30,
+      "max_raw_plus_parquet_day_bytes": 231305905,
+      "parquet_bytes": 2607878926,
+      "product": "ETH-USD-futureschain",
+      "raw_bytes": 2041417975
+    },
+    {
+      "days": 30,
+      "max_raw_plus_parquet_day_bytes": 1523511037,
+      "parquet_bytes": 16768889615,
+      "product": "ETH-USD-optionchain",
+      "raw_bytes": 11059459385
+    },
+    {
+      "days": 30,
+      "max_raw_plus_parquet_day_bytes": 364971795,
+      "parquet_bytes": 3199121720,
+      "product": "ETH-USDT",
+      "raw_bytes": 3281371612
+    },
+    {
+      "days": 30,
+      "max_raw_plus_parquet_day_bytes": 1302729481,
+      "parquet_bytes": 12724993002,
+      "product": "ETH-USDT-SWAP",
+      "raw_bytes": 11853885091
+    }
+  ],
+  "inference": "30day empirical mean NOT a guarantee; growth/composition vary",
+  "new_requests": 0,
+  "parquet30_bytes": 38295054125,
+  "parquet_to_compressed_raw_ratio": 1.2327849896430794,
+  "projected_remaining_keep_raw_bytes": 1507400290955,
+  "projected_remaining_parquet_only_bytes": 832279176317,
+  "raw30_bytes": 31063854968,
+  "raw_prune_assumed": false,
+  "remaining_days_2025_to_yesterday": 652,
+  "reserved_bytes": 327491256320,
+  "runtime_writes": 0,
+  "scope": "ALL_SIX_FULL_CHAIN_ETH_NATIVE_BOOK_GROUPS",
+  "status": "ACTUAL_STAT_SIX_GROUP_CAPACITY_NOT_FETCH_AUTHORITY",
+  "usable_bytes": 836275486720,
+  "volume_available_bytes": 1163766743040
+}
