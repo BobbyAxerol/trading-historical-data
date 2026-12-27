@@ -18,6 +18,57 @@ from loaders.deribit_options import (
     DeribitOptionTradesLoader,
     DeribitQuantBTAdapter,
 )
+from loaders.deribit_enrichment import (
+    DeribitAuditStatus,
+    DeribitDeliveryPrices,
+    DeribitDvol1h,
+    DeribitEthOptionSnapshots5m,
+    DeribitEthOptionTrades,
+    DeribitFuturesFlow,
+    DeribitFuturesOhlcv1h,
+    DeribitHv1h,
+    DeribitIvSurface5m,
+    DeribitOptionChain5m,
+    DeribitOptionGreeks5m,
+    DeribitPerpFunding1h,
+    DeribitPerpOhlcv5m,
+    DeribitUsdcOptions,
+)
+from loaders.binance_vision import (
+    BinanceVisionBasis1m,
+    BinanceVisionCoinM,
+    BinanceVisionFunding,
+    BinanceVisionMetrics5m,
+    BinanceVisionOrderflow1m,
+)
+from loaders.macro_onchain import (
+    BtcEthNetwork1d,
+    CboeVolatilityDaily,
+    CboeVxTermStructure,
+    CoinMetricsOnchain,
+    DefiLlamaOnchain,
+    YahooCrossAssetDaily,
+)
+from loaders.cross_venue_perps import (
+    BybitPerps,
+    CrossExchangeLiquidations,
+    HyperliquidPerps,
+    LiveOptionChains5m,
+)
+from loaders.okx_extended import (
+    OkxBorrowRatesFull1h,
+    OkxDeliveryFutures1m,
+    OkxRubikMetricsHistory,
+)
+from loaders.okx_arbops import (
+    OkxArbopsOhlcv1m,
+    OkxFundingRatesFull,
+    OkxMarkIndex1m,
+    OkxOptionTradesHistory,
+    OkxPitMetadataRisk,
+    OkxSpreadBookHistory,
+    OkxStakingApyDaily,
+)
 from storage_manifest import assert_loader_compatible
 from loaders.okx_liquidity import HistoricalRfqExecutions, HistoricalNitroHistory
 from loaders.okx_replay import HistoricalDataCoverage, HistoricalOrderBook, historical_data_coverage, historical_orderbook
@@ -2025,6 +2076,40 @@ def load_data(
         if not feature:
             raise ValueError("Parameter 'feature' is required for vn_daily_matrix.")
         return VNDailyMatrix().load(feature, symbols, start_date, end_date, limit, check_val)
+    elif dataset_lower in ("deribit_eth_option_trades",):
+        return DeribitEthOptionTrades().load(
+            start_date=start_date, end_date=end_date, instruments=instruments,
+            columns=columns, limit=limit, check_val=check_val,
+        )
+    elif dataset_lower in ("deribit_eth_option_snapshots_5m",):
+        return DeribitEthOptionSnapshots5m().load(
+            start_date=start_date, end_date=end_date, instruments=instruments,
+            option_type=option_type, dte_min=dte_min, dte_max=dte_max,
+            entry_eligible_only=entry_eligible_only, columns=columns, limit=limit, check_val=check_val,
+        )
+    elif dataset_lower in ("deribit_option_chain_5m",):
+        return DeribitOptionChain5m().load(
+            currency=currency, start_date=start_date, end_date=end_date,
+            option_type=option_type, dte_min=dte_min, dte_max=dte_max,
+            columns=columns, limit=limit, check_val=check_val,
+        )
+    elif dataset_lower in ("deribit_dvol_1h",):
+        return DeribitDvol1h().load(currency=currency, start_date=start_date, end_date=end_date, limit=limit, check_val=check_val)
+    elif dataset_lower in ("deribit_delivery_prices",):
+        return DeribitDeliveryPrices().load(currency=currency, start_date=start_date, end_date=end_date, limit=limit, check_val=check_val)
+    elif dataset_lower in ("deribit_perp_funding_1h",):
+        return DeribitPerpFunding1h().load(currency=currency, start_date=start_date, end_date=end_date, limit=limit, check_val=check_val)
+    elif dataset_lower in ("deribit_perp_ohlcv_5m",):
+        return DeribitPerpOhlcv5m().load(currency=currency, start_date=start_date, end_date=end_date, limit=limit, check_val=check_val)
+    elif dataset_lower in ("deribit_futures_ohlcv_1h",):
+        return DeribitFuturesOhlcv1h().load(currency=currency, start_date=start_date, end_date=end_date, limit=limit, check_val=check_val)
+    elif dataset_lower in ("deribit_option_greeks_5m",):
+        return DeribitOptionGreeks5m().load(
+            currency=currency, start_date=start_date, end_date=end_date,
+            instruments=instruments, limit=limit, check_val=check_val,
+        )
+    elif dataset_lower in ("deribit_iv_surface_5m",):
+        return DeribitIvSurface5m().load(currency=currency, start_date=start_date, end_date=end_date, limit=limit, check_val=check_val)
     else:
         logger.warning("Unknown dataset: %s", dataset)
         return pd.DataFrame()
